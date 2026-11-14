@@ -6,7 +6,7 @@ use recipe_box::importer::{self, ImportResult};
 use recipe_box::ingredients::{check_step, parse_ingredient};
 use recipe_box::inbox::{self, InboxItem};
 use recipe_box::model::{Library, Recipe};
-use recipe_box::{instance, nutrition, rules, storage};
+use recipe_box::{nutrition, rules, storage};
 use serde::{Deserialize, Serialize};
 
 #[derive(Serialize, Deserialize, Clone)]
@@ -70,7 +70,7 @@ impl Review {
 }
 
 /// Remember whether a site's import rule still works (the classic note_rule_health). Saving it
-/// is a nicety, so a refusal (classic window open) is ignored.
+/// is a nicety, so a refusal (damaged or read-only library) is ignored.
 fn note_rule_health(state: &Shared, res: &ImportResult) {
     let (Some(d), Some(w)) = (&res.rule_domain, res.rule_worked) else { return };
     let other_found = res.tried.iter().any(|(m, o)| !m.starts_with("Site rule") && !o.contains("none") && !o.contains("no "));
@@ -271,13 +271,13 @@ pub(crate) struct Inbox {
 }
 
 /// Pick up anything dropped in the inbox folder (by Claude, `--import`, or by hand). While the
-/// classic window is open it does this itself, so this leaves the folder alone.
+/// library can't be changed (damaged or newer), the files stay where they are.
 #[tauri::command]
 pub(crate) async fn take_inbox(state: tauri::State<'_, Shared>) -> Result<Inbox, String> {
     let dir = inbox::inbox_dir();
     // Locked (damaged or newer library): leave the files where they are until the problem is gone (D-06).
     let locked = state.lock().unwrap().store.problem.is_some();
-    if locked || instance::is_running() || !dir.exists() {
+    if locked || !dir.exists() {
         return Ok(Inbox::default());
     }
     let items = tauri::async_runtime::spawn_blocking(move || inbox::take_items(&dir)).await.map_err(|e| e.to_string())?;

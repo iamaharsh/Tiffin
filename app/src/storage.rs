@@ -390,15 +390,6 @@ impl Store {
         }
     }
 
-    /// The library file as it is on disk now, if it reads; no side effects.
-    // shortcut: only the classic window writes behind our back; 01-04 deletes this together with it.
-    pub fn reload(&self) -> Option<Library> {
-        match read_library(&library_path(&self.dir)) {
-            Read::Ok(lib) => Some(lib),
-            _ => None,
-        }
-    }
-
     /// The one gate in front of library.json. A good file is rotated into `.bak`; a file found
     /// unreadable is copied aside first (and never rotated), or nothing is written at all.
     pub fn save(&mut self, lib: &Library) -> Result<(), String> {

@@ -2,7 +2,7 @@ import { invoke, convertFileSrc } from '@tauri-apps/api/core';
 
 export type Category = { path: string; name: string; depth: number; label: number | null; count: number };
 export type Overview = {
-  classic_open: boolean; sort: number; categories: Category[]; counts: number[];
+  sort: number; categories: Category[]; counts: number[];
   pinned: { id: number; name: string }[]; lists: string[]; today: number;
   /** why the library can't be changed (damaged file); null when it can */
   locked: string | null;
@@ -142,7 +142,7 @@ export type MyFood = { id: number; name: string; aliases: string; serving: strin
 export const settingsInfo = () => invoke<SettingsInfo>('settings_info');
 export const setSettings = (change: SettingsChange) => invoke<void>('set_settings', { change });
 export const syncNow = () => invoke<string>('sync_now');
-/** Returns null when sync isn't set up (or the classic app is doing it). */
+/** Returns null when sync isn't set up or the library can't be changed. */
 export const autoSync = () => invoke<string | null>('auto_sync');
 export const backupNow = () => invoke<string>('backup_now');
 export const backups = () => invoke<SavedVersion[]>('backups');

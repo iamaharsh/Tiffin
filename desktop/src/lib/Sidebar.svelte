@@ -132,9 +132,6 @@
   {#if ov?.locked}
     <p class="note" role="status"><Icon name="warn" size={15} /> {ov.locked}</p>
   {/if}
-  {#if ov?.classic_open}
-    <p class="note"><Icon name="warn" size={15} /> The classic app is open, so changes are paused here.</p>
-  {/if}
 </nav>
 
 <style>

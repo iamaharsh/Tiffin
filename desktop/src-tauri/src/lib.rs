@@ -1,5 +1,5 @@
 //! Recipe Box with a web interface. The window is Svelte (../src); everything it shows comes
-//! from the classic app's crate (`recipe_box`) through the commands below.
+//! from the `recipe_box` crate through the commands below.
 
 mod grocery;
 mod importing;
@@ -9,7 +9,7 @@ mod pantry;
 mod settings;
 
 use recipe_box::model::{self, GroceryList, Library, MealType, Nutrition, PantryItem, Recipe};
-use recipe_box::{cooking, health, importer, inbox, ingredients, instance, nutrition, selftest, shortcut, storage};
+use recipe_box::{cooking, health, importer, inbox, ingredients, nutrition, selftest, shortcut, storage};
 use tauri::Manager;
 use serde::{Deserialize, Serialize};
 use std::path::PathBuf;
@@ -25,7 +25,6 @@ pub(crate) struct AppState {
 pub(crate) type Shared = Mutex<AppState>;
 
 pub(crate) const GONE: &str = "That recipe isn't in the library any more.";
-pub(crate) const CLASSIC_OPEN: &str = "The classic Recipe Box window is open. Close it to make changes here, so the two don't overwrite each other.";
 
 #[derive(Serialize)]
 struct Category {
@@ -38,7 +37,6 @@ struct Category {
 
 #[derive(Serialize)]
 struct Overview {
-    classic_open: bool,
     sort: u8,
     categories: Vec<Category>,
     /// all, recent, top, favorites, uncategorized, trash
@@ -244,7 +242,6 @@ fn overview(state: tauri::State<Shared>) -> Overview {
         .collect();
     let n = |f: &dyn Fn(&Recipe) -> bool| live.iter().filter(|r| f(r)).count();
     Overview {
-        classic_open: instance::is_running(),
         sort: s.lib.settings.recipe_sort,
         categories,
         counts: [
@@ -330,8 +327,8 @@ fn recipe(state: tauri::State<Shared>, id: u64, scale: f64, units: String) -> Re
     })
 }
 
-/// Change the library and save. Reloads from disk first so a change saved by the classic app
-/// in the meantime isn't overwritten, and refuses while the classic window is open.
+/// Change the library and save. This app is the only writer; a change is refused only while the
+/// library is damaged (DAMAGED) or from a newer version (READ_ONLY).
 pub(crate) fn mutate<T>(state: &Shared, f: impl FnOnce(&mut AppState) -> Result<T, String>) -> Result<T, String> {
     // Any other change ends the grocery/pantry Undo, so Undo can't throw that change away.
     mutate_keeping_undo(state, |st| {
@@ -347,19 +344,11 @@ pub(crate) fn mutate<T>(state: &Shared, f: impl FnOnce(&mut AppState) -> Result<
 /// then unlocks and saves. The damaged file is overwritten only because its copy exists, and it
 /// never reaches `.bak` (the save gate sees the copied stamp).
 pub(crate) fn replace_library<T>(state: &Shared, f: impl FnOnce(&mut AppState) -> Result<T, String>) -> Result<T, String> {
-    if instance::is_running() {
-        return Err(CLASSIC_OPEN.into());
-    }
     // Not through mutate on purpose: mutate refuses while the library is damaged and this is the
-    // only way out of that state. It keeps mutate's classic-window check, single lock and gated save.
+    // only way out of that state. It keeps mutate's single lock and gated save.
     let mut guard = state.lock().unwrap();
     let st = &mut *guard;
     st.store.can_replace()?;
-    if st.store.problem.is_none() {
-        if let Some(fresh) = st.store.reload() {
-            st.lib = fresh;
-        }
-    }
     let out = f(st)?;
     st.store.clear_damage();
     st.undo = None;
@@ -369,15 +358,9 @@ pub(crate) fn replace_library<T>(state: &Shared, f: impl FnOnce(&mut AppState) -
 
 /// [`mutate`] for the removals that set up Undo, and for Undo itself.
 pub(crate) fn mutate_keeping_undo<T>(state: &Shared, f: impl FnOnce(&mut AppState) -> Result<T, String>) -> Result<T, String> {
-    if instance::is_running() {
-        return Err(CLASSIC_OPEN.into());
-    }
     let mut guard = state.lock().unwrap();
     let st = &mut *guard;
     st.store.check_unlocked()?;
-    if let Some(fresh) = st.store.reload() {
-        st.lib = fresh;
-    }
     let out = f(st)?;
     st.store.save(&st.lib)?;
     Ok(out)
@@ -613,10 +596,33 @@ fn load_state(data_dir: PathBuf) -> AppState {
     let cuisines = lib.ensure_cuisines();
     let labels = model::assign_label_colors(&mut lib);
     nutrition::set_my_foods(&lib.my_foods);
-    if (first_run || cuisines || labels) && store.problem.is_none() && !instance::is_running() {
+    // Newer nutrition estimator: redo the saved estimates once (never ones typed in by hand), with a
+    // snapshot first so the old numbers can be brought back. `modified` stays as it is, so this device
+    // does not win every later sync conflict.
+    let mut estimates = false;
+    if store.problem.is_none() && lib.nutrition_estimator < nutrition::ESTIMATOR_VERSION {
+        if !first_run {
+            let _ = store.snapshot(&lib, "before updating nutrition estimates");
+        }
+        for r in lib.recipes.iter_mut().filter(|r| !r.nutrition_edited) {
+            r.nutrition = Some(nutrition::calculate(r).total);
+        }
+        lib.nutrition_estimator = nutrition::ESTIMATOR_VERSION;
+        estimates = true;
+    }
+    if (first_run || cuisines || labels || estimates) && store.problem.is_none() {
         let _ = store.save(&lib);
     }
+    remove_instance_file();
     AppState { lib, store, undo: None }
+}
+
+/// The classic window kept a `instance-<user>.txt` (port and token of its listener) in the data
+/// folder. Nothing reads it any more, so a leftover one goes; nothing else in the folder is touched.
+fn remove_instance_file() {
+    let user = std::env::var("USERNAME").or_else(|_| std::env::var("USER")).unwrap_or_default();
+    let safe: String = user.chars().filter(|c| c.is_ascii_alphanumeric()).collect();
+    let _ = std::fs::remove_file(storage::data_dir().join(format!("instance-{}.txt", safe)));
 }
 
 /// Command-line arguments that aren't flags (or a flag's value), after the program name.
@@ -900,6 +906,34 @@ mod tests {
         assert_eq!(std::fs::read(&c[0]).unwrap(), b"{\"recipes\": [");
         assert!(matches!(storage::Store::new(d.clone(), true).load(), storage::LoadOutcome::Loaded { .. }));
         assert_eq!(shared.lock().unwrap().store.take_notice(), Some(storage::Notice::Replaced { kept: c[0].clone() }));
+        let _ = std::fs::remove_dir_all(&d);
+    }
+
+    #[test]
+    fn estimates_are_refreshed_once_on_start() {
+        let d = tdir("estimates");
+        let mut lib = model::sample_library(model::today());
+        lib.recipes.truncate(1);
+        let r = &mut lib.recipes[0];
+        r.ingredients = "1 cup flour
+2 eggs".into();
+        r.nutrition = None;
+        r.nutrition_edited = false;
+        r.modified = 1234;
+        lib.nutrition_estimator = 0;
+        storage::Store::new(d.clone(), false).save(&lib).unwrap();
+        let st = load_state(d.clone());
+        let r = &st.lib.recipes[0];
+        assert!(r.nutrition.as_ref().is_some_and(|n| n.calories > 0.0));
+        assert_eq!(st.lib.nutrition_estimator, nutrition::ESTIMATOR_VERSION);
+        assert_eq!(r.modified, 1234, "modified is left alone");
+        let snaps = st.store.snapshots();
+        assert_eq!(snaps.len(), 1, "one snapshot before the update");
+        assert_eq!(snaps[0].reason, "before updating nutrition estimates");
+        // second start: nothing to redo, no second snapshot
+        let again = load_state(d.clone());
+        assert_eq!(again.lib.nutrition_estimator, nutrition::ESTIMATOR_VERSION);
+        assert_eq!(again.store.snapshots().len(), 1);
         let _ = std::fs::remove_dir_all(&d);
     }
 

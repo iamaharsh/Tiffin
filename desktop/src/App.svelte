@@ -452,11 +452,7 @@
     {:else if section === 'pantry'}
       <PantryPage onerror={fail} onnote={note} />
     {:else if section !== 'recipes'}
-      <div class="elsewhere">
-        <span class="tile" style:background="var(--tile-{section})"><Icon name={{ browser: 'globe', groceries: 'cart', pantry: 'jar', meals: 'calendar', menus: 'menu' }[section]} size={34} /></span>
-        <h1>{section[0].toUpperCase() + section.slice(1)} is moving over next</h1>
-        <p>Recipes is the first screen in the new design. Until the rest arrive, use {section[0].toUpperCase() + section.slice(1)} in the classic Recipe Box. Both work on the same library.</p>
-      </div>
+      <!-- a page whose data hasn't loaded yet shows nothing, rather than falling through to the recipe list -->
     {:else}
       <header class="toolbar" class:scrolled>
         {#if open}
@@ -534,7 +530,7 @@
   {@const c = confirmDelete}
   <Dialog title="Delete Forever?" onclose={() => (confirmDelete = null)}>
     <p style="margin:0;color:var(--ink)">Delete {c.what} for good?</p>
-    <p class="fine">They’ll be removed from every synced device. If you change your mind, Version History in the classic app can still roll back.</p>
+    <p class="fine">They’ll be removed from every synced device. If you change your mind, Version History in Settings can still roll back.</p>
     {#snippet actions()}
       <button class="btn" onclick={() => (confirmDelete = null)}>Cancel</button>
       <button class="btn danger" onclick={() => deleteForever(c.ids)}>Delete Forever</button>
@@ -696,17 +692,6 @@
   .empty h2 { margin: 0 0 6px; font-family: var(--font-display); font-size: 20px; color: var(--ink); }
   .empty p { margin: 0; }
 
-  .elsewhere { max-width: 460px; margin: 18vh auto 0; text-align: center; color: var(--ink-2); animation: rise 360ms var(--ease-out) both; }
-  .elsewhere h1 { margin: 22px 0 8px; font-size: 24px; color: var(--ink); white-space: normal; }
-  .elsewhere .tile {
-    display: inline-grid;
-    place-items: center;
-    width: 72px;
-    height: 72px;
-    border-radius: 20px;
-    color: #fff;
-    box-shadow: var(--shadow-lift), inset 0 -2px 0 rgba(0, 0, 0, 0.15);
-  }
   @keyframes rise { from { opacity: 0; transform: translateY(10px); } }
 
   .toast {

@@ -3,7 +3,7 @@
 
 use crate::{mutate, replace_library, AppState, Shared};
 use recipe_box::model::{self, Library, MyFood, UpdateChannel};
-use recipe_box::{cooking, health, importer, inbox, instance, labels, nutrition, selftest, storage};
+use recipe_box::{cooking, health, importer, inbox, labels, nutrition, selftest, storage};
 use serde::{Deserialize, Serialize};
 use std::path::{Path, PathBuf};
 
@@ -118,14 +118,14 @@ pub(crate) async fn sync_now(state: tauri::State<'_, Shared>) -> Result<String, 
 }
 
 /// The automatic sync the page runs at start and every few minutes: nothing happens unless a
-/// folder is set and auto-sync is on, or while the classic window (which syncs itself) is open.
+/// folder is set and auto-sync is on and the library can be changed (not damaged or newer).
 #[tauri::command]
 pub(crate) async fn auto_sync(state: tauri::State<'_, Shared>) -> Result<Option<String>, String> {
     let on = {
         let s = state.lock().unwrap();
         !s.lib.settings.sync_folder.trim().is_empty() && s.lib.settings.auto_sync && s.store.check_unlocked().is_ok()
     };
-    if !on || instance::is_running() {
+    if !on {
         return Ok(None);
     }
     sync_now(state).await.map(Some)
