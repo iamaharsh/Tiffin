@@ -407,7 +407,12 @@ impl Store {
             _ => match read_library(&path) {
                 Read::Ok(_) => true,
                 Read::Missing => false,
-                Read::TooNew { .. } => return Err(READ_ONLY.into()), // another program saved a newer library behind our back
+                Read::TooNew { found, partial, .. } => {
+                    // another program saved a newer library behind our back: lock like a load does, so the banner shows and later changes are refused up front
+                    self.problem = Some(Problem::TooNew { found, partial });
+                    self.read_only = true;
+                    return Err(READ_ONLY.into());
+                }
                 Read::Bad => {
                     let kept = quarantine(&path)?;
                     self.copied = stamp_of(&path);
@@ -800,13 +805,18 @@ pub fn sync_folder(lib: &mut Library, store: &mut Store) -> Result<SyncReport, S
     let dir = PathBuf::from(&folder);
     fs::create_dir_all(&dir).map_err(|e| format!("Can't use that folder: {}", e))?;
     let path = dir.join(SYNC_FILE);
-    let shared_text = fs::read_to_string(&path);
-    if shared_text.as_ref().is_ok_and(|t| too_new(t.as_bytes()).is_some()) {
+    // Only a missing file is a first sync; one that exists but can't be read is never overwritten.
+    let shared_text = match fs::read_to_string(&path) {
+        Ok(t) => Some(t),
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => None,
+        Err(e) => return Err(format!("Can't read the sync file in {} ({}). Nothing was changed; try syncing again in a moment.", dir.display(), e)),
+    };
+    if shared_text.as_deref().is_some_and(|t| too_new(t.as_bytes()).is_some()) {
         return Err("The sync folder was written by a newer version of Recipe Box. Update this app before syncing; your library was not changed.".into());
     }
     store.snapshot(lib, "before sync")?;
     let mut rep = SyncReport::default();
-    if let Ok(t) = shared_text {
+    if let Some(t) = shared_text {
         let theirs: Library = serde_json::from_str(&t).map_err(|_| "The sync file is damaged; your library was not changed.".to_string())?;
         // keep local-only settings
         let settings = lib.settings.clone();
