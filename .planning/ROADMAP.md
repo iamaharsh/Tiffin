@@ -30,7 +30,7 @@ Decimal phases appear between their surrounding integers in numeric order.
   3. Importing from a `file:///` or `ftp://` link, a link that starts with `-`, or a page that redirects to `file://` is refused with a message. Normal http/https recipe pages and photos still import, and label photos whose paths contain spaces or quotes still read correctly.
   4. The egui app no longer exists: `app/` builds as a library with no egui, eframe or rfd. The "classic window open" banner and the read-only lock-out are gone, and the repository has a root `.gitignore`.
   5. After `cargo clean`, a recipe sent by Claude through the inbox folder or `--import` still arrives in the desktop app, and all crate and desktop tests pass, including the grocery tests moved out of `app/src/ui/`.
-**Plans**: 7/8 plans executed
+**Plans**: 8/8 plans executed
 **Research**: Not needed. The research already contains the code-level removal order.
 **Order inside phase**: the egui removal (01-04, 01-05, 01-06, in that order) starts only after 01-01 (load states), 01-02 (newer-version guard) and 01-03 (download function) have landed. Take a safety copy of `%APPDATA%\RecipeBox\` before any change.
 
@@ -55,7 +55,7 @@ Plans:
 - [x] 01-07-PLAN.md (wave 6): point the `recipe-box` Claude skill at the desktop exe, update the codebase docs and desktop/README.md, and run the finishing UI review (web-design-guidelines plus Impeccable) on the phase's Svelte changes
 
 **Gap closure** *(from 01-VERIFICATION.md and 01-REVIEW.md)*
-- [ ] 01-08-PLAN.md (wave 4, gap closure): `storage::ensure_not_newer` refuses restoring a backup or rolling back to a snapshot from a newer build (CR-01); a save that finds a newer library.json locks the store (WR-02); Start an Empty Library only on a damaged library (WR-01); an unreadable sync file is never overwritten (WR-03)
+- [x] 01-08-PLAN.md (wave 4, gap closure): `storage::ensure_not_newer` refuses restoring a backup or rolling back to a snapshot from a newer build (CR-01); a save that finds a newer library.json locks the store (WR-02); Start an Empty Library only on a damaged library (WR-01); an unreadable sync file is never overwritten (WR-03)
 
 ### Phase 2: Tracker Data and Food Database
 **Goal**: The tracker has a safe place to keep its data and an offline food database the user can search. Storage, dates and nutrient rules are settled before any diary data exists.
@@ -141,7 +141,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Cleanup, Data Safety and Security | 7/7 | In Progress | - |
+| 1. Cleanup, Data Safety and Security | 8/8 | In Progress | - |
 | 2. Tracker Data and Food Database | 0/3 | Not started | - |
 | 3. Food Diary | 0/3 | Not started | - |
 | 4. Targets, Exercise and Body | 0/3 | Not started | - |

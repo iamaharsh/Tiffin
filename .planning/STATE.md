@@ -2,17 +2,17 @@
 gsd_state_version: "1.0"
 current_phase: 01
 current_phase_name: Cleanup, Data Safety and Security
-status: executing
-stopped_at: Completed 01-07-PLAN.md
-last_updated: "2026-11-14T20:50:19.245Z"
+status: verifying
+stopped_at: Completed 01-08-PLAN.md
+last_updated: "2026-11-14T21:31:55.527Z"
 last_activity: 2026-11-14
 last_activity_desc: Phase 01 execution started
-state_head: 0c43d71597ad18951814602a73719472cb5b9d88
+state_head: 49a88c63f9acf3cd825e425395842a6da335435c
 progress:
   total_phases: 5
   completed_phases: 0
   total_plans: 8
-  completed_plans: 7
+  completed_plans: 8
   percent: 0
 ---
 
@@ -27,9 +27,9 @@ See: .planning/PROJECT.md (updated 2026-11-13)
 
 ## Current Position
 
-Phase: 01 (Cleanup, Data Safety and Security) — READY TO EXECUTE
-Plan: 7 of 7
-Status: Ready to execute
+Phase: 01 (Cleanup, Data Safety and Security) — EXECUTING
+Plan: 8 of 8
+Status: Phase complete — ready for verification
 Last activity: 2026-11-14 — Phase 01 execution started
 
 Progress: [░░░░░░░░░░] 0%
@@ -63,6 +63,7 @@ Progress: [░░░░░░░░░░] 0%
 | Phase 01 P05 | 20 min | 2 tasks | 8 files |
 | Phase 01 P06 | 20 min | 2 tasks | 10 files |
 | Phase 01 P07 | 25 min | 3 tasks | 8 files |
+| Phase 01 P08 | 27 min | 3 tasks | 2 files |
 
 ## Accumulated Context
 
@@ -87,6 +88,8 @@ Recent decisions affecting current work:
 - [Phase 01]: Grocery tests moved into app/src/groceries.rs before main.rs was deleted; app/ is now a logic-only library (no egui, eframe, rfd, [[bin]])
 - [Phase 01]: 01-06: classic window sources (app/src/ui) deleted with git rm; clean-build checks recorded, human check on real inbox/shortcuts left for end-of-phase verification
 - [Phase 01]: 01-07: recipe-box skill names the release desktop exe and the inbox README; recovery dialog buttons use aria-disabled so focus is kept
+- [Phase 01]: 01-08: ensure_not_newer checks Library.format in the two restore paths, not read_backup, so newer backups stay listed
+- [Phase 01]: 01-08: Start Empty refused unless Problem::Damaged (inside replace_library); unreadable sync file returned as Err, only NotFound is a first sync
 
 ### Pending Todos
 
@@ -109,6 +112,6 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-11-14T17:00:17.334Z
-Stopped at: Completed 01-07-PLAN.md
+Last session: 2026-11-14T21:31:55.476Z
+Stopped at: Completed 01-08-PLAN.md
 Resume file: None
