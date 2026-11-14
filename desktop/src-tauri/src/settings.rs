@@ -258,6 +258,7 @@ fn rollback_to(state: &Shared, p: &Path) -> Result<String, String> {
         return Err("That version isn't in Version History any more.".into());
     }
     let mut old = storage::load_snapshot(p)?;
+    storage::ensure_not_newer(&old)?;
     replace_library(state, |st| {
         st.store.snapshot(&st.lib, "before rollback")?;
         // While recovering from damage the in-memory settings are defaults, so the snapshot keeps its own.
@@ -270,7 +271,7 @@ fn rollback_to(state: &Shared, p: &Path) -> Result<String, String> {
     })
 }
 
-/// Start with an empty library (never the samples), after the damaged file has been kept.
+/// Start with an empty library (never the samples), after the damaged file has been kept. Refused unless the library is damaged.
 #[tauri::command]
 pub(crate) fn start_empty(state: tauri::State<Shared>) -> Result<String, String> {
     empty_library(&state)
@@ -278,6 +279,10 @@ pub(crate) fn start_empty(state: tauri::State<Shared>) -> Result<String, String>
 
 fn empty_library(state: &Shared) -> Result<String, String> {
     replace_library(state, |st| {
+        // Checked under the same lock as the swap, so nothing can unlock in between.
+        if !matches!(st.store.problem, Some(storage::Problem::Damaged { .. })) {
+            return Err("Start an Empty Library is only for a library file that couldn't be read. Nothing was changed.".into());
+        }
         st.lib = Library::default();
         settle(st);
         Ok("Started an empty library".into())
