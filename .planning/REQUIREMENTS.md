@@ -17,7 +17,7 @@ Milestone 1: cleanup and hardening, then the desktop health tracker.
 
 ### Data Safety
 
-- [ ] **SAFE-01**: When `library.json` is missing, the app starts with a fresh library (first run)
+- [ ] **SAFE-01**: When `library.json` is missing, the app starts with a fresh library (first run); if `library.json.bak` is readable it is restored instead, with a notice
 - [ ] **SAFE-02**: When `library.json` exists but cannot be read, the app keeps it under a dated name, shows a clear message with the file location, and never saves sample data over it
 - [ ] **SAFE-03**: When the main file is damaged but `library.json.bak` is good, the app recovers from the backup and says so; a damaged file is never rotated into `.bak`
 - [ ] **SAFE-04**: A library written by a newer version opens read-only with an explanation instead of being re-saved without the newer fields
