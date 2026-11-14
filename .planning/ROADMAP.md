@@ -30,14 +30,15 @@ Decimal phases appear between their surrounding integers in numeric order.
   3. Importing from a `file:///` or `ftp://` link, a link that starts with `-`, or a page that redirects to `file://` is refused with a message. Normal http/https recipe pages and photos still import, and label photos whose paths contain spaces or quotes still read correctly.
   4. The egui app no longer exists: `app/` builds as a library with no egui, eframe or rfd. The "classic window open" banner and the read-only lock-out are gone, and the repository has a root `.gitignore`.
   5. After `cargo clean`, a recipe sent by Claude through the inbox folder or `--import` still arrives in the desktop app, and all crate and desktop tests pass, including the grocery tests moved out of `app/src/ui/`.
-**Plans**: 3 plans
+**Plans**: 4 plans
 **Research**: Not needed. The research already contains the code-level removal order.
 **Order inside phase**: 01-03 (egui removal) starts only after 01-01 (four-state load) has landed. Take a safety copy of `%APPDATA%\RecipeBox\` before any change.
 
 Plans:
 - [ ] 01-01-PLAN.md (wave 1): Safety copy of the data folder, root `.gitignore` and a baseline commit; four-state `Store::load` (Missing / Loaded / Damaged / TooNew) with quarantine, `.bak` rules, the schema-number guard (a decision checkpoint first) and the user-facing messages
 - [ ] 01-02-PLAN.md (wave 2): One validated download function in `importer` (http/https only, `--proto`, `--proto-redir`, `--` separator, local-network refusal on every redirect, size and redirect limits); the OCR helper gets the image path from an environment variable; tests for each rejected case
-- [ ] 01-03-PLAN.md (wave 3): egui removal in order: retarget the Claude inbox flow, `recipe-box` skill, `--self-test` and old shortcuts, remove `is_running()` and the second-writer reload, delete `ui/` and `main.rs`, move the tests, update the codebase docs, check the Claude flow after `cargo clean`
+- [ ] 01-03-PLAN.md (wave 3): egui removal in order: retarget the Claude inbox flow, `--self-test` and old shortcuts, remove `is_running()` and the second-writer reload, delete `ui/` and `main.rs`, move the tests, check the Claude flow after `cargo clean`
+- [ ] 01-04-PLAN.md (wave 4): point the `recipe-box` Claude skill at the desktop exe, update the codebase docs and desktop/README.md, and run the finishing UI review (web-design-guidelines plus Impeccable) on the phase's Svelte changes
 
 ### Phase 2: Tracker Data and Food Database
 **Goal**: The tracker has a safe place to keep its data and an offline food database the user can search. Storage, dates and nutrient rules are settled before any diary data exists.
@@ -123,7 +124,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Cleanup, Data Safety and Security | 0/3 | Not started | - |
+| 1. Cleanup, Data Safety and Security | 0/4 | Not started | - |
 | 2. Tracker Data and Food Database | 0/3 | Not started | - |
 | 3. Food Diary | 0/3 | Not started | - |
 | 4. Targets, Exercise and Body | 0/3 | Not started | - |
