@@ -12,7 +12,7 @@ Milestone 1 first makes the existing app safe to build on: the egui app goes, a 
 
 Decimal phases appear between their surrounding integers in numeric order.
 
-- [ ] **Phase 1: Cleanup, Data Safety and Security** - One front end, a load path that never overwrites a damaged library, and URL downloads limited to http/https
+- [x] **Phase 1: Cleanup, Data Safety and Security** - One front end, a load path that never overwrites a damaged library, and URL downloads limited to http/https (completed 2026-11-14)
 - [ ] **Phase 2: Tracker Data and Food Database** - Tracker storage, local dates and unknown-nutrient rules, plus offline food search, portions and custom foods
 - [ ] **Phase 3: Food Diary** - Daily diary with meals, logging from foods, My Foods and recipes, frozen history, and speed features
 - [ ] **Phase 4: Targets, Exercise and Body** - Safe calorie target and macro goals, exercise budget, body measurements and weight trend
@@ -30,7 +30,7 @@ Decimal phases appear between their surrounding integers in numeric order.
   3. Importing from a `file:///` or `ftp://` link, a link that starts with `-`, or a page that redirects to `file://` is refused with a message. Normal http/https recipe pages and photos still import, and label photos whose paths contain spaces or quotes still read correctly.
   4. The egui app no longer exists: `app/` builds as a library with no egui, eframe or rfd. The "classic window open" banner and the read-only lock-out are gone, and the repository has a root `.gitignore`.
   5. After `cargo clean`, a recipe sent by Claude through the inbox folder or `--import` still arrives in the desktop app, and all crate and desktop tests pass, including the grocery tests moved out of `app/src/ui/`.
-**Plans**: 8/8 plans executed
+**Plans**: 8/8 plans complete
 **Research**: Not needed. The research already contains the code-level removal order.
 **Order inside phase**: the egui removal (01-04, 01-05, 01-06, in that order) starts only after 01-01 (load states), 01-02 (newer-version guard) and 01-03 (download function) have landed. Take a safety copy of `%APPDATA%\RecipeBox\` before any change.
 
@@ -141,7 +141,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Cleanup, Data Safety and Security | 8/8 | In Progress | - |
+| 1. Cleanup, Data Safety and Security | 8/8 | Complete    | 2026-11-14 |
 | 2. Tracker Data and Food Database | 0/3 | Not started | - |
 | 3. Food Diary | 0/3 | Not started | - |
 | 4. Targets, Exercise and Body | 0/3 | Not started | - |

@@ -25,14 +25,12 @@ Your recipe library and food diary are never lost or silently corrupted. Logging
 - ✓ Snapshots with rollback, one-file backup/restore, folder sync with merge and retry back-off — existing
 - ✓ Duplicate detection and merge, self-tests, single-instance Tauri app, installer — existing
 - ✓ All screens ported to the Tauri + Svelte desktop app (`desktop/`) with the new Mac-style design — existing
+- ✓ Classic egui app removed completely; `app/` is a logic-only library and the Tauri app is the only front end — Phase 1
+- ✓ All classic-app interaction removed (`instance::is_running()` lock-out, egui feature, `main.rs`, `ui/`) — Phase 1
+- ✓ An unreadable library file is kept under a dated name, the user sees a clear message, and the app never overwrites it with sample data; a newer-version library opens read-only — Phase 1
+- ✓ Image and page downloads accept only http/https URLs, cannot inject curl options and cannot reach local hosts — Phase 1
 
 ### Active
-
-**Cleanup and hardening**
-- [ ] Classic egui app removed completely; `app/` is a logic-only library and the Tauri app is the only front end
-- [ ] All classic-app interaction removed (`instance::is_running()` lock-out, read-only mode, egui feature, `main.rs`, `ui/`)
-- [ ] An unreadable library file is kept under a dated name, the user sees a clear message, and the app never overwrites it with sample data
-- [ ] Image and page downloads accept only http/https URLs and cannot inject curl options
 
 **Health and calorie tracking (desktop)**
 - [ ] Daily food diary split into Breakfast, Lunch, Dinner and Snacks
@@ -63,9 +61,8 @@ Your recipe library and food diary are never lost or silently corrupted. Logging
 
 - Brownfield. One Rust crate `recipe_box` (`app/`) owns all data rules; the Tauri shell (`desktop/src-tauri/`) is a thin command layer; the Svelte UI (`desktop/src/`) calls it through `desktop/src/lib/api.ts`. Codebase map: `.planning/codebase/`.
 - The whole library is one JSON document (`Library` in `app/src/model.rs`) saved atomically under `%APPDATA%\RecipeBox\`, with `.bak`, snapshots and backups. The diary and biometrics will live in the same store unless research says otherwise.
-- Every Tauri write goes through `mutate()` (reload from disk, change, save). Once the classic app is gone, the `is_running()` refusal is dead code.
-- Damaged-library bug: `Store::load()` returns `None` both for "missing" and "unparseable"; callers treat `None` as first run and save sample data (`app/src/storage.rs:79-92`, `desktop/src-tauri/src/lib.rs:545-557`).
-- Curl bug: `importer::fetch_bytes` and `fetch_with_system_curl` (`app/src/importer.rs:88-135`) pass URLs to curl with no `--` separator and no `--proto` limit; `file://` falls through.
+- Every Tauri write goes through `mutate()` (reload from disk, change, save); `Store::check_unlocked` refuses writes while the library is damaged or from a newer build. `replace_library` is the only path that bypasses `mutate` (the way out of the damaged state).
+- `Store::load` tells missing, damaged and newer-format files apart (Phase 1); downloads go through one vetted `download()` (http/https only, local hosts refused, redirects re-checked).
 - Existing building blocks the tracker should reuse: nutrition math and food table (`app/src/nutrition.rs`, `app/data/foods.tsv`, `app/tools/build_foods.py`), My Foods, Open Food Facts barcode lookup, Windows OCR for label photos (`app/src/labels.rs`), health export (`app/src/health.rs`).
 - Design reference: 41 Cronometer screenshots in `referenceImages/cronometer/` (dashboard, diary, trends/charts, weight charts, targets + profile, macro scheduler, fasting, settings). Follow the app's own design system (`DESIGN.md`), not Cronometer's look.
 - The user doesn't code; they run the app with `npm.cmd run tauri dev` from PowerShell. They track macros themselves (gram-measured high-protein bowls, seitan, protein powder).
@@ -84,13 +81,14 @@ Your recipe library and food diary are never lost or silently corrupted. Logging
 
 | Decision | Rationale | Outcome |
 |----------|-----------|---------|
-| Delete the egui app instead of locking it out | Two front ends writing one file caused lost edits; the Tauri port is complete | — Pending |
+| Delete the egui app instead of locking it out | Two front ends writing one file caused lost edits; the Tauri port is complete | ✓ Good — done in Phase 1, shortcuts migrated |
 | Defer sync merge fixes | Sync gets redesigned for web and mobile anyway | — Pending |
 | Barcodes only, no QR | User's choice; packaged foods use UPC/EAN | — Pending |
 | Offline food base + online Open Food Facts | Large generic database works offline; branded and barcode data needs a live source; free with no account | — Pending |
 | Desktop reads barcode and label images, no live camera | Camera scanning is planned for mobile | — Pending |
 | Calorie target uses Mifflin-St Jeor × activity factor, adjusted for goal rate; exercise adds to budget | Industry standard, matches Cronometer and MyFitnessPal behaviour | — Pending |
 | Milestones: 1 cleanup + desktop tracker, 2 web, 3 iOS/Android | User approved | — Pending |
+| Newer-ness decided by the existing `format` field only; newer libraries, backups and snapshots are read-only or refused | No new field needed; an older build never strips newer data | ✓ Good — Phase 1 |
 | Public name Tiffin; "Recipe Box" stays as the internal code name for now | Tiffin-Name-and-Logo-Guideline.md records the choice | — Pending |
 
 ## Evolution
@@ -111,4 +109,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-11-13 after initialization*
+*Last updated: 2026-11-14 after Phase 1*
