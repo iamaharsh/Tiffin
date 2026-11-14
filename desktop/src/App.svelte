@@ -111,6 +111,7 @@
 
   /** One of the ways out of a damaged library. On success the lock is gone; on failure the dialog stays. */
   async function recover(job: () => Promise<string>) {
+    if (recovering) return; // the buttons use aria-disabled, not disabled, so keyboard focus stays on them; this guard does the blocking
     recovering = true;
     try {
       const msg = await job();
@@ -127,8 +128,12 @@
     const f = input.files?.[0];
     input.value = '';
     if (f) {
-      const text = await f.text();
-      recover(() => api.restoreBackup(null, text));
+      try {
+        const text = await f.text();
+        recover(() => api.restoreBackup(null, text));
+      } catch (e) {
+        fail(String(e));
+      }
     }
   }
 
@@ -540,7 +545,7 @@
 
 {#if notice?.kind === 'replaced'}
   <Dialog title="Your library file was changed outside Recipe Box" onclose={() => (notice = null)}>
-    <p style="margin:0;color:var(--ink)">Another program changed or damaged the library file, so it couldn’t be read. It was kept as {nameOf(notice.kept)} in {folderOf(notice.kept)}, and the library you have open was saved in its place. Nothing shown here was lost.</p>
+    <p class="msg">Another program changed or damaged the library file, so it couldn’t be read. It was kept as {nameOf(notice.kept)} in {folderOf(notice.kept)}, and the library you have open was saved in its place. Nothing shown here was lost.</p>
     {#snippet actions()}
       <button class="btn primary" onclick={() => (notice = null)}>OK</button>
     {/snippet}
@@ -548,9 +553,9 @@
 {:else if notice?.kind === 'recovered'}
   <Dialog title="Recovered from the backup copy" onclose={() => (notice = null)}>
     {#if notice.kept}
-      <p style="margin:0;color:var(--ink)">The main library file was damaged. It was kept as {nameOf(notice.kept)} in {folderOf(notice.kept)}, and your library was opened from its backup copy. The most recent changes may be missing.</p>
+      <p class="msg">The main library file was damaged. It was kept as {nameOf(notice.kept)} in {folderOf(notice.kept)}, and your library was opened from its backup copy. The most recent changes may be missing.</p>
     {:else}
-      <p style="margin:0;color:var(--ink)">The library file was missing, so Recipe Box restored its backup copy. The most recent changes may be missing.</p>
+      <p class="msg">The library file was missing, so Recipe Box restored its backup copy. The most recent changes may be missing.</p>
     {/if}
     {#snippet actions()}
       <button class="btn primary" onclick={() => (notice = null)}>OK</button>
@@ -560,23 +565,24 @@
   <!-- blocking: Esc and the backdrop leave it open, because nothing may be saved until a choice is made -->
   <Dialog title="Your library file couldn’t be read" onclose={() => {}}>
     {#if notice.kept}
-      <p style="margin:0;color:var(--ink)">Your damaged library file was kept as {nameOf(notice.kept)} in {folderOf(notice.kept)}. Nothing is saved until you choose how to continue.</p>
+      <p class="msg">Your damaged library file was kept as {nameOf(notice.kept)} in {folderOf(notice.kept)}. Nothing is saved until you choose how to continue.</p>
     {:else}
-      <p style="margin:0;color:var(--ink)">Recipe Box couldn’t make a safety copy of {notice.file} yet, so the file is left exactly as it is. Each choice below tries the copy again first. Nothing is saved until you choose how to continue.</p>
+      <p class="msg">Recipe Box couldn’t make a safety copy of {notice.file} yet, so the file is left exactly as it is. Each choice below tries the copy again first. Nothing is saved until you choose how to continue.</p>
     {/if}
     <div class="choices">
       {#if savedVersions.length}
         {@const v = savedVersions[0]}
-        <button class="btn" disabled={recovering} onclick={() => recover(() => api.rollback(v.path))}>Restore the newest saved version ({v.when})</button>
+        <button class="btn" aria-disabled={recovering} onclick={() => recover(() => api.rollback(v.path))}>Restore the Newest Saved Version ({v.when})</button>
       {/if}
       {#if savedBackups.length}
         {@const b = savedBackups[0]}
-        <button class="btn" disabled={recovering} onclick={() => recover(() => api.restoreBackup(b.path))}>Restore the newest backup ({b.when})</button>
+        <button class="btn" aria-disabled={recovering} onclick={() => recover(() => api.restoreBackup(b.path))}>Restore the Newest Backup ({b.when})</button>
       {/if}
-      <button class="btn" disabled={recovering} onclick={() => backupPicker?.click()}>Choose a Backup File…</button>
+      <button class="btn" aria-disabled={recovering} onclick={() => !recovering && backupPicker?.click()}>Choose a Backup File…</button>
       <input bind:this={backupPicker} type="file" accept=".recipebox" hidden onchange={chooseBackupFile} />
-      <button class="btn" disabled={recovering} onclick={() => recover(() => api.startEmpty())}>Start an Empty Library</button>
+      <button class="btn" aria-disabled={recovering} onclick={() => recover(() => api.startEmpty())}>Start an Empty Library</button>
     </div>
+    <p class="fine" role="status">{recovering ? 'Restoring your library…' : ''}</p>
     {#snippet actions()}{/snippet}
   </Dialog>
 {/if}
@@ -594,6 +600,8 @@
 {/if}
 
 <style>
+  .msg { margin: 0; color: var(--ink); overflow-wrap: anywhere; } /* file paths have no spaces to break at */
+  .choices .btn[aria-disabled='true'] { opacity: 0.5; transform: none; pointer-events: none; }
   .choices { display: flex; flex-direction: column; gap: 8px; }
   .choices .btn { justify-content: flex-start; width: 100%; height: auto; min-height: 34px; padding-block: 7px; text-align: left; }
   .app { display: flex; height: 100%; }
