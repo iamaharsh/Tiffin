@@ -1,0 +1,132 @@
+# Roadmap: Tiffin
+
+## Overview
+
+Milestone 1 first makes the existing app safe to build on: the egui app goes, a damaged library can no longer be replaced by sample data, and imported URLs can no longer reach local files or curl options. Next comes the tracker's data layer: its own storage, local calendar dates, "unknown is not zero" nutrients and a searchable offline food database. The food diary screens are built on top of that layer. Targets, exercise and body tracking follow, then barcode and label capture, the dashboard and reports, and a privacy and release review. Each phase builds its storage and logic layer in the `recipe_box` crate before its screens, so later web and mobile builds can reuse the logic.
+
+## Phases
+
+**Phase Numbering:**
+- Integer phases (1, 2, 3): Planned milestone work
+- Decimal phases (2.1, 2.2): Urgent insertions (marked with INSERTED)
+
+Decimal phases appear between their surrounding integers in numeric order.
+
+- [ ] **Phase 1: Cleanup, Data Safety and Security** - One front end, a load path that never overwrites a damaged library, and URL downloads limited to http/https
+- [ ] **Phase 2: Tracker Data and Food Database** - Tracker storage, local dates and unknown-nutrient rules, plus offline food search, portions and custom foods
+- [ ] **Phase 3: Food Diary** - Daily diary with meals, logging from foods, My Foods and recipes, frozen history, and speed features
+- [ ] **Phase 4: Targets, Exercise and Body** - Safe calorie target and macro goals, exercise budget, body measurements and weight trend
+- [ ] **Phase 5: Scanning, Insights and Release** - Barcode and label photos, dashboard, charts, reports and suggestions, and privacy review
+
+## Phase Details
+
+### Phase 1: Cleanup, Data Safety and Security
+**Goal**: The Tauri desktop app is the only front end. The user's library is never overwritten by sample data or stripped by an older build, and imported URLs cannot reach local files or act as curl options.
+**Depends on**: Nothing (first phase)
+**Requirements**: CLEAN-01, CLEAN-02, CLEAN-03, CLEAN-04, CLEAN-05, SAFE-01, SAFE-02, SAFE-03, SAFE-04, SAFE-05, SEC-01, SEC-02, SEC-03
+**Success Criteria** (what must be TRUE):
+  1. With `library.json` missing, the app starts a fresh library. With it truncated or garbled, the app keeps the file under a dated name, shows a message with its location and never saves sample data over it. With a damaged main file and a good `library.json.bak`, the app recovers from the backup and says so.
+  2. A library written by a newer version opens read-only with an explanation and is not re-saved. The data folder stays `%APPDATA%\RecipeBox\`.
+  3. Importing from a `file:///` or `ftp://` link, a link that starts with `-`, or a page that redirects to `file://` is refused with a message. Normal http/https recipe pages and photos still import, and label photos whose paths contain spaces or quotes still read correctly.
+  4. The egui app no longer exists: `app/` builds as a library with no egui, eframe or rfd. The "classic window open" banner and the read-only lock-out are gone, and the repository has a root `.gitignore`.
+  5. After `cargo clean`, a recipe sent by Claude through the inbox folder or `--import` still arrives in the desktop app, and all crate and desktop tests pass, including the grocery tests moved out of `app/src/ui/`.
+**Plans**: 3 plans
+**Research**: Not needed. The research already contains the code-level removal order.
+**Order inside phase**: 01-03 (egui removal) starts only after 01-01 (four-state load) has landed. Take a safety copy of `%APPDATA%\RecipeBox\` before any change.
+
+Plans:
+- [ ] 01-01: Safety copy of the data folder; four-state `Store::load` (Missing / Loaded / Damaged / TooNew) with quarantine, `.bak` rules, `schema_version` and the user-facing messages
+- [ ] 01-02: One validated download function in `importer` (http/https only, `--proto`, `--proto-redir`, `--` separator, size and redirect limits); the OCR helper passes the image path as an argument instead of in script text; tests for each rejected case
+- [ ] 01-03: egui removal in order: retarget the Claude inbox flow and `recipe-box` skill, remove `is_running()` and the second-writer reload, delete `ui/` and `main.rs`, move the tests, add `.gitignore`, update the codebase docs
+
+### Phase 2: Tracker Data and Food Database
+**Goal**: The tracker has a safe place to keep its data and an offline food database the user can search. Storage, dates and nutrient rules are settled before any diary data exists.
+**Depends on**: Phase 1
+**Requirements**: TRK-01, TRK-02, TRK-03, TRK-05, FOOD-01, FOOD-02, FOOD-04, FOOD-05, PRIV-01
+**Success Criteria** (what must be TRUE):
+  1. User can search about 18k bundled generic foods offline and gets the right food near the top even with a typo (for example "chiken brest"). Pressing "Search online" adds Open Food Facts branded results. Nothing is sent while typing, and with the network off the search still works and says online results are unavailable.
+  2. User can pick a food, choose an amount in only the units that food supports (grams, ounces, cups, tablespoons, servings, pieces) and see its calories and macros. A nutrient the food does not report shows "–", not 0.
+  3. User can create a custom food by hand and then find it in search.
+  4. A backup made now includes the tracker files. Restore offers "recipes only" or "everything", and a backup made before this milestone still restores. The sync settings say that diary and body data stay on this PC.
+  5. Tracker data lives in its own month files and profile file next to the library, saved atomically. A damaged tracker file is kept aside under a dated name, just like a damaged library. Day keys are local calendar dates; no screen writes diary entries yet, so crate tests check entries logged at 23:30 and across DST changes.
+**Plans**: 3 plans
+**UI hint**: yes
+**Research**: Needed. Check the current FDC nutrient ids (Atwater 2047/2048 vs 1008 for SR Legacy, Foundation Foods energy), NLEA vs total sugars and fat ids, the CNF 2026 conversion-factor layout, and the index's size and search time (target 50 ms per keystroke). Also check the Open Food Facts Search-a-licious limits; design for 8 searches per minute.
+**Decisions**: I decided that a custom food is a My Food: one list, not a second food store. The food search is built as a component the user can open on its own now; in Phase 3 it becomes the diary's add-food dialog. Nutrients stay at seven fields with `Option` semantics, with `serde` defaults left in place for future columns.
+
+Plans:
+- [ ] 02-01: Tracker storage layer: `journal\YYYY-MM.json` and `profile.json` with atomic save, the quarantine and format guard shared with the library, local `YYYY-MM-DD` days, `Option` nutrients, the frozen entry shape, the backup/restore extension and sync exclusion
+- [ ] 02-02: Food database: `build_foods.py` extended to FNDDS and CNF 2026 (run with `python -I`), spot-check tests, `foods::search` with ranking and a `strsim` typo fallback, `foods::portions` with density and piece counts
+- [ ] 02-03: Food search and custom food form in the desktop app; on-demand Open Food Facts search with a rate limit and offline handling
+
+### Phase 3: Food Diary
+**Goal**: User can log what they eat each day from the database, their own recipes and My Foods, and see correct per-meal and daily totals that never change after the fact.
+**Depends on**: Phase 2
+**Requirements**: DIARY-01, DIARY-02, DIARY-03, DIARY-04, DIARY-05, DIARY-06, DIARY-07, DIARY-08, DIARY-09, DIARY-10, FOOD-03, TRK-04
+**Success Criteria** (what must be TRUE):
+  1. User opens a day's diary split into Breakfast, Lunch, Dinner and Snacks and can move between days or jump to a date. A meal logged at 11:30 pm shows on that day.
+  2. User can add a database food, a My Food, a quick-add calorie entry, or a number of servings or grams of one of their recipes to a meal. Recent and frequent foods, My Foods and recipes appear in search before they type, and totals update immediately.
+  3. User sees per-meal and daily calories, protein, carbs, fat, fiber and net carbs, and can edit an entry's amount, move it to another meal, or delete it and undo.
+  4. Editing a recipe, a My Food or the food database after logging leaves past days' totals unchanged.
+  5. User can copy yesterday or a single meal into today, log today's planned meals from the meal plan in one step, and mark a day complete.
+**Plans**: 3 plans
+**UI hint**: yes
+**Research**: Not needed. Frozen-snapshot entries and the command shape are specified in the research ARCHITECTURE.md.
+
+Plans:
+- [ ] 03-01: Diary logic in the crate: entries frozen at log time and referenced by `uid`, `DayView` totals that carry unknowns, recents and frequents, copy and complete-day rules; Tauri diary commands that receive the local date from the shell
+- [ ] 03-02: Diary page and add-food dialog: meal sections, day navigation, logging foods, My Foods, recipes and quick add, edit, move, and delete with undo
+- [ ] 03-03: Speed features: copy a day or a meal, mark a day complete, log today's planned meals
+
+### Phase 4: Targets, Exercise and Body
+**Goal**: User gets a safe daily calorie target and macro goals that fit their body and goal, logs exercise and body measurements, and sees what is left today and how their weight is trending.
+**Depends on**: Phase 3
+**Requirements**: GOAL-01, GOAL-02, GOAL-03, GOAL-04, GOAL-05, GOAL-06, GOAL-07, EXER-01, EXER-02, EXER-03, BODY-01, BODY-02, BODY-03
+**Success Criteria** (what must be TRUE):
+  1. User enters sex, birth date, height, weight and activity level in metric or imperial units, picks lose, maintain or gain at a rate, and sees the computed daily calorie target with how it was worked out. An unsafe request is adjusted, and the app shows the original request and the reason.
+  2. User can set macro goals in grams or percentages or start from a preset, and give each weekday its own targets. Changing targets later leaves past days judged against the target in force on that day.
+  3. User can log one of about 100+ activities with a duration, see the estimated calories burned for their weight, and override that number. The diary shows remaining calories as target + exercise − food, using the add-back percentage (default 100%), and each macro against its goal, with no alarming red styling.
+  4. User can log weight, body fat and measurements (one value per day per measure, editable and deletable). They see a weight chart with raw weigh-ins and a smoothed trend over a chosen range, and a forecast date for their goal weight once there is enough data.
+**Plans**: 3 plans
+**UI hint**: yes
+**Research**: Needed. Exact calorie floors (1200 / 1500 kcal or 0.8 × BMR, medium confidence), wording for the loss-rate cap, the 2024 Adult Compendium edition, its redistribution terms (MET values must not be altered; email the maintainers before a public release) and whether its PDF values transcribe cleanly.
+**Order inside phase**: 04-01 (targets) before 04-02 (exercise budget). Exercise uses net `(MET − 1) × kg × hours`, labelled in the app, so the activity level is not counted twice.
+
+Plans:
+- [ ] 04-01: Goal engine and Targets page: profile, Mifflin-St Jeor with floor, cap and explanations, macro modes and presets, dated per-weekday targets, remaining budget and macro progress in the diary
+- [ ] 04-02: Exercise: MET table in `app/data/mets.tsv` (cited, unaltered), net kcal, manual override, add-back setting, exercise rows in the diary
+- [ ] 04-03: Body log and weight chart: one value per day with a plausibility check, EWMA trend, range selector, goal forecast, a reusable SVG chart component (d3 scales only)
+
+### Phase 5: Scanning, Insights and Release
+**Goal**: User can log packaged foods from a barcode or label photo and see their progress on a dashboard and in reports. Health data stays private and can be deleted.
+**Depends on**: Phase 4
+**Requirements**: SCAN-01, SCAN-02, SCAN-03, SCAN-04, SCAN-05, SCAN-06, BODY-04, BODY-05, BODY-06, BODY-07, PRIV-02, PRIV-03, PRIV-04
+**Success Criteria** (what must be TRUE):
+  1. User can pick or drop a photo of a UPC/EAN barcode, see the product looked up, choose an amount and add it to a meal. A product scanned before also works offline.
+  2. User can pick or drop a nutrition-label photo and get an editable draft custom food (per serving and per 100 g handled, kJ converted). Online and OCR values with obvious errors are flagged, nothing is saved without review, and when a food is not found the app offers database, then barcode, then label photo, then manual entry.
+  3. User sees a dashboard with today's calories, macros, weight trend and recent activity, charts of daily calories and macros over time, and a nutrition report that averages a chosen date range over complete days only.
+  4. User sees foods and their own recipes that fit the protein, carbs and fat left today.
+  5. An About/data-sources screen credits USDA, Health Canada, Open Food Facts and the Compendium of Physical Activities. User can delete all their health data, including its snapshots, in one action. Logs contain no health data, and online lookups send only the barcode or the search text.
+**Plans**: 3 plans
+**UI hint**: yes
+**Research**: Needed. Test `rxing` on real phone photos (it has only been tested on generated images; collect 3-5 photos from the user). Recheck the Open Food Facts v3 product rate limit (design for 12 per minute). Run a timeboxed OCR bake-off of `ocrs` vs Windows OCR on 10-20 real labels. Confirm the USDA and CNF licence wording before release.
+
+Plans:
+- [ ] 05-01: Barcode and label capture: `rxing` decode with multi-scale and rotation retry, check digit verified before any lookup, Open Food Facts v3 with a GTIN cache and a validation pass, label photo to draft custom food, the not-found chain
+- [ ] 05-02: Dashboard, calorie and macro charts, nutrition report over complete days, remaining-macro suggestions from the database and the user's recipes
+- [ ] 05-03: Privacy and release review: About/data-sources screen, delete all health data with snapshot pruning, audit of logs and outgoing requests
+
+## Progress
+
+**Execution Order:**
+Phases execute in numeric order: 1 → 2 → 3 → 4 → 5
+
+| Phase | Plans Complete | Status | Completed |
+|-------|----------------|--------|-----------|
+| 1. Cleanup, Data Safety and Security | 0/3 | Not started | - |
+| 2. Tracker Data and Food Database | 0/3 | Not started | - |
+| 3. Food Diary | 0/3 | Not started | - |
+| 4. Targets, Exercise and Body | 0/3 | Not started | - |
+| 5. Scanning, Insights and Release | 0/3 | Not started | - |
+
+**Coverage:** 60/60 v1 requirements mapped (see REQUIREMENTS.md, Traceability).

@@ -140,12 +140,72 @@ Which phases cover which requirements. Updated during roadmap creation.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
+| CLEAN-01 | Phase 1 | Pending |
+| CLEAN-02 | Phase 1 | Pending |
+| CLEAN-03 | Phase 1 | Pending |
+| CLEAN-04 | Phase 1 | Pending |
+| CLEAN-05 | Phase 1 | Pending |
+| SAFE-01 | Phase 1 | Pending |
+| SAFE-02 | Phase 1 | Pending |
+| SAFE-03 | Phase 1 | Pending |
+| SAFE-04 | Phase 1 | Pending |
+| SAFE-05 | Phase 1 | Pending |
+| SEC-01 | Phase 1 | Pending |
+| SEC-02 | Phase 1 | Pending |
+| SEC-03 | Phase 1 | Pending |
+| TRK-01 | Phase 2 | Pending |
+| TRK-02 | Phase 2 | Pending |
+| TRK-03 | Phase 2 | Pending |
+| TRK-04 | Phase 3 | Pending |
+| TRK-05 | Phase 2 | Pending |
+| FOOD-01 | Phase 2 | Pending |
+| FOOD-02 | Phase 2 | Pending |
+| FOOD-03 | Phase 3 | Pending |
+| FOOD-04 | Phase 2 | Pending |
+| FOOD-05 | Phase 2 | Pending |
+| DIARY-01 | Phase 3 | Pending |
+| DIARY-02 | Phase 3 | Pending |
+| DIARY-03 | Phase 3 | Pending |
+| DIARY-04 | Phase 3 | Pending |
+| DIARY-05 | Phase 3 | Pending |
+| DIARY-06 | Phase 3 | Pending |
+| DIARY-07 | Phase 3 | Pending |
+| DIARY-08 | Phase 3 | Pending |
+| DIARY-09 | Phase 3 | Pending |
+| DIARY-10 | Phase 3 | Pending |
+| GOAL-01 | Phase 4 | Pending |
+| GOAL-02 | Phase 4 | Pending |
+| GOAL-03 | Phase 4 | Pending |
+| GOAL-04 | Phase 4 | Pending |
+| GOAL-05 | Phase 4 | Pending |
+| GOAL-06 | Phase 4 | Pending |
+| GOAL-07 | Phase 4 | Pending |
+| EXER-01 | Phase 4 | Pending |
+| EXER-02 | Phase 4 | Pending |
+| EXER-03 | Phase 4 | Pending |
+| BODY-01 | Phase 4 | Pending |
+| BODY-02 | Phase 4 | Pending |
+| BODY-03 | Phase 4 | Pending |
+| BODY-04 | Phase 5 | Pending |
+| BODY-05 | Phase 5 | Pending |
+| BODY-06 | Phase 5 | Pending |
+| BODY-07 | Phase 5 | Pending |
+| SCAN-01 | Phase 5 | Pending |
+| SCAN-02 | Phase 5 | Pending |
+| SCAN-03 | Phase 5 | Pending |
+| SCAN-04 | Phase 5 | Pending |
+| SCAN-05 | Phase 5 | Pending |
+| SCAN-06 | Phase 5 | Pending |
+| PRIV-01 | Phase 2 | Pending |
+| PRIV-02 | Phase 5 | Pending |
+| PRIV-03 | Phase 5 | Pending |
+| PRIV-04 | Phase 5 | Pending |
 
 **Coverage:**
 - v1 requirements: 60 total
-- Mapped to phases: 0
-- Unmapped: 60 ⚠️
+- Mapped to phases: 60
+- Unmapped: 0
 
 ---
 *Requirements defined: 2026-11-13*
-*Last updated: 2026-11-13 after initial definition*
+*Last updated: 2026-11-13 after roadmap creation*
