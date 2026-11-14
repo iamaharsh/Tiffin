@@ -372,11 +372,20 @@ pub fn read_photo(path: &std::path::Path) -> Result<String, String> {
         .decode()
         .map_err(|e| format!("Couldn't open the picture: {}", e))?;
     let img = if img.width().max(img.height()) > 2400 { img.resize(2400, 2400, image::imageops::FilterType::Lanczos3) } else { img };
-    let tmp = std::env::temp_dir().join(format!("recipebox-label-{}.png", std::process::id()));
-    img.save(&tmp).map_err(|e| e.to_string())?;
-    let script = r#"
-param([string]$path)
+    let tmp = std::env::temp_dir().join(format!("recipebox-label-{}.png", crate::importer::unique_stamp()));
+    let saved = img.save(&tmp).map_err(|e| e.to_string());
+    let text = saved.and_then(|_| ocr_png(&tmp));
+    let _ = std::fs::remove_file(&tmp);
+    text
+}
+
+/// Windows text recognition. The picture's path travels in an environment variable, so no file or
+/// folder name can ever become PowerShell script text.
+const OCR_SCRIPT: &str = r#"
+$path = $env:RECIPEBOX_OCR_IMAGE
 $ErrorActionPreference = 'Stop'
+$ProgressPreference = 'SilentlyContinue'
+try {
 Add-Type -AssemblyName System.Runtime.WindowsRuntime
 $asTask = ([System.WindowsRuntimeSystemExtensions].GetMethods() | Where-Object { $_.Name -eq 'AsTask' -and $_.GetParameters().Count -eq 1 -and $_.GetParameters()[0].ParameterType.Name -eq 'IAsyncOperation`1' })[0]
 function Await($op, $type) { $t = $asTask.MakeGenericMethod($type).Invoke($null, @($op)); $t.Wait(-1) | Out-Null; $t.Result }
@@ -391,19 +400,27 @@ $engine = [Windows.Media.Ocr.OcrEngine]::TryCreateFromUserProfileLanguages()
 $result = Await ($engine.RecognizeAsync($bitmap)) ([Windows.Media.Ocr.OcrResult])
 $stream.Dispose()
 foreach ($l in $result.Lines) { [Console]::Out.WriteLine($l.Text) }
+} catch { [Console]::Error.WriteLine($_.Exception.GetBaseException().Message); exit 1 }
 "#;
-    let ps1 = std::env::temp_dir().join("recipebox-ocr.ps1");
-    std::fs::write(&ps1, script).map_err(|e| e.to_string())?;
+
+fn ocr_command(png: &std::path::Path) -> std::process::Command {
+    use base64::Engine;
+    // -EncodedCommand takes the script as base64 of UTF-16LE: no script file, no execution-policy override.
+    // (The script catches its own errors: with an encoded command PowerShell would put them on stderr as CLIXML.)
+    let utf16: Vec<u8> = OCR_SCRIPT.encode_utf16().flat_map(|u| u.to_le_bytes()).collect();
+    let encoded = base64::engine::general_purpose::STANDARD.encode(utf16);
     let mut cmd = std::process::Command::new("powershell.exe");
-    cmd.args(["-NoProfile", "-ExecutionPolicy", "Bypass", "-File"]).arg(&ps1).arg(&tmp);
+    cmd.args(["-NoProfile", "-NonInteractive", "-EncodedCommand", &encoded]).env("RECIPEBOX_OCR_IMAGE", png);
     #[cfg(windows)]
     {
         use std::os::windows::process::CommandExt;
         cmd.creation_flags(0x0800_0000);
     }
-    let out = cmd.output().map_err(|e| format!("Couldn't start Windows text recognition: {}", e));
-    let _ = std::fs::remove_file(&tmp);
-    let out = out?;
+    cmd
+}
+
+fn ocr_png(png: &std::path::Path) -> Result<String, String> {
+    let out = ocr_command(png).output().map_err(|e| format!("Couldn't start Windows text recognition: {}", e))?;
     if !out.status.success() {
         return Err(format!("Windows couldn't read the picture: {}", String::from_utf8_lossy(&out.stderr).lines().next().unwrap_or("")));
     }
@@ -500,5 +517,38 @@ Protein 25g";
         assert!((g.food.per_serving.sodium_mg - 39.9).abs() < 0.1);
         assert!(is_barcode("039978003850"));
         assert_eq!(off_barcode_from_url("https://world.openfoodfacts.org/product/3017620422003/nutella").as_deref(), Some("3017620422003"));
+    }
+
+    #[test]
+    fn ocr_path_never_enters_the_script() {
+        use base64::Engine;
+        let path = std::path::Path::new("C:\\Users\\a b\\it's \u{2019}x\\label.png");
+        let cmd = ocr_command(path);
+        let args: Vec<String> = cmd.get_args().map(|a| a.to_string_lossy().to_string()).collect();
+        assert!(!args.iter().any(|a| a.contains("label.png")), "{args:?}");
+        let env = cmd.get_envs().find(|(k, _)| k.to_str() == Some("RECIPEBOX_OCR_IMAGE")).and_then(|(_, v)| v).expect("env var");
+        assert_eq!(std::path::Path::new(env), path);
+        let at = args.iter().position(|a| a == "-EncodedCommand").expect("-EncodedCommand");
+        let bytes = base64::engine::general_purpose::STANDARD.decode(&args[at + 1]).unwrap();
+        let units: Vec<u16> = bytes.chunks(2).map(|c| u16::from_le_bytes([c[0], c[1]])).collect();
+        let script = String::from_utf16(&units).unwrap();
+        assert_eq!(script, OCR_SCRIPT);
+        assert!(script.contains("$env:RECIPEBOX_OCR_IMAGE") && !script.contains("label.png"));
+        assert_eq!(args[..3], ["-NoProfile", "-NonInteractive", "-EncodedCommand"]); // no script file, no policy override
+        assert_eq!(args.len(), 4);
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn ocr_reads_a_picture_whose_path_has_spaces_and_quotes() {
+        let dir = std::env::temp_dir().join(format!("rb ocr it's \u{2019}[x] {}", crate::importer::unique_stamp()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let png = dir.join("label one.png");
+        image::RgbImage::from_pixel(200, 100, image::Rgb([255, 255, 255])).save(&png).unwrap();
+        let direct = ocr_png(&png);
+        let full = read_photo(&png);
+        let _ = std::fs::remove_dir_all(&dir);
+        assert!(direct.is_ok(), "{direct:?}");
+        assert!(full.is_ok(), "{full:?}");
     }
 }

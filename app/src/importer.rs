@@ -181,7 +181,7 @@ fn too_big(page: bool) -> &'static str {
 }
 
 /// A name part that two calls never share (process id plus a nanosecond stamp).
-fn unique_stamp() -> String {
+pub(crate) fn unique_stamp() -> String {
     let nanos = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_nanos()).unwrap_or(0);
     format!("{}-{}", std::process::id(), nanos)
 }
