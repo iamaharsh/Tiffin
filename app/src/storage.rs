@@ -52,7 +52,8 @@ pub fn backups_dir() -> PathBuf {
     documents_dir().join("Recipe Box Backups")
 }
 
-fn library_path(dir: &Path) -> PathBuf {
+/// library.json inside a data folder.
+pub fn library_path(dir: &Path) -> PathBuf {
     dir.join("library.json")
 }
 fn history_dir(dir: &Path) -> PathBuf {

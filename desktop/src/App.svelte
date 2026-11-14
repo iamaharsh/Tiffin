@@ -49,6 +49,12 @@
   let mealFor: { id: number; name: string } | null = $state(null);
   let groceryFor: { id: number; name: string } | null = $state(null);
   let confirmDelete: { ids: number[]; what: string } | null = $state(null);
+  // something to say about the library file: recovered, replaced behind our back, or damaged (blocks until a choice)
+  let notice: api.Notice | null = $state(null);
+  let savedVersions: api.SavedVersion[] = $state([]);
+  let savedBackups: api.SavedVersion[] = $state([]);
+  let recovering = $state(false);
+  let backupPicker: HTMLInputElement | undefined = $state();
   // imported recipes waiting for review; `review` is the one on screen
   let review: Review | null = $state(null);
   let queue: Review[] = $state([]);
@@ -83,6 +89,12 @@
       ov = await api.overview();
       if (sort < 0) sort = ov.sort;
       await load();
+      // assign only: reading `notice` here would make the effect that calls refresh() depend on it
+      const n = await api.pendingNotice();
+      if (n) {
+        if (n.kind === 'damaged') [savedVersions, savedBackups] = await Promise.all([api.snapshots(), api.backups()]);
+        notice = n;
+      }
     } catch (e) {
       fail(String(e));
     }
@@ -92,6 +104,32 @@
     const mine = ++seq; // a slower older answer never replaces a newer one
     const got = await api.list(view, search, Math.max(sort, 0));
     if (mine === seq) cards = got;
+  }
+
+  const nameOf = (p: string) => p.split(/[\\/]/).pop() ?? p;
+  const folderOf = (p: string) => p.slice(0, Math.max(p.lastIndexOf('\\'), p.lastIndexOf('/')));
+
+  /** One of the ways out of a damaged library. On success the lock is gone; on failure the dialog stays. */
+  async function recover(job: () => Promise<string>) {
+    recovering = true;
+    try {
+      const msg = await job();
+      notice = null;
+      note(msg);
+      await refresh();
+    } catch (e) {
+      fail(String(e));
+    }
+    recovering = false;
+  }
+  async function chooseBackupFile(e: Event) {
+    const input = e.currentTarget as HTMLInputElement;
+    const f = input.files?.[0];
+    input.value = '';
+    if (f) {
+      const text = await f.text();
+      recover(() => api.restoreBackup(null, text));
+    }
   }
 
   /** Run a page change as a view transition (photo grows from its card), or plainly. */
@@ -504,6 +542,49 @@
   </Dialog>
 {/if}
 
+{#if notice?.kind === 'replaced'}
+  <Dialog title="Your library file was changed outside Recipe Box" onclose={() => (notice = null)}>
+    <p style="margin:0;color:var(--ink)">Another program changed or damaged the library file, so it couldn’t be read. It was kept as {nameOf(notice.kept)} in {folderOf(notice.kept)}, and the library you have open was saved in its place. Nothing shown here was lost.</p>
+    {#snippet actions()}
+      <button class="btn primary" onclick={() => (notice = null)}>OK</button>
+    {/snippet}
+  </Dialog>
+{:else if notice?.kind === 'recovered'}
+  <Dialog title="Recovered from the backup copy" onclose={() => (notice = null)}>
+    {#if notice.kept}
+      <p style="margin:0;color:var(--ink)">The main library file was damaged. It was kept as {nameOf(notice.kept)} in {folderOf(notice.kept)}, and your library was opened from its backup copy. The most recent changes may be missing.</p>
+    {:else}
+      <p style="margin:0;color:var(--ink)">The library file was missing, so Recipe Box restored its backup copy. The most recent changes may be missing.</p>
+    {/if}
+    {#snippet actions()}
+      <button class="btn primary" onclick={() => (notice = null)}>OK</button>
+    {/snippet}
+  </Dialog>
+{:else if notice?.kind === 'damaged'}
+  <!-- blocking: Esc and the backdrop leave it open, because nothing may be saved until a choice is made -->
+  <Dialog title="Your library file couldn’t be read" onclose={() => {}}>
+    {#if notice.kept}
+      <p style="margin:0;color:var(--ink)">Your damaged library file was kept as {nameOf(notice.kept)} in {folderOf(notice.kept)}. Nothing is saved until you choose how to continue.</p>
+    {:else}
+      <p style="margin:0;color:var(--ink)">Recipe Box couldn’t make a safety copy of {notice.file} yet, so the file is left exactly as it is. Each choice below tries the copy again first. Nothing is saved until you choose how to continue.</p>
+    {/if}
+    <div class="choices">
+      {#if savedVersions.length}
+        {@const v = savedVersions[0]}
+        <button class="btn" disabled={recovering} onclick={() => recover(() => api.rollback(v.path))}>Restore the newest saved version ({v.when})</button>
+      {/if}
+      {#if savedBackups.length}
+        {@const b = savedBackups[0]}
+        <button class="btn" disabled={recovering} onclick={() => recover(() => api.restoreBackup(b.path))}>Restore the newest backup ({b.when})</button>
+      {/if}
+      <button class="btn" disabled={recovering} onclick={() => backupPicker?.click()}>Choose a Backup File…</button>
+      <input bind:this={backupPicker} type="file" accept=".recipebox" hidden onchange={chooseBackupFile} />
+      <button class="btn" disabled={recovering} onclick={() => recover(() => api.startEmpty())}>Start an Empty Library</button>
+    </div>
+    {#snippet actions()}{/snippet}
+  </Dialog>
+{/if}
+
 {#if toast}
   <div class="toast" class:ok={toastOk} role={toastOk ? 'status' : 'alert'} transition:fly={{ y: 16, duration: 220 }}>
     <Icon name={toastOk ? 'check' : 'warn'} size={17} />
@@ -517,6 +598,8 @@
 {/if}
 
 <style>
+  .choices { display: flex; flex-direction: column; gap: 8px; }
+  .choices .btn { justify-content: flex-start; width: 100%; height: auto; min-height: 34px; padding-block: 7px; text-align: left; }
   .app { display: flex; height: 100%; }
   main { flex: 1; min-width: 0; overflow-y: auto; position: relative; scrollbar-gutter: stable; background: var(--page); }
 

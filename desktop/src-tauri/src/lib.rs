@@ -52,6 +52,16 @@ struct Overview {
     locked: Option<String>,
 }
 
+/// A one-time or standing message about the library file. `kept` is the verified copy's path, or ""
+/// when the library file was missing (recovered) or no copy could be made yet (damaged).
+#[derive(Serialize)]
+pub(crate) struct NoticeView {
+    /// recovered | replaced | damaged
+    kind: &'static str,
+    file: String,
+    kept: String,
+}
+
 #[derive(Serialize)]
 struct Pinned {
     id: u64,
@@ -331,6 +341,32 @@ pub(crate) fn mutate<T>(state: &Shared, f: impl FnOnce(&mut AppState) -> Result<
     })
 }
 
+/// Swap the whole library (restore a backup or a saved version, start empty). The only way out of
+/// the damaged state: it refuses unless the damaged file has a verified copy, runs `f` while the
+/// store is still read-only (so no "before restore" snapshot of the empty placeholder is taken),
+/// then unlocks and saves. The damaged file is overwritten only because its copy exists, and it
+/// never reaches `.bak` (the save gate sees the copied stamp).
+pub(crate) fn replace_library<T>(state: &Shared, f: impl FnOnce(&mut AppState) -> Result<T, String>) -> Result<T, String> {
+    if instance::is_running() {
+        return Err(CLASSIC_OPEN.into());
+    }
+    // Not through mutate on purpose: mutate refuses while the library is damaged and this is the
+    // only way out of that state. It keeps mutate's classic-window check, single lock and gated save.
+    let mut guard = state.lock().unwrap();
+    let st = &mut *guard;
+    st.store.can_replace()?;
+    if st.store.problem.is_none() {
+        if let Some(fresh) = st.store.reload() {
+            st.lib = fresh;
+        }
+    }
+    let out = f(st)?;
+    st.store.clear_damage();
+    st.undo = None;
+    st.store.save(&st.lib)?;
+    Ok(out)
+}
+
 /// [`mutate`] for the removals that set up Undo, and for Undo itself.
 pub(crate) fn mutate_keeping_undo<T>(state: &Shared, f: impl FnOnce(&mut AppState) -> Result<T, String>) -> Result<T, String> {
     if instance::is_running() {
@@ -503,6 +539,20 @@ fn add_meal(state: tauri::State<Shared>, recipe_id: u64, day: i32, kind: Option<
     })
 }
 
+/// What the page should tell the user about the library file, if anything. Recovered and replaced
+/// come once; damaged keeps coming until the user picks a way to recover.
+#[tauri::command]
+fn pending_notice(state: tauri::State<Shared>) -> Result<Option<NoticeView>, String> {
+    let mut s = state.lock().unwrap();
+    let main = storage::library_path(&s.store.dir).display().to_string();
+    let path = |p: Option<PathBuf>| p.map(|p| p.display().to_string()).unwrap_or_default();
+    Ok(s.store.take_notice().map(|n| match n {
+        storage::Notice::Recovered { kept } => NoticeView { kind: "recovered", file: main, kept: path(kept) },
+        storage::Notice::Replaced { kept } => NoticeView { kind: "replaced", file: main, kept: path(Some(kept)) },
+        storage::Notice::Damaged { file, kept } => NoticeView { kind: "damaged", file: path(Some(file)), kept: path(kept) },
+    }))
+}
+
 /// The picture's bytes arrive as the raw request body (not a JSON number array); the `stem`
 /// header names the file. Returns the new file name in the photos folder.
 #[tauri::command]
@@ -511,7 +561,11 @@ async fn add_photo(state: tauri::State<'_, Shared>, request: tauri::ipc::Request
         return Err("No picture was sent.".into());
     };
     let stem = request.headers().get("stem").and_then(|v| v.to_str().ok()).unwrap_or("photo").to_lowercase();
-    let dir = storage::photos_dir(&state.lock().unwrap().store.dir);
+    let dir = {
+        let s = state.lock().unwrap();
+        s.store.check_unlocked()?;
+        storage::photos_dir(&s.store.dir)
+    };
     storage::save_photo_bytes(bytes, &dir, &stem)
 }
 
@@ -638,6 +692,7 @@ pub fn run() {
             tidy,
             save_recipe,
             add_photo,
+            pending_notice,
             open_link,
             mica,
             set_pinned,
@@ -701,6 +756,7 @@ pub fn run() {
             settings::take_snapshot,
             settings::restore_backup,
             settings::rollback,
+            settings::start_empty,
             settings::send_all_to_tracker,
             settings::setup_inbox,
             settings::open_folder,
@@ -744,6 +800,30 @@ mod tests {
         assert_eq!(mutate(&shared, |_| Ok(())), Err(storage::DAMAGED.to_string()));
         assert_eq!(std::fs::read(&lib).unwrap(), b"{\"recipes\": [");
         assert!(!d.join("library.json.bak").exists());
+        let _ = std::fs::remove_dir_all(&d);
+    }
+
+    #[test]
+    fn recovery_unlocks_a_damaged_library() {
+        let d = tdir("unlock");
+        std::fs::write(d.join("library.json"), "{\"recipes\": [").unwrap();
+        let shared = Mutex::new(load_state(d.clone()));
+        replace_library(&shared, |st| {
+            st.lib = Library::default();
+            Ok(())
+        })
+        .unwrap();
+        assert!(shared.lock().unwrap().store.problem.is_none());
+        assert!(matches!(storage::Store::new(d.clone(), true).load(), storage::LoadOutcome::Loaded { .. }));
+        let c = damaged_copies(&d);
+        assert_eq!(c.len(), 1);
+        assert_eq!(std::fs::read(&c[0]).unwrap(), b"{\"recipes\": [");
+        assert!(!d.join("library.json.bak").exists(), "the damaged file never reaches .bak");
+        mutate(&shared, |st| {
+            st.lib.settings.recipe_sort = 1;
+            Ok(())
+        })
+        .unwrap();
         let _ = std::fs::remove_dir_all(&d);
     }
 

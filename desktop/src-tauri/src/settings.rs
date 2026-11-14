@@ -1,7 +1,7 @@
 //! Settings: sync, backup and restore, Version History, My Foods, health trackers, the Claude
 //! inbox and app info. Same rules as the classic Settings window.
 
-use crate::{mutate, AppState, Shared};
+use crate::{mutate, replace_library, AppState, Shared};
 use recipe_box::model::{self, Library, MyFood, UpdateChannel};
 use recipe_box::{cooking, health, importer, inbox, instance, labels, nutrition, selftest, storage};
 use serde::{Deserialize, Serialize};
@@ -136,7 +136,7 @@ pub(crate) async fn auto_sync(state: tauri::State<'_, Shared>) -> Result<Option<
 pub(crate) async fn backup_now(state: tauri::State<'_, Shared>) -> Result<String, String> {
     let (lib, photos) = {
         let s = state.lock().unwrap();
-        (s.lib.clone(), storage::photos_dir(&s.store.dir))
+        backup_parts(&s)?
     };
     tauri::async_runtime::spawn_blocking(move || {
         let p = storage::backup_with_photos(&lib, &storage::backups_dir(), Some(&photos)).map_err(|e| format!("Backup failed: {e}"))?;
@@ -147,6 +147,13 @@ pub(crate) async fn backup_now(state: tauri::State<'_, Shared>) -> Result<String
     })
     .await
     .map_err(|e| e.to_string())?
+}
+
+/// What a backup is made from. Refuses while the library is locked, so a backup of the empty
+/// placeholder of a damaged library can never become the newest backup.
+fn backup_parts(st: &AppState) -> Result<(Library, PathBuf), String> {
+    st.store.check_unlocked()?;
+    Ok((st.lib.clone(), storage::photos_dir(&st.store.dir)))
 }
 
 #[derive(Serialize)]
@@ -219,7 +226,7 @@ pub(crate) fn restore_backup(state: tauri::State<Shared>, path: Option<String>, 
         _ => return Err("Choose a backup first.".into()),
     };
     let b = storage::read_backup(&file)?;
-    mutate(&state, |st| {
+    replace_library(&state, |st| {
         st.store.snapshot(&st.lib, "before restore")?;
         let device = st.lib.settings.device_name.clone();
         storage::restore_photos(&b, &storage::photos_dir(&st.store.dir));
@@ -240,18 +247,32 @@ pub(crate) fn rollback(state: tauri::State<Shared>, path: String) -> Result<Stri
         return Err("That version isn't in Version History any more.".into());
     }
     let mut old = storage::load_snapshot(&p)?;
-    mutate(&state, |st| {
+    replace_library(&state, |st| {
         st.store.snapshot(&st.lib, "before rollback")?;
-        old.settings = st.lib.settings.clone();
+        // While recovering from damage the in-memory settings are defaults, so the snapshot keeps its own.
+        if !matches!(st.store.problem, Some(storage::Problem::Damaged { .. })) {
+            old.settings = st.lib.settings.clone();
+        }
         st.lib = old;
         settle(st);
         Ok("Rolled back".into())
     })
 }
 
+/// Start with an empty library (never the samples), after the damaged file has been kept.
+#[tauri::command]
+pub(crate) fn start_empty(state: tauri::State<Shared>) -> Result<String, String> {
+    replace_library(&state, |st| {
+        st.lib = Library::default();
+        settle(st);
+        Ok("Started an empty library".into())
+    })
+}
+
 /// Write a tracker file for every recipe (estimating nutrition where there is none yet).
 #[tauri::command]
 pub(crate) async fn send_all_to_tracker(state: tauri::State<'_, Shared>) -> Result<String, String> {
+    state.lock().unwrap().store.check_unlocked()?;
     let (recipes, svc, folder) = {
         let s = state.lock().unwrap();
         (s.lib.recipes.iter().filter(|r| !r.in_trash).cloned().collect::<Vec<_>>(), s.lib.settings.tracker_service.clone(), s.lib.settings.tracker_folder.clone())
@@ -409,4 +430,24 @@ pub(crate) fn merge_duplicates(state: tauri::State<Shared>) -> Result<String, St
             n => format!("Merged {n} duplicate recipes"),
         })
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn damaged_library_is_never_backed_up() {
+        let d = std::env::temp_dir().join(format!("rb-desktop-backup-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&d);
+        std::fs::create_dir_all(&d).unwrap();
+        std::fs::write(d.join("library.json"), "{\"recipes\": [").unwrap();
+        let mut store = storage::Store::new(d.clone(), false);
+        assert!(matches!(store.load(), storage::LoadOutcome::Damaged));
+        let st = AppState { lib: Library::default(), store, undo: None };
+        assert_eq!(backup_parts(&st).err(), Some(storage::DAMAGED.to_string()));
+        let ok = AppState { lib: Library::default(), store: storage::Store::new(d.clone(), false), undo: None };
+        assert!(backup_parts(&ok).is_ok());
+        let _ = std::fs::remove_dir_all(&d);
+    }
 }

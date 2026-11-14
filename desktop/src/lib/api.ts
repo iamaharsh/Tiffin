@@ -4,7 +4,14 @@ export type Category = { path: string; name: string; depth: number; label: numbe
 export type Overview = {
   classic_open: boolean; sort: number; categories: Category[]; counts: number[];
   pinned: { id: number; name: string }[]; lists: string[]; today: number;
+  /** why the library can't be changed (damaged file); null when it can */
+  locked: string | null;
 };
+/**
+ * Something to tell about the library file. `kept` is the safety copy's path; it is empty when
+ * the library file was missing (recovered) or no safety copy could be made yet (damaged).
+ */
+export type Notice = { kind: 'recovered' | 'replaced' | 'damaged'; file: string; kept: string };
 export type Card = {
   id: number;
   name: string;
@@ -143,6 +150,8 @@ export const snapshots = () => invoke<SavedVersion[]>('snapshots');
 export const takeSnapshot = () => invoke<void>('take_snapshot');
 export const restoreBackup = (path: string | null, text: string | null = null) => invoke<string>('restore_backup', { path, text });
 export const rollback = (path: string) => invoke<string>('rollback', { path });
+export const pendingNotice = () => invoke<Notice | null>('pending_notice');
+export const startEmpty = () => invoke<string>('start_empty');
 export const sendAllToTracker = () => invoke<string>('send_all_to_tracker');
 export const setupInbox = () => invoke<string>('setup_inbox');
 export const openFolder = (which: 'inbox' | 'backups' | 'tracker') => invoke<void>('open_folder', { which });
