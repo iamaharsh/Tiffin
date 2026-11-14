@@ -248,13 +248,17 @@ fn restore_file(state: &Shared, file: &Path) -> Result<String, String> {
 /// Roll back to a Version History snapshot; the current version is saved first and settings stay.
 #[tauri::command]
 pub(crate) fn rollback(state: tauri::State<Shared>, path: String) -> Result<String, String> {
-    let p = PathBuf::from(&path);
+    rollback_to(&state, &PathBuf::from(&path))
+}
+
+/// The rollback itself, split from the command so a test can drive it.
+fn rollback_to(state: &Shared, p: &Path) -> Result<String, String> {
     let known = state.lock().unwrap().store.snapshots().into_iter().any(|s| s.path == p);
     if !known {
         return Err("That version isn't in Version History any more.".into());
     }
-    let mut old = storage::load_snapshot(&p)?;
-    replace_library(&state, |st| {
+    let mut old = storage::load_snapshot(p)?;
+    replace_library(state, |st| {
         st.store.snapshot(&st.lib, "before rollback")?;
         // While recovering from damage the in-memory settings are defaults, so the snapshot keeps its own.
         if !matches!(st.store.problem, Some(storage::Problem::Damaged { .. })) {
@@ -269,7 +273,11 @@ pub(crate) fn rollback(state: tauri::State<Shared>, path: String) -> Result<Stri
 /// Start with an empty library (never the samples), after the damaged file has been kept.
 #[tauri::command]
 pub(crate) fn start_empty(state: tauri::State<Shared>) -> Result<String, String> {
-    replace_library(&state, |st| {
+    empty_library(&state)
+}
+
+fn empty_library(state: &Shared) -> Result<String, String> {
+    replace_library(state, |st| {
         st.lib = Library::default();
         settle(st);
         Ok("Started an empty library".into())
@@ -479,12 +487,18 @@ mod tests {
         for _ in 0..2 {
             assert_eq!(restore_file(&shared, &p), Err(storage::NEWER_BACKUP.to_string()));
         }
-        // snapshot refusal goes here (Task 2)
+        let snap = d.join("history").join("snapshot-1.json");
+        std::fs::create_dir_all(snap.parent().unwrap()).unwrap();
+        std::fs::write(&snap, format!("{{\"taken\": 1, \"reason\": \"from a newer build\", \"library\": {{\"format\": {}}}}}", model::LIBRARY_FORMAT + 1)).unwrap();
+        for _ in 0..2 {
+            assert_eq!(rollback_to(&shared, &snap), Err(storage::NEWER_BACKUP.to_string()));
+        }
 
         assert_eq!(std::fs::read(d.join("library.json")).unwrap(), main);
         assert_eq!(std::fs::read(d.join("library.json.bak")).unwrap(), bak);
         let g = shared.lock().unwrap();
-        assert_eq!(g.store.snapshots().len(), snaps);
+        assert_eq!(g.store.snapshots().len(), snaps + 1); // only the planted file
+        assert!(g.store.snapshots().iter().all(|s| s.reason != "before restore" && s.reason != "before rollback"));
         assert_eq!(g.lib.recipes.len(), recipes);
         assert!(g.store.problem.is_none());
         drop(g);
@@ -492,5 +506,36 @@ mod tests {
         let ok = storage::backup_to(&model::sample_library(model::today()), &d.join("current")).unwrap();
         assert!(restore_file(&shared, &ok).unwrap().starts_with("Restored"));
         let _ = std::fs::remove_dir_all(&d);
+    }
+
+    #[test]
+    fn start_empty_only_unlocks_a_damaged_library() {
+        let d = std::env::temp_dir().join(format!("rb-desktop-empty-ok-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&d);
+        std::fs::create_dir_all(&d).unwrap();
+        drop(crate::load_state(d.clone()));
+        let shared = std::sync::Mutex::new(crate::load_state(d.clone()));
+        let main = std::fs::read(d.join("library.json")).unwrap();
+        let recipes = shared.lock().unwrap().lib.recipes.len();
+        assert!(recipes > 0);
+        let err = empty_library(&shared).unwrap_err();
+        assert!(err.contains("only for a library file that couldn't be read"), "{err}");
+        assert_eq!(std::fs::read(d.join("library.json")).unwrap(), main);
+        assert_eq!(shared.lock().unwrap().lib.recipes.len(), recipes);
+
+        let d2 = std::env::temp_dir().join(format!("rb-desktop-empty-bad-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&d2);
+        std::fs::create_dir_all(&d2).unwrap();
+        std::fs::write(d2.join("library.json"), "{\"recipes\": [").unwrap();
+        let shared2 = std::sync::Mutex::new(crate::load_state(d2.clone()));
+        assert_eq!(empty_library(&shared2), Ok("Started an empty library".to_string()));
+        {
+            let g = shared2.lock().unwrap();
+            assert!(g.store.problem.is_none());
+            assert!(g.lib.recipes.is_empty());
+        }
+        assert!(matches!(storage::Store::new(d2.clone(), true).load(), storage::LoadOutcome::Loaded { .. }));
+        let _ = std::fs::remove_dir_all(&d);
+        let _ = std::fs::remove_dir_all(&d2);
     }
 }
