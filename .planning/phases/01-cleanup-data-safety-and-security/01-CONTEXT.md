@@ -6,7 +6,7 @@
 <domain>
 ## Phase Boundary
 
-The Tauri desktop app becomes the only front end (egui app, `main.rs`, `ui/`, eframe/rfd deleted). The library is never overwritten by sample data, by a damaged-file rotation, or by an older build re-saving a newer file. Imported URLs can only be http/https web addresses and cannot reach local files, local networks, or act as curl options. Requirements: CLEAN-01..05, SAFE-01..05, SEC-01..03. Plan order is fixed by ROADMAP.md (01-01 load states, 01-02 download function + OCR, 01-03 egui removal after 01-01).
+The Tauri desktop app becomes the only front end (egui app, `main.rs`, `ui/`, eframe/rfd deleted). The library is never overwritten by sample data, by a damaged-file rotation, or by an older build re-saving a newer file. Imported URLs can only be http/https web addresses and cannot reach local files, local networks, or act as curl options. Requirements: CLEAN-01..05, SAFE-01..05, SEC-01..03. Plan order is fixed by ROADMAP.md (01-01 load states, 01-02 newer-version guard, 01-03 download function + OCR, 01-04 to 01-06 egui removal after 01-01 to 01-03, 01-07 skill, docs and UI review).
 
 </domain>
 
@@ -31,6 +31,7 @@ The Tauri desktop app becomes the only front end (egui app, `main.rs`, `ui/`, ef
 - **D-08:** On start, the desktop app finds Desktop and Start-menu "Recipe Box" shortcuts that point at the old `recipe_box.exe` and **repoints them at itself** (reuse `shortcut::shortcut_places`). Leave shortcuts that point elsewhere alone.
 - **D-09:** Add a `--self-test` flag to the desktop exe that runs `selftest::run_all`, prints the results and exits with code 1 on any failure. The Settings button stays.
 - **D-10:** Drop `--screenshot` with the egui window. No replacement this phase.
+- **D-19:** Drop the classic `--view` and `--create-shortcut` flags with `main.rs`. Recipe Box no longer creates desktop shortcuts itself; the installer does (D-08 repointing stays) (user approved 2026-11-14).
 
 ### Import refusals and limits (SEC-01..02)
 - **D-11:** Allow `http` and `https`; refuse every other scheme (file, ftp, data, and so on). A bare domain still gets `https://` added, as today.
@@ -52,7 +53,7 @@ The Tauri desktop app becomes the only front end (egui app, `main.rs`, `ui/`, ef
 **Downstream agents MUST read these before planning or implementing.**
 
 ### Scope and requirements
-- `.planning/ROADMAP.md` (Phase 1): goal, success criteria, the 3-plan breakdown and the plan order
+- `.planning/ROADMAP.md` (Phase 1): goal, success criteria, the plan breakdown and the plan order
 - `.planning/REQUIREMENTS.md`: CLEAN-01..05, SAFE-01..05, SEC-01..03
 - `.planning/PROJECT.md`: the Key Decisions table (delete egui, Tiffin naming) and the constraints (data safety, security)
 

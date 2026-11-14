@@ -25,20 +25,34 @@ Decimal phases appear between their surrounding integers in numeric order.
 **Depends on**: Nothing (first phase)
 **Requirements**: CLEAN-01, CLEAN-02, CLEAN-03, CLEAN-04, CLEAN-05, SAFE-01, SAFE-02, SAFE-03, SAFE-04, SAFE-05, SEC-01, SEC-02, SEC-03
 **Success Criteria** (what must be TRUE):
-  1. With `library.json` missing, the app starts a fresh library. With it truncated or garbled, the app keeps the file under a dated name, shows a message with its location and never saves sample data over it. With a damaged main file and a good `library.json.bak`, the app recovers from the backup and says so.
+  1. With neither `library.json` nor `library.json.bak` present (a first run), the app starts a fresh library. With `library.json` missing or damaged and a good `library.json.bak`, the app recovers from the backup and says so. With it truncated or garbled and no good backup, the app keeps the file under a dated name, shows a message with its location and never saves sample data over it.
   2. A library written by a newer version opens read-only with an explanation and is not re-saved. The data folder stays `%APPDATA%\RecipeBox\`.
   3. Importing from a `file:///` or `ftp://` link, a link that starts with `-`, or a page that redirects to `file://` is refused with a message. Normal http/https recipe pages and photos still import, and label photos whose paths contain spaces or quotes still read correctly.
   4. The egui app no longer exists: `app/` builds as a library with no egui, eframe or rfd. The "classic window open" banner and the read-only lock-out are gone, and the repository has a root `.gitignore`.
   5. After `cargo clean`, a recipe sent by Claude through the inbox folder or `--import` still arrives in the desktop app, and all crate and desktop tests pass, including the grocery tests moved out of `app/src/ui/`.
-**Plans**: 4 plans
+**Plans**: 7 plans
 **Research**: Not needed. The research already contains the code-level removal order.
-**Order inside phase**: 01-03 (egui removal) starts only after 01-01 (four-state load) has landed. Take a safety copy of `%APPDATA%\RecipeBox\` before any change.
+**Order inside phase**: the egui removal (01-04, 01-05, 01-06, in that order) starts only after 01-01 (load states), 01-02 (newer-version guard) and 01-03 (download function) have landed. Take a safety copy of `%APPDATA%\RecipeBox\` before any change.
 
 Plans:
-- [ ] 01-01-PLAN.md (wave 1): Safety copy of the data folder, root `.gitignore` and a baseline commit; four-state `Store::load` (Missing / Loaded / Damaged / TooNew) with quarantine, `.bak` rules, the schema-number guard (a decision checkpoint first) and the user-facing messages
-- [ ] 01-02-PLAN.md (wave 2): One validated download function in `importer` (http/https only, `--proto`, `--proto-redir`, `--` separator, local-network refusal on every redirect, size and redirect limits); the OCR helper gets the image path from an environment variable; tests for each rejected case
-- [ ] 01-03-PLAN.md (wave 3): egui removal in order: retarget the Claude inbox flow, `--self-test` and old shortcuts, remove `is_running()` and the second-writer reload, delete `ui/` and `main.rs`, move the tests, check the Claude flow after `cargo clean`
-- [ ] 01-04-PLAN.md (wave 4): point the `recipe-box` Claude skill at the desktop exe, update the codebase docs and desktop/README.md, and run the finishing UI review (web-design-guidelines plus Impeccable) on the phase's Svelte changes
+**Wave 1**
+- [ ] 01-01-PLAN.md (wave 1): Safety copy of the data folder, root `.gitignore` and a baseline commit; `Store::load` with the Missing / Loaded / Damaged states, verified quarantine copies, `.bak` rules, the lock and its messages, the recovery commands and the two dialogs
+
+**Wave 2** *(blocked on Wave 1 completion)*
+- [ ] 01-02-PLAN.md (wave 2): The TooNew state: a library (or `.bak`) whose `format` is newer than this build opens read-only with a banner and is never re-saved; inbox and `--import` drops wait in the inbox
+- [ ] 01-03-PLAN.md (wave 2): One validated download function in `importer` (http/https only, `--proto`, `--proto-redir`, `--` separator, local-network refusal on every redirect, size and redirect limits); the OCR helper gets the image path from an environment variable; tests for each rejected case
+
+**Wave 3** *(blocked on Wave 2 completion)*
+- [ ] 01-04-PLAN.md (wave 3): egui removal, part 1: the desktop exe takes over `--import`, `--self-test`, the inbox README and the old shortcuts; remove `is_running()`, the classic banner and the second-writer reload; port the classic window's start-up jobs
+
+**Wave 4** *(blocked on Wave 3 completion)*
+- [ ] 01-05-PLAN.md (wave 4): egui removal, part 2: move the grocery tests out of `ui/`, delete `main.rs` and `instance.rs`, drop the `egui` feature, eframe and rfd, and the classic-only shortcut code, so `app/` is a library
+
+**Wave 5** *(blocked on Wave 4 completion)*
+- [ ] 01-06-PLAN.md (wave 5): egui removal, part 3: delete `app/src/ui/` and check the Claude flow and all tests after `cargo clean`
+
+**Wave 6** *(blocked on Wave 5 completion)*
+- [ ] 01-07-PLAN.md (wave 6): point the `recipe-box` Claude skill at the desktop exe, update the codebase docs and desktop/README.md, and run the finishing UI review (web-design-guidelines plus Impeccable) on the phase's Svelte changes
 
 ### Phase 2: Tracker Data and Food Database
 **Goal**: The tracker has a safe place to keep its data and an offline food database the user can search. Storage, dates and nutrient rules are settled before any diary data exists.
@@ -124,7 +138,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Cleanup, Data Safety and Security | 0/4 | Not started | - |
+| 1. Cleanup, Data Safety and Security | 0/7 | Not started | - |
 | 2. Tracker Data and Food Database | 0/3 | Not started | - |
 | 3. Food Diary | 0/3 | Not started | - |
 | 4. Targets, Exercise and Body | 0/3 | Not started | - |
