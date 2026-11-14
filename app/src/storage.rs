@@ -1225,7 +1225,34 @@ mod tests {
         };
         fs::write(main_of(&d), newer_text()).unwrap();
         assert_eq!(st.save(&lib), Err(READ_ONLY.to_string()));
+        // the save locks the store like a load does: the banner shows and later changes are refused up front
+        assert_eq!(st.problem, Some(Problem::TooNew { found: "9.0.0".into(), partial: true }));
+        assert!(st.read_only);
+        assert_eq!(st.check_unlocked(), Err(READ_ONLY.to_string()));
+        assert_eq!(st.can_replace(), Err(READ_ONLY.to_string()));
+        assert!(st.problem.as_ref().unwrap().banner().contains("9.0.0"));
+        assert_eq!(st.save(&lib), Ok(())); // the read-only no-op: writes nothing
         assert_eq!(fs::read(main_of(&d)).unwrap(), newer_text().as_bytes());
+        assert!(!bak_of(&d).exists());
+        let _ = fs::remove_dir_all(&d);
+    }
+
+    #[test]
+    fn unreadable_sync_file_is_not_overwritten() {
+        let d = tdir("unreadablesync");
+        let shared = d.join("shared");
+        let mut st = Store::new(d.clone(), false);
+        let mut lib = good(2);
+        lib.settings.sync_folder = shared.to_string_lossy().to_string();
+        assert_eq!(sync_folder(&mut lib, &mut st).unwrap().pushed, 2); // a missing sync file is a first sync
+        assert!(shared.join(SYNC_FILE).exists());
+        fs::write(shared.join(SYNC_FILE), [0xff, 0xfe, b'{']).unwrap(); // exists, but isn't text
+        let before = fs::read(shared.join(SYNC_FILE)).unwrap();
+        let err = sync_folder(&mut lib, &mut st).unwrap_err();
+        assert!(err.contains("Can't read the sync file"), "{err}");
+        assert_eq!(fs::read(shared.join(SYNC_FILE)).unwrap(), before);
+        assert_eq!(lib.recipes.len(), 2);
+        assert!(!shared.join("recipe-box-sync.json.bak").exists());
         let _ = fs::remove_dir_all(&d);
     }
 
