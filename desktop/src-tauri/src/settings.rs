@@ -1,0 +1,412 @@
+//! Settings: sync, backup and restore, Version History, My Foods, health trackers, the Claude
+//! inbox and app info. Same rules as the classic Settings window.
+
+use crate::{mutate, AppState, Shared};
+use recipe_box::model::{self, Library, MyFood, UpdateChannel};
+use recipe_box::{cooking, health, importer, inbox, instance, labels, nutrition, selftest, storage};
+use serde::{Deserialize, Serialize};
+use std::path::{Path, PathBuf};
+
+#[derive(Serialize)]
+pub(crate) struct Info {
+    version: &'static str,
+    sync_folder: String,
+    auto_sync: bool,
+    device_name: String,
+    last_sync: Option<String>,
+    /// suggested sync folders that exist on this computer
+    onedrive: Option<String>,
+    dropbox: Option<String>,
+    backups_dir: String,
+    tracker_service: String,
+    tracker_folder: String,
+    tracker_default: String,
+    tracker_auto_send: bool,
+    services: &'static [&'static str],
+    service_url: &'static str,
+    beta: bool,
+    remind_after: Option<String>,
+    inbox_dir: String,
+    inbox_ready: bool,
+    instructions: String,
+    recipes: usize,
+    favorites: usize,
+}
+
+#[tauri::command]
+pub(crate) fn settings_info(state: tauri::State<Shared>) -> Info {
+    let s = state.lock().unwrap();
+    let set = &s.lib.settings;
+    let onedrive = ["OneDrive", "OneDriveConsumer"].iter().find_map(|v| std::env::var(v).ok()).map(|p| Path::new(&p).join("Recipe Box").display().to_string());
+    let dropbox = storage::documents_dir().parent().map(|h| h.join("Dropbox")).filter(|d| d.exists()).map(|d| d.join("Recipe Box").display().to_string());
+    let dir = inbox::inbox_dir();
+    Info {
+        version: model::APP_VERSION,
+        sync_folder: set.sync_folder.clone(),
+        auto_sync: set.auto_sync,
+        device_name: set.device_name.clone(),
+        last_sync: set.last_sync.map(storage::fmt_stamp),
+        onedrive,
+        dropbox,
+        backups_dir: storage::backups_dir().display().to_string(),
+        tracker_service: set.tracker_service.clone(),
+        tracker_folder: set.tracker_folder.clone(),
+        tracker_default: health::default_folder(&set.tracker_service).display().to_string(),
+        tracker_auto_send: set.tracker_auto_send,
+        services: health::SERVICES,
+        service_url: health::service_url(&set.tracker_service),
+        beta: set.update_channel == UpdateChannel::Beta,
+        remind_after: set.update_remind_after.map(storage::fmt_stamp),
+        inbox_ready: dir.join(inbox::README_NAME).exists(),
+        inbox_dir: dir.display().to_string(),
+        instructions: inbox::claude_instructions(),
+        recipes: s.lib.recipes.iter().filter(|r| !r.in_trash).count(),
+        favorites: s.lib.recipes.iter().filter(|r| r.favorite && !r.in_trash).count(),
+    }
+}
+
+/// One settings change; only the fields sent are touched.
+#[derive(Deserialize, Default)]
+#[serde(default)]
+pub(crate) struct Change {
+    sync_folder: Option<String>,
+    auto_sync: Option<bool>,
+    device_name: Option<String>,
+    tracker_service: Option<String>,
+    tracker_folder: Option<String>,
+    tracker_auto_send: Option<bool>,
+    beta: Option<bool>,
+    remind_later: bool,
+}
+
+#[tauri::command]
+pub(crate) fn set_settings(state: tauri::State<Shared>, change: Change) -> Result<(), String> {
+    mutate(&state, |st| {
+        let set = &mut st.lib.settings;
+        if let Some(v) = change.sync_folder {
+            set.sync_folder = v.trim().to_string();
+        }
+        if let Some(v) = change.auto_sync {
+            set.auto_sync = v;
+        }
+        if let Some(v) = change.device_name.filter(|v| !v.trim().is_empty()) {
+            set.device_name = v.trim().to_string();
+        }
+        if let Some(v) = change.tracker_service.filter(|v| health::SERVICES.contains(&v.as_str())) {
+            set.tracker_service = v;
+        }
+        if let Some(v) = change.tracker_folder {
+            set.tracker_folder = v.trim().to_string();
+        }
+        if let Some(v) = change.tracker_auto_send {
+            set.tracker_auto_send = v;
+        }
+        if let Some(b) = change.beta {
+            set.update_channel = if b { UpdateChannel::Beta } else { UpdateChannel::Stable };
+        }
+        if change.remind_later {
+            set.update_remind_after = Some(model::now_secs() + storage::UPDATE_REMIND_DAYS * 86_400);
+        }
+        Ok(())
+    })
+}
+
+/// Sync with the shared folder now (a snapshot is taken first, inside storage::sync_folder).
+#[tauri::command]
+pub(crate) async fn sync_now(state: tauri::State<'_, Shared>) -> Result<String, String> {
+    mutate(&state, |st| storage::sync_folder(&mut st.lib, &mut st.store).map(|r| r.message))
+}
+
+/// The automatic sync the page runs at start and every few minutes: nothing happens unless a
+/// folder is set and auto-sync is on, or while the classic window (which syncs itself) is open.
+#[tauri::command]
+pub(crate) async fn auto_sync(state: tauri::State<'_, Shared>) -> Result<Option<String>, String> {
+    let on = {
+        let s = state.lock().unwrap();
+        !s.lib.settings.sync_folder.trim().is_empty() && s.lib.settings.auto_sync
+    };
+    if !on || instance::is_running() {
+        return Ok(None);
+    }
+    sync_now(state).await.map(Some)
+}
+
+/// One-file backup in Documents\Recipe Box Backups, plus a copy in the sync folder if set.
+#[tauri::command]
+pub(crate) async fn backup_now(state: tauri::State<'_, Shared>) -> Result<String, String> {
+    let (lib, photos) = {
+        let s = state.lock().unwrap();
+        (s.lib.clone(), storage::photos_dir(&s.store.dir))
+    };
+    tauri::async_runtime::spawn_blocking(move || {
+        let p = storage::backup_with_photos(&lib, &storage::backups_dir(), Some(&photos)).map_err(|e| format!("Backup failed: {e}"))?;
+        if !lib.settings.sync_folder.is_empty() {
+            let _ = storage::backup_with_photos(&lib, Path::new(&lib.settings.sync_folder), Some(&photos));
+        }
+        Ok(format!("Backed up to {}", p.display()))
+    })
+    .await
+    .map_err(|e| e.to_string())?
+}
+
+#[derive(Serialize)]
+pub(crate) struct Saved {
+    path: String,
+    when: String,
+    recipes: usize,
+    /// snapshots only
+    reason: String,
+    favorites: usize,
+}
+
+fn sync_dirs(lib: &Library) -> Vec<PathBuf> {
+    Some(&lib.settings.sync_folder).filter(|s| !s.is_empty()).map(PathBuf::from).into_iter().collect()
+}
+
+#[tauri::command]
+pub(crate) fn backups(state: tauri::State<Shared>) -> Vec<Saved> {
+    let extra = sync_dirs(&state.lock().unwrap().lib);
+    storage::list_backups(&extra)
+        .into_iter()
+        .take(15)
+        .map(|(p, created, n)| Saved { path: p.display().to_string(), when: storage::fmt_stamp(created), recipes: n, reason: String::new(), favorites: 0 })
+        .collect()
+}
+
+#[tauri::command]
+pub(crate) fn snapshots(state: tauri::State<Shared>) -> Vec<Saved> {
+    let s = state.lock().unwrap();
+    s.store
+        .snapshots()
+        .into_iter()
+        .take(40)
+        .map(|x| Saved { path: x.path.display().to_string(), when: storage::fmt_stamp(x.taken), recipes: x.recipes, reason: x.reason, favorites: x.favorites })
+        .collect()
+}
+
+#[tauri::command]
+pub(crate) fn take_snapshot(state: tauri::State<Shared>) -> Result<(), String> {
+    let mut g = state.lock().unwrap();
+    let st = &mut *g;
+    st.store.snapshot(&st.lib, "taken by you")
+}
+
+/// Things every whole-library swap needs afterwards.
+fn settle(st: &mut AppState) {
+    st.lib.ensure_cuisines();
+    model::assign_label_colors(&mut st.lib);
+    nutrition::set_my_foods(&st.lib.my_foods);
+}
+
+/// Restore a backup file: from the list above, or a file the person picked (its text).
+/// The current library goes to Version History first; this device keeps its name.
+#[tauri::command]
+pub(crate) fn restore_backup(state: tauri::State<Shared>, path: Option<String>, text: Option<String>) -> Result<String, String> {
+    let file = match (path, text) {
+        (Some(p), _) => {
+            let p = PathBuf::from(p);
+            let known = storage::list_backups(&sync_dirs(&state.lock().unwrap().lib)).into_iter().any(|(b, _, _)| b == p);
+            if !known {
+                return Err("That backup isn't in the list any more.".into());
+            }
+            p
+        }
+        (None, Some(t)) => {
+            let p = std::env::temp_dir().join(format!("recipe-box-restore.{}", storage::BACKUP_EXT));
+            std::fs::write(&p, t).map_err(|e| e.to_string())?;
+            p
+        }
+        _ => return Err("Choose a backup first.".into()),
+    };
+    let b = storage::read_backup(&file)?;
+    mutate(&state, |st| {
+        st.store.snapshot(&st.lib, "before restore")?;
+        let device = st.lib.settings.device_name.clone();
+        storage::restore_photos(&b, &storage::photos_dir(&st.store.dir));
+        st.lib = b.library.clone();
+        st.lib.settings.device_name = device;
+        st.lib.app_version = model::APP_VERSION.into();
+        settle(st);
+        Ok(format!("Restored {} recipes", st.lib.recipes.len()))
+    })
+}
+
+/// Roll back to a Version History snapshot; the current version is saved first and settings stay.
+#[tauri::command]
+pub(crate) fn rollback(state: tauri::State<Shared>, path: String) -> Result<String, String> {
+    let p = PathBuf::from(&path);
+    let known = state.lock().unwrap().store.snapshots().into_iter().any(|s| s.path == p);
+    if !known {
+        return Err("That version isn't in Version History any more.".into());
+    }
+    let mut old = storage::load_snapshot(&p)?;
+    mutate(&state, |st| {
+        st.store.snapshot(&st.lib, "before rollback")?;
+        old.settings = st.lib.settings.clone();
+        st.lib = old;
+        settle(st);
+        Ok("Rolled back".into())
+    })
+}
+
+/// Write a tracker file for every recipe (estimating nutrition where there is none yet).
+#[tauri::command]
+pub(crate) async fn send_all_to_tracker(state: tauri::State<'_, Shared>) -> Result<String, String> {
+    let (recipes, svc, folder) = {
+        let s = state.lock().unwrap();
+        (s.lib.recipes.iter().filter(|r| !r.in_trash).cloned().collect::<Vec<_>>(), s.lib.settings.tracker_service.clone(), s.lib.settings.tracker_folder.clone())
+    };
+    let svc2 = svc.clone();
+    let done = tauri::async_runtime::spawn_blocking(move || {
+        let mut done = vec![];
+        for mut r in recipes {
+            let calc = r.nutrition.is_none().then(|| nutrition::calculate(&r).total);
+            if calc.is_some() {
+                r.nutrition = calc.clone();
+            }
+            if health::export(&r, &svc2, &folder).is_ok() {
+                done.push((r.id, calc));
+            }
+        }
+        done
+    })
+    .await
+    .map_err(|e| e.to_string())?;
+    let n = done.len();
+    let _ = mutate(&state, |st| {
+        let t = model::now_secs();
+        for (id, calc) in done {
+            if let Some(r) = st.lib.recipe_mut(id) {
+                r.sent_to_tracker = Some(t);
+                if r.nutrition.is_none() {
+                    r.nutrition = calc;
+                }
+            }
+        }
+        Ok(())
+    });
+    Ok(format!("Prepared {n} recipe{} for {svc}", if n == 1 { "" } else { "s" }))
+}
+
+#[tauri::command]
+pub(crate) fn setup_inbox() -> Result<String, String> {
+    inbox::setup_inbox().map(|d| format!("Inbox ready: {}", d.display()))
+}
+
+/// Open one of the app's own folders in Explorer (only these, never a path from the page).
+#[tauri::command]
+pub(crate) fn open_folder(state: tauri::State<Shared>, which: String) -> Result<(), String> {
+    let dir = match which.as_str() {
+        "inbox" => inbox::inbox_dir(),
+        "backups" => storage::backups_dir(),
+        "tracker" => {
+            let set = &state.lock().unwrap().lib.settings;
+            if set.tracker_folder.is_empty() { health::default_folder(&set.tracker_service) } else { PathBuf::from(&set.tracker_folder) }
+        }
+        _ => return Err("Unknown folder.".into()),
+    };
+    std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
+    cooking::open_external(&dir.display().to_string()).then_some(()).ok_or_else(|| "Couldn't open the folder.".into())
+}
+
+// ---- My Foods ----
+
+#[tauri::command]
+pub(crate) fn my_foods(state: tauri::State<Shared>) -> Vec<MyFood> {
+    state.lock().unwrap().lib.my_foods.clone()
+}
+
+/// Add or replace a food (same name replaces), then re-estimate every recipe not typed in by hand.
+#[tauri::command]
+pub(crate) fn save_my_food(state: tauri::State<Shared>, food: MyFood) -> Result<(), String> {
+    if food.name.trim().is_empty() {
+        return Err("Give the food a name.".into());
+    }
+    mutate(&state, |st| {
+        nutrition::save_my_food(&mut st.lib, MyFood { name: food.name.trim().to_string(), ..food });
+        Ok(())
+    })
+}
+
+#[tauri::command]
+pub(crate) fn delete_my_food(state: tauri::State<Shared>, id: u64) -> Result<(), String> {
+    mutate(&state, |st| {
+        st.lib.my_foods.retain(|f| f.id != id);
+        nutrition::refresh_estimates(&mut st.lib);
+        Ok(())
+    })
+}
+
+/// What a product link, barcode or label photo filled in; the page merges it into the open form.
+#[derive(Serialize)]
+pub(crate) struct Guess {
+    food: MyFood,
+    source: String,
+    missing: Vec<&'static str>,
+}
+
+impl From<labels::LabelGuess> for Guess {
+    fn from(g: labels::LabelGuess) -> Self {
+        Guess { food: g.food, source: g.source, missing: g.missing }
+    }
+}
+
+/// A product link or a barcode (Open Food Facts) → label numbers. Goes online.
+#[tauri::command]
+pub(crate) async fn label_lookup(input: String) -> Result<Guess, String> {
+    tauri::async_runtime::spawn_blocking(move || labels::lookup(input.trim()).map(Guess::from)).await.map_err(|e| e.to_string())?
+}
+
+/// A photo of the Nutrition Facts panel (raw bytes, `name` header) → label numbers, read
+/// offline with Windows' own text recognition.
+#[tauri::command]
+pub(crate) async fn label_photo(request: tauri::ipc::Request<'_>) -> Result<Guess, String> {
+    let tauri::ipc::InvokeBody::Raw(bytes) = request.body() else {
+        return Err("No picture was sent.".into());
+    };
+    let name: String = request.headers().get("name").and_then(|v| v.to_str().ok()).unwrap_or("label").chars().filter(|c| c.is_alphanumeric() || " .-_".contains(*c)).take(60).collect();
+    let tmp = std::env::temp_dir().join(format!("recipebox-label-in-{}", std::process::id()));
+    std::fs::write(&tmp, bytes).map_err(|e| e.to_string())?;
+    let res = tauri::async_runtime::spawn_blocking({
+        let tmp = tmp.clone();
+        move || labels::from_photo(&tmp)
+    })
+    .await
+    .map_err(|e| e.to_string())?;
+    let _ = std::fs::remove_file(&tmp);
+    let mut g = res?;
+    g.source = format!("Photo of the label ({name})");
+    Ok(g.into())
+}
+
+#[derive(Serialize)]
+pub(crate) struct Check {
+    group: &'static str,
+    name: String,
+    passed: bool,
+    detail: String,
+}
+
+/// The release checks (timers, step-by-step, video links, site rules, the ingredient reader,
+/// data safety), run against the sample library so nothing of the person's is touched.
+#[tauri::command]
+pub(crate) async fn self_tests(state: tauri::State<'_, Shared>) -> Result<Vec<Check>, String> {
+    let mut lib = model::sample_library(model::today());
+    lib.rule_overrides = state.lock().unwrap().lib.rule_overrides.clone();
+    tauri::async_runtime::spawn_blocking(move || selftest::run_all(&lib).into_iter().map(|r| Check { group: r.group, name: r.name, passed: r.passed, detail: r.detail }).collect())
+        .await
+        .map_err(|e| e.to_string())
+}
+
+/// Merge every duplicate recipe into its older copy (a Version History snapshot first).
+#[tauri::command]
+pub(crate) fn merge_duplicates(state: tauri::State<Shared>) -> Result<String, String> {
+    mutate(&state, |st| {
+        st.store.snapshot(&st.lib, "before merging duplicates")?;
+        Ok(match importer::merge_all_duplicates(&mut st.lib) {
+            0 => "No duplicates found".into(),
+            1 => "Merged 1 duplicate recipe".into(),
+            n => format!("Merged {n} duplicate recipes"),
+        })
+    })
+}

@@ -1,0 +1,1133 @@
+//! Automatic nutrition from the ingredient list.
+//!
+//! Food values come from the official food-composition databases, bundled so it works offline
+//! (data/foods.tsv, built by tools/build_foods.py):
+//!   * USDA FoodData Central — Foundation Foods and SR Legacy
+//!   * Health Canada — Canadian Nutrient File 2015
+//! Each ingredient line is matched to the closest food (your own "My Foods" from package labels
+//! first, then a short list of hand-checked matches for common recipe wording, then a scored
+//! search of the whole database), weighed in grams using the database's own portion weights
+//! (cup, tbsp, medium, slice…), and added up.
+
+use std::collections::HashMap;
+use std::sync::{OnceLock, RwLock};
+
+use crate::ingredients::{self, parse_ingredient, ParsedIngredient};
+use crate::model::{now_secs, Library, MyFood, Nutrition, Recipe};
+
+/// Bump when the database or matching changes enough that saved estimates should be redone.
+pub const ESTIMATOR_VERSION: u32 = 2;
+
+#[allow(dead_code)]
+pub struct DbFood {
+    pub id: &'static str,
+    pub source: char,
+    pub name: &'static str,
+    pub per100: [f32; 7],
+    /// grams per millilitre, from the database's cup/tbsp/ml portions
+    pub density: Option<f32>,
+    /// grams for one "medium", "large", "slice", "clove", "scoop"…
+    pub counts: Vec<(&'static str, f32)>,
+    tokens: Vec<String>,
+    head: Vec<String>,
+}
+
+/// Grams for one `key` ("steak", "drumstick", "each"), from this food or, when its own entry
+/// lists none (Foundation Foods rarely do), from the closest food with the same heading.
+fn count_like(f: &DbFood, key: &str) -> Option<f32> {
+    if let Some(g) = f.count(key) {
+        return Some(g);
+    }
+    let d = db();
+    let mut best: Option<(usize, f32)> = None;
+    for o in d.by_token.get(f.head.first()?)?.iter().map(|&i| &d.foods[i]) {
+        if o.head != f.head {
+            continue;
+        }
+        let Some(g) = o.count(key) else { continue };
+        let overlap = o.tokens.iter().filter(|t| f.tokens.contains(t)).count();
+        if best.map(|b| overlap > b.0).unwrap_or(true) {
+            best = Some((overlap, g));
+        }
+    }
+    best.map(|b| b.1)
+}
+
+impl DbFood {
+    pub fn source_name(&self) -> &'static str {
+        match self.source {
+            'F' => "USDA Foundation Foods",
+            'S' => "USDA SR Legacy",
+            _ => "Canadian Nutrient File",
+        }
+    }
+    fn count(&self, k: &str) -> Option<f32> {
+        self.counts.iter().find(|(n, _)| *n == k).map(|(_, g)| *g)
+    }
+}
+
+struct Db {
+    foods: Vec<DbFood>,
+    by_token: HashMap<String, Vec<usize>>,
+}
+
+static DB: OnceLock<Db> = OnceLock::new();
+static MY_FOODS: RwLock<Vec<MyFood>> = RwLock::new(Vec::new());
+
+fn keyw(s: &str) -> Vec<String> {
+    ingredients::match_key(s).split(' ').filter(|w| !w.is_empty()).map(|w| w.to_string()).collect()
+}
+
+fn db() -> &'static Db {
+    DB.get_or_init(|| {
+        let mut foods = vec![];
+        for line in include_str!("../data/foods.tsv").lines() {
+            if line.starts_with('#') || line.trim().is_empty() {
+                continue;
+            }
+            let c: Vec<&'static str> = line.split('\t').collect();
+            if c.len() < 11 {
+                continue;
+            }
+            let mut per100 = [0f32; 7];
+            for (i, v) in c[4..11].iter().enumerate() {
+                per100[i] = v.parse().unwrap_or(0.0);
+            }
+            let mut density = None;
+            let mut counts = vec![];
+            if let Some(p) = c.get(11) {
+                for part in p.split(';').filter(|s| !s.is_empty()) {
+                    if let Some((k, v)) = part.split_once('=') {
+                        let g: f32 = v.parse().unwrap_or(0.0);
+                        if g <= 0.0 {
+                            continue;
+                        }
+                        if k == "ml" {
+                            density = Some(g);
+                        } else {
+                            counts.push((k, g));
+                        }
+                    }
+                }
+            }
+            let name = c[3];
+            foods.push(DbFood {
+                id: c[0],
+                source: c[1].chars().next().unwrap_or('S'),
+                name,
+                per100,
+                density,
+                counts,
+                tokens: keyw(name),
+                head: keyw(name.split(',').next().unwrap_or(name)),
+            });
+        }
+        let mut by_token: HashMap<String, Vec<usize>> = HashMap::new();
+        for (i, f) in foods.iter().enumerate() {
+            let mut seen = vec![];
+            for t in &f.tokens {
+                if !seen.contains(t) {
+                    by_token.entry(t.clone()).or_default().push(i);
+                    seen.push(t.clone());
+                }
+            }
+        }
+        Db { foods, by_token }
+    })
+}
+
+/// Number of foods in the bundled database.
+pub fn food_count() -> usize {
+    db().foods.len()
+}
+
+/// Replace the foods entered from package labels (call after loading or editing the library).
+pub fn set_my_foods(foods: &[MyFood]) {
+    if let Ok(mut m) = MY_FOODS.write() {
+        *m = foods.to_vec();
+    }
+}
+
+// ---------------------------------------------------------------------------------------------
+// Matching
+
+/// Hand-checked matches for common recipe wording that a word search gets wrong
+/// ("cauliflower rice" is cauliflower, "almond milk" is not almonds). `state` picks the cooked or
+/// dry version when the line says so. The food name must exist in data/foods.tsv (a test checks).
+const ALIASES: &[(&str, &str, &str)] = &[
+    // (ingredient words, state "", "cooked", "dry" or "canned", exact database name)
+    ("cauliflower rice", "", "Cauliflower, raw"),
+    ("riced cauliflower", "", "Cauliflower, raw"),
+    ("almond milk", "", "Beverages, almond milk, unsweetened, shelf stable"),
+    ("sweetened almond milk", "", "Beverages, almond milk, sweetened, vanilla flavor, ready-to-drink"),
+    ("soy milk", "", "Soymilk, original and vanilla, unfortified"),
+    ("oat milk", "", "Oat milk, unsweetened, plain, refrigerated"),
+    ("coconut milk", "", "Nuts, coconut milk, canned (liquid expressed from grated meat and water)"),
+    ("milk", "", "Milk, whole, 3.25% milkfat, with added vitamin D"),
+    ("whole milk", "", "Milk, whole, 3.25% milkfat, with added vitamin D"),
+    ("skim milk", "", "Milk, nonfat, fluid, with added vitamin A and vitamin D (fat free or skim)"),
+    ("nonfat milk", "", "Milk, nonfat, fluid, with added vitamin A and vitamin D (fat free or skim)"),
+    ("lactose free milk", "", "Milk, lowfat, fluid, 1% milkfat, with added vitamin A and vitamin D"),
+    ("2% milk", "", "Milk, reduced fat, fluid, 2% milkfat, with added vitamin A and vitamin D"),
+    ("1% milk", "", "Milk, lowfat, fluid, 1% milkfat, with added vitamin A and vitamin D"),
+    ("greek yogurt", "", "Yogurt, Greek, plain, whole milk"),
+    ("nonfat greek yogurt", "", "Yogurt, Greek, plain, nonfat"),
+    ("non fat greek yogurt", "", "Yogurt, Greek, plain, nonfat"),
+    ("plain nonfat greek yogurt", "", "Yogurt, Greek, plain, nonfat"),
+    ("yogurt", "", "Yogurt, plain, whole milk"),
+    ("heavy cream", "", "Cream, fluid, heavy whipping"),
+    ("whipping cream", "", "Cream, fluid, heavy whipping"),
+    ("sour cream", "", "Cream, sour, cultured"),
+    ("cream cheese", "", "Cheese, cream"),
+    ("butter", "", "Butter, salted"),
+    ("unsalted butter", "", "Butter, without salt"),
+    ("egg", "", "Egg, whole, raw, fresh"),
+    ("large egg", "", "Egg, whole, raw, fresh"),
+    ("egg yolk", "", "Egg, yolk, raw, fresh"),
+    ("egg white", "", "Egg, white, raw, fresh"),
+    ("liquid egg white", "", "Egg, white, raw, fresh"),
+    ("parmesan", "", "Cheese, parmesan, grated"),
+    ("cheddar", "", "Cheese, cheddar"),
+    ("mozzarella", "", "Cheese, mozzarella, whole milk"),
+    ("feta", "", "Cheese, feta"),
+    ("cottage cheese", "", "Cheese, cottage, creamed, large or small curd"),
+    // grains and pasta: dry unless the line says cooked
+    ("rice", "", "Rice, white, long-grain, regular, raw, enriched"),
+    ("rice", "cooked", "Rice, white, long-grain, regular, enriched, cooked"),
+    ("white rice", "", "Rice, white, long-grain, regular, raw, enriched"),
+    ("white rice", "cooked", "Rice, white, long-grain, regular, enriched, cooked"),
+    ("jasmine rice", "", "Rice, white, long-grain, regular, raw, enriched"),
+    ("jasmine rice", "cooked", "Rice, white, long-grain, regular, enriched, cooked"),
+    ("basmati rice", "", "Rice, white, long-grain, regular, raw, enriched"),
+    ("basmati rice", "cooked", "Rice, white, long-grain, regular, enriched, cooked"),
+    ("brown rice", "", "Rice, brown, long-grain, raw (Includes foods for USDA's Food Distribution Program)"),
+    ("brown rice", "cooked", "Rice, brown, long-grain, cooked (Includes foods for USDA's Food Distribution Program)"),
+    ("black rice", "", "Rice, brown, long-grain, raw (Includes foods for USDA's Food Distribution Program)"),
+    ("black rice", "cooked", "Rice, brown, long-grain, cooked (Includes foods for USDA's Food Distribution Program)"),
+    ("wild rice", "", "Wild rice, raw"),
+    ("wild rice", "cooked", "Wild rice, cooked"),
+    ("quinoa", "", "Quinoa, uncooked"),
+    ("quinoa", "cooked", "Quinoa, cooked"),
+    ("bulgur", "", "Bulgur, dry"),
+    ("bulgur wheat", "", "Bulgur, dry"),
+    ("bulgur", "cooked", "Bulgur, cooked"),
+    ("couscous", "", "Couscous, dry"),
+    ("couscous", "cooked", "Couscous, cooked"),
+    ("oat", "", "Cereals, oats, regular and quick, not fortified, dry"),
+    ("rolled oat", "", "Cereals, oats, regular and quick, not fortified, dry"),
+    ("oatmeal", "", "Cereals, oats, regular and quick, not fortified, dry"),
+    ("pasta", "", "Pasta, dry, enriched"),
+    ("pasta", "cooked", "Pasta, cooked, enriched, without added salt"),
+    ("spaghetti", "", "Pasta, dry, enriched"),
+    ("spaghetti", "cooked", "Pasta, cooked, enriched, without added salt"),
+    ("penne", "", "Pasta, dry, enriched"),
+    ("macaroni", "", "Pasta, dry, enriched"),
+    ("rice noodle", "", "Rice noodles, dry"),
+    ("rice noodle", "cooked", "Rice noodles, cooked"),
+    ("flour", "", "Wheat flour, white, all-purpose, enriched, bleached"),
+    ("all purpose flour", "", "Wheat flour, white, all-purpose, enriched, bleached"),
+    ("whole wheat flour", "", "Flour, whole wheat, unenriched"),
+    ("vital wheat gluten", "", "Vital wheat gluten"),
+    ("seitan", "", "Vital wheat gluten"),
+    ("bread", "", "Bread, whole-wheat, commercially prepared"),
+    ("toast", "", "Bread, whole-wheat, commercially prepared"),
+    ("sprouted whole grain toast", "", "Bread, whole-wheat, commercially prepared"),
+    ("sprouted wheat bread", "", "Bread, whole-wheat, commercially prepared"),
+    ("corn tortilla", "", "Tortillas, ready-to-bake or -fry, corn"),
+    ("flour tortilla", "", "Tortillas, ready-to-bake or -fry, flour, refrigerated"),
+    // legumes: dry unless cooked/canned
+    ("lentil", "", "Lentils, raw"),
+    ("lentil", "cooked", "Lentils, mature seeds, cooked, boiled, without salt"),
+    ("red lentil", "", "Lentils, pink or red, raw"),
+    ("red split lentil", "", "Lentils, pink or red, raw"),
+    ("green lentil", "", "Lentils, raw"),
+    ("brown lentil", "", "Lentils, raw"),
+    ("chickpea", "", "Chickpeas (garbanzo beans, bengal gram), mature seeds, raw"),
+    ("chickpea", "cooked", "Chickpeas (garbanzo beans, bengal gram), mature seeds, cooked, boiled, without salt"),
+    ("chickpea", "canned", "Chickpeas (garbanzo beans, bengal gram), mature seeds, canned, drained, rinsed in tap water"),
+    ("black bean", "", "Beans, black, mature seeds, raw"),
+    ("black bean", "cooked", "Beans, black, mature seeds, cooked, boiled, without salt"),
+    ("black bean", "canned", "Beans, black, mature seeds, canned, low sodium"),
+    ("kidney bean", "", "Beans, kidney, all types, mature seeds, raw"),
+    ("kidney bean", "cooked", "Beans, kidney, all types, mature seeds, cooked, boiled, without salt"),
+    ("kidney bean", "canned", "Beans, kidney, red, mature seeds, canned, drained solids"),
+    ("edamame", "", "Edamame, frozen, prepared"),
+    ("shelled edamame", "", "Edamame, frozen, prepared"),
+    ("tofu", "", "Tofu, raw, firm, prepared with calcium sulfate"),
+    ("firm tofu", "", "Tofu, raw, firm, prepared with calcium sulfate"),
+    ("extra firm tofu", "", "Tofu, raw, firm, prepared with calcium sulfate"),
+    ("silken tofu", "", "Tofu, soft, prepared with calcium sulfate and magnesium chloride (nigari)"),
+    ("tempeh", "", "Tempeh"),
+    ("hummus", "", "Hummus, commercial"),
+    ("peanut butter", "", "Peanut butter, smooth style, without salt"),
+    ("powdered peanut butter", "", "Peanut flour, defatted"),
+    ("peanut butter powder", "", "Peanut flour, defatted"),
+    // meat and fish (raw weight)
+    ("chicken breast", "", "Chicken, breast, boneless, skinless, raw"),
+    ("boneless skinless chicken breast", "", "Chicken, breast, boneless, skinless, raw"),
+    ("lean chicken breast", "", "Chicken, breast, boneless, skinless, raw"),
+    ("chicken thigh", "", "Chicken, broilers or fryers, dark meat, thigh, meat only, raw"),
+    ("whole chicken", "", "Chicken, broilers or fryers, meat and skin, raw"),
+    ("chicken", "", "Chicken, broilers or fryers, meat and skin, raw"),
+    ("ground turkey", "", "Turkey, ground, raw"),
+    ("lean ground turkey", "", "Turkey, ground, 93% lean, 7% fat, raw"),
+    ("extra lean ground turkey", "", "Turkey, ground, fat free, raw"),
+    ("99% lean ground turkey", "", "Turkey, ground, fat free, raw"),
+    ("fat free ground turkey", "", "Turkey, ground, fat free, raw"),
+    ("ground beef", "", "Beef, ground, 80% lean meat / 20% fat, raw"),
+    ("lean ground beef", "", "Beef, ground, 93% lean meat / 7% fat, raw"),
+    ("ground pork", "", "Pork, fresh, ground, raw"),
+    ("bacon", "", "Pork, cured, bacon, unprepared"),
+    ("salmon", "", "Fish, salmon, Atlantic, farmed, raw"),
+    ("shrimp", "", "Crustaceans, shrimp, raw"),
+    ("prawn", "", "Crustaceans, shrimp, raw"),
+    ("tuna", "canned", "Fish, tuna, light, canned in water, drained solids"),
+    // vegetables and fruit
+    ("broccoli", "", "Broccoli, raw"),
+    ("broccoli floret", "", "Broccoli, raw"),
+    ("snap pea", "", "Peas, edible-podded, raw"),
+    ("sugar snap pea", "", "Peas, edible-podded, raw"),
+    ("snow pea", "", "Peas, edible-podded, raw"),
+    ("pea", "", "Peas, green, frozen, unprepared"),
+    ("sweet potato", "", "Sweet potato, raw, unprepared (Includes foods for USDA's Food Distribution Program)"),
+    ("potato", "", "Potatoes, flesh and skin, raw"),
+    ("spinach", "", "Spinach, raw"),
+    ("baby spinach", "", "Spinach, raw"),
+    ("kale", "", "Kale, raw"),
+    ("lettuce", "", "Lettuce, cos or romaine, raw"),
+    ("romaine", "", "Lettuce, cos or romaine, raw"),
+    ("butter lettuce", "", "Lettuce, butterhead (includes boston and bibb types), raw"),
+    ("cauliflower", "", "Cauliflower, raw"),
+    ("zucchini", "", "Squash, summer, zucchini, includes skin, raw"),
+    ("bell pepper", "", "Peppers, sweet, red, raw"),
+    ("red bell pepper", "", "Peppers, sweet, red, raw"),
+    ("green bell pepper", "", "Peppers, sweet, green, raw"),
+    ("roasted red pepper", "", "Peppers, sweet, red, canned, solids and liquids"),
+    ("onion", "", "Onions, raw"),
+    ("red onion", "", "Onions, raw"),
+    ("green onion", "", "Onions, spring or scallions (includes tops and bulb), raw"),
+    ("scallion", "", "Onions, spring or scallions (includes tops and bulb), raw"),
+    ("garlic", "", "Garlic, raw"),
+    ("garlic clove", "", "Garlic, raw"),
+    ("ginger", "", "Ginger root, raw"),
+    ("fresh ginger", "", "Ginger root, raw"),
+    ("ginger garlic paste", "", "Garlic, raw"),
+    ("carrot", "", "Carrots, raw"),
+    ("tomato", "", "Tomatoes, red, ripe, raw, year round average"),
+    ("cherry tomato", "", "Tomatoes, red, ripe, raw, year round average"),
+    ("crushed tomato", "", "Tomatoes, crushed, canned"),
+    ("diced tomato", "", "Tomatoes, red, ripe, canned, packed in tomato juice"),
+    ("canned diced tomato", "", "Tomatoes, red, ripe, canned, packed in tomato juice"),
+    ("tomato paste", "", "Tomato products, canned, paste, without salt added (Includes foods for USDA's Food Distribution Program)"),
+    ("tomato sauce", "", "Tomato products, canned, sauce"),
+    ("mushroom", "", "Mushrooms, white, raw"),
+    ("cucumber", "", "Cucumber, with peel, raw"),
+    ("eggplant", "", "Eggplant, raw"),
+    ("avocado", "", "Avocados, raw, all commercial varieties"),
+    ("cabbage", "", "Cabbage, raw"),
+    ("celery", "", "Celery, raw"),
+    ("corn", "", "Corn, sweet, yellow, raw"),
+    ("banana", "", "Bananas, raw"),
+    ("apple", "", "Apples, raw, with skin (Includes foods for USDA's Food Distribution Program)"),
+    ("blueberry", "", "Blueberries, raw"),
+    ("raspberry", "", "Raspberries, raw"),
+    ("strawberry", "", "Strawberries, raw"),
+    ("mixed berry", "", "Blueberries, raw"),
+    ("berry", "", "Blueberries, raw"),
+    ("lemon", "", "Lemons, raw, without peel"),
+    ("lime", "", "Limes, raw"),
+    ("lemon juice", "", "Lemon juice, raw"),
+    ("lime juice", "", "Lime juice, raw"),
+    ("lemon zest", "", "Lemon peel, raw"),
+    ("orange juice", "", "Orange juice, raw"),
+    // fats, nuts, seeds
+    ("olive oil", "", "Oil, olive, salad or cooking"),
+    ("extra virgin olive oil", "", "Oil, olive, salad or cooking"),
+    ("olive oil cooking spray", "", "Oil, olive, salad or cooking"),
+    ("cooking spray", "", "Oil, olive, salad or cooking"),
+    ("oil", "", "Oil, canola"),
+    ("vegetable oil", "", "Oil, canola"),
+    ("canola oil", "", "Oil, canola"),
+    ("sesame oil", "", "Oil, sesame, salad or cooking"),
+    ("coconut oil", "", "Oil, coconut"),
+    ("chia seed", "", "Seeds, chia seeds, dried"),
+    ("hemp heart", "", "Seeds, hemp seed, hulled"),
+    ("hemp seed", "", "Seeds, hemp seed, hulled"),
+    ("flaxseed", "", "Seeds, flaxseed"),
+    ("ground flaxseed", "", "Seeds, flaxseed"),
+    ("tahini", "", "Seeds, sesame butter, tahini, from roasted and toasted kernels (most common type)"),
+    ("sesame seed", "", "Seeds, sesame seeds, whole, dried"),
+    ("almond", "", "Nuts, almonds"),
+    ("walnut", "", "Nuts, walnuts, english"),
+    ("peanut", "", "Peanuts, all types, raw"),
+    // sweeteners, baking, pantry
+    ("sugar", "", "Sugars, granulated"),
+    ("brown sugar", "", "Sugars, brown"),
+    ("honey", "", "Honey"),
+    ("maple syrup", "", "Syrups, maple"),
+    ("vanilla", "", "Vanilla extract"),
+    ("vanilla extract", "", "Vanilla extract"),
+    ("cocoa powder", "", "Cocoa, dry powder, unsweetened"),
+    ("baking powder", "", "Leavening agents, baking powder, double-acting, sodium aluminum sulfate"),
+    ("baking soda", "", "Leavening agents, baking soda"),
+    ("cornstarch", "", "Cornstarch"),
+    ("salt", "", "Salt, table"),
+    ("sea salt", "", "Salt, table"),
+    ("kosher salt", "", "Salt, table"),
+    ("pepper", "", "Spices, pepper, black"),
+    ("black pepper", "", "Spices, pepper, black"),
+    ("nutritional yeast", "", "Leavening agents, yeast, baker's, active dry"),
+    ("soy sauce", "", "Soy sauce made from soy and wheat (shoyu)"),
+    ("low sodium soy sauce", "", "Soy sauce made from soy and wheat (shoyu), low sodium"),
+    ("tamari", "", "Soy sauce made from soy (tamari)"),
+    ("rice vinegar", "", "Vinegar, distilled"),
+    ("vinegar", "", "Vinegar, distilled"),
+    ("balsamic vinegar", "", "Vinegar, balsamic"),
+    ("apple cider vinegar", "", "Vinegar, cider"),
+    ("fish sauce", "", "Sauce, fish, ready-to-serve"),
+    ("broth", "", "Soup, chicken broth, ready-to-serve"),
+    ("chicken broth", "", "Soup, chicken broth, ready-to-serve"),
+    ("vegetable broth", "", "Soup, vegetable broth, ready to serve"),
+    ("water", "", "Beverages, water, tap, drinking"),
+    ("protein powder", "", "Beverages, Protein powder whey based"),
+    ("whey protein", "", "Beverages, Protein powder whey based"),
+    ("vanilla protein powder", "", "Beverages, Protein powder whey based"),
+    ("dijon mustard", "", "Mustard, prepared, yellow"),
+    ("mustard", "", "Mustard, prepared, yellow"),
+    ("mayonnaise", "", "Salad dressing, mayonnaise, regular"),
+    ("salsa", "", "Sauce, salsa, ready-to-serve"),
+    ("sriracha", "", "Sauce, hot chile, sriracha"),
+    ("hot sauce", "", "Sauce, ready-to-serve, pepper or hot"),
+    ("gochujang", "", "Sauce, hoisin, ready-to-serve"),
+    ("harissa", "", "Sauce, hot chile, sriracha"),
+    ("harissa paste", "", "Sauce, hot chile, sriracha"),
+    ("curry paste", "", "Sauce, hot chile, sriracha"),
+    ("miso", "", "Miso"),
+    // spices
+    ("cinnamon", "", "Spices, cinnamon, ground"),
+    ("cardamom", "", "Spices, cardamom"),
+    ("clove", "", "Spices, cloves, ground"),
+    ("ground clove", "", "Spices, cloves, ground"),
+    ("nutmeg", "", "Spices, nutmeg, ground"),
+    ("cumin", "", "Spices, cumin seed"),
+    ("turmeric", "", "Spices, turmeric, ground"),
+    ("paprika", "", "Spices, paprika"),
+    ("smoked paprika", "", "Spices, paprika"),
+    ("chili powder", "", "Spices, chili powder"),
+    ("chili flake", "", "Spices, pepper, red or cayenne"),
+    ("red pepper flake", "", "Spices, pepper, red or cayenne"),
+    ("cayenne", "", "Spices, pepper, red or cayenne"),
+    ("curry powder", "", "Spices, curry powder"),
+    ("garam masala", "", "Spices, curry powder"),
+    ("coriander", "", "Spices, coriander seed"),
+    ("oregano", "", "Spices, oregano, dried"),
+    ("dried oregano", "", "Spices, oregano, dried"),
+    ("thyme", "", "Thyme, fresh"),
+    ("dried thyme", "", "Spices, thyme, dried"),
+    ("basil", "", "Basil, fresh"),
+    ("parsley", "", "Parsley, fresh"),
+    ("cilantro", "", "Coriander (cilantro) leaves, raw"),
+    ("mint", "", "Spearmint, fresh"),
+    ("rosemary", "", "Rosemary, fresh"),
+    ("garlic powder", "", "Spices, garlic powder"),
+    ("onion powder", "", "Spices, onion powder"),
+    ("ground ginger", "", "Spices, ginger, ground"),
+    ("bay leaf", "", "Spices, bay leaf"),
+    ("star anise", "", "Spices, anise seed"),
+    ("cinnamon stick", "", "Spices, cinnamon, ground"),
+    ("baguette", "", "Bread, french or vienna (includes sourdough)"),
+    ("french bread", "", "Bread, french or vienna (includes sourdough)"),
+    ("sourdough", "", "Bread, french or vienna (includes sourdough)"),
+    ("pie crust", "", "Pie crust, refrigerated, regular, unbaked"),
+    ("pizza dough", "", "Bread, white, commercially prepared (includes soft bread crumbs)"),
+    ("vinaigrette", "", "Salad dressing, italian dressing, commercial, regular"),
+    ("italian dressing", "", "Salad dressing, italian dressing, commercial, regular"),
+    ("mirin", "", "Alcoholic beverage, rice (sake)"),
+    ("sake", "", "Alcoholic beverage, rice (sake)"),
+    ("dashi", "", "Soup, stock, fish, home-prepared"),
+    ("chili bean paste", "", "Miso"),
+    ("doubanjiang", "", "Miso"),
+];
+
+/// Weight of one whole item when the databases list none (g).
+const WHOLE_ITEM: &[(&str, f32)] = &[
+    ("baguette", 250.0),
+    ("pizza dough", 450.0),
+    ("loaf", 450.0),
+];
+
+/// Hand-checked matches that are only the closest thing the databases have; the recipe page
+/// names them so the real product can be added to My Foods.
+const STAND_INS: &[&str] = &[
+    "black rice", "gochujang", "harissa", "harissa paste", "curry paste", "mirin", "chili bean paste",
+    "doubanjiang", "protein powder", "whey protein", "vanilla protein powder", "seitan", "nutritional yeast",
+    "pizza dough", "ginger garlic paste", "garam masala", "sprouted whole grain toast", "sprouted wheat bread",
+    "mixed berry", "rice vinegar", "star anise", "lactose free milk", "powdered peanut butter",
+    "peanut butter powder", "cooking spray", "olive oil cooking spray",
+];
+
+/// If this line was matched through a stand-in, the ingredient's name ("gochujang").
+fn stand_in_for(line: &str, food_name: &str) -> Option<&'static str> {
+    let lk = keyw(line);
+    STAND_INS
+        .iter()
+        .filter(|s| ingredients::match_key(s).split(' ').all(|w| lk.iter().any(|x| x == w)))
+        .filter(|s| ALIASES.iter().any(|(a, _, n)| a == *s && *n == food_name))
+        .max_by_key(|s| s.len())
+        .copied()
+}
+
+/// Ingredient words that describe preparation, not the food.
+const DESCRIPTIVE: &[&str] = &[
+    "fresh", "chopped", "diced", "minced", "sliced", "grated", "shredded", "cubed", "halved", "peeled",
+    "large", "small", "medium", "organic", "finely", "roughly", "thinly", "crushed", "pressed",
+    "softened", "melted", "packed", "heaping", "level", "trimmed", "rinsed", "drained", "divided",
+    "about", "approx", "approximately", "optional", "plus", "more", "for", "serving", "garnish",
+    "to", "taste", "and", "or", "of", "the", "a", "an", "into", "piece", "pieces", "cut", "inch",
+    "room", "temperature", "cold", "warm", "hot", "boneless", "skinless", "raw", "dry", "dried",
+    "uncooked", "cooked", "canned", "frozen", "thawed", "ripe", "whole", "plain", "unsweetened",
+    "g", "gram", "ml", "oz", "cup", "tbsp", "tsp", "scoop", "before", "hydrating",
+];
+const NEUTRAL_FOOD: &[&str] = &[
+    "raw", "fresh", "n", "s", "as", "and", "or", "with", "without", "of", "all", "type", "unspecified",
+    "regular", "plain", "commercial", "commercially", "includes", "include", "food", "distribution",
+    "program", "usda", "s", "for", "variety", "varieties", "mature", "seed", "kernel", "kernels",
+    "unprepared", "salt", "added", "enriched", "year", "round", "average", "red", "ripe", "edible",
+    "flesh", "skin", "fluid", "whole", "ready", "to", "serve", "prepared",
+];
+const COOKED: &[&str] = &[
+    "cooked", "boiled", "roasted", "baked", "steamed", "braised", "grilled", "broiled", "fried",
+    "stewed", "microwaved", "simmered", "sauteed", "toasted",
+];
+const RAW: &[&str] = &["raw", "dry", "uncooked", "unprepared", "unheated"];
+const ODD: &[&str] = &[
+    "babyfood", "infant", "imitation", "dehydrated", "flavored", "fortified", "candied", "powder",
+    "frozen", "breaded", "batter", "meal", "school", "lunch", "industrial", "glaze", "concentrate",
+];
+
+#[derive(Clone, Copy, PartialEq, Debug)]
+enum State {
+    Any,
+    Cooked,
+    Dry,
+    Canned,
+}
+
+fn line_state(line: &str) -> State {
+    let w = keyw(line);
+    let has = |s: &str| w.iter().any(|x| x == s);
+    if has("canned") || has("can") || has("tinned") {
+        return State::Canned;
+    }
+    if COOKED.iter().any(|c| has(c)) {
+        // "cooked seitan", "100 g cooked brown rice", but not "for cooking"
+        return State::Cooked;
+    }
+    if has("dry") || has("uncooked") || has("raw") || has("dried") {
+        return State::Dry;
+    }
+    State::Any
+}
+
+/// What a line matched.
+#[derive(Clone, Debug)]
+pub enum Matched {
+    Mine(usize),
+    Db(usize),
+}
+
+fn find_db_by_name(name: &str) -> Option<usize> {
+    let d = db();
+    let mut best: Option<usize> = None;
+    for (i, f) in d.foods.iter().enumerate() {
+        if f.name.eq_ignore_ascii_case(name) {
+            let rank = |c: char| match c {
+                'F' => 0,
+                'S' => 1,
+                _ => 2,
+            };
+            if best.map(|b| rank(f.source) < rank(d.foods[b].source)).unwrap_or(true) {
+                best = Some(i);
+            }
+        }
+    }
+    best
+}
+
+/// Words naming a part of a food ("lettuce leaves", "broccoli florets"): not the food itself.
+const PARTS: &[&str] = &[
+    "leaf", "leave", "floret", "fillet", "piece", "slice", "cube", "strip", "spear", "sprig", "stalk",
+    "wedge", "chunk", "half", "clove",
+];
+
+/// The main word of an ingredient name ("broccoli" in "broccoli florets").
+fn head_word(name_key: &str) -> Option<String> {
+    let w: Vec<&str> = name_key.split(' ').filter(|w| !w.is_empty() && !DESCRIPTIVE.contains(w)).collect();
+    let food: Vec<&str> = w.iter().copied().filter(|x| !PARTS.contains(x)).collect();
+    food.last().or(w.last()).map(|s| s.to_string())
+}
+
+/// Hand-checked match: the alias with the most words that all appear in the line and that
+/// includes the ingredient's main word ("non-fat plain Greek yogurt" → "non fat greek yogurt";
+/// "milk chocolate chips" does not match "milk").
+fn alias_match(name_key: &str, scope: &[String], state: State) -> Option<usize> {
+    let head = head_word(name_key)?;
+    let in_scope = |w: &str| scope.iter().any(|s| s == w) || name_key.split(' ').any(|n| n == w);
+    let mut best: Option<(usize, bool, &str, &str)> = None; // (words, state-specific, alias, state)
+    for (a, st, _) in ALIASES {
+        let ak = ingredients::match_key(a);
+        let aw: Vec<&str> = ak.split(' ').collect();
+        if !aw.contains(&head.as_str()) || !aw.iter().all(|w| in_scope(w)) {
+            continue;
+        }
+        let st_ok = match (*st, state) {
+            ("", _) => true,
+            ("cooked", State::Cooked) => true,
+            ("canned", State::Canned) => true,
+            ("dry", State::Dry) => true,
+            _ => false,
+        };
+        if !st_ok {
+            continue;
+        }
+        let key = (aw.len(), !st.is_empty());
+        if best.map(|b| key > (b.0, b.1)).unwrap_or(true) {
+            best = Some((aw.len(), !st.is_empty(), a, st));
+        }
+    }
+    let (_, _, a, st) = best?;
+    // canned beans without their own canned entry: the cooked one is closest
+    if state == State::Canned && st.is_empty() {
+        if let Some(c) = ALIASES.iter().find(|(x, s, _)| *x == a && *s == "cooked") {
+            return find_db_by_name(c.2);
+        }
+    }
+    let entry = ALIASES.iter().find(|(x, s, _)| *x == a && *s == st)?;
+    find_db_by_name(entry.2)
+}
+
+fn search(name_key: &str, line_key: &[String], state: State) -> Option<usize> {
+    let d = db();
+    let q: Vec<String> = name_key
+        .split(' ')
+        .filter(|w| !w.is_empty() && !DESCRIPTIVE.contains(w) && !w.chars().all(|c| c.is_ascii_digit()))
+        .map(|w| w.to_string())
+        .collect();
+    let headword = q.last()?.clone();
+    let cands = d.by_token.get(&headword)?;
+    let has_line = |s: &str| line_key.iter().any(|x| x == s);
+    let mut best: Option<(f32, usize)> = None;
+    for &i in cands {
+        let f = &d.foods[i];
+        let mut s = 0.0f32;
+        for t in &q {
+            if f.tokens.contains(t) {
+                s += if f.head.contains(t) { 2.0 } else { 1.2 };
+            } else {
+                s -= 1.5;
+            }
+        }
+        if f.head.iter().all(|h| q.contains(h)) {
+            s += 1.5;
+        }
+        let extras = f.tokens.iter().filter(|t| !q.contains(t) && !NEUTRAL_FOOD.contains(&t.as_str()) && !has_line(t)).count();
+        s -= 0.3 * extras.min(8) as f32;
+        let f_cooked = f.tokens.iter().any(|t| COOKED.contains(&t.as_str()));
+        let f_raw = f.tokens.iter().any(|t| RAW.contains(&t.as_str()));
+        let f_canned = f.tokens.iter().any(|t| t == "canned");
+        match state {
+            State::Cooked => s += if f_cooked { 1.5 } else if f_raw { -1.5 } else { 0.0 },
+            State::Dry => s += if f_raw { 1.5 } else if f_cooked { -2.0 } else { 0.0 },
+            State::Canned => s += if f_canned { 1.5 } else if f_cooked { 0.5 } else { -0.5 },
+            State::Any => s += if f_raw { 0.8 } else if f_cooked { -0.8 } else if f_canned { -0.4 } else { 0.0 },
+        }
+        for o in ODD {
+            if f.tokens.iter().any(|t| t == o) && !has_line(o) {
+                s -= 1.0;
+            }
+        }
+        // brand names are written in capitals in the USDA data
+        if f.name.split(|c: char| !c.is_alphabetic()).any(|w| w.len() > 3 && w.chars().all(|c| c.is_ascii_uppercase())) {
+            s -= 1.5;
+        }
+        s += match f.source {
+            'F' => 0.4,
+            'S' => 0.3,
+            _ => 0.0,
+        };
+        if best.map(|b| s > b.0).unwrap_or(true) {
+            best = Some((s, i));
+        }
+    }
+    // must at least share the main word in the food's own heading
+    best.filter(|(s, i)| *s > 0.5 && d.foods[*i].tokens.contains(&headword)).map(|b| b.1)
+}
+
+fn my_food_match(line_key: &str) -> Option<usize> {
+    let mine = MY_FOODS.read().ok()?;
+    let padded = format!(" {} ", line_key);
+    let mut best: Option<(usize, usize)> = None;
+    for (i, f) in mine.iter().enumerate() {
+        for n in std::iter::once(f.name.as_str()).chain(f.aliases.split(',')) {
+            let k = ingredients::match_key(n);
+            if !k.is_empty() && padded.contains(&format!(" {} ", k)) && best.map(|b| k.len() > b.1).unwrap_or(true) {
+                best = Some((i, k.len()));
+            }
+        }
+    }
+    best.map(|b| b.0)
+}
+
+/// Pick the food for an ingredient line.
+pub fn match_line(p: &ParsedIngredient, line: &str) -> Option<Matched> {
+    let line_key = ingredients::match_key(line);
+    if let Some(i) = my_food_match(&line_key) {
+        return Some(Matched::Mine(i));
+    }
+    let state = line_state(line);
+    let lk: Vec<String> = keyw(line);
+    // "water or unsweetened almond milk": the first choice is what's counted;
+    // "skim or lactose-free milk" / "green or brown lentils": the first word goes with the food
+    let mut opts = p.name.split(" or ");
+    let first = opts.next().unwrap_or(&p.name).trim().to_string();
+    let others: Vec<String> = p.name.split(" or ").skip(1).flat_map(keyw).collect();
+    let name = match opts.next() {
+        Some(second) if second.trim().contains(' ') && alias_match(&ingredients::match_key(&first), &[], state).is_none() => {
+            format!("{} {}", first, second.split_whitespace().last().unwrap_or(""))
+        }
+        _ => first,
+    };
+    let name_key = ingredients::match_key(&name);
+    // words that only belong to the other choices don't count ("lactose free" in "skim or lactose-free milk")
+    let lk: Vec<String> = lk.into_iter().filter(|w| !others.contains(w) || name_key.split(' ').any(|n| n == w)).collect();
+    if let Some(i) = alias_match(&name_key, &lk, state) {
+        return Some(Matched::Db(i));
+    }
+    if let Some(i) = search(&name_key, &lk, state) {
+        return Some(Matched::Db(i));
+    }
+    for other in p.name.split(" or ").skip(1) {
+        let ok = ingredients::match_key(other);
+        if let Some(i) = alias_match(&ok, &lk, state).or_else(|| search(&ok, &lk, state)) {
+            return Some(Matched::Db(i));
+        }
+    }
+    // the name may be in the prep text ("1 can, chickpeas")
+    let pk = ingredients::match_key(&p.prep);
+    alias_match(&pk, &lk, state).or_else(|| search(&pk, &lk, state)).map(Matched::Db)
+}
+
+/// True if the food database knows this ingredient name (used to judge parsed names).
+/// (The ingredient parser calls this, so it must not parse.)
+pub fn lookup(name: &str) -> Option<&'static str> {
+    let k = ingredients::match_key(name);
+    if k.is_empty() {
+        return None;
+    }
+    alias_match(&k, &[], State::Any).or_else(|| search(&k, &[], State::Any)).map(|i| db().foods[i].name)
+}
+
+// ---------------------------------------------------------------------------------------------
+// Weighing
+
+/// Weight of standard count units (g) when the food's own data has no weight for them.
+fn unit_grams(unit: &str) -> Option<f32> {
+    Some(match unit {
+        "clove" => 5.0,
+        "slice" => 30.0,
+        "can" | "tin" => 400.0,
+        "stick" => 113.0,
+        "pinch" => 0.4,
+        "dash" => 0.6,
+        "sprig" => 1.0,
+        "bunch" => 60.0,
+        "handful" => 30.0,
+        "package" | "pkg" | "pack" | "packet" => 250.0,
+        "jar" => 450.0,
+        "bottle" => 750.0,
+        "leaf" => 0.5,
+        "drop" => 0.05,
+        "piece" | "pc" => 50.0,
+        "cube" => 10.0,
+        "head" => 500.0,
+        "stalk" => 40.0,
+        "fillet" | "filet" => 170.0,
+        "scoop" => 30.0,
+        "spray" => 0.3,
+        _ => return None,
+    })
+}
+
+fn size_word(p: &ParsedIngredient, line: &str) -> Option<&'static str> {
+    let w = keyw(&format!("{} {}", p.size_note, line));
+    ["small", "medium", "large"].into_iter().find(|s| w.iter().any(|x| x == s))
+}
+
+fn amount(p: &ParsedIngredient) -> Option<f32> {
+    p.quantity.map(|a| match p.quantity_max {
+        Some(b) => (a + b) / 2.0,
+        None => a,
+    }).map(|v| v as f32)
+}
+
+/// "1 whole chicken (4 lbs)", "1 can (400 g) chickpeas": the weight written in brackets.
+fn bracket_weight(line: &str) -> Option<f32> {
+    let lc = line.to_lowercase();
+    let mut rest = lc.as_str();
+    while let Some(i) = rest.find('(') {
+        let inner = &rest[i + 1..];
+        let end = inner.find(')').unwrap_or(inner.len());
+        let part = inner[..end].trim().trim_start_matches("about ").trim_start_matches("approx. ");
+        let num: String = part.chars().take_while(|c| c.is_ascii_digit() || *c == '.').collect();
+        if let Ok(q) = num.parse::<f64>() {
+            let unit = part[num.len()..].trim().split(|c: char| !c.is_alphabetic()).next().unwrap_or("");
+            let p = parse_ingredient(&format!("1 {} x", unit));
+            if let Some(u) = p.unit {
+                if ingredients::measurement_kind(&u) == Some('w') {
+                    return ingredients::convert(q, &u, "gram").map(|g| g as f32);
+                }
+            }
+        }
+        rest = &inner[end..];
+    }
+    None
+}
+
+fn grams_db(p: &ParsedIngredient, line: &str, f: &DbFood) -> Option<f32> {
+    let q = amount(p)?;
+    let lk = ingredients::match_key(line);
+    // nutritional yeast flakes are far lighter than baker's yeast granules
+    let density = if lk.contains("nutritional yeast") { Some(0.25) } else { f.density };
+    let count_unit = p.unit.as_deref().map(|u| ingredients::measurement_kind(u).is_none()).unwrap_or(true);
+    let g = if let (true, Some(w)) = (count_unit, bracket_weight(line)) {
+        // a whole bird is weighed with its bones; USDA: 1 lb ready-to-cook chicken → 276 g meat and skin
+        let edible = if lk.contains("whole") && (f.name.starts_with("Chicken") || f.name.starts_with("Turkey")) { 0.61 } else { 1.0 };
+        Some(q * w * edible)
+    } else {
+        match p.unit.as_deref() {
+            Some(u) => match ingredients::measurement_kind(u) {
+                Some('w') => ingredients::convert(q as f64, u, "gram").map(|g| g as f32),
+                Some('v') => ingredients::convert(q as f64, u, "milliliter").map(|ml| ml as f32 * density.unwrap_or(1.0)),
+                Some(_) => None,
+                None => {
+                    let mut u1 = ingredients::singular(u);
+                    if u1 == "leave" {
+                        u1 = "leaf".into();
+                    }
+                    if f.name.starts_with("Spices") && f.count(&u1).is_none() {
+                        // a cinnamon stick, a bay leaf, a star anise: a gram or two
+                        return Some(q * 2.0);
+                    }
+                    count_like(f, &u1).or_else(|| unit_grams(&u1)).map(|g| g * q)
+                }
+            },
+            None => {
+                // "6 butter lettuce leaves", "2 garlic cloves": the part named in the line
+                let part = keyw(&p.name).into_iter().rev().find_map(|w| {
+                    let w = if w == "leave" { "leaf".to_string() } else { w };
+                    if PARTS.contains(&w.as_str()) { f.count(&w).or_else(|| unit_grams(&w)) } else { None }
+                });
+                let name_words = keyw(&p.name);
+                let per = part
+                    .or_else(|| size_word(p, line).and_then(|s| count_like(f, s)))
+                    // "2 ribeye steaks", "8 chicken drumsticks"
+                    .or_else(|| name_words.iter().rev().filter(|w| !f.head.contains(w)).find_map(|w| count_like(f, w)))
+                    // recipes mean large eggs unless they say otherwise
+                    .or_else(|| if f.head.iter().any(|h| h == "egg") { f.count("large") } else { None })
+                    .or_else(|| WHOLE_ITEM.iter().find(|(k, _)| lk.contains(k)).map(|(_, g)| *g))
+                    .or_else(|| count_like(f, "each"))
+                    .or_else(|| count_like(f, "medium"))
+                    .or_else(|| if f.name.starts_with("Spices") { Some(2.0) } else { None });
+                per.map(|g| g * q)
+            }
+        }
+    }?;
+    // oil for deep frying: most stays in the pan; fried foods soak up roughly a tenth of it
+    if f.name.starts_with("Oil") && (lk.contains("for frying") || lk.contains("deep fry") || lk.contains("for deep frying")) {
+        return Some(g * 0.1);
+    }
+    // ready-made / home-cooked seitan is vital wheat gluten plus about 1.5 times its weight in water
+    if f.name == "Vital wheat gluten" && !lk.contains("gluten") {
+        return Some(g * 0.4);
+    }
+    Some(g)
+}
+
+fn grams_mine(p: &ParsedIngredient, f: &MyFood) -> Option<f32> {
+    let q = amount(p)?;
+    let serving_unit = ingredients::singular(f.serving.split_whitespace().last().unwrap_or("serving"));
+    match p.unit.as_deref() {
+        Some(u) => match ingredients::measurement_kind(u) {
+            Some('w') => ingredients::convert(q as f64, u, "gram").map(|g| g as f32),
+            Some('v') => {
+                // volume: use the label's own volume if it gave one ("1 cup (240 ml)"), else water
+                let ml = ingredients::convert(q as f64, u, "milliliter")? as f32;
+                Some(ml * if f.serving_ml > 0.0 { f.serving_g / f.serving_ml } else { 1.0 })
+            }
+            Some(_) => None,
+            // "scoop", "serving", "bar"… all mean one label serving
+            None => {
+                let _ = &serving_unit;
+                Some(q * f.serving_g)
+            }
+        },
+        None => Some(q * f.serving_g),
+    }
+}
+
+// ---------------------------------------------------------------------------------------------
+// Results
+
+#[derive(Clone, Debug, Default)]
+pub struct LineResult {
+    pub line: String,
+    pub grams: Option<f32>,
+    pub matched: Option<String>,
+    pub source: String,
+    pub calories: f32,
+    pub note: String,
+    /// Matched to the closest food the databases have (not the thing itself): its name.
+    pub stand_in: Option<String>,
+}
+
+#[derive(Clone, Debug, Default)]
+pub struct NutritionResult {
+    pub total: Nutrition,
+    pub lines: Vec<LineResult>,
+    pub counted: usize,
+    pub skipped: usize,
+}
+
+fn small_amount(line: &str) -> bool {
+    let lc = line.to_lowercase();
+    ["to taste", "garnish", "topping", "pinch", "for serving", "optional", "dash"].iter().any(|w| lc.contains(w))
+}
+
+pub fn calculate(r: &Recipe) -> NutritionResult {
+    let mut res = NutritionResult::default();
+    let mine = MY_FOODS.read().map(|m| m.clone()).unwrap_or_default();
+    let d = db();
+    for line in r.ingredient_lines() {
+        let p = parse_ingredient(line);
+        if p.is_heading || p.name.trim().is_empty() {
+            continue;
+        }
+        let mut lr = LineResult { line: line.to_string(), ..Default::default() };
+        let (per100, grams): ([f32; 7], Option<f32>) = match match_line(&p, line) {
+            Some(Matched::Mine(i)) => {
+                let f = &mine[i];
+                lr.matched = Some(f.name.clone());
+                lr.source = "My Foods (from the label)".into();
+                let k = if f.serving_g > 0.0 { 100.0 / f.serving_g } else { 0.0 };
+                let n = &f.per_serving;
+                ([n.calories * k, n.protein_g * k, n.fat_g * k, n.carbs_g * k, n.fiber_g * k, n.sugar_g * k, n.sodium_mg * k], grams_mine(&p, f))
+            }
+            Some(Matched::Db(i)) => {
+                let f = &d.foods[i];
+                lr.matched = Some(f.name.to_string());
+                lr.source = f.source_name().into();
+                lr.stand_in = stand_in_for(line, f.name).map(|s| s.to_string());
+                (f.per100, grams_db(&p, line, f))
+            }
+            None => {
+                lr.note = "Not found in the food databases".into();
+                if !small_amount(line) {
+                    res.skipped += 1;
+                }
+                res.lines.push(lr);
+                continue;
+            }
+        };
+        match grams {
+            Some(g) => {
+                lr.grams = Some(g);
+                let k = g / 100.0;
+                let n = Nutrition {
+                    calories: per100[0],
+                    protein_g: per100[1],
+                    fat_g: per100[2],
+                    carbs_g: per100[3],
+                    fiber_g: per100[4],
+                    sugar_g: per100[5],
+                    sodium_mg: per100[6],
+                };
+                lr.calories = n.calories * k;
+                res.total.add_scaled(&n, k);
+                res.counted += 1;
+            }
+            None => {
+                if small_amount(line) || p.quantity.is_none() && (line.to_lowercase().contains("spray") || line.to_lowercase().contains("salt")) {
+                    lr.note = "Small amount, not counted".into();
+                } else {
+                    lr.note = "No amount to weigh".into();
+                    res.skipped += 1;
+                }
+            }
+        }
+        res.lines.push(lr);
+    }
+    res
+}
+
+/// Re-estimate every recipe whose nutrition wasn't typed in by hand (after My Foods change).
+/// Returns how many changed.
+pub fn refresh_estimates(lib: &mut Library) -> usize {
+    set_my_foods(&lib.my_foods);
+    let mut n = 0;
+    for r in lib.recipes.iter_mut().filter(|r| !r.nutrition_edited) {
+        let new = calculate(r).total;
+        if r.nutrition.as_ref() != Some(&new) {
+            r.nutrition = Some(new);
+            r.modified = now_secs();
+            n += 1;
+        }
+    }
+    n
+}
+
+/// Add a food to My Foods, or replace the one with the same id or name, then re-estimate.
+pub fn save_my_food(lib: &mut Library, mut f: MyFood) {
+    f.modified = now_secs();
+    match lib.my_foods.iter().position(|x| (f.id != 0 && x.id == f.id) || x.name.eq_ignore_ascii_case(f.name.trim())) {
+        Some(i) => {
+            f.id = lib.my_foods[i].id;
+            lib.my_foods[i] = f;
+        }
+        None => {
+            f.id = lib.new_id();
+            lib.my_foods.push(f);
+        }
+    }
+    lib.my_foods.sort_by_key(|x| x.name.to_lowercase());
+    refresh_estimates(lib);
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn kcal(ings: &str) -> f32 {
+        calculate(&Recipe { ingredients: ings.into(), servings: "1".into(), ..Default::default() }).total.calories
+    }
+    fn matched(line: &str) -> String {
+        let r = calculate(&Recipe { ingredients: line.into(), ..Default::default() });
+        r.lines[0].matched.clone().unwrap_or_default()
+    }
+
+    #[test]
+    fn every_alias_is_in_the_database() {
+        for (a, _, name) in ALIASES {
+            assert!(find_db_by_name(name).is_some(), "alias {:?} points at missing food {:?}", a, name);
+        }
+        assert!(food_count() > 10_000);
+    }
+
+    #[test]
+    fn butter_and_flour() {
+        // 1 cup flour 125 g ≈ 455; 2 tbsp butter 28 g ≈ 201; 2 eggs 100 g ≈ 143
+        let k = kcal("1 cup flour\n2 tbsp butter\n2 eggs");
+        assert!(k > 740.0 && k < 840.0, "{}", k);
+    }
+
+    #[test]
+    fn the_old_mistakes_are_fixed() {
+        // 1 cup unsweetened almond milk ≈ 35 kcal, not a cup of almonds
+        let k = kcal("1 cup unsweetened almond milk");
+        assert!(k > 20.0 && k < 50.0, "{}", k);
+        assert!(matched("150 g cauliflower rice").starts_with("Cauliflower"));
+        assert!(matched("100 g cooked brown rice").contains("cooked"));
+        assert!(matched("75 grams (dry) black rice").contains("raw"));
+        assert!(matched("120 g plain nonfat Greek yogurt").contains("nonfat"));
+        assert!(matched("5 oz 99% lean chicken breast, diced").contains("breast"));
+        assert!(matched("200 milliliters skim or lactose-free milk").contains("nonfat"));
+        assert!(matched("50 g red split lentils (dry)").starts_with("Lentils, pink"));
+        assert!(matched("100 g canned chickpeas, drained and rinsed").contains("canned"));
+        assert!(matched("45 g protein powder (about 1.5 scoops)").contains("Protein powder"));
+        assert!(matched("1 tbsp tahini").contains("tahini"));
+        assert!(matched("15 g chia seeds").contains("chia"));
+        assert!(matched("10 g hemp hearts").contains("hemp"));
+        // 180 g raw chicken breast ≈ 200 kcal (not 390 from whole chicken with skin)
+        let k = kcal("180 grams chicken breast, raw, skinless/boneless");
+        assert!(k > 180.0 && k < 230.0, "{}", k);
+    }
+
+    #[test]
+    fn counts_use_the_database_portions() {
+        // a medium banana is ~118 g ≈ 105 kcal; a small one less
+        let m = kcal("1 medium banana");
+        let s = kcal("1 small banana");
+        assert!(m > 95.0 && m < 115.0, "{}", m);
+        assert!(s < m, "{} {}", s, m);
+        // 2 garlic cloves ≈ 6 g
+        let r = calculate(&Recipe { ingredients: "2 garlic cloves, minced".into(), ..Default::default() });
+        assert!(r.lines[0].grams.unwrap() < 12.0);
+    }
+
+    #[test]
+    fn my_foods_come_first() {
+        let mine = MyFood {
+            name: "Gold Standard Whey".into(),
+            aliases: "test whey blend".into(),
+            serving: "1 scoop".into(),
+            serving_g: 31.0,
+            per_serving: Nutrition { calories: 120.0, protein_g: 24.0, ..Default::default() },
+            ..Default::default()
+        };
+        set_my_foods(&[mine]);
+        let k = kcal("1.5 scoops test whey blend");
+        set_my_foods(&[]);
+        assert!((k - 180.0).abs() < 0.5, "{}", k);
+    }
+
+    #[test]
+    fn liquids_use_the_plain_cup_not_the_whipped_one() {
+        // 2 cups heavy cream ≈ 476 g ≈ 1620 kcal (the database also lists "1 cup, whipped" = 120 g)
+        let r = calculate(&Recipe { ingredients: "2 cups heavy cream".into(), ..Default::default() });
+        let g = r.lines[0].grams.unwrap();
+        assert!(g > 460.0 && g < 490.0, "{}", g);
+    }
+
+    #[test]
+    fn pieces_and_pantry_items() {
+        let g = |l: &str| calculate(&Recipe { ingredients: l.into(), ..Default::default() }).lines[0].grams;
+        let steak = g("2 ribeye steaks").unwrap();
+        assert!(steak > 300.0 && steak < 700.0, "{}", steak);
+        let legs = g("8 chicken drumsticks").unwrap();
+        assert!(legs > 700.0 && legs < 1300.0, "{}", legs);
+        assert!(g("1 cinnamon stick").unwrap() < 5.0);
+        assert!(g("1 pie crust").unwrap() > 150.0);
+        assert!(g("4 cups dashi or water").is_some());
+        // 4 cups of frying oil: only ~90 g ends up in the food
+        let oil = g("4 cups vegetable oil, for frying").unwrap();
+        assert!(oil < 120.0, "{}", oil);
+    }
+
+    #[test]
+    fn stand_ins_are_named() {
+        let r = calculate(&Recipe { ingredients: "1.5 tbsp gochujang (Korean chili paste)\n100 g broccoli florets".into(), ..Default::default() });
+        assert_eq!(r.lines[0].stand_in.as_deref(), Some("gochujang"));
+        assert_eq!(r.lines[1].stand_in, None);
+    }
+
+    #[test]
+    fn tricky_lines_from_real_recipes() {
+        assert!(matched("200 g non-fat plain Greek yogurt").contains("nonfat"));
+        assert!(matched("55 g dried green or brown lentils, rinsed").starts_with("Lentils"));
+        assert!(matched("150 ml water or unsweetened almond milk").contains("water"));
+        assert!(matched("150 g ground turkey, 99% lean, raw").contains("fat free"));
+        assert!(matched("1 cup milk chocolate chips") != "Milk, whole, 3.25% milkfat, with added vitamin D");
+        // cooked seitan ≈ 150 kcal per 100 g, not the 370 of dry gluten powder
+        let k = kcal("150 g cooked seitan, cubed");
+        assert!(k > 180.0 && k < 260.0, "{}", k);
+        let k = kcal("60 g vital wheat gluten (dry, before hydrating), made into seitan");
+        assert!(k > 200.0 && k < 240.0, "{}", k);
+        // a 4 lb whole chicken: about 1.1 kg of meat and skin
+        let r = calculate(&Recipe { ingredients: "1 whole chicken (4 lbs)".into(), ..Default::default() });
+        let g = r.lines[0].grams.unwrap();
+        assert!(g > 1000.0 && g < 1200.0, "{}", g);
+        let r = calculate(&Recipe { ingredients: "1/2 medium cucumber, thinly sliced".into(), ..Default::default() });
+        assert!(r.lines[0].grams.unwrap() > 100.0);
+        let r = calculate(&Recipe { ingredients: "2 tbsp nutritional yeast".into(), ..Default::default() });
+        assert!(r.lines[0].grams.unwrap() < 10.0);
+    }
+}

@@ -1,0 +1,743 @@
+{
+  "version": 1,
+  "values": [
+    {
+      "name": "teaspoons per liter",
+      "group": "unit conversion",
+      "value": 202.88414,
+      "unit": "tsp/l",
+      "source": "resource Paprika.Windows.Resources.Ingredients.conversions.json"
+    },
+    {
+      "name": "tablespoons per liter",
+      "group": "unit conversion",
+      "value": 67.628045,
+      "unit": "tbsp/l",
+      "source": "resource Paprika.Windows.Resources.Ingredients.conversions.json"
+    },
+    {
+      "name": "fluid ounces per liter",
+      "group": "unit conversion",
+      "value": 33.814023,
+      "unit": "fl oz/l",
+      "source": "resource Paprika.Windows.Resources.Ingredients.conversions.json"
+    },
+    {
+      "name": "cups per liter",
+      "group": "unit conversion",
+      "value": 4.2267528,
+      "unit": "cup/l",
+      "source": "resource Paprika.Windows.Resources.Ingredients.conversions.json"
+    },
+    {
+      "name": "pints per liter",
+      "group": "unit conversion",
+      "value": 2.1133764,
+      "unit": "pt/l",
+      "source": "resource Paprika.Windows.Resources.Ingredients.conversions.json"
+    },
+    {
+      "name": "quarts per liter",
+      "group": "unit conversion",
+      "value": 1.0566882,
+      "unit": "qt/l",
+      "source": "resource Paprika.Windows.Resources.Ingredients.conversions.json"
+    },
+    {
+      "name": "gallons per liter",
+      "group": "unit conversion",
+      "value": 0.26417205,
+      "unit": "gal/l",
+      "source": "resource Paprika.Windows.Resources.Ingredients.conversions.json"
+    },
+    {
+      "name": "milliliters per liter",
+      "group": "unit conversion",
+      "value": 1000,
+      "unit": "ml/l",
+      "source": "resource Paprika.Windows.Resources.Ingredients.conversions.json"
+    },
+    {
+      "name": "centiliters per liter",
+      "group": "unit conversion",
+      "value": 100,
+      "unit": "cl/l",
+      "source": "resource Paprika.Windows.Resources.Ingredients.conversions.json"
+    },
+    {
+      "name": "deciliters per liter",
+      "group": "unit conversion",
+      "value": 10,
+      "unit": "dl/l",
+      "source": "resource Paprika.Windows.Resources.Ingredients.conversions.json (original value 100 corrected to 10)"
+    },
+    {
+      "name": "milligrams per gram",
+      "group": "unit conversion",
+      "value": 1000,
+      "unit": "mg/g",
+      "source": "resource Paprika.Windows.Resources.Ingredients.conversions.json"
+    },
+    {
+      "name": "kilograms per gram",
+      "group": "unit conversion",
+      "value": 0.001,
+      "unit": "kg/g",
+      "source": "resource Paprika.Windows.Resources.Ingredients.conversions.json"
+    },
+    {
+      "name": "ounces per gram",
+      "group": "unit conversion",
+      "value": 0.035273962,
+      "unit": "oz/g",
+      "source": "resource Paprika.Windows.Resources.Ingredients.conversions.json"
+    },
+    {
+      "name": "pounds per gram",
+      "group": "unit conversion",
+      "value": 0.0022046228,
+      "unit": "lb/g",
+      "source": "resource Paprika.Windows.Resources.Ingredients.conversions.json"
+    },
+    {
+      "name": "ounces before showing pounds",
+      "group": "unit roll-up",
+      "value": 16,
+      "unit": "oz",
+      "source": "resource Ingredients.conversions.json thresholds"
+    },
+    {
+      "name": "teaspoons before showing tablespoons",
+      "group": "unit roll-up",
+      "value": 3,
+      "unit": "tsp",
+      "source": "resource Ingredients.conversions.json thresholds"
+    },
+    {
+      "name": "tablespoons before showing cups",
+      "group": "unit roll-up",
+      "value": 16,
+      "unit": "tbsp",
+      "source": "resource Ingredients.conversions.json thresholds"
+    },
+    {
+      "name": "pints before showing quarts",
+      "group": "unit roll-up",
+      "value": 2,
+      "unit": "pt",
+      "source": "resource Ingredients.conversions.json thresholds"
+    },
+    {
+      "name": "quarts before showing gallons",
+      "group": "unit roll-up",
+      "value": 4,
+      "unit": "qt",
+      "source": "resource Ingredients.conversions.json thresholds"
+    },
+    {
+      "name": "grams before showing kilograms",
+      "group": "unit roll-up",
+      "value": 1000,
+      "unit": "g",
+      "source": "resource Ingredients.conversions.json thresholds"
+    },
+    {
+      "name": "milliliters before showing liters",
+      "group": "unit roll-up",
+      "value": 1000,
+      "unit": "ml",
+      "source": "resource Ingredients.conversions.json thresholds"
+    },
+    {
+      "name": "ingredient word classes",
+      "group": "importer",
+      "value": 11,
+      "unit": "classes",
+      "source": "enum Paprika.Shared.Ingredients.Tag"
+    },
+    {
+      "name": "grocery store sections",
+      "group": "groceries",
+      "value": 24,
+      "unit": "sections",
+      "source": "resource Paprika.Windows.Resources.Ingredients.ingredients.json"
+    },
+    {
+      "name": "grocery grouping",
+      "group": "groceries",
+      "value": "store section or recipe",
+      "source": "enum Paprika.Shared.Database.Queries.GrocerySortOrder"
+    },
+    {
+      "name": "pantry sort orders",
+      "group": "pantry",
+      "value": "aisle, added, expires, in stock",
+      "source": "enum Paprika.Shared.Database.Queries.PantrySortOrder"
+    },
+    {
+      "name": "recipe sort orders",
+      "group": "recipes",
+      "value": "name, rating, most recent",
+      "source": "enum Paprika.Shared.Database.Queries.RecipeSortOrder"
+    },
+    {
+      "name": "recipe filters",
+      "group": "recipes",
+      "value": "all, most recent, top rated, favorites, uncategorized, trash",
+      "source": "enum Paprika.Shared.Database.Queries.CategoryFilter"
+    },
+    {
+      "name": "recipe view modes",
+      "group": "recipes",
+      "value": "list, compact list, grid",
+      "source": "enum Paprika.Windows.Recipes.RecipesViewMode"
+    },
+    {
+      "name": "meal calendar views",
+      "group": "meals",
+      "value": "day, week, month",
+      "source": "enum Paprika.Windows.Meals.MealViewType"
+    },
+    {
+      "name": "top rated minimum stars",
+      "group": "recipes",
+      "value": 4,
+      "unit": "stars",
+      "estimated": true
+    },
+    {
+      "name": "most recent list length",
+      "group": "recipes",
+      "value": "no limit",
+      "source": "confirmed by the person (no recipe limit in Paprika), 2026-11-04"
+    },
+    {
+      "name": "decimal separator",
+      "group": "amounts",
+      "value": "system locale; comma and period both read",
+      "source": "confirmed by the person, 2026-11-04"
+    },
+    {
+      "name": "pantry stock wording",
+      "group": "pantry",
+      "value": "In Stock / Out of Stock",
+      "source": "confirmed by the person, 2026-11-04"
+    },
+    {
+      "name": "out of stock items to grocery list",
+      "group": "pantry",
+      "value": true,
+      "source": "confirmed by the person, 2026-11-04"
+    },
+    {
+      "name": "window width",
+      "group": "layout",
+      "value": 1040,
+      "unit": "px",
+      "source": "reference pictures 1-5"
+    },
+    {
+      "name": "window height",
+      "group": "layout",
+      "value": 768,
+      "unit": "px",
+      "source": "reference pictures 1-5"
+    },
+    {
+      "name": "sidebar width",
+      "group": "layout",
+      "value": 208,
+      "unit": "px",
+      "source": "reference picture-5.png"
+    },
+    {
+      "name": "categories column width",
+      "group": "layout",
+      "value": 189,
+      "unit": "px",
+      "source": "reference picture-5.png"
+    },
+    {
+      "name": "grocery lists column width",
+      "group": "layout",
+      "value": 249,
+      "unit": "px",
+      "source": "reference picture-1.png"
+    },
+    {
+      "name": "toolbar height",
+      "group": "layout",
+      "value": 48,
+      "unit": "px",
+      "source": "reference picture-5.png"
+    },
+    {
+      "name": "recipe card picture size",
+      "group": "layout",
+      "value": 140,
+      "unit": "px",
+      "source": "reference picture-5.png"
+    },
+    {
+      "name": "recipe card horizontal pitch",
+      "group": "layout",
+      "value": 160,
+      "unit": "px",
+      "source": "reference picture-5.png"
+    },
+    {
+      "name": "recipe card vertical pitch",
+      "group": "layout",
+      "value": 230,
+      "unit": "px",
+      "source": "reference picture-5.png"
+    },
+    {
+      "name": "sidebar item height",
+      "group": "layout",
+      "value": 42,
+      "unit": "px",
+      "source": "reference picture-5.png"
+    },
+    {
+      "name": "selection blue",
+      "group": "style",
+      "value": "#4A90E2",
+      "source": "reference picture-5.png"
+    },
+    {
+      "name": "review flag threshold",
+      "group": "importer",
+      "value": 0.75,
+      "unit": "confidence",
+      "estimated": true
+    },
+    {
+      "name": "duplicate match threshold",
+      "group": "importer",
+      "value": 0.72,
+      "unit": "similarity",
+      "estimated": true
+    },
+    {
+      "name": "duplicate title weight",
+      "group": "importer",
+      "value": 0.55,
+      "estimated": true
+    },
+    {
+      "name": "duplicate ingredient weight",
+      "group": "importer",
+      "value": 0.45,
+      "estimated": true
+    },
+    {
+      "name": "import methods tried",
+      "group": "importer",
+      "value": "page recipe data, site rule, recipe plugins, headings",
+      "estimated": true
+    },
+    {
+      "name": "built-in site rules",
+      "group": "importer",
+      "value": 12,
+      "unit": "sites",
+      "estimated": true
+    },
+    {
+      "name": "snapshot minimum gap",
+      "group": "data safety",
+      "value": 600,
+      "unit": "s",
+      "estimated": true
+    },
+    {
+      "name": "snapshots kept",
+      "group": "data safety",
+      "value": 50,
+      "unit": "snapshots",
+      "estimated": true
+    },
+    {
+      "name": "sync conflict rule",
+      "group": "sync",
+      "value": "newest edit wins per recipe",
+      "estimated": true
+    },
+    {
+      "name": "inbox scan interval",
+      "group": "inbox",
+      "value": 3,
+      "unit": "s",
+      "estimated": true
+    },
+    {
+      "name": "foods in nutrition table",
+      "group": "nutrition",
+      "value": 77,
+      "unit": "foods",
+      "estimated": true
+    },
+    {
+      "name": "release self-tests",
+      "group": "stability",
+      "value": 38,
+      "unit": "checks",
+      "estimated": true
+    },
+    {
+      "name": "update channels",
+      "group": "stability",
+      "value": "stable, beta",
+      "estimated": true
+    },
+    {
+      "name": "largest denominator shown as a fraction",
+      "group": "amounts",
+      "value": 16,
+      "source": "method 0x060006a0 (ldc.i4.s 16 passed to 0x060007d7)"
+    },
+    {
+      "name": "decimal-to-fraction tolerance",
+      "group": "amounts",
+      "value": 1e-06,
+      "source": "method 0x060007c7 (ldc.r8 1E-06)"
+    },
+    {
+      "name": "decimal display: no decimals from",
+      "group": "amounts",
+      "value": 100,
+      "unit": "amount",
+      "source": "method 0x060007d6 (ldc.r8 100)"
+    },
+    {
+      "name": "decimal display: one decimal from",
+      "group": "amounts",
+      "value": 10,
+      "unit": "amount",
+      "source": "method 0x060007d6 (ldc.r8 10)"
+    },
+    {
+      "name": "metric amounts shown as decimals",
+      "group": "amounts",
+      "value": true,
+      "source": "method 0x060006a0 (measurement-system branch to 0x060007d6)"
+    },
+    {
+      "name": "amounts stored as exact fractions",
+      "group": "amounts",
+      "value": true,
+      "source": "methods 0x060007b9, 0x060007c1 (BigInteger numerator/denominator, GCD reduce)"
+    },
+    {
+      "name": "unicode fractions recognised",
+      "group": "amounts",
+      "value": 15,
+      "unit": "characters",
+      "source": "method 0x060007c8 (chars 188-190, 8531-8542)"
+    },
+    {
+      "name": "adjacent quantities multiplied",
+      "group": "importer",
+      "value": true,
+      "source": "method 0x06000790 (op_Multiply)"
+    },
+    {
+      "name": "percent divisor",
+      "group": "importer",
+      "value": 100,
+      "source": "method 0x06000791 (ldc.i4.s 100)"
+    },
+    {
+      "name": "scaling re-applies unit roll-up",
+      "group": "amounts",
+      "value": true,
+      "source": "method 0x06000811"
+    },
+    {
+      "name": "grocery amount step",
+      "group": "groceries",
+      "value": 1,
+      "source": "methods 0x06000813 / 0x06000814"
+    },
+    {
+      "name": "grocery amount minimum",
+      "group": "groceries",
+      "value": 0,
+      "source": "method 0x06000814 (ldc.r8 0 clamp)"
+    },
+    {
+      "name": "same ingredient test",
+      "group": "groceries",
+      "value": "equal names or equal name sets",
+      "source": "method 0x06000773 (HashSet.SetEquals)"
+    },
+    {
+      "name": "grocery filter groups",
+      "group": "groceries",
+      "value": "bought state, then one entry per recipe on the list",
+      "source": "GroceryListView 0x0600122d (PurchasedMenu, RecipesMenu, names from 0x06000a4d)"
+    },
+    {
+      "name": "pantry row date line",
+      "group": "pantry",
+      "value": "Bought: d · Expires/Expired: d · Out of Stock (red)",
+      "source": "PantryItemViewModel.get_DateText 0x06000f8a"
+    },
+    {
+      "name": "pantry date line shown when",
+      "group": "pantry",
+      "value": "bought date, expiry date, or Out of Stock",
+      "source": "PantryItemViewModel.get_ShowDate 0x06000f89"
+    },
+    {
+      "name": "pantry to grocery list",
+      "group": "pantry",
+      "value": "chooser dialog",
+      "source": "method 0x06000f63 (ChooseIngredientsDialog)"
+    },
+    {
+      "name": "pantry expiry order",
+      "group": "pantry",
+      "value": "expired, today, this week, this month, later",
+      "source": "method 0x060004c1 with 0x06000945/0x06000946/0x06000947"
+    },
+    {
+      "name": "first day of week",
+      "group": "pantry",
+      "value": "locale (Sunday for US)",
+      "source": "method 0x06000950"
+    },
+    {
+      "name": "auto sync interval",
+      "group": "sync",
+      "value": 300,
+      "unit": "s",
+      "source": "method 0x060003a2 (ldc.i4 300) used by timer in 0x06000386 (x1000 ms)"
+    },
+    {
+      "name": "update reminder delay",
+      "group": "stability",
+      "value": 7,
+      "unit": "days",
+      "source": "method 0x060012a6 (TimeSpan.FromDays(7))"
+    },
+    {
+      "name": "timer interval unit",
+      "group": "timers",
+      "value": 1000,
+      "unit": "ms per s",
+      "source": "method 0x0600039f (ldc.r8 1000)"
+    },
+    {
+      "name": "simpler-fraction closeness",
+      "group": "amounts",
+      "value": 0.001,
+      "estimated": true
+    },
+    {
+      "name": "decimal places below 10",
+      "group": "amounts",
+      "value": 2,
+      "estimated": true
+    },
+    {
+      "name": "sync retry base",
+      "group": "sync",
+      "value": 5,
+      "unit": "s",
+      "source": "method 0x060003a2 (ldc.i4.5)"
+    },
+    {
+      "name": "sync retry cap",
+      "group": "sync",
+      "value": 600,
+      "unit": "s",
+      "source": "method 0x060003a2 (ldc.i4 600)"
+    },
+    {
+      "name": "sync retry formula",
+      "group": "sync",
+      "value": "base x (failures+1)^2",
+      "source": "method 0x0600039d (Math.Pow, ldc.r8 2)"
+    },
+    {
+      "name": "sync retry after reconnect",
+      "group": "sync",
+      "value": 1,
+      "unit": "s",
+      "source": "method 0x0600039c (ldc.r8 1)"
+    },
+    {
+      "name": "new timer length",
+      "group": "timers",
+      "value": 300,
+      "unit": "s",
+      "source": "method 0x06000d3d TimerDialog ctor (ldc.r8 300)"
+    },
+    {
+      "name": "timer entry",
+      "group": "timers",
+      "value": "hours x 3600 + minutes x 60 + seconds",
+      "source": "method 0x06000d49 (ldc.r8 3600, ldc.r8 60)"
+    },
+    {
+      "name": "recipe search rule",
+      "group": "recipes",
+      "value": "any word in any field, ignoring case",
+      "source": "method 0x06000b7d (String.IndexOf with StringComparison 5)"
+    },
+    {
+      "name": "recipe search fields",
+      "group": "recipes",
+      "value": "name, ingredients, directions, description, notes, source, source URL",
+      "source": "enum Paprika.Shared.Database.Queries.RecipeSearchContext via 0x06000b7d"
+    },
+    {
+      "name": "trash filter value",
+      "group": "recipes",
+      "value": 5,
+      "source": "method 0x06000b7d (ldc.i4.5)"
+    },
+    {
+      "name": "uncategorized means",
+      "group": "recipes",
+      "value": "no categories",
+      "source": "method 0x06000b7d (filter 4, Count <= 0)"
+    },
+    {
+      "name": "photo jpeg quality",
+      "group": "photos",
+      "value": 90,
+      "source": "method 0x060005f6 (JpegBitmapEncoder.QualityLevel = 90)"
+    },
+    {
+      "name": "photo orientation rotations",
+      "group": "photos",
+      "value": "3:180, 6:90, 8:270",
+      "source": "method 0x060005f8"
+    },
+    {
+      "name": "photo scale rule",
+      "group": "photos",
+      "value": "max / longer side (fit), only when < 1",
+      "source": "method 0x060005f3"
+    },
+    {
+      "name": "photo dpi",
+      "group": "photos",
+      "value": 72,
+      "source": "method 0x060005f8 -> 0x060005fa (ldc.r8 72)"
+    },
+    {
+      "name": "photo max side",
+      "group": "photos",
+      "value": 1200,
+      "unit": "px",
+      "estimated": true
+    },
+    {
+      "name": "permanent removal applies to",
+      "group": "recipes",
+      "value": "recipes already in Trash only",
+      "source": "method 0x06000f00 (trash-flag check before DeleteEntity)"
+    },
+    {
+      "name": "trash acts on",
+      "group": "recipes",
+      "value": "whole selection",
+      "source": "methods 0x06000f04 / 0x06000f06"
+    },
+    {
+      "name": "confirm before removing",
+      "group": "recipes",
+      "value": true,
+      "source": "method 0x06000ef0 (ConfirmDelete)"
+    },
+    {
+      "name": "empty trash button shown",
+      "group": "recipes",
+      "value": "only in the Trash category",
+      "source": "method 0x06000ed0 (EmptyTrashButton, filter 5)"
+    },
+    {
+      "name": "trash right-click menu",
+      "group": "recipes",
+      "value": "Restore only",
+      "source": "method 0x06000ee2"
+    },
+    {
+      "name": "instances per user",
+      "group": "start-up",
+      "value": 1,
+      "source": "Main 0x06000bd5 with per-user Mutex 0x06000bca (Environment.UserName)"
+    },
+    {
+      "name": "second launch hands over arguments",
+      "group": "start-up",
+      "value": true,
+      "source": "IPC channel 0x06000bcd / 0x06000bce"
+    },
+    {
+      "name": "second launch restores and activates window",
+      "group": "start-up",
+      "value": true,
+      "source": "App.SignalExternalCommandLineArgs 0x06000bd8 (WindowState 1 -> 0, Activate)"
+    },
+    {
+      "name": "item opened when argument count is",
+      "group": "start-up",
+      "value": 2,
+      "source": "App.SignalExternalCommandLineArgs 0x06000bd8 (ldc.i4.2)"
+    },
+    {
+      "name": "scale input",
+      "group": "scale",
+      "value": "fraction; unreadable means 1",
+      "source": "IngredientScaleDialog.WindowLoaded 0x06000db3 (0x060007cd parse, default 1/1)"
+    },
+    {
+      "name": "scale presets",
+      "group": "scale",
+      "value": 8,
+      "source": "IngredientScaleDialog ctor 0x06000db2 (9-item list: blank + 8)"
+    },
+    {
+      "name": "scale preset values",
+      "group": "scale",
+      "value": "1/4, 1/3, 1/2, 1, 1 1/2, 2, 3, 4",
+      "estimated": true
+    },
+    {
+      "name": "convert choices",
+      "group": "scale",
+      "value": "keep units, US, metric",
+      "source": "methods 0x06000db3 / 0x06000db4 (indices 0, 1 -> system 1, 2 -> system 0)"
+    },
+    {
+      "name": "grocery clear filter",
+      "group": "groceries",
+      "value": "items whose bought state is the opposite of the flag",
+      "source": "ClearGroceryList 0x0600092a (set_Purchased(!flag))"
+    },
+    {
+      "name": "grocery clear choices",
+      "group": "groceries",
+      "value": "bought items, still-to-buy items",
+      "source": "callers 0x0600123e (false) / 0x0600123d (true)"
+    },
+    {
+      "name": "confirm before removing pantry or grocery items",
+      "group": "groceries",
+      "value": true,
+      "source": "methods 0x06000f55 / 0x06001224 (ConfirmDelete)"
+    },
+    {
+      "name": "undo bar duration",
+      "group": "recipes",
+      "value": 10,
+      "unit": "s",
+      "estimated": true
+    }
+  ]
+}
