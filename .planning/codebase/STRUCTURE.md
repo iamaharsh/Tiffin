@@ -6,9 +6,8 @@
 
 ```
 RecipeStorageApp/                       # repo root (not a git repo)
-├── app/                                # Rust crate `recipe_box`: domain logic + classic egui app
-│   ├── src/                            # library root lib.rs, binary main.rs, domain modules
-│   │   └── ui/                         # egui screens (classic window only)
+├── app/                                # Rust crate `recipe_box`: domain logic only (no window)
+│   ├── src/                            # library root lib.rs and the domain modules
 │   ├── data/                           # foods.tsv, bundled font + OFL licence
 │   ├── tools/                          # build_foods.py (generates foods data)
 │   ├── shots/                          # demo-data library and screenshots
@@ -45,21 +44,12 @@ RecipeStorageApp/                       # repo root (not a git repo)
 ## Directory Purposes
 
 **`app/src/`:**
-- Purpose: all domain logic and the classic window.
-- Contains: `.rs` modules. `lib.rs` declares the modules for the `recipe_box` crate; `main.rs`
-  declares them again for the binary.
+- Purpose: all domain logic. No window code.
+- Contains: `.rs` modules. `lib.rs` is the only place a module is declared.
 - Key files: `model.rs` (data types), `storage.rs` (load/save/backup/sync), `importer.rs`
   (web and text import), `ingredients.rs` (amounts and units), `groceries.rs` (list rules),
-  `nutrition.rs` (nutrition math), `rules.rs` (site rules), `instance.rs` (single instance),
+  `nutrition.rs` (nutrition math), `rules.rs` (site rules),
   `inbox.rs` (recipe inbox), `selftest.rs` (release checks).
-
-**`app/src/ui/`:**
-- Purpose: egui screens for the classic window.
-- Contains: one file per section or dialog area.
-- Key files: `mod.rs` (root `App`, navigation, dialogs, autosave), `recipes.rs` (recipe
-  browser and detail), `review.rs` (post-import review), `groceries.rs`, `pantry.rs`, `meals.rs`,
-  `myfoods.rs`, `settings.rs`, `photos.rs`, `widgets.rs` (shared widgets).
-- Compiled only when the `egui` feature is on (the default).
 
 **`app/data/`:**
 - Purpose: static data bundled with the crate.
@@ -68,7 +58,7 @@ RecipeStorageApp/                       # repo root (not a git repo)
 - Committed: Yes.
 
 **`app/shots/`:**
-- Purpose: demo library and screenshot output for `--screenshot` and `--data-dir` testing.
+- Purpose: demo library for `--data-dir` testing.
 - Contains: `demo-data/library.json`, `demo-data/history/snapshot-*.json`.
 - Generated: partly (screenshots, snapshots).
 - Committed: Yes (demo data).
@@ -113,7 +103,6 @@ RecipeStorageApp/                       # repo root (not a git repo)
 ## Key File Locations
 
 **Entry Points:**
-- `app/src/main.rs`: classic app `main`, argument handling, window setup.
 - `app/src/lib.rs`: crate root for `recipe_box`.
 - `desktop/src-tauri/src/main.rs`: Tauri binary entry.
 - `desktop/src-tauri/src/lib.rs`: `run()`, the Tauri builder and command registration.
@@ -121,7 +110,7 @@ RecipeStorageApp/                       # repo root (not a git repo)
 - `desktop/src/App.svelte`: web root component.
 
 **Configuration:**
-- `app/Cargo.toml`: crate features (`egui` default), dependencies, dev profile.
+- `app/Cargo.toml`: dependencies and dev profile. No features.
 - `desktop/src-tauri/Cargo.toml`: Tauri crate and its path dependency on `../../app`.
 - `desktop/src-tauri/tauri.conf.json`: window and bundle settings.
 - `desktop/src-tauri/capabilities/default.json`: Tauri permissions.
@@ -139,8 +128,9 @@ RecipeStorageApp/                       # repo root (not a git repo)
 
 **Testing:**
 - Rust unit tests sit in `#[cfg(test)] mod tests` blocks at the bottom of each file
-  (for example `desktop/src-tauri/src/lib.rs` and `app/src/instance.rs`).
-- `app/src/selftest.rs`: release checks run by `recipe_box --self-test`, with fixtures from
+  (for example `desktop/src-tauri/src/lib.rs` and `app/src/storage.rs`). Run them with
+  `cargo test --all-targets`.
+- `app/src/selftest.rs`: release checks run by `recipe-box-desktop --self-test`, with fixtures from
   `app/src/rules.rs`.
 - No Svelte or front-end test files are present. Checks are `npm run check` in `desktop/`
   (svelte-check and tsc).
@@ -156,12 +146,12 @@ RecipeStorageApp/                       # repo root (not a git repo)
   `library.json`, `snapshot-<unix-seconds>.json`).
 
 **Directories:**
-- Lower-case, single word (`ui`, `lib`, `src-tauri`). Root-level notes use UPPER case
+- Lower-case, single word (`lib`, `src-tauri`). Root-level notes use UPPER case
   (`DESIGN.md`, `PRODUCT.md`).
 
 **Rust identifiers:**
 - Types `PascalCase`; functions and fields `snake_case`; constants `SCREAMING_SNAKE_CASE`
-  (`SNAPSHOT_MIN_GAP`, `CLASSIC_OPEN`).
+  (`SNAPSHOT_MIN_GAP`, `GONE`).
 - Tauri commands are `snake_case` functions and are called from TypeScript with the same name
   (`save_recipe` in Rust, `saveRecipe` wrapper in `api.ts`, `invoke('save_recipe')`).
 
@@ -170,9 +160,9 @@ RecipeStorageApp/                       # repo root (not a git repo)
 
 ## Where to Add New Code
 
-**New domain rule or data type (both shells need it):**
-- Implementation: `app/src/<feature>.rs`, then add `pub mod <feature>;` to **both**
-  `app/src/lib.rs` and `app/src/main.rs`.
+**New domain rule or data type:**
+- Implementation: `app/src/<feature>.rs`, then add `pub mod <feature>;` once, in
+  `app/src/lib.rs`.
 - Types: `app/src/model.rs`. Fields that are saved must have serde defaults so older
   `library.json` files still load.
 - Tests: a `#[cfg(test)] mod tests` block in the same file; add a release check to
@@ -181,15 +171,11 @@ RecipeStorageApp/                       # repo root (not a git repo)
 **New Tauri feature (web screen plus command):**
 - Command: `desktop/src-tauri/src/<feature>.rs` with `#[tauri::command]` functions; register
   each one in `generate_handler!` in `desktop/src-tauri/src/lib.rs`.
-- Writes: call `crate::mutate` (or `change`) so the instance check and reload-from-disk
-  happen.
+- Writes: call `crate::mutate` (or `change`) so `Store::check_unlocked` refuses the write
+  while the library is damaged or newer than the app.
 - TypeScript types and wrapper: `desktop/src/lib/api.ts`.
 - Screen: `desktop/src/lib/<Name>Page.svelte`, plus a `section` value in `App.svelte` and a
   sidebar entry in `desktop/src/lib/Sidebar.svelte`.
-
-**New egui screen or dialog (classic window only):**
-- Implementation: `app/src/ui/<area>.rs`, declared in `app/src/ui/mod.rs`.
-- Shared widgets: `app/src/ui/widgets.rs`.
 
 **New web component:**
 - Implementation: `desktop/src/lib/<Name>.svelte`. Use `Dialog.svelte` for modal dialogs and
@@ -222,7 +208,7 @@ RecipeStorageApp/                       # repo root (not a git repo)
 - Committed: Yes.
 
 **`%APPDATA%\RecipeBox\` (outside the repo):**
-- Purpose: the live library, photos, history snapshots, instance file.
+- Purpose: the live library, photos, history snapshots.
 - Generated: Yes, at runtime.
 - Committed: No.
 

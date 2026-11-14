@@ -4,22 +4,22 @@
 
 ## Scope of the Codebase
 
-Two front ends share one Rust logic crate:
+One Tauri front end sits on one Rust logic crate (the classic egui app was removed in Phase 1):
 
-- `app/` - Rust crate `recipe_box` (lib at `app/src/lib.rs`, bin at `app/src/main.rs`). The classic egui desktop app is behind the `egui` feature (`app/Cargo.toml`). Logic modules (`storage.rs`, `importer.rs`, `nutrition.rs`, `groceries.rs`, `model.rs`, ...) are used by both UIs. UI code lives in `app/src/ui/`.
-- `desktop/` - Tauri 2 shell (`desktop/src-tauri/`, crate `recipe-box-desktop`, depends on `recipe_box` with `default-features = false`) plus a Svelte 5 + TypeScript web UI (`desktop/src/`).
+- `app/` - Rust crate `recipe_box` (lib at `app/src/lib.rs`, no binary, no features). Logic modules (`storage.rs`, `importer.rs`, `nutrition.rs`, `groceries.rs`, `model.rs`, ...). Declare a new module once, in `app/src/lib.rs`.
+- `desktop/` - Tauri 2 shell (`desktop/src-tauri/`, crate `recipe-box-desktop`, depends on `recipe_box`) plus a Svelte 5 + TypeScript web UI (`desktop/src/`).
 
 Conventions below are split by language. Where a rule is only true in one half of the repo, that is stated.
 
 ## Naming Patterns
 
 **Rust files and modules:**
-- `snake_case.rs` one module per domain noun: `app/src/storage.rs`, `app/src/nutrition.rs`, `app/src/ui/meals.rs`.
+- `snake_case.rs` one module per domain noun: `app/src/storage.rs`, `app/src/nutrition.rs`, `app/src/groceries.rs`.
 - Tauri command modules in `desktop/src-tauri/src/` are named by feature: `grocery.rs`, `meals.rs`, `menus.rs`, `pantry.rs`, `settings.rs`, `importing.rs`.
 
 **Rust functions and variables:**
 - `snake_case` for functions, methods, locals (`parse_ingredient`, `write_atomic`, `snapshot_unless_recent` in `app/src/storage.rs`).
-- Predicates often use `is_`/`has_`-style or plain nouns: `instance::is_running()`, `Timer::done`.
+- Predicates often use `is_`/`has_`-style or plain nouns: `Store::check_unlocked()`, `Timer::done`.
 - Helpers that convert enums to UI strings are named `*_word` or `*_name`: `expiry_word` in `desktop/src-tauri/src/pantry.rs`.
 
 **Rust types:**
@@ -27,7 +27,7 @@ Conventions below are split by language. Where a rule is only true in one half o
 - Wire types for the web UI are `#[derive(Serialize)]` structs named after the TypeScript type they map to: `Card`, `Detail`, `Overview` in `desktop/src-tauri/src/lib.rs` match `desktop/src/lib/api.ts`.
 
 **Rust constants:**
-- `SCREAMING_SNAKE_CASE`: `GONE` and `CLASSIC_OPEN` in `desktop/src-tauri/src/lib.rs`, `PHOTO_JPEG_QUALITY` in `app/src/storage.rs`. Shared user-facing error strings are constants so both UIs show the same text.
+- `SCREAMING_SNAKE_CASE`: `GONE` in `desktop/src-tauri/src/lib.rs`, `PHOTO_JPEG_QUALITY` in `app/src/storage.rs`. Shared user-facing error strings are constants so every screen shows the same text.
 
 **TypeScript and Svelte:**
 - Components: `PascalCase.svelte`, one component per file in `desktop/src/lib/` (`Dialog.svelte`, `RecipeDetail.svelte`, `TimerTray.svelte`). Top-level page shell is `desktop/src/App.svelte`.
@@ -71,9 +71,9 @@ Imports are often brace-grouped per crate: `use recipe_box::model::{self, Grocer
 ## Module Layout (Rust)
 
 - Logic modules expose `pub fn` at the top and keep private helpers below. The module doc comment is a `//!` block at the top of the file describing the module's job in one or two sentences, e.g. `app/src/model.rs`: "Library data: recipes, categories, pantry, grocery lists, meals, menus and settings."
-- Every public item that is not self-explanatory gets a `///` doc comment, often citing the behaviour it mirrors from the classic app (`/// World cuisines offered as sub-categories of "Cuisines".`).
+- Every public item that is not self-explanatory gets a `///` doc comment, often citing the behaviour it mirrors from the original app (`/// World cuisines offered as sub-categories of "Cuisines".`).
 - Short comments explain *why*, and sometimes cite a changelog or mechanic id: `// fit: longer side to the limit, never enlarged (0x060005f3)` in `app/src/storage.rs` tests.
-- Known shortcuts use a tagged comment: `// shortcut: main.rs declares these modules again for the classic egui app; drop that copy when it is retired.` in `app/src/lib.rs`. Follow this form for new shortcuts.
+- Known shortcuts use a tagged comment: `// shortcut: <the limit>, <when to upgrade>`. Follow this form for new shortcuts.
 
 ## Error Handling
 
@@ -85,7 +85,7 @@ Imports are often brace-grouped per crate: `use recipe_box::model::{self, Grocer
 
 **Tauri command layer (`desktop/src-tauri/src/`):**
 - Every `#[tauri::command]` returns `Result<T, String>` so the frontend `invoke` rejects with a readable message.
-- State mutations go through the `mutate` / `mutate_keeping_undo` helpers in `desktop/src-tauri/src/lib.rs`. These check `instance::is_running()` (classic app open) and reload the library from disk before applying the change. Do not lock `Shared` and write the store directly in a new command.
+- State mutations go through the `mutate` / `mutate_keeping_undo` helpers in `desktop/src-tauri/src/lib.rs`. `mutate` calls `Store::check_unlocked()` and refuses only while the library is damaged or newer than the app (`DAMAGED`, `READ_ONLY` in `app/src/storage.rs`); it does not reload from disk. `replace_library` is the one way out of the damaged state. Do not lock `Shared` and write the store directly in a new command.
 - Shared state is `Mutex<AppState>` (`pub(crate) type Shared = Mutex<AppState>;`). Locks are taken with `.lock().unwrap()`, which is the existing convention; a poisoned lock is treated as fatal.
 - Known "not found" case uses the `GONE` constant rather than a new message.
 
@@ -100,7 +100,7 @@ Imports are often brace-grouped per crate: `use recipe_box::model::{self, Grocer
 
 ## Logging
 
-**Rust:** `println!`/`eprintln!` are used sparingly; the egui app shows results in its UI. Do not add a logging crate without a need.
+**Rust:** `println!`/`eprintln!` are used sparingly; results are shown in the web UI. Do not add a logging crate without a need.
 
 **Web UI:** No logger. Surface problems through the `fail()` path or a visible message, not `console.log`.
 
@@ -141,9 +141,9 @@ Imports are often brace-grouped per crate: `use recipe_box::model::{self, Grocer
 
 ## Module Design
 
-**Exports (Rust):** `pub` items are re-exported only through their module path. `app/src/lib.rs` declares `pub mod` for each logic module. Keep UI-only code out of those modules; it belongs under `app/src/ui/` or `desktop/src-tauri/src/` (the Tauri crate must not depend on egui).
+**Exports (Rust):** `pub` items are re-exported only through their module path. `app/src/lib.rs` declares `pub mod` for each logic module. Keep UI-only code out of those modules; it belongs in `desktop/src-tauri/src/` or `desktop/src/`.
 
-**Feature gating:** Anything that needs egui or rfd goes behind `#[cfg(feature = "egui")]` or lives in `app/src/ui/`. The logic crate must compile with `default-features = false`.
+**Feature gating:** None. `app/` has no cargo features and no window dependency; nothing in it is conditionally compiled by feature.
 
 **Barrel files:** None.
 

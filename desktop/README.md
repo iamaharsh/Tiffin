@@ -1,7 +1,7 @@
 # Recipe Box (new design)
 
 The Tauri version of Recipe Box: Svelte screens in `src/`, a thin Rust layer in `src-tauri/`
-that uses all the logic from the classic app's crate (`../app`, built without its egui window).
+that uses all the logic from the `recipe_box` crate in `../app`.
 
 Ported so far:
 
@@ -15,7 +15,7 @@ Ported so far:
   filters, add from the meal plan, pantry clean-up, clearing, all removals with Undo.
 
 - **Pantry**: quick add, in/out of stock, bought and expiry dates, a "Use soon" strip, sorting
-  and bands like the classic app, out-of-stock items to a grocery list, removals with Undo.
+  and bands, out-of-stock items to a grocery list, removals with Undo.
 
 - **Meals**: day, week and month views; drag a recipe from the picker onto a day (or pick one
   and click a day); drag meals between days; change breakfast/lunch/dinner/snack; remove or
@@ -28,9 +28,6 @@ Ported so far:
 - **Settings**: sync folder (and automatic sync every 5 minutes), one-file backup and restore,
   Version History rollback, My Foods, health tracker export, the Claude inbox, update channel.
 
-Every screen is now in the new app. Still classic-only: running the built-in self-tests, reading a
-food label from a photo (My Foods), and merging all duplicates at once.
-
 On Windows PowerShell, use `npm.cmd` if `npm` is blocked by the script policy.
 
 ## Run
@@ -42,5 +39,11 @@ npx tauri dev -- -- --data-dir <folder>        # another library folder (e.g. a 
 npm run tauri build                            # installer in src-tauri/target/release/bundle
 ```
 
-Both apps read the same library. While the classic window is open, this one shows the library
-but won't save changes, so they can't overwrite each other.
+Command-line flags (after `--` when started through `tauri dev`; directly on the built
+`recipe-box-desktop.exe`):
+
+```
+--import <file or link>    drop a recipe file or web link in the inbox for the open window (or the next start) and quit
+--self-test                run the built-in release checks, print each one, exit 1 if any fails
+--data-dir <folder>        use another library folder
+```

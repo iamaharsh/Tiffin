@@ -10,8 +10,8 @@
 
 **Release self-test (in-app harness):**
 - `app/src/selftest.rs` defines a custom check runner: `run_all(lib: &Library) -> Vec<TestResult>`. Each check is built with the helper `t(group, name, passed, detail)`.
-- Runs from the classic app's Help menu ("Run self-tests") and from the CLI: `recipe_box --self-test` exits with code 1 on failure (see `app/src/main.rs`, usage text at line ~24).
-- The same module is also exercised by `cargo test` (`selftest.rs` has one `#[test]`).
+- Runs from the CLI: `recipe-box-desktop.exe --self-test` prints every check and exits with code 1 on failure (handled in `run()` in `desktop/src-tauri/src/lib.rs`).
+- The same module is also exercised by `cargo test --all-targets` (`selftest.rs` has one `#[test]`).
 
 **Svelte / TypeScript (`desktop/`):**
 - No unit-test runner. No `vitest`, `jest`, `@testing-library/svelte`, or Playwright config is present in `desktop/package.json` or `desktop/`.
@@ -21,14 +21,14 @@
 
 **Run Commands:**
 ```bash
-cd app && cargo test                     # All logic tests (classic crate)
-cd app && cargo test ingredients         # One module's tests by name filter
-cd app && cargo run -- --self-test       # Release checks, exit code 1 on failure
-cd desktop/src-tauri && cargo test       # Tauri shell tests (few)
+cd app && cargo test --all-targets                 # All logic tests (the gnu toolchain has no rustdoc, so doctests cannot run; plain `cargo test` fails on them)
+cd app && cargo test --all-targets ingredients     # One module's tests by name filter
+cd desktop/src-tauri && cargo run -- --self-test   # Release checks, exit code 1 on failure
+cd desktop/src-tauri && cargo test --all-targets   # Tauri shell tests (few)
 cd desktop && npm run check              # Svelte + TS type check (only JS-side gate)
 cd desktop && npm run build              # Vite build, catches bundling errors
 ```
-Watch and coverage commands are not configured. Run `cargo test` for watch-like loops with `cargo watch -x test` if installed locally (not a project dependency).
+Watch and coverage commands are not configured. Run `cargo test --all-targets` for watch-like loops with `cargo watch -x test` if installed locally (not a project dependency).
 
 ## Test File Organization
 

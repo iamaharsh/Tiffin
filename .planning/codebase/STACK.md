@@ -5,7 +5,7 @@
 ## Languages
 
 **Primary:**
-- Rust (edition 2021) - All recipe logic, storage, importer, nutrition, and the classic egui window in `app/src/`. The Tauri shell in `desktop/src-tauri/src/` is also Rust.
+- Rust (edition 2021) - All recipe logic, storage, importer and nutrition in `app/src/` (a logic-only crate). The Tauri shell in `desktop/src-tauri/src/` is also Rust.
 - TypeScript - Svelte front end and API client in `desktop/src/lib/api.ts`, `desktop/src/main.ts`, and `desktop/src/lib/timers.svelte.ts`.
 - Svelte 5 components - Desktop UI screens in `desktop/src/App.svelte` and `desktop/src/lib/*.svelte`.
 
@@ -19,7 +19,6 @@
 **Environment:**
 - Native Windows desktop executable (primary target; `app/src/shortcut.rs`, `app/src/ingredients.rs` and `app/src/labels.rs` use Windows APIs). Code also has `macos`/`xdg-open` branches in `app/src/cooking.rs`.
 - Tauri 2 webview runtime for the `desktop/` app (WebView2 on Windows).
-- Standalone egui/eframe window for the classic app (`app/src/main.rs`).
 
 **Package Managers:**
 - Cargo - Two crates, with lockfiles present: `app/Cargo.lock` and `desktop/src-tauri/Cargo.lock`.
@@ -30,14 +29,13 @@
 ## Frameworks
 
 **Core:**
-- eframe 0.31 (egui) - Classic desktop UI, `app/Cargo.toml` (optional `egui` feature, on by default).
 - Tauri 2.12.5 (`tauri`) - Desktop shell for the web UI, `desktop/src-tauri/Cargo.toml`. Config in `desktop/src-tauri/tauri.conf.json`.
 - Svelte ^5.57.3 - Component framework for the web UI, `desktop/package.json`.
 - `@tauri-apps/api` ^2.12.4 - Frontend bridge to Rust commands (`invoke`, `convertFileSrc`), used in `desktop/src/lib/api.ts`.
 
 **Testing:**
 - Built-in Rust test harness (`#[cfg(test)]` modules, e.g. in `app/src/inbox.rs`, `app/src/labels.rs`, `desktop/src-tauri/src/importing.rs`, `desktop/src-tauri/src/lib.rs`).
-- In-app self-test module `app/src/selftest.rs` (runs checks from the Settings window; used as a runtime check, not a test runner).
+- In-app self-test module `app/src/selftest.rs` (run with `recipe-box-desktop --self-test`; used as a release check, not a test runner).
 - No JS unit-test framework (no Vitest/Jest config present). Type checking only via `svelte-check` and `tsc`.
 
 **Build/Dev:**
@@ -58,11 +56,9 @@
 - `image` 0.25 (`png`, `jpeg`, `webp`, `gif`, `bmp`, `ico`) - Photo decoding, resizing, and icon writing.
 - `serde` 1 (`derive`) and `serde_json` 1 - Library file format, backups, Claude inbox JSON, and tracker exports.
 - `base64` 0.22 - Photo encoding in backups.
-- `rfd` 0.15 (optional, `egui` feature) - Native file dialogs.
-- `eframe` 0.31 (optional, `egui` feature) - Classic window.
 
 **Critical (Rust, `desktop/src-tauri/Cargo.toml`):**
-- `recipe_box` (path dependency `../../app`, `default-features = false`) - Reuses all logic from the classic crate without egui.
+- `recipe_box` (path dependency `../../app`, `default-features = false`) - Reuses all logic from the logic crate.
 - `tauri` 2.12.5 - App shell and IPC.
 - `tauri-plugin-single-instance` 2 - One window per user; second launches forward their arguments (`desktop/src-tauri/src/lib.rs`).
 - `window-vibrancy` 0.8 (Windows only) - Mica backdrop, `mica` command in `desktop/src-tauri/src/lib.rs`.
@@ -86,7 +82,7 @@
 - No required environment variables are read for configuration. Environment variables read at runtime, all for locating folders or user identity:
   - `APPDATA`, `XDG_DATA_HOME`, `HOME` - Library data folder (`app/src/storage.rs` `data_dir()`, resolves to `<APPDATA>/RecipeBox`).
   - `USERPROFILE`, `HOME` - Documents folder (`app/src/storage.rs` `documents_dir()`).
-  - `USERNAME`, `USER` - Per-user instance file name (`app/src/instance.rs`).
+  - `USERNAME`, `USER` - Name of the leftover classic-app instance file that `remove_instance_file` deletes (`desktop/src-tauri/src/lib.rs`).
   - `OneDrive`, `OneDriveConsumer` - Suggested sync folder detection (`desktop/src-tauri/src/settings.rs`).
 - `.env` files: none detected in the repository.
 
@@ -98,7 +94,7 @@
 - Claude inbox folder with a README (`app/src/inbox.rs`).
 
 **Build:**
-- `app/Cargo.toml` - Crate `recipe_box`; `[features] default = ["egui"]`; dev profile `opt-level = 1`, dependencies `opt-level = 2`.
+- `app/Cargo.toml` - Crate `recipe_box`; no features; dev profile `opt-level = 1`, dependencies `opt-level = 2`.
 - `desktop/src-tauri/Cargo.toml` - Crate `recipe-box-desktop`, `crate-type = ["staticlib", "cdylib", "rlib"]`.
 - `desktop/src-tauri/tauri.conf.json` - Window (1180x780, min 720x520, transparent), bundle targets `all`, icons in `desktop/src-tauri/icons/`, and CSP.
 - `desktop/src-tauri/capabilities/default.json` - Tauri permissions for window `main`: `core:default` only.
@@ -113,7 +109,7 @@
 - Tauri 2 prerequisites (WebView2 on Windows).
 
 **Production:**
-- Installed Windows desktop app. Built via `tauri build` for the web UI; classic app built via `cargo build` in `app/`.
+- Installed Windows desktop app. Built via `tauri build` for the web UI; the logic crate is built by cargo as a dependency of the desktop crate.
 - Data stays on the local machine in `%APPDATA%\RecipeBox`. No server or hosted backend.
 - Optional sync through a user-chosen folder (OneDrive, Dropbox, or any folder), see `INTEGRATIONS.md`.
 - Built frontend output in `desktop/dist/` (generated by `vite build`; git-ignored in `desktop/.gitignore`).
