@@ -9,7 +9,7 @@ mod pantry;
 mod settings;
 
 use recipe_box::model::{self, GroceryList, Library, MealType, Nutrition, PantryItem, Recipe};
-use recipe_box::{cooking, health, importer, inbox, ingredients, instance, nutrition, storage};
+use recipe_box::{cooking, health, importer, inbox, ingredients, instance, nutrition, selftest, shortcut, storage};
 use tauri::Manager;
 use serde::{Deserialize, Serialize};
 use std::path::PathBuf;
@@ -642,6 +642,19 @@ fn send_opened(args: &[String]) {
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     let args: Vec<String> = std::env::args().collect();
+    // `--self-test`: run the release checks on the built-in sample library; exit code 1 if any fail.
+    if args.iter().any(|a| a == "--self-test") {
+        let results = selftest::run_all(&model::sample_library(model::today()));
+        let failed = results.iter().filter(|r| !r.passed).count();
+        for r in &results {
+            println!("[{}] {} / {} {}", if r.passed { "PASS" } else { "FAIL" }, r.group, r.name, r.detail);
+        }
+        println!("{} of {} checks passed", results.len() - failed, results.len());
+        if failed > 0 {
+            std::process::exit(1);
+        }
+        return;
+    }
     // `--import <file|link>`: drop it in the inbox for the open window (or the next start) and quit.
     if let Some(i) = args.iter().position(|a| a == "--import") {
         match args.get(i + 1).map(|a| inbox::send_to_inbox(a)) {
@@ -660,6 +673,16 @@ pub fn run() {
     let data_dir = args.iter().position(|a| a == "--data-dir").and_then(|i| args.get(i + 1)).map(PathBuf::from).unwrap_or_else(storage::data_dir);
     // Opened with one recipe file or link (e.g. "Open with"): it goes to the inbox like the classic app.
     send_opened(&args);
+    // Keep the note Claude reads in the inbox naming this program, and repoint any shortcut that still
+    // launches the old classic exe. PowerShell is slow, so the shortcut work never holds up the window.
+    if inbox::inbox_dir().join(inbox::README_NAME).exists() {
+        let _ = inbox::setup_inbox();
+    }
+    if let Ok(exe) = std::env::current_exe() {
+        std::thread::spawn(move || {
+            shortcut::repoint_old_shortcuts(&exe);
+        });
+    }
     ingredients::init_decimal_separator();
     let photos = storage::photos_dir(&data_dir);
     tauri::Builder::default()

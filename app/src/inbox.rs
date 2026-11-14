@@ -1,5 +1,5 @@
 //! Recipe inbox: Claude (or any other app or script) can send recipes to Recipe Box by dropping a
-//! file into the inbox folder, or by running `recipe_box --import <file-or-web-address>`.
+//! file into the inbox folder, or by running `recipe-box-desktop --import <file-or-web-address>`.
 //!
 //! Accepted files:
 //!   *.url / *.txt holding just a web address  -> fetched and imported
@@ -23,7 +23,7 @@ pub const README_NAME: &str = "README - how to send recipes (for Claude).md";
 /// The message the person pastes into Claude, with this computer's real paths filled in.
 pub fn claude_instructions() -> String {
     let dir = inbox_dir();
-    let exe = std::env::current_exe().map(|p| p.display().to_string()).unwrap_or_else(|_| "recipe_box".into());
+    let exe = std::env::current_exe().map(|p| p.display().to_string()).unwrap_or_else(|_| "recipe-box-desktop".into());
     format!(
         r#"Please save recipes to my Recipe Box app whenever I ask you to.
 
@@ -60,7 +60,7 @@ To add a packaged food from its nutrition label (for example from a photo of the
 }}
 Recipe Box adds it to My Foods and updates the nutrition of every recipe that uses it.
 
-To send a recipe that is on a web page, you can instead write a .url file containing just the address, or run:
+To send a recipe that is on a web page, the preferred way is a .url file containing just the address, written to the same folder. Or run:
   "{exe}" --import "https://the-recipe-page"
 "#,
         dir = dir.display(),
