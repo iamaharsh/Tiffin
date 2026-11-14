@@ -362,4 +362,23 @@ salt to taste".into(), ..Default::default() };
         assert_eq!(rep.items.iter().find(|i| i.name == "eggs").unwrap().quantity, "6");
         assert_eq!(rep.items.iter().find(|i| i.name == "milk").unwrap().recipe, "A");
     }
+
+    #[test]
+    fn recipe_names_for_filter() {
+        let items = vec![
+            GroceryItem { recipe: "Pad Thai, Pho".into(), ..Default::default() },
+            GroceryItem { recipe: "pho".into(), ..Default::default() },
+            GroceryItem { recipe: "Apple Pie".into(), ..Default::default() },
+            GroceryItem { recipe: "".into(), ..Default::default() },
+        ];
+        assert_eq!(list_recipe_names(&items), vec!["Apple Pie", "Pad Thai", "Pho", "pho"]);
+        assert!(item_recipes("Pad Thai, Pho").any(|r| r == "Pho"));
+    }
+
+    #[test]
+    fn which_items_go() {
+        assert!(clear_matches(0, true) && clear_matches(0, false));
+        assert!(clear_matches(1, true) && !clear_matches(1, false));
+        assert!(!clear_matches(2, true) && clear_matches(2, false));
+    }
 }

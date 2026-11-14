@@ -14,8 +14,8 @@ tauri-build = { version = "2.7.4", features = [] }
 [dependencies]
 serde = { version = "1.0", features = ["derive"] }
 tauri = { version = "2.12.5", features = [] }
-# All recipe logic, storage and nutrition come from the classic app's crate, without its egui window.
-recipe_box = { path = "../../app", default-features = false }
+# All recipe logic, storage and nutrition come from the recipe_box crate in app/.
+recipe_box = { path = "../../app" }
 tauri-plugin-single-instance = "2"
 
 [profile.dev.package."*"]
