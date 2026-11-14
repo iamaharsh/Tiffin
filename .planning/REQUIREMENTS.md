@@ -11,7 +11,7 @@ Milestone 1: cleanup and hardening, then the desktop health tracker.
 
 - [x] **CLEAN-01**: The classic egui app is gone: `app/src/ui/`, `app/src/main.rs`, the `egui` feature and the eframe/rfd dependencies are deleted, and `app/` builds as a logic-only library
 - [x] **CLEAN-02**: All classic-app coexistence code is removed (`instance::is_running()` checks, read-only lock-out, "classic window open" banner, reload-before-every-write that existed only for the second writer)
-- [ ] **CLEAN-03**: Recipes sent by Claude (inbox folder and `--import`) still arrive in the desktop app after the old exe is gone, and the `recipe-box` Claude skill points at the desktop app
+- [x] **CLEAN-03**: Recipes sent by Claude (inbox folder and `--import`) still arrive in the desktop app after the old exe is gone, and the `recipe-box` Claude skill points at the desktop app
 - [x] **CLEAN-04**: Tests that lived in `app/src/ui/` are moved, not lost, and all crate and desktop tests pass
 - [x] **CLEAN-05**: The repository has a root `.gitignore` covering build output, `node_modules` and personal data
 
@@ -142,7 +142,7 @@ Which phases cover which requirements. Updated during roadmap creation.
 |-------------|-------|--------|
 | CLEAN-01 | Phase 1 | Complete |
 | CLEAN-02 | Phase 1 | Complete |
-| CLEAN-03 | Phase 1 | Pending |
+| CLEAN-03 | Phase 1 | Complete |
 | CLEAN-04 | Phase 1 | Complete |
 | CLEAN-05 | Phase 1 | Complete |
 | SAFE-01 | Phase 1 | Complete |

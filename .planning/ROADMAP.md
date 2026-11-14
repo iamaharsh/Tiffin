@@ -30,7 +30,7 @@ Decimal phases appear between their surrounding integers in numeric order.
   3. Importing from a `file:///` or `ftp://` link, a link that starts with `-`, or a page that redirects to `file://` is refused with a message. Normal http/https recipe pages and photos still import, and label photos whose paths contain spaces or quotes still read correctly.
   4. The egui app no longer exists: `app/` builds as a library with no egui, eframe or rfd. The "classic window open" banner and the read-only lock-out are gone, and the repository has a root `.gitignore`.
   5. After `cargo clean`, a recipe sent by Claude through the inbox folder or `--import` still arrives in the desktop app, and all crate and desktop tests pass, including the grocery tests moved out of `app/src/ui/`.
-**Plans**: 5/7 plans executed
+**Plans**: 6/7 plans executed
 **Research**: Not needed. The research already contains the code-level removal order.
 **Order inside phase**: the egui removal (01-04, 01-05, 01-06, in that order) starts only after 01-01 (load states), 01-02 (newer-version guard) and 01-03 (download function) have landed. Take a safety copy of `%APPDATA%\RecipeBox\` before any change.
 
@@ -49,7 +49,7 @@ Plans:
 - [x] 01-05-PLAN.md (wave 4): egui removal, part 2: move the grocery tests out of `ui/`, delete `main.rs` and `instance.rs`, drop the `egui` feature, eframe and rfd, and the classic-only shortcut code, so `app/` is a library
 
 **Wave 5** *(blocked on Wave 4 completion)*
-- [ ] 01-06-PLAN.md (wave 5): egui removal, part 3: delete `app/src/ui/` and check the Claude flow and all tests after `cargo clean`
+- [x] 01-06-PLAN.md (wave 5): egui removal, part 3: delete `app/src/ui/` and check the Claude flow and all tests after `cargo clean`
 
 **Wave 6** *(blocked on Wave 5 completion)*
 - [ ] 01-07-PLAN.md (wave 6): point the `recipe-box` Claude skill at the desktop exe, update the codebase docs and desktop/README.md, and run the finishing UI review (web-design-guidelines plus Impeccable) on the phase's Svelte changes
@@ -138,7 +138,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Cleanup, Data Safety and Security | 5/7 | In Progress | - |
+| 1. Cleanup, Data Safety and Security | 6/7 | In Progress | - |
 | 2. Tracker Data and Food Database | 0/3 | Not started | - |
 | 3. Food Diary | 0/3 | Not started | - |
 | 4. Targets, Exercise and Body | 0/3 | Not started | - |
