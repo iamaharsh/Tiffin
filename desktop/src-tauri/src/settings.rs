@@ -226,8 +226,14 @@ pub(crate) fn restore_backup(state: tauri::State<Shared>, path: Option<String>, 
         }
         _ => return Err("Choose a backup first.".into()),
     };
-    let b = storage::read_backup(&file)?;
-    replace_library(&state, |st| {
+    restore_file(&state, &file)
+}
+
+/// The restore itself, split from the command so a test can drive it. A library from a newer build is refused before anything changes.
+fn restore_file(state: &Shared, file: &Path) -> Result<String, String> {
+    let b = storage::read_backup(file)?;
+    storage::ensure_not_newer(&b.library)?;
+    replace_library(state, |st| {
         st.store.snapshot(&st.lib, "before restore")?;
         let device = st.lib.settings.device_name.clone();
         storage::restore_photos(&b, &storage::photos_dir(&st.store.dir));
@@ -449,6 +455,42 @@ mod tests {
         assert_eq!(backup_parts(&st).err(), Some(storage::DAMAGED.to_string()));
         let ok = AppState { lib: Library::default(), store: storage::Store::new(d.clone(), false), undo: None };
         assert!(backup_parts(&ok).is_ok());
+        let _ = std::fs::remove_dir_all(&d);
+    }
+
+    #[test]
+    fn newer_backup_or_snapshot_is_refused_and_nothing_changes() {
+        let d = std::env::temp_dir().join(format!("rb-desktop-newer-restore-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&d);
+        std::fs::create_dir_all(&d).unwrap();
+        drop(crate::load_state(d.clone())); // first run writes the sample library
+        std::fs::copy(d.join("library.json"), d.join("library.json.bak")).unwrap();
+        let shared = std::sync::Mutex::new(crate::load_state(d.clone()));
+        let (main, bak) = (std::fs::read(d.join("library.json")).unwrap(), std::fs::read(d.join("library.json.bak")).unwrap());
+        let (snaps, recipes) = {
+            let g = shared.lock().unwrap();
+            (g.store.snapshots().len(), g.lib.recipes.len())
+        };
+
+        let mut newer = model::sample_library(model::today());
+        newer.format = model::LIBRARY_FORMAT + 1;
+        let p = storage::backup_to(&newer, &d.join("newer")).unwrap();
+        assert!(storage::read_backup(&p).is_ok()); // still opens, so it stays in the list
+        for _ in 0..2 {
+            assert_eq!(restore_file(&shared, &p), Err(storage::NEWER_BACKUP.to_string()));
+        }
+        // snapshot refusal goes here (Task 2)
+
+        assert_eq!(std::fs::read(d.join("library.json")).unwrap(), main);
+        assert_eq!(std::fs::read(d.join("library.json.bak")).unwrap(), bak);
+        let g = shared.lock().unwrap();
+        assert_eq!(g.store.snapshots().len(), snaps);
+        assert_eq!(g.lib.recipes.len(), recipes);
+        assert!(g.store.problem.is_none());
+        drop(g);
+
+        let ok = storage::backup_to(&model::sample_library(model::today()), &d.join("current")).unwrap();
+        assert!(restore_file(&shared, &ok).unwrap().starts_with("Restored"));
         let _ = std::fs::remove_dir_all(&d);
     }
 }

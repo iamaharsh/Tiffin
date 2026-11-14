@@ -32,6 +32,8 @@ pub const DAMAGED: &str = "Your library file couldn't be read, so nothing is sav
 pub const NO_SAFETY_COPY: &str = "Recipe Box couldn't make a safety copy of your damaged library file, so it won't replace it. Make sure the data folder isn't full or locked by another program, then try again.";
 /// Shown when a change is refused because the library was saved by a newer version of the app.
 pub const READ_ONLY: &str = "This library was saved by a newer version of Recipe Box, so it's open read-only. Update the app to make changes.";
+/// Shown when a backup or saved version from a newer version of the app is restored; nothing is changed.
+pub const NEWER_BACKUP: &str = "This was saved by a newer version of Recipe Box. Update the app to restore it; nothing was changed.";
 pub const SYNC_FILE: &str = "recipe-box-sync.json";
 
 /// The data folder keeps this name through the Tiffin rename, so existing users keep their library (SAFE-05).
@@ -501,6 +503,14 @@ pub fn load_snapshot(path: &Path) -> Result<Library, String> {
     let t = fs::read_to_string(path).map_err(|e| e.to_string())?;
     let s: Snapshot = serde_json::from_str(&t).map_err(|e| e.to_string())?;
     Ok(s.library)
+}
+
+/// Err(NEWER_BACKUP) when a library read from a backup or snapshot has a `format` above this build's (D-07), so restoring it can't strip its newer fields.
+pub fn ensure_not_newer(lib: &Library) -> Result<(), String> {
+    if lib.format > LIBRARY_FORMAT {
+        return Err(NEWER_BACKUP.into());
+    }
+    Ok(())
 }
 
 // ---------------- backup / restore ----------------
