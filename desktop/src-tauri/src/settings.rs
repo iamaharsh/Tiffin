@@ -123,7 +123,7 @@ pub(crate) async fn sync_now(state: tauri::State<'_, Shared>) -> Result<String, 
 pub(crate) async fn auto_sync(state: tauri::State<'_, Shared>) -> Result<Option<String>, String> {
     let on = {
         let s = state.lock().unwrap();
-        !s.lib.settings.sync_folder.trim().is_empty() && s.lib.settings.auto_sync
+        !s.lib.settings.sync_folder.trim().is_empty() && s.lib.settings.auto_sync && s.store.check_unlocked().is_ok()
     };
     if !on || instance::is_running() {
         return Ok(None);
@@ -195,6 +195,7 @@ pub(crate) fn snapshots(state: tauri::State<Shared>) -> Vec<Saved> {
 pub(crate) fn take_snapshot(state: tauri::State<Shared>) -> Result<(), String> {
     let mut g = state.lock().unwrap();
     let st = &mut *g;
+    st.store.check_unlocked()?;
     st.store.snapshot(&st.lib, "taken by you")
 }
 

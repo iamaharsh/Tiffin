@@ -799,9 +799,13 @@ pub fn sync_folder(lib: &mut Library, store: &mut Store) -> Result<SyncReport, S
     let dir = PathBuf::from(&folder);
     fs::create_dir_all(&dir).map_err(|e| format!("Can't use that folder: {}", e))?;
     let path = dir.join(SYNC_FILE);
+    let shared_text = fs::read_to_string(&path);
+    if shared_text.as_ref().is_ok_and(|t| too_new(t.as_bytes()).is_some()) {
+        return Err("The sync folder was written by a newer version of Recipe Box. Update this app before syncing; your library was not changed.".into());
+    }
     store.snapshot(lib, "before sync")?;
     let mut rep = SyncReport::default();
-    if let Ok(t) = fs::read_to_string(&path) {
+    if let Ok(t) = shared_text {
         let theirs: Library = serde_json::from_str(&t).map_err(|_| "The sync file is damaged; your library was not changed.".to_string())?;
         // keep local-only settings
         let settings = lib.settings.clone();
@@ -1193,6 +1197,23 @@ mod tests {
     }
 
     #[test]
+    fn missing_main_with_newer_bak_stays_read_only() {
+        let d = tdir("newerbak");
+        fs::write(bak_of(&d), newer_text()).unwrap();
+        let bak_bytes = fs::read(bak_of(&d)).unwrap();
+        let mut st = Store::new(d.clone(), false);
+        let lib = match st.load() {
+            LoadOutcome::TooNew { lib } => lib,
+            _ => panic!("expected TooNew"),
+        };
+        assert!(matches!(st.problem, Some(Problem::TooNew { .. })));
+        assert!(st.save(&lib).is_ok());
+        assert!(!main_of(&d).exists());
+        assert_eq!(fs::read(bak_of(&d)).unwrap(), bak_bytes);
+        let _ = fs::remove_dir_all(&d);
+    }
+
+    #[test]
     fn newer_file_appearing_behind_our_back_is_not_overwritten() {
         let d = tdir("newerlate");
         put(&main_of(&d), &good(1));
@@ -1204,6 +1225,24 @@ mod tests {
         fs::write(main_of(&d), newer_text()).unwrap();
         assert_eq!(st.save(&lib), Err(READ_ONLY.to_string()));
         assert_eq!(fs::read(main_of(&d)).unwrap(), newer_text().as_bytes());
+        let _ = fs::remove_dir_all(&d);
+    }
+
+    #[test]
+    fn newer_sync_file_is_not_merged() {
+        let d = tdir("newersync");
+        let shared = d.join("shared");
+        fs::create_dir_all(&shared).unwrap();
+        fs::write(shared.join(SYNC_FILE), newer_text()).unwrap();
+        let before = fs::read(shared.join(SYNC_FILE)).unwrap();
+        let mut st = Store::new(d.clone(), false);
+        let mut lib = good(1);
+        lib.settings.sync_folder = shared.to_string_lossy().to_string();
+        let err = sync_folder(&mut lib, &mut st).unwrap_err();
+        assert!(err.contains("written by a newer version"), "{err}");
+        assert_eq!(lib.recipes.len(), 1);
+        assert_eq!(fs::read(shared.join(SYNC_FILE)).unwrap(), before);
+        assert!(!d.join("history").exists() && !main_of(&d).exists());
         let _ = fs::remove_dir_all(&d);
     }
 

@@ -275,7 +275,9 @@ pub(crate) struct Inbox {
 #[tauri::command]
 pub(crate) async fn take_inbox(state: tauri::State<'_, Shared>) -> Result<Inbox, String> {
     let dir = inbox::inbox_dir();
-    if instance::is_running() || !dir.exists() {
+    // Locked (damaged or newer library): leave the files where they are until the problem is gone (D-06).
+    let locked = state.lock().unwrap().store.problem.is_some();
+    if locked || instance::is_running() || !dir.exists() {
         return Ok(Inbox::default());
     }
     let items = tauri::async_runtime::spawn_blocking(move || inbox::take_items(&dir)).await.map_err(|e| e.to_string())?;
