@@ -26,14 +26,21 @@ pub fn sync_retry_delay(failures: u32) -> f64 {
 /// "Remind me later" for updates (original: 0x060012a6, TimeSpan.FromDays(7)).
 pub const UPDATE_REMIND_DAYS: u64 = 7;
 pub const BACKUP_EXT: &str = "recipebox";
+/// Shown when a change is refused because the library file couldn't be read.
+pub const DAMAGED: &str = "Your library file couldn't be read, so nothing is saved until you choose how to recover it.";
+/// Shown when a damaged library file could not be copied aside, so it is left exactly as it is.
+pub const NO_SAFETY_COPY: &str = "Recipe Box couldn't make a safety copy of your damaged library file, so it won't replace it. Make sure the data folder isn't full or locked by another program, then try again.";
 pub const SYNC_FILE: &str = "recipe-box-sync.json";
+
+/// The data folder keeps this name through the Tiffin rename, so existing users keep their library (SAFE-05).
+pub const DATA_FOLDER: &str = "RecipeBox";
 
 pub fn data_dir() -> PathBuf {
     let base = std::env::var("APPDATA")
         .or_else(|_| std::env::var("XDG_DATA_HOME"))
         .or_else(|_| std::env::var("HOME").map(|h| format!("{}/.local/share", h)))
         .unwrap_or_else(|_| ".".into());
-    PathBuf::from(base).join("RecipeBox")
+    PathBuf::from(base).join(DATA_FOLDER)
 }
 
 pub fn documents_dir() -> PathBuf {
@@ -52,52 +59,313 @@ fn history_dir(dir: &Path) -> PathBuf {
     dir.join("history")
 }
 
-fn write_atomic(path: &Path, text: &str) -> Result<(), String> {
+/// Why the library can't be saved right now. While one is set every change is refused, so the
+/// shell only needs to call [`Store::check_unlocked`] and show [`Problem::banner`].
+#[derive(Debug, Clone, PartialEq)]
+pub enum Problem {
+    /// `library.json` (or, when it is missing, its backup) couldn't be read. `kept` is the verified
+    /// copy of the unreadable file, or None while no copy could be made.
+    Damaged { file: PathBuf, kept: Option<PathBuf> },
+}
+
+impl Problem {
+    /// The sentence shown when a change is refused.
+    pub fn refusal(&self) -> &'static str {
+        match self {
+            Problem::Damaged { .. } => DAMAGED,
+        }
+    }
+
+    /// The permanent message for the sidebar.
+    pub fn banner(&self) -> String {
+        match self {
+            Problem::Damaged { kept: Some(k), .. } => format!("Recipe Box couldn't read your library file, so nothing is being saved. A copy was kept at {}.", k.display()),
+            Problem::Damaged { file, kept: None } => format!(
+                "Recipe Box couldn't read your library file at {} or make a safety copy of it, so the file is left exactly as it is and nothing is being saved.",
+                file.display()
+            ),
+        }
+    }
+}
+
+/// Something the user is told once (or, for `Damaged`, for as long as the library stays damaged).
+#[derive(Debug, Clone, PartialEq)]
+pub enum Notice {
+    /// The library was opened from its backup copy. `kept` is the copy of the damaged file, or None when the file was missing.
+    Recovered { kept: Option<PathBuf> },
+    /// A save found library.json unreadable while the app was open: it was kept at `kept` and the open library saved in its place.
+    Replaced { kept: PathBuf },
+    /// The library is locked until the user picks a way to recover.
+    Damaged { file: PathBuf, kept: Option<PathBuf> },
+}
+
+/// What `Store::load` found.
+pub enum LoadOutcome {
+    /// Neither library.json nor library.json.bak exists: a true first run.
+    Missing,
+    /// A readable library, from library.json or, repaired, from its backup.
+    Loaded { lib: Library },
+    /// library.json couldn't be read and there is no readable backup. The store is locked (`Store::problem`).
+    Damaged,
+}
+
+enum Read {
+    Missing,
+    Ok(Library),
+    Bad,
+}
+
+/// Length and modified time of a file: enough to tell "the file I wrote" from "changed behind my back".
+type Stamp = (u64, std::time::SystemTime);
+
+enum Disk {
+    Absent,
+    Stamp(Stamp),
+    /// Exists but can't be inspected (locked, no permission): never treated as absent.
+    Unknown,
+}
+
+fn disk(path: &Path) -> Disk {
+    match fs::metadata(path) {
+        Ok(m) => match m.modified() {
+            Ok(t) => Disk::Stamp((m.len(), t)),
+            Err(_) => Disk::Unknown,
+        },
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => Disk::Absent,
+        Err(_) => Disk::Unknown,
+    }
+}
+
+fn stamp_of(path: &Path) -> Option<Stamp> {
+    match disk(path) {
+        Disk::Stamp(s) => Some(s),
+        _ => None,
+    }
+}
+
+fn read_library(path: &Path) -> Read {
+    match fs::read(path) {
+        Ok(bytes) => match serde_json::from_slice::<Library>(&bytes) {
+            Ok(lib) => Read::Ok(lib),
+            Err(_) => Read::Bad,
+        },
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => Read::Missing,
+        Err(_) => Read::Bad,
+    }
+}
+
+/// Keep a verified copy of an unreadable file beside it as `library-damaged-<date>.json`
+/// (`-bak` before `.json` for the backup). The original is never touched. An existing copy with
+/// the same bytes is reused, so starting again on a file that stays damaged keeps one copy.
+fn quarantine(path: &Path) -> Result<PathBuf, String> {
+    let bytes = fs::read(path).map_err(|_| NO_SAFETY_COPY.to_string())?;
+    let dir = path.parent().unwrap_or(Path::new("."));
+    if let Ok(rd) = fs::read_dir(dir) {
+        for e in rd.flatten() {
+            let name = e.file_name().to_string_lossy().to_string();
+            if name.starts_with("library-damaged-") && name.ends_with(".json") && e.metadata().map(|m| m.len()).ok() == Some(bytes.len() as u64) && fs::read(e.path()).ok().as_deref() == Some(&bytes[..]) {
+                return Ok(e.path());
+            }
+        }
+    }
+    let t = now_secs();
+    let base = format!("library-damaged-{}-{:02}{}", fmt_stamp(t).replace([':', ' '], "-"), t % 60, if path.extension().is_some_and(|x| x == "bak") { "-bak" } else { "" });
+    let mut copy = dir.join(format!("{}.json", base));
+    let mut n = 2;
+    while copy.exists() {
+        copy = dir.join(format!("{}-{}.json", base, n));
+        n += 1;
+    }
+    let made = write_atomic(&copy, &bytes, false).and_then(|_| fs::read(&copy).map_err(|e| e.to_string())).is_ok_and(|back| back == bytes);
+    if !made {
+        let _ = fs::remove_file(&copy);
+        return Err(NO_SAFETY_COPY.into());
+    }
+    Ok(copy)
+}
+
+fn write_atomic(path: &Path, bytes: &[u8], keep_bak: bool) -> Result<(), String> {
+    use std::io::Write;
     if let Some(p) = path.parent() {
         fs::create_dir_all(p).map_err(|e| e.to_string())?;
     }
     let tmp = path.with_extension("tmp");
-    fs::write(&tmp, text).map_err(|e| e.to_string())?;
-    if path.exists() {
+    // sync_all before the rename, so a power cut can't leave a truncated file under the real name
+    let written = fs::File::create(&tmp).and_then(|mut f| f.write_all(bytes).and_then(|_| f.sync_all()));
+    if let Err(e) = written {
+        let _ = fs::remove_file(&tmp);
+        return Err(e.to_string());
+    }
+    if keep_bak && path.exists() {
         let _ = fs::copy(path, path.with_extension("json.bak"));
     }
-    fs::rename(&tmp, path).map_err(|e| e.to_string())
+    fs::rename(&tmp, path).map_err(|e| {
+        let _ = fs::remove_file(&tmp);
+        e.to_string()
+    })
 }
 
 pub struct Store {
     pub dir: PathBuf,
     pub read_only: bool,
+    /// Set while the library can't be saved; see [`Store::check_unlocked`].
+    pub problem: Option<Problem>,
     last_snapshot: u64,
+    pending: Option<Notice>,
+    /// library.json as this process last wrote it, or last read it as a good library.
+    written: Option<Stamp>,
+    /// library.json as it was when its damaged bytes were copied aside.
+    copied: Option<Stamp>,
 }
 
 impl Store {
     pub fn new(dir: PathBuf, read_only: bool) -> Store {
-        Store { dir, read_only, last_snapshot: 0 }
+        Store { dir, read_only, problem: None, last_snapshot: 0, pending: None, written: None, copied: None }
     }
 
-    /// Load the library; falls back to the last good copy if the main file is damaged.
-    pub fn load(&mut self) -> Option<Library> {
-        for p in [library_path(&self.dir), library_path(&self.dir).with_extension("json.bak")] {
-            if let Ok(t) = fs::read_to_string(&p) {
-                if let Ok(mut lib) = serde_json::from_str::<Library>(&t) {
-                    if lib.app_version != APP_VERSION && !self.read_only {
-                        // Protect the library across app updates: keep a snapshot of the old one.
-                        let _ = self.snapshot(&lib, &format!("before update from {}", lib.app_version));
-                        lib.app_version = APP_VERSION.into();
+    /// Err with the problem's message while the library can't be changed. Every writer in a shell calls this.
+    pub fn check_unlocked(&self) -> Result<(), String> {
+        match &self.problem {
+            Some(p) => Err(p.refusal().into()),
+            None => Ok(()),
+        }
+    }
+
+    /// The notice to show, if any: recovered or replaced once, damaged for as long as the library stays damaged.
+    pub fn take_notice(&mut self) -> Option<Notice> {
+        if let Some(n) = self.pending.take() {
+            return Some(n);
+        }
+        match &self.problem {
+            Some(Problem::Damaged { file, kept }) => Some(Notice::Damaged { file: file.clone(), kept: kept.clone() }),
+            None => None,
+        }
+    }
+
+    /// Ok when the library may be swapped for another one: no problem, or a damaged file whose bytes
+    /// are safely copied (retrying any copy that failed). Err(NO_SAFETY_COPY) while a copy still fails.
+    pub fn can_replace(&mut self) -> Result<(), String> {
+        let Some(Problem::Damaged { file, kept }) = self.problem.clone() else { return Ok(()) };
+        let (main, bak) = (library_path(&self.dir), library_path(&self.dir).with_extension("json.bak"));
+        let (mut main_copy, mut bak_copy, mut failed) = (None, None, false);
+        for (p, is_main) in [(&main, true), (&bak, false)] {
+            if matches!(read_library(p), Read::Bad) {
+                match quarantine(p) {
+                    Ok(c) if is_main => {
+                        self.copied = stamp_of(&main);
+                        main_copy = Some(c);
                     }
-                    return Some(lib);
+                    Ok(c) => bak_copy = Some(c),
+                    Err(_) => failed = true,
                 }
             }
         }
-        None
+        if failed {
+            return Err(NO_SAFETY_COPY.into());
+        }
+        self.problem = Some(Problem::Damaged { file, kept: main_copy.or(bak_copy).or(kept) });
+        Ok(())
     }
 
+    /// The user chose how to recover: unlock. Nothing else changes (the kept copy stays).
+    pub fn clear_damage(&mut self) {
+        if matches!(self.problem, Some(Problem::Damaged { .. })) {
+            self.problem = None;
+            self.read_only = false;
+        }
+    }
+
+    /// Protect the library across app updates: keep a snapshot of the old one.
+    fn after_load(&mut self, mut lib: Library) -> Library {
+        if lib.app_version != APP_VERSION && !self.read_only {
+            let _ = self.snapshot(&lib, &format!("before update from {}", lib.app_version));
+            lib.app_version = APP_VERSION.into();
+        }
+        lib
+    }
+
+    fn damaged(&mut self, file: PathBuf, kept: Option<PathBuf>) -> LoadOutcome {
+        self.problem = Some(Problem::Damaged { file, kept });
+        self.read_only = true;
+        LoadOutcome::Damaged
+    }
+
+    /// Load the library. A damaged library.json is copied aside first (never replaced before its copy
+    /// exists) and the backup is used when it is readable.
+    pub fn load(&mut self) -> LoadOutcome {
+        let main = library_path(&self.dir);
+        let bak = main.with_extension("json.bak");
+        let main_missing = match read_library(&main) {
+            Read::Ok(lib) => {
+                self.written = stamp_of(&main);
+                return LoadOutcome::Loaded { lib: self.after_load(lib) };
+            }
+            Read::Missing => true,
+            Read::Bad => false,
+        };
+        let main_copy = if main_missing { None } else { quarantine(&main).ok() };
+        if main_copy.is_some() {
+            self.copied = stamp_of(&main);
+        }
+        match read_library(&bak) {
+            Read::Ok(lib) if main_missing || main_copy.is_some() => {
+                let lib = self.after_load(lib);
+                if !self.read_only {
+                    // The gate sees the copied stamp: the damaged file is overwritten without rotation, never before its copy.
+                    let _ = self.save(&lib);
+                }
+                self.pending = Some(Notice::Recovered { kept: main_copy });
+                LoadOutcome::Loaded { lib }
+            }
+            Read::Ok(_) => self.damaged(main, None),
+            Read::Missing if main_missing => LoadOutcome::Missing,
+            Read::Missing => self.damaged(main, main_copy),
+            Read::Bad => {
+                let bak_copy = quarantine(&bak).ok();
+                if main_missing {
+                    self.damaged(bak, bak_copy)
+                } else {
+                    self.damaged(main, main_copy)
+                }
+            }
+        }
+    }
+
+    /// The library file as it is on disk now, if it reads; no side effects.
+    // shortcut: only the classic window writes behind our back; 01-04 deletes this together with it.
+    pub fn reload(&self) -> Option<Library> {
+        match read_library(&library_path(&self.dir)) {
+            Read::Ok(lib) => Some(lib),
+            _ => None,
+        }
+    }
+
+    /// The one gate in front of library.json. A good file is rotated into `.bak`; a file found
+    /// unreadable is copied aside first (and never rotated), or nothing is written at all.
     pub fn save(&mut self, lib: &Library) -> Result<(), String> {
         if self.read_only {
             return Ok(());
         }
+        let path = library_path(&self.dir);
+        let now = disk(&path);
+        let keep_bak = match now {
+            Disk::Absent => false,
+            Disk::Stamp(s) if Some(s) == self.written => true,
+            Disk::Stamp(s) if Some(s) == self.copied => false,
+            _ => match read_library(&path) {
+                Read::Ok(_) => true,
+                Read::Missing => false,
+                Read::Bad => {
+                    let kept = quarantine(&path)?;
+                    self.copied = stamp_of(&path);
+                    self.pending = Some(Notice::Replaced { kept });
+                    false
+                }
+            },
+        };
         let text = serde_json::to_string_pretty(lib).map_err(|e| e.to_string())?;
-        write_atomic(&library_path(&self.dir), &text)?;
+        write_atomic(&path, text.as_bytes(), keep_bak)?;
+        self.written = stamp_of(&path);
         if now_secs().saturating_sub(self.last_snapshot) > SNAPSHOT_MIN_GAP {
             self.snapshot(lib, "automatic")?;
         }
@@ -114,7 +382,7 @@ impl Store {
         let text = serde_json::to_string(&snap).map_err(|e| e.to_string())?;
         let dir = history_dir(&self.dir);
         fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
-        write_atomic(&dir.join(format!("snapshot-{}.json", t)), &text)?;
+        write_atomic(&dir.join(format!("snapshot-{}.json", t)), text.as_bytes(), false)?;
         self.prune(lib.settings.snapshots_to_keep.max(5));
         Ok(())
     }
@@ -344,7 +612,7 @@ pub fn backup_with_photos(lib: &Library, dir: &Path, photos: Option<&Path>) -> R
         library: lib.clone(),
         photos: photos.map(|p| collect_photos(lib, p)).unwrap_or_default(),
     };
-    write_atomic(&path, &serde_json::to_string(&b).map_err(|e| e.to_string())?)?;
+    write_atomic(&path, serde_json::to_string(&b).map_err(|e| e.to_string())?.as_bytes(), false)?;
     Ok(path)
 }
 
@@ -461,6 +729,9 @@ pub fn merge_libraries(mine: &mut Library, theirs: &Library) -> SyncReport {
 }
 
 pub fn sync_folder(lib: &mut Library, store: &mut Store) -> Result<SyncReport, String> {
+    if store.read_only {
+        return Err("The library is open read-only, so it can't sync.".into());
+    }
     let folder = lib.settings.sync_folder.trim().to_string();
     if folder.is_empty() {
         return Err("Choose a sync folder first (for example a OneDrive or Dropbox folder).".into());
@@ -482,7 +753,7 @@ pub fn sync_folder(lib: &mut Library, store: &mut Store) -> Result<SyncReport, S
     lib.settings.last_sync = Some(now_secs());
     let mut shared = lib.clone();
     shared.settings = Default::default();
-    write_atomic(&path, &serde_json::to_string(&shared).map_err(|e| e.to_string())?)?;
+    write_atomic(&path, serde_json::to_string(&shared).map_err(|e| e.to_string())?.as_bytes(), true)?;
     sync_photos(lib, &photos_dir(&store.dir), &dir.join("photos"));
     store.save(lib)?;
     rep.message = format!("Synced: {} received, {} sent, {} removed", rep.pulled, rep.pushed, rep.deleted);
@@ -601,5 +872,224 @@ mod tests {
         let old = load_snapshot(&snaps[1].path).unwrap();
         assert!(!old.recipes.is_empty());
         let _ = fs::remove_dir_all(&dir);
+    }
+
+    // ---------------- load states, the save gate and the lock ----------------
+
+    /// A fresh, empty temp folder of its own.
+    fn tdir(name: &str) -> PathBuf {
+        let d = std::env::temp_dir().join(format!("rb-store-{}-{}", name, std::process::id()));
+        let _ = fs::remove_dir_all(&d);
+        fs::create_dir_all(&d).unwrap();
+        d
+    }
+
+    fn main_of(d: &Path) -> PathBuf {
+        d.join("library.json")
+    }
+    fn bak_of(d: &Path) -> PathBuf {
+        d.join("library.json.bak")
+    }
+    fn good(n: usize) -> Library {
+        let mut lib = Library::default();
+        for i in 0..n {
+            lib.add_recipe(Recipe { name: format!("Soup {}", i), ..Default::default() });
+        }
+        lib
+    }
+    fn put(p: &Path, lib: &Library) {
+        fs::write(p, serde_json::to_string_pretty(lib).unwrap()).unwrap();
+    }
+    fn copies(d: &Path) -> Vec<PathBuf> {
+        let mut v: Vec<PathBuf> = fs::read_dir(d).unwrap().flatten().map(|e| e.path()).filter(|p| p.file_name().unwrap().to_string_lossy().starts_with("library-damaged-")).collect();
+        v.sort();
+        v
+    }
+    fn recipes(o: LoadOutcome) -> usize {
+        match o {
+            LoadOutcome::Loaded { lib } => lib.recipes.len(),
+            _ => panic!("expected Loaded"),
+        }
+    }
+
+    #[test]
+    fn load_missing_is_first_run() {
+        let d = tdir("missing");
+        let mut st = Store::new(d.clone(), false);
+        assert!(matches!(st.load(), LoadOutcome::Missing));
+        assert!(st.problem.is_none() && st.take_notice().is_none());
+        assert!(!main_of(&d).exists());
+        let _ = fs::remove_dir_all(&d);
+    }
+
+    #[test]
+    fn load_damaged_keeps_the_file_and_locks() {
+        for (i, bytes) in ["", "{\"recipes\": [", "{\"recipes\": 5}"].iter().enumerate() {
+            let d = tdir(&format!("damaged{}", i));
+            fs::write(main_of(&d), bytes).unwrap();
+            let mut st = Store::new(d.clone(), false);
+            assert!(matches!(st.load(), LoadOutcome::Damaged), "{bytes:?}");
+            assert_eq!(fs::read(main_of(&d)).unwrap(), bytes.as_bytes());
+            assert!(st.save(&good(2)).is_ok());
+            assert_eq!(fs::read(main_of(&d)).unwrap(), bytes.as_bytes(), "a save must not touch it");
+            let c = copies(&d);
+            assert_eq!(c.len(), 1);
+            assert_eq!(fs::read(&c[0]).unwrap(), bytes.as_bytes());
+            assert!(!bak_of(&d).exists());
+            assert_eq!(st.check_unlocked(), Err(DAMAGED.to_string()));
+            let _ = fs::remove_dir_all(&d);
+        }
+    }
+
+    #[test]
+    fn load_bad_main_good_bak_recovers() {
+        let d = tdir("recover");
+        fs::write(main_of(&d), "{\"recipes\": [").unwrap();
+        put(&bak_of(&d), &good(3));
+        let bak_bytes = fs::read(bak_of(&d)).unwrap();
+        let mut st = Store::new(d.clone(), false);
+        assert_eq!(recipes(st.load()), 3);
+        assert!(matches!(read_library(&main_of(&d)), Read::Ok(l) if l.recipes.len() == 3));
+        assert_eq!(fs::read(bak_of(&d)).unwrap(), bak_bytes);
+        let c = copies(&d);
+        assert_eq!(c.len(), 1);
+        assert_eq!(fs::read(&c[0]).unwrap(), b"{\"recipes\": [");
+        assert_eq!(st.take_notice(), Some(Notice::Recovered { kept: Some(c[0].clone()) }));
+        assert_eq!(st.take_notice(), None);
+        assert!(st.problem.is_none());
+        let _ = fs::remove_dir_all(&d);
+    }
+
+    #[test]
+    fn missing_main_good_bak_recovers_with_notice() {
+        let d = tdir("missingmain");
+        put(&bak_of(&d), &good(2));
+        let bak_bytes = fs::read(bak_of(&d)).unwrap();
+        let mut st = Store::new(d.clone(), false);
+        assert_eq!(recipes(st.load()), 2);
+        assert!(matches!(read_library(&main_of(&d)), Read::Ok(l) if l.recipes.len() == 2));
+        assert_eq!(fs::read(bak_of(&d)).unwrap(), bak_bytes);
+        assert_eq!(st.take_notice(), Some(Notice::Recovered { kept: None }));
+        assert_eq!(st.take_notice(), None);
+        let _ = fs::remove_dir_all(&d);
+    }
+
+    #[test]
+    fn damaged_main_never_becomes_the_bak() {
+        let d = tdir("neverbak");
+        fs::write(main_of(&d), "garbage one").unwrap();
+        put(&bak_of(&d), &good(1));
+        let mut st = Store::new(d.clone(), false);
+        let lib = match st.load() {
+            LoadOutcome::Loaded { lib } => lib,
+            _ => panic!(),
+        };
+        for _ in 0..2 {
+            st.save(&lib).unwrap();
+            assert_ne!(fs::read(bak_of(&d)).unwrap(), b"garbage one");
+        }
+        let _ = fs::remove_dir_all(&d);
+    }
+
+    #[test]
+    fn damage_found_later_never_reaches_the_bak() {
+        let d = tdir("later");
+        put(&main_of(&d), &good(2));
+        put(&bak_of(&d), &good(1));
+        let bak_bytes = fs::read(bak_of(&d)).unwrap();
+        let mut st = Store::new(d.clone(), false);
+        let lib = match st.load() {
+            LoadOutcome::Loaded { lib } => lib,
+            _ => panic!(),
+        };
+        assert!(st.take_notice().is_none());
+        fs::write(main_of(&d), "another program wrote this").unwrap();
+        st.save(&lib).unwrap();
+        assert_eq!(fs::read(bak_of(&d)).unwrap(), bak_bytes);
+        let c = copies(&d);
+        assert_eq!(c.len(), 1);
+        assert_eq!(fs::read(&c[0]).unwrap(), b"another program wrote this");
+        assert!(matches!(read_library(&main_of(&d)), Read::Ok(_)));
+        assert_eq!(st.take_notice(), Some(Notice::Replaced { kept: c[0].clone() }));
+        assert_eq!(st.take_notice(), None);
+        let _ = fs::remove_dir_all(&d);
+    }
+
+    #[test]
+    fn repeated_starts_keep_one_damaged_copy() {
+        let d = tdir("repeat");
+        fs::write(main_of(&d), "garbage").unwrap();
+        for _ in 0..3 {
+            assert!(matches!(Store::new(d.clone(), false).load(), LoadOutcome::Damaged));
+        }
+        assert_eq!(copies(&d).len(), 1);
+        assert_eq!(fs::read(&copies(&d)[0]).unwrap(), b"garbage");
+        fs::write(main_of(&d), "different garbage").unwrap();
+        assert!(matches!(Store::new(d.clone(), false).load(), LoadOutcome::Damaged));
+        assert_eq!(copies(&d).len(), 2);
+        let _ = fs::remove_dir_all(&d);
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn uncopyable_damage_stays_locked() {
+        use std::os::windows::fs::OpenOptionsExt;
+        let d = tdir("uncopyable");
+        fs::write(main_of(&d), "garbage").unwrap();
+        put(&bak_of(&d), &good(1));
+        let bak_bytes = fs::read(bak_of(&d)).unwrap();
+        let held = fs::OpenOptions::new().read(true).share_mode(0).open(main_of(&d)).unwrap();
+        let mut st = Store::new(d.clone(), false);
+        assert!(matches!(st.load(), LoadOutcome::Damaged));
+        assert!(matches!(st.problem, Some(Problem::Damaged { kept: None, .. })));
+        assert_eq!(st.check_unlocked(), Err(DAMAGED.to_string()));
+        assert_eq!(st.can_replace(), Err(NO_SAFETY_COPY.to_string()));
+        st.read_only = false; // as if a caller forgot the lock
+        assert_eq!(st.save(&good(2)), Err(NO_SAFETY_COPY.to_string()));
+        drop(held);
+        assert_eq!(fs::read(main_of(&d)).unwrap(), b"garbage");
+        assert_eq!(fs::read(bak_of(&d)).unwrap(), bak_bytes);
+        assert!(copies(&d).is_empty());
+        assert!(st.can_replace().is_ok());
+        let c = copies(&d);
+        assert_eq!(c.len(), 1);
+        assert_eq!(fs::read(&c[0]).unwrap(), b"garbage");
+        let _ = fs::remove_dir_all(&d);
+    }
+
+    #[test]
+    fn damaged_store_refuses_until_cleared() {
+        let d = tdir("refuses");
+        fs::write(main_of(&d), "garbage").unwrap();
+        let mut st = Store::new(d.clone(), false);
+        assert!(matches!(st.load(), LoadOutcome::Damaged));
+        assert_eq!(st.check_unlocked(), Err(DAMAGED.to_string()));
+        assert!(st.can_replace().is_ok());
+        assert!(matches!(st.take_notice(), Some(Notice::Damaged { .. })));
+        assert!(matches!(st.take_notice(), Some(Notice::Damaged { .. })));
+        st.clear_damage();
+        assert!(st.check_unlocked().is_ok() && !st.read_only);
+        assert!(st.take_notice().is_none());
+        let _ = fs::remove_dir_all(&d);
+    }
+
+    #[test]
+    fn read_only_store_never_syncs() {
+        let d = tdir("nosync");
+        let sync = d.join("shared");
+        fs::write(main_of(&d), "garbage").unwrap();
+        let mut st = Store::new(d.clone(), false);
+        assert!(matches!(st.load(), LoadOutcome::Damaged));
+        let mut lib = good(1);
+        lib.settings.sync_folder = sync.to_string_lossy().to_string();
+        assert!(sync_folder(&mut lib, &mut st).is_err());
+        assert!(!sync.exists() || fs::read_dir(&sync).unwrap().next().is_none());
+        let _ = fs::remove_dir_all(&d);
+    }
+
+    #[test]
+    fn data_folder_name_is_stable() {
+        assert_eq!(DATA_FOLDER, "RecipeBox");
+        assert!(data_dir().ends_with(DATA_FOLDER));
     }
 }

@@ -282,7 +282,14 @@ impl App {
         let has_dir = opts.data_dir.is_some();
         let mut store = Store::new(dir, shot);
         // Screenshot mode reads a library only when a folder is given (for checks with photos).
-        let lib = if shot && !has_dir { None } else { store.load() };
+        let lib = if shot && !has_dir {
+            None
+        } else {
+            match store.load() {
+                crate::storage::LoadOutcome::Loaded { lib } => Some(lib),
+                _ => None,
+            }
+        };
         let first_run = lib.is_none();
         let mut lib = lib.unwrap_or_else(|| model::sample_library(today));
         let cuisines_added = lib.ensure_cuisines();

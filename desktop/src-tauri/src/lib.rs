@@ -48,6 +48,8 @@ struct Overview {
     lists: Vec<String>,
     /// days since 1970-01-01, for the meal plan
     today: i32,
+    /// why the library can't be changed right now (damaged file); shown as a permanent banner
+    locked: Option<String>,
 }
 
 #[derive(Serialize)]
@@ -246,6 +248,7 @@ fn overview(state: tauri::State<Shared>) -> Overview {
         pinned: live.iter().filter(|r| r.pinned).map(|r| Pinned { id: r.id, name: r.name.clone() }).collect(),
         lists: s.lib.grocery_lists.iter().map(|l| l.name.clone()).collect(),
         today: model::today(),
+        locked: s.store.problem.as_ref().map(|p| p.banner()),
     }
 }
 
@@ -335,7 +338,8 @@ pub(crate) fn mutate_keeping_undo<T>(state: &Shared, f: impl FnOnce(&mut AppStat
     }
     let mut guard = state.lock().unwrap();
     let st = &mut *guard;
-    if let Some(fresh) = st.store.load() {
+    st.store.check_unlocked()?;
+    if let Some(fresh) = st.store.reload() {
         st.lib = fresh;
     }
     let out = f(st)?;
@@ -544,13 +548,16 @@ fn safe_photo_name(name: &str) -> bool {
 
 fn load_state(data_dir: PathBuf) -> AppState {
     let mut store = storage::Store::new(data_dir, false);
-    let loaded = store.load();
-    let first_run = loaded.is_none();
-    let mut lib = loaded.unwrap_or_else(|| model::sample_library(model::today()));
+    // Samples only for a true first run. A damaged file gives an empty placeholder in memory and no save at all.
+    let (mut lib, first_run) = match store.load() {
+        storage::LoadOutcome::Loaded { lib } => (lib, false),
+        storage::LoadOutcome::Missing => (model::sample_library(model::today()), true),
+        storage::LoadOutcome::Damaged => (Library::default(), false),
+    };
     let cuisines = lib.ensure_cuisines();
     let labels = model::assign_label_colors(&mut lib);
     nutrition::set_my_foods(&lib.my_foods);
-    if (first_run || cuisines || labels) && !instance::is_running() {
+    if (first_run || cuisines || labels) && store.problem.is_none() && !instance::is_running() {
         let _ = store.save(&lib);
     }
     AppState { lib, store, undo: None }
@@ -711,6 +718,67 @@ pub fn run() {
 
 #[cfg(test)]
 mod tests {
+    use super::*;
+
+    /// A fresh temp folder of its own for one test.
+    fn tdir(name: &str) -> PathBuf {
+        let d = std::env::temp_dir().join(format!("rb-desktop-{}-{}", name, std::process::id()));
+        let _ = std::fs::remove_dir_all(&d);
+        std::fs::create_dir_all(&d).unwrap();
+        d
+    }
+
+    fn damaged_copies(d: &std::path::Path) -> Vec<PathBuf> {
+        std::fs::read_dir(d).unwrap().flatten().map(|e| e.path()).filter(|p| p.file_name().unwrap().to_string_lossy().starts_with("library-damaged-")).collect()
+    }
+
+    #[test]
+    fn damaged_library_is_never_replaced_by_samples() {
+        let d = tdir("nosamples");
+        let lib = d.join("library.json");
+        std::fs::write(&lib, "{\"recipes\": [").unwrap();
+        let st = load_state(d.clone());
+        assert!(st.lib.recipes.is_empty());
+        assert!(matches!(st.store.problem, Some(storage::Problem::Damaged { .. })));
+        let shared = Mutex::new(st);
+        assert_eq!(mutate(&shared, |_| Ok(())), Err(storage::DAMAGED.to_string()));
+        assert_eq!(std::fs::read(&lib).unwrap(), b"{\"recipes\": [");
+        assert!(!d.join("library.json.bak").exists());
+        let _ = std::fs::remove_dir_all(&d);
+    }
+
+    #[test]
+    fn missing_library_gets_the_samples() {
+        let d = tdir("firstrun");
+        let st = load_state(d.clone());
+        assert!(!st.lib.recipes.is_empty());
+        assert!(st.store.problem.is_none());
+        assert!(d.join("library.json").exists());
+        let _ = std::fs::remove_dir_all(&d);
+    }
+
+    #[test]
+    fn mutate_after_outside_damage_keeps_the_bak() {
+        let d = tdir("outside");
+        drop(load_state(d.clone())); // first run writes the sample library
+        std::fs::copy(d.join("library.json"), d.join("library.json.bak")).unwrap();
+        let shared = Mutex::new(load_state(d.clone()));
+        let bak = std::fs::read(d.join("library.json.bak")).unwrap();
+        std::fs::write(d.join("library.json"), "{\"recipes\": [").unwrap();
+        mutate(&shared, |st| {
+            st.lib.settings.recipe_sort = 1;
+            Ok(())
+        })
+        .unwrap();
+        assert_eq!(std::fs::read(d.join("library.json.bak")).unwrap(), bak);
+        let c = damaged_copies(&d);
+        assert_eq!(c.len(), 1);
+        assert_eq!(std::fs::read(&c[0]).unwrap(), b"{\"recipes\": [");
+        assert!(matches!(storage::Store::new(d.clone(), true).load(), storage::LoadOutcome::Loaded { .. }));
+        assert_eq!(shared.lock().unwrap().store.take_notice(), Some(storage::Notice::Replaced { kept: c[0].clone() }));
+        let _ = std::fs::remove_dir_all(&d);
+    }
+
     #[test]
     fn opened_with_skips_flags_and_the_data_dir() {
         let a: Vec<String> = ["app.exe", "--data-dir", "D:/lib", "soup.json"].map(String::from).into();
