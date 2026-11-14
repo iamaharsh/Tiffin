@@ -1,4 +1,4 @@
-fixed | 01-08, confirmed fixed by the current review |fixed | 01-08, confirmed fixed by the current review |fixed | 01-08, confirmed fixed by the current review |fixed | 01-08, confirmed fixed by the current review || WR-03 |  | fixed | 01-08 (verified fixed in the current review) || WR-02 |  | fixed | 01-08 (verified fixed in the current review) || WR-01 |  | fixed | 01-08 (verified fixed in the current review) || CR-01 |  | fixed | 01-08 (verified fixed in the current review) |---
+---
 phase: 01
 review: 01-REVIEW.md
 titles: json
