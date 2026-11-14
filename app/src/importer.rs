@@ -12,6 +12,7 @@ use crate::model::{Library, Nutrition, Recipe};
 use crate::rules::{self, SiteRule};
 use scraper::{ElementRef, Html, Selector};
 use serde_json::Value;
+use std::net::{IpAddr, SocketAddr, ToSocketAddrs};
 use std::path::Path;
 
 #[derive(Clone, Debug, Default)]
@@ -55,6 +56,7 @@ pub const ONLY_WEB: &str = "Recipe Box only imports from web pages (http or http
 pub const DASH_LINK: &str = "That link starts with a dash, so it isn't a web address.";
 pub const USER_IN_LINK: &str = "Links with a user name or password in them aren't imported.";
 pub const TOO_MANY_REDIRECTS: &str = "The page redirected more than 5 times, so Recipe Box stopped.";
+pub const NOT_LOCAL: &str = "Recipe Box imports only from web pages on the internet, not from this computer or your home network.";
 const NOT_AN_ADDRESS: &str = "That isn't a web address.";
 const PAGE_TOO_BIG: &str = "The page is larger than 10 MB, so it wasn't imported.";
 const PICTURE_TOO_BIG: &str = "The picture is larger than 15 MB, so it wasn't downloaded.";
@@ -143,6 +145,31 @@ fn redirect_target(current: &str, location: &str) -> Result<String, String> {
     check_web_url(next.as_str())
 }
 
+/// This computer or the home network: loopback, private, link-local, shared (100.64/10) and
+/// unspecified addresses, and IPv6 addresses that wrap an IPv4 one.
+fn is_local(ip: IpAddr) -> bool {
+    match ip {
+        IpAddr::V4(a) => {
+            let o = a.octets();
+            a.is_loopback() || a.is_private() || a.is_link_local() || a.is_unspecified() || a.is_broadcast() || o[0] == 0 || (o[0] == 100 && o[1] & 0xc0 == 64)
+        }
+        IpAddr::V6(a) => {
+            let first = a.segments()[0];
+            a.is_loopback() || a.is_unspecified() || first & 0xffc0 == 0xfe80 || first & 0xfe00 == 0xfc00 || a.to_ipv4().is_some_and(|v| is_local(IpAddr::V4(v)))
+        }
+    }
+}
+
+/// Look the host up once and refuse it when any answer is local. The caller connects to the
+/// returned address and nothing else, so a name can't pass here and then resolve elsewhere.
+fn vet_host(host: &str, port: u16) -> Result<SocketAddr, String> {
+    let all: Vec<SocketAddr> = format!("{host}:{port}").to_socket_addrs().map_err(|_| format!("Couldn't find the site {host}."))?.collect();
+    if all.iter().any(|a| is_local(a.ip())) {
+        return Err(NOT_LOCAL.into());
+    }
+    all.iter().find(|a| a.is_ipv4()).or(all.first()).copied().ok_or_else(|| format!("Couldn't find the site {host}."))
+}
+
 /// One answer: the body, or the next address to try.
 enum Hop {
     Body(Vec<u8>),
@@ -165,10 +192,12 @@ fn unique_stamp() -> String {
 fn download(url: &str, max: usize, page: bool) -> Result<Vec<u8>, String> {
     let mut url = check_web_url(url)?;
     for _ in 0..=MAX_REDIRECTS {
-        let hop = match ureq_hop(&url, max, page) {
+        let (host, port) = host_port(&url)?;
+        let addr = vet_host(&host, port)?;
+        let hop = match ureq_hop(&url, max, page, addr) {
             Ok(h) => h,
             Err(e) if e == too_big(page) => return Err(e),
-            Err(first) => curl_hop(&url, max, page).map_err(|_| if page { first } else { PICTURE_FAILED.to_string() })?,
+            Err(first) => curl_hop(&url, max, page, &host, port, addr.ip()).map_err(|_| if page { first } else { PICTURE_FAILED.to_string() })?,
         };
         match hop {
             Hop::Body(b) => return Ok(b),
@@ -178,11 +207,19 @@ fn download(url: &str, max: usize, page: bool) -> Result<Vec<u8>, String> {
     Err(TOO_MANY_REDIRECTS.into())
 }
 
-fn ureq_hop(url: &str, max: usize, page: bool) -> Result<Hop, String> {
+fn host_port(url: &str) -> Result<(String, u16), String> {
+    let req = ureq::get(url);
+    let parsed = req.request_url().map_err(|_| NOT_AN_ADDRESS.to_string())?;
+    let u = parsed.as_url();
+    Ok((u.host_str().unwrap_or_default().to_string(), u.port_or_known_default().unwrap_or(80)))
+}
+
+fn ureq_hop(url: &str, max: usize, page: bool, addr: SocketAddr) -> Result<Hop, String> {
     use std::io::Read;
     let tls = native_tls::TlsConnector::new().map_err(|e| format!("Secure connection unavailable: {}", e))?;
-    // redirects(0): a 3xx comes back as an answer, and download() checks where it leads
-    let agent = ureq::AgentBuilder::new().tls_connector(std::sync::Arc::new(tls)).timeout(std::time::Duration::from_secs(25)).redirects(0).build();
+    // redirects(0): a 3xx comes back as an answer, and download() checks where it leads.
+    // The resolver hands back only the address vet_host checked, so ureq never looks the name up again.
+    let agent = ureq::AgentBuilder::new().tls_connector(std::sync::Arc::new(tls)).timeout(std::time::Duration::from_secs(25)).redirects(0).resolver(move |_: &str| Ok(vec![addr])).build();
     // A standard browser identity: several big recipe sites refuse requests that name an app.
     let mut req = agent.get(url).set("User-Agent", BROWSER_UA);
     if page {
@@ -212,7 +249,7 @@ fn ureq_hop(url: &str, max: usize, page: bool) -> Result<Hop, String> {
 /// Arguments for one curl hop. The link comes last, after "--", so it can never be read as an
 /// option; "-q" first ignores the user's curlrc; only http(s), and curl never follows a redirect
 /// itself (download() does, and checks each one).
-fn curl_args(url: &str, max: usize, page: bool, out: &Path) -> Vec<String> {
+fn curl_args(url: &str, max: usize, page: bool, out: &Path, host: &str, port: u16, ip: IpAddr) -> Vec<String> {
     let mut a: Vec<String> = ["-q", "-sS", "--proto", "=http,https", "--proto-redir", "=http,https", "--max-redirs", "0", "--max-time", "25", "--max-filesize"]
         .iter()
         .map(|s| s.to_string())
@@ -222,25 +259,30 @@ fn curl_args(url: &str, max: usize, page: bool, out: &Path) -> Vec<String> {
     if page {
         a.extend(["--compressed", "-H", "Accept-Language: en-US,en;q=0.9"].iter().map(|s| s.to_string()));
     }
+    if host.trim_matches(['[', ']']).parse::<IpAddr>().is_err() {
+        // connect to the address that was checked, not to a fresh lookup of the name
+        let ip = if ip.is_ipv6() { format!("[{ip}]") } else { ip.to_string() };
+        a.extend(["--resolve".to_string(), format!("{host}:{port}:{ip}")]);
+    }
     a.extend(["-o".to_string(), out.to_string_lossy().to_string(), "-w".into(), "%{http_code} %{redirect_url}".into(), "--".into(), url.to_string()]);
     a
 }
 
-fn curl_hop(url: &str, max: usize, page: bool) -> Result<Hop, String> {
+fn curl_hop(url: &str, max: usize, page: bool, host: &str, port: u16, ip: IpAddr) -> Result<Hop, String> {
     let out = std::env::temp_dir().join(format!("recipebox-download-{}.tmp", unique_stamp()));
-    let res = run_curl(url, max, page, &out);
+    let res = run_curl(url, max, page, &out, host, port, ip);
     let _ = std::fs::remove_file(&out);
     res
 }
 
-fn run_curl(url: &str, max: usize, page: bool, out: &Path) -> Result<Hop, String> {
+fn run_curl(url: &str, max: usize, page: bool, out: &Path, host: &str, port: u16, ip: IpAddr) -> Result<Hop, String> {
     // Windows ships curl in System32; prefer it over whatever else is on the PATH.
     let system = std::env::var_os("SystemRoot").map(|r| Path::new(&r).join("System32").join("curl.exe")).filter(|p| p.is_file());
     let mut cmd = match system {
         Some(p) => std::process::Command::new(p),
         None => std::process::Command::new("curl"),
     };
-    cmd.args(curl_args(url, max, page, out));
+    cmd.args(curl_args(url, max, page, out, host, port, ip));
     #[cfg(windows)]
     {
         use std::os::windows::process::CommandExt;
@@ -1415,7 +1457,8 @@ and bake.".into(), ..Default::default() };
     #[test]
     fn curl_reads_the_link_as_a_link() {
         let url = "https://example.com/--config";
-        let a = curl_args(url, PAGE_MAX_BYTES, true, Path::new("out.tmp"));
+        let ip: IpAddr = "93.184.216.34".parse().unwrap();
+        let a = curl_args(url, PAGE_MAX_BYTES, true, Path::new("out.tmp"), "example.com", 443, ip);
         assert_eq!(a[0], "-q");
         for (k, v) in [("--proto", "=http,https"), ("--proto-redir", "=http,https"), ("--max-redirs", "0")] {
             assert!(a.windows(2).any(|w| w[0] == k && w[1] == v), "{k} {v}");
@@ -1423,6 +1466,33 @@ and bake.".into(), ..Default::default() };
         assert_eq!(a[a.len() - 2], "--");
         assert_eq!(a[a.len() - 1], url);
         assert!(!a.iter().any(|s| s == "-L" || s == "-sSL" || s == "--location"));
+        // a host name is pinned to the address that was checked; an address needs no pin
+        let pin = a.iter().position(|s| s == "--resolve").expect("--resolve");
+        assert_eq!(a[pin + 1], "example.com:443:93.184.216.34");
+        assert!(pin < a.len() - 2);
+        let lit = curl_args("http://93.184.216.34/x", PICTURE_MAX_BYTES, false, Path::new("out.tmp"), "93.184.216.34", 80, ip);
+        assert!(!lit.iter().any(|s| s == "--resolve"));
+        let six: IpAddr = "2001:4860:4860::8888".parse().unwrap();
+        let a6 = curl_args(url, PAGE_MAX_BYTES, true, Path::new("out.tmp"), "example.com", 443, six);
+        assert!(a6.iter().any(|s| s == "example.com:443:[2001:4860:4860::8888]"));
+    }
+
+    #[test]
+    fn local_and_private_hosts_are_refused() {
+        for ip in [
+            "127.0.0.1", "10.1.2.3", "172.16.0.1", "172.31.255.255", "192.168.1.1", "169.254.169.254", "0.0.0.0", "255.255.255.255", "::1", "::", "fe80::1", "fc00::1",
+            "fd12:3456::1", "::ffff:127.0.0.1", "::ffff:192.168.0.1",
+        ] {
+            assert!(is_local(ip.parse().unwrap()), "{ip}");
+        }
+        for ip in ["8.8.8.8", "172.32.0.1", "93.184.216.34", "2001:4860:4860::8888"] {
+            assert!(!is_local(ip.parse().unwrap()), "{ip}");
+        }
+        // refused before any connection, by literal address, by name, in both entry points
+        for link in ["http://localhost/", "http://127.0.0.1:1/", "http://[::1]/", "http://2130706433/"] {
+            assert_eq!(fetch(link), Err(NOT_LOCAL.to_string()), "{link}");
+        }
+        assert_eq!(fetch_bytes("http://192.168.1.1/a.jpg"), Err(NOT_LOCAL.to_string()));
     }
 
     #[test]
