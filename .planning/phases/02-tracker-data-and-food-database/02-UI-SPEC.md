@@ -333,12 +333,12 @@ Applicable state considerations resolved: 14 covered, 2 backstop, 0 unresolved
 
 ## Checker Sign-Off
 
-- [ ] Dimension 1 Copywriting: PASS
-- [ ] Dimension 2 Visuals: PASS
-- [ ] Dimension 3 Color: PASS
-- [ ] Dimension 4 Typography: PASS
-- [ ] Dimension 5 Spacing: PASS
-- [ ] Dimension 6 Registry Safety: PASS
-- [ ] Dimension 7 Inventory Provenance: PASS
+- [x] Dimension 1 Copywriting: PASS
+- [x] Dimension 2 Visuals: PASS
+- [x] Dimension 3 Color: PASS
+- [x] Dimension 4 Typography: FLAG (inherited 24px page title and 19px dialog title render on the Foods page; accepted exception)
+- [x] Dimension 5 Spacing: FLAG (radii 5px source tag and 14px detail panel are off the 4-grid; radii are not spacing, accepted)
+- [x] Dimension 6 Registry Safety: PASS
+- [x] Dimension 7 Inventory Provenance: FLAG (in-repo inventory, non-exhaustive)
 
-**Approval:** pending
+**Approval:** approved 2026-11-14 (gsd-ui-checker, revision 1)
