@@ -1,4 +1,4 @@
----
+| WR-03 |  | fixed | 01-08 (verified fixed in the current review) || WR-02 |  | fixed | 01-08 (verified fixed in the current review) || WR-01 |  | fixed | 01-08 (verified fixed in the current review) || CR-01 |  | fixed | 01-08 (verified fixed in the current review) |---
 phase: 01
 review: 01-REVIEW.md
 titles: json
@@ -59,7 +59,7 @@ findings:
     severity: warning
     disposition: open
     title: "An unreadable shared sync file is treated as absent and overwritten"
-open: 14
+open: 10
 total: 14
 recorded: 2026-11-14T21:39:05.122Z
 ---
