@@ -2,31 +2,15 @@
 phase: 01-cleanup-data-safety-and-security
 reviewed: 2026-11-14T00:00:00Z
 depth: standard
-files_reviewed: 18
+files_reviewed: 2
 files_reviewed_list:
   - app/src/storage.rs
-  - app/src/importer.rs
-  - app/src/labels.rs
-  - app/src/inbox.rs
-  - app/src/shortcut.rs
-  - app/src/groceries.rs
-  - app/src/model.rs
-  - app/src/lib.rs
-  - app/Cargo.toml
-  - app/Cargo.lock
-  - desktop/src-tauri/Cargo.toml
-  - desktop/src-tauri/src/lib.rs
-  - desktop/src-tauri/src/importing.rs
   - desktop/src-tauri/src/settings.rs
-  - desktop/src/App.svelte
-  - desktop/src/lib/Sidebar.svelte
-  - desktop/src/lib/api.ts
-  - desktop/README.md
 findings:
-  critical: 1
-  warning: 6
-  info: 4
-  total: 11
+  critical: 0
+  warning: 3
+  info: 7
+  total: 10
   necessity: 0
 status: issues_found
 ---
@@ -35,162 +19,88 @@ status: issues_found
 
 **Reviewed:** 2026-11-14
 **Depth:** standard
-**Files Reviewed:** 18
+**Files Reviewed:** 2
 **Status:** issues_found
 
 ## Summary
 
-Reviewed the diff 36f867b..HEAD for each listed file. `cargo test --lib` in `app/` passes (75 passed, 2 ignored). I did not run the desktop crate tests or the Svelte checks.
+Reviewed `git diff a0ab802 HEAD` for `app/src/storage.rs` and `desktop/src-tauri/src/settings.rs`, plus the surrounding code those changes call (`replace_library`, `mutate`, `can_replace`, `read_library`, `too_new`). `cargo test --lib --no-default-features storage` in `app/` passes (22 passed, 1 ignored). I did not run the desktop crate tests.
 
-The load, quarantine and save-gate design in `storage.rs` is sound. A damaged or too-new library file is never rotated into `.bak`, a copy is made and verified before any overwrite, and the tests cover the main paths.
+**Resolved by this change (verified in code):**
+- **CR-01 resolved.** `restore_file` (`settings.rs:234-235`) and `rollback_to` (`settings.rs:260-261`) call `storage::ensure_not_newer` before `replace_library`, so nothing is snapshotted, swapped or saved. `Library` is `#[serde(default)]` at struct level, so an old backup with no `format` reads as the current format and still restores. The new test checks the main file, `.bak`, snapshot list, in-memory library and `problem` are unchanged. `read_backup` still lists newer backups, as the prior review asked.
+- **WR-01 resolved.** `empty_library` checks for `Problem::Damaged` inside the `replace_library` closure, under the same lock as the swap. A refusal returns before `clear_damage`/`save`, so nothing changes.
+- **WR-02 resolved.** `Store::save` (`storage.rs:410-415`) now sets `problem` and `read_only` when it finds a newer file behind its back. Later changes are refused by `check_unlocked`, `can_replace` refuses, and the banner text is available.
+- **WR-03 resolved.** `sync_folder` (`storage.rs:809-813`) treats only `NotFound` as a first sync. Any other read error returns before the snapshot, the merge and the write. The new test uses invalid UTF-8 and confirms the shared file is byte-identical and no `.bak` appears.
 
-The import hardening holds up on the points I traced:
-- Validation happens in the shared `download()`.
-- Every redirect hop is re-checked.
-- The vetted address is pinned for both ureq (a resolver closure) and curl (`--resolve`).
-- The curl argv ends with `--`, and `-q` comes first.
-- The OCR path and the shortcut paths travel in environment variables.
-
-**Known gap: confirmed.** `restore_backup` and `rollback` do not check the `format` of a backup or snapshot written by a newer build. Restoring one strips the newer fields and then locks the library read-only on the next start (CR-01).
-
-The remaining findings are one unguarded destructive command, a too-new save refusal that never sets the lock, a sync-file read error that overwrites the shared file, a release build that loses `--self-test` and `--import` output, and a shortcut repoint that follows dev builds.
-
-## Critical Issues
-
-### CR-01: Restoring a backup or snapshot from a newer build strips its newer data, then locks the library read-only on the next start
-
-**File:** `desktop/src-tauri/src/settings.rs:229-239` and `:250-259`, `app/src/storage.rs:500-504` and `:670-677`
-
-**Issue:** `read_backup` and `load_snapshot` never look at `library.format`. A newer library's JSON usually still deserializes into `Library`, because serde ignores unknown fields. `Library.format` is a stored field (`model.rs:470`) and keeps the value from the file, for example 2. The restore then runs `st.lib = b.library.clone()`, and `replace_library` saves that. Two things go wrong.
-
-1. Every field this build does not know is silently dropped. `app_version` is rewritten, so the result looks like a normal restore.
-2. The saved file carries `format: 2` but holds the stripped data. On the next start `read_library` returns `TooNew { partial: false }`. The library opens read-only with the banner "saved by a newer version", and `can_replace` refuses `TooNew`, so there is no way out in the UI. The user's live library is now a stripped copy that cannot be edited.
-
-This is easy to reach. `list_backups` includes the sync folder, so a second device on a newer build writes the backup. Version History snapshots from before a downgrade have the same problem. It is also the one flow where the "Restore the Newest Backup" button in the damaged dialog is offered automatically.
-
-`sync_folder` already refuses a newer shared file by checking `too_new`, so the guard exists and only needs to reach these two paths.
-
-**Fix:** Refuse before touching state. Check the parsed library's `format`, not the raw text, so the check also covers the backup wrapper:
-```rust
-// storage.rs
-pub const NEWER_BACKUP: &str = "This was saved by a newer version of Recipe Box. Update the app to restore it; nothing was changed.";
-pub fn ensure_not_newer(lib: &Library) -> Result<(), String> {
-    if lib.format > LIBRARY_FORMAT { Err(NEWER_BACKUP.into()) } else { Ok(()) }
-}
-// settings.rs restore_backup: after read_backup
-storage::ensure_not_newer(&b.library)?;
-// settings.rs rollback: after load_snapshot
-storage::ensure_not_newer(&old)?;
-```
-Do not put the check inside `read_backup`. `list_backups` uses it, and the newer backups should still be listed, just refused on restore. Also add a test with a `format: 2` backup that asserts the library file and `.bak` are unchanged.
+No new Critical findings. The three open warnings and four of the infos are carried over from the prior review and are in files outside this change's scope. I re-checked by grep that they still apply: none of those files changed since the diff base. The remaining three infos are new and small.
 
 ## Warnings
 
-### WR-01: `start_empty` can wipe a healthy library with no snapshot
+### WR-04: Release builds print nothing for `--self-test` or `--import`, which the README promises (still open)
 
-**File:** `desktop/src-tauri/src/settings.rs:264-271`
+**File:** `desktop/src-tauri/src/lib.rs:656-673`, `desktop/src-tauri/src/main.rs:2`, `desktop/README.md`
+**Issue:** `main.rs` sets `windows_subsystem = "windows"` for release builds. The `--self-test` results, the `--import` confirmation, and the "Couldn't send" and usage errors all go to `println!`/`eprintln!`. A GUI-subsystem process has no console, so those writes are dropped. The exit code still works, but the only visible output (which check failed) is lost.
+**Fix:** At the top of `run()`, when either flag is present, attach to the parent console on Windows (`AttachConsole(ATTACH_PARENT_PROCESS)`). Alternatively write the results to a file under the data folder and have the README say so.
 
-**Issue:** `start_empty` calls `replace_library`, and `can_replace` returns `Ok` when there is no problem. Any invocation on a healthy library therefore sets `Library::default()` and saves it. No "before ..." snapshot is taken. Normally `snapshot` is skipped here because the store is read-only in the damaged state, but on a healthy library it is not skipped, and the command does not call it. The old library goes to `.bak` only. The next save rotates the empty library over `.bak`, so the data is gone. The UI only offers this button in the damaged dialog, but the Tauri command is registered globally. Nothing in the backend enforces the doc comment "after the damaged file has been kept".
+### WR-05: The shortcut repoint follows whatever exe is running, including dev builds, and runs on every start (still open)
 
-**Fix:**
-```rust
-pub(crate) fn start_empty(state: tauri::State<Shared>) -> Result<String, String> {
-    replace_library(&state, |st| {
-        if !matches!(st.store.problem, Some(storage::Problem::Damaged { .. })) {
-            return Err("Start Empty is only for a library that couldn't be read.".into());
-        }
-        st.lib = Library::default();
-        settle(st);
-        Ok("Started an empty library".into())
-    })
-}
-```
+**File:** `desktop/src-tauri/src/lib.rs:689`, `app/src/shortcut.rs:60-90`
+**Issue:** `repoint_old_shortcuts(&current_exe())` runs on every launch. A `tauri dev` or `cargo run` while an old shortcut still points at `recipe_box.exe` repoints the user's real Desktop and Start-menu shortcuts to `target\debug\recipe-box-desktop.exe`, which breaks when the build is cleaned. Each start also spawns several PowerShell processes that do nothing after the first successful repoint.
+**Fix:** Skip the repoint when `cfg!(debug_assertions)` is true or the exe path is under a `target` folder. Optionally record "done" in settings so it runs once.
 
-### WR-02: A refused save over a newer file never sets the lock, so the app keeps accepting edits that cannot be saved
+### WR-06: The estimator refresh overwrites saved nutrition even when its safety snapshot failed (still open)
 
-**File:** `app/src/storage.rs:408`
-
-**Issue:** When `save` finds that another program replaced `library.json` with a newer-format file, it returns `Err(READ_ONLY)` but leaves `self.problem` as `None` and `read_only` as `false`. `mutate` runs the closure first, so the in-memory library changes. `save` then fails. Later changes go through the same cycle, each failing at save. The sidebar banner (`overview.locked`) never appears. Nothing flags that the open library is diverging from the disk, and the edits are lost on exit. `can_replace` also returns `Ok` here, so `restore_backup` can reach `save`, which refuses again.
-
-**Fix:** On this branch call `self.too_new(lib_from_file_or_default, found, partial)` or at least set `self.problem = Some(Problem::TooNew { found, partial: false }); self.read_only = true;`, so every later change is refused up front by `check_unlocked` and the banner shows.
-
-### WR-03: An unreadable shared sync file is treated as absent and overwritten
-
-**File:** `app/src/storage.rs:793-811`
-
-**Issue:** `fs::read_to_string(&path)` returns `Err` for more than `NotFound`. A locked file (OneDrive mid-write), a permission error, or invalid UTF-8 all fall into the `else` branch (`rep.pushed = lib.recipes.len()`). The code then runs `write_atomic(&path, ..., true)` and overwrites the shared file with this device's library. Other devices' newer edits that are only in that file are lost. The copy goes to `.bak` once, and the next sync overwrites that `.bak` with the replacement. Only `ErrorKind::NotFound` should mean "first sync".
-
-**Fix:**
-```rust
-let shared_text = match fs::read_to_string(&path) {
-    Ok(t) => Some(t),
-    Err(e) if e.kind() == std::io::ErrorKind::NotFound => None,
-    Err(e) => return Err(format!("Can't read the sync file ({e}); your library was not changed.")),
-};
-```
-
-### WR-04: Release builds print nothing for `--self-test` or `--import`, which the README promises
-
-**File:** `desktop/src-tauri/src/lib.rs:651-677`, `desktop/src-tauri/src/main.rs:2`, `desktop/README.md`
-
-**Issue:** `main.rs` sets `windows_subsystem = "windows"` for release builds. The `--self-test` results, the `--import` confirmation, and the "Couldn't send" and usage errors all go to `println!` and `eprintln!`. A GUI-subsystem process has no console, so those writes are dropped silently. The README says the flags "print each one" and that a release check can use the exit code. The exit code still works, but the only visible output (which check failed) is lost. A user who runs `--import` from a terminal sees nothing, success or failure.
-
-**Fix:** At the top of `run()`, when either flag is present, attach to the parent console on Windows (`AttachConsole(ATTACH_PARENT_PROCESS)` through `windows-sys` or `libc`). Alternatively write the results to a file under the data folder and print its path in the README. The README line must match whichever is chosen.
-
-### WR-05: The shortcut repoint follows whatever exe is running, including dev builds, and runs on every start
-
-**File:** `desktop/src-tauri/src/lib.rs:687-692`, `app/src/shortcut.rs:60-90`
-
-**Issue:** `repoint_old_shortcuts(&current_exe())` runs on every launch. If a developer runs `tauri dev` or `cargo run` while an old shortcut still points at `recipe_box.exe`, the user's real Desktop and Start-menu shortcuts are repointed to `target\debug\recipe-box-desktop.exe`. That binary needs the Vite dev server and breaks when the build is cleaned. Each start also spawns up to four PowerShell processes (one for `desktop_dir`, one more for each existing shortcut). After the first successful repoint all of them do nothing.
-
-**Fix:** Skip the repoint when `cfg!(debug_assertions)` is true or the exe path contains `target\debug` or `target\release`. Optionally record "done" in the settings so it runs once.
-
-### WR-06: The estimator refresh overwrites saved nutrition even when its safety snapshot failed
-
-**File:** `desktop/src-tauri/src/lib.rs:603-613`
-
-**Issue:** `let _ = store.snapshot(&lib, "before updating nutrition estimates")` ignores failure (disk full, folder locked). The loop that replaces every non-edited `r.nutrition` runs anyway and the result is saved. The comment says the snapshot lets "the old numbers be brought back", but that guarantee does not hold when the snapshot fails. The old numbers then survive only in `.bak`, which the next save overwrites. When `after_load` has already taken a "before update from X" snapshot in the same second, the second call writes the same file name (`snapshot-{t}.json`) and replaces it.
-
-**Fix:** Only recalculate when the snapshot succeeded, or when `first_run` is true:
+**File:** `desktop/src-tauri/src/lib.rs:605`
+**Issue:** `let _ = store.snapshot(&lib, "before updating nutrition estimates")` ignores failure (disk full, folder locked). The loop that replaces every non-edited `r.nutrition` runs anyway and the result is saved. The old numbers then survive only in `.bak`, which the next save overwrites. `snapshot` names its file `snapshot-{t}.json`, so a second snapshot in the same second (for example after `after_load`'s "before update from X") replaces the first.
+**Fix:** Recalculate only when the snapshot succeeded or `first_run` is true:
 ```rust
 let safe = first_run || store.snapshot(&lib, "before updating nutrition estimates").is_ok();
-if safe { /* recalc and set estimates = true */ }
 ```
 Make the snapshot file name unique, for example append a counter when the file exists.
 
 ## Info
 
-### IN-01: A data folder with history but no `library.json` or `.bak` loads the sample library
+### IN-01: A data folder with history but no `library.json` or `.bak` loads the sample library (still open)
 
-**File:** `app/src/storage.rs:384`, `desktop/src-tauri/src/lib.rs:589-592`
+**File:** `app/src/storage.rs:382`, `desktop/src-tauri/src/lib.rs:589-592`
+**Issue:** `Missing` means "first run", and the shell writes `sample_library` to `library.json`. If both files are gone but `history/` still holds snapshots, the app presents samples and saves them. The snapshots are not touched, but the user gets no hint they exist.
+**Fix:** Treat `Missing` plus a non-empty `history/` as a notice offering "Restore the newest version", or reuse the `Damaged` path.
 
-**Issue:** `Missing` means "first run", and the shell writes `sample_library` to `library.json`. If a user deleted or lost both files but `history/` still holds snapshots, the app presents samples and saves them. The snapshots are not touched, but the user sees a fresh library with no hint that they exist.
-
-**Fix:** Treat `Missing` plus a non-empty `history/` as a notice with a "Restore the newest version" choice, or reuse the `Damaged` path.
-
-### IN-02: Restore from a picked file uses a fixed temp file name and never deletes it
+### IN-02: Restore from a picked file uses a fixed temp file name and never deletes it (still open)
 
 **File:** `desktop/src-tauri/src/settings.rs:222-226`
+**Issue:** The picked file's text goes to `%TEMP%\recipe-box-restore.recipebox`, a predictable name, and stays there after both success and refusal (the newer-backup refusal added here leaves it too). It can hold the whole library plus photos. It is also an unneeded round trip.
+**Fix:** Add `storage::parse_backup(&str)` that `read_backup` calls, and pass the text straight in.
 
-**Issue:** The picked file's text is written to `%TEMP%\recipe-box-restore.recipebox`, a predictable name, and left behind. It can contain the whole library plus photos. It is also an unneeded round trip, because `read_backup` could parse the text directly.
+### IN-03: `is_local` does not cover address forms that embed IPv4 (still open)
 
-**Fix:** Add `storage::parse_backup(&str)` and have `read_backup` call it. Pass the text straight in and drop the temp file.
+**File:** `app/src/importer.rs:150-163`
+**Issue:** `to_ipv4()` handles IPv4-mapped and compatible addresses. It misses NAT64 `64:ff9b::/96` and 6to4 `2002::/16`, and the IPv4 ranges `192.0.0.0/24`, `198.18.0.0/15`, `224.0.0.0/4`. Exploiting this needs a network that translates those addresses, so the risk is low.
+**Fix:** Extract the embedded IPv4 from those prefixes and test it with `is_local`. Treat multicast and `240/4` as local.
 
-### IN-03: `is_local` does not cover address forms that embed IPv4
+### IN-04: Leftovers (still open)
 
-**File:** `app/src/importer.rs:152-163`
+**File:** `app/Cargo.toml:14`, `app/src/importer.rs`, `desktop/src-tauri/src/settings.rs:238-241`
+**Issue:** The `image` feature `"ico"` was needed only by the removed `write_icon`. When `restore_file` runs in the damaged state, `st.lib.settings.device_name` is the placeholder default, so the restore resets the device name even though the comment says "this device keeps its name". `rollback_to` already handles this case (it keeps the snapshot's own settings); `restore_file` does not.
+**Fix:** Drop `"ico"` from the feature list. In `restore_file`, keep the backup's `device_name` when the problem is `Damaged`, as `rollback_to` does.
 
-**Issue:** `to_ipv4()` handles IPv4-mapped and IPv4-compatible addresses. It does not cover the NAT64 prefix `64:ff9b::/96` or 6to4 `2002::/16`, which can wrap `127.0.0.1` or `10.x`. It also does not cover the IPv4 ranges `192.0.0.0/24`, `198.18.0.0/15` and `224.0.0.0/4`. Exploiting this needs a network that translates those addresses, so the risk is low.
+### IN-05: A newer backup that no longer parses into `Library` gets a misleading refusal
 
-**Fix:** Extract the embedded IPv4 from those prefixes and test it with `is_local`, and treat multicast and `240/4` as local.
+**File:** `app/src/storage.rs:507-519` and `:685-692`
+**Issue:** `ensure_not_newer` only sees backups that already deserialized. `read_library` reads a small `Header` first so a newer file is recognised even when the rest does not parse. `read_backup` and `load_snapshot` have no such step. If a future build changes a field's type, `read_backup` says "This file isn't a Recipe Box backup." and `load_snapshot` returns a raw serde message (for example "invalid type: ..."). Nothing is overwritten, but the user is told the file is not a backup instead of "update the app". The snapshot is also dropped from `snapshots()`, so rollback says it "isn't in Version History any more".
+**Fix:** In `read_backup`, on a parse failure, probe `serde_json::from_str::<{ library: Header }>` and return `NEWER_BACKUP` when the header's `format` is above `LIBRARY_FORMAT`. Wrap the `load_snapshot` error in a sentence the same way.
 
-### IN-04: Leftovers
+### IN-06: The newer-version guard is opt-in at two call sites
 
-**File:** `app/Cargo.toml:15`, `app/src/importer.rs:321`
+**File:** `app/src/storage.rs:513-519`, `desktop/src-tauri/src/settings.rs:235` and `:261`
+**Issue:** `read_backup` and `load_snapshot` still return a stripped-fields `Library` that anything can restore. Today there are exactly two restore paths and both call `ensure_not_newer`, so it works. The next restore path (for example a web build, per the project constraints) must remember to add the call. The test covers only these two.
+**Fix:** Add `storage::read_restorable_backup` and `storage::load_restorable_snapshot` that include the check, and use those in the restore paths. Keep the plain readers for listing.
 
-**Issue:** The `image` feature `"ico"` was needed only by the removed `write_icon`. Nothing else uses it (grep finds no `ico` users). `importer.rs` also has a double blank line after `fetch_bytes`. The restore in the damaged state resets `device_name` to the placeholder default, because `st.lib.settings.device_name` is the default there. The comment says "this device keeps its name".
+### IN-07: The edit that triggers the save-time lock stays in memory
 
-**Fix:** Drop `"ico"` from the feature list and delete the extra blank line. In the damaged case keep the backup's `device_name`.
+**File:** `app/src/storage.rs:410-415`, `desktop/src-tauri/src/lib.rs:360-367`
+**Issue:** `mutate_keeping_undo` runs the change closure and then calls `save`. When `save` finds a newer file and locks the store, the closure's change is already applied to `st.lib` and is not reverted. After the lock, the in-memory library is the old library plus that one rejected edit, and the banner says "you can look" at a library that is not the newer file on disk. Nothing is lost on disk, and the user got `READ_ONLY` for that call. The next refresh will still show the rejected edit as if it had been kept. Any save error does this, so it is not new, but the lock makes the first failing edit the only one that sticks.
+**Fix:** Snapshot the library before the closure and restore it on a `save` error in `mutate_keeping_undo`, or reload from disk when the store reports a lock after a save.
 
 ---
 
