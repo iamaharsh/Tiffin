@@ -20,7 +20,7 @@ Milestone 1: cleanup and hardening, then the desktop health tracker.
 - [x] **SAFE-01**: When `library.json` is missing, the app starts with a fresh library (first run); if `library.json.bak` is readable it is restored instead, with a notice
 - [x] **SAFE-02**: When `library.json` exists but cannot be read, the app keeps it under a dated name, shows a clear message with the file location, and never saves sample data over it
 - [x] **SAFE-03**: When the main file is damaged but `library.json.bak` is good, the app recovers from the backup and says so; a damaged file is never rotated into `.bak`
-- [ ] **SAFE-04**: A library written by a newer version opens read-only with an explanation instead of being re-saved without the newer fields
+- [x] **SAFE-04**: A library written by a newer version opens read-only with an explanation instead of being re-saved without the newer fields
 - [x] **SAFE-05**: The data folder `%APPDATA%\RecipeBox\` stays where it is through the Tiffin rename
 
 ### Security
@@ -148,7 +148,7 @@ Which phases cover which requirements. Updated during roadmap creation.
 | SAFE-01 | Phase 1 | Complete |
 | SAFE-02 | Phase 1 | Complete |
 | SAFE-03 | Phase 1 | Complete |
-| SAFE-04 | Phase 1 | Pending |
+| SAFE-04 | Phase 1 | Complete |
 | SAFE-05 | Phase 1 | Complete |
 | SEC-01 | Phase 1 | Pending |
 | SEC-02 | Phase 1 | Pending |
