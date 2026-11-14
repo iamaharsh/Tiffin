@@ -13,15 +13,15 @@ Milestone 1: cleanup and hardening, then the desktop health tracker.
 - [ ] **CLEAN-02**: All classic-app coexistence code is removed (`instance::is_running()` checks, read-only lock-out, "classic window open" banner, reload-before-every-write that existed only for the second writer)
 - [ ] **CLEAN-03**: Recipes sent by Claude (inbox folder and `--import`) still arrive in the desktop app after the old exe is gone, and the `recipe-box` Claude skill points at the desktop app
 - [ ] **CLEAN-04**: Tests that lived in `app/src/ui/` are moved, not lost, and all crate and desktop tests pass
-- [ ] **CLEAN-05**: The repository has a root `.gitignore` covering build output, `node_modules` and personal data
+- [x] **CLEAN-05**: The repository has a root `.gitignore` covering build output, `node_modules` and personal data
 
 ### Data Safety
 
-- [ ] **SAFE-01**: When `library.json` is missing, the app starts with a fresh library (first run); if `library.json.bak` is readable it is restored instead, with a notice
-- [ ] **SAFE-02**: When `library.json` exists but cannot be read, the app keeps it under a dated name, shows a clear message with the file location, and never saves sample data over it
-- [ ] **SAFE-03**: When the main file is damaged but `library.json.bak` is good, the app recovers from the backup and says so; a damaged file is never rotated into `.bak`
+- [x] **SAFE-01**: When `library.json` is missing, the app starts with a fresh library (first run); if `library.json.bak` is readable it is restored instead, with a notice
+- [x] **SAFE-02**: When `library.json` exists but cannot be read, the app keeps it under a dated name, shows a clear message with the file location, and never saves sample data over it
+- [x] **SAFE-03**: When the main file is damaged but `library.json.bak` is good, the app recovers from the backup and says so; a damaged file is never rotated into `.bak`
 - [ ] **SAFE-04**: A library written by a newer version opens read-only with an explanation instead of being re-saved without the newer fields
-- [ ] **SAFE-05**: The data folder `%APPDATA%\RecipeBox\` stays where it is through the Tiffin rename
+- [x] **SAFE-05**: The data folder `%APPDATA%\RecipeBox\` stays where it is through the Tiffin rename
 
 ### Security
 
@@ -144,12 +144,12 @@ Which phases cover which requirements. Updated during roadmap creation.
 | CLEAN-02 | Phase 1 | Pending |
 | CLEAN-03 | Phase 1 | Pending |
 | CLEAN-04 | Phase 1 | Pending |
-| CLEAN-05 | Phase 1 | Pending |
-| SAFE-01 | Phase 1 | Pending |
-| SAFE-02 | Phase 1 | Pending |
-| SAFE-03 | Phase 1 | Pending |
+| CLEAN-05 | Phase 1 | Complete |
+| SAFE-01 | Phase 1 | Complete |
+| SAFE-02 | Phase 1 | Complete |
+| SAFE-03 | Phase 1 | Complete |
 | SAFE-04 | Phase 1 | Pending |
-| SAFE-05 | Phase 1 | Pending |
+| SAFE-05 | Phase 1 | Complete |
 | SEC-01 | Phase 1 | Pending |
 | SEC-02 | Phase 1 | Pending |
 | SEC-03 | Phase 1 | Pending |
