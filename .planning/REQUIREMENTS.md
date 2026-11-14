@@ -25,9 +25,9 @@ Milestone 1: cleanup and hardening, then the desktop health tracker.
 
 ### Security
 
-- [ ] **SEC-01**: Image and page downloads accept only `http`/`https` URLs, checked in the shared download function rather than in each caller
-- [ ] **SEC-02**: URLs passed to curl cannot be read as curl options and cannot be redirected to `file://` or other non-web schemes
-- [ ] **SEC-03**: The label-OCR helper does not paste file paths into PowerShell script text
+- [x] **SEC-01**: Image and page downloads accept only `http`/`https` URLs, checked in the shared download function rather than in each caller
+- [x] **SEC-02**: URLs passed to curl cannot be read as curl options and cannot be redirected to `file://` or other non-web schemes
+- [x] **SEC-03**: The label-OCR helper does not paste file paths into PowerShell script text
 
 ### Tracker Foundations
 
@@ -150,9 +150,9 @@ Which phases cover which requirements. Updated during roadmap creation.
 | SAFE-03 | Phase 1 | Complete |
 | SAFE-04 | Phase 1 | Complete |
 | SAFE-05 | Phase 1 | Complete |
-| SEC-01 | Phase 1 | Pending |
-| SEC-02 | Phase 1 | Pending |
-| SEC-03 | Phase 1 | Pending |
+| SEC-01 | Phase 1 | Complete |
+| SEC-02 | Phase 1 | Complete |
+| SEC-03 | Phase 1 | Complete |
 | TRK-01 | Phase 2 | Pending |
 | TRK-02 | Phase 2 | Pending |
 | TRK-03 | Phase 2 | Pending |
