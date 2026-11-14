@@ -151,7 +151,7 @@ pub(crate) async fn backup_now(state: tauri::State<'_, Shared>) -> Result<String
 
 /// What a backup is made from. Refuses while the library is locked, so a backup of the empty
 /// placeholder of a damaged library can never become the newest backup.
-fn backup_parts(st: &AppState) -> Result<(Library, PathBuf), String> {
+pub(crate) fn backup_parts(st: &AppState) -> Result<(Library, PathBuf), String> {
     st.store.check_unlocked()?;
     Ok((st.lib.clone(), storage::photos_dir(&st.store.dir)))
 }

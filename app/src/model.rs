@@ -3,6 +3,9 @@
 
 use serde::{Deserialize, Serialize};
 
+/// The number that decides whether library.json is too new for this build. A file with a higher
+/// `format` opens read-only (`storage::LoadOutcome::TooNew`) and is never re-saved. Bump it only
+/// for changes an older build would lose when it re-saves the file.
 pub const LIBRARY_FORMAT: u32 = 1;
 
 pub const CUISINES_PARENT: &str = "Cuisines";

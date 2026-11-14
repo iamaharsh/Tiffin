@@ -607,6 +607,8 @@ fn load_state(data_dir: PathBuf) -> AppState {
         storage::LoadOutcome::Loaded { lib } => (lib, false),
         storage::LoadOutcome::Missing => (model::sample_library(model::today()), true),
         storage::LoadOutcome::Damaged => (Library::default(), false),
+        // A newer library stays in memory so browsing, cook mode and timers work; the store refuses every save.
+        storage::LoadOutcome::TooNew { lib } => (lib, false),
     };
     let cuisines = lib.ensure_cuisines();
     let labels = model::assign_label_colors(&mut lib);
@@ -824,6 +826,25 @@ mod tests {
             Ok(())
         })
         .unwrap();
+        let _ = std::fs::remove_dir_all(&d);
+    }
+
+    #[test]
+    fn newer_library_refuses_every_change() {
+        let d = tdir("newer");
+        let file = d.join("library.json");
+        std::fs::write(&file, r#"{"format": 2, "app_version": "9.0.0", "future": 1, "recipes": [{"id": 1, "name": "Soup A"}, {"id": 2, "name": "Soup B"}]}"#).unwrap();
+        let before = std::fs::read(&file).unwrap();
+        let st = load_state(d.clone());
+        assert!(matches!(st.store.problem, Some(storage::Problem::TooNew { .. })));
+        assert_eq!(st.lib.recipes.len(), 2);
+        assert!(st.store.problem.as_ref().unwrap().banner().contains("9.0.0"));
+        assert_eq!(settings::backup_parts(&st).map(|_| ()), Err(storage::READ_ONLY.to_string()));
+        let shared = Mutex::new(st);
+        assert_eq!(mutate(&shared, |_| Ok(())), Err(storage::READ_ONLY.to_string()));
+        assert_eq!(replace_library(&shared, |_| Ok(())), Err(storage::READ_ONLY.to_string()));
+        assert_eq!(std::fs::read(&file).unwrap(), before);
+        assert!(!d.join("library.json.bak").exists() && !d.join("history").exists());
         let _ = std::fs::remove_dir_all(&d);
     }
 

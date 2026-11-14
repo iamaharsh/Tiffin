@@ -4,7 +4,7 @@
 //! reinstalls never touch it. Every save is atomic (write temp file, then rename) and a snapshot
 //! is taken before risky operations and at most every SNAPSHOT_MIN_GAP seconds.
 
-use crate::model::{now_secs, Library, Recipe, APP_VERSION};
+use crate::model::{now_secs, Library, Recipe, APP_VERSION, LIBRARY_FORMAT};
 use serde::{Deserialize, Serialize};
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -30,6 +30,8 @@ pub const BACKUP_EXT: &str = "recipebox";
 pub const DAMAGED: &str = "Your library file couldn't be read, so nothing is saved until you choose how to recover it.";
 /// Shown when a damaged library file could not be copied aside, so it is left exactly as it is.
 pub const NO_SAFETY_COPY: &str = "Recipe Box couldn't make a safety copy of your damaged library file, so it won't replace it. Make sure the data folder isn't full or locked by another program, then try again.";
+/// Shown when a change is refused because the library was saved by a newer version of the app.
+pub const READ_ONLY: &str = "This library was saved by a newer version of Recipe Box, so it's open read-only. Update the app to make changes.";
 pub const SYNC_FILE: &str = "recipe-box-sync.json";
 
 /// The data folder keeps this name through the Tiffin rename, so existing users keep their library (SAFE-05).
@@ -67,6 +69,9 @@ pub enum Problem {
     /// `library.json` (or, when it is missing, its backup) couldn't be read. `kept` is the verified
     /// copy of the unreadable file, or None while no copy could be made.
     Damaged { file: PathBuf, kept: Option<PathBuf> },
+    /// The library's `format` is above this build's. It is open read-only and never re-saved. `found` is the
+    /// version that wrote it; `partial` is true when some items couldn't be read and are hidden.
+    TooNew { found: String, partial: bool },
 }
 
 impl Problem {
@@ -74,6 +79,7 @@ impl Problem {
     pub fn refusal(&self) -> &'static str {
         match self {
             Problem::Damaged { .. } => DAMAGED,
+            Problem::TooNew { .. } => READ_ONLY,
         }
     }
 
@@ -84,6 +90,10 @@ impl Problem {
             Problem::Damaged { file, kept: None } => format!(
                 "Recipe Box couldn't read your library file at {} or make a safety copy of it, so the file is left exactly as it is and nothing is being saved.",
                 file.display()
+            ),
+            Problem::TooNew { found, partial } => format!(
+                "This library was saved by a newer version of Recipe Box ({found}). You can look but not change anything here. Update the app to edit.{}",
+                if *partial { " Some items can't be shown in this version." } else { "" }
             ),
         }
     }
@@ -108,12 +118,45 @@ pub enum LoadOutcome {
     Loaded { lib: Library },
     /// library.json couldn't be read and there is no readable backup. The store is locked (`Store::problem`).
     Damaged,
+    /// The library was saved by a newer version. `lib` holds what this build can read; the store is read-only (`Store::problem`).
+    TooNew { lib: Library },
 }
 
 enum Read {
     Missing,
     Ok(Library),
     Bad,
+    /// `format` above this build's. `lib` is what this build can read; `partial` when the rest is hidden.
+    TooNew { lib: Library, found: String, partial: bool },
+}
+
+/// The two fields read before anything else, so a newer file is recognised even when the rest doesn't parse.
+#[derive(Deserialize)]
+struct Header {
+    #[serde(default)]
+    format: u32,
+    #[serde(default)]
+    app_version: String,
+}
+
+fn too_new(header: &[u8]) -> Option<String> {
+    let h = serde_json::from_slice::<Header>(header).ok().filter(|h| h.format > LIBRARY_FORMAT)?;
+    Some(if h.app_version.is_empty() { "a newer version".into() } else { h.app_version })
+}
+
+/// What this build can read of a newer library: every recipe that parses and every category name.
+fn salvage(bytes: &[u8]) -> Library {
+    let mut lib = Library::default();
+    if let Ok(v) = serde_json::from_slice::<serde_json::Value>(bytes) {
+        if let Some(rs) = v.get("recipes").and_then(|r| r.as_array()) {
+            lib.recipes = rs.iter().filter_map(|r| serde_json::from_value::<Recipe>(r.clone()).ok()).collect();
+        }
+        if let Some(cs) = v.get("categories").and_then(|c| c.as_array()) {
+            lib.categories = cs.iter().filter_map(|c| c.as_str().map(String::from)).collect();
+        }
+        lib.next_id = lib.recipes.iter().map(|r| r.id + 1).max().unwrap_or(1);
+    }
+    lib
 }
 
 /// Length and modified time of a file: enough to tell "the file I wrote" from "changed behind my back".
@@ -146,9 +189,11 @@ fn stamp_of(path: &Path) -> Option<Stamp> {
 
 fn read_library(path: &Path) -> Read {
     match fs::read(path) {
-        Ok(bytes) => match serde_json::from_slice::<Library>(&bytes) {
-            Ok(lib) => Read::Ok(lib),
-            Err(_) => Read::Bad,
+        Ok(bytes) => match (serde_json::from_slice::<Library>(&bytes), too_new(&bytes)) {
+            (Ok(lib), None) => Read::Ok(lib),
+            (Ok(lib), Some(found)) => Read::TooNew { lib, found, partial: false },
+            (Err(_), Some(found)) => Read::TooNew { lib: salvage(&bytes), found, partial: true },
+            (Err(_), None) => Read::Bad,
         },
         Err(e) if e.kind() == std::io::ErrorKind::NotFound => Read::Missing,
         Err(_) => Read::Bad,
@@ -239,13 +284,17 @@ impl Store {
         }
         match &self.problem {
             Some(Problem::Damaged { file, kept }) => Some(Notice::Damaged { file: file.clone(), kept: kept.clone() }),
-            None => None,
+            // the banner (Problem::banner) says it; no dialog
+            Some(Problem::TooNew { .. }) | None => None,
         }
     }
 
     /// Ok when the library may be swapped for another one: no problem, or a damaged file whose bytes
     /// are safely copied (retrying any copy that failed). Err(NO_SAFETY_COPY) while a copy still fails.
     pub fn can_replace(&mut self) -> Result<(), String> {
+        if matches!(self.problem, Some(Problem::TooNew { .. })) {
+            return Err(READ_ONLY.into()); // a restore or start-empty would re-save over the newer file
+        }
         let Some(Problem::Damaged { file, kept }) = self.problem.clone() else { return Ok(()) };
         let (main, bak) = (library_path(&self.dir), library_path(&self.dir).with_extension("json.bak"));
         let (mut main_copy, mut bak_copy, mut failed) = (None, None, false);
@@ -291,6 +340,12 @@ impl Store {
         LoadOutcome::Damaged
     }
 
+    fn too_new(&mut self, lib: Library, found: String, partial: bool) -> LoadOutcome {
+        self.problem = Some(Problem::TooNew { found, partial });
+        self.read_only = true;
+        LoadOutcome::TooNew { lib }
+    }
+
     /// Load the library. A damaged library.json is copied aside first (never replaced before its copy
     /// exists) and the backup is used when it is readable.
     pub fn load(&mut self) -> LoadOutcome {
@@ -301,6 +356,7 @@ impl Store {
                 self.written = stamp_of(&main);
                 return LoadOutcome::Loaded { lib: self.after_load(lib) };
             }
+            Read::TooNew { lib, found, partial } => return self.too_new(lib, found, partial), // never read or touch the .bak
             Read::Missing => true,
             Read::Bad => false,
         };
@@ -319,6 +375,8 @@ impl Store {
                 LoadOutcome::Loaded { lib }
             }
             Read::Ok(_) => self.damaged(main, None),
+            // a newer .bak behind a missing or damaged main: open it read-only, no repair save, no rotation
+            Read::TooNew { lib, found, partial } => self.too_new(lib, found, partial),
             Read::Missing if main_missing => LoadOutcome::Missing,
             Read::Missing => self.damaged(main, main_copy),
             Read::Bad => {
@@ -356,6 +414,7 @@ impl Store {
             _ => match read_library(&path) {
                 Read::Ok(_) => true,
                 Read::Missing => false,
+                Read::TooNew { .. } => return Err(READ_ONLY.into()), // another program saved a newer library behind our back
                 Read::Bad => {
                     let kept = quarantine(&path)?;
                     self.copied = stamp_of(&path);
@@ -1085,6 +1144,66 @@ mod tests {
         lib.settings.sync_folder = sync.to_string_lossy().to_string();
         assert!(sync_folder(&mut lib, &mut st).is_err());
         assert!(!sync.exists() || fs::read_dir(&sync).unwrap().next().is_none());
+        let _ = fs::remove_dir_all(&d);
+    }
+
+    /// A library file from a newer build: two recipes, a field and a meal kind this build doesn't know.
+    fn newer_text() -> String {
+        r#"{"format": 2, "app_version": "9.0.0", "future_field": {"a": 1}, "categories": ["Soups"],
+        "recipes": [{"id": 1, "name": "Soup A"}, {"id": 2, "name": "Soup B"}],
+        "meals": [{"id": 1, "name": "x", "kind": "Brunch-of-the-future"}]}"#
+            .to_string()
+    }
+
+    #[test]
+    fn newer_library_opens_read_only_and_is_not_rewritten() {
+        let d = tdir("newer");
+        fs::write(main_of(&d), newer_text()).unwrap();
+        let before = fs::read(main_of(&d)).unwrap();
+        let mut st = Store::new(d.clone(), false);
+        let lib = match st.load() {
+            LoadOutcome::TooNew { lib } => lib,
+            _ => panic!("expected TooNew"),
+        };
+        assert_eq!(st.problem, Some(Problem::TooNew { found: "9.0.0".into(), partial: true }));
+        assert_eq!(lib.recipes.len(), 2);
+        assert_eq!(lib.categories, vec!["Soups".to_string()]);
+        assert_eq!(st.check_unlocked(), Err(READ_ONLY.to_string()));
+        assert_eq!(st.can_replace(), Err(READ_ONLY.to_string()));
+        assert!(st.take_notice().is_none());
+        assert!(st.problem.as_ref().unwrap().banner().contains("Some items can't be shown"));
+        assert!(st.save(&lib).is_ok());
+        assert!(st.snapshot(&lib, "x").is_ok());
+        assert_eq!(fs::read(main_of(&d)).unwrap(), before);
+        assert!(!d.join("history").exists() && !bak_of(&d).exists());
+        let _ = fs::remove_dir_all(&d);
+    }
+
+    #[test]
+    fn older_library_still_gets_the_update_snapshot() {
+        let d = tdir("older");
+        let mut lib = good(1);
+        lib.app_version = "0.0.1".into();
+        put(&main_of(&d), &lib);
+        let mut st = Store::new(d.clone(), false);
+        assert_eq!(recipes(st.load()), 1);
+        assert!(st.problem.is_none());
+        assert!(st.snapshots().iter().any(|s| s.reason == "before update from 0.0.1"));
+        let _ = fs::remove_dir_all(&d);
+    }
+
+    #[test]
+    fn newer_file_appearing_behind_our_back_is_not_overwritten() {
+        let d = tdir("newerlate");
+        put(&main_of(&d), &good(1));
+        let mut st = Store::new(d.clone(), false);
+        let lib = match st.load() {
+            LoadOutcome::Loaded { lib } => lib,
+            _ => panic!(),
+        };
+        fs::write(main_of(&d), newer_text()).unwrap();
+        assert_eq!(st.save(&lib), Err(READ_ONLY.to_string()));
+        assert_eq!(fs::read(main_of(&d)).unwrap(), newer_text().as_bytes());
         let _ = fs::remove_dir_all(&d);
     }
 
