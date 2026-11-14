@@ -45,19 +45,19 @@ findings:
     title: "The edit that triggers the save-time lock stays in memory"
   - id: CR-01
     severity: critical
-    disposition: open
+    disposition: fixed
     title: "Restoring a backup or snapshot from a newer build strips its newer data, then locks the library read-only on the next start"
   - id: WR-01
     severity: warning
-    disposition: open
+    disposition: fixed
     title: "`start_empty` can wipe a healthy library with no snapshot"
   - id: WR-02
     severity: warning
-    disposition: open
+    disposition: fixed
     title: "A refused save over a newer file never sets the lock, so the app keeps accepting edits that cannot be saved"
   - id: WR-03
     severity: warning
-    disposition: open
+    disposition: fixed
     title: "An unreadable shared sync file is treated as absent and overwritten"
 open: 10
 total: 14
@@ -78,10 +78,10 @@ recorded: 2026-11-14T21:39:05.122Z
 | IN-05 | info | open | - |
 | IN-06 | info | open | - |
 | IN-07 | info | open | - |
-| CR-01 | critical | open | - (not in the current review) |
-| WR-01 | warning | open | - (not in the current review) |
-| WR-02 | warning | open | - (not in the current review) |
-| WR-03 | warning | open | - (not in the current review) |
+| CR-01 | critical | fixed | 01-08, confirmed fixed by the current review |
+| WR-01 | warning | fixed | 01-08, confirmed fixed by the current review |
+| WR-02 | warning | fixed | 01-08, confirmed fixed by the current review |
+| WR-03 | warning | fixed | 01-08, confirmed fixed by the current review |
 
 Dispositions: `open` (recorded, not yet triaged), `fixed`, `skipped`, `deferred`.
 Set `deferred` by hand and put the reason in the Source cell; both are preserved. A `|` in the reason is kept as prose and escaped on the next run.
