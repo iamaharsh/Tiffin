@@ -12,6 +12,7 @@ use crate::model::{Library, Nutrition, Recipe};
 use crate::rules::{self, SiteRule};
 use scraper::{ElementRef, Html, Selector};
 use serde_json::Value;
+use std::path::Path;
 
 #[derive(Clone, Debug, Default)]
 pub struct Draft {
@@ -45,8 +46,20 @@ pub struct ImportResult {
 
 const BROWSER_UA: &str = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36";
 
-/// Download a page: built-in client first, then the system's curl (on Windows 10+, macOS and
-/// Linux), which some sites accept when they refuse other clients.
+const PAGE_MAX_BYTES: usize = 10 * 1024 * 1024;
+const PICTURE_MAX_BYTES: usize = 15 * 1024 * 1024;
+const MAX_REDIRECTS: usize = 5;
+
+/// Refusals for links the importer won't open. Full sentences: the UI shows them as they are.
+pub const ONLY_WEB: &str = "Recipe Box only imports from web pages (http or https).";
+pub const DASH_LINK: &str = "That link starts with a dash, so it isn't a web address.";
+pub const USER_IN_LINK: &str = "Links with a user name or password in them aren't imported.";
+pub const TOO_MANY_REDIRECTS: &str = "The page redirected more than 5 times, so Recipe Box stopped.";
+const NOT_AN_ADDRESS: &str = "That isn't a web address.";
+const PAGE_TOO_BIG: &str = "The page is larger than 10 MB, so it wasn't imported.";
+const PICTURE_TOO_BIG: &str = "The picture is larger than 15 MB, so it wasn't downloaded.";
+const PICTURE_FAILED: &str = "Couldn't download the picture";
+
 /// Pick the picture address out of schema.org "image" (text, list, or ImageObject).
 fn image_url_of(v: &Value) -> String {
     match v {
@@ -84,83 +97,187 @@ pub fn file_under_cuisine(r: &mut Recipe, hints: &[String]) {
     }
 }
 
-/// Download a file (pictures) with the same fallbacks as pages; at most 15 MB.
-pub fn fetch_bytes(url: &str) -> Result<Vec<u8>, String> {
-    let direct = (|| -> Result<Vec<u8>, String> {
-        let tls = native_tls::TlsConnector::new().map_err(|e| e.to_string())?;
-        let agent = ureq::AgentBuilder::new().tls_connector(std::sync::Arc::new(tls)).timeout(std::time::Duration::from_secs(25)).build();
-        let resp = agent.get(url).set("User-Agent", BROWSER_UA).call().map_err(|e| e.to_string())?;
-        let mut buf = Vec::new();
-        use std::io::Read;
-        resp.into_reader().take(15 * 1024 * 1024).read_to_end(&mut buf).map_err(|e| e.to_string())?;
-        Ok(buf)
-    })();
-    match direct {
-        Ok(b) if !b.is_empty() => Ok(b),
-        _ => {
-            let mut cmd = std::process::Command::new("curl");
-            cmd.args(["-sSL", "--fail", "--max-time", "25", "-A", BROWSER_UA, url]);
-            #[cfg(windows)]
-            {
-                use std::os::windows::process::CommandExt;
-                cmd.creation_flags(0x0800_0000);
-            }
-            let out = cmd.output().map_err(|e| e.to_string())?;
-            if out.status.success() && !out.stdout.is_empty() { Ok(out.stdout) } else { Err("Couldn't download the picture".into()) }
+/// The scheme a link starts with ("file" in "file:///x"). "localhost:8080/x" and "example.com:443/a"
+/// are host and port, not a scheme, so a digit after the colon means no scheme.
+fn scheme_of(s: &str) -> Option<&str> {
+    let end = s.find(':')?;
+    let name = &s[..end];
+    let mut chars = name.chars();
+    let named = chars.next().is_some_and(|c| c.is_ascii_alphabetic()) && chars.all(|c| c.is_ascii_alphanumeric() || "+-.".contains(c));
+    let port = s[end + 1..].chars().next().is_some_and(|c| c.is_ascii_digit());
+    (named && !port).then_some(name)
+}
+
+/// The one place an imported or typed link is judged: web pages only, no leading dash, no user name
+/// or password. A bare "example.com/soup" gets https://. Returns the link in its normalised form.
+pub fn check_web_url(input: &str) -> Result<String, String> {
+    let s = input.trim();
+    if s.starts_with('-') {
+        return Err(DASH_LINK.into());
+    }
+    let s = match scheme_of(s) {
+        Some(sc) if !sc.eq_ignore_ascii_case("http") && !sc.eq_ignore_ascii_case("https") => {
+            let slashes = if s[sc.len() + 1..].starts_with("//") { "//" } else { "" };
+            return Err(format!("{ONLY_WEB} This link starts with {sc}:{slashes}."));
+        }
+        Some(_) => s.to_string(),
+        None => format!("https://{s}"),
+    };
+    // ureq's own parser, so the check and the request can never read a link two ways
+    let req = ureq::get(&s);
+    let parsed = req.request_url().map_err(|_| NOT_AN_ADDRESS.to_string())?;
+    let url = parsed.as_url();
+    if !matches!(url.scheme(), "http" | "https") {
+        return Err(format!("{ONLY_WEB} This link starts with {}:.", url.scheme()));
+    }
+    if !url.username().is_empty() || url.password().is_some() {
+        return Err(USER_IN_LINK.into());
+    }
+    Ok(url.to_string())
+}
+
+/// Where a redirect leads, judged exactly like a typed link.
+fn redirect_target(current: &str, location: &str) -> Result<String, String> {
+    let base = ureq::get(current).request_url().map_err(|_| NOT_AN_ADDRESS.to_string())?;
+    let next = base.as_url().join(location.trim()).map_err(|_| NOT_AN_ADDRESS.to_string())?;
+    check_web_url(next.as_str())
+}
+
+/// One answer: the body, or the next address to try.
+enum Hop {
+    Body(Vec<u8>),
+    Redirect(String),
+}
+
+fn too_big(page: bool) -> &'static str {
+    if page { PAGE_TOO_BIG } else { PICTURE_TOO_BIG }
+}
+
+/// A name part that two calls never share (process id plus a nanosecond stamp).
+fn unique_stamp() -> String {
+    let nanos = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_nanos()).unwrap_or(0);
+    format!("{}-{}", std::process::id(), nanos)
+}
+
+/// The only download path (pages and pictures): checks the link, then follows redirects one hop
+/// at a time, checking every target again. Built-in client first, then the system's curl, which
+/// some sites accept when they refuse other clients.
+fn download(url: &str, max: usize, page: bool) -> Result<Vec<u8>, String> {
+    let mut url = check_web_url(url)?;
+    for _ in 0..=MAX_REDIRECTS {
+        let hop = match ureq_hop(&url, max, page) {
+            Ok(h) => h,
+            Err(e) if e == too_big(page) => return Err(e),
+            Err(first) => curl_hop(&url, max, page).map_err(|_| if page { first } else { PICTURE_FAILED.to_string() })?,
+        };
+        match hop {
+            Hop::Body(b) => return Ok(b),
+            Hop::Redirect(location) => url = redirect_target(&url, &location)?,
         }
     }
+    Err(TOO_MANY_REDIRECTS.into())
 }
 
-pub fn fetch(url: &str) -> Result<String, String> {
-    match fetch_direct(url) {
-        Ok(t) => Ok(t),
-        Err(first) => fetch_with_system_curl(url).map_err(|_| first),
+fn ureq_hop(url: &str, max: usize, page: bool) -> Result<Hop, String> {
+    use std::io::Read;
+    let tls = native_tls::TlsConnector::new().map_err(|e| format!("Secure connection unavailable: {}", e))?;
+    // redirects(0): a 3xx comes back as an answer, and download() checks where it leads
+    let agent = ureq::AgentBuilder::new().tls_connector(std::sync::Arc::new(tls)).timeout(std::time::Duration::from_secs(25)).redirects(0).build();
+    // A standard browser identity: several big recipe sites refuse requests that name an app.
+    let mut req = agent.get(url).set("User-Agent", BROWSER_UA);
+    if page {
+        req = req.set("Accept", "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8").set("Accept-Language", "en-US,en;q=0.9");
     }
+    let resp = req.call().map_err(|e| match e {
+        ureq::Error::Status(401 | 402 | 403 | 429, _) => {
+            "This site blocks recipe apps from downloading its pages. Open it in your browser, then either copy the recipe and use \"Paste recipe text\", or save the page (Ctrl+S) into the Recipe Inbox folder.".to_string()
+        }
+        ureq::Error::Status(code, _) => format!("The site answered with error {}", code),
+        other => format!("Couldn't reach the page: {}", other),
+    })?;
+    if (300..400).contains(&resp.status()) {
+        return resp.header("Location").map(|l| Hop::Redirect(l.to_string())).ok_or_else(|| "The site sent a redirect without an address.".to_string());
+    }
+    let mut buf = Vec::new();
+    resp.into_reader().take(max as u64 + 1).read_to_end(&mut buf).map_err(|e| format!("Couldn't read the page: {}", e))?;
+    if buf.len() > max {
+        return Err(too_big(page).into());
+    }
+    if buf.is_empty() {
+        return Err("The page was empty.".into());
+    }
+    Ok(Hop::Body(buf))
 }
 
-fn fetch_with_system_curl(url: &str) -> Result<String, String> {
-    let url = url.trim();
-    let url = if url.starts_with("http") { url.to_string() } else { format!("https://{}", url) };
-    let mut cmd = std::process::Command::new("curl");
-    cmd.args(["-sSL", "--fail", "--compressed", "--max-time", "25", "-A", BROWSER_UA, "-H", "Accept-Language: en-US,en;q=0.9", &url]);
+/// Arguments for one curl hop. The link comes last, after "--", so it can never be read as an
+/// option; "-q" first ignores the user's curlrc; only http(s), and curl never follows a redirect
+/// itself (download() does, and checks each one).
+fn curl_args(url: &str, max: usize, page: bool, out: &Path) -> Vec<String> {
+    let mut a: Vec<String> = ["-q", "-sS", "--proto", "=http,https", "--proto-redir", "=http,https", "--max-redirs", "0", "--max-time", "25", "--max-filesize"]
+        .iter()
+        .map(|s| s.to_string())
+        .collect();
+    a.push(max.to_string());
+    a.extend(["--noproxy", "*", "-A", BROWSER_UA].iter().map(|s| s.to_string())); // ureq uses no proxy either
+    if page {
+        a.extend(["--compressed", "-H", "Accept-Language: en-US,en;q=0.9"].iter().map(|s| s.to_string()));
+    }
+    a.extend(["-o".to_string(), out.to_string_lossy().to_string(), "-w".into(), "%{http_code} %{redirect_url}".into(), "--".into(), url.to_string()]);
+    a
+}
+
+fn curl_hop(url: &str, max: usize, page: bool) -> Result<Hop, String> {
+    let out = std::env::temp_dir().join(format!("recipebox-download-{}.tmp", unique_stamp()));
+    let res = run_curl(url, max, page, &out);
+    let _ = std::fs::remove_file(&out);
+    res
+}
+
+fn run_curl(url: &str, max: usize, page: bool, out: &Path) -> Result<Hop, String> {
+    // Windows ships curl in System32; prefer it over whatever else is on the PATH.
+    let system = std::env::var_os("SystemRoot").map(|r| Path::new(&r).join("System32").join("curl.exe")).filter(|p| p.is_file());
+    let mut cmd = match system {
+        Some(p) => std::process::Command::new(p),
+        None => std::process::Command::new("curl"),
+    };
+    cmd.args(curl_args(url, max, page, out));
     #[cfg(windows)]
     {
         use std::os::windows::process::CommandExt;
         cmd.creation_flags(0x0800_0000); // no console window
     }
-    let out = cmd.output().map_err(|e| e.to_string())?;
-    if out.status.success() && !out.stdout.is_empty() {
-        Ok(String::from_utf8_lossy(&out.stdout).to_string())
-    } else {
-        Err(String::from_utf8_lossy(&out.stderr).to_string())
+    let o = cmd.output().map_err(|e| e.to_string())?;
+    if !o.status.success() {
+        let err = String::from_utf8_lossy(&o.stderr).trim().to_string();
+        // 63: curl's "maximum file size exceeded"
+        return Err(if o.status.code() == Some(63) { too_big(page).into() } else if err.is_empty() { "curl failed".into() } else { err });
+    }
+    let text = String::from_utf8_lossy(&o.stdout);
+    let (code, redirect) = text.trim().split_once(' ').unwrap_or((text.trim(), ""));
+    let code: u16 = code.parse().unwrap_or(0);
+    match code {
+        300..=399 if !redirect.is_empty() => Ok(Hop::Redirect(redirect.to_string())),
+        200..=299 => {
+            if std::fs::metadata(out).map_err(|e| e.to_string())?.len() > max as u64 {
+                return Err(too_big(page).into());
+            }
+            let body = std::fs::read(out).map_err(|e| e.to_string())?;
+            if body.is_empty() { Err("The page was empty.".into()) } else { Ok(Hop::Body(body)) }
+        }
+        _ => Err(format!("The site answered with error {}", code)),
     }
 }
 
-fn fetch_direct(url: &str) -> Result<String, String> {
-    let url = url.trim();
-    let url = if url.starts_with("http://") || url.starts_with("https://") { url.to_string() } else { format!("https://{}", url) };
-    let tls = native_tls::TlsConnector::new().map_err(|e| format!("Secure connection unavailable: {}", e))?;
-    let agent = ureq::AgentBuilder::new()
-        .tls_connector(std::sync::Arc::new(tls))
-        .timeout(std::time::Duration::from_secs(25))
-        .redirects(8)
-        .build();
-    let resp = agent
-        .get(&url)
-        // A standard browser identity: several big recipe sites refuse requests that name an app.
-        .set("User-Agent", BROWSER_UA)
-        .set("Accept", "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8")
-        .set("Accept-Language", "en-US,en;q=0.9")
-        .call()
-        .map_err(|e| match e {
-            ureq::Error::Status(401 | 402 | 403 | 429, _) => {
-                "This site blocks recipe apps from downloading its pages. Open it in your browser, then either copy the recipe and use \"Paste recipe text\", or save the page (Ctrl+S) into the Recipe Inbox folder.".to_string()
-            }
-            ureq::Error::Status(code, _) => format!("The site answered with error {}", code),
-            other => format!("Couldn't reach the page: {}", other),
-        })?;
-    resp.into_string().map_err(|e| format!("Couldn't read the page: {}", e))
+/// Download a page: http(s) only, every redirect re-checked, at most 10 MB.
+pub fn fetch(url: &str) -> Result<String, String> {
+    download(url, PAGE_MAX_BYTES, true).map(|b| String::from_utf8_lossy(&b).to_string())
 }
+
+/// Download a file (pictures) the same way; at most 15 MB.
+pub fn fetch_bytes(url: &str) -> Result<Vec<u8>, String> {
+    download(url, PICTURE_MAX_BYTES, false)
+}
+
 
 // ---------------- text helpers ----------------
 
@@ -1248,10 +1365,64 @@ and bake.".into(), ..Default::default() };
                         u, r.recipe.name, r.method, r.recipe.ingredient_lines().len(), r.recipe.steps().len(), r.recipe.servings,
                         flagged.len(), r.tried, r.recipe.ingredient_lines().first(), flagged.iter().take(4).collect::<Vec<_>>()
                     );
+                    if !r.image_url.is_empty() {
+                        match fetch_bytes(&r.image_url) {
+                            Ok(b) => println!("  picture: {} bytes\n", b.len()),
+                            Err(e) => println!("  PICTURE FAILED: {}\n", e),
+                        }
+                    }
                 }
                 Err(e) => println!("{}\n  FETCH FAILED: {}\n", u, e),
             }
         }
+    }
+
+    #[test]
+    fn refuses_non_web_links() {
+        for (link, scheme) in [
+            ("file:///C:/Windows/win.ini", "file://"),
+            ("FILE:///x", "FILE://"),
+            ("ftp://x.com/a", "ftp://"),
+            ("data:text/html,hi", "data:"),
+            ("javascript:alert(1)", "javascript:"),
+            ("gopher://x.com", "gopher://"),
+            ("mailto:a@b.com", "mailto:"),
+        ] {
+            let e = check_web_url(link).unwrap_err();
+            assert!(e.contains(ONLY_WEB) && e.contains(&format!("starts with {scheme}")), "{link}: {e}");
+        }
+        assert_eq!(check_web_url("-o x"), Err(DASH_LINK.to_string()));
+        assert_eq!(check_web_url("--config x"), Err(DASH_LINK.to_string()));
+        assert_eq!(check_web_url("https://u:p@example.com/"), Err(USER_IN_LINK.to_string()));
+        assert_eq!(check_web_url("example.com/soup").unwrap(), "https://example.com/soup");
+        assert_eq!(check_web_url("example.com:8443/a").unwrap(), "https://example.com:8443/a"); // host and port, not a scheme
+        assert!(check_web_url("HTTPS://Example.com/a").is_ok());
+        // refused before any download, by either entry point
+        for link in ["file:///C:/Windows/win.ini", "-o x", "--config x"] {
+            assert_eq!(fetch(link).unwrap_err(), check_web_url(link).unwrap_err());
+            assert_eq!(fetch_bytes(link).unwrap_err(), check_web_url(link).unwrap_err());
+        }
+    }
+
+    #[test]
+    fn redirect_targets_are_checked() {
+        assert_eq!(redirect_target("https://a.com/x", "/y").unwrap(), "https://a.com/y");
+        for bad in ["file:///etc/passwd", "ftp://b.com/"] {
+            assert!(redirect_target("https://a.com/x", bad).unwrap_err().contains(ONLY_WEB), "{bad}");
+        }
+    }
+
+    #[test]
+    fn curl_reads_the_link_as_a_link() {
+        let url = "https://example.com/--config";
+        let a = curl_args(url, PAGE_MAX_BYTES, true, Path::new("out.tmp"));
+        assert_eq!(a[0], "-q");
+        for (k, v) in [("--proto", "=http,https"), ("--proto-redir", "=http,https"), ("--max-redirs", "0")] {
+            assert!(a.windows(2).any(|w| w[0] == k && w[1] == v), "{k} {v}");
+        }
+        assert_eq!(a[a.len() - 2], "--");
+        assert_eq!(a[a.len() - 1], url);
+        assert!(!a.iter().any(|s| s == "-L" || s == "-sSL" || s == "--location"));
     }
 
     #[test]

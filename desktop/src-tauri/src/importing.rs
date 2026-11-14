@@ -102,8 +102,8 @@ fn from_html(state: &Shared, html: &str, url: &str, origin: &str) -> Review {
 
 /// "allrecipes.com/recipe/…" is taken as https://; anything that isn't a web address is refused.
 fn web_url(u: &str) -> Result<String, String> {
-    let u = u.trim();
-    let u = if u.contains("://") { u.to_string() } else { format!("https://{u}") };
+    // The shared check gives the specific refusal (file://, a leading dash, a user name in the link).
+    let u = importer::check_web_url(u)?;
     if crate::web_address(&u) && u.split("://").nth(1).is_some_and(|h| h.contains('.')) {
         Ok(u)
     } else {
