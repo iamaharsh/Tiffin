@@ -35,9 +35,9 @@ Decimal phases appear between their surrounding integers in numeric order.
 **Order inside phase**: 01-03 (egui removal) starts only after 01-01 (four-state load) has landed. Take a safety copy of `%APPDATA%\RecipeBox\` before any change.
 
 Plans:
-- [ ] 01-01: Safety copy of the data folder; four-state `Store::load` (Missing / Loaded / Damaged / TooNew) with quarantine, `.bak` rules, `schema_version` and the user-facing messages
-- [ ] 01-02: One validated download function in `importer` (http/https only, `--proto`, `--proto-redir`, `--` separator, size and redirect limits); the OCR helper passes the image path as an argument instead of in script text; tests for each rejected case
-- [ ] 01-03: egui removal in order: retarget the Claude inbox flow and `recipe-box` skill, remove `is_running()` and the second-writer reload, delete `ui/` and `main.rs`, move the tests, add `.gitignore`, update the codebase docs
+- [ ] 01-01-PLAN.md (wave 1): Safety copy of the data folder, root `.gitignore` and a baseline commit; four-state `Store::load` (Missing / Loaded / Damaged / TooNew) with quarantine, `.bak` rules, the schema-number guard (a decision checkpoint first) and the user-facing messages
+- [ ] 01-02-PLAN.md (wave 2): One validated download function in `importer` (http/https only, `--proto`, `--proto-redir`, `--` separator, local-network refusal on every redirect, size and redirect limits); the OCR helper gets the image path from an environment variable; tests for each rejected case
+- [ ] 01-03-PLAN.md (wave 3): egui removal in order: retarget the Claude inbox flow, `recipe-box` skill, `--self-test` and old shortcuts, remove `is_running()` and the second-writer reload, delete `ui/` and `main.rs`, move the tests, update the codebase docs, check the Claude flow after `cargo clean`
 
 ### Phase 2: Tracker Data and Food Database
 **Goal**: The tracker has a safe place to keep its data and an offline food database the user can search. Storage, dates and nutrient rules are settled before any diary data exists.
