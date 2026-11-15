@@ -383,8 +383,8 @@ pub fn detail(key: &str, mine: &[MyFood], online: &[OnlineFood], us: bool) -> Re
 }
 
 /// `amount` of `unit`, or, when `from` names another unit, the amount typed in `from` converted to `unit` keeping the weight.
-/// The amount is rounded to 1 decimal and the weight and nutrients come from that rounded amount, so the box, the weight line
-/// and the figures always agree. An empty or 0 amount gives no weight and every nutrient unknown (D-15).
+/// What was typed is used as typed (0.25 cup is 0.25 cup); only an amount converted from another unit is rounded to 1 decimal,
+/// and that rounded amount is what goes back in the box, so the box, the weight line and the figures agree. An empty or 0 amount gives no weight and every nutrient unknown (D-15).
 pub fn amount(d: &FoodDetail, amount: Option<f32>, unit: &str, from: Option<&str>) -> Result<Amount, String> {
     let find = |id: &str| d.units.iter().find(|u| u.id == id).ok_or_else(|| BAD_UNIT.to_string());
     let to = find(unit)?;
@@ -397,12 +397,12 @@ pub fn amount(d: &FoodDetail, amount: Option<f32>, unit: &str, from: Option<&str
     if !a.is_finite() || a < 0.0 {
         return Err(BAD_AMOUNT.into());
     }
-    let a = round1(src.map_or(a, |s| a * s.grams / to.grams));
+    let a = src.map_or(a, |s| round1(a * s.grams / to.grams));
     if a == 0.0 {
         return none(Some(0.0));
     }
-    let grams = round1(a * to.grams);
-    Ok(Amount { amount: Some(a), grams: Some(grams), nutrients: display(&d.per100.scaled(grams / 100.0)) })
+    let grams = a * to.grams; // unrounded: only what is shown is rounded
+    Ok(Amount { amount: Some(a), grams: Some(round1(grams)), nutrients: display(&d.per100.scaled(grams / 100.0)) })
 }
 
 /// What blocks saving a My Food, the first problem in form order (D-06). The form shows it through [`preview`]; the save command runs it too.
@@ -666,8 +666,12 @@ mod tests {
         let a = amount(&d, Some(62.0), "serving", Some("g")).unwrap();
         assert_eq!((a.amount, a.grams), (Some(2.0), Some(62.0)));
         for from in [None, Some("g")] {
-            assert_eq!(amount(&d, Some(3.14), "g", from).unwrap().amount, Some(3.1));
+            assert_eq!(amount(&d, Some(3.14), "g", from).unwrap().amount, Some(3.14), "a typed amount is used as typed");
         }
+        // 0.25 serving is a quarter of the figures, not 0.3 of them
+        let a = amount(&d, Some(0.25), "serving", None).unwrap();
+        assert_eq!((a.amount, a.nutrients.calories), (Some(0.25), Some(30.0)));
+        assert!(amount(&d, Some(0.04), "g", None).unwrap().nutrients.calories.is_some(), "a tiny amount is still a known value");
     }
 
     #[test]
