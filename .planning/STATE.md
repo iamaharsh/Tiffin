@@ -104,9 +104,9 @@ None yet.
 - [Phase 1] the data folder `%APPDATA%\RecipeBox\` must not be renamed through the Tiffin rebrand
 - [Phase 1] labels::open_food_facts still uses its own ureq call (accepted risk T-01-15); move it onto the shared download() in Phase 5 (05-01)
 - [Resolved 2026-11-14] Phase 2: the owner gave the Open Food Facts User-Agent contact address: harshb123456@outlook.com
-- [Phase 2, owner decision pending] TRK-03 vs recipe estimates: recipe totals still count an unknown fiber, sugar or sodium as 0 (current behaviour, kept by 02-01/02-03). Owner picks (a) carry unknown through recipe totals (adds a plan 02-08) or (b) amend TRK-03 to exclude recipe estimates this milestone. Phase 2 verification cannot pass TRK-03 until this is settled.
-- [Phase 2, owner question, non-blocking] Does a Recipe Box exe built before Phase 1 still run against the same data or sync folder? It has no newer-format guard (CONTEXT D-16).
-- [Phase 2, owner check] Confirm the OFF contact address may sit as plain text in the code and binary (CONTEXT D-09 amended to match the 2026-11-14 decision).
+- [Phase 2, decided 2026-11-15] TRK-03 vs recipe estimates: the owner chose to carry unknown through recipe totals (an unknown fiber, sugar or sodium is never summed as 0). Needs a new plan 02-08, still to be planned; Phase 2 verification cannot pass TRK-03 until 02-08 lands.
+- [Phase 2, ACTION before real data, 2026-11-15] The owner says a Recipe Box exe built before Phase 1 still runs against the data or sync folder somewhere. It has no newer-format guard and could re-save a format-2 library without the new fields (CONTEXT D-16). Update or retire that exe before any build from 02-01 onward opens the real data or sync folder.
+- [Release blocker, decided 2026-11-15] OFF contact address: the hard-coded address stays for testing only. Before the final release it must come from Settings or a user account, not the binary (CONTEXT D-09).
 - Phase 4: the Compendium licence asks that MET values not be altered; email the maintainers before any public release
 - Phase 5: needs 3-5 real barcode photos and 10-20 real nutrition-label photos from the user; the USDA and CNF licence wording must be confirmed before release
 
