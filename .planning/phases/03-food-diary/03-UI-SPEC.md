@@ -188,7 +188,7 @@ Each meal is `<section aria-labelledby>` with no card and no shadow, hairline `-
 
 - Line 1: the name (14.5px 600, one line, ellipsis, full name in `title`), then the **tag** at the far right (`SourceTag`, neutral) for `Recipe`, `Quick Add`, `My Food` and the database sources. The kcal sits at the far right of line 1 after the tag: `{kcal}` in `.num` 600 with " kcal" in Fine. Unknown kcal is `–`.
 - Line 2 (Fine, `--ink-2`): the amount the crate formats, for example `2 slices (56 g)`, `1.5 cup`, `1 serving`, then `P 31`, `C 0`, `F 3.6` with dots. Unknown macros are `–`.
-- A Quick Add entry's amount line reads "Quick add" and its macros are whatever the user typed; blank ones are `–`.
+- A Quick Add entry's amount line reads "Quick add", or "Quick add × {n}" once its portions are edited (R-18), and its macros are whatever the user typed, times the portions; blank ones are `–`.
 - The brand never shares the name's ellipsis span (review finding: a long brand pushed the name off screen). The name gets `flex: 1 1 auto; min-width: 0`; the brand, when present, is its own element after the name with `flex: 0 1 auto; min-width: 0`, and shrinks first.
 - Newly added or edited rows swap in place. No slide, no fade, no highlight flash (a high-frequency action, DESIGN.md "motion always has a job"). A reordering never happens: entries sit in log order within a meal.
 
@@ -257,7 +257,7 @@ Body, 16px apart, top to bottom:
 2. "= 62 g" with Use grams when the unit is not grams (Phase 2).
 3. **Meal**: a `Segmented` with options Breakfast, Lunch, Dinner, Snacks (a visible `Meal` label above it, `label="Meal"` for the radiogroup). Choosing another meal is the move (D-11).
 4. The kcal in 26px Display and the macros, fiber, sugar, sodium list, **computed from the entry's frozen basis, never from the live food** (TRK-04). The units offered are the ones the entry's own frozen portions can convert, at minimum grams and the unit it was logged in, so editing still works after the My Food was deleted or the database changed. A Fine line under the figures: "Values are kept as they were when you logged this, even if the food has changed since."
-5. A **Quick Add** entry has no amount or unit (its basis is a single portion): the Amount and Unit block is replaced by the Fine line "Quick Add entries are one portion. To change the calories, delete it and add it again." Meal and Delete Entry still work.
+5. A **Quick Add** entry uses the same Amount and Unit row as any entry (revision 2, R-18, 2026-11-15; this replaces the original "no amount" line). Its one unit is its serving, the values typed when it was added, and Amount is the number of those portions (1 when first added). Moving it keeps its amount and calories; changing the amount scales its typed values. A recipe with no known weight works the same way, with its one serving.
 
 Buttons: **Delete Entry** (far left, shared `.btn.ghost` in `--heart` text, no fill, hover a 10% heart wash), **Discard Edits** (secondary; closes the dialog and drops what was changed), **Save Changes** (primary). No "Discard changes?" confirm: the form has three fields, so Esc and backdrop click do the same as Discard Edits (R-11). `Save Changes` saves amount, unit and meal in one write; the frozen basis is untouched.
 
@@ -330,7 +330,7 @@ Buttons use Title Case like the rest of the app; body text uses sentences. Messa
 | Quick Add warning | That is a lot of calories for one entry. Check the number. |
 | Quick Add entry default name | Quick Add |
 | Edit Entry frozen note | Values are kept as they were when you logged this, even if the food has changed since. |
-| Edit Entry (Quick Add entry) | Quick Add entries are one portion. To change the calories, delete it and add it again. |
+| Edit Entry (Quick Add entry) | none of its own since revision 2 (R-18): the same Amount and Unit row and frozen note as any entry |
 | Unknown nutrient (entry) | – (hidden text "not reported") |
 | Unknown nutrient (total) | – (hidden text "not reported for some foods"; title "At least one food here doesn't report {nutrient}.") |
 | Net Carbs hint | Carbs minus fiber. A food that doesn't report fiber counts as 0 fiber here. |
@@ -411,13 +411,14 @@ Applicable state considerations resolved: 24 covered, 4 backstop, 0 unresolved
 | R-08 | A total's dash has different hidden text and a title; an entry's does not | TRK-03 makes a day's fiber `–` whenever any food lacks it; the user must be able to tell why |
 | R-09 | Add Food is a `Dialog large`: two panes at 680px body width, stacked below; no meal switch inside; single adds have no undo bar | A nested detail dialog is unworkable; the toast is hidden behind a modal; the title already names the meal |
 | R-10 | Recent 8, Frequent 8 (last 60 days, by entry count, minus what Recent shows), My Foods fallback with no history | CONTEXT leaves the counts to discretion; 16 rows fit one scroll without hiding the search |
-| R-11 | Edit Entry reads figures from the frozen basis; Quick Add entries have no amount; no dirty confirm; Delete Entry is a ghost with heart text and no confirm | TRK-04; D-11 keeps the basis; tiny forms; the delete is undoable (a solid red button is for irreversible actions) |
+| R-11 | Edit Entry reads figures from the frozen basis; Quick Add entries have no amount (overridden 2026-11-15 by R-18); no dirty confirm; Delete Entry is a ghost with heart text and no confirm | TRK-04; D-11 keeps the basis; tiny forms; the delete is undoable (a solid red button is for irreversible actions) |
 | R-12 | A food or recipe with unknown calories can be logged, with a warning line | D-09 allows it for recipes; refusing foods would be inconsistent |
 | R-13 | No duplicate detection when logging planned meals twice | Not in D-10; it is undoable; flagged for the planner as a possible later guard |
 | R-14 | Day dates are formatted from local parts; thresholds are container queries on the diary column or dialog body | TRK-02; 02-UI-REVIEW fix 1 |
 | R-15 | Shared prerequisites 1 to 4 (tokens, global `.btn`, `Dialog large`, FoodSearch `layout`) are part of this phase's work | The page cannot match Phase 2 without them and the review flagged the alternatives |
 | R-17 | Revision 1: text buttons keep the shared `.btn` inherited height and declare none (the checker's second route); bespoke icon controls are 32 x 32; Cancel, Done and Today became Discard Edits, Close Without Logging, Done Adding and Show Today; one declared write-failure line, shown inline in dialogs | Checker blocks on Dimensions 1 and 5; none of these touch a locked D-decision (D-06 says only that Done closes the dialog, D-03 that a Today button shows on other days) |
 | R-16 | Diary day navigation and the date control are keyboard-complete: Alt+Left, Alt+Right, Ctrl+Z, Delete on a row, Enter or Space to edit | D-03, D-12; the Delete key keeps rows button-only with no per-row clutter |
+| R-18 | Revision 2 (2026-11-15, planner, plans 03-02 and 03-04): a Quick Add entry's Edit Entry has the Amount and Unit row like every entry, with its one serving as the unit and the number of portions as the amount; the "one portion, delete it and add it again" line is gone. Replaces R-11's "Quick Add entries have no amount" | D-11 is locked and gives every entry amount, unit and meal editing; the crate measures a quick add as `basis.scaled(amount)`, the same path as a weightless recipe, so the dialog and the crate share one contract and a move never resets a quick add's amount |
 
 Carried into the data the page reads (shapes are the planner's; names here are indicative): the day view returns the viewed `day` and local `today` keys, `complete`, the day `totals` (calories, protein, carbs, fat, fiber, net carbs as `number | null`), four `slots` each with `totals` and `entries` (uid, name, tag, `amount_text`, calories, protein, carbs, fat), `previous_day_count`, and `planned_count` (today only). The Edit Entry dialog needs a command that measures an amount against the entry's frozen basis and lists its convertible units. The page does no nutrition maths.
 
