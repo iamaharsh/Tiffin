@@ -1,8 +1,8 @@
 ---
 phase: 02-tracker-data-and-food-database
-verified: 2026-11-15T12:30:00Z
-status: gaps_found
-score: 5/5 roadmap criteria verified in code and tests; 1 requirement (TRK-03) only partly met, so 8/9 requirement IDs satisfied
+verified: 2026-11-15T16:00:00Z
+status: human_needed
+score: 5/5 roadmap criteria verified in code and tests; 9/9 requirement IDs satisfied in code (TRK-03 gap closed by 02-08)
 covered_files:
   - ".planning/phases/02-tracker-data-and-food-database/02-01-PLAN.md"
   - ".planning/phases/02-tracker-data-and-food-database/02-01-SUMMARY.md"
@@ -18,42 +18,62 @@ covered_files:
   - ".planning/phases/02-tracker-data-and-food-database/02-06-SUMMARY.md"
   - ".planning/phases/02-tracker-data-and-food-database/02-07-PLAN.md"
   - ".planning/phases/02-tracker-data-and-food-database/02-07-SUMMARY.md"
+  - ".planning/phases/02-tracker-data-and-food-database/02-08-PLAN.md"
+  - ".planning/phases/02-tracker-data-and-food-database/02-08-SUMMARY.md"
   - "app/src/foods/mod.rs"
+  - "app/src/health.rs"
+  - "app/src/importer.rs"
+  - "app/src/model.rs"
   - "app/src/nutrition.rs"
+  - "app/src/selftest.rs"
   - "app/src/tracker/journal.rs"
   - "desktop/src-tauri/src/foods.rs"
+  - "desktop/src-tauri/src/lib.rs"
   - "desktop/src-tauri/src/settings.rs"
   - "desktop/src/lib/FoodSearch.svelte"
-covered_digest: "v4:sha256:51245ce1c48b1ac468e5882554478269ecb72f9bb8e03deafd89de31f3d92bba"
+  - "desktop/src/lib/RecipeDetail.svelte"
+  - "desktop/src/lib/api.ts"
+covered_digest: "v4:sha256:2b35dc7b65756eeb60aa75094d2d790916328f3589d66dd3b87268aae558ce2d"
 behavior_unverified: 0
 overrides_applied: 0
-gaps:
-  - truth: "TRK-03: a nutrient a food does not report shows as unknown and is never counted as zero (holds for food search, detail, My Foods and the diary shapes; does not hold for recipe totals)"
-    status: partial
-    reason: "nutrition::calculate sums a database food's per-100 g values as plain f32, where a blank TSV cell is stored as 0.0, and a My Food goes through Nutrients::to_nutrition, which maps unknown to 0.0 (nutrition.rs:955, model.rs:257). So an unknown fiber, sugar or sodium is summed as 0 into Recipe.nutrition. The owner decided on 2026-11-15 (STATE.md) to carry unknown through recipe totals in a new plan 02-08. That plan has not been written or executed. No later roadmap phase covers it, so it can't be deferred."
-    artifacts:
-      - path: "app/src/nutrition.rs"
-        issue: "calculate() builds a plain-f32 Nutrition total; DbFood.per100 holds 0.0 for blank cells and the known mask is ignored in the sum (line 955 comment: 'unknown counts as 0 in recipe estimates, as before')"
-      - path: "app/src/model.rs"
-        issue: "Recipe.nutrition is Option<Nutrition> with plain f32 fields; Nutrients::plus (unknown-preserving sum) exists and is tested but calculate does not use it"
-    missing:
-      - "Plan 02-08: carry unknown through recipe totals (an unknown fiber, sugar or sodium is never summed as 0); change Recipe.nutrition and what reads it, with a library format or serde-default decision and a snapshot before estimates are rewritten"
-      - "Tests: a recipe with one line missing fiber shows fiber unknown; a reported 0 stays 0"
+re_verification:
+  previous_status: gaps_found
+  previous_score: "5/5 roadmap criteria, 8/9 requirement IDs (TRK-03 partial)"
+  gaps_closed:
+    - "TRK-03: recipe totals counted an unreported fiber, sugar or sodium (and unknown My Food values) as 0"
+  gaps_remaining: []
+  regressions: []
+advisory:
+  - finding: "08-WR-01: a My Food with serving_g <= 0 is counted as a known zero for its reported values (reachable only through a hand-edited or damaged library.json)"
+    category: other
+    reason: "Unreported values stay unknown on that path, so TRK-03's wording holds; reported values become a counted 0. One-line fix: return None from grams_mine when serving_g is not > 0, plus a test"
+    evidence_status: "confirmed by reading nutrition.rs:954 and :890-909; no failing test exists"
+  - finding: "08-WR-02: saving the recipe nutrition form with every box blank stores an all-unknown hand-typed value that exports an empty tracker row"
+    category: other
+    reason: "Each blank box is correct under the unknown rule; the all-blank combination is a UX edge. Recoverable with Use Calculated"
+    evidence_status: "reviewer read; not tested"
+  - finding: "08-WR-03: page-imported nutrition is schema.org per serving but stored as the recipe total (pre-existing, not introduced by 02-08)"
+    category: other
+    reason: "Outside TRK-03; present before 02-08. Worth its own fix"
+    evidence_status: "reviewer read; not tested"
 human_verification:
+  - test: "02-08 recipe page, on a --data-dir copy: open a recipe with 'chicken breast' (fiber and sugar blank in the database)"
+    expected: "Fiber and Sugar show a dash (screen reader hears 'not reported') with no unit after it; Calories, Protein, Carbs, Fat, Sodium show numbers; the macro bar is drawn when protein, carbs and fat are all known and left out when one is unknown. Then Edit, clear Fiber, Save: Fiber shows a dash (saved as unknown, not 0). Use Calculated restores the estimate"
+    why_human: "Rendering, screen-reader text and the edit-form behaviour were only type-checked and grep-checked (02-08 SUMMARY 'Not run')"
   - test: "Foods page, live search: type 'chiken brest', press Enter, type 150"
     expected: "Plain chicken breast opens, Amount is focused and selected, kcal and macros show, unknown values show a dash"
     why_human: "Focus and keyboard behaviour in the running webview (02-06 Not checked)"
   - test: "Search Online with 'greek yogurt' (button and Ctrl+Enter), with no network traffic while typing"
-    expected: "Open Food Facts rows join with the Open Food Facts tag and the status says how many were added. This is the first live check of the response shape and of the 8 per minute limit"
+    expected: "Open Food Facts rows join with the Open Food Facts tag and the status says how many were added. First live check of the response shape and of the 8 per minute limit"
     why_human: "The live service was never called; parse_hits is only tested on fixtures"
   - test: "Press Search Online nine times in a minute, then turn the network off and press it again"
     expected: "Ninth press shows 'Online search ready in N s' counting down, keeps focus and is not read out each second. Offline shows the amber 'Online results unavailable' line and local results stay"
     why_human: "Timing, focus and live-region behaviour need the running app"
   - test: "Change the unit from g to oz and cup, press Use grams, flip Metric / US"
-    expected: "Weight stays the same, the amount is the crate's rounded value, and the switch only reorders the list"
-    why_human: "The page behaviour (not the crate maths) was never seen in the running app; includes the WR-05 fix (toggle during load)"
+    expected: "Weight stays the same, the amount is the crate's rounded value, and the switch only reorders the list (includes the WR-05 fix)"
+    why_human: "Page behaviour (not the crate maths) was never seen in the running app"
   - test: "Windows 720, 900 and 1180 px, light and dark"
-    expected: "Below 1100 px the detail opens as a dialog and focus returns to the row. At 1180 px it is the side panel. Search Online button and the results column are not squeezed (UI review flagged the 1100 px breakpoint ignoring the 244 px sidebar)"
+    expected: "Below 1100 px the detail opens as a dialog and focus returns to the row. At 1180 px it is the side panel. The Search Online button and results column are not squeezed (UI review flagged the 1100 px breakpoint ignoring the 244 px sidebar)"
     why_human: "Layout; the UI review (02-UI-REVIEW.md, 16/24) is advisory and was code-only"
   - test: "Foods, empty box, Add a Food, Save Food with nothing typed; then Name 'Test whey', serving 31 g, Calories 120, save"
     expected: "Focus lands on Name with 'Give this food a name.'; the saved food appears in search tagged My Food with a dash for every blank nutrient. Use --data-dir on a copy"
@@ -70,108 +90,130 @@ human_verification:
   - test: "'Getting the food list ready...' line (needs a slow first search) and the Retry Search error block"
     expected: "Both show as the contract says; these two plan truths are tagged verification: backstop, so they need a human"
     why_human: "Needs a slow first search or an induced failure; never exercised"
-  - test: "Install and shortcut (STATE.md pending todo): uninstall the old Tauri build, build and install the new one, repoint the shortcut before the new build opens the real data folder"
-    expected: "No pre-Phase-1 exe can open the real format-2 library (CONTEXT D-16). The real library.json is still format 1 today"
-    why_human: "Owner action on the machine, not code"
+  - test: "Install and shortcut (STATE.md pending todo, T-02-32): uninstall the old Tauri build, build and install the new one, repoint the shortcut before the new build opens the real data folder"
+    expected: "No pre-Phase-1 exe can open the real format-2 library (CONTEXT D-16). The pre-Phase-1 exe has no newer-format guard and would re-save the library with every unknown recipe and My Food value written as 0. The real library.json is still format 1 today"
+    why_human: "Owner action on the machine, not code. Now matters more, because 02-08 writes unknown recipe nutrients into format 2"
 ---
 
 # Phase 2: Tracker Data and Food Database Verification Report
 
 **Phase Goal:** The tracker has a safe place to keep its data and an offline food database the user can search. Storage, dates and nutrient rules are settled before any diary data exists.
 **Verified:** 2026-11-15
-**Status:** gaps_found (one requirement, TRK-03, is only partly met; known and decided by the owner, closing plan 02-08 not yet written)
-**Re-verification:** No, initial verification
+**Status:** human_needed (no code gaps; the checks left are things only a person can see in the running app)
+**Re-verification:** Yes, after gap closure plan 02-08 (commits 33dc779, ab4aae8)
 
 ## Test and check runs (run by the verifier, not taken from SUMMARY)
 
 | Command | Result |
 |---------|--------|
-| `cargo test -j 2 --all-targets` in `app/` | 130 passed, 0 failed, 2 ignored (exit 0) |
-| `cargo test -j 2 --all-targets` in `desktop/src-tauri/` | 31 passed, 0 failed (exit 0) |
-| `npm run check` in `desktop/` | svelte-check and tsc: 0 errors, 0 warnings, 123 files |
+| `cargo test -j 2 --all-targets` in `app/` | 137 passed, 0 failed, 2 ignored |
+| `cargo test -j 2 --all-targets` in `desktop/src-tauri/` | 32 passed, 0 failed |
+| `npm run check` in `desktop/` | svelte-check and tsc: 123 files, 0 errors, 0 warnings |
 
-These match the disposition file (130 and 31 tests, 0 check errors). Nothing was launched.
+Up from 130 and 31 in the first verification; the extra tests are the 02-08 ones. Nothing was launched. Step 7c (probes) skipped: none exist or are declared.
 
-## Goal Achievement
+## TRK-03 gap: re-checked in full
+
+The gap was "recipe totals sum an unreported nutrient as 0". Evidence in the code now:
+
+| Check | Evidence | Status |
+|-------|----------|--------|
+| Stored type carries unknown | `Recipe.nutrition: Option<Nutrients>` (model.rs:282). `Nutrients` is seven `Option<f32>`, each skipped on write when `None` | VERIFIED |
+| The plain-f32 `Nutrition` type and the unknown-to-zero bridge are gone | grep of both crates and `desktop/src` for `struct Nutrition`, `to_nutrition`, `add_scaled`: no hits | VERIFIED |
+| `calculate` sums with the unknown-preserving `plus` | nutrition.rs:940 starts at `Nutrients::ZERO`; :955 My Food through `per_serving.scaled(k)`; :962 database food through `nutrients()` (None where the known bit is clear); :976 `res.total.plus(...)`. `plus` returns `None` when either side is `None` (model.rs:219) | VERIFIED |
+| Nothing counted gives unknown, not 0 | nutrition.rs:991-993 resets the total to `Nutrients::default()`; test `no_matched_lines_is_unknown_not_zero` | VERIFIED |
+| Reported 0 stays 0 | test `reported_zero_stays_zero_in_recipe_totals` (butter and eggs: fiber `Some(0.0)`) | VERIFIED |
+| Unknown fiber and sugar stay unknown | test `unknown_fiber_stays_unknown_in_recipe_totals` (200 g chicken breast with butter: fiber and sugar `None`, calories, protein, fat, sodium above 0) | VERIFIED |
+| Old libraries load unchanged | `model::tests::old_plain_recipe_nutrition_loads_as_known` and desktop `old_library_nutrition_loads_and_hand_typed_stays`: a plain stored 0 loads as `Some(0.0)`. `LIBRARY_FORMAT` stays 2 (model.rs:12), as the plan decided and rated | VERIFIED |
+| Hand-typed nutrition never recomputed | `refresh_estimates` and `load_state` filter on `!nutrition_edited` (nutrition.rs:1016); `set_nutrition` goes through `hand_typed` (blank is unknown, typed 0 is 0, negative is 0, non-finite is unknown; test `hand_typed_keeps_blank_unknown_and_zero_zero`) | VERIFIED |
+| Estimate rewrite only after the snapshot | `ESTIMATOR_VERSION` 4 (nutrition.rs:23); desktop test `failed_snapshot_keeps_the_old_estimates` passes | VERIFIED |
+| Export and page import | health.rs `cell` returns an empty string for `None`; test `export_leaves_unknown_values_blank` (empty Fiber cell, `0.0` Sugars kept). Importer: `page_nutrition_leaves_missing_values_unknown` | VERIFIED |
+| Recipe page shows a dash | RecipeDetail.svelte:125 `val` snippet (`aria-hidden` dash plus `.sr` "not reported"); used for calories, macros, Fiber, Sugar, Sodium; unit shown only when known; macro bar only when all three macros are known (`macrosKnown`); edit form note "Empty means unknown, not zero". Type and svelte-check pass | VERIFIED in code; rendering is a human check |
+| Wire types agree | `Detail.per_serving: Nutrients` in lib.rs:200 and api.ts:35; `setNutrition(id, perServing: Nutrients \| null)` | VERIFIED |
+
+**Verdict on TRK-03: satisfied in code and tests for food search, detail, My Foods, the diary shapes, and now recipe totals.**
+
+### 08-WR-01 judged explicitly: My Food with serving_g <= 0
+
+Reading nutrition.rs:954-955 and :890-909 confirms the review. With `serving_g <= 0`, `k = 0.0`, so `per_serving.scaled(0.0)` turns every **reported** value into `Some(0.0)`. `grams_mine` returns `Some(q * 0.0)` for a count or serving unit, so the line is counted and adds known zeros. Values the label did **not** report stay `None` (`scaled` keeps `None`), so they stay unknown in the total.
+
+How it bears on TRK-03 ("a nutrient a food does not report ... is never counted as zero"):
+
+- The literal rule holds on this path: an unreported nutrient is never turned into 0. The wrong zero is on values the food does report, when the serving weight is missing.
+- Reachability is narrow. The Add a Food form (`check_food`, foods/mod.rs:414), the inbox (`inbox.rs:167`) and the old egui form (`myfoods.rs:179`, in the baseline commit) all refuse `serving_g <= 0`. Only a hand-edited or damaged `library.json` can hold such a My Food. The foods page already treats it correctly (`valid_g`, `my_per100` returns unknown).
+- It is a real data-quality hole, and the fix is one line (`if !(f.serving_g > 0.0) { return None; }` at the top of `grams_mine`, plus one test). It is not a must-have failure, so I record it as an advisory WARNING, not a gap. I recommend taking the fix as a quick follow-up. Phase 3 will read recipes as foods, which is the point where a confident wrong "0 kcal" line matters more.
+
+## Goal Achievement: regression spot-check of 02-01 to 02-07
+
+All 137 and 32 tests pass, including every test name cited in the first report. Re-grepped the specific anchors rather than trusting the count:
+
+| Area | Re-check | Status |
+|------|----------|--------|
+| Tracker storage (TRK-01) | `journal.rs` tests present and passing: month round trip, quarantine of a damaged month, newer-format guard, profile rules | VERIFIED, no regression |
+| Local days (TRK-02) | `day.rs` tests `day_23_30_files_on_the_local_day`, `day_across_dst_forward_and_back`; no `model::today` use in `tracker/` | VERIFIED |
+| Backup and sync (TRK-05, PRIV-01) | `sync_folder_backup_has_no_journal`, `restore_everything_copies_journal_first`, `restore_recipes_only_leaves_the_diary`, `a_failed_library_save_leaves_the_diary_alone` all pass | VERIFIED |
+| Food database and search (FOOD-01) | `search_golden_queries`, `typo_reaches_clean_query_food`, `search_is_fast`, `in_estimator` filter intact | VERIFIED |
+| Online search (FOOD-02) | command tests for "offline", "limited", "wait" pass | VERIFIED in code; live service is a human check |
+| Units (FOOD-04), My Food form (FOOD-05) | foods tests pass (`check_food` problem fields, units only where data exists) | VERIFIED |
 
 ### Roadmap success criteria
 
-| # | Criterion | Status | Evidence |
-|---|-----------|--------|----------|
-| 1 | Offline search of about 18k foods, typo "chiken brest" near the top; Search Online adds OFF results; nothing sent while typing; offline says so | VERIFIED in code and tests; live service unverified | `app/data/foods.tsv` has 18,387 rows: F 323, S 7,027, C 5,757, N 5,280 (all above the plan minimums). `foods::tests::search_golden_queries` and `typo_reaches_clean_query_food` (mod.rs:500-515) check the top 5 for "chiken brest" and four other typos. `search_is_fast` (mod.rs:730) enforces the median limit. `api.offSearch` has one caller, `searchOnline` in FoodSearch.svelte:97; the three `$effect`s call only `searchFoods`. Command tests assert statuses "offline", "limited", "wait" with local results still returned (foods.rs:252,262). Live OFF call goes to human check |
-| 2 | Pick a food, choose an amount in only supported units, see calories and macros; an unreported nutrient shows "–" not 0 | VERIFIED for food search and detail | `foods::portions` lists units only where data exists (test `a volume unit is never offered without density`, plus the 02-04 unit tests). FoodSearch.svelte:164 and FoodDetail.svelte:98 render an `aria-hidden` dash plus a visually hidden "not reported" for null. `DbFood::nutrients()` returns `None` for a blank cell; `search` test `rows_carry_tags_basis_and_unknowns` checks a macro-less food shows None. Recipe totals are the open gap below |
-| 3 | Create a custom food by hand and find it in search | VERIFIED | FoodForm.svelte, `save_my_food` runs `foods::check_food` before `mutate` (settings.rs:420) and `check_my_food_name` inside `mutate` (CR-01 fix). Test `food_commands_read_my_foods_without_saving` finds a My Food by search. Blank box is not seeded with 0 (FoodForm.svelte:31 notes only the three plain numbers default to 0) |
-| 4 | Backup includes tracker files; restore offers recipes only or everything; a pre-milestone backup still restores; sync settings say diary stays on this PC | VERIFIED | `backup_into` (settings.rs:157,160) writes the bundle to the backups folder and `None` to the sync folder. Tests: `sync_folder_backup_has_no_journal` (sentinel string absent from the sync copy), `restore_everything_copies_journal_first`, `restore_recipes_only_leaves_the_diary`, the pre-milestone test at settings.rs:700 (journal files byte-identical, "everything" asked), `bad_diary_in_backup_changes_nothing` (key `../../x` and newer format refused), `a_failed_library_save_leaves_the_diary_alone` (WR-04). SettingsPage.svelte has "Stays on this PC" (line 123), "diary included" (257) and the pre-diary sentence (280) |
-| 5 | Tracker data in its own month files and profile file, saved atomically; damaged file kept aside; local-date day keys; crate tests for 23:30 and DST | VERIFIED | `journal.rs` (JOURNAL_FORMAT 1) with `month_file_round_trip_and_bak`, `damaged_month_is_quarantined_not_rotated`, `damaged_month_with_good_bak_recovers`, `damage_found_at_save_is_copied_first`, `newer_month_is_not_rewritten`, `profile_follows_the_same_rules`, `a_month_that_would_not_read_back_is_not_written`. `day.rs` `local_day` takes an explicit UTC offset; tests `day_23_30_files_on_the_local_day` and `day_across_dst_forward_and_back`. `grep model::today tracker/` finds only the comment forbidding it. `mutate_journal` (lib.rs:384) locks, runs the closure, calls `save_dirty`, and never saves the library. No screen writes diary entries yet |
-
-### Plan must-haves (spot-checked against code, not SUMMARY)
-
-| Must-have | Status | Evidence |
-|-----------|--------|----------|
-| 02-01 `Nutrients` seven `Option<f32>`, unknown omitted, sums stay unknown | VERIFIED | `model.rs:235-245` (`scaled`, `plus`); test `nutrients_unknown_is_omitted_and_sums_stay_unknown` |
-| 02-01 `LIBRARY_FORMAT` 2 with snapshot before upgrade | VERIFIED | `model.rs:10`; 02-01 tests `format1_library_loads_as_format2`, failed-snapshot test (in the 130 passing) |
-| 02-03 foods.tsv blanks, FNDDS and macro-less foods out of the estimator | VERIFIED | `in_estimator` (nutrition.rs:146); tests `fndds_never_matches_recipe_lines`, `incomplete_foods_never_match_recipe_lines`, `tsv_row_blank_is_unknown_zero_is_zero` |
-| 02-03 `ESTIMATOR_VERSION` 3, estimates rewritten only after snapshot | VERIFIED | `failed_snapshot_keeps_the_old_estimates` in the desktop run |
-| 02-04 one ranked list, My Food wins ties, 50 cap, empty query lists My Foods | VERIFIED | tests `my_foods_win_ties_and_empty_query_lists_them`, `results_are_capped_at_50`, `cached_online_foods_are_found` |
-| 02-05 rate limit enforced by the command, not the button | VERIFIED | foods.rs:160 returns "wait" before any request; test at foods.rs:252-262 |
-| 02-05 contact address only in `foods/off.rs` | VERIFIED (acceptable) | Hard-coded for testing; release blocker already logged in STATE.md |
-| 02-06 Foods route and sidebar row | VERIFIED | App.svelte:461-462, Sidebar.svelte:22 |
-| 02-06 `verification: backstop` truths (300 ms preparing line, narrow window) | PRESENT, behaviour not exercised | Routed to human verification above (not counted as verified evidence) |
-| 02-07 My Foods out of Settings | VERIFIED by SUMMARY and grep of `FoodsPage`; not re-grepped for every Settings symbol | Low risk; part of the human Settings check |
-
-### Gap: TRK-03
-
-**Truth:** "A nutrient a food does not report shows as unknown ('–') and is never counted as zero."
-
-- The display path is correct (rows, detail, My Foods form, diary shapes).
-- The recipe path is not. `nutrition::calculate` reads database foods as plain `f32` per-100 g values (a blank cell becomes 0.0) and My Foods through `to_nutrition()` (unknown becomes 0.0), then sums with `Nutrition::add_scaled`. The code comment at nutrition.rs:955 says so ("unknown counts as 0 in recipe estimates, as before"). Foods missing protein, fat or carbs are kept out of the estimator (so macros are safe), but an unknown fiber, sugar or sodium is still summed as 0 into `Recipe.nutrition`.
-- `Nutrients::plus` already carries unknown and is tested, so the shape for the fix exists; the recipe calculation just doesn't use it.
-- The owner decision in STATE.md (2026-11-15) names this and says Phase 2 cannot pass TRK-03 until plan 02-08 lands. There is no 02-08 plan on disk and no later roadmap phase that covers it, so I am not moving it to `deferred`.
-
-This is a BLOCKER for the TRK-03 line only. The phase goal (safe storage, offline searchable food database, settled dates and nutrient rules before diary data) is met in everything the user can do in this phase except that recipe nutrition totals still hide an unknown as 0.
+| # | Criterion | Status |
+|---|-----------|--------|
+| 1 | Offline typo-tolerant search, Search Online on demand, offline says so | VERIFIED in code and tests; live OFF call is a human check |
+| 2 | Amount in supported units, calories and macros, unreported nutrient shown as dash | VERIFIED, now also for recipe totals |
+| 3 | Create a custom food and find it in search | VERIFIED |
+| 4 | Backup includes tracker files; restore offers recipes only or everything; pre-milestone backup restores; sync says diary stays on this PC | VERIFIED |
+| 5 | Tracker data in own month and profile files, atomic, damaged files kept aside, local-date keys, 23:30 and DST tests | VERIFIED |
 
 ### Requirements Coverage
 
-| Requirement | Source plan(s) | Status | Evidence |
-|-------------|----------------|--------|----------|
-| TRK-01 | 02-01 | SATISFIED | journal month files and profile, atomic save, quarantine and format guard, tests listed under criterion 5 |
-| TRK-02 | 02-01 | SATISFIED | `local_day`, `Day::parse`, 23:30 and DST tests; no use of `model::today()` in tracker code |
-| TRK-03 | 02-01, 02-03, 02-04, 02-06, 02-07 | PARTIAL (gap) | satisfied for food data, search, detail, forms; not for recipe totals. Needs plan 02-08 |
-| TRK-05 | 02-02 | SATISFIED for this phase | backup and restore carry diary months and profile.json; older backups restore. Exercise and body records are Phase 4's to add, as noted in ROADMAP Phase 4 and STATE.md (owner-accepted scope) |
-| FOOD-01 | 02-03, 02-04 | SATISFIED | 18,387 foods, ranked typo-tolerant search tests |
-| FOOD-02 | 02-05, 02-06 | SATISFIED in code; live service in human check | on-demand `off_search`, limiter, offline and limited states, cache |
-| FOOD-04 | 02-04, 02-06 | SATISFIED | units only where data exists; crate-owned conversion and rounding |
-| FOOD-05 | 02-01, 02-07 | SATISFIED | Add a Food form and `save_my_food` with `check_food` |
-| PRIV-01 | 02-02 | SATISFIED | sync copy is library-only (tested with a sentinel); Settings says "Stays on this PC" |
+| Requirement | Source plans | Status | Evidence |
+|-------------|--------------|--------|----------|
+| TRK-01 | 02-01 | SATISFIED | journal files, atomic save, quarantine |
+| TRK-02 | 02-01 | SATISFIED | `local_day`, 23:30 and DST tests |
+| TRK-03 | 02-01, 02-03, 02-04, 02-06, 02-07, 02-08 | SATISFIED (gap closed by 02-08) | table above; one advisory edge (08-WR-01) |
+| TRK-05 | 02-02 | SATISFIED for this phase | backup and restore carry diary months and profile; exercise and body records are Phase 4's to add (owner-accepted scope) |
+| FOOD-01 | 02-03, 02-04, 02-05, 02-06 | SATISFIED | 18,387 foods, ranked typo-tolerant search tests |
+| FOOD-02 | 02-05, 02-06, 02-07 | SATISFIED in code; live service in human check | |
+| FOOD-04 | 02-04, 02-05, 02-06 | SATISFIED | |
+| FOOD-05 | 02-01, 02-07 | SATISFIED | |
+| PRIV-01 | 02-02 | SATISFIED | sync copy is library-only (sentinel test); Settings says "Stays on this PC" |
 
-All nine IDs in the phase's requirement list appear in at least one plan's `requirements` frontmatter or its plan text. No orphaned requirement: REQUIREMENTS.md maps exactly these nine to Phase 2 (TRK-04 and FOOD-03 map to Phase 3). REQUIREMENTS.md still shows TRK-01, TRK-02, TRK-03 and TRK-05 as Pending checkboxes; update those once the gap is closed (TRK-01, TRK-02, TRK-05 can be ticked now).
+All nine IDs appear in at least one plan's `requirements` frontmatter. No orphans: REQUIREMENTS.md maps exactly these nine to Phase 2 (TRK-04 and FOOD-03 map to Phase 3).
+
+**Bookkeeping for the orchestrator:** REQUIREMENTS.md shows TRK-03 as `[x]` / Complete, but TRK-01, TRK-02, TRK-05, FOOD-01, FOOD-02, FOOD-04, FOOD-05 and PRIV-01 are still unchecked, with the traceability table at Pending or "Gaps Found". Tick them when the human checks are accepted.
 
 ### Anti-Patterns Found
 
-| File | Pattern | Severity | Impact |
-|------|---------|----------|--------|
-| `app/src/nutrition.rs:955` | unknown My Food value summed as 0 (documented) | Blocker for TRK-03 only | Recipe totals; closed by 02-08 |
-| Phase 2 source files | `TBD`, `FIXME`, `XXX` markers | none found by the review disposition; the OFF contact address carries a `shortcut:` comment | Release blocker tracked in STATE.md, not a debt marker |
-| Open review items IN-01 to IN-04 | build_foods.py claims SHA-256 checks it does not run; `in_estimator` ignores the calorie bit; a product listed twice; stale `.bak` after restore, failed snapshot can write format 1 | Info | Recorded as open in `02-REVIEW-DISPOSITION.md`; no row affected today |
-| UI review (16/24) | breakpoint ignores the sidebar, off-scale type and spacing, duplicated hard-coded button colours | Warning, advisory | Handled as advisory by the owner; layout part is on the human list |
+| File | Line | Pattern | Severity | Impact |
+|------|------|---------|----------|--------|
+| `app/src/nutrition.rs` | 954 | My Food with `serving_g <= 0` counted as a known zero (08-WR-01) | Warning (advisory) | Hand-edited or damaged library only; reported values zeroed, unreported stay unknown |
+| `desktop/src-tauri/src/lib.rs` | 520-524 | All-blank nutrition form saved as all-unknown hand-typed value (08-WR-02) | Warning (advisory) | UX edge; empty tracker export row; recoverable |
+| `app/src/importer.rs` | 552-565 | Page nutrition per serving stored as total (08-WR-03, pre-existing) | Warning (advisory) | Outside TRK-03 |
+| `app/src/storage.rs` | 454 | Same-second snapshot name can overwrite the upgrade snapshot (08-IN-01) | Info | No nutrition value lost |
+| `app/src/nutrition.rs` | 148 | `in_estimator` ignores the calorie bit (08-IN-02) | Info | No pool food has blank calories today |
+| `app/src/importer.rs` | 505 | Page numbers: thousands separator, no upper bound (08-IN-03) | Info | Pre-existing |
 
-### Behavioral spot-checks
+`TBD`, `FIXME`, `XXX` markers in the changed files: none. All 08-* findings are open in `02-REVIEW-DISPOSITION.md`; none breaks a must-have. Debt marker gate: clear. Earlier open items IN-01 to IN-04 (first review) and the UI review (16/24) remain advisory.
 
-Ran the two test suites and the Svelte check above. No servers started, no app launched. Live Open Food Facts, focus, countdown and responsive layout were not run and are in `human_verification`.
+### Accepted, flagged limitation (from the plan, not a gap)
 
-### Probe execution
+A recipe imported from a web page before 02-08 keeps the 0 the old importer stored for a value the page did not give. It is `nutrition_edited`, so it is never re-estimated and stored values are never reinterpreted on load (data safety). Recovery is "Use Calculated" or importing the page again as a new recipe.
 
-Step 7c: SKIPPED. No probe scripts exist under `scripts/` and none are declared by the plans.
+### Deferred Items
 
-### Deferred items
+None.
 
-None. TRK-03's recipe-total work is not named in any later roadmap phase.
+### Human Verification Required
+
+The items are listed in the frontmatter `human_verification` block (12 items). The new one is the 02-08 recipe-page check; the other 11 are carried forward from the first report and are still unverified. Run them on a copy of the data folder with `--data-dir`.
 
 ### Gaps Summary
 
-One gap blocks a clean pass: recipe nutrition totals still count an unreported fiber, sugar or sodium as 0, which breaks the literal wording of TRK-03. The owner already knows and chose plan 02-08 to fix it. Everything else in the phase goal is built, wired and tested: tracker storage with quarantine and local day keys, backup and restore with the diary kept off the sync folder, the 18,387-food offline table, typo-tolerant ranked search, on-demand rate-limited Open Food Facts search with offline states, unit-aware amounts, and the My Food form. The tests the verifier ran all pass. Several UI behaviours and the live Open Food Facts call can only be checked in the running app and are listed above, together with the three review fixes marked "needs human check" (CR-01, CR-02, WR-04).
+No gaps. TRK-03 for recipe totals is closed: the stored type, the sum, the old-file load, the estimate rewrite, the export, the import and the recipe page all carry unknown, and the tests that prove it pass. The phase goal (safe tracker storage, offline searchable food database, dates and nutrient rules settled before diary data) is achieved in code. The status is `human_needed` because the running-app checks (focus, layout, live Open Food Facts, the 02-08 dash display and three review fixes marked "needs human check") have never been done, and the install/shortcut step is still the owner's.
 
-Next step: plan and run 02-08 (`/gsd-plan-phase 2 --gaps`), then re-verify TRK-03; run the human checks on a copy of the data folder with `--data-dir`.
+Suggested follow-up, not blocking: fix 08-WR-01 (one line plus a test) before Phase 3.
 
 ---
 
