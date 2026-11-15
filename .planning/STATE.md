@@ -2,17 +2,17 @@
 gsd_state_version: "1.0"
 current_phase: 02
 current_phase_name: Tracker Data and Food Database
-status: executing
-stopped_at: Completed 02-06-PLAN.md
-last_updated: "2026-11-15T11:09:24.662Z"
+status: verifying
+stopped_at: Completed 02-07-PLAN.md
+last_updated: "2026-11-15T11:32:10.101Z"
 last_activity: 2026-11-15
 last_activity_desc: Phase 02 execution started
-state_head: 04cb34c04acfcf5e1ee4854fdc624c80881f3b94
+state_head: df4d2ccc56dee04a513c374e9e9dd0497790ba86
 progress:
   total_phases: 5
   completed_phases: 1
   total_plans: 15
-  completed_plans: 14
+  completed_plans: 15
   percent: 20
 ---
 
@@ -29,7 +29,7 @@ See: .planning/PROJECT.md (updated 2026-11-14)
 
 Phase: 02 (Tracker Data and Food Database) — EXECUTING
 Plan: 7 of 7
-Status: Ready to execute
+Status: Phase complete — ready for verification
 Last activity: 2026-11-15 — Phase 02 execution started
 
 Progress: [██░░░░░░░░] 20%
@@ -69,6 +69,7 @@ Progress: [██░░░░░░░░] 20%
 | Phase 02 P04 | 55 min | 2 tasks | 7 files |
 | Phase 02 P05 | 30 min | 3 tasks | 6 files |
 | Phase 02 P06 | 25 min | 2 tasks | 9 files |
+| Phase 02 P07 | 18 min | 3 tasks | 9 files |
 
 ## Accumulated Context
 
@@ -109,6 +110,8 @@ Recent decisions affecting current work:
 - [Phase 02]: 02-05: opened online products are cached in cache/off-products.json (cap 5,000, not backed up); OFF serving text is stored without its gram weight
 - [Phase 02]: 02-06: Search Online is the only caller of api.offSearch (button and Ctrl+Enter); enabling comes from the crate's online_ready, and unit conversion and rounding come from the crate.
 - [Phase 02]: 02-06: results column uses minmax(0,1fr) so the 1100 px two-column breakpoint does not overflow (440+360+24 needs 1132 px).
+- [Phase 02]: 02-07: save_my_food runs foods::check_food before mutate; the My Food form shows the crate's problem, per-100 g line and warnings and keeps no rule copy
+- [Phase 02]: 02-07: Save to My Foods saves directly only when the draft is ready and no My Food has that name (same-name save replaces); otherwise the prefilled form opens
 
 ### Pending Todos
 
@@ -135,6 +138,6 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-11-15T11:09:23.785Z
-Stopped at: Completed 02-06-PLAN.md
+Last session: 2026-11-15T11:32:09.167Z
+Stopped at: Completed 02-07-PLAN.md
 Resume file: None
