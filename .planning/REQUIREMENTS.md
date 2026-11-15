@@ -95,7 +95,7 @@ Milestone 1: cleanup and hardening, then the desktop health tracker.
 
 ### Privacy and Release
 
-- [ ] **PRIV-01**: Diary and body data stay on this PC (not in folder sync) this milestone, and the app says so
+- [x] **PRIV-01**: Diary and body data stay on this PC (not in folder sync) this milestone, and the app says so
 - [ ] **PRIV-02**: Health data never appears in logs, and online lookups send only the barcode or search text
 - [ ] **PRIV-03**: An About/data-sources screen credits USDA, Health Canada, Open Food Facts and the Compendium of Physical Activities
 - [ ] **PRIV-04**: User can delete all their health data in one action, including its snapshots
@@ -196,7 +196,7 @@ Which phases cover which requirements. Updated during roadmap creation.
 | SCAN-04 | Phase 5 | Pending |
 | SCAN-05 | Phase 5 | Pending |
 | SCAN-06 | Phase 5 | Pending |
-| PRIV-01 | Phase 2 | Pending |
+| PRIV-01 | Phase 2 | Complete |
 | PRIV-02 | Phase 5 | Pending |
 | PRIV-03 | Phase 5 | Pending |
 | PRIV-04 | Phase 5 | Pending |

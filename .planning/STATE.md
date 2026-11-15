@@ -3,16 +3,16 @@ gsd_state_version: "1.0"
 current_phase: 02
 current_phase_name: Tracker Data and Food Database
 status: executing
-stopped_at: Phase 2 UI-SPEC approved
-last_updated: "2026-11-15T08:22:55.580Z"
+stopped_at: Completed 02-02-PLAN.md
+last_updated: "2026-11-15T08:48:05.523Z"
 last_activity: 2026-11-15
 last_activity_desc: Phase 02 execution started
-state_head: 45d430259fa89930900facfc92fea85d819ec3cf
+state_head: fa2bd946dfeedb3ed25520fca81124105eb24a12
 progress:
   total_phases: 5
   completed_phases: 1
   total_plans: 15
-  completed_plans: 9
+  completed_plans: 10
   percent: 20
 ---
 
@@ -28,8 +28,8 @@ See: .planning/PROJECT.md (updated 2026-11-14)
 ## Current Position
 
 Phase: 02 (Tracker Data and Food Database) — EXECUTING
-Plan: 2 of 7
-Status: Executing Phase 02
+Plan: 3 of 7
+Status: Ready to execute
 Last activity: 2026-11-15 — Phase 02 execution started
 
 Progress: [██░░░░░░░░] 20%
@@ -64,6 +64,7 @@ Progress: [██░░░░░░░░] 20%
 | Phase 01 P06 | 20 min | 2 tasks | 10 files |
 | Phase 01 P07 | 25 min | 3 tasks | 8 files |
 | Phase 01 P08 | 27 min | 3 tasks | 2 files |
+| Phase 02 P02 | 70 min | 3 tasks | 5 files |
 
 ## Accumulated Context
 
@@ -94,6 +95,8 @@ Recent decisions affecting current work:
 - [Phase 02 research]: LIBRARY_FORMAT is bumped with the new Option nutrient fields, so older builds open read-only instead of stripping them (owner prefers Claude decides; chosen for data safety)
 - [Phase 02 research]: FNDDS mixed dishes stay out of the recipe nutrition estimator; only food search and the diary use them
 - [Phase 02]: Open Food Facts User-Agent is Tiffin/<version> (harshb123456@outlook.com); used only for OFF requests
+- [Phase 02]: 02-02: the sync-folder copy of a backup is written with journal None (PRIV-01); restore Everything copies every journal file into journal/history/restore-<stamp>/ and writes a full pre-restore backup first
+- [Phase 02]: 02-02: a backup's diary month key must pass is_month_key or the whole restore is refused (never sanitised); a backup without a diary is always recipes only
 
 ### Pending Todos
 
@@ -120,6 +123,6 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-11-14T23:57:01.636Z
-Stopped at: Phase 2 UI-SPEC approved
-Resume file: .planning/phases/02-tracker-data-and-food-database/02-UI-SPEC.md
+Last session: 2026-11-15T08:48:04.631Z
+Stopped at: Completed 02-02-PLAN.md
+Resume file: None
