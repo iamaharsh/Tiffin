@@ -97,7 +97,7 @@ Recent decisions affecting current work:
 
 ### Pending Todos
 
-None yet.
+- [After Phase 2 verification, owner request 2026-11-15] Uninstall the old Tauri build (`%LOCALAPPDATA%\Recipe Box`, built 2026-11-13), then build and install the latest version (`tauri build`) and repoint the desktop shortcut. Do this before the new build opens the real data folder.
 
 ### Blockers/Concerns
 
@@ -105,7 +105,7 @@ None yet.
 - [Phase 1] labels::open_food_facts still uses its own ureq call (accepted risk T-01-15); move it onto the shared download() in Phase 5 (05-01)
 - [Resolved 2026-11-14] Phase 2: the owner gave the Open Food Facts User-Agent contact address: harshb123456@outlook.com
 - [Phase 2, decided 2026-11-15] TRK-03 vs recipe estimates: the owner chose to carry unknown through recipe totals (an unknown fiber, sugar or sodium is never summed as 0). Needs a new plan 02-08, still to be planned; Phase 2 verification cannot pass TRK-03 until 02-08 lands.
-- [Phase 2, ACTION before real data, 2026-11-15] The owner says a Recipe Box exe built before Phase 1 still runs against the data or sync folder somewhere. It has no newer-format guard and could re-save a format-2 library without the new fields (CONTEXT D-16). Update or retire that exe before any build from 02-01 onward opens the real data or sync folder.
+- [Phase 2, ACTION before real data, checked 2026-11-15] No classic (egui) build exists anywhere. The only old exe is the installed Tauri app at `%LOCALAPPDATA%\Recipe Box\recipe-box-desktop.exe` (desktop shortcut "Recipe Box"), built 2026-11-13, before Phase 1, so it has no newer-format guard and could re-save a format-2 library without the new fields (CONTEXT D-16). The real `%APPDATA%\RecipeBox\library.json` is still format 1. Until Phase 2 is done, test builds use `--data-dir` on a copy, never the real folder.
 - [Release blocker, decided 2026-11-15] OFF contact address: the hard-coded address stays for testing only. Before the final release it must come from Settings or a user account, not the binary (CONTEXT D-09).
 - Phase 4: the Compendium licence asks that MET values not be altered; email the maintainers before any public release
 - Phase 5: needs 3-5 real barcode photos and 10-20 real nutrition-label photos from the user; the USDA and CNF licence wording must be confirmed before release
