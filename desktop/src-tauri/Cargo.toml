@@ -18,6 +18,10 @@ tauri = { version = "2.12.5", features = [] }
 recipe_box = { path = "../../app" }
 tauri-plugin-single-instance = "2"
 
+[dev-dependencies]
+# tests build an old-shape library.json; the crate is already locked (recipe_box uses it)
+serde_json = "1"
+
 [profile.dev.package."*"]
 opt-level = 2
 

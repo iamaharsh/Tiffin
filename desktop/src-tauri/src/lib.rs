@@ -1011,6 +1011,50 @@ mod tests {
     }
 
     #[test]
+    fn old_library_nutrition_loads_and_hand_typed_stays() {
+        let d = tdir("old-plain-nutrition");
+        let mut lib = model::sample_library(model::today());
+        lib.recipes.truncate(2);
+        let (est_id, typed_id) = (lib.recipes[0].id, lib.recipes[1].id);
+        lib.recipes[0].ingredients = "200 g chicken breast
+2 tbsp butter".into();
+        lib.recipes[0].servings = "1".into();
+        lib.recipes[0].nutrition_edited = false;
+        lib.recipes[1].nutrition_edited = true;
+        // the shape of an old file: format 1, estimator 2, seven plain numbers per recipe
+        let plain = |v: [f64; 7]| {
+            let k = ["calories", "protein_g", "fat_g", "carbs_g", "fiber_g", "sugar_g", "sodium_mg"];
+            serde_json::Value::Object(k.iter().zip(v).map(|(k, v)| (k.to_string(), serde_json::json!(v))).collect())
+        };
+        let mut v = serde_json::to_value(&lib).unwrap();
+        v["format"] = 1.into();
+        v["nutrition_estimator"] = 2.into();
+        v["recipes"][0]["nutrition"] = plain([1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]);
+        v["recipes"][1]["nutrition"] = plain([300.0, 20.0, 10.0, 30.0, 0.0, 4.0, 500.0]);
+        std::fs::write(d.join("library.json"), serde_json::to_string(&v).unwrap()).unwrap();
+        let st = load_state(d.clone());
+        let by_id = |lib: &Library, id: u64| lib.recipes.iter().find(|r| r.id == id).unwrap().nutrition.unwrap();
+        let typed = by_id(&st.lib, typed_id);
+        assert_eq!(
+            (typed.calories, typed.protein_g, typed.fat_g, typed.carbs_g, typed.fiber_g, typed.sugar_g, typed.sodium_mg),
+            (Some(300.0), Some(20.0), Some(10.0), Some(30.0), Some(0.0), Some(4.0), Some(500.0)),
+            "hand-typed nutrition is never recomputed or reinterpreted"
+        );
+        let est = by_id(&st.lib, est_id);
+        assert_eq!((est.fiber_g, est.sugar_g), (None, None));
+        assert!(est.calories.is_some_and(|c| c > 1.0));
+        assert_eq!(st.lib.format, model::LIBRARY_FORMAT);
+        assert_eq!(st.lib.nutrition_estimator, nutrition::ESTIMATOR_VERSION);
+        assert!(st.store.snapshots().iter().any(|s| s.reason == "before updating nutrition estimates"));
+        drop(st);
+        let disk: serde_json::Value = serde_json::from_str(&std::fs::read_to_string(d.join("library.json")).unwrap()).unwrap();
+        let on_disk = |id: u64| disk["recipes"].as_array().unwrap().iter().find(|r| r["id"] == id).unwrap()["nutrition"].clone();
+        assert!(on_disk(est_id).get("fiber_g").is_none(), "an unknown value is left out of the file");
+        assert_eq!(on_disk(typed_id)["fiber_g"], 0.0, "a stored 0 stays 0 on disk");
+        let _ = std::fs::remove_dir_all(&d);
+    }
+
+    #[test]
     fn failed_snapshot_keeps_the_old_estimates() {
         let d = tdir("nosnapshot-estimates");
         let mut lib = model::sample_library(model::today());

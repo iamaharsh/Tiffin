@@ -6,7 +6,9 @@ use serde::{Deserialize, Serialize};
 /// The number that decides whether library.json is too new for this build. A file with a higher
 /// `format` opens read-only (`storage::LoadOutcome::TooNew`) and is never re-saved. Bump it only
 /// for changes an older build would lose when it re-saves the file. Format 2 adds unknown
-/// nutrients and pieces to My Foods, which an older build would turn into 0 and drop.
+/// nutrients (left out of the file) to My Foods and to recipe nutrition, and pieces to My Foods;
+/// an older build would turn them into 0 and drop them. Recipe nutrition joined format 2 in 02-08,
+/// before any format-2 build was installed, so it needed no bump: an old file's plain numbers load as known.
 pub const LIBRARY_FORMAT: u32 = 2;
 
 pub const CUISINES_PARENT: &str = "Cuisines";
@@ -181,38 +183,9 @@ pub fn days_in_month(y: i32, m: u32) -> u32 {
 
 // ---------- data ----------
 
-#[derive(Clone, Serialize, Deserialize, Default, Debug, PartialEq)]
-#[serde(default)]
-pub struct Nutrition {
-    pub calories: f32,
-    pub protein_g: f32,
-    pub fat_g: f32,
-    pub carbs_g: f32,
-    pub fiber_g: f32,
-    pub sugar_g: f32,
-    pub sodium_mg: f32,
-}
-
-impl Nutrition {
-    pub fn add_scaled(&mut self, o: &Nutrition, k: f32) {
-        self.calories += o.calories * k;
-        self.protein_g += o.protein_g * k;
-        self.fat_g += o.fat_g * k;
-        self.carbs_g += o.carbs_g * k;
-        self.fiber_g += o.fiber_g * k;
-        self.sugar_g += o.sugar_g * k;
-        self.sodium_mg += o.sodium_mg * k;
-    }
-    pub fn scaled(&self, k: f32) -> Nutrition {
-        let mut n = Nutrition::default();
-        n.add_scaled(self, k);
-        n
-    }
-}
-
-/// The same seven nutrients as [`Nutrition`], but a value that isn't known is `None`, never 0.
+/// Calories, protein, fat, carbs, fiber, sugar and sodium; a value that isn't known is `None`, never 0.
 /// Unknown is written by leaving the key out (never `null`), so an older build reads it as 0
-/// instead of failing to parse the file. A sum with an unknown part is unknown.
+/// instead of failing to parse the file. A plain number in an older file reads as known, 0 included. A sum with an unknown part is unknown.
 #[derive(Clone, Copy, Serialize, Deserialize, Default, Debug, PartialEq)]
 #[serde(default)]
 pub struct Nutrients {
@@ -254,12 +227,6 @@ impl Nutrients {
             sugar_g: p(self.sugar_g, o.sugar_g),
             sodium_mg: p(self.sodium_mg, o.sodium_mg),
         }
-    }
-
-    /// Unknown becomes 0. For the recipe estimator only, which has always counted a missing My Food value as 0.
-    pub fn to_nutrition(&self) -> Nutrition {
-        let z = |v: Option<f32>| v.unwrap_or(0.0);
-        Nutrition { calories: z(self.calories), protein_g: z(self.protein_g), fat_g: z(self.fat_g), carbs_g: z(self.carbs_g), fiber_g: z(self.fiber_g), sugar_g: z(self.sugar_g), sodium_mg: z(self.sodium_mg) }
     }
 }
 
@@ -897,6 +864,21 @@ mod tests {
         assert_eq!(sum.protein_g, None, "one unknown part makes the total unknown");
         let half = a.scaled(0.5);
         assert_eq!((half.calories, half.protein_g, half.fat_g), (Some(50.0), Some(2.5), None));
-        assert_eq!(b.to_nutrition().protein_g, 0.0);
+    }
+
+    #[test]
+    fn old_plain_recipe_nutrition_loads_as_known() {
+        let old = r#"{"id":5,"name":"Old soup","nutrition":{"calories":250.0,"protein_g":10.0,"fat_g":0.0,"carbs_g":30.0,"fiber_g":0.0,"sugar_g":5.0,"sodium_mg":200.0},"nutrition_edited":true}"#;
+        let r: Recipe = serde_json::from_str(old).unwrap();
+        let n = r.nutrition.expect("nutrition loads");
+        assert_eq!((n.calories, n.protein_g, n.fat_g, n.carbs_g), (Some(250.0), Some(10.0), Some(0.0), Some(30.0)));
+        assert_eq!((n.fiber_g, n.sugar_g, n.sodium_mg), (Some(0.0), Some(5.0), Some(200.0)));
+        let again = serde_json::to_value(&r).unwrap();
+        assert_eq!(again["nutrition"]["fiber_g"], 0.0, "a reported 0 is written back");
+        for none in [r#"{"nutrition":null}"#, "{}"] {
+            assert!(serde_json::from_str::<Recipe>(none).unwrap().nutrition.is_none());
+        }
+        let lib: Library = serde_json::from_str(&format!(r#"{{"format":1,"recipes":[{old}]}}"#)).unwrap();
+        assert_eq!(lib.recipes[0].nutrition.unwrap().fiber_g, Some(0.0));
     }
 }
