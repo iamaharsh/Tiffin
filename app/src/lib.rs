@@ -12,3 +12,4 @@ pub mod rules;
 pub mod selftest;
 pub mod shortcut;
 pub mod storage;
+pub mod tracker;

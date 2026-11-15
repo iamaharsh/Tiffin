@@ -9,7 +9,7 @@ mod pantry;
 mod settings;
 
 use recipe_box::model::{self, GroceryList, Library, MealType, Nutrition, PantryItem, Recipe};
-use recipe_box::{cooking, health, importer, inbox, ingredients, nutrition, selftest, shortcut, storage};
+use recipe_box::{cooking, health, importer, inbox, ingredients, nutrition, selftest, shortcut, storage, tracker};
 use tauri::Manager;
 use serde::{Deserialize, Serialize};
 use std::path::PathBuf;
@@ -20,6 +20,8 @@ pub(crate) struct AppState {
     pub(crate) store: storage::Store,
     /// Grocery lists and pantry as they were before the last removal, for Undo.
     pub(crate) undo: Option<(Vec<GroceryList>, Vec<PantryItem>)>,
+    /// Diary month files and the profile, in the journal folder beside library.json.
+    pub(crate) journal: tracker::journal::Journal,
 }
 
 pub(crate) type Shared = Mutex<AppState>;
@@ -350,6 +352,7 @@ pub(crate) fn replace_library<T>(state: &Shared, f: impl FnOnce(&mut AppState) -
     let st = &mut *guard;
     st.store.can_replace()?;
     let out = f(st)?;
+    st.lib.format = model::LIBRARY_FORMAT; // a restored or rolled-back older library is saved in this build's format, so an older build opens it read-only (newer ones were refused by ensure_not_newer)
     st.store.clear_damage();
     st.undo = None;
     st.store.save(&st.lib)?;
@@ -363,6 +366,18 @@ pub(crate) fn mutate_keeping_undo<T>(state: &Shared, f: impl FnOnce(&mut AppStat
     st.store.check_unlocked()?;
     let out = f(st)?;
     st.store.save(&st.lib)?;
+    Ok(out)
+}
+
+/// Change the diary or profile and save the journal files that changed. It never touches
+/// library.json (no save, no library snapshot), and it doesn't check the library's lock: a damaged
+/// or newer library must not block the diary. Each journal file guards itself.
+#[cfg_attr(not(test), allow(dead_code))] // first caller: the diary commands in Phase 3
+pub(crate) fn mutate_journal<T>(state: &Shared, f: impl FnOnce(&mut AppState) -> Result<T, String>) -> Result<T, String> {
+    let mut guard = state.lock().unwrap();
+    let st = &mut *guard;
+    let out = f(st)?;
+    st.journal.save_dirty()?;
     Ok(out)
 }
 
@@ -584,6 +599,7 @@ fn safe_photo_name(name: &str) -> bool {
 }
 
 fn load_state(data_dir: PathBuf) -> AppState {
+    let journal = tracker::journal::Journal::open(tracker::journal::journal_dir(&data_dir));
     let mut store = storage::Store::new(data_dir, false);
     // Samples only for a true first run. A damaged file gives an empty placeholder in memory and no save at all.
     let (mut lib, first_run) = match store.load() {
@@ -614,7 +630,7 @@ fn load_state(data_dir: PathBuf) -> AppState {
         let _ = store.save(&lib);
     }
     remove_instance_file();
-    AppState { lib, store, undo: None }
+    AppState { lib, store, undo: None, journal }
 }
 
 /// The classic window kept a `instance-<user>.txt` (port and token of its listener) in the data
@@ -859,10 +875,38 @@ mod tests {
     }
 
     #[test]
+    fn journal_write_lands_in_its_month_file_and_leaves_the_library() {
+        use recipe_box::model::Nutrients;
+        use tracker::journal::{journal_dir, DiaryEntry, Journal};
+        let d = tdir("journal");
+        drop(load_state(d.clone()));
+        let shared = Mutex::new(load_state(d.clone()));
+        let lib_before = std::fs::read(d.join("library.json")).unwrap();
+        let snaps_before = shared.lock().unwrap().store.snapshots().len();
+        // 2026-02-01 04:30 UTC is 23:30 on 31 January at UTC-5
+        let utc = model::days_from_civil(2026, 2, 1) as i64 * 86400 + 4 * 3600 + 30 * 60;
+        let day = tracker::day::local_day(utc, -300);
+        mutate_journal(&shared, |st| {
+            let e = DiaryEntry { day: day.as_str().into(), name: "Oat porridge".into(), basis: Nutrients { calories: Some(150.0), ..Default::default() }, ..Default::default() };
+            st.journal.month_mut(day.month())?.entries.push(e);
+            Ok(())
+        })
+        .unwrap();
+        assert!(d.join("journal").join("2026-01.json").exists());
+        assert!(!d.join("journal").join("2026-02.json").exists());
+        assert_eq!(std::fs::read(d.join("library.json")).unwrap(), lib_before);
+        assert_eq!(shared.lock().unwrap().store.snapshots().len(), snaps_before);
+        let mut fresh = Journal::open(journal_dir(&d));
+        let back = fresh.month("2026-01").unwrap();
+        assert_eq!((back.entries.len(), back.entries[0].name.as_str(), back.entries[0].basis.sugar_g), (1, "Oat porridge", None));
+        let _ = std::fs::remove_dir_all(&d);
+    }
+
+    #[test]
     fn newer_library_refuses_every_change() {
         let d = tdir("newer");
         let file = d.join("library.json");
-        std::fs::write(&file, r#"{"format": 2, "app_version": "9.0.0", "future": 1, "recipes": [{"id": 1, "name": "Soup A"}, {"id": 2, "name": "Soup B"}]}"#).unwrap();
+        std::fs::write(&file, format!(r#"{{"format": {}, "app_version": "9.0.0", "future": 1, "recipes": [{{"id": 1, "name": "Soup A"}}, {{"id": 2, "name": "Soup B"}}]}}"#, model::LIBRARY_FORMAT + 1)).unwrap();
         let before = std::fs::read(&file).unwrap();
         let st = load_state(d.clone());
         assert!(matches!(st.store.problem, Some(storage::Problem::TooNew { .. })));
@@ -874,6 +918,21 @@ mod tests {
         assert_eq!(replace_library(&shared, |_| Ok(())), Err(storage::READ_ONLY.to_string()));
         assert_eq!(std::fs::read(&file).unwrap(), before);
         assert!(!d.join("library.json.bak").exists() && !d.join("history").exists());
+        let _ = std::fs::remove_dir_all(&d);
+    }
+
+    #[test]
+    fn older_backup_is_saved_in_this_format() {
+        let d = tdir("oldformat");
+        let shared = Mutex::new(load_state(d.clone()));
+        replace_library(&shared, |st| {
+            st.lib = model::sample_library(model::today());
+            st.lib.format = 1;
+            Ok(())
+        })
+        .unwrap();
+        let text = std::fs::read_to_string(d.join("library.json")).unwrap();
+        assert!(text.contains(&format!("\"format\": {}", model::LIBRARY_FORMAT)));
         let _ = std::fs::remove_dir_all(&d);
     }
 

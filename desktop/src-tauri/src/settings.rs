@@ -464,9 +464,9 @@ mod tests {
         std::fs::write(d.join("library.json"), "{\"recipes\": [").unwrap();
         let mut store = storage::Store::new(d.clone(), false);
         assert!(matches!(store.load(), storage::LoadOutcome::Damaged));
-        let st = AppState { lib: Library::default(), store, undo: None };
+        let st = AppState { lib: Library::default(), store, undo: None, journal: recipe_box::tracker::journal::Journal::open(d.join("journal")) };
         assert_eq!(backup_parts(&st).err(), Some(storage::DAMAGED.to_string()));
-        let ok = AppState { lib: Library::default(), store: storage::Store::new(d.clone(), false), undo: None };
+        let ok = AppState { lib: Library::default(), store: storage::Store::new(d.clone(), false), undo: None, journal: recipe_box::tracker::journal::Journal::open(d.join("journal")) };
         assert!(backup_parts(&ok).is_ok());
         let _ = std::fs::remove_dir_all(&d);
     }

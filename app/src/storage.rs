@@ -142,7 +142,12 @@ struct Header {
 }
 
 fn too_new(header: &[u8]) -> Option<String> {
-    let h = serde_json::from_slice::<Header>(header).ok().filter(|h| h.format > LIBRARY_FORMAT)?;
+    newer_than(header, LIBRARY_FORMAT)
+}
+
+/// The version that wrote `bytes` when its `format` is above `current`. It reads the header only, so it works even when the body doesn't parse. The journal files use it too.
+pub(crate) fn newer_than(bytes: &[u8], current: u32) -> Option<String> {
+    let h = serde_json::from_slice::<Header>(bytes).ok().filter(|h| h.format > current)?;
     Some(if h.app_version.is_empty() { "a newer version".into() } else { h.app_version })
 }
 
@@ -202,22 +207,25 @@ fn read_library(path: &Path) -> Read {
     }
 }
 
-/// Keep a verified copy of an unreadable file beside it as `library-damaged-<date>.json`
-/// (`-bak` before `.json` for the backup). The original is never touched. An existing copy with
-/// the same bytes is reused, so starting again on a file that stays damaged keeps one copy.
-fn quarantine(path: &Path) -> Result<PathBuf, String> {
+/// Keep a verified copy of an unreadable file beside it as `<stem>-damaged-<date>.json`, where the
+/// stem is the file name up to its first dot (`library`, `2026-11`, `profile`; `-bak` before
+/// `.json` for a backup). The original is never touched. An existing copy with the same bytes is
+/// reused, so starting again on a file that stays damaged keeps one copy.
+pub(crate) fn quarantine(path: &Path) -> Result<PathBuf, String> {
     let bytes = fs::read(path).map_err(|_| NO_SAFETY_COPY.to_string())?;
     let dir = path.parent().unwrap_or(Path::new("."));
+    let stem = path.file_name().map(|n| n.to_string_lossy().split('.').next().unwrap_or("").to_string()).unwrap_or_default();
+    let prefix = format!("{stem}-damaged-");
     if let Ok(rd) = fs::read_dir(dir) {
         for e in rd.flatten() {
             let name = e.file_name().to_string_lossy().to_string();
-            if name.starts_with("library-damaged-") && name.ends_with(".json") && e.metadata().map(|m| m.len()).ok() == Some(bytes.len() as u64) && fs::read(e.path()).ok().as_deref() == Some(&bytes[..]) {
+            if name.starts_with(&prefix) && name.ends_with(".json") && e.metadata().map(|m| m.len()).ok() == Some(bytes.len() as u64) && fs::read(e.path()).ok().as_deref() == Some(&bytes[..]) {
                 return Ok(e.path());
             }
         }
     }
     let t = now_secs();
-    let base = format!("library-damaged-{}-{:02}{}", fmt_stamp(t).replace([':', ' '], "-"), t % 60, if path.extension().is_some_and(|x| x == "bak") { "-bak" } else { "" });
+    let base = format!("{prefix}{}-{:02}{}", fmt_stamp(t).replace([':', ' '], "-"), t % 60, if path.extension().is_some_and(|x| x == "bak") { "-bak" } else { "" });
     let mut copy = dir.join(format!("{}.json", base));
     let mut n = 2;
     while copy.exists() {
@@ -232,7 +240,7 @@ fn quarantine(path: &Path) -> Result<PathBuf, String> {
     Ok(copy)
 }
 
-fn write_atomic(path: &Path, bytes: &[u8], keep_bak: bool) -> Result<(), String> {
+pub(crate) fn write_atomic(path: &Path, bytes: &[u8], keep_bak: bool) -> Result<(), String> {
     use std::io::Write;
     if let Some(p) = path.parent() {
         fs::create_dir_all(p).map_err(|e| e.to_string())?;
@@ -329,9 +337,12 @@ impl Store {
 
     /// Protect the library across app updates: keep a snapshot of the old one.
     fn after_load(&mut self, mut lib: Library) -> Library {
-        if lib.app_version != APP_VERSION && !self.read_only {
-            let _ = self.snapshot(&lib, &format!("before update from {}", lib.app_version));
-            lib.app_version = APP_VERSION.into();
+        if (lib.app_version != APP_VERSION || lib.format < LIBRARY_FORMAT) && !self.read_only {
+            // no upgrade without its snapshot (the old file couldn't be brought back); the next start tries again
+            if self.snapshot(&lib, &format!("before update from {}", lib.app_version)).is_ok() {
+                lib.app_version = APP_VERSION.into();
+                lib.format = LIBRARY_FORMAT;
+            }
         }
         lib
     }
@@ -1164,10 +1175,13 @@ mod tests {
 
     /// A library file from a newer build: two recipes, a field and a meal kind this build doesn't know.
     fn newer_text() -> String {
-        r#"{"format": 2, "app_version": "9.0.0", "future_field": {"a": 1}, "categories": ["Soups"],
-        "recipes": [{"id": 1, "name": "Soup A"}, {"id": 2, "name": "Soup B"}],
-        "meals": [{"id": 1, "name": "x", "kind": "Brunch-of-the-future"}]}"#
-            .to_string()
+        // built from LIBRARY_FORMAT so the next bump can't quietly turn this into a current-format file
+        format!(
+            r#"{{"format": {}, "app_version": "9.0.0", "future_field": {{"a": 1}}, "categories": ["Soups"],
+        "recipes": [{{"id": 1, "name": "Soup A"}}, {{"id": 2, "name": "Soup B"}}],
+        "meals": [{{"id": 1, "name": "x", "kind": "Brunch-of-the-future"}}]}}"#,
+            LIBRARY_FORMAT + 1
+        )
     }
 
     #[test]
@@ -1204,6 +1218,44 @@ mod tests {
         assert_eq!(recipes(st.load()), 1);
         assert!(st.problem.is_none());
         assert!(st.snapshots().iter().any(|s| s.reason == "before update from 0.0.1"));
+        let _ = fs::remove_dir_all(&d);
+    }
+
+    /// A format-1 library with one My Food: fiber printed as 0, sugar not given.
+    const FORMAT1: &str = r#"{"format": 1, "app_version": "0.0.1", "my_foods": [{"name": "Whey", "serving_g": 31, "per_serving": {"calories": 120, "fiber_g": 0}}]}"#;
+
+    #[test]
+    fn format1_library_loads_as_format2() {
+        let d = tdir("format1");
+        fs::write(main_of(&d), FORMAT1).unwrap();
+        let mut st = Store::new(d.clone(), false);
+        let LoadOutcome::Loaded { lib } = st.load() else { panic!("expected Loaded") };
+        let f = &lib.my_foods[0];
+        assert_eq!((f.per_serving.calories, f.per_serving.fiber_g, f.per_serving.sugar_g), (Some(120.0), Some(0.0), None));
+        assert_eq!((f.piece.as_str(), f.piece_g), ("", 0.0));
+        assert_eq!(lib.format, LIBRARY_FORMAT);
+        assert!(st.snapshots().iter().any(|s| s.reason == "before update from 0.0.1"), "the old file is snapshotted first");
+        st.save(&lib).unwrap();
+        let text = fs::read_to_string(main_of(&d)).unwrap();
+        assert!(text.contains(&format!("\"format\": {}", LIBRARY_FORMAT)));
+        let v: serde_json::Value = serde_json::from_str(&text).unwrap();
+        assert_eq!(v["my_foods"][0]["per_serving"], serde_json::json!({"calories": 120.0, "fiber_g": 0.0}), "unknown is a missing key, never null or 0");
+        let _ = fs::remove_dir_all(&d);
+    }
+
+    #[test]
+    fn failed_update_snapshot_blocks_the_format_upgrade() {
+        let d = tdir("nosnap");
+        fs::write(main_of(&d), FORMAT1).unwrap();
+        fs::write(d.join("history"), "a file where the history folder should be").unwrap();
+        let LoadOutcome::Loaded { lib } = Store::new(d.clone(), false).load() else { panic!("expected Loaded") };
+        assert_eq!((lib.format, lib.app_version.as_str()), (1, "0.0.1"));
+        assert_eq!(fs::read(main_of(&d)).unwrap(), FORMAT1.as_bytes());
+        fs::remove_file(d.join("history")).unwrap();
+        let mut st = Store::new(d.clone(), false);
+        let LoadOutcome::Loaded { lib } = st.load() else { panic!("expected Loaded") };
+        assert_eq!((lib.format, lib.app_version.as_str()), (LIBRARY_FORMAT, APP_VERSION));
+        assert!(st.snapshots().iter().any(|s| s.reason.starts_with("before update from")));
         let _ = fs::remove_dir_all(&d);
     }
 
