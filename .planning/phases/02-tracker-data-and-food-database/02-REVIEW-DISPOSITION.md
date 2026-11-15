@@ -26,3 +26,16 @@ Owner chose "fix critical and warnings" (2026-11-15). After the fixes: app 130 t
 | IN-04 stale .bak after restore; contact email has no release gate; failed snapshot can write format 1 | Info | open (contact email is already a release blocker in STATE.md) | |
 
 Kept on purpose: an inbox food with the same name still replaces the existing one; that is the inbox's update path.
+
+## 02-08 review (2026-11-15, REVIEW.md rewritten for the 02-08 changes)
+
+IDs below are from the new `02-REVIEW.md` and are prefixed `08-` so they do not collide with the rows above (the earlier review is at `git show 3e1ce2b:.planning/phases/02-tracker-data-and-food-database/02-REVIEW.md`). counts: { critical: 0, warning: 3, info: 3 }
+
+| Finding | Severity | Disposition | Where |
+|---------|----------|-------------|-------|
+| 08-WR-01 My Food with no serving weight counted as a known zero | Warning | open | |
+| 08-WR-02 all-blank nutrition form saved as all-unknown hand-typed value; exports an empty tracker row | Warning | open | |
+| 08-WR-03 page-imported nutrition is per serving but stored as the recipe total (pre-existing) | Warning | open | |
+| 08-IN-01 second snapshot on first start overwrites the upgrade snapshot (same-second name) | Info | open | |
+| 08-IN-02 in_estimator does not require calories | Info | open (same as IN-02 above) | |
+| 08-IN-03 page values: thousands separators, no upper bound | Info | open | |
