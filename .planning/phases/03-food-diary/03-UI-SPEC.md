@@ -1,7 +1,7 @@
 ---
 phase: "3"
 slug: food-diary
-status: draft
+status: approved
 shadcn_initialized: false
 preset: none
 created: "2026-11-15"
@@ -425,12 +425,12 @@ Carried into the data the page reads (shapes are the planner's; names here are i
 
 ## Checker Sign-Off
 
-- [ ] Dimension 1 Copywriting: PASS
-- [ ] Dimension 2 Visuals: PASS
-- [ ] Dimension 3 Color: PASS
-- [ ] Dimension 4 Typography: PASS
-- [ ] Dimension 5 Spacing: PASS
-- [ ] Dimension 6 Registry Safety: PASS
-- [ ] Dimension 7 Inventory Provenance: PASS
+- [x] Dimension 1 Copywriting: FLAG (non-blocking; stale row fixed)
+- [x] Dimension 2 Visuals: PASS
+- [x] Dimension 3 Color: PASS
+- [x] Dimension 4 Typography: FLAG (declared h1/h2 exception, Phase 2 precedent)
+- [x] Dimension 5 Spacing: PASS
+- [x] Dimension 6 Registry Safety: PASS
+- [x] Dimension 7 Inventory Provenance: PASS
 
-**Approval:** pending
+**Approval:** approved 2026-11-15 (gsd-ui-checker, revision 1; owner delegates design calls to Claude per STATE.md)
