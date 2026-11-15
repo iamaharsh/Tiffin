@@ -91,6 +91,10 @@ Recent decisions affecting current work:
 - [Phase 01]: 01-08: ensure_not_newer checks Library.format in the two restore paths, not read_backup, so newer backups stay listed
 - [Phase 01]: 01-08: Start Empty refused unless Problem::Damaged (inside replace_library); unreadable sync file returned as Err, only NotFound is a first sync
 
+- [Phase 02 research]: LIBRARY_FORMAT is bumped with the new Option nutrient fields, so older builds open read-only instead of stripping them (owner prefers Claude decides; chosen for data safety)
+- [Phase 02 research]: FNDDS mixed dishes stay out of the recipe nutrition estimator; only food search and the diary use them
+- [Phase 02]: Open Food Facts User-Agent is Tiffin/<version> (harshb123456@outlook.com); used only for OFF requests
+
 ### Pending Todos
 
 None yet.
