@@ -31,7 +31,8 @@
   let list: SavedVersion[] = $state([]);
   let foods: MyFood[] = $state([]);
   let editFood: MyFood | null = $state(null);
-  let confirm: { kind: 'backup' | 'history'; path: string | null; text: string | null; label: string } | null = $state(null);
+  let confirm: { kind: 'backup' | 'history'; path: string | null; text: string | null; label: string; diary: boolean } | null = $state(null);
+  let scope: 'recipes' | 'everything' = $state('recipes');
   let backupFile: HTMLInputElement | undefined = $state();
   let labelFile: HTMLInputElement | undefined = $state();
   let lookup = $state('');
@@ -76,12 +77,21 @@
   async function chooseBackup(e: Event) {
     const f = (e.currentTarget as HTMLInputElement).files?.[0];
     (e.currentTarget as HTMLInputElement).value = '';
-    if (f) confirm = { kind: 'backup', path: null, text: await f.text(), label: `“${f.name}”` };
+    if (!f) return;
+    try {
+      const text = await f.text();
+      // the crate reads the file and says whether it has a diary; the restore command decides what is restored
+      const [row] = await api.pickedBackup(text);
+      scope = 'recipes';
+      confirm = { kind: 'backup', path: null, text, label: `“${f.name}”`, diary: row.has_diary };
+    } catch (err) {
+      onerror(String(err));
+    }
   }
   function doRestore() {
     const c = confirm!;
     confirm = null;
-    run('restore', () => (c.kind === 'history' ? api.rollback(c.path!) : api.restoreBackup(c.path, c.text)), () => {
+    run('restore', () => (c.kind === 'history' ? api.rollback(c.path!) : api.restoreBackup(c.path, c.text, c.diary ? scope : 'recipes')), () => {
       onchanged();
       tab = c.kind; // reload the list
       (c.kind === 'history' ? api.snapshots() : api.backups()).then((l) => (list = l));
@@ -173,6 +183,10 @@
         {#if tab === 'sync'}
           <h2>Keep your library the same on every device</h2>
           <p class="lead">Choose a folder your devices share (OneDrive, Dropbox, iCloud Drive or a network folder). Recipe Box keeps one sync file there and merges changes both ways: the newest edit of each recipe wins, and favorites, ratings and categories travel with their recipe. Deleted recipes stay deleted. A snapshot is taken before every sync.</p>
+          <div class="note">
+            <span class="caps">Stays on this PC</span>
+            <p>Your food diary, exercise, body measurements and profile are never put in the sync folder, so they don’t reach your other devices. Use Back Up Now to keep a copy of them. Recipes, photos, pantry, meal plan and settings sync as before.</p>
+          </div>
           <label class="field">Sync folder
             <input bind:value={folder} placeholder="C:\Users\you\OneDrive\Recipe Box" spellcheck="false" />
           </label>
@@ -193,7 +207,7 @@
           <p class="fine">Last synced: {i.last_sync ?? 'never'}</p>
         {:else if tab === 'backup'}
           <h2>Back up everything in one file</h2>
-          <p class="lead">Recipes, photos, favorites, categories, meal plan, menus, grocery lists, pantry and settings go into a single file in <code>{i.backups_dir}</code>{i.sync_folder ? ', with a copy in your sync folder' : ''}.</p>
+          <p class="lead">Recipes, photos, favorites, categories, meal plan, menus, grocery lists, pantry and settings go into a single file in <code>{i.backups_dir}</code>. Your food diary, exercise, body measurements and profile are included too. Only the recipe library is copied to your sync folder. Your diary and body data are never put there.</p>
           <div class="row">
             <button class="btn primary" disabled={busy === 'backup'} onclick={() => run('backup', api.backupNow, () => api.backups().then((l) => (list = l)))}>{busy === 'backup' ? 'Backing Up…' : 'Back Up Now'}</button>
             <button class="btn" onclick={() => api.openFolder('backups').catch((e) => onerror(String(e)))}>Open Folder</button>
@@ -208,6 +222,7 @@
         {:else if tab === 'history'}
           <h2>Roll back to an earlier version</h2>
           <p class="lead">Snapshots are kept automatically: every 10 minutes of changes, and before imports, merges, syncs, restores, updates and deletions. Rolling back saves the current version first.</p>
+          <p class="fine">Rolling back changes recipes and settings only. It doesn’t change your food diary.</p>
           <div class="row"><button class="btn" onclick={() => run('', async () => { await api.takeSnapshot(); list = await api.snapshots(); return 'Snapshot saved'; })}>Take a Snapshot Now</button></div>
           <div class="table">
             <div class="tr now"><span><strong>Now</strong><em>your library as it is</em></span><span class="num">{i.recipes} recipes, {i.favorites} favorites</span><span class="cur">Current</span></div>
@@ -322,8 +337,8 @@
       {#each list as v (v.path)}
         <div class="tr" role="row">
           <span role="cell"><strong>{v.when}</strong>{#if v.reason}<em>{v.reason}</em>{/if}</span>
-          <span role="cell" class="num">{v.recipes} recipes{#if kind === 'history'}, {v.favorites} favorites{/if}</span>
-          <button class="btn small" onclick={() => (confirm = { kind, path: v.path, text: null, label: kind === 'history' ? `the version from ${v.when}` : `the backup from ${v.when}` })}>{kind === 'history' ? 'Roll Back' : 'Restore'}</button>
+          <span role="cell" class="num">{v.recipes} recipes{#if kind === 'history'}, {v.favorites} favorites{/if}{#if v.has_diary}<em>diary included</em>{/if}</span>
+          <button class="btn small" onclick={() => (confirm = { kind, path: v.path, text: null, label: kind === 'history' ? `the version from ${v.when}` : `the backup from ${v.when}`, diary: v.has_diary }, scope = 'recipes')}>{kind === 'history' ? 'Roll Back' : 'Restore'}</button>
         </div>
       {/each}
     </div>
@@ -335,11 +350,29 @@
 {#if confirm}
   {@const c = confirm}
   <Dialog title={c.kind === 'history' ? 'Roll Back Library?' : 'Restore Library?'} onclose={() => (confirm = null)}>
-    <p style="margin:0;color:var(--ink)">Replace your library with {c.label}?</p>
-    <p class="fine">Your current library is saved to Version History first, so you can switch back.</p>
+    {#if c.kind === 'backup' && c.diary}
+      <p style="margin:0;color:var(--ink)">Restore {c.label}. What should come back?</p>
+      <div class="opts" role="radiogroup" aria-label="What to restore">
+        <label class="check opt"><input type="radio" name="scope" value="recipes" bind:group={scope} /> <span><b>Recipes and library only</b><span class="fine">Recipes, photos, meal plan, pantry and settings. Your food diary, exercise and body data on this PC are not touched.</span></span></label>
+        <label class="check opt"><input type="radio" name="scope" value="everything" bind:group={scope} /> <span><b>Everything, including the food diary</b><span class="fine">Also replaces your diary, exercise, body measurements and profile with the ones in this backup. Your current diary is kept first, so you can switch back.</span></span></label>
+      </div>
+      <p class="fine">Your current library is saved to Version History first, so you can switch back.</p>
+    {:else if c.kind === 'backup'}
+      <p style="margin:0;color:var(--ink)">Replace your library with {c.label}?</p>
+      <p class="fine">Your current library is saved to Version History first, so you can switch back.</p>
+      <p class="fine">This backup was made before the food diary existed, so your diary stays as it is.</p>
+    {:else}
+      <p style="margin:0;color:var(--ink)">Replace your library with {c.label}?</p>
+      <p class="fine">Your current library is saved to Version History first, so you can switch back.</p>
+    {/if}
     {#snippet actions()}
-      <button class="btn" onclick={() => (confirm = null)}>Cancel</button>
-      <button class="btn primary" onclick={doRestore}>{c.kind === 'history' ? 'Roll Back' : 'Restore'}</button>
+      {#if c.kind === 'history'}
+        <button class="btn" onclick={() => (confirm = null)}>Cancel</button>
+        <button class="btn primary" onclick={doRestore}>Roll Back</button>
+      {:else}
+        <button class="btn" onclick={() => (confirm = null)}>Keep Current Library</button>
+        <button class="btn primary" onclick={doRestore}>{c.diary && scope === 'everything' ? 'Restore Everything' : 'Restore Recipes'}</button>
+      {/if}
     {/snippet}
   </Dialog>
 {/if}
@@ -392,6 +425,12 @@
   h2.sub { margin-top: 18px; }
   .lead { margin: 0; color: var(--ink-2); max-width: 66ch; }
   .fine { margin: 0; font-size: 13px; color: var(--ink-2); }
+  .note { display: flex; flex-direction: column; gap: 4px; padding: 16px; border-radius: 12px; background: var(--well); }
+  .note p { margin: 0; color: var(--ink-2); }
+  .opts { display: flex; flex-direction: column; gap: 12px; }
+  .check.opt { align-items: flex-start; }
+  .check.opt > span { display: flex; flex-direction: column; gap: 2px; }
+  .check.opt input { margin-top: 2px; }
   code { font-size: 12.5px; padding: 1px 5px; border-radius: 5px; background: var(--well); overflow-wrap: anywhere; -webkit-user-select: text; user-select: text; }
   .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
   .field { display: flex; flex-direction: column; gap: 5px; font-size: 12.5px; color: var(--ink-2); }

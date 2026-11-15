@@ -137,7 +137,7 @@ export type SettingsInfo = {
   inbox_dir: string; inbox_ready: boolean; instructions: string; recipes: number; favorites: number;
 };
 export type SettingsChange = Partial<{ sync_folder: string; auto_sync: boolean; device_name: string; tracker_service: string; tracker_folder: string; tracker_auto_send: boolean; beta: boolean; remind_later: boolean }>;
-export type SavedVersion = { path: string; when: string; recipes: number; reason: string; favorites: number };
+export type SavedVersion = { path: string; when: string; recipes: number; reason: string; favorites: number; has_diary: boolean };
 export type MyFood = { id: number; name: string; aliases: string; serving: string; serving_g: number; serving_ml: number; per_serving: Partial<Nutrition>; source: string; modified: number };
 export const settingsInfo = () => invoke<SettingsInfo>('settings_info');
 export const setSettings = (change: SettingsChange) => invoke<void>('set_settings', { change });
@@ -146,9 +146,11 @@ export const syncNow = () => invoke<string>('sync_now');
 export const autoSync = () => invoke<string | null>('auto_sync');
 export const backupNow = () => invoke<string>('backup_now');
 export const backups = () => invoke<SavedVersion[]>('backups');
+/** The same command, asked about one chosen file (its text): one row, with has_diary decided by the crate. */
+export const pickedBackup = (text: string) => invoke<SavedVersion[]>('backups', { picked: text });
 export const snapshots = () => invoke<SavedVersion[]>('snapshots');
 export const takeSnapshot = () => invoke<void>('take_snapshot');
-export const restoreBackup = (path: string | null, text: string | null = null) => invoke<string>('restore_backup', { path, text });
+export const restoreBackup = (path: string | null, text: string | null = null, scope: 'recipes' | 'everything' = 'recipes') => invoke<string>('restore_backup', { path, text, scope });
 export const rollback = (path: string) => invoke<string>('rollback', { path });
 export const pendingNotice = () => invoke<Notice | null>('pending_notice');
 export const startEmpty = () => invoke<string>('start_empty');
