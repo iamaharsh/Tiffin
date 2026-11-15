@@ -170,6 +170,16 @@ export type Check = { group: string; name: string; passed: boolean; detail: stri
 export const selfTests = () => invoke<Check[]>('self_tests');
 export const mergeDuplicates = () => invoke<string>('merge_duplicates');
 
+// ---- foods ----
+/** A missing key is unknown, never 0. */
+export type Nutrients = Partial<Record<'calories' | 'protein_g' | 'fat_g' | 'carbs_g' | 'fiber_g' | 'sugar_g' | 'sodium_mg', number | null>>;
+export type FoodTag = 'My Food' | 'USDA' | 'Canada' | 'Open Food Facts';
+export type FoodRow = { key: string; name: string; brand: string; tag: FoodTag; kcal: number | null; protein: number | null; carbs: number | null; fat: number | null; basis: string };
+export type OnlineStatus = 'ok' | 'empty' | 'offline' | 'slow' | 'limited' | 'wait';
+export type OnlineResult = { status: OnlineStatus; retry_in: number; added: number; rows: FoodRow[] };
+/** Online search: only when the person presses Search Online, never while typing. */
+export const offSearch = (q: string) => invoke<OnlineResult>('off_search', { q });
+
 // ---- menus ----
 export type MenuEntry = { day: number; kind: MealType; recipe_id: number | null; name: string };
 export type MenuEntryOut = MenuEntry & { label: number | null; photo: string; seed: number };

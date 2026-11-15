@@ -1,6 +1,7 @@
 //! Recipe Box with a web interface. The window is Svelte (../src); everything it shows comes
 //! from the `recipe_box` crate through the commands below.
 
+mod foods;
 mod grocery;
 mod importing;
 mod meals;
@@ -717,6 +718,7 @@ pub fn run() {
                 let _ = w.set_focus();
             }
         }))
+        .manage(foods::OffState::new(&data_dir))
         .manage(Mutex::new(load_state(data_dir)))
         // photo://<file name> serves pictures from the library's photos folder, and nothing else.
         .register_uri_scheme_protocol("photo", move |_ctx, req| {
@@ -814,6 +816,7 @@ pub fn run() {
             settings::label_photo,
             settings::self_tests,
             settings::merge_duplicates,
+            foods::off_search,
         ])
         .run(tauri::generate_context!())
         .expect("Recipe Box couldn't start");

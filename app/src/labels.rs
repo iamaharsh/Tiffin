@@ -239,7 +239,7 @@ fn open_food_facts(code: &str) -> Result<LabelGuess, String> {
     let text = agent
         .get(&url)
         // Open Food Facts asks apps to name themselves
-        .set("User-Agent", "RecipeBox/0.1 (desktop recipe manager)")
+        .set("User-Agent", &crate::foods::off::user_agent())
         .call()
         .map_err(|e| match e {
             ureq::Error::Status(404, _) => "That barcode isn't in Open Food Facts. Try a photo of the label.".to_string(),

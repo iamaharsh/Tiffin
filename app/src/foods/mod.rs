@@ -13,6 +13,7 @@ use crate::ingredients;
 use crate::model::{MyFood, Nutrients};
 use crate::nutrition::{self, DbFood};
 
+pub mod off;
 pub mod portions;
 
 use portions::Unit;
