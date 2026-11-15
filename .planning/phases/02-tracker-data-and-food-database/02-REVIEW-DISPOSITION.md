@@ -1,0 +1,28 @@
+---
+phase: 02-tracker-data-and-food-database
+review: 02-REVIEW.md
+fix_report: 02-REVIEW-FIX.md
+updated: 2026-11-15
+counts: { critical: 3, warning: 5, info: 4 }
+---
+
+# Phase 2 review disposition
+
+Owner chose "fix critical and warnings" (2026-11-15). After the fixes: app 130 tests pass, desktop 31 pass, `npm run check` 0 errors.
+
+| Finding | Severity | Disposition | Where |
+|---------|----------|-------------|-------|
+| CR-01 same-name My Food save overwrites another food | Critical | fixed (needs human check) | 3a8769f |
+| CR-02 amount rounded before calories | Critical | fixed (needs human check) | dae4316 |
+| CR-03 non-finite inbox numbers break library.json | Critical | fixed | 784c85b |
+| WR-01 unbounded Retry-After | Warning | fixed | 436dc61 |
+| WR-02 negative or absurd OFF values saved as ready | Warning | fixed | 7cf28c3 |
+| WR-03 non-finite diary amount makes a month unreadable | Warning | fixed (write-side check; entry-side check left for Phase 3 diary commands) | f73032e |
+| WR-04 restore replaces diary before library save | Warning | fixed (needs human check) | 5d537f5 |
+| WR-05 Metric/US toggle mid-load leaves figures empty | Warning | fixed (no JS test framework; check by hand) | 96fb9fa |
+| IN-01 build_foods.py claims SHA-256 checks it does not do | Info | open | |
+| IN-02 in_estimator ignores calorie bit; parse_row accepts nan/inf | Info | open (no row affected today) | |
+| IN-03 product can be listed twice (code compare differs) | Info | open | |
+| IN-04 stale .bak after restore; contact email has no release gate; failed snapshot can write format 1 | Info | open (contact email is already a release blocker in STATE.md) | |
+
+Kept on purpose: an inbox food with the same name still replaces the existing one; that is the inbox's update path.
