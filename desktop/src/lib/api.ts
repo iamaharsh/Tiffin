@@ -189,6 +189,9 @@ export const foodDetail = (key: string, us: boolean) => invoke<FoodDetail>('food
 /** `from` is the unit the amount was typed in when the unit changes; the crate converts and rounds. */
 export const foodAmount = (key: string, amount: number | null, unit: string, from: string | null = null) => invoke<Amount>('food_amount', { key, amount, unit, from });
 export const foodPreview = (food: MyFood) => invoke<FoodPreview>('food_preview', { food });
+/** Keeps an opened online product for offline search. */
+export const offOpen = (code: string) => invoke<void>('off_open', { code });
+export const onlineFoodDraft = (code: string) => invoke<{ food: MyFood; ready: boolean }>('online_food_draft', { code });
 /** Online search: only when the person presses Search Online, never while typing. */
 export const offSearch = (q: string) => invoke<OnlineResult>('off_search', { q });
 

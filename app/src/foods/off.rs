@@ -5,12 +5,14 @@
 
 use std::collections::{HashMap, VecDeque};
 use std::io::Read;
+use std::path::PathBuf;
 use std::time::Duration;
 
+use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
 use super::OnlineFood;
-use crate::model::{Nutrients, APP_VERSION};
+use crate::model::{MyFood, Nutrients, APP_VERSION};
 
 pub const OFF_SEARCH_URL: &str = "https://search.openfoodfacts.org/search";
 
@@ -198,6 +200,90 @@ impl Limiter {
     }
 }
 
+/// Most opened products kept for offline search.
+pub const OFF_CACHE_CAP: usize = 5000;
+
+/// `cache\off-products.json` in the data folder. Disposable: not in backups, not in the sync folder.
+pub fn cache_path(data_dir: &std::path::Path) -> PathBuf {
+    data_dir.join("cache").join("off-products.json")
+}
+
+#[derive(Serialize, Deserialize, Default)]
+#[serde(default)]
+struct CacheFile {
+    items: Vec<OnlineFood>,
+}
+
+/// Products the person opened, kept so later searches find them offline; the least recently used go first past the cap.
+pub struct OffCache {
+    path: PathBuf,
+    cap: usize,
+    items: Vec<OnlineFood>,
+}
+
+fn code_key(code: &str) -> &str {
+    code.trim().trim_start_matches('0')
+}
+
+impl OffCache {
+    /// Missing is empty. A file that can't be read or parsed is deleted and the cache starts empty: it can be fetched again, so no damaged copy is kept.
+    pub fn open(path: PathBuf) -> OffCache {
+        let items = match std::fs::read(&path) {
+            Ok(b) => match serde_json::from_slice::<CacheFile>(&b) {
+                Ok(f) => f.items,
+                Err(_) => {
+                    let _ = std::fs::remove_file(&path);
+                    vec![]
+                }
+            },
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => vec![],
+            Err(_) => {
+                let _ = std::fs::remove_file(&path);
+                vec![]
+            }
+        };
+        OffCache { path, cap: OFF_CACHE_CAP, items }
+    }
+
+    pub fn items(&self) -> &[OnlineFood] {
+        &self.items
+    }
+
+    /// Keep `food` (a product seen again replaces its entry and keeps its first `fetched` time), drop the least recently used past the cap, and save.
+    pub fn remember(&mut self, mut food: OnlineFood, now: u64) -> Result<(), String> {
+        food.last_used = now;
+        match self.items.iter_mut().find(|f| code_key(&f.code) == code_key(&food.code)) {
+            Some(old) => {
+                food.fetched = old.fetched;
+                *old = food;
+            }
+            None => {
+                food.fetched = now;
+                self.items.push(food);
+            }
+        }
+        while self.items.len() > self.cap {
+            let oldest = (0..self.items.len()).min_by_key(|&i| self.items[i].last_used).unwrap_or(0);
+            self.items.remove(oldest);
+        }
+        let bytes = serde_json::to_vec(&CacheFile { items: self.items.clone() }).map_err(|e| e.to_string())?;
+        crate::storage::write_atomic(&self.path, &bytes, false).map_err(|e| format!("Couldn't keep that product for offline use: {e}"))
+    }
+}
+
+/// An online food as a My Food draft: serving "100 g" when the product has no serving weight. The flag says it can be saved as it is:
+/// calories are known and the values don't look wrong. Otherwise the form opens for review.
+pub fn as_my_food(f: &OnlineFood) -> (MyFood, bool) {
+    let name = [f.brands.split(',').next().unwrap_or("").trim(), f.name.trim()].iter().filter(|s| !s.is_empty()).cloned().collect::<Vec<_>>().join(" ");
+    let (serving, serving_g) = if f.serving_g > 0.0 {
+        (if f.serving.trim().is_empty() { "1 serving".to_string() } else { f.serving.trim().to_string() }, f.serving_g)
+    } else {
+        ("100 g".to_string(), 100.0)
+    };
+    let food = MyFood { name, serving, serving_g, per_serving: f.per100.scaled(serving_g / 100.0), source: format!("Open Food Facts, product {}", f.code), ..Default::default() };
+    (food, f.per100.calories.is_some() && !f.suspect)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -281,5 +367,66 @@ mod tests {
         b.block(2000, 30);
         assert_eq!(b.allow(2010), Err(20));
         assert_eq!(b.allow(2030), Ok(()));
+    }
+
+    fn product(code: &str, name: &str) -> OnlineFood {
+        OnlineFood { code: code.into(), name: name.into(), brands: "Fage".into(), per100: Nutrients { calories: Some(59.0), protein_g: Some(10.0), ..Default::default() }, ..Default::default() }
+    }
+
+    fn tmp(name: &str) -> PathBuf {
+        let d = std::env::temp_dir().join(format!("rb-off-{}-{}", name, std::process::id()));
+        let _ = std::fs::remove_dir_all(&d);
+        d.join("cache").join("off-products.json")
+    }
+
+    #[test]
+    fn cache_keeps_the_most_recent_and_drops_the_rest() {
+        let path = tmp("cache");
+        let mut c = OffCache::open(path.clone());
+        assert!(c.items().is_empty());
+        c.cap = 3;
+        for (i, code) in ["1", "2", "3", "4"].iter().enumerate() {
+            c.remember(product(code, "Yogurt"), 100 + i as u64).unwrap();
+        }
+        let codes = |c: &OffCache| c.items().iter().map(|f| f.code.clone()).collect::<Vec<_>>();
+        assert_eq!(codes(&c), ["2", "3", "4"]);
+        // opening 2 again (with a leading zero) makes it the newest and keeps one entry and its first fetched time
+        c.remember(product("02", "Yogurt"), 200).unwrap();
+        c.remember(product("5", "Yogurt"), 201).unwrap();
+        assert_eq!(codes(&c), ["02", "4", "5"].map(String::from));
+        assert_eq!(c.items()[0].fetched, 101);
+        let back = OffCache::open(path.clone());
+        assert_eq!(back.items(), c.items());
+        let _ = std::fs::remove_dir_all(path.parent().unwrap().parent().unwrap());
+    }
+
+    #[test]
+    fn damaged_cache_is_deleted_not_quarantined() {
+        let path = tmp("damaged");
+        std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+        std::fs::write(&path, r#"{"items": ["#).unwrap();
+        let c = OffCache::open(path.clone());
+        assert!(c.items().is_empty());
+        assert!(!path.exists());
+        assert_eq!(std::fs::read_dir(path.parent().unwrap()).unwrap().count(), 0, "no damaged copy is made");
+        let _ = std::fs::remove_dir_all(path.parent().unwrap().parent().unwrap());
+    }
+
+    #[test]
+    fn online_food_becomes_a_my_food_draft() {
+        let (f, ready) = as_my_food(&product("0123", "Greek Yogurt"));
+        assert_eq!((f.name.as_str(), f.serving.as_str(), f.serving_g, f.source.as_str(), ready), ("Fage Greek Yogurt", "100 g", 100.0, "Open Food Facts, product 0123", true));
+        assert_eq!(f.per_serving, product("0123", "x").per100);
+        let mut with_serving = product("9", "Bar");
+        (with_serving.serving, with_serving.serving_g) = ("1 bar".into(), 40.0);
+        let (f, _) = as_my_food(&with_serving);
+        assert_eq!((f.serving.as_str(), f.serving_g), ("1 bar", 40.0));
+        assert!((f.per_serving.calories.unwrap() - 23.6).abs() < 0.001);
+        let mut no_kcal = product("1", "Mystery");
+        no_kcal.per100.calories = None;
+        assert!(!as_my_food(&no_kcal).1);
+        let mut odd = product("2", "Odd");
+        odd.suspect = true;
+        assert!(!as_my_food(&odd).1);
     }
 }

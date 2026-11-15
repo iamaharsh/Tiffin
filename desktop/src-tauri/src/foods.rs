@@ -9,24 +9,58 @@ use std::sync::Mutex;
 
 use crate::Shared;
 
-/// Online search state: the send limiter and the hits of the last search. Managed beside `Shared`, never inside it.
+/// Online search state: the send limiter, the hits of the last search and the cache of opened products. Managed beside `Shared`, never inside it.
 pub(crate) struct Off {
     pub(crate) limiter: off::Limiter,
     pub(crate) hits: Vec<OnlineFood>,
+    pub(crate) cache: off::OffCache,
 }
 
 pub(crate) struct OffState(pub(crate) Mutex<Off>);
 
 impl OffState {
-    pub(crate) fn new(_data_dir: &Path) -> OffState {
-        OffState(Mutex::new(Off { limiter: off::Limiter::default(), hits: vec![] }))
+    pub(crate) fn new(data_dir: &Path) -> OffState {
+        OffState(Mutex::new(Off { limiter: off::Limiter::default(), hits: vec![], cache: off::OffCache::open(off::cache_path(data_dir)) }))
     }
 }
 
-/// The online foods a lookup may use; the hits of the last online search only when asked.
+/// The cached products, plus the hits of the last online search when asked (a hit replaces its cached copy).
 fn online_foods(off: &OffState, with_hits: bool) -> Vec<OnlineFood> {
     let o = off.0.lock().unwrap();
-    if with_hits { o.hits.clone() } else { vec![] }
+    let mut out = if with_hits { o.hits.clone() } else { vec![] };
+    let seen: Vec<String> = out.iter().map(|f| f.code.clone()).collect();
+    out.extend(o.cache.items().iter().filter(|f| !seen.contains(&f.code)).cloned());
+    out
+}
+
+/// A product by code from the last hits or the cache.
+fn find_online(off: &OffState, code: &str) -> Result<OnlineFood, String> {
+    online_foods(off, true).into_iter().find(|f| f.code == code).ok_or_else(|| "That product isn't in the online results any more. Search online again.".to_string())
+}
+
+/// Keep an opened online product for offline search.
+fn open_online(off: &OffState, code: &str) -> Result<(), String> {
+    let food = find_online(off, code)?;
+    off.0.lock().unwrap().cache.remember(food, model::now_secs())
+}
+
+/// Opening an online result keeps it in the local cache so later searches find it offline.
+#[tauri::command]
+pub(crate) fn off_open(off: tauri::State<OffState>, code: String) -> Result<(), String> {
+    open_online(&off, &code)
+}
+
+/// An online food turned into a My Food draft; `ready` is false when its values need a look first. Saving stays with `save_my_food`.
+#[derive(Serialize)]
+pub(crate) struct OnlineDraft {
+    food: MyFood,
+    ready: bool,
+}
+
+#[tauri::command]
+pub(crate) fn online_food_draft(off: tauri::State<OffState>, code: String) -> Result<OnlineDraft, String> {
+    let (food, ready) = off::as_my_food(&find_online(&off, &code)?);
+    Ok(OnlineDraft { food, ready })
 }
 
 /// Rank the My Foods and online foods for `q` (each lock is dropped before the next is taken).
@@ -180,6 +214,25 @@ mod tests {
 
         assert_eq!(std::fs::read(d.join("library.json")).unwrap(), lib_before);
         assert_eq!(shared.lock().unwrap().store.snapshots().len(), snaps_before);
+        let _ = std::fs::remove_dir_all(&d);
+    }
+
+    #[test]
+    fn opened_online_food_is_found_offline() {
+        let d = tdir("open");
+        let shared = with_my_food(&d);
+        let off = OffState::new(&d);
+        finish(&shared, &off, "greek yogurt", off::OffAnswer::Found(vec![hit("0123", "Greek Yogurt")]), 1000);
+        assert_eq!(open_online(&off, "9999").unwrap_err(), "That product isn't in the online results any more. Search online again.");
+        open_online(&off, "0123").unwrap();
+        let listed = |off: &OffState| rows(&shared, off, "greek yogurt", false).iter().any(|r| r.key == "off:0123" && r.tag == "Open Food Facts");
+        // the hits are gone (a new query), yet the opened product is still found, and after a restart too
+        off.0.lock().unwrap().hits.clear();
+        assert!(listed(&off));
+        assert!(listed(&OffState::new(&d)));
+        assert!(!rows(&shared, &OffState::new(&tdir("open-empty")), "greek yogurt", false).iter().any(|r| r.key == "off:0123"));
+        let draft = off::as_my_food(&find_online(&off, "0123").unwrap());
+        assert_eq!((draft.0.name.as_str(), draft.0.serving.as_str(), draft.1), ("Fage Greek Yogurt", "100 g", true));
         let _ = std::fs::remove_dir_all(&d);
     }
 

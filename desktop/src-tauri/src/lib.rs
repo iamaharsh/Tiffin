@@ -823,6 +823,8 @@ pub fn run() {
             foods::food_detail,
             foods::food_amount,
             foods::food_preview,
+            foods::off_open,
+            foods::online_food_draft,
         ])
         .run(tauri::generate_context!())
         .expect("Recipe Box couldn't start");
