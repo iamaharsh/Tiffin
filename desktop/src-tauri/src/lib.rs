@@ -9,7 +9,7 @@ mod pantry;
 mod settings;
 
 use recipe_box::model::{self, GroceryList, Library, MealType, Nutrition, PantryItem, Recipe};
-use recipe_box::{cooking, health, importer, inbox, ingredients, nutrition, selftest, shortcut, storage};
+use recipe_box::{cooking, health, importer, inbox, ingredients, nutrition, selftest, shortcut, storage, tracker};
 use tauri::Manager;
 use serde::{Deserialize, Serialize};
 use std::path::PathBuf;
@@ -20,6 +20,8 @@ pub(crate) struct AppState {
     pub(crate) store: storage::Store,
     /// Grocery lists and pantry as they were before the last removal, for Undo.
     pub(crate) undo: Option<(Vec<GroceryList>, Vec<PantryItem>)>,
+    /// Diary month files and the profile, in the journal folder beside library.json.
+    pub(crate) journal: tracker::journal::Journal,
 }
 
 pub(crate) type Shared = Mutex<AppState>;
@@ -366,6 +368,18 @@ pub(crate) fn mutate_keeping_undo<T>(state: &Shared, f: impl FnOnce(&mut AppStat
     Ok(out)
 }
 
+/// Change the diary or profile and save the journal files that changed. It never touches
+/// library.json (no save, no library snapshot), and it doesn't check the library's lock: a damaged
+/// or newer library must not block the diary. Each journal file guards itself.
+#[cfg_attr(not(test), allow(dead_code))] // first caller: the diary commands in Phase 3
+pub(crate) fn mutate_journal<T>(state: &Shared, f: impl FnOnce(&mut AppState) -> Result<T, String>) -> Result<T, String> {
+    let mut guard = state.lock().unwrap();
+    let st = &mut *guard;
+    let out = f(st)?;
+    st.journal.save_dirty()?;
+    Ok(out)
+}
+
 /// What every recipe change ends with (the classic save_recipe_changes): a new modified time,
 /// and the tracker file refreshed when auto-send is on.
 pub(crate) fn touched(r: &mut Recipe, set: &model::Settings) {
@@ -584,6 +598,7 @@ fn safe_photo_name(name: &str) -> bool {
 }
 
 fn load_state(data_dir: PathBuf) -> AppState {
+    let journal = tracker::journal::Journal::open(tracker::journal::journal_dir(&data_dir));
     let mut store = storage::Store::new(data_dir, false);
     // Samples only for a true first run. A damaged file gives an empty placeholder in memory and no save at all.
     let (mut lib, first_run) = match store.load() {
@@ -614,7 +629,7 @@ fn load_state(data_dir: PathBuf) -> AppState {
         let _ = store.save(&lib);
     }
     remove_instance_file();
-    AppState { lib, store, undo: None }
+    AppState { lib, store, undo: None, journal }
 }
 
 /// The classic window kept a `instance-<user>.txt` (port and token of its listener) in the data
@@ -855,6 +870,34 @@ mod tests {
             Ok(())
         })
         .unwrap();
+        let _ = std::fs::remove_dir_all(&d);
+    }
+
+    #[test]
+    fn journal_write_lands_in_its_month_file_and_leaves_the_library() {
+        use recipe_box::model::Nutrients;
+        use tracker::journal::{journal_dir, DiaryEntry, Journal};
+        let d = tdir("journal");
+        drop(load_state(d.clone()));
+        let shared = Mutex::new(load_state(d.clone()));
+        let lib_before = std::fs::read(d.join("library.json")).unwrap();
+        let snaps_before = shared.lock().unwrap().store.snapshots().len();
+        // 2026-02-01 04:30 UTC is 23:30 on 31 January at UTC-5
+        let utc = model::days_from_civil(2026, 2, 1) as i64 * 86400 + 4 * 3600 + 30 * 60;
+        let day = tracker::day::local_day(utc, -300);
+        mutate_journal(&shared, |st| {
+            let e = DiaryEntry { day: day.as_str().into(), name: "Oat porridge".into(), basis: Nutrients { calories: Some(150.0), ..Default::default() }, ..Default::default() };
+            st.journal.month_mut(day.month())?.entries.push(e);
+            Ok(())
+        })
+        .unwrap();
+        assert!(d.join("journal").join("2026-01.json").exists());
+        assert!(!d.join("journal").join("2026-02.json").exists());
+        assert_eq!(std::fs::read(d.join("library.json")).unwrap(), lib_before);
+        assert_eq!(shared.lock().unwrap().store.snapshots().len(), snaps_before);
+        let mut fresh = Journal::open(journal_dir(&d));
+        let back = fresh.month("2026-01").unwrap();
+        assert_eq!((back.entries.len(), back.entries[0].name.as_str(), back.entries[0].basis.sugar_g), (1, "Oat porridge", None));
         let _ = std::fs::remove_dir_all(&d);
     }
 

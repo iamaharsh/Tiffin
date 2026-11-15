@@ -232,7 +232,7 @@ fn quarantine(path: &Path) -> Result<PathBuf, String> {
     Ok(copy)
 }
 
-fn write_atomic(path: &Path, bytes: &[u8], keep_bak: bool) -> Result<(), String> {
+pub(crate) fn write_atomic(path: &Path, bytes: &[u8], keep_bak: bool) -> Result<(), String> {
     use std::io::Write;
     if let Some(p) = path.parent() {
         fs::create_dir_all(p).map_err(|e| e.to_string())?;

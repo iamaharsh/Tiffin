@@ -209,6 +209,56 @@ impl Nutrition {
     }
 }
 
+/// The same seven nutrients as [`Nutrition`], but a value that isn't known is `None`, never 0.
+/// Unknown is written by leaving the key out (never `null`), so an older build reads it as 0
+/// instead of failing to parse the file. A sum with an unknown part is unknown.
+#[derive(Clone, Copy, Serialize, Deserialize, Default, Debug, PartialEq)]
+#[serde(default)]
+pub struct Nutrients {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub calories: Option<f32>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub protein_g: Option<f32>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub fat_g: Option<f32>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub carbs_g: Option<f32>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub fiber_g: Option<f32>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub sugar_g: Option<f32>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub sodium_mg: Option<f32>,
+}
+
+impl Nutrients {
+    /// Every known value times `k`; unknown stays unknown.
+    pub fn scaled(&self, k: f32) -> Nutrients {
+        let s = |v: Option<f32>| v.map(|v| v * k);
+        Nutrients { calories: s(self.calories), protein_g: s(self.protein_g), fat_g: s(self.fat_g), carbs_g: s(self.carbs_g), fiber_g: s(self.fiber_g), sugar_g: s(self.sugar_g), sodium_mg: s(self.sodium_mg) }
+    }
+
+    /// The sum; a field is unknown when it is unknown on either side (a total built from unknown parts shows "–").
+    pub fn plus(&self, o: &Nutrients) -> Nutrients {
+        let p = |a: Option<f32>, b: Option<f32>| Some(a? + b?);
+        Nutrients {
+            calories: p(self.calories, o.calories),
+            protein_g: p(self.protein_g, o.protein_g),
+            fat_g: p(self.fat_g, o.fat_g),
+            carbs_g: p(self.carbs_g, o.carbs_g),
+            fiber_g: p(self.fiber_g, o.fiber_g),
+            sugar_g: p(self.sugar_g, o.sugar_g),
+            sodium_mg: p(self.sodium_mg, o.sodium_mg),
+        }
+    }
+
+    /// Unknown becomes 0. For the recipe estimator only, which has always counted a missing My Food value as 0.
+    pub fn to_nutrition(&self) -> Nutrition {
+        let z = |v: Option<f32>| v.unwrap_or(0.0);
+        Nutrition { calories: z(self.calories), protein_g: z(self.protein_g), fat_g: z(self.fat_g), carbs_g: z(self.carbs_g), fiber_g: z(self.fiber_g), sugar_g: z(self.sugar_g), sodium_mg: z(self.sodium_mg) }
+    }
+}
+
 /// A food entered from its package label ("My Foods"); used before the food databases.
 #[derive(Clone, Serialize, Deserialize, Debug, Default, PartialEq)]
 #[serde(default)]
@@ -817,5 +867,26 @@ pub fn recipe_label(colors: &[(String, u8)], categories: &[String]) -> (String, 
             (text.to_string(), label_index(colors, c))
         }
         None => ("Uncategorized".into(), None),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn nutrients_unknown_is_omitted_and_sums_stay_unknown() {
+        let only_cal = Nutrients { calories: Some(120.0), ..Default::default() };
+        assert_eq!(serde_json::to_string(&only_cal).unwrap(), r#"{"calories":120.0}"#);
+        let back: Nutrients = serde_json::from_str(r#"{"calories":120.0}"#).unwrap();
+        assert_eq!((back.calories, back.sugar_g), (Some(120.0), None));
+        let a = Nutrients { calories: Some(100.0), protein_g: Some(5.0), ..Default::default() };
+        let b = Nutrients { calories: Some(50.0), ..Default::default() };
+        let sum = a.plus(&b);
+        assert_eq!(sum.calories, Some(150.0));
+        assert_eq!(sum.protein_g, None, "one unknown part makes the total unknown");
+        let half = a.scaled(0.5);
+        assert_eq!((half.calories, half.protein_g, half.fat_g), (Some(50.0), Some(2.5), None));
+        assert_eq!(b.to_nutrition().protein_g, 0.0);
     }
 }
