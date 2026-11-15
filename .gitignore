@@ -32,3 +32,4 @@ usage.json
 
 # GSD tool state, regenerated on every run
 /.planning/state.json
+__pycache__/
