@@ -270,6 +270,10 @@ impl Journal {
     /// `.bak`; a file found unreadable is copied aside first and never rotated (or nothing is written);
     /// a file from a newer build is locked and left exactly as it is.
     fn save_key<T: DeserializeOwned>(&mut self, key: &str, text: &str) -> Result<(), String> {
+        // what is about to be written must read back (a NaN or infinity in a number is written as null, and the file would then be damaged)
+        if serde_json::from_str::<T>(text).is_err() {
+            return Err("Couldn't save the diary: it holds a number that can't be stored. Your earlier entries are untouched.".into());
+        }
         let path = self.path(key);
         let keep_bak = match read_file::<T>(&path) {
             FileRead::Missing => false,
@@ -433,6 +437,20 @@ mod tests {
 
     fn entry(name: &str) -> DiaryEntry {
         DiaryEntry { day: "2026-11-13".into(), name: name.into(), basis: Nutrients { calories: Some(150.0), ..Default::default() }, ..Default::default() }
+    }
+
+    #[test]
+    fn a_month_that_would_not_read_back_is_not_written() {
+        let d = tdir("unreadable");
+        let mut j = Journal::open(d.clone());
+        j.month_mut("2026-11").unwrap().entries.push(entry("Soup"));
+        j.save_dirty().unwrap();
+        let before = fs::read(d.join("2026-11.json")).unwrap();
+        j.month_mut("2026-11").unwrap().entries.push(DiaryEntry { amount: f32::INFINITY, ..entry("Bad") });
+        assert!(j.save_dirty().is_err());
+        assert_eq!(fs::read(d.join("2026-11.json")).unwrap(), before, "the good file is left alone");
+        assert!(copies(&d, "2026-11").is_empty(), "and nothing is quarantined");
+        let _ = fs::remove_dir_all(&d);
     }
 
     fn copies(d: &Path, stem: &str) -> Vec<PathBuf> {
