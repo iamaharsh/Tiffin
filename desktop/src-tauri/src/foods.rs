@@ -1,8 +1,8 @@
 //! The Foods page commands: local search on every keystroke, and Open Food Facts only on demand.
 //! Network work never runs under a lock; the rules live in `recipe_box::foods`.
 
-use recipe_box::foods::{self, off, FoodRow, OnlineFood};
-use recipe_box::model;
+use recipe_box::foods::{self, off, Amount, FoodDetail, FoodRow, OnlineFood};
+use recipe_box::model::{self, MyFood};
 use serde::Serialize;
 use std::path::Path;
 use std::sync::Mutex;
@@ -74,6 +74,48 @@ fn finish(shared: &Shared, off: &OffState, q: &str, answer: off::OffAnswer, now:
     OnlineResult { status, retry_in, added, rows: rows(shared, off, q, true) }
 }
 
+/// The rows for the box on the Foods page, and whether Search Online may be pressed for the same text.
+#[derive(Serialize)]
+pub(crate) struct FoodResults {
+    rows: Vec<FoodRow>,
+    online_ready: bool,
+}
+
+/// Local search on every keystroke: the bundled foods, My Foods and the cached online products. No network.
+#[tauri::command]
+pub(crate) fn search_foods(state: tauri::State<Shared>, off: tauri::State<OffState>, q: String) -> Result<FoodResults, String> {
+    // the hits of the last online search show only in its own result, so they go when the query changes
+    Ok(FoodResults { rows: rows(&state, &off, &q, false), online_ready: off::query_ready(&q) })
+}
+
+/// Open a food (a row's key) with its units. Looks in the last online hits too, so an opened online row resolves.
+fn detail_of(shared: &Shared, off: &OffState, key: &str, us: bool) -> Result<FoodDetail, String> {
+    let mine = shared.lock().unwrap().lib.my_foods.clone();
+    let online = online_foods(off, true);
+    foods::detail(key, &mine, &online, us)
+}
+
+#[tauri::command]
+pub(crate) fn food_detail(state: tauri::State<Shared>, off: tauri::State<OffState>, key: String, us: bool) -> Result<FoodDetail, String> {
+    detail_of(&state, &off, &key, us)
+}
+
+/// What `amount` of `unit` weighs and holds. `from` is the unit the amount was typed in when the page changes the unit; the crate converts and rounds.
+fn amount_of(shared: &Shared, off: &OffState, key: &str, amount: Option<f32>, unit: &str, from: Option<&str>) -> Result<Amount, String> {
+    foods::amount(&detail_of(shared, off, key, false)?, amount, unit, from)
+}
+
+#[tauri::command]
+pub(crate) fn food_amount(state: tauri::State<Shared>, off: tauri::State<OffState>, key: String, amount: Option<f32>, unit: String, from: Option<String>) -> Result<Amount, String> {
+    amount_of(&state, &off, &key, amount, &unit, from.as_deref())
+}
+
+/// The My Food form's live line, warnings and blocking field. Reads nothing and saves nothing.
+#[tauri::command]
+pub(crate) fn food_preview(food: MyFood) -> Result<foods::Preview, String> {
+    Ok(foods::preview(&food))
+}
+
 /// Search Online: one request with only the typed words. The limit is checked here, not only by the button.
 #[tauri::command]
 pub(crate) async fn off_search(state: tauri::State<'_, Shared>, off: tauri::State<'_, OffState>, q: String) -> Result<OnlineResult, String> {
@@ -108,6 +150,37 @@ mod tests {
 
     fn hit(code: &str, name: &str) -> OnlineFood {
         OnlineFood { code: code.into(), name: name.into(), brands: "Fage".into(), per100: Nutrients { calories: Some(59.0), ..Default::default() }, ..Default::default() }
+    }
+
+    #[test]
+    fn food_commands_read_my_foods_without_saving() {
+        let d = tdir("read");
+        let shared = with_my_food(&d);
+        let off = OffState::new(&d);
+        let lib_before = std::fs::read(d.join("library.json")).unwrap();
+        let snaps_before = shared.lock().unwrap().store.snapshots().len();
+
+        // "whey" alone ranks the database's plain whey first (precision); both words put the My Food on top
+        let r = rows(&shared, &off, "vanilla whey", false);
+        assert_eq!((r[0].key.as_str(), r[0].tag), ("my:7", "My Food"));
+        assert!(rows(&shared, &off, "", false).iter().all(|x| x.tag == "My Food"));
+
+        let egg = rows(&shared, &off, "egg", false).into_iter().find(|x| x.key.starts_with("db:")).unwrap().key;
+        let mine = detail_of(&shared, &off, "my:7", false).unwrap();
+        assert_eq!((mine.unit.as_str(), mine.amount), ("serving", 1.0));
+        let db = detail_of(&shared, &off, &egg, false).unwrap();
+        assert_eq!((db.unit.as_str(), db.amount), ("g", 100.0));
+        assert_eq!(detail_of(&shared, &off, "db:nope", false).unwrap_err(), "That food isn't in the list any more.");
+
+        assert_eq!(amount_of(&shared, &off, "my:7", Some(2.0), "serving", None).unwrap().grams, Some(62.0));
+        assert_eq!(amount_of(&shared, &off, &egg, Some(100.0), "oz", Some("g")).unwrap().amount, Some(3.5));
+
+        let f = shared.lock().unwrap().lib.my_foods[0].clone();
+        assert_eq!(food_preview(f).unwrap().per100.unwrap().calories, Some(387.0));
+
+        assert_eq!(std::fs::read(d.join("library.json")).unwrap(), lib_before);
+        assert_eq!(shared.lock().unwrap().store.snapshots().len(), snaps_before);
+        let _ = std::fs::remove_dir_all(&d);
     }
 
     #[test]

@@ -177,6 +177,18 @@ export type FoodTag = 'My Food' | 'USDA' | 'Canada' | 'Open Food Facts';
 export type FoodRow = { key: string; name: string; brand: string; tag: FoodTag; kcal: number | null; protein: number | null; carbs: number | null; fat: number | null; basis: string };
 export type OnlineStatus = 'ok' | 'empty' | 'offline' | 'slow' | 'limited' | 'wait';
 export type OnlineResult = { status: OnlineStatus; retry_in: number; added: number; rows: FoodRow[] };
+export type Unit = { id: string; label: string; grams: number };
+export type FoodDetail = { key: string; name: string; brand: string; tag: FoodTag; online: boolean; suspect: boolean; units: Unit[]; unit: string; amount: number };
+export type Amount = { amount: number | null; grams: number | null; nutrients: Nutrients };
+export type FoodPreview = { per100: Nutrients | null; heavy: boolean; dense: boolean; problem: { field: string; message: string } | null };
+/** `online_ready` is the crate's rule for when Search Online may be pressed. */
+export type FoodResults = { rows: FoodRow[]; online_ready: boolean };
+/** Local search on every keystroke; never reaches the network. */
+export const searchFoods = (q: string) => invoke<FoodResults>('search_foods', { q });
+export const foodDetail = (key: string, us: boolean) => invoke<FoodDetail>('food_detail', { key, us });
+/** `from` is the unit the amount was typed in when the unit changes; the crate converts and rounds. */
+export const foodAmount = (key: string, amount: number | null, unit: string, from: string | null = null) => invoke<Amount>('food_amount', { key, amount, unit, from });
+export const foodPreview = (food: MyFood) => invoke<FoodPreview>('food_preview', { food });
 /** Online search: only when the person presses Search Online, never while typing. */
 export const offSearch = (q: string) => invoke<OnlineResult>('off_search', { q });
 

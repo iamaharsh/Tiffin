@@ -707,6 +707,8 @@ pub fn run() {
         });
     }
     ingredients::init_decimal_separator();
+    // build the food index now, so the first keystroke on the Foods page doesn't pay for it
+    std::thread::spawn(recipe_box::foods::warm);
     let photos = storage::photos_dir(&data_dir);
     tauri::Builder::default()
         // One window per user: a second launch hands over what it was opened with and brings this one forward.
@@ -817,6 +819,10 @@ pub fn run() {
             settings::self_tests,
             settings::merge_duplicates,
             foods::off_search,
+            foods::search_foods,
+            foods::food_detail,
+            foods::food_amount,
+            foods::food_preview,
         ])
         .run(tauri::generate_context!())
         .expect("Recipe Box couldn't start");
