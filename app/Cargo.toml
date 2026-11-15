@@ -16,6 +16,7 @@ base64 = "0.22"
 scraper = "0.29"
 ureq = { version = "2", default-features = false, features = ["native-tls", "gzip"] }
 native-tls = "0.2"
+strsim = "0.11"
 
 [profile.dev]
 opt-level = 1

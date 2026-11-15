@@ -35,8 +35,8 @@ pub struct DbFood {
     pub density: Option<f32>,
     /// grams for one "medium", "large", "slice", "clove", "scoop"…
     pub counts: Vec<(&'static str, f32)>,
-    tokens: Vec<String>,
-    head: Vec<String>,
+    pub(crate) tokens: Vec<String>,
+    pub(crate) head: Vec<String>,
 }
 
 /// Grams for one `key` ("steak", "drumstick", "each"), from this food or, when its own entry
@@ -162,6 +162,11 @@ fn db() -> &'static Db {
         }
         Db { foods, by_token }
     })
+}
+
+/// Every bundled food, including those kept out of the recipe estimator (food search shows them all).
+pub(crate) fn db_foods() -> &'static [DbFood] {
+    &db().foods
 }
 
 /// Number of foods in the bundled database.

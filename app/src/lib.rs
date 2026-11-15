@@ -1,5 +1,6 @@
 //! The app's logic without any window, for the Tauri app in `desktop/`.
 pub mod cooking;
+pub mod foods;
 pub mod groceries;
 pub mod health;
 pub mod importer;
