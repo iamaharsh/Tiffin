@@ -89,10 +89,10 @@ fn search_at(url: &str, text: &str) -> OffAnswer {
     }
 }
 
-/// A JSON number, or a number written as text; a missing, non-numeric or non-finite value is `None`.
+/// A JSON number, or a number written as text; a missing, non-numeric, non-finite or negative value is `None` (unknown).
 fn num(v: &Value, key: &str) -> Option<f64> {
     let x = v.get(key)?;
-    x.as_f64().or_else(|| x.as_str().and_then(|s| s.trim().parse().ok())).filter(|x| x.is_finite())
+    x.as_f64().or_else(|| x.as_str().and_then(|s| s.trim().parse().ok())).filter(|x| x.is_finite() && *x >= 0.0)
 }
 
 /// A bare weight such as "40 g" or "30ml".
@@ -158,10 +158,11 @@ pub fn parse_hits(v: &Value) -> Vec<OnlineFood> {
     out
 }
 
-/// Calories far from 4P + 4C + 9F (more than 25% and more than 10 kcal off), or a macro above 100 g in 100 g.
+/// Calories far from 4P + 4C + 9F (more than 25% and more than 10 kcal off), a macro above 100 g in 100 g,
+/// more than 900 kcal in 100 g (pure fat is about 884), or sodium above 40,000 mg in 100 g (salt is about 39,000).
 fn is_suspect(n: &Nutrients) -> bool {
-    let macros = [n.protein_g, n.carbs_g, n.fat_g];
-    if macros.iter().flatten().any(|m| *m > 100.0) {
+    let macros = [n.protein_g, n.carbs_g, n.fat_g, n.fiber_g, n.sugar_g];
+    if macros.iter().flatten().any(|m| *m > 100.0) || n.calories.is_some_and(|k| k > 900.0) || n.sodium_mg.is_some_and(|m| m > 40000.0) {
         return true;
     }
     match (n.calories, n.protein_g, n.carbs_g, n.fat_g) {
@@ -347,10 +348,16 @@ mod tests {
             {"code": "2", "product_name": "Over", "nutriments": {"proteins_100g": 150}},
             {"code": "3", "product_name": "Fine", "nutriments": {"energy-kcal_100g": 52.9, "proteins_100g": 9.41, "carbohydrates_100g": 3.53, "fat_100g": 0}},
             {"code": "4", "product_name": "Water", "nutriments": {"energy-kcal_100g": 0, "proteins_100g": 0, "carbohydrates_100g": 0, "fat_100g": 0}},
-            {"code": "5", "product_name": "Only kcal", "nutriments": {"energy-kcal_100g": 300}}
+            {"code": "5", "product_name": "Only kcal", "nutriments": {"energy-kcal_100g": 300}},
+            {"code": "6", "product_name": "Too many kcal", "nutriments": {"energy-kcal_100g": 5000}},
+            {"code": "7", "product_name": "Too much sodium", "nutriments": {"energy-kcal_100g": 10, "sodium_100g": 80}},
+            {"code": "8", "product_name": "Negative", "nutriments": {"energy-kcal_100g": -40, "fat_100g": -3, "proteins_100g": 5}}
         ]});
-        let s: Vec<bool> = parse_hits(&v).iter().map(|f| f.suspect).collect();
-        assert_eq!(s, [true, true, false, false, false]);
+        let f = parse_hits(&v);
+        let s: Vec<bool> = f.iter().map(|f| f.suspect).collect();
+        assert_eq!(s, [true, true, false, false, false, true, true, false]);
+        assert_eq!((f[7].per100.calories, f[7].per100.fat_g), (None, None), "a negative value is unknown, not saved");
+        assert!(!as_my_food(&f[7]).1, "no calories, so not ready to save");
     }
 
     #[test]
