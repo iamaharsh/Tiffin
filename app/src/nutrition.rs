@@ -919,7 +919,7 @@ pub fn calculate(r: &Recipe) -> NutritionResult {
                 lr.matched = Some(f.name.clone());
                 lr.source = "My Foods (from the label)".into();
                 let k = if f.serving_g > 0.0 { 100.0 / f.serving_g } else { 0.0 };
-                let n = &f.per_serving;
+                let n = f.per_serving.to_nutrition(); // unknown counts as 0 in recipe estimates, as before
                 ([n.calories * k, n.protein_g * k, n.fat_g * k, n.carbs_g * k, n.fiber_g * k, n.sugar_g * k, n.sodium_mg * k], grams_mine(&p, f))
             }
             Some(Matched::Db(i)) => {
@@ -1005,6 +1005,7 @@ pub fn save_my_food(lib: &mut Library, mut f: MyFood) {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::model::Nutrients;
 
     fn kcal(ings: &str) -> f32 {
         calculate(&Recipe { ingredients: ings.into(), servings: "1".into(), ..Default::default() }).total.calories
@@ -1070,7 +1071,7 @@ mod tests {
             aliases: "test whey blend".into(),
             serving: "1 scoop".into(),
             serving_g: 31.0,
-            per_serving: Nutrition { calories: 120.0, protein_g: 24.0, ..Default::default() },
+            per_serving: Nutrients { calories: Some(120.0), protein_g: Some(24.0), ..Default::default() },
             ..Default::default()
         };
         set_my_foods(&[mine]);

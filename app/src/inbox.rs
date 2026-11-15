@@ -154,7 +154,9 @@ pub fn json_to_item(text: &str) -> Option<InboxItem> {
 /// {"type": "food", "name": ..., "aliases": [...], "serving": "1 scoop", "serving_g": 31,
 ///  "calories": 120, "protein_g": 24, "fat_g": 1.5, "carbs_g": 3, "fiber_g": 0, "sugar_g": 1, "sodium_mg": 130}
 fn json_to_food(v: &serde_json::Value) -> Option<crate::model::MyFood> {
-    let num = |k: &str| v.get(k).and_then(|x| x.as_f64().or_else(|| x.as_str().and_then(|s| s.trim().parse().ok()))).unwrap_or(0.0) as f32;
+    // a nutrient the file didn't give (or gave as text that isn't a number) is unknown, not 0
+    let nutrient = |k: &str| v.get(k).and_then(|x| x.as_f64().or_else(|| x.as_str().and_then(|s| s.trim().parse().ok()))).map(|x| x as f32);
+    let num = |k: &str| nutrient(k).unwrap_or(0.0);
     let name = v.get("name")?.as_str()?.trim().to_string();
     let aliases = match v.get("aliases") {
         Some(serde_json::Value::Array(a)) => a.iter().filter_map(|x| x.as_str()).collect::<Vec<_>>().join(", "),
@@ -171,14 +173,14 @@ fn json_to_food(v: &serde_json::Value) -> Option<crate::model::MyFood> {
         serving: v.get("serving").and_then(|x| x.as_str()).unwrap_or("1 serving").to_string(),
         serving_g,
         serving_ml: num("serving_ml"),
-        per_serving: crate::model::Nutrition {
-            calories: num("calories"),
-            protein_g: num("protein_g"),
-            fat_g: num("fat_g"),
-            carbs_g: num("carbs_g"),
-            fiber_g: num("fiber_g"),
-            sugar_g: num("sugar_g"),
-            sodium_mg: num("sodium_mg"),
+        per_serving: crate::model::Nutrients {
+            calories: nutrient("calories"),
+            protein_g: nutrient("protein_g"),
+            fat_g: nutrient("fat_g"),
+            carbs_g: nutrient("carbs_g"),
+            fiber_g: nutrient("fiber_g"),
+            sugar_g: nutrient("sugar_g"),
+            sodium_mg: nutrient("sodium_mg"),
         },
         ..Default::default()
     })
@@ -269,7 +271,7 @@ mod tests {
         let Some(InboxItem::Food(f)) = json_to_item(j) else { panic!() };
         assert_eq!(f.aliases, "protein powder, whey");
         assert_eq!(f.serving_g, 31.0);
-        assert_eq!(f.per_serving.sodium_mg, 130.0);
+        assert_eq!((f.per_serving.sodium_mg, f.per_serving.fiber_g, f.per_serving.sugar_g), (Some(130.0), None, None));
         assert!(json_to_item(r#"{"type":"food","name":"No weight"}"#).is_none());
         assert!(claude_instructions().contains("\"type\": \"food\""));
     }

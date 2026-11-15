@@ -5,8 +5,9 @@ use serde::{Deserialize, Serialize};
 
 /// The number that decides whether library.json is too new for this build. A file with a higher
 /// `format` opens read-only (`storage::LoadOutcome::TooNew`) and is never re-saved. Bump it only
-/// for changes an older build would lose when it re-saves the file.
-pub const LIBRARY_FORMAT: u32 = 1;
+/// for changes an older build would lose when it re-saves the file. Format 2 adds unknown
+/// nutrients and pieces to My Foods, which an older build would turn into 0 and drop.
+pub const LIBRARY_FORMAT: u32 = 2;
 
 pub const CUISINES_PARENT: &str = "Cuisines";
 /// World cuisines offered as sub-categories of "Cuisines".
@@ -272,7 +273,12 @@ pub struct MyFood {
     pub serving_g: f32,
     /// Millilitres in one serving, if the label gives it (lets cups/tbsp be weighed).
     pub serving_ml: f32,
-    pub per_serving: Nutrition,
+    /// What one serving holds; a value the label didn't give is unknown (None), never 0.
+    pub per_serving: Nutrients,
+    /// Name of one piece of this food ("slice"); empty when it has none.
+    pub piece: String,
+    /// Grams in one piece; 0 means the food has no piece weight.
+    pub piece_g: f32,
     /// Where the numbers came from ("Photo of the label", "Open Food Facts, barcode …").
     pub source: String,
     pub modified: u64,

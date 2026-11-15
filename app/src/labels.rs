@@ -7,7 +7,7 @@
 //!     then the same label-text reader.
 //! Whatever is found fills the form; the person checks it against the label before saving.
 
-use crate::model::{MyFood, Nutrition};
+use crate::model::{MyFood, Nutrients};
 
 #[derive(Clone, Debug, Default)]
 pub struct LabelGuess {
@@ -113,12 +113,13 @@ fn amount_of(t: &str, labels: &[&str], not_after: &[&str], unit_ok: &[&str]) -> 
 pub fn parse_label_text(text: &str) -> Option<LabelGuess> {
     let t = norm(text);
     let g = &["g", "gr", "grams", "gram"];
-    let mut n = Nutrition::default();
+    let mut n = Nutrients::default();
     let mut missing = vec![];
     let mut found = 0;
-    let mut take = |v: Option<f32>, slot: &mut f32, name: &'static str, missing: &mut Vec<&'static str>| match v {
+    // a value the label didn't give stays unknown (None), never 0
+    let mut take = |v: Option<f32>, slot: &mut Option<f32>, name: &'static str, missing: &mut Vec<&'static str>| match v {
         Some(x) => {
-            *slot = x;
+            *slot = Some(x);
             found += 1;
         }
         None => missing.push(name),
@@ -149,7 +150,7 @@ pub fn parse_label_text(text: &str) -> Option<LabelGuess> {
     });
     let sodium = sodium.or_else(|| amount_of(&t, &["salt", "sel"], &[], g).map(|salt| salt * 400.0));
     take(sodium, &mut n.sodium_mg, "Sodium", &mut missing);
-    if found < 3 || n.calories <= 0.0 && n.protein_g <= 0.0 && n.carbs_g <= 0.0 {
+    if found < 3 || n.calories.unwrap_or(0.0) <= 0.0 && n.protein_g.unwrap_or(0.0) <= 0.0 && n.carbs_g.unwrap_or(0.0) <= 0.0 {
         return None;
     }
     let (serving, serving_g, serving_ml) = serving_of(&t);
@@ -266,14 +267,14 @@ fn off_product(p: &serde_json::Value, code: &str) -> Option<LabelGuess> {
     let kcal = per100("energy-kcal").or_else(|| per100("energy").map(|kj| kj / 4.184))?;
     let mut missing = vec![];
     let mut get = |key: &str, label: &'static str, scale: f32| match per100(key) {
-        Some(v) => v * k * scale,
+        Some(v) => Some(v * k * scale),
         None => {
             missing.push(label);
-            0.0
+            None
         }
     };
-    let per_serving = Nutrition {
-        calories: kcal * k,
+    let per_serving = Nutrients {
+        calories: Some(kcal * k),
         protein_g: get("proteins", "Protein", 1.0),
         fat_g: get("fat", "Fat", 1.0),
         carbs_g: get("carbohydrates", "Carbohydrates", 1.0),
@@ -446,10 +447,18 @@ mod tests {
         let t = "Nutrition Facts\n30 servings per container\nServing size 1 scoop (31g)\nAmount per serving\nCalories 120\n% Daily Value*\nTotal Fat 1.5g 2%\nSaturated Fat 1g 5%\nTrans Fat 0g\nCholesterol 35mg 12%\nSodium 130mg 6%\nTotal Carbohydrate 3g 1%\nDietary Fiber 0g 0%\nTotal Sugars 1g\nIncludes 0g Added Sugars 0%\nProtein 24g";
         let g = parse_label_text(t).unwrap();
         let n = &g.food.per_serving;
-        assert_eq!((n.calories, n.fat_g, n.carbs_g, n.fiber_g, n.sugar_g, n.protein_g, n.sodium_mg), (120.0, 1.5, 3.0, 0.0, 1.0, 24.0, 130.0));
+        assert_eq!((n.calories, n.fat_g, n.carbs_g, n.fiber_g, n.sugar_g, n.protein_g, n.sodium_mg), (Some(120.0), Some(1.5), Some(3.0), Some(0.0), Some(1.0), Some(24.0), Some(130.0)));
         assert_eq!(g.food.serving, "1 scoop");
         assert_eq!(g.food.serving_g, 31.0);
         assert!(g.missing.is_empty());
+    }
+
+    #[test]
+    fn a_value_the_label_lacks_stays_unknown() {
+        let g = parse_label_text("Nutrition Facts\nServing size 1 bar (40g)\nCalories 150\nTotal Fat 5g\nTotal Carbohydrate 20g\nProtein 6g\nSodium 90mg").unwrap();
+        assert_eq!((g.food.per_serving.sugar_g, g.food.per_serving.fiber_g), (None, None));
+        assert!(g.missing.contains(&"Sugar"));
+        assert_eq!(g.food.per_serving.sodium_mg, Some(90.0));
     }
 
     #[test]
@@ -471,7 +480,7 @@ Total Sugars 2g
 Protein 25g";
         let g = parse_label_text(t).unwrap();
         let n = &g.food.per_serving;
-        assert_eq!((n.calories, n.fat_g, n.carbs_g, n.fiber_g, n.sugar_g, n.protein_g, n.sodium_mg), (130.0, 2.0, 4.0, 1.0, 2.0, 25.0, 150.0));
+        assert_eq!((n.calories, n.fat_g, n.carbs_g, n.fiber_g, n.sugar_g, n.protein_g, n.sodium_mg), (Some(130.0), Some(2.0), Some(4.0), Some(1.0), Some(2.0), Some(25.0), Some(150.0)));
         assert_eq!(g.food.serving_g, 32.0);
         assert!(g.missing.is_empty());
     }
@@ -481,7 +490,7 @@ Protein 25g";
         let t = "Nutrition Facts Valeur nutritive Per 1/2 cup (85 g) pour 1/2 tasse (85 g) Calories 150 % Daily Value* Fat / Lipides 2 g 3 % Carbohydrate / Glucides 6 g Fibre / Fibres 1 g 4 % Sugars / Sucres 1 g Protein / Protéines 26 g Cholesterol / Cholestérol 0 mg Sodium 370 mg 16 %";
         let g = parse_label_text(t).unwrap();
         let n = &g.food.per_serving;
-        assert_eq!((n.calories, n.fat_g, n.carbs_g, n.fiber_g, n.protein_g, n.sodium_mg), (150.0, 2.0, 6.0, 1.0, 26.0, 370.0));
+        assert_eq!((n.calories, n.fat_g, n.carbs_g, n.fiber_g, n.protein_g, n.sodium_mg), (Some(150.0), Some(2.0), Some(6.0), Some(1.0), Some(26.0), Some(370.0)));
         assert_eq!(g.food.serving_g, 85.0);
         assert_eq!(g.food.serving, "1/2 cup");
     }
@@ -491,10 +500,8 @@ Protein 25g";
         let t = "Nutrition per 100g: Energy 1590kJ / 380kcal, Fat 6,5g of which saturates 1,2g, Carbohydrate 60g of which sugars 1,1g, Fibre 10g, Protein 13g, Salt 0,02g";
         let g = parse_label_text(t).unwrap();
         let n = &g.food.per_serving;
-        assert_eq!(n.calories, 380.0);
-        assert_eq!(n.fat_g, 6.5);
-        assert_eq!(n.sugar_g, 1.1);
-        assert!((n.sodium_mg - 8.0).abs() < 0.01);
+        assert_eq!((n.calories, n.fat_g, n.sugar_g), (Some(380.0), Some(6.5), Some(1.1)));
+        assert!((n.sodium_mg.unwrap() - 8.0).abs() < 0.01);
         assert_eq!(g.food.serving_g, 100.0);
     }
 
@@ -503,7 +510,7 @@ Protein 25g";
         let html = r#"<html><head><title>Seitan Strips | Shop</title><script type="application/ld+json">{"@type":"Product","name":"Original Seitan Strips","nutrition":{"@type":"NutritionInformation","servingSize":"3 oz (85 g)","calories":"130 calories","fatContent":"2 g","carbohydrateContent":"4 g","fiberContent":"1 g","sugarContent":"1 g","proteinContent":"24 g","sodiumContent":"380 mg"}}</script></head><body></body></html>"#;
         let g = from_html(html, "https://www.example.com/seitan").unwrap();
         assert_eq!(g.food.name, "Original Seitan Strips");
-        assert_eq!(g.food.per_serving.protein_g, 24.0);
+        assert_eq!(g.food.per_serving.protein_g, Some(24.0));
         assert_eq!(g.food.serving_g, 85.0);
         assert!(g.source.contains("example.com"));
     }
@@ -513,8 +520,8 @@ Protein 25g";
         let v: serde_json::Value = serde_json::from_str(r#"{"product_name":"Vital Wheat Gluten","brands":"Bob's Red Mill","serving_size":"1/4 cup (30 g)","serving_quantity":30,"nutriments":{"energy-kcal_100g":400,"proteins_100g":76.7,"fat_100g":3.3,"carbohydrates_100g":13.3,"fiber_100g":3.3,"sugars_100g":0,"sodium_100g":0.133}}"#).unwrap();
         let g = off_product(&v, "039978003850").unwrap();
         assert_eq!(g.food.name, "Bob's Red Mill Vital Wheat Gluten");
-        assert!((g.food.per_serving.calories - 120.0).abs() < 0.1);
-        assert!((g.food.per_serving.sodium_mg - 39.9).abs() < 0.1);
+        assert!((g.food.per_serving.calories.unwrap() - 120.0).abs() < 0.1);
+        assert!((g.food.per_serving.sodium_mg.unwrap() - 39.9).abs() < 0.1);
         assert!(is_barcode("039978003850"));
         assert_eq!(off_barcode_from_url("https://world.openfoodfacts.org/product/3017620422003/nutella").as_deref(), Some("3017620422003"));
     }

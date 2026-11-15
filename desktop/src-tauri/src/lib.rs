@@ -352,6 +352,7 @@ pub(crate) fn replace_library<T>(state: &Shared, f: impl FnOnce(&mut AppState) -
     let st = &mut *guard;
     st.store.can_replace()?;
     let out = f(st)?;
+    st.lib.format = model::LIBRARY_FORMAT; // a restored or rolled-back older library is saved in this build's format, so an older build opens it read-only (newer ones were refused by ensure_not_newer)
     st.store.clear_damage();
     st.undo = None;
     st.store.save(&st.lib)?;
@@ -905,7 +906,7 @@ mod tests {
     fn newer_library_refuses_every_change() {
         let d = tdir("newer");
         let file = d.join("library.json");
-        std::fs::write(&file, r#"{"format": 2, "app_version": "9.0.0", "future": 1, "recipes": [{"id": 1, "name": "Soup A"}, {"id": 2, "name": "Soup B"}]}"#).unwrap();
+        std::fs::write(&file, format!(r#"{{"format": {}, "app_version": "9.0.0", "future": 1, "recipes": [{{"id": 1, "name": "Soup A"}}, {{"id": 2, "name": "Soup B"}}]}}"#, model::LIBRARY_FORMAT + 1)).unwrap();
         let before = std::fs::read(&file).unwrap();
         let st = load_state(d.clone());
         assert!(matches!(st.store.problem, Some(storage::Problem::TooNew { .. })));
@@ -917,6 +918,21 @@ mod tests {
         assert_eq!(replace_library(&shared, |_| Ok(())), Err(storage::READ_ONLY.to_string()));
         assert_eq!(std::fs::read(&file).unwrap(), before);
         assert!(!d.join("library.json.bak").exists() && !d.join("history").exists());
+        let _ = std::fs::remove_dir_all(&d);
+    }
+
+    #[test]
+    fn older_backup_is_saved_in_this_format() {
+        let d = tdir("oldformat");
+        let shared = Mutex::new(load_state(d.clone()));
+        replace_library(&shared, |st| {
+            st.lib = model::sample_library(model::today());
+            st.lib.format = 1;
+            Ok(())
+        })
+        .unwrap();
+        let text = std::fs::read_to_string(d.join("library.json")).unwrap();
+        assert!(text.contains(&format!("\"format\": {}", model::LIBRARY_FORMAT)));
         let _ = std::fs::remove_dir_all(&d);
     }
 

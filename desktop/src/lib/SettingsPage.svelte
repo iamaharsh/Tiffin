@@ -88,7 +88,7 @@
     });
   }
 
-  const blankFood = (): MyFood => ({ id: 0, name: '', aliases: '', serving: '1 serving', serving_g: 0, serving_ml: 0, source: '', modified: 0, per_serving: { calories: 0, protein_g: 0, fat_g: 0, carbs_g: 0, fiber_g: 0, sugar_g: 0, sodium_mg: 0 } });
+  const blankFood = (): MyFood => ({ id: 0, name: '', aliases: '', serving: '1 serving', serving_g: 0, serving_ml: 0, source: '', modified: 0, per_serving: {} }); // every nutrient box starts empty: a box left blank is unknown, not 0
   const nFields: [keyof MyFood['per_serving'], string][] = [
     ['calories', 'Calories'], ['protein_g', 'Protein (g)'], ['carbs_g', 'Carbs (g)'], ['fat_g', 'Fat (g)'],
     ['fiber_g', 'Fiber (g)'], ['sugar_g', 'Sugar (g)'], ['sodium_mg', 'Sodium (mg)'],
@@ -124,7 +124,7 @@
       f.per_serving = { ...g.food.per_serving };
       f.source = g.source;
       let text = `Filled in from ${g.source}. Check the numbers against the label, then Save.`;
-      if (g.missing.length) text += ` Not found: ${g.missing.join(', ')} (left at 0).`;
+      if (g.missing.length) text += ` Not found: ${g.missing.join(', ')} (left blank).`;
       if (g.food.serving_g <= 0) text += ' Type in the serving’s weight in grams.';
       labelNote = { text, warn: g.missing.length > 0 || g.food.serving_g <= 0 };
     } catch (e) {
@@ -223,7 +223,7 @@
                 <li>
                   <button class="food" onclick={() => openFood($state.snapshot(f) as MyFood)}>
                     <span class="fname">{f.name}{#if f.aliases}<em> · {f.aliases}</em>{/if}</span>
-                    <span class="num">{Math.round(f.per_serving.calories)} cal</span>
+                    <span class="num">{f.per_serving.calories === undefined ? '–' : Math.round(f.per_serving.calories) + ' cal'}</span>
                     <span class="per">per {f.serving}</span>
                   </button>
                 </li>

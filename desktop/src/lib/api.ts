@@ -138,7 +138,7 @@ export type SettingsInfo = {
 };
 export type SettingsChange = Partial<{ sync_folder: string; auto_sync: boolean; device_name: string; tracker_service: string; tracker_folder: string; tracker_auto_send: boolean; beta: boolean; remind_later: boolean }>;
 export type SavedVersion = { path: string; when: string; recipes: number; reason: string; favorites: number };
-export type MyFood = { id: number; name: string; aliases: string; serving: string; serving_g: number; serving_ml: number; per_serving: Nutrition; source: string; modified: number };
+export type MyFood = { id: number; name: string; aliases: string; serving: string; serving_g: number; serving_ml: number; per_serving: Partial<Nutrition>; source: string; modified: number };
 export const settingsInfo = () => invoke<SettingsInfo>('settings_info');
 export const setSettings = (change: SettingsChange) => invoke<void>('set_settings', { change });
 export const syncNow = () => invoke<string>('sync_now');
