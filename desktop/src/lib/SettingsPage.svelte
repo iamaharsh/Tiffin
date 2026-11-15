@@ -4,9 +4,9 @@
   import Icon from './Icon.svelte';
   import Dialog from './Dialog.svelte';
   import * as api from './api';
-  import type { MyFood, SavedVersion, SettingsInfo } from './api';
+  import type { SavedVersion, SettingsInfo } from './api';
 
-  type Tab = 'sync' | 'backup' | 'history' | 'foods' | 'trackers' | 'claude' | 'about';
+  type Tab = 'sync' | 'backup' | 'history' | 'trackers' | 'claude' | 'about';
   let { tab = $bindable('sync'), onchanged, onerror, onnote }: {
     tab?: Tab;
     /** the library itself changed (restore, rollback, sync) */
@@ -19,7 +19,6 @@
     ['sync', 'Sync', 'refresh'],
     ['backup', 'Backup & Restore', 'tray'],
     ['history', 'Version History', 'clock'],
-    ['foods', 'My Foods', 'jar'],
     ['trackers', 'Health Trackers', 'heart'],
     ['claude', 'Send from Claude', 'out'],
     ['about', 'About', 'book'],
@@ -29,15 +28,9 @@
   let device = $state('');
   let busy = $state('');
   let list: SavedVersion[] = $state([]);
-  let foods: MyFood[] = $state([]);
-  let editFood: MyFood | null = $state(null);
   let confirm: { kind: 'backup' | 'history'; path: string | null; text: string | null; label: string; diary: boolean } | null = $state(null);
   let scope: 'recipes' | 'everything' = $state('recipes');
   let backupFile: HTMLInputElement | undefined = $state();
-  let labelFile: HTMLInputElement | undefined = $state();
-  let lookup = $state('');
-  /** what the last link/barcode/photo filled in; warn = check something by hand */
-  let labelNote: { text: string; warn: boolean } | null = $state(null);
   let checks: api.Check[] | null = $state(null);
 
   async function load() {
@@ -55,7 +48,6 @@
     untrack(() => {
       if (t === 'backup') api.backups().then((l) => (list = l), (e) => onerror(String(e)));
       if (t === 'history') api.snapshots().then((l) => (list = l), (e) => onerror(String(e)));
-      if (t === 'foods') api.myFoods().then((f) => (foods = f), (e) => onerror(String(e)));
     });
   });
 
@@ -96,62 +88,6 @@
       tab = c.kind; // reload the list
       (c.kind === 'history' ? api.snapshots() : api.backups()).then((l) => (list = l));
     });
-  }
-
-  const blankFood = (): MyFood => ({ id: 0, name: '', aliases: '', serving: '1 serving', serving_g: 0, serving_ml: 0, source: '', modified: 0, per_serving: {} }); // every nutrient box starts empty: a box left blank is unknown, not 0
-  const nFields: [keyof MyFood['per_serving'], string][] = [
-    ['calories', 'Calories'], ['protein_g', 'Protein (g)'], ['carbs_g', 'Carbs (g)'], ['fat_g', 'Fat (g)'],
-    ['fiber_g', 'Fiber (g)'], ['sugar_g', 'Sugar (g)'], ['sodium_mg', 'Sodium (mg)'],
-  ];
-  async function saveFood(f: MyFood) {
-    editFood = null;
-    await run('', async () => {
-      await api.saveMyFood(f);
-      foods = await api.myFoods();
-      return `Saved ${f.name}. Recipes that use it are re-estimated.`;
-    }, onchanged);
-  }
-  async function deleteFood(f: MyFood) {
-    editFood = null;
-    await run('', async () => {
-      await api.deleteMyFood(f.id);
-      foods = await api.myFoods();
-      return `Removed ${f.name}`;
-    }, onchanged);
-  }
-  /** Fill the open food form from a product link, a barcode or a label photo. */
-  async function fillFood(job: () => Promise<api.LabelGuess>) {
-    labelNote = { text: 'Looking it up…', warn: false };
-    busy = 'label';
-    try {
-      const g = await job();
-      const f = editFood;
-      if (!f) return;
-      if (!f.name.trim()) f.name = g.food.name;
-      f.serving = g.food.serving;
-      if (g.food.serving_g > 0) f.serving_g = g.food.serving_g;
-      f.serving_ml = g.food.serving_ml;
-      f.per_serving = { ...g.food.per_serving };
-      f.source = g.source;
-      let text = `Filled in from ${g.source}. Check the numbers against the label, then Save.`;
-      if (g.missing.length) text += ` Not found: ${g.missing.join(', ')} (left blank).`;
-      if (g.food.serving_g <= 0) text += ' Type in the serving’s weight in grams.';
-      labelNote = { text, warn: g.missing.length > 0 || g.food.serving_g <= 0 };
-    } catch (e) {
-      labelNote = { text: String(e), warn: true };
-    } finally {
-      busy = '';
-    }
-  }
-  function openFood(f: MyFood) {
-    labelNote = null;
-    lookup = '';
-    editFood = f;
-  }
-  async function labelPhoto(e: Event) {
-    const file = (e.currentTarget as HTMLInputElement).files?.[0];
-    (e.currentTarget as HTMLInputElement).value = '';
-    if (file) await fillFood(() => api.labelPhoto(file));
   }
 
   async function copyInstructions() {
@@ -228,25 +164,6 @@
             <div class="tr now"><span><strong>Now</strong><em>your library as it is</em></span><span class="num">{i.recipes} recipes, {i.favorites} favorites</span><span class="cur">Current</span></div>
           </div>
           {@render versions('history')}
-        {:else if tab === 'foods'}
-          <h2>My Foods</h2>
-          <p class="lead">Foods typed in from their package labels (a protein powder, a brand of tofu). Recipes use these exact numbers before anything from the food databases.</p>
-          <div class="row"><button class="btn primary" onclick={() => openFood(blankFood())}><Icon name="plus" size={15} /> Add a Food</button></div>
-          {#if foods.length}
-            <ul class="foods">
-              {#each foods as f (f.id)}
-                <li>
-                  <button class="food" onclick={() => openFood($state.snapshot(f) as MyFood)}>
-                    <span class="fname">{f.name}{#if f.aliases}<em> · {f.aliases}</em>{/if}</span>
-                    <span class="num">{f.per_serving.calories === undefined ? '–' : Math.round(f.per_serving.calories) + ' cal'}</span>
-                    <span class="per">per {f.serving}</span>
-                  </button>
-                </li>
-              {/each}
-            </ul>
-          {:else}
-            <p class="fine">No foods yet.</p>
-          {/if}
         {:else if tab === 'trackers'}
           <h2>Send recipes to a health tracker</h2>
           <p class="lead">Recipe Box writes each recipe’s per-serving nutrition (and its ingredient list) as a file your tracker can import. In Cronometer, add it as a Custom Food or paste the ingredient list into its recipe importer.</p>
@@ -377,40 +294,6 @@
   </Dialog>
 {/if}
 
-{#if editFood}
-  {@const f = editFood}
-  <Dialog title={f.id ? 'Edit Food' : 'Add a Food'} onclose={() => (editFood = null)} wide>
-    <form class="fill" onsubmit={(e) => { e.preventDefault(); if (lookup.trim()) fillFood(() => api.labelLookup(lookup)); }}>
-      <label class="label" for="food-lookup">Fill in from a product link or barcode</label>
-      <span class="fillrow">
-        <input id="food-lookup" name="lookup" bind:value={lookup} placeholder="https://… or 0123456789012" spellcheck="false" autocomplete="off" inputmode="url" />
-        <button class="btn" disabled={!lookup.trim() || busy === 'label'}>Look Up</button>
-        <button type="button" class="btn" disabled={busy === 'label'} onclick={() => labelFile?.click()}>Read a Label Photo…</button>
-      </span>
-      <input bind:this={labelFile} type="file" accept="image/*" hidden onchange={labelPhoto} />
-      <p class="fine" class:warn={labelNote?.warn} role="status">{labelNote?.text ?? ''}</p>
-    </form>
-    <form id="food-form" class="ff" onsubmit={(e) => { e.preventDefault(); if (f.name.trim()) saveFood($state.snapshot(f) as MyFood); }}>
-      <label class="label">Name<input bind:value={f.name} placeholder="Vanilla protein powder" autocomplete="off" /></label>
-      <label class="label">Other names recipes use (comma separated)<input bind:value={f.aliases} placeholder="protein powder, whey" autocomplete="off" /></label>
-      <div class="three">
-        <label class="label">Serving<input bind:value={f.serving} placeholder="1 scoop" /></label>
-        <label class="label">Weighs (g)<input type="number" min="0" step="any" bind:value={f.serving_g} /></label>
-        <label class="label">Volume (ml)<input type="number" min="0" step="any" bind:value={f.serving_ml} /></label>
-      </div>
-      <p class="fine">Per serving, from the label:</p>
-      <div class="nut">
-        {#each nFields as [k, label]}<label class="label">{label}<input type="number" min="0" step="any" bind:value={f.per_serving[k]} /></label>{/each}
-      </div>
-    </form>
-    {#snippet actions()}
-      {#if f.id}<button class="btn danger" style="margin-right:auto" onclick={() => deleteFood(f)}>Delete</button>{/if}
-      <button class="btn" onclick={() => (editFood = null)}>Cancel</button>
-      <button class="btn primary" form="food-form" disabled={!f.name.trim()}>Save</button>
-    {/snippet}
-  </Dialog>
-{/if}
-
 <style>
   .settings { display: flex; min-height: 100%; }
   .tabs { position: sticky; top: 0; align-self: flex-start; width: 230px; flex: none; height: 100vh; padding: 22px 10px; border-right: 1px solid var(--rule); display: flex; flex-direction: column; gap: 2px; }
@@ -465,13 +348,6 @@
   .tr em { font-style: normal; font-size: 12.5px; color: var(--ink-2); }
   .tr.now { background: var(--accent-wash); }
   .cur { font-size: 12.5px; color: var(--accent-text); text-align: right; }
-  .foods { list-style: none; margin: 0; padding: 0; border-radius: 12px; overflow: hidden; box-shadow: inset 0 0 0 1px var(--rule); }
-  .food { display: flex; align-items: baseline; gap: 12px; width: 100%; padding: 10px 14px; border-top: 1px solid var(--rule); text-align: left; }
-  .foods li:first-child .food { border-top: 0; }
-  .food:hover { background: var(--well); }
-  .fname { flex: 1; min-width: 0; font-weight: 500; }
-  .fname em { font-style: normal; font-weight: 400; color: var(--ink-2); }
-  .per { font-size: 12.5px; color: var(--ink-2); }
   .steps { list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-direction: column; gap: 18px; }
   .steps > li { display: flex; gap: 14px; }
   .steps > li > div { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
@@ -483,20 +359,13 @@
   details { margin-top: 6px; }
   summary { font-size: 13.5px; color: var(--accent-text); }
   pre { max-height: 300px; overflow: auto; padding: 12px; border-radius: 10px; background: var(--well); font-size: 12px; white-space: pre-wrap; }
-  .ff { display: flex; flex-direction: column; gap: 12px; }
-  .fill { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; padding-bottom: 14px; border-bottom: 1px solid var(--rule); }
-  .fillrow { display: flex; flex-wrap: wrap; gap: 8px; }
-  .fillrow input { flex: 1 1 220px; min-width: 0; }
   .check-row em { overflow-wrap: anywhere; }
-  .warn { color: var(--warn); }
   .check-row { grid-template-columns: 70px 1fr; }
   .res { flex-direction: row !important; align-items: center; gap: 5px; color: var(--ok); font-weight: 600; }
   .res.bad { color: var(--heart); }
-  .three { display: grid; grid-template-columns: 1.2fr 1fr 1fr; gap: 10px; }
-  .nut { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 10px; }
   @media (max-width: 900px) {
     .tabs { width: 190px; }
     .pane { padding: 22px 20px 48px; }
-    .two, .three { grid-template-columns: 1fr; }
+    .two { grid-template-columns: 1fr; }
   }
 </style>

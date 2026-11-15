@@ -1,12 +1,27 @@
 <script lang="ts">
   import Segmented from './Segmented.svelte';
   import FoodSearch from './FoodSearch.svelte';
+  import FoodForm from './FoodForm.svelte';
+  import * as api from './api';
+  import type { MyFood } from './api';
 
-  let { units = $bindable('metric'), onerror, onnote }: {
+  let { units = $bindable('metric'), onchanged, onerror, onnote }: {
     units?: 'metric' | 'us';
+    /** a saved or deleted food re-estimates recipes, so the rest of the app reloads */
+    onchanged?: () => void;
     onerror: (m: string) => void;
     onnote: (m: string, action?: { label: string; run: () => void } | null) => void;
   } = $props();
+
+  let editing: MyFood | null = $state(null);
+  let search: { refresh: () => void } | undefined = $state();
+
+  function saved(f: MyFood) {
+    editing = null;
+    onnote(`Saved ${f.name}. Recipes that use it are re-estimated.`);
+    search?.refresh();
+    onchanged?.();
+  }
 </script>
 
 <div class="foods">
@@ -16,8 +31,14 @@
       {#snippet item(v)}{v === 'us' ? 'US' : 'Metric'}{/snippet}
     </Segmented>
   </header>
-  <FoodSearch us={units === 'us'} {onerror} />
+  <FoodSearch bind:this={search} us={units === 'us'} {onerror} onadd={(name) => (editing = api.blankFood(name))} />
 </div>
+
+{#if editing}
+  {#key editing}
+    <FoodForm food={editing} onsaved={saved} onclose={() => (editing = null)} {onerror} />
+  {/key}
+{/if}
 
 <style>
   .foods { max-width: 980px; margin: 0 auto; padding: 0 32px 64px; }

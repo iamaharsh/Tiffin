@@ -413,9 +413,8 @@ pub(crate) fn my_foods(state: tauri::State<Shared>) -> Vec<MyFood> {
 /// Add or replace a food (same name replaces), then re-estimate every recipe not typed in by hand.
 #[tauri::command]
 pub(crate) fn save_my_food(state: tauri::State<Shared>, food: MyFood) -> Result<(), String> {
-    if food.name.trim().is_empty() {
-        return Err("Give the food a name.".into());
-    }
+    // the crate decides what blocks a save (the form shows the same answer), so a page can't slip an invalid food in
+    recipe_box::foods::check_food(&food).map_err(|p| p.message.to_string())?;
     mutate(&state, |st| {
         nutrition::save_my_food(&mut st.lib, MyFood { name: food.name.trim().to_string(), ..food });
         Ok(())

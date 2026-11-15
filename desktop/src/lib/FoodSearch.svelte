@@ -9,7 +9,7 @@
 
   // The one food search: local results on every keystroke, Open Food Facts only when asked.
   // A standalone page now; Phase 3 reuses it inside the diary's add-food dialog.
-  let { us, onerror, actions: extra }: { us: boolean; onerror: (m: string) => void; actions?: Snippet<[Info]> } = $props();
+  let { us, onerror, onadd, actions: extra }: { us: boolean; onerror: (m: string) => void; onadd?: (name?: string) => void; actions?: Snippet<[Info]> } = $props();
 
   let q = $state('');
   let rows: FoodRow[] = $state([]);
@@ -50,6 +50,8 @@
       if (mine === seq) preparing = false;
     }
   }
+  /** Search again with what is typed (the host calls this after a save). */
+  export function refresh() { search(q); }
   function typed(e: Event & { currentTarget: HTMLInputElement }) {
     q = e.currentTarget.value;
     status = null;
@@ -204,17 +206,22 @@
           <div class="empty">
             <h2>No foods match “{trimmed}”</h2>
             <p>Check the spelling, try a shorter word, or press Search Online for packaged foods. You can also add it yourself.</p>
+            {#if onadd}<button type="button" class="add ghost" onclick={() => onadd(trimmed)}>Add “{trimmed}” as a Food</button>{/if}
           </div>
         {:else}
           <div class="empty">
             <h2>Look up any food</h2>
             <p>Search about 18,000 foods stored on this PC, or add one from its label. Nothing is sent anywhere until you press Search Online.</p>
+            {#if onadd}<button type="button" class="add primary" onclick={() => onadd()}>Add a Food</button>{/if}
           </div>
         {/if}
       {/if}
 
       {#if rows.length && !trimmed}
-        <h2 class="caps mine">My Foods <span class="num">{rows.length}</span></h2>
+        <div class="minehead">
+          <h2 class="caps mine">My Foods <span class="num">{rows.length}</span></h2>
+          {#if onadd}<button type="button" class="add primary" onclick={() => onadd()}>Add a Food</button>{/if}
+        </div>
       {/if}
       <ul bind:this={list} class="rows">
         {#each rows as r (r.key)}
@@ -342,12 +349,19 @@
   .dot.c { background: var(--carbs); }
   .dot.f { background: var(--fat); }
   .more { margin: 12px 16px 0; }
-  .mine { display: flex; align-items: baseline; gap: 8px; margin: 8px 16px; font-size: 14.5px; color: var(--ink-2); }
+  .minehead { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 8px 0; padding: 0 16px; }
+  .mine { display: flex; align-items: baseline; gap: 8px; margin: 0; font-size: 14.5px; color: var(--ink-2); }
   .mine .num { color: var(--ink-3); }
 
   .empty { padding: 32px 16px; text-align: center; color: var(--ink-2); }
   .empty h2 { margin: 0 0 8px; font: 600 21px/1.2 var(--font-display); color: color-mix(in srgb, var(--tile-foods), var(--ink) 35%); }
   .empty p { margin: 0 auto; max-width: 52ch; }
+  .add { display: inline-flex; align-items: center; justify-content: center; height: 34px; padding: 0 16px; border-radius: 9px; font-size: 14px; font-weight: 500; }
+  .add.primary { background: var(--accent); color: white; box-shadow: inset 0 -1px 0 rgba(0, 0, 0, 0.15); }
+  .add.primary:hover { background: var(--accent-press); }
+  .add.ghost { color: var(--accent-text); font-weight: 600; }
+  .add.ghost:hover { text-decoration: underline; }
+  .empty .add { margin-top: 16px; }
   .notice { display: flex; align-items: center; gap: 16px; margin: 0 0 12px; padding: 12px 16px; border-radius: 12px; background: var(--warn-wash); color: var(--warn); }
   .notice p { flex: 1; margin: 0; }
 

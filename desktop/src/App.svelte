@@ -32,7 +32,7 @@
   let ov: Overview | null = $state(null);
   let section: Section = $state('recipes');
   /** which Settings tab opens (another page can ask for one) */
-  let settingsTab: 'sync' | 'backup' | 'history' | 'foods' | 'trackers' | 'claude' | 'about' = $state('sync');
+  let settingsTab: 'sync' | 'backup' | 'history' | 'trackers' | 'claude' | 'about' = $state('sync');
   let view = $state('all');
   let search = $state('');
   let sort = $state(Number(remembered('sort') ?? -1));
@@ -459,7 +459,7 @@
     {:else if section === 'pantry'}
       <PantryPage onerror={fail} onnote={note} />
     {:else if section === 'foods'}
-      <FoodsPage bind:units={foodUnits} onerror={fail} onnote={note} />
+      <FoodsPage bind:units={foodUnits} onchanged={refresh} onerror={fail} onnote={note} />
     {:else if section !== 'recipes'}
       <!-- a page whose data hasn't loaded yet shows nothing, rather than falling through to the recipe list -->
     {:else}

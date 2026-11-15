@@ -138,7 +138,7 @@ export type SettingsInfo = {
 };
 export type SettingsChange = Partial<{ sync_folder: string; auto_sync: boolean; device_name: string; tracker_service: string; tracker_folder: string; tracker_auto_send: boolean; beta: boolean; remind_later: boolean }>;
 export type SavedVersion = { path: string; when: string; recipes: number; reason: string; favorites: number; has_diary: boolean };
-export type MyFood = { id: number; name: string; aliases: string; serving: string; serving_g: number; serving_ml: number; per_serving: Partial<Nutrition>; source: string; modified: number };
+export type MyFood = { id: number; name: string; aliases: string; serving: string; serving_g: number; serving_ml: number; per_serving: Nutrients; piece: string; piece_g: number; source: string; modified: number };
 export const settingsInfo = () => invoke<SettingsInfo>('settings_info');
 export const setSettings = (change: SettingsChange) => invoke<void>('set_settings', { change });
 export const syncNow = () => invoke<string>('sync_now');
@@ -157,6 +157,8 @@ export const startEmpty = () => invoke<string>('start_empty');
 export const sendAllToTracker = () => invoke<string>('send_all_to_tracker');
 export const setupInbox = () => invoke<string>('setup_inbox');
 export const openFolder = (which: 'inbox' | 'backups' | 'tracker') => invoke<void>('open_folder', { which });
+/** A new, empty food: numbers are 0 only because the type needs a number; the form shows them as blank boxes. */
+export const blankFood = (name = ''): MyFood => ({ id: 0, name, aliases: '', serving: '', serving_g: 0, serving_ml: 0, per_serving: {}, piece: '', piece_g: 0, source: '', modified: 0 });
 export const myFoods = () => invoke<MyFood[]>('my_foods');
 export const saveMyFood = (food: MyFood) => invoke<void>('save_my_food', { food });
 export const deleteMyFood = (id: number) => invoke<void>('delete_my_food', { id });
