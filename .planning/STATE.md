@@ -3,16 +3,16 @@ gsd_state_version: "1.0"
 current_phase: 02
 current_phase_name: Tracker Data and Food Database
 status: executing
-stopped_at: Completed 02-04-PLAN.md
-last_updated: "2026-11-15T10:19:15.743Z"
+stopped_at: Completed 02-05-PLAN.md
+last_updated: "2026-11-15T10:51:27.073Z"
 last_activity: 2026-11-15
 last_activity_desc: Phase 02 execution started
-state_head: 96e1cd3775d0e14809d35481ba138e79509e2d5d
+state_head: 224f7de4fe072abeab5460a6494609bc33debfc3
 progress:
   total_phases: 5
   completed_phases: 1
   total_plans: 15
-  completed_plans: 12
+  completed_plans: 13
   percent: 20
 ---
 
@@ -28,7 +28,7 @@ See: .planning/PROJECT.md (updated 2026-11-14)
 ## Current Position
 
 Phase: 02 (Tracker Data and Food Database) — EXECUTING
-Plan: 5 of 7
+Plan: 6 of 7
 Status: Ready to execute
 Last activity: 2026-11-15 — Phase 02 execution started
 
@@ -67,6 +67,7 @@ Progress: [██░░░░░░░░] 20%
 | Phase 02 P02 | 70 min | 3 tasks | 5 files |
 | Phase 02 P03 | 30 min | 2 tasks | 4 files |
 | Phase 02 P04 | 55 min | 2 tasks | 7 files |
+| Phase 02 P05 | 30 min | 3 tasks | 6 files |
 
 ## Accumulated Context
 
@@ -103,6 +104,8 @@ Recent decisions affecting current work:
 - [Phase 02]: 02-03: for 02-08, recipe totals are summed in nutrition::calculate over plain-f32 Nutrition (unknown fiber, sugar, sodium of DB foods and all My Foods unknowns count as 0); Recipe.nutrition is Option<Nutrition>
 - [Phase 02]: 02-04: food search ranks all sources in one list; the food the recipe estimator picks gets a +1.5 lever, and a My Food keeps its place above it
 - [Phase 02]: 02-04: unit conversion, 1-decimal rounding and the My Food form rules (preview, check_food) live in recipe_box::foods; the window only shows what they return
+- [Phase 02]: 02-05: the Open Food Facts send limiter (8 per rolling 60 s) is checked inside off_search; a 429 or 503 blocks for Retry-After or 60 s; the contact constant carries a shortcut comment (Settings before release)
+- [Phase 02]: 02-05: opened online products are cached in cache/off-products.json (cap 5,000, not backed up); OFF serving text is stored without its gram weight
 
 ### Pending Todos
 
@@ -129,6 +132,6 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-11-15T10:19:14.864Z
-Stopped at: Completed 02-04-PLAN.md
+Last session: 2026-11-15T10:51:26.190Z
+Stopped at: Completed 02-05-PLAN.md
 Resume file: None
