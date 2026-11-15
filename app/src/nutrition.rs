@@ -1018,10 +1018,24 @@ pub fn refresh_estimates(lib: &mut Library) -> usize {
     n
 }
 
-/// Add a food to My Foods, or replace the one with the same id or name, then re-estimate.
+/// Refuse a name another food already has. The form calls this before saving; the inbox doesn't, because it replaces by name on purpose.
+pub fn check_my_food_name(lib: &Library, f: &MyFood) -> Result<(), String> {
+    let name = f.name.trim();
+    match lib.my_foods.iter().any(|x| x.id != f.id && x.name.trim().eq_ignore_ascii_case(name)) {
+        true => Err(format!("There is already a food called \u{201c}{name}\u{201d}. Pick another name, or edit that food.")),
+        false => Ok(()),
+    }
+}
+
+fn my_food_slot(lib: &Library, f: &MyFood) -> Option<usize> {
+    lib.my_foods.iter().position(|x| if f.id != 0 { x.id == f.id } else { x.name.trim().eq_ignore_ascii_case(f.name.trim()) })
+}
+
+/// Add a food to My Foods, or replace one, then re-estimate. A food with an id replaces that id only
+/// (so a rename never lands on another food); a new food (id 0) replaces the one with the same name.
 pub fn save_my_food(lib: &mut Library, mut f: MyFood) {
     f.modified = now_secs();
-    match lib.my_foods.iter().position(|x| (f.id != 0 && x.id == f.id) || x.name.eq_ignore_ascii_case(f.name.trim())) {
+    match my_food_slot(lib, &f) {
         Some(i) => {
             f.id = lib.my_foods[i].id;
             lib.my_foods[i] = f;
@@ -1218,6 +1232,17 @@ mod tests {
         let k = kcal("1.5 scoops test whey blend");
         set_my_foods(&[]);
         assert!((k - 180.0).abs() < 0.5, "{}", k);
+    }
+
+    #[test]
+    fn a_food_name_never_lands_on_another_food() {
+        let food = |id, name: &str| MyFood { id, name: name.into(), ..Default::default() };
+        let lib = Library { my_foods: vec![food(1, "Apple"), food(2, "Bread")], ..Default::default() };
+        assert!(check_my_food_name(&lib, &food(0, " bread ")).is_err(), "adding a taken name is refused");
+        assert!(check_my_food_name(&lib, &food(1, "Bread")).is_err(), "renaming onto another food is refused");
+        assert!(check_my_food_name(&lib, &food(2, "bread")).is_ok(), "keeping its own name is fine");
+        assert_eq!(my_food_slot(&lib, &food(2, "Apple")), Some(1), "an edit finds its slot by id, not by the new name");
+        assert_eq!(my_food_slot(&lib, &food(0, "apple")), Some(0), "the inbox still replaces by name");
     }
 
     #[test]
