@@ -45,8 +45,10 @@
         loadedKey = k;
         unit = d.unit;
         amount = d.amount;
+        // its own sequence (not loadSeq): a Metric/US toggle during this call starts another load that skips the amount, so this answer must still land
+        const my = ++amountSeq;
         const a = await api.foodAmount(k, d.amount, d.unit);
-        if (mine === loadSeq) result = a;
+        if (my === amountSeq) result = a;
       }
     } catch (e) {
       onerror(String(e));
