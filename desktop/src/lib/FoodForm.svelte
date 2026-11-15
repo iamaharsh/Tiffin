@@ -138,6 +138,8 @@
 {/snippet}
 
 <Dialog wide title={food.id ? 'Edit Food' : 'Add a Food'} onclose={requestClose}>
+  <!-- the fields scroll, the buttons stay in view on a short window -->
+  <div class="scroll">
   <form class="fill" onsubmit={(e) => { e.preventDefault(); if (lookup.trim()) fill(() => api.labelLookup(lookup)); }}>
     <label class="label" for="food-lookup">Fill in from a product link or barcode</label>
     <span class="fillrow">
@@ -166,12 +168,12 @@
       </div>
       <div class="f">
         <label for="ff-serving_g">Serving weight (g) <span class="req" aria-hidden="true">required</span></label>
-        <input id="ff-serving_g" name="serving_g" type="number" min="0.1" step="any" inputmode="decimal" bind:value={draft.serving_g} aria-required="true" {...bad('serving_g')} />
+        <input id="ff-serving_g" name="serving_g" type="number" min="0.1" step="any" inputmode="decimal" autocomplete="off" bind:value={draft.serving_g} aria-required="true" {...bad('serving_g')} />
         {@render err('serving_g')}
       </div>
       <div class="f">
         <label for="ff-serving_ml">Volume (ml)</label>
-        <input id="ff-serving_ml" name="serving_ml" type="number" min="0" step="any" inputmode="decimal" bind:value={draft.serving_ml} {...bad('serving_ml')} />
+        <input id="ff-serving_ml" name="serving_ml" type="number" min="0" step="any" inputmode="decimal" autocomplete="off" bind:value={draft.serving_ml} {...bad('serving_ml')} />
         {@render err('serving_ml')}
       </div>
     </div>
@@ -183,7 +185,7 @@
       </div>
       <div class="f">
         <label for="ff-piece_g">Piece weight (g)</label>
-        <input id="ff-piece_g" name="piece_g" type="number" min="0" step="any" inputmode="decimal" bind:value={draft.piece_g} {...bad('piece_g')} />
+        <input id="ff-piece_g" name="piece_g" type="number" min="0" step="any" inputmode="decimal" autocomplete="off" bind:value={draft.piece_g} {...bad('piece_g')} />
         {@render err('piece_g')}
       </div>
     </div>
@@ -194,7 +196,7 @@
       {#each boxes as [k, label, req] (k)}
         <div class="f">
           <label for="ff-{k}">{label}{#if req} <span class="req" aria-hidden="true">required</span>{/if}</label>
-          <input id="ff-{k}" name={k} type="number" min="0" step="any" inputmode="decimal" placeholder={req ? undefined : '–'} bind:value={draft.per_serving[k]} aria-required={req ? 'true' : undefined} {...bad(k)} />
+          <input id="ff-{k}" name={k} type="number" min="0" step="any" inputmode="decimal" autocomplete="off" placeholder={req ? undefined : '–'} bind:value={draft.per_serving[k]} aria-required={req ? 'true' : undefined} {...bad(k)} />
           {@render err(k)}
         </div>
       {/each}
@@ -209,6 +211,7 @@
     {#if preview?.heavy}<p class="fine warn">Protein, carbs and fat add up to more than the serving weighs. Check the numbers.</p>{/if}
     {#if preview?.dense}<p class="fine warn">That is a lot of calories for one serving. Check the label.</p>{/if}
   </form>
+  </div>
 
   {#snippet actions()}
     {#if food.id && ondelete}<button type="button" class="btn danger" style="margin-right:auto" onclick={() => (askDelete = true)}>Delete Food</button>{/if}
@@ -249,5 +252,6 @@
   .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; }
   .nut { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 10px; }
   .warn { color: var(--warn); }
-  input[aria-invalid='true'] { box-shadow: inset 0 0 0 1.5px var(--warn); }
+  .scroll { display: flex; flex-direction: column; gap: 12px; max-height: calc(100vh - 210px); overflow-y: auto; padding: 4px; margin: -4px; }
+  input[aria-invalid='true']:not(:focus) { box-shadow: inset 0 0 0 1.5px var(--warn); }
 </style>
