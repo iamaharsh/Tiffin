@@ -322,25 +322,139 @@ pub struct Preview {
     pub problem: Option<FoodProblem>,
 }
 
+fn round1(x: f32) -> f32 {
+    (x * 10.0).round() / 10.0
+}
+
+fn valid_g(g: f32) -> bool {
+    g.is_finite() && g > 0.0
+}
+
+/// A My Food's values per 100 g, worked out from its label serving; all unknown until the serving has a weight.
+fn my_per100(f: &MyFood) -> Nutrients {
+    if valid_g(f.serving_g) {
+        f.per_serving.scaled(100.0 / f.serving_g)
+    } else {
+        Nutrients::default()
+    }
+}
+
+/// The database food's piece units: `each` and `medium` first, at most 4.
+fn db_pieces(f: &DbFood) -> Vec<(String, f32)> {
+    let mut p: Vec<(String, f32)> = f.counts.iter().map(|(k, g)| (k.to_string(), *g)).collect();
+    p.sort_by_key(|(k, _)| match k.as_str() {
+        "each" => 0,
+        "medium" => 1,
+        _ => 2,
+    });
+    p.truncate(4);
+    p
+}
+
+/// Open the food `key` (a row's key): its units in the Metric or US order, and where it starts (D-13).
 pub fn detail(key: &str, mine: &[MyFood], online: &[OnlineFood], us: bool) -> Result<FoodDetail, String> {
-    let _ = (key, mine, online, us);
-    unimplemented!()
+    let make = |key: &str, name: &str, brand: &str, tag, online, suspect, per100, serving: Option<(&str, f32)>, density, pieces: &[(String, f32)]| {
+        let units = portions::units(serving, density, pieces, us);
+        let (unit, amount) = if units.iter().any(|u| u.id == "serving") { ("serving", 1.0) } else { ("g", 100.0) };
+        FoodDetail { key: key.into(), name: name.into(), brand: brand.into(), tag, online, suspect, units, unit: unit.into(), amount, per100 }
+    };
+    let (kind, id) = key.split_once(':').ok_or(GONE)?;
+    match kind {
+        "db" => {
+            let f = nutrition::db_foods().iter().find(|f| f.id == id).ok_or(GONE)?;
+            let tag = if f.source == 'C' { "Canada" } else { "USDA" };
+            Ok(make(key, f.name, "", tag, false, false, f.nutrients(), None, f.density, &db_pieces(f)))
+        }
+        "my" => {
+            let f = mine.iter().find(|f| id.parse::<u64>().ok() == Some(f.id)).ok_or(GONE)?;
+            let serving = if f.serving.trim().is_empty() { "serving" } else { f.serving.trim() };
+            let density = (valid_g(f.serving_g) && valid_g(f.serving_ml)).then(|| f.serving_g / f.serving_ml);
+            let pieces = if !f.piece.trim().is_empty() && valid_g(f.piece_g) { vec![(f.piece.trim().to_string(), f.piece_g)] } else { vec![] };
+            Ok(make(key, &f.name, "", "My Food", false, false, my_per100(f), Some((serving, f.serving_g)), density, &pieces))
+        }
+        "off" => {
+            let f = online.iter().find(|f| f.code == id).ok_or(GONE)?;
+            let serving = if f.serving.trim().is_empty() { "serving" } else { f.serving.trim() };
+            Ok(make(key, &f.name, &f.brands, "Open Food Facts", true, f.suspect, f.per100, Some((serving, f.serving_g)), None, &[]))
+        }
+        _ => Err(GONE.into()),
+    }
 }
 
 /// `amount` of `unit`, or, when `from` names another unit, the amount typed in `from` converted to `unit` keeping the weight.
+/// The amount is rounded to 1 decimal and the weight and nutrients come from that rounded amount, so the box, the weight line
+/// and the figures always agree. An empty or 0 amount gives no weight and every nutrient unknown (D-15).
 pub fn amount(d: &FoodDetail, amount: Option<f32>, unit: &str, from: Option<&str>) -> Result<Amount, String> {
-    let _ = (d, amount, unit, from);
-    unimplemented!()
+    let find = |id: &str| d.units.iter().find(|u| u.id == id).ok_or_else(|| BAD_UNIT.to_string());
+    let to = find(unit)?;
+    let src = match from {
+        Some(f) if f != unit => Some(find(f)?),
+        _ => None,
+    };
+    let none = |amount| Ok(Amount { amount, grams: None, nutrients: Nutrients::default() });
+    let Some(a) = amount else { return none(None) };
+    if !a.is_finite() || a < 0.0 {
+        return Err(BAD_AMOUNT.into());
+    }
+    let a = round1(src.map_or(a, |s| a * s.grams / to.grams));
+    if a == 0.0 {
+        return none(Some(0.0));
+    }
+    let grams = round1(a * to.grams);
+    Ok(Amount { amount: Some(a), grams: Some(grams), nutrients: display(&d.per100.scaled(grams / 100.0)) })
 }
 
+/// What blocks saving a My Food, the first problem in form order (D-06). The form shows it through [`preview`]; the save command runs it too.
 pub fn check_food(f: &MyFood) -> Result<(), FoodProblem> {
-    let _ = f;
-    unimplemented!()
+    let problem = |field, message| Err(FoodProblem { field, message });
+    if f.name.trim().is_empty() {
+        return problem("name", "Give this food a name.");
+    }
+    if !valid_g(f.serving_g) {
+        return problem("serving_g", "Enter the serving weight in grams, from the label.");
+    }
+    let n = &f.per_serving;
+    if n.calories.is_none() {
+        return problem("calories", "Enter the calories for one serving.");
+    }
+    let both = "Add both the piece name and its weight, or leave both empty.";
+    match (f.piece.trim().is_empty(), f.piece_g > 0.0) {
+        (false, false) => return problem("piece_g", both),
+        (true, true) => return problem("piece", both),
+        _ => {}
+    }
+    let bad = |v: f32| !v.is_finite() || v < 0.0;
+    let opt = |v: Option<f32>| v.is_some_and(bad);
+    let checks = [
+        ("serving_ml", bad(f.serving_ml)),
+        ("calories", opt(n.calories)),
+        ("protein_g", opt(n.protein_g)),
+        ("carbs_g", opt(n.carbs_g)),
+        ("fat_g", opt(n.fat_g)),
+        ("fiber_g", opt(n.fiber_g)),
+        ("sugar_g", opt(n.sugar_g)),
+        ("sodium_mg", opt(n.sodium_mg)),
+        ("piece_g", bad(f.piece_g)),
+    ];
+    match checks.into_iter().find(|c| c.1) {
+        Some((field, _)) => problem(field, "Nutrition numbers can't be negative."),
+        None => Ok(()),
+    }
 }
 
+/// The My Food form's live line (D-05, UI-SPEC section 6): per 100 g once the serving weight and calories are known,
+/// the two warnings, and what blocks a save. The form keeps no copy of these rules.
 pub fn preview(f: &MyFood) -> Preview {
-    let _ = f;
-    unimplemented!()
+    let g = f.serving_g;
+    let n = &f.per_serving;
+    let known = valid_g(g) && n.calories.is_some();
+    let macros: f32 = [n.protein_g, n.carbs_g, n.fat_g].into_iter().flatten().sum();
+    Preview {
+        per100: known.then(|| display(&my_per100(f))),
+        heavy: valid_g(g) && macros > g,
+        dense: valid_g(g) && n.calories.is_some_and(|c| c / g * 100.0 > 900.0),
+        problem: check_food(f).err(),
+    }
 }
 
 #[cfg(test)]
