@@ -67,14 +67,14 @@ Plans:
   3. User can create a custom food by hand and then find it in search.
   4. A backup made now includes the tracker files. Restore offers "recipes only" or "everything", and a backup made before this milestone still restores. The sync settings say that diary and body data stay on this PC.
   5. Tracker data lives in its own month files and profile file next to the library, saved atomically. A damaged tracker file is kept aside under a dated name, just like a damaged library. Day keys are local calendar dates; no screen writes diary entries yet, so crate tests check entries logged at 23:30 and across DST changes.
-**Plans**: 7 plans
+**Plans**: 1/7 plans executed
 **UI hint**: yes
 **Research**: Needed. Check the current FDC nutrient ids (Atwater 2047/2048 vs 1008 for SR Legacy, Foundation Foods energy), NLEA vs total sugars and fat ids, the CNF 2026 conversion-factor layout, and the index's size and search time (target 50 ms per keystroke). Also check the Open Food Facts Search-a-licious limits; design for 8 searches per minute.
 **Decisions**: I decided that a custom food is a My Food: one list, not a second food store. The food search is built as a component the user can open on its own now; in Phase 3 it becomes the diary's add-food dialog. Nutrients stay at seven fields with `Option` semantics, with `serde` defaults left in place for future columns.
 
 Plans:
 **Wave 1**
-- [ ] 02-01: Tracker storage: `journal\YYYY-MM.json` and `profile.json` with atomic save, the quarantine and format guard shared with the library, local `YYYY-MM-DD` days, the frozen entry shape, `Option` nutrients and a piece for My Foods, `LIBRARY_FORMAT` 2 after a snapshot, `mutate_journal`
+- [x] 02-01: Tracker storage: `journal\YYYY-MM.json` and `profile.json` with atomic save, the quarantine and format guard shared with the library, local `YYYY-MM-DD` days, the frozen entry shape, `Option` nutrients and a piece for My Foods, `LIBRARY_FORMAT` 2 after a snapshot, `mutate_journal`
 
 **Wave 2** *(blocked on Wave 1 completion)*
 - [ ] 02-02: Backups include the tracker; restore "recipes only" or "everything"; old backups still restore; diary data never reaches the sync folder, and Settings says so
@@ -158,7 +158,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Cleanup, Data Safety and Security | 8/8 | Complete    | 2026-11-14 |
-| 2. Tracker Data and Food Database | 0/7 | Not started | - |
+| 2. Tracker Data and Food Database | 1/7 | In Progress | - |
 | 3. Food Diary | 0/3 | Not started | - |
 | 4. Targets, Exercise and Body | 0/3 | Not started | - |
 | 5. Scanning, Insights and Release | 0/3 | Not started | - |
