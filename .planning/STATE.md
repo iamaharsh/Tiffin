@@ -3,16 +3,16 @@ gsd_state_version: "1.0"
 current_phase: 02
 current_phase_name: Tracker Data and Food Database
 status: executing
-stopped_at: Completed 02-05-PLAN.md
-last_updated: "2026-11-15T10:51:27.073Z"
+stopped_at: Completed 02-06-PLAN.md
+last_updated: "2026-11-15T11:09:24.662Z"
 last_activity: 2026-11-15
 last_activity_desc: Phase 02 execution started
-state_head: 224f7de4fe072abeab5460a6494609bc33debfc3
+state_head: 04cb34c04acfcf5e1ee4854fdc624c80881f3b94
 progress:
   total_phases: 5
   completed_phases: 1
   total_plans: 15
-  completed_plans: 13
+  completed_plans: 14
   percent: 20
 ---
 
@@ -28,7 +28,7 @@ See: .planning/PROJECT.md (updated 2026-11-14)
 ## Current Position
 
 Phase: 02 (Tracker Data and Food Database) — EXECUTING
-Plan: 6 of 7
+Plan: 7 of 7
 Status: Ready to execute
 Last activity: 2026-11-15 — Phase 02 execution started
 
@@ -68,6 +68,7 @@ Progress: [██░░░░░░░░] 20%
 | Phase 02 P03 | 30 min | 2 tasks | 4 files |
 | Phase 02 P04 | 55 min | 2 tasks | 7 files |
 | Phase 02 P05 | 30 min | 3 tasks | 6 files |
+| Phase 02 P06 | 25 min | 2 tasks | 9 files |
 
 ## Accumulated Context
 
@@ -106,6 +107,8 @@ Recent decisions affecting current work:
 - [Phase 02]: 02-04: unit conversion, 1-decimal rounding and the My Food form rules (preview, check_food) live in recipe_box::foods; the window only shows what they return
 - [Phase 02]: 02-05: the Open Food Facts send limiter (8 per rolling 60 s) is checked inside off_search; a 429 or 503 blocks for Retry-After or 60 s; the contact constant carries a shortcut comment (Settings before release)
 - [Phase 02]: 02-05: opened online products are cached in cache/off-products.json (cap 5,000, not backed up); OFF serving text is stored without its gram weight
+- [Phase 02]: 02-06: Search Online is the only caller of api.offSearch (button and Ctrl+Enter); enabling comes from the crate's online_ready, and unit conversion and rounding come from the crate.
+- [Phase 02]: 02-06: results column uses minmax(0,1fr) so the 1100 px two-column breakpoint does not overflow (440+360+24 needs 1132 px).
 
 ### Pending Todos
 
@@ -132,6 +135,6 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-11-15T10:51:26.190Z
-Stopped at: Completed 02-05-PLAN.md
+Last session: 2026-11-15T11:09:23.785Z
+Stopped at: Completed 02-06-PLAN.md
 Resume file: None
