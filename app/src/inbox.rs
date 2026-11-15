@@ -155,7 +155,7 @@ pub fn json_to_item(text: &str) -> Option<InboxItem> {
 ///  "calories": 120, "protein_g": 24, "fat_g": 1.5, "carbs_g": 3, "fiber_g": 0, "sugar_g": 1, "sodium_mg": 130}
 fn json_to_food(v: &serde_json::Value) -> Option<crate::model::MyFood> {
     // a nutrient the file didn't give (or gave as text that isn't a number) is unknown, not 0
-    let nutrient = |k: &str| v.get(k).and_then(|x| x.as_f64().or_else(|| x.as_str().and_then(|s| s.trim().parse().ok()))).map(|x| x as f32);
+    let nutrient = |k: &str| v.get(k).and_then(|x| x.as_f64().or_else(|| x.as_str().and_then(|s| s.trim().parse().ok()))).map(|x| x as f32).filter(|x| x.is_finite()); // "nan", "inf" and 1e39 are unknown: a non-finite number saves as null and the library then won't load
     let num = |k: &str| nutrient(k).unwrap_or(0.0);
     let name = v.get("name")?.as_str()?.trim().to_string();
     let aliases = match v.get("aliases") {
@@ -164,7 +164,7 @@ fn json_to_food(v: &serde_json::Value) -> Option<crate::model::MyFood> {
         _ => String::new(),
     };
     let serving_g = num("serving_g");
-    if name.is_empty() || serving_g <= 0.0 {
+    if name.is_empty() || serving_g <= 0.0 { // nutrient() never returns NaN or infinity, so this also rejects them
         return None;
     }
     Some(crate::model::MyFood {
@@ -274,5 +274,14 @@ mod tests {
         assert_eq!((f.per_serving.sodium_mg, f.per_serving.fiber_g, f.per_serving.sugar_g), (Some(130.0), None, None));
         assert!(json_to_item(r#"{"type":"food","name":"No weight"}"#).is_none());
         assert!(claude_instructions().contains("\"type\": \"food\""));
+    }
+
+    #[test]
+    fn non_finite_food_numbers_are_unknown() {
+        for w in ["\"nan\"", "\"inf\"", "1e39"] {
+            assert!(json_to_item(&format!(r#"{{"type":"food","name":"X","serving_g":{w}}}"#)).is_none(), "{w} as a weight");
+        }
+        let Some(InboxItem::Food(f)) = json_to_item(r#"{"type":"food","name":"X","serving_g":30,"calories":1e39,"fat_g":"infinity"}"#) else { panic!() };
+        assert_eq!((f.per_serving.calories, f.per_serving.fat_g), (None, None));
     }
 }

@@ -305,6 +305,11 @@ pub(crate) async fn take_inbox(state: tauri::State<'_, Shared>) -> Result<Inbox,
             }
             InboxItem::Food(f) => {
                 let food = f.name.clone();
+                // the same gate the form uses: no calories or a negative value never reaches My Foods
+                if let Err(p) = recipe_box::foods::check_food(&f) {
+                    out.notes.push(format!("{food}: {}", p.message));
+                    continue;
+                }
                 match mutate(&state, |st| {
                     nutrition::save_my_food(&mut st.lib, f);
                     Ok(())
