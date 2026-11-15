@@ -2,8 +2,10 @@
 //!
 //! Food values come from the official food-composition databases, bundled so it works offline
 //! (data/foods.tsv, built by tools/build_foods.py):
-//!   * USDA FoodData Central — Foundation Foods and SR Legacy
-//!   * Health Canada — Canadian Nutrient File 2015
+//!   * USDA FoodData Central — Foundation Foods, SR Legacy and FNDDS
+//!   * Health Canada — Canadian Nutrient File 2026
+//! FNDDS rows (mixed dishes) and foods that don't report protein, fat and carbs are used by food
+//! search only; recipe lines are matched against the other foods (see `in_estimator`).
 //! Each ingredient line is matched to the closest food (your own "My Foods" from package labels
 //! first, then a short list of hand-checked matches for common recipe wording, then a scored
 //! search of the whole database), weighed in grams using the database's own portion weights
@@ -13,7 +15,7 @@ use std::collections::HashMap;
 use std::sync::{OnceLock, RwLock};
 
 use crate::ingredients::{self, parse_ingredient, ParsedIngredient};
-use crate::model::{now_secs, Library, MyFood, Nutrition, Recipe};
+use crate::model::{now_secs, Library, MyFood, Nutrients, Nutrition, Recipe};
 
 /// Bump when the database or matching changes enough that saved estimates should be redone.
 pub const ESTIMATOR_VERSION: u32 = 2;
@@ -23,7 +25,11 @@ pub struct DbFood {
     pub id: &'static str,
     pub source: char,
     pub name: &'static str,
+    /// kcal, protein, fat, carbs, fiber, sugar, sodium per 100 g; a value the source does not report is 0.0 here
+    /// and its bit is clear in `known`. Food search reads values through [`DbFood::nutrients`].
     pub per100: [f32; 7],
+    /// bit i is set when column i of `per100` was a number in the table (blank means unknown)
+    pub known: u8,
     /// grams per millilitre, from the database's cup/tbsp/ml portions
     pub density: Option<f32>,
     /// grams for one "medium", "large", "slice", "clove", "scoop"…
@@ -58,8 +64,14 @@ impl DbFood {
         match self.source {
             'F' => "USDA Foundation Foods",
             'S' => "USDA SR Legacy",
+            'N' => "USDA FNDDS",
             _ => "Canadian Nutrient File",
         }
+    }
+    /// The seven values, `None` where the source does not report one (never 0 for unknown).
+    pub fn nutrients(&self) -> Nutrients {
+        let v = |i: usize| (self.known >> i & 1 == 1).then_some(self.per100[i]);
+        Nutrients { calories: v(0), protein_g: v(1), fat_g: v(2), carbs_g: v(3), fiber_g: v(4), sugar_g: v(5), sodium_mg: v(6) }
     }
     fn count(&self, k: &str) -> Option<f32> {
         self.counts.iter().find(|(n, _)| *n == k).map(|(_, g)| *g)
@@ -78,52 +90,67 @@ fn keyw(s: &str) -> Vec<String> {
     ingredients::match_key(s).split(' ').filter(|w| !w.is_empty()).map(|w| w.to_string()).collect()
 }
 
-fn db() -> &'static Db {
-    DB.get_or_init(|| {
-        let mut foods = vec![];
-        for line in include_str!("../data/foods.tsv").lines() {
-            if line.starts_with('#') || line.trim().is_empty() {
-                continue;
-            }
-            let c: Vec<&'static str> = line.split('\t').collect();
-            if c.len() < 11 {
-                continue;
-            }
-            let mut per100 = [0f32; 7];
-            for (i, v) in c[4..11].iter().enumerate() {
-                per100[i] = v.parse().unwrap_or(0.0);
-            }
-            let mut density = None;
-            let mut counts = vec![];
-            if let Some(p) = c.get(11) {
-                for part in p.split(';').filter(|s| !s.is_empty()) {
-                    if let Some((k, v)) = part.split_once('=') {
-                        let g: f32 = v.parse().unwrap_or(0.0);
-                        if g <= 0.0 {
-                            continue;
-                        }
-                        if k == "ml" {
-                            density = Some(g);
-                        } else {
-                            counts.push((k, g));
-                        }
-                    }
+/// One table row: `None` for a comment, a blank line or a short row. A blank or non-numeric value
+/// cell is unknown (its bit in `known` stays clear); a 0 is a real zero.
+fn parse_row(line: &'static str) -> Option<DbFood> {
+    if line.starts_with('#') || line.trim().is_empty() {
+        return None;
+    }
+    let c: Vec<&'static str> = line.split('\t').collect();
+    if c.len() < 11 {
+        return None;
+    }
+    let mut per100 = [0f32; 7];
+    let mut known = 0u8;
+    for (i, v) in c[4..11].iter().enumerate() {
+        if let Ok(x) = v.parse::<f32>() {
+            per100[i] = x;
+            known |= 1 << i;
+        }
+    }
+    let mut density = None;
+    let mut counts = vec![];
+    if let Some(p) = c.get(11) {
+        for part in p.split(';').filter(|s| !s.is_empty()) {
+            if let Some((k, v)) = part.split_once('=') {
+                let g: f32 = v.parse().unwrap_or(0.0);
+                if g <= 0.0 {
+                    continue;
+                }
+                if k == "ml" {
+                    density = Some(g);
+                } else {
+                    counts.push((k, g));
                 }
             }
-            let name = c[3];
-            foods.push(DbFood {
-                id: c[0],
-                source: c[1].chars().next().unwrap_or('S'),
-                name,
-                per100,
-                density,
-                counts,
-                tokens: keyw(name),
-                head: keyw(name.split(',').next().unwrap_or(name)),
-            });
         }
+    }
+    let name = c[3];
+    Some(DbFood {
+        id: c[0],
+        source: c[1].chars().next().unwrap_or('S'),
+        name,
+        per100,
+        known,
+        density,
+        counts,
+        tokens: keyw(name),
+        head: keyw(name.split(',').next().unwrap_or(name)),
+    })
+}
+
+/// Whether recipe lines may be matched to this food. Not FNDDS dishes, and not a food missing protein,
+/// fat or carbs: the estimator reads `per100` where an unknown is 0.0, so such a food would count its
+/// unknown macros as 0 (TRK-03). Food search sees every food.
+fn in_estimator(f: &DbFood) -> bool {
+    f.source != 'N' && f.known & 0b1110 == 0b1110
+}
+
+fn db() -> &'static Db {
+    DB.get_or_init(|| {
+        let foods: Vec<DbFood> = include_str!("../data/foods.tsv").lines().filter_map(parse_row).collect();
         let mut by_token: HashMap<String, Vec<usize>> = HashMap::new();
-        for (i, f) in foods.iter().enumerate() {
+        for (i, f) in foods.iter().enumerate().filter(|(_, f)| in_estimator(f)) {
             let mut seen = vec![];
             for t in &f.tokens {
                 if !seen.contains(t) {
@@ -540,7 +567,7 @@ fn find_db_by_name(name: &str) -> Option<usize> {
     let d = db();
     let mut best: Option<usize> = None;
     for (i, f) in d.foods.iter().enumerate() {
-        if f.name.eq_ignore_ascii_case(name) {
+        if in_estimator(f) && f.name.eq_ignore_ascii_case(name) {
             let rank = |c: char| match c {
                 'F' => 0,
                 'S' => 1,
@@ -1021,6 +1048,55 @@ mod tests {
             assert!(find_db_by_name(name).is_some(), "alias {:?} points at missing food {:?}", a, name);
         }
         assert!(food_count() > 10_000);
+    }
+
+    #[test]
+    fn tsv_row_blank_is_unknown_zero_is_zero() {
+        let f = parse_row("X1\tS\t1\tTest food\t100\t1\t1\t1\t\t0\t5\t").unwrap();
+        let n = f.nutrients();
+        assert_eq!((n.fiber_g, n.sugar_g, n.sodium_mg, n.calories), (None, Some(0.0), Some(5.0), Some(100.0)));
+        assert_eq!(f.per100[4], 0.0);
+        // a food missing macros is kept (not None), with those macros unknown
+        let f = parse_row("X2\tF\t1\tTest food two\t50\t\t2\t\t1\t1\t1\t").unwrap();
+        let n = f.nutrients();
+        assert_eq!((n.protein_g, n.carbs_g, n.fat_g, n.calories), (None, None, Some(2.0), Some(50.0)));
+        assert!(!in_estimator(&f));
+        assert!(parse_row("# comment").is_none() && parse_row("").is_none() && parse_row("a\tb").is_none());
+    }
+
+    #[test]
+    fn database_has_every_source() {
+        let count = |s: char| db().foods.iter().filter(|f| f.source == s).count();
+        for (s, min) in [('F', 300), ('S', 7_000), ('C', 5_500), ('N', 5_000)] {
+            assert!(count(s) >= min, "source {} has {} foods, minimum {}", s, count(s), min);
+        }
+    }
+
+    #[test]
+    fn fndds_never_matches_recipe_lines() {
+        let d = db();
+        assert!(d.by_token.values().flatten().all(|&i| d.foods[i].source != 'N'));
+        let mut none = 0;
+        for f in d.foods.iter().filter(|f| f.source == 'N') {
+            match find_db_by_name(f.name) {
+                None => none += 1,
+                // the same words can also name an F, S or C food; that one is fine
+                Some(i) => assert_ne!(d.foods[i].source, 'N', "{}", f.name),
+            }
+        }
+        assert!(none > 1_000, "{}", none);
+    }
+
+    #[test]
+    fn incomplete_foods_never_match_recipe_lines() {
+        let d = db();
+        assert!(d.by_token.values().flatten().all(|&i| in_estimator(&d.foods[i])));
+        let mut incomplete = 0;
+        for f in d.foods.iter().filter(|f| f.known & 0b1110 != 0b1110) {
+            incomplete += 1;
+            assert!(find_db_by_name(f.name).map(|i| in_estimator(&d.foods[i])).unwrap_or(true), "{}", f.name);
+        }
+        assert!(incomplete >= 1, "the table has no food missing a macro to test with");
     }
 
     #[test]
