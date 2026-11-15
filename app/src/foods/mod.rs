@@ -679,7 +679,7 @@ mod tests {
         let r = nutrition::calculate(&crate::model::Recipe { ingredients: "1 cup whole milk".into(), ..Default::default() });
         let name = r.lines[0].matched.clone().expect("whole milk matched");
         let a = amount(&db_detail(&name, false), Some(1.0), "cup", None).unwrap();
-        let (got, est) = (a.nutrients.calories.unwrap(), r.total.calories);
+        let (got, est) = (a.nutrients.calories.unwrap(), r.total.calories.expect("whole milk calories are known"));
         assert!((got - est).abs() / est < 0.02, "1 cup is {got} kcal, the recipe estimate {est}");
     }
 

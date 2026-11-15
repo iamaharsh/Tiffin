@@ -92,7 +92,7 @@ pub fn run_all(lib: &Library) -> Vec<TestResult> {
     let mut trial = crate::cooking::Trial { recipe_id: 0, amounts: Default::default() };
     trial.amounts.insert(1, 4.0);
     let tried = trial.apply(&base);
-    let (before, after) = (crate::nutrition::calculate(&base).total.calories, crate::nutrition::calculate(&tried).total.calories);
+    let (before, after) = (crate::nutrition::calculate(&base).total.calories.unwrap_or(f32::NAN), crate::nutrition::calculate(&tried).total.calories.unwrap_or(f32::NAN));
     out.push(t("Nutrition", "Trying more butter raises calories without changing the recipe", after > before + 150.0 && base.ingredients.contains("2 tbsp butter") && tried.ingredients.contains("4 tbsp butter"), format!("{:.0} → {:.0} kcal", before, after)));
 
     // ---- search (original 0x06000b7d: any word, any field)

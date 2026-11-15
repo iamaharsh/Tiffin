@@ -27,16 +27,12 @@ export type Card = {
   in_trash: boolean;
 };
 export type Row = { amount: string | null; text: string; heading: boolean };
-export type Nutrition = {
-  calories: number; protein_g: number; fat_g: number; carbs_g: number;
-  fiber_g: number; sugar_g: number; sodium_mg: number;
-};
 export type Detail = {
   card: Card;
   description: string; notes: string; source: string; source_url: string;
   prep_time: string; cook_time: string; servings: string; difficulty: string;
   rows: Row[]; steps: Piece[][]; video: string | null;
-  per_serving: Nutrition; nutrition_edited: boolean; nutrition_counted: number; nutrition_skipped: number;
+  per_serving: Nutrients; nutrition_edited: boolean; nutrition_counted: number; nutrition_skipped: number;
   flags: string[];
 };
 /** Step text; a piece with `seconds` is a time phrase that can start a timer. */
@@ -69,8 +65,8 @@ export const setPinned = (id: number, on: boolean) => invoke<void>('set_pinned',
 export const setTrashed = (ids: number[], on: boolean) => invoke<void>('set_trashed', { ids, on });
 export const deleteForever = (ids: number[]) => invoke<number>('delete_forever', { ids });
 export const duplicate = (id: number) => invoke<number>('duplicate', { id });
-/** Per-serving numbers typed in by hand, or null to go back to the calculated estimate. */
-export const setNutrition = (id: number, perServing: Nutrition | null) => invoke<void>('set_nutrition', { id, perServing });
+/** Per-serving numbers typed in by hand (a missing key is unknown, not 0), or null to go back to the calculated estimate. */
+export const setNutrition = (id: number, perServing: Nutrients | null) => invoke<void>('set_nutrition', { id, perServing });
 export type MealType = 'Breakfast' | 'Lunch' | 'Dinner' | 'Snack';
 /** No kind: the first meal of that day that's still free. */
 export const addMeal = (recipeId: number, day: number, kind: MealType | null = null) => invoke<void>('add_meal', { recipeId, day, kind });

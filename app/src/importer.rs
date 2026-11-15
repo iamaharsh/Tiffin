@@ -8,7 +8,7 @@
 //! Results are cross-checked; disagreements and low-confidence lines are flagged for review.
 
 use crate::ingredients::{self, check_step, iso_duration, parse_ingredient, split_steps};
-use crate::model::{Library, Nutrition, Recipe};
+use crate::model::{Library, Nutrients, Recipe};
 use crate::rules::{self, SiteRule};
 use scraper::{ElementRef, Html, Selector};
 use serde_json::Value;
@@ -27,7 +27,7 @@ pub struct Draft {
     pub description: String,
     pub video_url: String,
     pub categories: Vec<String>,
-    pub nutrition: Option<Nutrition>,
+    pub nutrition: Option<Nutrients>,
     pub cuisines: Vec<String>,
     pub image_url: String,
 }
@@ -502,9 +502,10 @@ fn collect_instructions(v: &Value, out: &mut Vec<String>) {
     }
 }
 
-fn num_prefix(s: &str) -> f32 {
+/// The number a page value starts with; none when it has no leading number (unknown, never 0).
+fn num_prefix(s: &str) -> Option<f32> {
     let n: String = s.trim().chars().take_while(|c| c.is_ascii_digit() || *c == '.').collect();
-    n.parse().unwrap_or(0.0)
+    n.parse::<f32>().ok().filter(|v| v.is_finite())
 }
 
 pub fn extract_jsonld(doc: &Html) -> Option<Draft> {
@@ -549,10 +550,10 @@ pub fn extract_jsonld(doc: &Html) -> Option<Draft> {
             d.video_url = vid.get("contentUrl").or(vid.get("embedUrl")).or(vid.get("url")).map(val_text).unwrap_or_default();
         }
         if let Some(n) = r.get("nutrition") {
-            let g = |k: &str| n.get(k).map(|x| num_prefix(&val_text(x))).unwrap_or(0.0);
+            let g = |k: &str| n.get(k).and_then(|x| num_prefix(&val_text(x)));
             let cal = g("calories");
-            if cal > 0.0 {
-                d.nutrition = Some(Nutrition {
+            if cal.is_some_and(|c| c > 0.0) {
+                d.nutrition = Some(Nutrients {
                     calories: cal,
                     protein_g: g("proteinContent"),
                     fat_g: g("fatContent"),
@@ -1308,6 +1309,16 @@ mod tests {
         assert_eq!(r.recipe.steps()[0], "Heat the oven to 350°F.");
         assert_eq!(r.recipe.servings, "8 servings");
         assert_eq!(r.recipe.total_time, "1 hr 10 min");
+    }
+
+    #[test]
+    fn page_nutrition_leaves_missing_values_unknown() {
+        let nutrition = r#""cookTime":"PT1H","nutrition":{"@type":"NutritionInformation","calories":"250 calories","proteinContent":"10 g","fatContent":"0 g","carbohydrateContent":"30 g","fiberContent":"n/a"}"#;
+        let html = LD.replace(r#""cookTime":"PT1H""#, nutrition);
+        let d = extract_jsonld(&Html::parse_document(&html)).expect("recipe on the page");
+        let n = d.nutrition.expect("page has nutrition");
+        assert_eq!((n.calories, n.protein_g, n.fat_g, n.carbs_g), (Some(250.0), Some(10.0), Some(0.0), Some(30.0)));
+        assert_eq!((n.fiber_g, n.sugar_g, n.sodium_mg), (None, None, None));
     }
 
     #[test]

@@ -5,7 +5,7 @@
   import Icon from './Icon.svelte';
   import Segmented from './Segmented.svelte';
   import * as api from './api';
-  import type { Detail, Nutrition, Units } from './api';
+  import type { Detail, Nutrients, Units } from './api';
   import { startTimer } from './timers.svelte';
 
   let {
@@ -30,19 +30,21 @@
     ondelete: () => void;
   } = $props();
 
-  // Nutrition typed in by hand (per serving); null while not editing.
-  let nEdit: Nutrition | null = $state(null);
-  const nFields: [keyof Nutrition, string][] = [
+  // Nutrition typed in by hand (per serving); null while not editing. An empty box is unknown, not 0.
+  let nEdit: Nutrients | null = $state(null);
+  const nFields: [keyof Nutrients, string][] = [
     ['calories', 'Calories'], ['protein_g', 'Protein (g)'], ['carbs_g', 'Carbs (g)'], ['fat_g', 'Fat (g)'],
     ['fiber_g', 'Fiber (g)'], ['sugar_g', 'Sugar (g)'], ['sodium_mg', 'Sodium (mg)'],
   ];
   function startNutrition() {
     const r = (v: number) => Math.round(v * 10) / 10;
-    nEdit = Object.fromEntries(nFields.map(([k]) => [k, r(d.per_serving[k])])) as Nutrition;
+    nEdit = Object.fromEntries(nFields.map(([k]) => [k, d.per_serving[k] == null ? null : r(d.per_serving[k])])) as Nutrients;
   }
-  async function saveNutrition(values: Nutrition | null) {
+  async function saveNutrition(values: Nutrients | null) {
     nEdit = null;
-    await write(api.setNutrition(c.id, values));
+    // only the boxes holding a number are sent, so a blank box is stored as unknown
+    const sent = values && Object.fromEntries(Object.entries(values).filter(([, v]) => typeof v === 'number' && !Number.isNaN(v)));
+    await write(api.setNutrition(c.id, sent));
   }
   function more(e: MouseEvent) {
     const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
@@ -107,15 +109,20 @@
 
   // per serving; bar widths by the calories each macro brings
   const n = $derived(d.per_serving);
-  const kcal = $derived(n.protein_g * 4 + n.carbs_g * 4 + n.fat_g * 9 || 1);
+  const kcal = $derived((n.protein_g ?? 0) * 4 + (n.carbs_g ?? 0) * 4 + (n.fat_g ?? 0) * 9 || 1);
   const macros = $derived([
-    { name: 'Protein', g: n.protein_g, color: 'var(--protein)', share: (n.protein_g * 4) / kcal },
-    { name: 'Carbs', g: n.carbs_g, color: 'var(--carbs)', share: (n.carbs_g * 4) / kcal },
-    { name: 'Fat', g: n.fat_g, color: 'var(--fat)', share: (n.fat_g * 9) / kcal },
+    { name: 'Protein', g: n.protein_g, color: 'var(--protein)', share: ((n.protein_g ?? 0) * 4) / kcal },
+    { name: 'Carbs', g: n.carbs_g, color: 'var(--carbs)', share: ((n.carbs_g ?? 0) * 4) / kcal },
+    { name: 'Fat', g: n.fat_g, color: 'var(--fat)', share: ((n.fat_g ?? 0) * 9) / kcal },
   ]);
+  // a bar with a missing macro would show a false split
+  const macrosKnown = $derived(macros.every((m) => m.g != null));
   const open = (url: string) => api.openLink(url).catch((e) => onerror(String(e)));
   const fmt = (v: number) => (v >= 10 ? Math.round(v).toString() : v.toFixed(1).replace(/\.0$/, ''));
 </script>
+
+<!-- an unknown value is a dash for the eye and "not reported" for a screen reader, never 0 -->
+{#snippet val(x: number | null | undefined, show: (v: number) => string | number)}{#if x == null}<span aria-hidden="true">–</span><span class="sr">not reported</span>{:else}{show(x)}{/if}{/snippet}
 
 <article class="detail label-scope" style:--l={api.labelVar(c.label_index)}>
   <header class="hero">
@@ -236,8 +243,9 @@
       {@const ne = nEdit}
       <form class="nedit" onsubmit={(e) => { e.preventDefault(); saveNutrition(ne); }}>
         {#each nFields as [k, label]}
-          <label><span>{label}</span><input type="number" min="0" step="0.1" inputmode="decimal" bind:value={ne[k]} /></label>
+          <label><span>{label}</span><input type="number" min="0" step="0.1" inputmode="decimal" placeholder="–" bind:value={ne[k]} /></label>
         {/each}
+        <p class="nnote wide">Leave a box empty if you don't know it. Empty means unknown, not zero.</p>
         <div class="nactions">
           {#if d.nutrition_edited}<button type="button" class="nbtn" onclick={() => saveNutrition(null)}>Use Calculated</button>{/if}
           <span class="grow"></span>
@@ -247,21 +255,23 @@
       </form>
     {:else}
     <div class="ncard">
-      <div class="cal"><span class="big num">{Math.round(n.calories)}</span><span>calories</span></div>
+      <div class="cal"><span class="big num">{@render val(n.calories, Math.round)}</span><span>calories</span></div>
       <div class="macros">
-        <div class="bar" role="img" aria-label="Calories from protein, carbs and fat">
-          {#each macros as m}<span style:flex-grow={m.share} style:background={m.color}></span>{/each}
-        </div>
+        {#if macrosKnown}
+          <div class="bar" role="img" aria-label="Calories from protein, carbs and fat">
+            {#each macros as m}<span style:flex-grow={m.share} style:background={m.color}></span>{/each}
+          </div>
+        {/if}
         <div class="legend">
           {#each macros as m}
-            <div><span class="dot" style:background={m.color}></span><span class="num">{fmt(m.g)} g</span> {m.name}</div>
+            <div><span class="dot" style:background={m.color}></span><span class="num">{@render val(m.g, fmt)}{#if m.g != null} g{/if}</span> {m.name}</div>
           {/each}
         </div>
       </div>
       <dl class="minor">
-        <div><dt>Fiber</dt><dd class="num">{fmt(n.fiber_g)} g</dd></div>
-        <div><dt>Sugar</dt><dd class="num">{fmt(n.sugar_g)} g</dd></div>
-        <div><dt>Sodium</dt><dd class="num">{Math.round(n.sodium_mg)} mg</dd></div>
+        <div><dt>Fiber</dt><dd class="num">{@render val(n.fiber_g, fmt)}{#if n.fiber_g != null} g{/if}</dd></div>
+        <div><dt>Sugar</dt><dd class="num">{@render val(n.sugar_g, fmt)}{#if n.sugar_g != null} g{/if}</dd></div>
+        <div><dt>Sodium</dt><dd class="num">{@render val(n.sodium_mg, Math.round)}{#if n.sodium_mg != null} mg{/if}</dd></div>
       </dl>
     </div>
     <p class="nnote">
@@ -379,6 +389,7 @@
     background: var(--card);
     box-shadow: var(--shadow-card), inset 0 0 0 1px var(--rule);
   }
+  .nedit .wide { grid-column: 1 / -1; margin: 0; }
   .nedit label { display: flex; flex-direction: column; gap: 4px; font-size: 12.5px; color: var(--ink-2); }
   .nedit input {
     height: 34px;

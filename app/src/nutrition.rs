@@ -15,11 +15,12 @@ use std::collections::HashMap;
 use std::sync::{OnceLock, RwLock};
 
 use crate::ingredients::{self, parse_ingredient, ParsedIngredient};
-use crate::model::{now_secs, Library, MyFood, Nutrients, Nutrition, Recipe};
+use crate::model::{now_secs, Library, MyFood, Nutrients, Recipe};
 
 /// Bump when the database or matching changes enough that saved estimates should be redone.
 /// 3: food table rebuilt from Canadian Nutrient File 2026 and Foundation Foods 2026-04.
-pub const ESTIMATOR_VERSION: u32 = 3;
+/// 4: recipe totals keep a value an ingredient does not report unknown (02-08).
+pub const ESTIMATOR_VERSION: u32 = 4;
 
 #[allow(dead_code)]
 pub struct DbFood {
@@ -141,8 +142,8 @@ fn parse_row(line: &'static str) -> Option<DbFood> {
 }
 
 /// Whether recipe lines may be matched to this food. Not FNDDS dishes, and not a food missing protein,
-/// fat or carbs: the estimator reads `per100` where an unknown is 0.0, so such a food would count its
-/// unknown macros as 0 (TRK-03). Food search sees every food.
+/// fat or carbs: such a food would make every recipe using it show unknown macros, so recipe lines match
+/// complete foods. Food search sees every food.
 fn in_estimator(f: &DbFood) -> bool {
     f.source != 'N' && f.known & 0b1110 == 0b1110
 }
@@ -917,7 +918,6 @@ pub struct LineResult {
     pub grams: Option<f32>,
     pub matched: Option<String>,
     pub source: String,
-    pub calories: f32,
     pub note: String,
     /// Matched to the closest food the databases have (not the thing itself): its name.
     pub stand_in: Option<String>,
@@ -925,7 +925,7 @@ pub struct LineResult {
 
 #[derive(Clone, Debug, Default)]
 pub struct NutritionResult {
-    pub total: Nutrition,
+    pub total: Nutrients,
     pub lines: Vec<LineResult>,
     pub counted: usize,
     pub skipped: usize,
@@ -937,7 +937,7 @@ fn small_amount(line: &str) -> bool {
 }
 
 pub fn calculate(r: &Recipe) -> NutritionResult {
-    let mut res = NutritionResult::default();
+    let mut res = NutritionResult { total: Nutrients::ZERO, ..Default::default() };
     let mine = MY_FOODS.read().map(|m| m.clone()).unwrap_or_default();
     let d = db();
     for line in r.ingredient_lines() {
@@ -946,21 +946,20 @@ pub fn calculate(r: &Recipe) -> NutritionResult {
             continue;
         }
         let mut lr = LineResult { line: line.to_string(), ..Default::default() };
-        let (per100, grams): ([f32; 7], Option<f32>) = match match_line(&p, line) {
+        let (per100, grams): (Nutrients, Option<f32>) = match match_line(&p, line) {
             Some(Matched::Mine(i)) => {
                 let f = &mine[i];
                 lr.matched = Some(f.name.clone());
                 lr.source = "My Foods (from the label)".into();
                 let k = if f.serving_g > 0.0 { 100.0 / f.serving_g } else { 0.0 };
-                let n = f.per_serving.to_nutrition(); // unknown counts as 0 in recipe estimates, as before
-                ([n.calories * k, n.protein_g * k, n.fat_g * k, n.carbs_g * k, n.fiber_g * k, n.sugar_g * k, n.sodium_mg * k], grams_mine(&p, f))
+                (f.per_serving.scaled(k), grams_mine(&p, f))
             }
             Some(Matched::Db(i)) => {
                 let f = &d.foods[i];
                 lr.matched = Some(f.name.to_string());
                 lr.source = f.source_name().into();
                 lr.stand_in = stand_in_for(line, f.name).map(|s| s.to_string());
-                (f.per100, grams_db(&p, line, f))
+                (f.nutrients(), grams_db(&p, line, f))
             }
             None => {
                 lr.note = "Not found in the food databases".into();
@@ -974,18 +973,7 @@ pub fn calculate(r: &Recipe) -> NutritionResult {
         match grams {
             Some(g) => {
                 lr.grams = Some(g);
-                let k = g / 100.0;
-                let n = Nutrition {
-                    calories: per100[0],
-                    protein_g: per100[1],
-                    fat_g: per100[2],
-                    carbs_g: per100[3],
-                    fiber_g: per100[4],
-                    sugar_g: per100[5],
-                    sodium_mg: per100[6],
-                };
-                lr.calories = n.calories * k;
-                res.total.add_scaled(&n, k);
+                res.total = res.total.plus(&per100.scaled(g / 100.0));
                 res.counted += 1;
             }
             None => {
@@ -999,7 +987,25 @@ pub fn calculate(r: &Recipe) -> NutritionResult {
         }
         res.lines.push(lr);
     }
+    // nothing counted: every value is unknown, not a known 0
+    if res.counted == 0 {
+        res.total = Nutrients::default();
+    }
     res
+}
+
+/// A recipe total from per-serving values typed in by hand: a blank stays unknown, a typed 0 stays 0, a negative becomes 0, a non-finite value is unknown.
+pub fn hand_typed(per_serving: &Nutrients, servings: f32) -> Nutrients {
+    let f = |v: Option<f32>| v.map(|v| v * servings).filter(|v| v.is_finite()).map(|v| v.max(0.0));
+    Nutrients {
+        calories: f(per_serving.calories),
+        protein_g: f(per_serving.protein_g),
+        fat_g: f(per_serving.fat_g),
+        carbs_g: f(per_serving.carbs_g),
+        fiber_g: f(per_serving.fiber_g),
+        sugar_g: f(per_serving.sugar_g),
+        sodium_mg: f(per_serving.sodium_mg),
+    }
 }
 
 /// Re-estimate every recipe whose nutrition wasn't typed in by hand (after My Foods change).
@@ -1055,7 +1061,10 @@ mod tests {
     use crate::model::Nutrients;
 
     fn kcal(ings: &str) -> f32 {
-        calculate(&Recipe { ingredients: ings.into(), servings: "1".into(), ..Default::default() }).total.calories
+        calculate(&Recipe { ingredients: ings.into(), servings: "1".into(), ..Default::default() }).total.calories.expect("calories known")
+    }
+    fn total(ings: &str) -> Nutrients {
+        calculate(&Recipe { ingredients: ings.into(), servings: "1".into(), ..Default::default() }).total
     }
     fn matched(line: &str) -> String {
         let r = calculate(&Recipe { ingredients: line.into(), ..Default::default() });
@@ -1229,9 +1238,53 @@ mod tests {
             ..Default::default()
         };
         set_my_foods(&[mine]);
-        let k = kcal("1.5 scoops test whey blend");
+        let t = total("1.5 scoops test whey blend");
         set_my_foods(&[]);
+        let (k, p) = (t.calories.expect("calories known"), t.protein_g.expect("protein known"));
         assert!((k - 180.0).abs() < 0.5, "{}", k);
+        assert!((p - 36.0).abs() < 0.5, "{}", p);
+        assert_eq!(t.fiber_g, None, "a value the label did not give stays unknown");
+    }
+
+    #[test]
+    fn unknown_fiber_stays_unknown_in_recipe_totals() {
+        assert_eq!(matched("200 g chicken breast"), "Chicken, breast, boneless, skinless, raw");
+        let food = db().foods.iter().find(|f| f.name == "Chicken, breast, boneless, skinless, raw").unwrap().nutrients();
+        assert_eq!((food.fiber_g, food.sugar_g), (None, None));
+        let t = total("200 g chicken breast
+2 tbsp butter");
+        assert_eq!((t.fiber_g, t.sugar_g), (None, None));
+        for v in [t.calories, t.protein_g, t.fat_g, t.sodium_mg] {
+            assert!(v.is_some_and(|v| v > 0.0), "{:?}", t);
+        }
+        assert!(t.carbs_g.is_some());
+    }
+
+    #[test]
+    fn reported_zero_stays_zero_in_recipe_totals() {
+        assert_eq!(matched("2 tbsp butter"), "Butter, salted");
+        assert_eq!(matched("2 eggs"), "Egg, whole, raw, fresh");
+        let t = total("2 tbsp butter
+2 eggs");
+        assert_eq!(t.fiber_g, Some(0.0));
+        assert!(t.sugar_g.is_some_and(|v| v > 0.0) && t.sodium_mg.is_some_and(|v| v > 0.0), "{:?}", t);
+    }
+
+    #[test]
+    fn no_matched_lines_is_unknown_not_zero() {
+        let empty = calculate(&Recipe::default());
+        assert_eq!((empty.counted, empty.total), (0, Nutrients::default()));
+        let r = calculate(&Recipe { ingredients: "3 flurbs of zzqx".into(), ..Default::default() });
+        assert!(r.lines[0].matched.is_none());
+        assert_eq!((r.counted, r.total), (0, Nutrients::default()));
+    }
+
+    #[test]
+    fn hand_typed_keeps_blank_unknown_and_zero_zero() {
+        let typed = Nutrients { calories: Some(150.0), protein_g: Some(0.0), fat_g: Some(-3.0), carbs_g: Some(f32::NAN), sugar_g: Some(2.5), ..Default::default() };
+        let t = hand_typed(&typed, 4.0);
+        assert_eq!((t.calories, t.protein_g, t.fat_g, t.carbs_g), (Some(600.0), Some(0.0), Some(0.0), None));
+        assert_eq!((t.fiber_g, t.sugar_g, t.sodium_mg), (None, Some(10.0), None));
     }
 
     #[test]

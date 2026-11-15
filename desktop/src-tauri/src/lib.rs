@@ -9,7 +9,7 @@ mod menus;
 mod pantry;
 mod settings;
 
-use recipe_box::model::{self, GroceryList, Library, MealType, Nutrition, PantryItem, Recipe};
+use recipe_box::model::{self, GroceryList, Library, MealType, Nutrients, PantryItem, Recipe};
 use recipe_box::{cooking, health, importer, inbox, ingredients, nutrition, selftest, shortcut, storage, tracker};
 use tauri::Manager;
 use serde::{Deserialize, Serialize};
@@ -197,7 +197,7 @@ struct Detail {
     steps: Vec<Vec<Piece>>,
     /// where the video button goes (starts at 0:00), if the recipe has a video link
     video: Option<String>,
-    per_serving: Nutrition,
+    per_serving: Nutrients,
     nutrition_edited: bool,
     nutrition_counted: usize,
     nutrition_skipped: usize,
@@ -308,7 +308,7 @@ fn recipe(state: tauri::State<Shared>, id: u64, scale: f64, units: String) -> Re
         })
         .collect();
     let calc = nutrition::calculate(r);
-    let total = r.nutrition.clone().unwrap_or_else(|| calc.total.clone());
+    let total = r.nutrition.unwrap_or(calc.total);
     Ok(Detail {
         card: card(&s.lib, r),
         description: r.description.clone(),
@@ -517,14 +517,10 @@ fn duplicate(state: tauri::State<Shared>, id: u64) -> Result<u64, String> {
 
 /// Nutrition typed in by hand (per serving), or `None` to go back to the calculated estimate.
 #[tauri::command]
-fn set_nutrition(state: tauri::State<Shared>, id: u64, per_serving: Option<Nutrition>) -> Result<(), String> {
+fn set_nutrition(state: tauri::State<Shared>, id: u64, per_serving: Option<Nutrients>) -> Result<(), String> {
     change(&state, id, |r| match per_serving {
         Some(n) => {
-            let mut n = n.scaled(r.servings_count());
-            for v in [&mut n.calories, &mut n.protein_g, &mut n.fat_g, &mut n.carbs_g, &mut n.fiber_g, &mut n.sugar_g, &mut n.sodium_mg] {
-                *v = if v.is_finite() { v.max(0.0) } else { 0.0 };
-            }
-            r.nutrition = Some(n);
+            r.nutrition = Some(nutrition::hand_typed(&n, r.servings_count()));
             r.nutrition_edited = true;
         }
         None => {
@@ -1001,7 +997,7 @@ mod tests {
         storage::Store::new(d.clone(), false).save(&lib).unwrap();
         let st = load_state(d.clone());
         let r = &st.lib.recipes[0];
-        assert!(r.nutrition.as_ref().is_some_and(|n| n.calories > 0.0));
+        assert!(r.nutrition.as_ref().is_some_and(|n| n.calories.is_some_and(|c| c > 0.0)));
         assert_eq!(st.lib.nutrition_estimator, nutrition::ESTIMATOR_VERSION);
         assert_eq!(r.modified, 1234, "modified is left alone");
         let snaps = st.store.snapshots();
@@ -1021,9 +1017,9 @@ mod tests {
         lib.app_version = model::APP_VERSION.into();
         lib.format = model::LIBRARY_FORMAT;
         lib.nutrition_estimator = nutrition::ESTIMATOR_VERSION - 1;
-        let old = model::Nutrition { calories: 1.0, ..Default::default() };
+        let old = Nutrients { calories: Some(1.0), protein_g: Some(0.0), fat_g: Some(0.0), carbs_g: Some(0.0), fiber_g: Some(0.0), sugar_g: Some(0.0), sodium_mg: Some(0.0) };
         lib.recipes[0].nutrition_edited = false;
-        lib.recipes[0].nutrition = Some(old.clone());
+        lib.recipes[0].nutrition = Some(old);
         storage::Store::new(d.clone(), false).save(&lib).unwrap();
         let _ = std::fs::remove_dir_all(d.join("history"));
         std::fs::write(d.join("history"), "a file where the history folder should be").unwrap();

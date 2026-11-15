@@ -233,6 +233,9 @@ pub struct Nutrients {
 }
 
 impl Nutrients {
+    /// Every value known and 0: where a total starts.
+    pub const ZERO: Nutrients = Nutrients { calories: Some(0.0), protein_g: Some(0.0), fat_g: Some(0.0), carbs_g: Some(0.0), fiber_g: Some(0.0), sugar_g: Some(0.0), sodium_mg: Some(0.0) };
+
     /// Every known value times `k`; unknown stays unknown.
     pub fn scaled(&self, k: f32) -> Nutrients {
         let s = |v: Option<f32>| v.map(|v| v * k);
@@ -307,8 +310,9 @@ pub struct Recipe {
     pub source_url: String,
     pub video_url: String,
     pub categories: Vec<String>,
-    /// Nutrition per whole recipe. `nutrition_edited` = the person changed it by hand.
-    pub nutrition: Option<Nutrition>,
+    /// Nutrition per whole recipe; a value no counted ingredient reports is unknown. `nutrition_edited` means
+    /// the person typed it in (or it came from the recipe's page).
+    pub nutrition: Option<Nutrients>,
     pub nutrition_edited: bool,
     pub created: u64,
     pub modified: u64,
