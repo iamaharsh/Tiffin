@@ -2,15 +2,17 @@
   import { tick, untrack } from 'svelte';
   import Dialog from './Dialog.svelte';
   import * as api from './api';
-  import type { MyFood, Nutrients } from './api';
+  import type { FoodPreview, MyFood, Nutrients } from './api';
 
   // The My Food form. A box left empty is unknown, not 0: its key is simply left out of what is sent.
   // What blocks a save is decided by the crate (foods::check_food, carried by api.foodPreview); the form only shows its answer.
-  let { food, onsaved, onclose, onerror }: {
+  let { food, onsaved, onclose, onerror, ondelete }: {
     food: MyFood;
     onsaved: (f: MyFood) => void;
     onclose: () => void;
     onerror: (m: string) => void;
+    /** called after the food was deleted (the form's Delete Food, once confirmed) */
+    ondelete?: (f: MyFood) => void;
   } = $props();
 
   type Num = number | null | undefined;
@@ -38,7 +40,41 @@
   let labelNote: { text: string; warn: boolean } | null = $state(null);
   let labelFile: HTMLInputElement | undefined = $state();
   let formEl: HTMLFormElement | undefined = $state();
-  let problem: { field: string; message: string } | null = $state(null);
+  let preview = $state<FoodPreview | null>(null);
+  /** the crate's problem shows only after Save Food was pressed once */
+  let attempted = $state(false);
+  const problem = $derived(attempted ? (preview?.problem ?? null) : null);
+  let seq = 0;
+  let askDiscard = $state(false);
+  let askDelete = $state(false);
+  const start = untrack(() => JSON.stringify(payload(draft)));
+  const dirty = $derived(JSON.stringify(payload(draft)) !== start);
+
+  // the crate works out per 100 g, the two warnings and the problem; the form shows what it returns
+  async function ask(body: MyFood) {
+    const mine = ++seq; // a slower older answer never replaces a newer one
+    const p = await api.foodPreview(body).catch(() => null); // the preview is optional; without it the form shows the fallback line
+    if (mine === seq) preview = p;
+  }
+  $effect(() => {
+    const body = payload(draft);
+    untrack(() => ask(body));
+  });
+
+  /** Esc and the backdrop ask first when something was typed; the Discard Changes button is its own confirmation. */
+  function requestClose() {
+    if (dirty) askDiscard = true;
+    else onclose();
+  }
+  async function remove() {
+    askDelete = false;
+    try {
+      await api.deleteMyFood(food.id);
+      ondelete?.(food);
+    } catch (e) {
+      onerror(String(e));
+    }
+  }
 
   /** Pressing Save Food: the crate's answer first, then the save (the command checks again). */
   async function save() {
@@ -48,8 +84,10 @@
       const body = payload(draft);
       const p = await api.foodPreview(body);
       // the crate decides what blocks a save; the form only shows its answer
-      problem = p.problem;
+      ++seq;
+      preview = p;
       if (p.problem) {
+        attempted = true;
         await tick();
         formEl?.querySelector<HTMLElement>(`[name="${p.problem.field}"]`)?.focus();
         return;
@@ -99,7 +137,7 @@
   {#if problem?.field === field}<p class="fine warn" id="ff-err">{problem.message}</p>{/if}
 {/snippet}
 
-<Dialog wide title={food.id ? 'Edit Food' : 'Add a Food'} {onclose}>
+<Dialog wide title={food.id ? 'Edit Food' : 'Add a Food'} onclose={requestClose}>
   <form class="fill" onsubmit={(e) => { e.preventDefault(); if (lookup.trim()) fill(() => api.labelLookup(lookup)); }}>
     <label class="label" for="food-lookup">Fill in from a product link or barcode</label>
     <span class="fillrow">
@@ -161,15 +199,46 @@
         </div>
       {/each}
     </div>
+    <p class="fine">
+      {#if preview?.per100}
+        Works out to {preview.per100.calories ?? '–'} kcal per 100 g · P {preview.per100.protein_g ?? '–'} · C {preview.per100.carbs_g ?? '–'} · F {preview.per100.fat_g ?? '–'}
+      {:else}
+        Enter the serving weight to see the per-100 g values.
+      {/if}
+    </p>
+    {#if preview?.heavy}<p class="fine warn">Protein, carbs and fat add up to more than the serving weighs. Check the numbers.</p>{/if}
+    {#if preview?.dense}<p class="fine warn">That is a lot of calories for one serving. Check the label.</p>{/if}
   </form>
 
   {#snippet actions()}
+    {#if food.id && ondelete}<button type="button" class="btn danger" style="margin-right:auto" onclick={() => (askDelete = true)}>Delete Food</button>{/if}
     <button type="button" class="btn" onclick={onclose}>Discard Changes</button>
     <button type="submit" form="food-form" class="btn primary">Save Food</button>
   {/snippet}
 </Dialog>
 
+{#if askDiscard}
+  <Dialog title="Discard changes?" onclose={() => (askDiscard = false)}>
+    <p class="msg">What you typed in this food hasn't been saved.</p>
+    {#snippet actions()}
+      <button type="button" class="btn" onclick={() => (askDiscard = false)}>Keep Editing</button>
+      <button type="button" class="btn danger" onclick={onclose}>Discard Changes</button>
+    {/snippet}
+  </Dialog>
+{/if}
+
+{#if askDelete}
+  <Dialog title="Delete Food" onclose={() => (askDelete = false)}>
+    <p class="msg">Delete “{food.name}”? Recipes that use it are re-estimated from the food database. This can't be undone.</p>
+    {#snippet actions()}
+      <button type="button" class="btn" onclick={() => (askDelete = false)}>Keep Food</button>
+      <button type="button" class="btn danger" onclick={remove}>Delete Food</button>
+    {/snippet}
+  </Dialog>
+{/if}
+
 <style>
+  .msg { margin: 0; }
   .ff { display: flex; flex-direction: column; gap: 12px; }
   .fill { display: flex; flex-direction: column; gap: 6px; padding-bottom: 14px; border-bottom: 1px solid var(--rule); }
   .fillrow { display: flex; flex-wrap: wrap; gap: 8px; }

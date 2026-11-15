@@ -26,6 +26,7 @@
   let panel: HTMLElement | undefined = $state();
   let detail: { focusAmount: () => void } | undefined = $state();
   let seq = 0;
+  let gen = $state(0);
 
   // two columns from 1100 px wide; below that the detail opens as a sheet
   const wideQuery = window.matchMedia('(min-width: 1100px)');
@@ -51,7 +52,11 @@
     }
   }
   /** Search again with what is typed (the host calls this after a save). */
-  export function refresh() { search(q); }
+  export function refresh(closeDetail = false) {
+    if (closeDetail) open = null;
+    gen++; // the open food is read again, so an edit shows
+    search(q);
+  }
   function typed(e: Event & { currentTarget: HTMLInputElement }) {
     q = e.currentTarget.value;
     status = null;
@@ -255,7 +260,7 @@
     {#if wide}
       <aside bind:this={panel} class="panel" class:idle={!open} aria-label="Food amounts">
         {#if open}
-          {#key open.key}
+          {#key `${open.key}/${gen}`}
             <FoodDetail bind:this={detail} key={open.key} {us} {onerror} actions={extra} />
           {/key}
         {:else}
@@ -264,7 +269,7 @@
       </aside>
     {:else if open}
       <Dialog wide title={open.name} onclose={closeDetail}>
-        {#key open.key}
+        {#key `${open.key}/${gen}`}
           <FoodDetail bind:this={detail} key={open.key} {us} {onerror} named={false} actions={extra} />
         {/key}
         {#snippet actions()}

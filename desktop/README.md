@@ -26,7 +26,10 @@ Ported so far:
   Deleting a menu has Undo.
 
 - **Settings**: sync folder (and automatic sync every 5 minutes), one-file backup and restore,
-  Version History rollback, My Foods, health tracker export, the Claude inbox, update channel.
+  Version History rollback, health tracker export, the Claude inbox, update channel.
+
+- **Foods**: search the bundled food tables and (on request) Open Food Facts; My Foods (your own
+  foods, typed in or filled from a link, barcode or label photo) are added, edited and deleted here.
 
 On Windows PowerShell, use `npm.cmd` if `npm` is blocked by the script policy.
 
