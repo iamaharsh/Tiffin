@@ -328,6 +328,98 @@ impl Journal {
     }
 }
 
+/// The diary part of a one-file backup: every month file and the profile, as they are on disk.
+/// Phase 4 adds exercise and body records here the same way (they live in the month files).
+#[derive(Clone, Serialize, Deserialize, Debug, Default, PartialEq)]
+#[serde(default)]
+pub struct JournalBundle {
+    pub months: BTreeMap<String, JournalMonth>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub profile: Option<Profile>,
+}
+
+/// Read every month file and the profile straight from disk (not only the ones loaded). A file that can't
+/// be read, or is from a newer build, is left out and its key returned. None when nothing was read, so a
+/// backup of an empty install has no diary section and never offers to replace a real diary.
+pub fn bundle_from_disk(dir: &Path) -> (Option<JournalBundle>, Vec<String>) {
+    let mut b = JournalBundle::default();
+    let mut left_out = vec![];
+    for key in Journal::open(dir.to_path_buf()).months_on_disk() {
+        match read_file::<JournalMonth>(&dir.join(format!("{key}.json"))) {
+            FileRead::Ok(m) => {
+                b.months.insert(key, m);
+            }
+            FileRead::Missing => {}
+            _ => left_out.push(key),
+        }
+    }
+    match read_file::<Profile>(&dir.join("profile.json")) {
+        FileRead::Ok(p) => b.profile = Some(p),
+        FileRead::Missing => {}
+        _ => left_out.push("profile".into()),
+    }
+    ((!b.months.is_empty() || b.profile.is_some()).then_some(b), left_out)
+}
+
+/// Refuse a diary from a backup that could do harm, before anything changes: a month key that isn't
+/// `YYYY-MM` (it would become a file name, so `../../x` is rejected, never cleaned up) or a file from
+/// a newer build (restoring it would drop what this build doesn't know).
+pub fn check_bundle(b: &JournalBundle) -> Result<(), String> {
+    if let Some(bad) = b.months.keys().find(|k| !is_month_key(k)) {
+        return Err(format!("This backup has a diary month with a bad name ({bad}), so nothing was restored."));
+    }
+    if b.months.values().any(|m| m.format > JOURNAL_FORMAT) || b.profile.as_ref().is_some_and(|p| p.format > JOURNAL_FORMAT) {
+        return Err(storage::NEWER_BACKUP.into());
+    }
+    Ok(())
+}
+
+/// Replace the diary in `dir` with the bundle. First every file in `dir` is copied into
+/// `history/restore-<stamp>/` and each copy's size checked; nothing is written if that fails. Then the
+/// bundle's months and profile are written, and months (and the profile) the bundle lacks are removed,
+/// which is safe because they are already in the copy folder. Returns the copy folder.
+pub fn restore_bundle(dir: &Path, b: &JournalBundle) -> Result<PathBuf, String> {
+    check_bundle(b)?;
+    let base = format!("restore-{}", storage::fmt_stamp(now_secs()).replace([':', ' '], "-"));
+    let mut kept = dir.join("history").join(&base);
+    let mut n = 2;
+    while kept.exists() {
+        kept = dir.join("history").join(format!("{base}-{n}"));
+        n += 1;
+    }
+    let no_copy = "Couldn't keep a copy of your current diary, so nothing was restored. Make sure the data folder isn't full, then try again.";
+    let files: Vec<PathBuf> = fs::read_dir(dir).into_iter().flatten().flatten().filter(|e| e.file_type().is_ok_and(|t| t.is_file())).map(|e| e.path()).collect();
+    for f in &files {
+        let to = kept.join(f.file_name().unwrap());
+        let ok = fs::create_dir_all(&kept).and_then(|_| fs::copy(f, &to)).is_ok() && matches!((fs::metadata(f), fs::metadata(&to)), (Ok(a), Ok(c)) if a.len() == c.len());
+        if !ok {
+            return Err(no_copy.into());
+        }
+    }
+    let stopped = |e: String| format!("The diary restore stopped part way: {e}. Your diary as it was before is kept in {}.", kept.display());
+    for (key, m) in &b.months {
+        let text = serde_json::to_string_pretty(m).map_err(|e| stopped(e.to_string()))?;
+        storage::write_atomic(&dir.join(format!("{key}.json")), text.as_bytes(), false).map_err(stopped)?;
+    }
+    if let Some(p) = &b.profile {
+        let text = serde_json::to_string_pretty(p).map_err(|e| stopped(e.to_string()))?;
+        storage::write_atomic(&dir.join("profile.json"), text.as_bytes(), false).map_err(stopped)?;
+    }
+    let mut gone: Vec<String> = Journal::open(dir.to_path_buf()).months_on_disk().into_iter().filter(|m| !b.months.contains_key(m)).collect();
+    if b.profile.is_none() {
+        gone.push("profile".into());
+    }
+    for key in gone {
+        for ext in ["json", "json.bak"] {
+            let f = dir.join(format!("{key}.{ext}"));
+            if f.exists() {
+                fs::remove_file(&f).map_err(|e| stopped(e.to_string()))?;
+            }
+        }
+    }
+    Ok(kept)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

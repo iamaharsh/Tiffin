@@ -3,6 +3,7 @@
 
 use crate::{mutate, replace_library, AppState, Shared};
 use recipe_box::model::{self, Library, MyFood, UpdateChannel};
+use recipe_box::tracker::journal;
 use recipe_box::{cooking, health, importer, inbox, labels, nutrition, selftest, storage};
 use serde::{Deserialize, Serialize};
 use std::path::{Path, PathBuf};
@@ -131,29 +132,38 @@ pub(crate) async fn auto_sync(state: tauri::State<'_, Shared>) -> Result<Option<
     sync_now(state).await.map(Some)
 }
 
-/// One-file backup in Documents\Recipe Box Backups, plus a copy in the sync folder if set.
+/// One-file backup in Documents\Recipe Box Backups, plus a library-only copy in the sync folder if set.
 #[tauri::command]
 pub(crate) async fn backup_now(state: tauri::State<'_, Shared>) -> Result<String, String> {
-    let (lib, photos) = {
+    let (lib, photos, jdir) = {
         let s = state.lock().unwrap();
         backup_parts(&s)?
     };
-    tauri::async_runtime::spawn_blocking(move || {
-        let p = storage::backup_with_photos(&lib, &storage::backups_dir(), Some(&photos)).map_err(|e| format!("Backup failed: {e}"))?;
-        if !lib.settings.sync_folder.is_empty() {
-            let _ = storage::backup_with_photos(&lib, Path::new(&lib.settings.sync_folder), Some(&photos));
-        }
-        Ok(format!("Backed up to {}", p.display()))
-    })
-    .await
-    .map_err(|e| e.to_string())?
+    tauri::async_runtime::spawn_blocking(move || backup_into(&lib, &photos, &jdir, &storage::backups_dir())).await.map_err(|e| e.to_string())?
 }
 
-/// What a backup is made from. Refuses while the library is locked, so a backup of the empty
-/// placeholder of a damaged library can never become the newest backup.
-pub(crate) fn backup_parts(st: &AppState) -> Result<(Library, PathBuf), String> {
+/// What a backup is made from: the library, the photos folder and the journal folder. Refuses while
+/// the library is locked, so a backup of the empty placeholder of a damaged library can never become
+/// the newest backup.
+pub(crate) fn backup_parts(st: &AppState) -> Result<(Library, PathBuf, PathBuf), String> {
     st.store.check_unlocked()?;
-    Ok((st.lib.clone(), storage::photos_dir(&st.store.dir)))
+    Ok((st.lib.clone(), storage::photos_dir(&st.store.dir), journal::journal_dir(&st.store.dir)))
+}
+
+/// Write the full backup (library, photos, diary and profile) into `backups`, and the library-only
+/// copy into the sync folder when one is set. A diary month that can't be read is left out and named.
+fn backup_into(lib: &Library, photos: &Path, journal_dir: &Path, backups: &Path) -> Result<String, String> {
+    let (bundle, left_out) = journal::bundle_from_disk(journal_dir);
+    let p = storage::backup_with_photos(lib, backups, Some(photos), bundle.as_ref()).map_err(|e| format!("Backup failed: {e}"))?;
+    if !lib.settings.sync_folder.is_empty() {
+        // PRIV-01: diary, exercise, body and profile never go to the sync folder
+        let _ = storage::backup_with_photos(lib, Path::new(&lib.settings.sync_folder), Some(photos), None);
+    }
+    let mut msg = format!("Backed up to {}", p.display());
+    if !left_out.is_empty() {
+        msg.push_str(&format!(" These diary months couldn't be read and were left out: {}.", left_out.join(", ")));
+    }
+    Ok(msg)
 }
 
 #[derive(Serialize)]
@@ -176,7 +186,7 @@ pub(crate) fn backups(state: tauri::State<Shared>) -> Vec<Saved> {
     storage::list_backups(&extra)
         .into_iter()
         .take(15)
-        .map(|(p, created, n)| Saved { path: p.display().to_string(), when: storage::fmt_stamp(created), recipes: n, reason: String::new(), favorites: 0 })
+        .map(|(p, created, n, _)| Saved { path: p.display().to_string(), when: storage::fmt_stamp(created), recipes: n, reason: String::new(), favorites: 0 })
         .collect()
 }
 
@@ -213,7 +223,7 @@ pub(crate) fn restore_backup(state: tauri::State<Shared>, path: Option<String>, 
     let file = match (path, text) {
         (Some(p), _) => {
             let p = PathBuf::from(p);
-            let known = storage::list_backups(&sync_dirs(&state.lock().unwrap().lib)).into_iter().any(|(b, _, _)| b == p);
+            let known = storage::list_backups(&sync_dirs(&state.lock().unwrap().lib)).into_iter().any(|(b, _, _, _)| b == p);
             if !known {
                 return Err("That backup isn't in the list any more.".into());
             }
@@ -542,5 +552,56 @@ mod tests {
         assert!(matches!(storage::Store::new(d2.clone(), true).load(), storage::LoadOutcome::Loaded { .. }));
         let _ = std::fs::remove_dir_all(&d);
         let _ = std::fs::remove_dir_all(&d2);
+    }
+
+    /// Every backup file in a folder, newest name last, read back.
+    fn backups_in(dir: &Path) -> Vec<storage::BackupFile> {
+        let mut names: Vec<PathBuf> = std::fs::read_dir(dir).into_iter().flatten().flatten().map(|e| e.path()).filter(|p| p.extension().is_some_and(|x| x == storage::BACKUP_EXT)).collect();
+        names.sort();
+        names.iter().map(|p| storage::read_backup(p).unwrap()).collect()
+    }
+
+    #[test]
+    fn sync_folder_backup_has_no_journal() {
+        use recipe_box::model::Nutrients;
+        use recipe_box::tracker::journal::DiaryEntry;
+        let d = std::env::temp_dir().join(format!("rb-desktop-privsync-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&d);
+        std::fs::create_dir_all(&d).unwrap();
+        let shared = std::sync::Mutex::new(crate::load_state(d.clone()));
+        shared.lock().unwrap().lib.settings.sync_folder = d.join("sync").display().to_string();
+        let sentinel = DiaryEntry { day: "2026-11-13".into(), name: "SENTINEL-DIARY-7731".into(), basis: Nutrients { calories: Some(100.0), ..Default::default() }, ..Default::default() };
+        crate::mutate_journal(&shared, |st| {
+            st.journal.month_mut("2026-11")?.entries.push(sentinel.clone());
+            Ok(())
+        })
+        .unwrap();
+        let parts = || backup_parts(&shared.lock().unwrap()).unwrap();
+        let (lib, photos, jdir) = parts();
+        let msg = backup_into(&lib, &photos, &jdir, &d.join("backups")).unwrap();
+        assert!(msg.starts_with("Backed up to ") && !msg.contains("left out"), "{msg}");
+        let full = std::fs::read_dir(d.join("backups")).unwrap().flatten().next().unwrap().path();
+        let text = std::fs::read_to_string(&full).unwrap();
+        assert!(text.contains("SENTINEL-DIARY-7731") && text.contains("\"journal\""));
+        assert_eq!(storage::read_backup(&full).unwrap().journal.unwrap().months.keys().collect::<Vec<_>>(), vec!["2026-11"]);
+        let synced = std::fs::read_dir(d.join("sync")).unwrap().flatten().next().unwrap().path();
+        let text = std::fs::read_to_string(&synced).unwrap();
+        assert!(!text.contains("SENTINEL-DIARY-7731") && !text.contains("journal"));
+        assert!(storage::read_backup(&synced).unwrap().journal.is_none());
+
+        // a damaged month is left out and named; the backup still happens
+        std::fs::write(d.join("journal").join("2026-10.json"), "{\"entries\": [").unwrap();
+        let msg = backup_into(&lib, &photos, &jdir, &d.join("backups")).unwrap();
+        assert!(msg.contains("2026-10"), "{msg}");
+        let all = backups_in(&d.join("backups"));
+        assert_eq!(all.len(), 2);
+        assert!(all.iter().all(|b| b.journal.as_ref().is_some_and(|j| j.months.keys().collect::<Vec<_>>() == vec!["2026-11"])));
+
+        // no journal files at all: no diary section
+        let e = d.join("empty");
+        let msg = backup_into(&lib, &photos, &e.join("journal"), &e.join("backups")).unwrap();
+        assert!(!msg.contains("left out"));
+        assert!(backups_in(&e.join("backups"))[0].journal.is_none());
+        let _ = std::fs::remove_dir_all(&d);
     }
 }

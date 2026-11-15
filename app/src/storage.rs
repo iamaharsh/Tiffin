@@ -541,6 +541,10 @@ pub struct BackupFile {
     /// Recipe photos (file name → base64 JPEG), so one file restores everything.
     #[serde(default)]
     pub photos: std::collections::BTreeMap<String, String>,
+    /// The food diary and profile. None means the backup has no diary section: it was made before the
+    /// tracker, or it is the library-only copy for the sync folder. Older builds ignore this key.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub journal: Option<crate::tracker::journal::JournalBundle>,
 }
 
 // ---------------- recipe photos ----------------
@@ -672,15 +676,21 @@ pub fn fmt_stamp(secs: u64) -> String {
 
 /// Whole library in one file.
 pub fn backup_to(lib: &Library, dir: &Path) -> Result<PathBuf, String> {
-    backup_with_photos(lib, dir, None)
+    backup_with_photos(lib, dir, None, None)
 }
 
-/// Whole library plus its photos in one file.
-pub fn backup_with_photos(lib: &Library, dir: &Path, photos: Option<&Path>) -> Result<PathBuf, String> {
+/// Whole library plus its photos, and the diary when one is given, in one file. The name is made from the
+/// minute; a second backup in the same minute gets " (2)", " (3)" and so on, so none overwrites another.
+pub fn backup_with_photos(lib: &Library, dir: &Path, photos: Option<&Path>, journal: Option<&crate::tracker::journal::JournalBundle>) -> Result<PathBuf, String> {
     fs::create_dir_all(dir).map_err(|e| e.to_string())?;
     let t = now_secs();
-    let name = format!("Recipe Box backup {}.{}", fmt_stamp(t).replace([':', ' '], "-"), BACKUP_EXT);
-    let path = dir.join(name);
+    let stem = format!("Recipe Box backup {}", fmt_stamp(t).replace([':', ' '], "-"));
+    let mut path = dir.join(format!("{stem}.{BACKUP_EXT}"));
+    let mut n = 2;
+    while path.exists() {
+        path = dir.join(format!("{stem} ({n}).{BACKUP_EXT}"));
+        n += 1;
+    }
     let b = BackupFile {
         kind: "recipe-box-backup".into(),
         app_version: APP_VERSION.into(),
@@ -688,6 +698,7 @@ pub fn backup_with_photos(lib: &Library, dir: &Path, photos: Option<&Path>) -> R
         device: lib.settings.device_name.clone(),
         library: lib.clone(),
         photos: photos.map(|p| collect_photos(lib, p)).unwrap_or_default(),
+        journal: journal.cloned(),
     };
     write_atomic(&path, serde_json::to_string(&b).map_err(|e| e.to_string())?.as_bytes(), false)?;
     Ok(path)
@@ -695,14 +706,20 @@ pub fn backup_with_photos(lib: &Library, dir: &Path, photos: Option<&Path>) -> R
 
 pub fn read_backup(path: &Path) -> Result<BackupFile, String> {
     let t = fs::read_to_string(path).map_err(|e| format!("Can't open the backup: {}", e))?;
-    let b: BackupFile = serde_json::from_str(&t).map_err(|_| "This file isn't a Recipe Box backup.".to_string())?;
+    parse_backup(&t)
+}
+
+/// The text of a backup file → the backup, or "This file isn't a Recipe Box backup.".
+pub fn parse_backup(t: &str) -> Result<BackupFile, String> {
+    let b: BackupFile = serde_json::from_str(t).map_err(|_| "This file isn't a Recipe Box backup.".to_string())?;
     if b.kind != "recipe-box-backup" {
         return Err("This file isn't a Recipe Box backup.".into());
     }
     Ok(b)
 }
 
-pub fn list_backups(extra: &[PathBuf]) -> Vec<(PathBuf, u64, usize)> {
+/// Every backup in the backups folder and the extra folders: path, created, recipe count, and whether it has a diary.
+pub fn list_backups(extra: &[PathBuf]) -> Vec<(PathBuf, u64, usize, bool)> {
     let mut out = vec![];
     let mut dirs = vec![backups_dir()];
     dirs.extend(extra.iter().cloned());
@@ -712,7 +729,7 @@ pub fn list_backups(extra: &[PathBuf]) -> Vec<(PathBuf, u64, usize)> {
             let p = e.path();
             if p.extension().map(|x| x == BACKUP_EXT).unwrap_or(false) {
                 if let Ok(b) = read_backup(&p) {
-                    out.push((p, b.created, b.library.recipes.len()));
+                    out.push((p, b.created, b.library.recipes.len(), b.journal.is_some()));
                 }
             }
         }
@@ -878,13 +895,30 @@ mod tests {
         assert_eq!((saved.width(), saved.height()), (1200, 800));
         let mut lib = Library::default();
         lib.add_recipe(Recipe { name: "Pad Thai".into(), photo: name.clone(), ..Default::default() });
-        let p = backup_with_photos(&lib, &dir.join("bk"), Some(&photos)).unwrap();
+        let p = backup_with_photos(&lib, &dir.join("bk"), Some(&photos), None).unwrap();
         let b = read_backup(&p).unwrap();
         assert_eq!(b.photos.len(), 1);
         let other = dir.join("restored");
         assert_eq!(restore_photos(&b, &other), 1);
         assert!(other.join(&name).exists());
         assert!(save_photo_bytes(b"not a picture", &photos, "x").is_err());
+        let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn two_backups_in_one_minute_both_survive() {
+        let dir = std::env::temp_dir().join(format!("rb-twobk-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&dir);
+        let mut lib = Library::default();
+        lib.add_recipe(Recipe { name: "One".into(), ..Default::default() });
+        let a = backup_to(&lib, &dir).unwrap();
+        lib.add_recipe(Recipe { name: "Two".into(), ..Default::default() });
+        let b = backup_to(&lib, &dir).unwrap();
+        assert_ne!(a, b);
+        assert_eq!(read_backup(&a).unwrap().library.recipes.len(), 1);
+        assert_eq!(read_backup(&b).unwrap().library.recipes.len(), 2);
+        assert!(!list_backups(&[dir.clone()]).is_empty());
+        assert!(parse_backup("{}").is_err() && parse_backup(&fs::read_to_string(&a).unwrap()).unwrap().journal.is_none());
         let _ = fs::remove_dir_all(&dir);
     }
 
