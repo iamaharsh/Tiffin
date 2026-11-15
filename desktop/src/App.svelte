@@ -18,6 +18,7 @@
   import ReviewPage from './lib/ReviewPage.svelte';
   import GroceriesPage from './lib/GroceriesPage.svelte';
   import PantryPage from './lib/PantryPage.svelte';
+  import FoodsPage from './lib/FoodsPage.svelte';
   import MealsPage from './lib/MealsPage.svelte';
   import MenusPage from './lib/MenusPage.svelte';
   import SettingsPage from './lib/SettingsPage.svelte';
@@ -36,6 +37,7 @@
   let search = $state('');
   let sort = $state(Number(remembered('sort') ?? -1));
   let mode: 'grid' | 'list' = $state(remembered('mode') === 'list' ? 'list' : 'grid');
+  let foodUnits: 'metric' | 'us' = $state(remembered('foodUnits') === 'us' ? 'us' : 'metric');
   let cards: Card[] = $state([]);
   let entering = $state(true);
   let open: Detail | null = $state(null);
@@ -382,7 +384,7 @@
   }
 
   $effect(() => { refresh(); });
-  $effect(() => { if (sort >= 0) remember('sort', String(sort)); remember('mode', mode); });
+  $effect(() => { if (sort >= 0) remember('sort', String(sort)); remember('mode', mode); remember('foodUnits', foodUnits); });
   setTimeout(() => (entering = false), 900);
 </script>
 
@@ -456,6 +458,8 @@
       <MenusPage today={ov.today} onopen={openById} onerror={fail} onnote={note} />
     {:else if section === 'pantry'}
       <PantryPage onerror={fail} onnote={note} />
+    {:else if section === 'foods'}
+      <FoodsPage bind:units={foodUnits} onerror={fail} onnote={note} />
     {:else if section !== 'recipes'}
       <!-- a page whose data hasn't loaded yet shows nothing, rather than falling through to the recipe list -->
     {:else}
@@ -636,7 +640,6 @@
   }
   .count { font-size: 16px; color: var(--ink-3); white-space: nowrap; }
   .tools { display: flex; align-items: center; gap: 10px; }
-  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
   .sort, .search {
     display: flex;

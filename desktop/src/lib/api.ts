@@ -46,7 +46,7 @@ export type Draft = {
   difficulty: string; source: string; source_url: string; video_url: string; categories: string[];
   description: string; ingredients: string; directions: string; notes: string; photo: string; photo_seed: number;
 };
-export type Section = 'recipes' | 'browser' | 'groceries' | 'pantry' | 'meals' | 'menus' | 'settings';
+export type Section = 'recipes' | 'browser' | 'groceries' | 'pantry' | 'foods' | 'meals' | 'menus' | 'settings';
 export type Units = 'original' | 'metric' | 'us';
 
 export const overview = () => invoke<Overview>('overview');

@@ -19,6 +19,7 @@
     ['recipes', 'Recipes', 'book'],
     ['groceries', 'Groceries', 'cart'],
     ['pantry', 'Pantry', 'jar'],
+    ['foods', 'Foods', 'flame'],
     ['meals', 'Meals', 'calendar'],
     ['menus', 'Menus', 'menu'],
     ['browser', 'Browser', 'globe'],

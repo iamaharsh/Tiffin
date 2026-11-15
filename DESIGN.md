@@ -25,6 +25,7 @@ colors:
   tile-browser: "#2F7DE1"
   tile-groceries: "#2E9E5B"
   tile-pantry: "#C98500"
+  tile-foods: "#6A9A1F"
   tile-meals: "#8E5BD9"
   tile-menus: "#D6336C"
   label-saffron: "#946300"
@@ -137,7 +138,7 @@ The classic egui window in `app/` still works but is frozen; nothing new is desi
 Teal (`#1F6F66`) is the only colour that means "you can press this": primary buttons, the selected sidebar row and Settings tab, links, focus rings and checkboxes. In dark mode, teal text lifts to `#5FB8AC`.
 
 ### Section tiles
-Each section owns a bright tile colour (Recipes paprika, Browser blue, Groceries green, Pantry amber, Meals violet, Menus pink). Tiles appear as the small rounded square behind the sidebar icon, as the big tile heading an empty page, and as that section's own marks: grocery ticks are green, pantry jars are amber. Tile colours are never used for generic buttons.
+Each section owns a bright tile colour (Recipes paprika, Browser blue, Groceries green, Pantry amber, Foods green-olive (#6A9A1F, the same in dark), Meals violet, Menus pink). Tiles appear as the small rounded square behind the sidebar icon, as the big tile heading an empty page, and as that section's own marks: grocery ticks are green, pantry jars are amber. Tile colours are never used for generic buttons.
 
 ### Label colours
 Ten spice colours (saffron, paprika, sage, indigo, cinnamon, sumac, plum, pepper, ocean, olive) are assigned to top-level categories and follow a recipe everywhere: the category chip on its card, the swatch in the sidebar, the bar on a meal in the calendar, the dot beside a grocery item. In dark mode, label text is lifted toward white (`--label-lift: 45%`) to stay readable.
@@ -164,7 +165,7 @@ Segoe UI Variable throughout: Display optical size for headings and card titles,
 
 ## Layout
 
-A light sidebar (244px) on the left: the six section tiles at the top, then Library views, pinned recipes and the category tree, with Settings at the foot. The page scrolls on its own to the right of it. Content pages cap their reading width (760–860px) and centre; grids fill the width with 172px-minimum cards. Below 900px wide, secondary columns drop away instead of squeezing.
+A light sidebar (244px) on the left: the seven section tiles at the top, then Library views, pinned recipes and the category tree, with Settings at the foot. The page scrolls on its own to the right of it. Content pages cap their reading width (760–860px) and centre; grids fill the width with 172px-minimum cards. Below 900px wide, secondary columns drop away instead of squeezing.
 
 On Windows 11 the window has a Mica backdrop. The sidebar is 62% opaque so Mica shows through it; the page itself stays solid. With "reduce transparency" on, or on older Windows, everything stays opaque.
 
