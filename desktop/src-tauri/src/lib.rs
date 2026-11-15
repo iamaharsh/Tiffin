@@ -347,6 +347,12 @@ pub(crate) fn mutate<T>(state: &Shared, f: impl FnOnce(&mut AppState) -> Result<
 /// then unlocks and saves. The damaged file is overwritten only because its copy exists, and it
 /// never reaches `.bak` (the save gate sees the copied stamp).
 pub(crate) fn replace_library<T>(state: &Shared, f: impl FnOnce(&mut AppState) -> Result<T, String>) -> Result<T, String> {
+    replace_library_then(state, f, |_| Ok(()))
+}
+
+/// [`replace_library`] plus a step that runs only after the library file was saved, under the same lock
+/// (a restore replaces the diary here, so a failed library save can't leave the diary replaced and the library not).
+pub(crate) fn replace_library_then<T>(state: &Shared, f: impl FnOnce(&mut AppState) -> Result<T, String>, after: impl FnOnce(&mut AppState) -> Result<(), String>) -> Result<T, String> {
     // Not through mutate on purpose: mutate refuses while the library is damaged and this is the
     // only way out of that state. It keeps mutate's single lock and gated save.
     let mut guard = state.lock().unwrap();
@@ -357,6 +363,7 @@ pub(crate) fn replace_library<T>(state: &Shared, f: impl FnOnce(&mut AppState) -
     st.store.clear_damage();
     st.undo = None;
     st.store.save(&st.lib)?;
+    after(st)?;
     Ok(out)
 }
 

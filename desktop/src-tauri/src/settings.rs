@@ -1,7 +1,7 @@
 //! Settings: sync, backup and restore, Version History, My Foods, health trackers, the Claude
 //! inbox and app info. Same rules as the classic Settings window.
 
-use crate::{mutate, replace_library, AppState, Shared};
+use crate::{mutate, replace_library, replace_library_then, AppState, Shared};
 use recipe_box::model::{self, Library, MyFood, UpdateChannel};
 use recipe_box::tracker::journal;
 use recipe_box::{cooking, health, importer, inbox, labels, nutrition, selftest, storage};
@@ -280,13 +280,8 @@ fn restore_file(state: &Shared, file: &Path, everything: bool, backups: &Path) -
                 .map_err(|e| format!("Couldn't back up your current library and diary first, so nothing was restored: {e}"))?;
         }
     }
-    replace_library(state, |st| {
+    replace_library_then(state, |st| {
         st.store.snapshot(&st.lib, "before restore")?;
-        if let Some(j) = diary {
-            let dir = journal::journal_dir(&st.store.dir);
-            journal::restore_bundle(&dir, j)?;
-            st.journal = journal::Journal::open(dir);
-        }
         let device = st.lib.settings.device_name.clone();
         storage::restore_photos(&b, &storage::photos_dir(&st.store.dir));
         st.lib = b.library.clone();
@@ -295,6 +290,14 @@ fn restore_file(state: &Shared, file: &Path, everything: bool, backups: &Path) -
         settle(st);
         let n = st.lib.recipes.len();
         Ok(if diary.is_some() { format!("Restored {n} recipes and your food diary. A backup of how things were before is in the list.") } else { format!("Restored {n} recipes") })
+    }, |st| {
+        // after the library is saved: if the library can't be saved the diary is still untouched
+        if let Some(j) = diary {
+            let dir = journal::journal_dir(&st.store.dir);
+            journal::restore_bundle(&dir, j).map_err(|e| format!("Your recipes were restored, but the diary was not. {e}"))?;
+            st.journal = journal::Journal::open(dir);
+        }
+        Ok(())
     })
 }
 
@@ -745,6 +748,19 @@ mod tests {
         assert_eq!(saved[0].journal.as_ref().unwrap().months.keys().collect::<Vec<_>>(), vec!["2026-10", "2026-11"]);
         // the open diary reads the restored month
         assert_eq!(shared.lock().unwrap().journal.month("2026-11").unwrap().entries[0].name, "C");
+        let _ = std::fs::remove_dir_all(&d);
+    }
+
+    #[test]
+    fn a_failed_library_save_leaves_the_diary_alone() {
+        let (d, shared) = state_in("restore-save-fails");
+        log(&shared, "2026-11", "B");
+        let before = journal_files(&d);
+        let p = storage::backup_with_photos(&model::sample_library(model::today()), &d.join("src"), None, Some(&bundle(&[("2026-11", "C")]))).unwrap();
+        std::fs::create_dir_all(d.join("library.tmp")).unwrap(); // the library's temp file can't be created
+        assert!(restore_file(&shared, &p, true, &d.join("backups")).is_err());
+        assert_eq!(journal_files(&d), before, "the diary was not replaced");
+        assert!(restore_copies(&d).is_empty());
         let _ = std::fs::remove_dir_all(&d);
     }
 
