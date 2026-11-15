@@ -13,6 +13,10 @@ use crate::ingredients;
 use crate::model::{MyFood, Nutrients};
 use crate::nutrition::{self, DbFood};
 
+pub mod portions;
+
+use portions::Unit;
+
 /// Most rows one search returns.
 pub const MAX_RESULTS: usize = 50;
 
@@ -265,6 +269,80 @@ fn online_row(f: &OnlineFood) -> FoodRow {
     row(format!("off:{}", f.code), &f.name, &f.brands, "Open Food Facts", &f.per100, "per 100 g".into())
 }
 
+// ---------------------------------------------------------------------------------------------
+// One food: units, amount, nutrients
+
+const GONE: &str = "That food isn't in the list any more.";
+const BAD_UNIT: &str = "That unit doesn't work for this food.";
+const BAD_AMOUNT: &str = "Enter an amount of 0 or more.";
+
+/// A food opened in the detail panel: the units it supports and where it starts (D-13, D-14).
+#[derive(Serialize, Clone, Debug)]
+pub struct FoodDetail {
+    pub key: String,
+    pub name: String,
+    pub brand: String,
+    pub tag: &'static str,
+    pub online: bool,
+    pub suspect: bool,
+    pub units: Vec<Unit>,
+    /// The unit it opens in: its own serving when it has one, otherwise grams.
+    pub unit: String,
+    /// The amount it opens at: 1 serving or 100 g.
+    pub amount: f32,
+    #[serde(skip)]
+    pub per100: Nutrients,
+}
+
+/// What an amount of a food weighs and holds. `None` is "not reported" (shown as "–"), never 0.
+#[derive(Serialize, Clone, Debug, PartialEq)]
+pub struct Amount {
+    /// The amount in the asked unit after the crate's rounding; the window writes it into the box only after a unit change.
+    pub amount: Option<f32>,
+    pub grams: Option<f32>,
+    pub nutrients: Nutrients,
+}
+
+/// The field that blocks saving a My Food and why (the sentences are from UI-SPEC section 6).
+#[derive(Serialize, Clone, Debug, PartialEq)]
+pub struct FoodProblem {
+    /// A `MyFood` / `Nutrients` key name (`name`, `serving_g`, `calories`, ...) so the form can find its box.
+    pub field: &'static str,
+    pub message: &'static str,
+}
+
+/// The My Food form's live line: per 100 g, two warnings that do not block a save, and what does.
+#[derive(Serialize, Clone, Debug, PartialEq)]
+pub struct Preview {
+    pub per100: Option<Nutrients>,
+    /// Protein, carbs and fat add up to more than the serving weighs.
+    pub heavy: bool,
+    /// More than 900 kcal per 100 g.
+    pub dense: bool,
+    pub problem: Option<FoodProblem>,
+}
+
+pub fn detail(key: &str, mine: &[MyFood], online: &[OnlineFood], us: bool) -> Result<FoodDetail, String> {
+    let _ = (key, mine, online, us);
+    unimplemented!()
+}
+
+/// `amount` of `unit`, or, when `from` names another unit, the amount typed in `from` converted to `unit` keeping the weight.
+pub fn amount(d: &FoodDetail, amount: Option<f32>, unit: &str, from: Option<&str>) -> Result<Amount, String> {
+    let _ = (d, amount, unit, from);
+    unimplemented!()
+}
+
+pub fn check_food(f: &MyFood) -> Result<(), FoodProblem> {
+    let _ = f;
+    unimplemented!()
+}
+
+pub fn preview(f: &MyFood) -> Preview {
+    let _ = f;
+    unimplemented!()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -371,6 +449,162 @@ mod tests {
         let n = Nutrients { calories: Some(164.6), protein_g: Some(31.04), fat_g: Some(3.57), sodium_mg: Some(437.6), ..Default::default() };
         let d = display(&n);
         assert_eq!((d.calories, d.protein_g, d.fat_g, d.sodium_mg, d.sugar_g), (Some(165.0), Some(31.0), Some(3.6), Some(438.0), None));
+    }
+
+    fn ids(d: &FoodDetail) -> Vec<&str> {
+        d.units.iter().map(|u| u.id.as_str()).collect()
+    }
+
+    fn db_detail(name: &str, us: bool) -> FoodDetail {
+        let f = nutrition::db_foods().iter().find(|f| f.name == name).unwrap_or_else(|| panic!("no food {name}"));
+        detail(&format!("db:{}", f.id), &[], &[], us).unwrap()
+    }
+
+    fn whey() -> MyFood {
+        MyFood { per_serving: Nutrients { calories: Some(120.0), protein_g: Some(24.0), ..Default::default() }, ..my(1, "Whey") }
+    }
+
+    fn my_detail(f: &MyFood) -> FoodDetail {
+        detail(&format!("my:{}", f.id), &[f.clone()], &[], false).unwrap()
+    }
+
+    #[test]
+    fn portions_hide_unsupported_units() {
+        let foods = nutrition::db_foods();
+        let one = |f: &DbFood| detail(&format!("db:{}", f.id), &[], &[], false).unwrap();
+        let bare = foods.iter().find(|f| f.density.is_none() && f.counts.is_empty()).unwrap();
+        assert_eq!(ids(&one(bare)), ["g", "oz"]);
+        let dense = foods.iter().find(|f| f.density.is_some() && f.counts.is_empty()).unwrap();
+        assert_eq!(ids(&one(dense)), ["g", "ml", "tbsp", "cup", "oz"]);
+        assert!(ids(&db_detail("Egg, whole, raw, fresh", false)).contains(&"piece:each"));
+        let d = my_detail(&whey());
+        assert_eq!(ids(&d), ["g", "serving", "oz"]);
+        assert_eq!(d.units[1].label, "1 scoop (31 g)");
+        let d = my_detail(&MyFood { piece: "slice".into(), piece_g: 28.0, ..whey() });
+        assert_eq!(ids(&d), ["g", "serving", "piece:slice", "oz"]);
+        assert_eq!(d.units[2].label, "slice (28 g)");
+        let d = my_detail(&MyFood { serving_ml: 30.0, ..whey() });
+        assert_eq!(ids(&d), ["g", "ml", "serving", "tbsp", "cup", "oz"]);
+        assert!((d.units[1].grams - 31.0 / 30.0).abs() < 1e-4);
+        // a serving without a weight has no serving unit and no per-100 g values
+        let d = my_detail(&MyFood { serving_g: 0.0, ..whey() });
+        assert_eq!(ids(&d), ["g", "oz"]);
+        assert_eq!(d.per100, Nutrients::default());
+    }
+
+    #[test]
+    fn unit_order_follows_metric_or_us() {
+        let pieces = vec![("slice".to_string(), 28.0)];
+        let order = |us| portions::units(Some(("1 scoop", 31.0)), Some(1.0), &pieces, us).into_iter().map(|u| u.id).collect::<Vec<_>>();
+        assert_eq!(order(false), ["g", "ml", "serving", "piece:slice", "tbsp", "cup", "oz"]);
+        assert_eq!(order(true), ["oz", "cup", "tbsp", "g", "ml", "serving", "piece:slice"]);
+    }
+
+    #[test]
+    fn default_amount_is_the_serving_or_100_g() {
+        let d = db_detail("Egg, whole, raw, fresh", false);
+        assert_eq!((d.unit.as_str(), d.amount), ("g", 100.0));
+        let d = my_detail(&whey());
+        assert_eq!((d.unit.as_str(), d.amount), ("serving", 1.0));
+        let o = OnlineFood { code: "9".into(), name: "Bar".into(), serving: "1 bar".into(), serving_g: 40.0, ..Default::default() };
+        let d = detail("off:9", &[], &[o.clone()], false).unwrap();
+        assert_eq!((d.unit.as_str(), d.amount, d.online), ("serving", 1.0, true));
+        let d = detail("off:9", &[], &[OnlineFood { serving_g: 0.0, ..o }], false).unwrap();
+        assert_eq!((d.unit.as_str(), d.amount), ("g", 100.0));
+        for key in ["db:nope", "my:7", "zzz"] {
+            assert_eq!(detail(key, &[], &[], false).unwrap_err(), "That food isn't in the list any more.");
+        }
+    }
+
+    #[test]
+    fn amount_counts_servings_and_keeps_unknown() {
+        let m = whey();
+        let d = my_detail(&m);
+        let a = amount(&d, Some(2.0), "serving", None).unwrap();
+        assert_eq!((a.amount, a.grams), (Some(2.0), Some(62.0)));
+        assert_eq!(a.nutrients, display(&m.per_serving.scaled(2.0)));
+        assert_eq!((a.nutrients.calories, a.nutrients.fat_g), (Some(240.0), None));
+        assert_eq!(amount(&d, Some(1.0), "oz", None).unwrap().grams, Some(28.3));
+    }
+
+    #[test]
+    fn zero_or_empty_amount_is_all_unknown_and_negative_is_refused() {
+        let d = my_detail(&whey());
+        for a in [None, Some(0.0)] {
+            let r = amount(&d, a, "g", None).unwrap();
+            assert_eq!((r.grams, r.nutrients), (None, Nutrients::default()));
+        }
+        for bad in [-1.0, f32::NAN, f32::INFINITY] {
+            assert_eq!(amount(&d, Some(bad), "g", None).unwrap_err(), "Enter an amount of 0 or more.");
+        }
+        let no = "That unit doesn't work for this food.";
+        assert_eq!(amount(&d, Some(1.0), "cup", None).unwrap_err(), no);
+        assert_eq!(amount(&d, Some(1.0), "g", Some("cup")).unwrap_err(), no);
+    }
+
+    #[test]
+    fn changing_unit_keeps_the_weight() {
+        let d = db_detail("Egg, whole, raw, fresh", false);
+        let a = amount(&d, Some(100.0), "oz", Some("g")).unwrap();
+        assert_eq!((a.amount, a.grams), (Some(3.5), Some(99.2)));
+        let d = my_detail(&whey());
+        let a = amount(&d, Some(62.0), "serving", Some("g")).unwrap();
+        assert_eq!((a.amount, a.grams), (Some(2.0), Some(62.0)));
+        for from in [None, Some("g")] {
+            assert_eq!(amount(&d, Some(3.14), "g", from).unwrap().amount, Some(3.1));
+        }
+    }
+
+    #[test]
+    fn one_cup_agrees_with_the_recipe_estimate() {
+        let r = nutrition::calculate(&crate::model::Recipe { ingredients: "1 cup whole milk".into(), ..Default::default() });
+        let name = r.lines[0].matched.clone().expect("whole milk matched");
+        let a = amount(&db_detail(&name, false), Some(1.0), "cup", None).unwrap();
+        let (got, est) = (a.nutrients.calories.unwrap(), r.total.calories);
+        assert!((got - est).abs() / est < 0.02, "1 cup is {got} kcal, the recipe estimate {est}");
+    }
+
+    #[test]
+    fn my_food_preview_per_100_g_and_warnings() {
+        let p = preview(&whey());
+        assert_eq!(p.per100, Some(Nutrients { calories: Some(387.0), protein_g: Some(77.4), ..Default::default() }));
+        assert_eq!((p.heavy, p.dense, p.problem), (false, false, None));
+        assert_eq!(preview(&MyFood { serving_g: 0.0, ..whey() }).per100, None);
+        assert_eq!(preview(&MyFood { per_serving: Nutrients::default(), ..whey() }).per100, None);
+        let heavy = MyFood { per_serving: Nutrients { calories: Some(100.0), protein_g: Some(20.0), carbs_g: Some(15.0), fat_g: Some(6.0), ..Default::default() }, ..whey() };
+        assert!(preview(&heavy).heavy);
+        let dense = MyFood { per_serving: Nutrients { calories: Some(400.0), ..Default::default() }, ..whey() };
+        let p = preview(&dense);
+        assert!(p.dense && !p.heavy);
+        assert!(p.problem.is_none(), "warnings do not block a save");
+    }
+
+    #[test]
+    fn my_food_check_names_the_field() {
+        let field = |f: MyFood| {
+            let e = check_food(&f).unwrap_err();
+            assert_eq!(preview(&f).problem, Some(e.clone()), "preview carries the same problem");
+            (e.field, e.message)
+        };
+        let both = "Add both the piece name and its weight, or leave both empty.";
+        let neg = "Nutrition numbers can't be negative.";
+        assert_eq!(field(MyFood { name: "  ".into(), ..whey() }), ("name", "Give this food a name."));
+        for g in [0.0, f32::NAN] {
+            assert_eq!(field(MyFood { serving_g: g, ..whey() }), ("serving_g", "Enter the serving weight in grams, from the label."));
+        }
+        assert_eq!(field(MyFood { per_serving: Nutrients::default(), ..whey() }), ("calories", "Enter the calories for one serving."));
+        assert_eq!(field(MyFood { piece: "slice".into(), ..whey() }), ("piece_g", both));
+        assert_eq!(field(MyFood { piece_g: 28.0, ..whey() }), ("piece", both));
+        let mut f = whey();
+        f.per_serving.protein_g = Some(-1.0);
+        assert_eq!(field(f), ("protein_g", neg));
+        assert_eq!(field(MyFood { serving_ml: f32::INFINITY, ..whey() }), ("serving_ml", neg));
+        // several problems: the first in form order
+        assert_eq!(field(MyFood { name: "".into(), serving_g: 0.0, ..whey() }).0, "name");
+        assert_eq!(field(MyFood { serving_g: 0.0, per_serving: Nutrients::default(), ..whey() }).0, "serving_g");
+        let ok = MyFood { per_serving: Nutrients { calories: Some(120.0), ..Default::default() }, ..whey() };
+        assert_eq!(check_food(&ok), Ok(()));
+        assert_eq!(preview(&ok).problem, None);
     }
 
     #[test]
