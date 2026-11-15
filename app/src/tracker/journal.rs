@@ -2,9 +2,10 @@
 //! kept beside the library. Tracker data never goes into library.json, so a diary change never
 //! rewrites the recipes and a recipe change never rewrites the diary.
 
-use crate::model::{MealType, Nutrients};
-use crate::storage;
+use crate::model::{now_secs, MealType, Nutrients};
+use crate::storage::{self, Problem};
 use crate::tracker::day::is_month_key;
+use serde::de::DeserializeOwned;
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
@@ -91,36 +92,120 @@ pub fn journal_dir(data_dir: &Path) -> PathBuf {
     data_dir.join("journal")
 }
 
-/// Month files are read when first asked for and written when changed.
+/// At most one history snapshot of a journal file per this many seconds (6 hours).
+pub const JOURNAL_SNAPSHOT_GAP: u64 = 6 * 3600;
+/// Snapshots kept per file in `journal/history`; the oldest go first.
+pub const JOURNAL_SNAPSHOTS_KEPT: usize = 28;
+
+/// Month files are read when first asked for and written when changed. Each file guards itself: a
+/// damaged or newer one is locked alone (see [`Journal::problems`]), so the others keep working.
+/// The journal never touches the library's own lock.
 pub struct Journal {
     dir: PathBuf,
     months: BTreeMap<String, JournalMonth>,
     dirty: BTreeSet<String>,
     profile: Option<Profile>,
     profile_dirty: bool,
+    /// Files that can't be changed, by key ("2026-11" or "profile").
+    problems: Vec<(String, Problem)>,
+    /// Files opened from their `.bak`, with the kept copy of the damaged file (None when it was missing).
+    pub recovered: Vec<(String, Option<PathBuf>)>,
+    /// When each file last got a history snapshot, by key.
+    last_snapshot: BTreeMap<String, u64>,
+}
+
+/// What reading one journal file found.
+enum FileRead<T> {
+    Missing,
+    Ok(T),
+    Bad,
+    /// `format` above [`JOURNAL_FORMAT`]; holds the version that wrote it.
+    TooNew(String),
+}
+
+fn read_file<T: DeserializeOwned>(path: &Path) -> FileRead<T> {
+    match fs::read(path) {
+        Ok(bytes) => match storage::newer_than(&bytes, JOURNAL_FORMAT) {
+            Some(found) => FileRead::TooNew(found),
+            None => serde_json::from_slice(&bytes).map_or(FileRead::Bad, FileRead::Ok),
+        },
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => FileRead::Missing,
+        Err(_) => FileRead::Bad,
+    }
 }
 
 impl Journal {
     /// A journal over a folder. Reads nothing.
     pub fn open(dir: PathBuf) -> Journal {
-        Journal { dir, months: BTreeMap::new(), dirty: BTreeSet::new(), profile: None, profile_dirty: false }
+        Journal { dir, months: BTreeMap::new(), dirty: BTreeSet::new(), profile: None, profile_dirty: false, problems: vec![], recovered: vec![], last_snapshot: BTreeMap::new() }
     }
 
     fn path(&self, key: &str) -> PathBuf {
         self.dir.join(format!("{key}.json"))
     }
 
-    fn load<T: serde::de::DeserializeOwned>(&self, key: &str, fresh: T) -> Result<T, String> {
-        match fs::read(self.path(key)) {
-            Ok(bytes) => serde_json::from_slice(&bytes).map_err(|e| format!("Can't read {key}.json: {e}")),
-            Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(fresh),
-            Err(e) => Err(format!("Can't read {key}.json: {e}")),
+    /// The files that are locked, by key ("2026-11" or "profile"), with why.
+    pub fn problems(&self) -> &[(String, Problem)] {
+        &self.problems
+    }
+
+    fn locked(&self, key: &str) -> Option<&Problem> {
+        self.problems.iter().find(|(k, _)| k == key).map(|(_, p)| p)
+    }
+
+    /// Lock one file and give the sentence for refusing a change to it.
+    fn lock(&mut self, key: &str, p: Problem) -> String {
+        let said = p.refusal().to_string();
+        self.problems.push((key.into(), p));
+        said
+    }
+
+    /// Read one file the way the library is read: a good file is used; a newer one locks; a damaged one is
+    /// copied aside first and then the `.bak` is used if it reads; otherwise it locks. `fresh` is for a file that doesn't exist.
+    fn load<T: DeserializeOwned>(&mut self, key: &str, fresh: T) -> Result<T, String> {
+        let main = self.path(key);
+        let bak = main.with_extension("json.bak");
+        let too_new = |found| Problem::TooNew { found, partial: false };
+        match read_file::<T>(&main) {
+            FileRead::Ok(v) => Ok(v),
+            FileRead::TooNew(found) => Err(self.lock(key, too_new(found))), // never read or touch the .bak
+            FileRead::Missing => match read_file::<T>(&bak) {
+                FileRead::Ok(v) => {
+                    self.recovered.push((key.into(), None));
+                    Ok(v)
+                }
+                FileRead::Missing => Ok(fresh),
+                FileRead::TooNew(found) => Err(self.lock(key, too_new(found))),
+                FileRead::Bad => {
+                    let kept = storage::quarantine(&bak).ok();
+                    Err(self.lock(key, Problem::Damaged { file: bak, kept }))
+                }
+            },
+            FileRead::Bad => {
+                let kept = storage::quarantine(&main).ok();
+                match read_file::<T>(&bak) {
+                    FileRead::Ok(v) if kept.is_some() => {
+                        self.recovered.push((key.into(), kept));
+                        Ok(v)
+                    }
+                    FileRead::TooNew(found) => Err(self.lock(key, too_new(found))),
+                    other => {
+                        if matches!(other, FileRead::Bad) {
+                            let _ = storage::quarantine(&bak);
+                        }
+                        Err(self.lock(key, Problem::Damaged { file: main, kept }))
+                    }
+                }
+            }
         }
     }
 
     fn ensure_month(&mut self, m: &str) -> Result<(), String> {
         if !is_month_key(m) {
             return Err(format!("\"{m}\" isn't a valid month (use YYYY-MM)."));
+        }
+        if let Some(p) = self.locked(m) {
+            return Err(p.refusal().into());
         }
         if !self.months.contains_key(m) {
             let month = self.load(m, JournalMonth { month: m.into(), ..Default::default() })?;
@@ -129,7 +214,7 @@ impl Journal {
         Ok(())
     }
 
-    /// One month for reading; an empty month when there is no file yet.
+    /// One month for reading; an empty month when there is no file yet. Err while that month's file is locked.
     pub fn month(&mut self, m: &str) -> Result<&JournalMonth, String> {
         self.ensure_month(m)?;
         Ok(&self.months[m])
@@ -142,8 +227,11 @@ impl Journal {
         Ok(self.months.get_mut(m).unwrap())
     }
 
-    /// The profile for changing; marked changed.
+    /// The profile for changing; marked changed. Err while profile.json is locked.
     pub fn profile_mut(&mut self) -> Result<&mut Profile, String> {
+        if let Some(p) = self.locked("profile") {
+            return Err(p.refusal().into());
+        }
         if self.profile.is_none() {
             self.profile = Some(self.load("profile", Profile::default())?);
         }
@@ -151,18 +239,92 @@ impl Journal {
         Ok(self.profile.as_mut().unwrap())
     }
 
-    /// Write every changed month and the profile (atomically, keeping a `.bak` of the file replaced).
+    /// Write every changed month and the profile. Each file is read again first, so what is on disk
+    /// now decides how it is replaced (see [`Journal::save_key`]). A file that fails stays changed and
+    /// the others are still written; the first error is returned.
     pub fn save_dirty(&mut self) -> Result<(), String> {
-        for m in std::mem::take(&mut self.dirty) {
-            let text = serde_json::to_string_pretty(&self.months[&m]).map_err(|e| e.to_string())?;
-            storage::write_atomic(&self.path(&m), text.as_bytes(), true)?;
+        let mut first_err = None;
+        let mut jobs = vec![];
+        for m in &self.dirty {
+            jobs.push((m.clone(), serde_json::to_string_pretty(&self.months[m]).map_err(|e| e.to_string())?));
+        }
+        for (key, text) in jobs {
+            let r = self.save_key::<JournalMonth>(&key, &text);
+            if r.is_ok() || self.locked(&key).is_some() {
+                self.dirty.remove(&key);
+            }
+            first_err = first_err.or(r.err());
         }
         if self.profile_dirty {
             let text = serde_json::to_string_pretty(self.profile.as_ref().unwrap()).map_err(|e| e.to_string())?;
-            storage::write_atomic(&self.path("profile"), text.as_bytes(), true)?;
-            self.profile_dirty = false;
+            let r = self.save_key::<Profile>("profile", &text);
+            if r.is_ok() || self.locked("profile").is_some() {
+                self.profile_dirty = false;
+            }
+            first_err = first_err.or(r.err());
         }
-        Ok(())
+        first_err.map_or(Ok(()), Err)
+    }
+
+    /// The gate in front of one file. A good file gets a history snapshot if one is due and is rotated into
+    /// `.bak`; a file found unreadable is copied aside first and never rotated (or nothing is written);
+    /// a file from a newer build is locked and left exactly as it is.
+    fn save_key<T: DeserializeOwned>(&mut self, key: &str, text: &str) -> Result<(), String> {
+        let path = self.path(key);
+        let keep_bak = match read_file::<T>(&path) {
+            FileRead::Missing => false,
+            FileRead::Ok(_) => {
+                self.snapshot_if_due(key, &path);
+                true
+            }
+            FileRead::Bad => {
+                storage::quarantine(&path)?; // Err(NO_SAFETY_COPY): the file stays as it is and the change stays pending
+                false
+            }
+            FileRead::TooNew(found) => return Err(self.lock(key, Problem::TooNew { found, partial: false })),
+        };
+        storage::write_atomic(&path, text.as_bytes(), keep_bak)
+    }
+
+    /// Copy the good file to `history/<key>-<secs>.json` once per [`JOURNAL_SNAPSHOT_GAP`], then drop the
+    /// oldest beyond [`JOURNAL_SNAPSHOTS_KEPT`]. Best effort: a history folder that can't be written doesn't stop the diary.
+    fn snapshot_if_due(&mut self, key: &str, path: &Path) {
+        let now = now_secs();
+        if self.last_snapshot.get(key).is_some_and(|t| now.saturating_sub(*t) < JOURNAL_SNAPSHOT_GAP) {
+            return;
+        }
+        self.last_snapshot.insert(key.into(), now);
+        let hist = self.dir.join("history");
+        if let Ok(bytes) = fs::read(path) {
+            let _ = storage::write_atomic(&hist.join(format!("{key}-{now}.json")), &bytes, false);
+        }
+        let prefix = format!("{key}-");
+        let mut mine: Vec<(u64, PathBuf)> = fs::read_dir(&hist)
+            .into_iter()
+            .flatten()
+            .flatten()
+            .filter_map(|e| {
+                let name = e.file_name().to_string_lossy().to_string();
+                let secs = name.strip_prefix(&prefix)?.strip_suffix(".json")?;
+                Some((secs.parse::<u64>().ok()?, e.path()))
+            })
+            .collect();
+        mine.sort();
+        for (_, old) in mine.iter().take(mine.len().saturating_sub(JOURNAL_SNAPSHOTS_KEPT)) {
+            let _ = fs::remove_file(old);
+        }
+    }
+
+    /// The months that have a file, sorted. Only `YYYY-MM.json` counts: backups, temp files, damaged copies, the profile and the history folder are ignored.
+    pub fn months_on_disk(&self) -> Vec<String> {
+        let mut out: Vec<String> = fs::read_dir(&self.dir)
+            .into_iter()
+            .flatten()
+            .flatten()
+            .filter_map(|e| e.file_name().to_string_lossy().strip_suffix(".json").filter(|m| is_month_key(m)).map(String::from))
+            .collect();
+        out.sort();
+        out
     }
 }
 
@@ -170,10 +332,32 @@ impl Journal {
 mod tests {
     use super::*;
 
+    fn tdir(name: &str) -> PathBuf {
+        let d = std::env::temp_dir().join(format!("rb-journal-{}-{}", name, std::process::id()));
+        let _ = fs::remove_dir_all(&d);
+        fs::create_dir_all(&d).unwrap();
+        d
+    }
+
+    fn entry(name: &str) -> DiaryEntry {
+        DiaryEntry { day: "2026-11-13".into(), name: name.into(), basis: Nutrients { calories: Some(150.0), ..Default::default() }, ..Default::default() }
+    }
+
+    fn copies(d: &Path, stem: &str) -> Vec<PathBuf> {
+        let mut v: Vec<PathBuf> = fs::read_dir(d).unwrap().flatten().map(|e| e.path()).filter(|p| p.file_name().unwrap().to_string_lossy().starts_with(&format!("{stem}-damaged-"))).collect();
+        v.sort();
+        v
+    }
+
+    fn good_month(m: &str, name: &str) -> String {
+        serde_json::to_string_pretty(&JournalMonth { month: m.into(), entries: vec![entry(name)], ..Default::default() }).unwrap()
+    }
+
+    const DAMAGED: &[u8] = b"{\"entries\": [";
+
     #[test]
     fn month_file_round_trip_and_bak() {
-        let d = std::env::temp_dir().join(format!("rb-journal-roundtrip-{}", std::process::id()));
-        let _ = fs::remove_dir_all(&d);
+        let d = tdir("roundtrip");
         let mut j = Journal::open(d.clone());
         let e = DiaryEntry { day: "2026-01-31".into(), name: "Oat porridge".into(), basis: Nutrients { calories: Some(150.0), ..Default::default() }, ..Default::default() };
         j.month_mut("2026-01").unwrap().entries.push(e.clone());
@@ -190,5 +374,154 @@ mod tests {
         assert!(d.join("2026-01.json.bak").exists());
         assert!(Journal::open(d.clone()).month("../x").is_err());
         let _ = fs::remove_dir_all(&d);
+    }
+
+    #[test]
+    fn damaged_month_is_quarantined_not_rotated() {
+        let d = tdir("damaged");
+        fs::write(d.join("2026-11.json"), DAMAGED).unwrap();
+        let mut j = Journal::open(d.clone());
+        assert_eq!(j.month_mut("2026-11").err(), Some(storage::DAMAGED.to_string()));
+        assert!(matches!(j.problems(), [(m, Problem::Damaged { kept: Some(_), .. })] if m == "2026-11"));
+        let c = copies(&d, "2026-11");
+        assert_eq!(c.len(), 1);
+        assert_eq!(fs::read(&c[0]).unwrap(), DAMAGED);
+        // the other months still save, and the damaged one is left exactly as it is
+        j.month_mut("2026-10").unwrap().entries.push(entry("Toast"));
+        j.save_dirty().unwrap();
+        assert!(d.join("2026-10.json").exists());
+        assert_eq!(fs::read(d.join("2026-11.json")).unwrap(), DAMAGED);
+        assert!(!d.join("2026-11.json.bak").exists());
+        // starting again on the same damage keeps one copy
+        assert!(Journal::open(d.clone()).month("2026-11").is_err());
+        assert_eq!(copies(&d, "2026-11").len(), 1);
+        let _ = fs::remove_dir_all(&d);
+    }
+
+    #[test]
+    fn damaged_month_with_good_bak_recovers() {
+        let d = tdir("recover");
+        fs::write(d.join("2026-11.json"), DAMAGED).unwrap();
+        fs::write(d.join("2026-11.json.bak"), good_month("2026-11", "Soup")).unwrap();
+        let mut j = Journal::open(d.clone());
+        assert_eq!(j.month_mut("2026-11").unwrap().entries[0].name, "Soup");
+        assert!(matches!(&j.recovered[..], [(m, Some(_))] if m == "2026-11"));
+        assert_eq!(fs::read(&copies(&d, "2026-11")[0]).unwrap(), DAMAGED);
+        j.month_mut("2026-11").unwrap().entries.push(entry("Tea"));
+        j.save_dirty().unwrap();
+        assert_ne!(fs::read(d.join("2026-11.json.bak")).unwrap(), DAMAGED, "the damaged bytes never reach .bak");
+        assert_eq!(Journal::open(d.clone()).month("2026-11").unwrap().entries.len(), 2);
+        let _ = fs::remove_dir_all(&d);
+    }
+
+    #[test]
+    fn damage_found_at_save_is_copied_first() {
+        let d = tdir("atsave");
+        let mut j = Journal::open(d.clone());
+        j.month_mut("2026-11").unwrap().entries.push(entry("Soup"));
+        j.save_dirty().unwrap();
+        j.month_mut("2026-11").unwrap().entries.push(entry("Tea"));
+        fs::write(d.join("2026-11.json"), b"garbage").unwrap(); // damaged behind the app's back
+        j.save_dirty().unwrap();
+        let c = copies(&d, "2026-11");
+        assert_eq!((c.len(), fs::read(&c[0]).unwrap()), (1, b"garbage".to_vec()));
+        assert!(!d.join("2026-11.json.bak").exists(), "garbage is never rotated into .bak");
+        assert_eq!(Journal::open(d.clone()).month("2026-11").unwrap().entries.len(), 2);
+        let _ = fs::remove_dir_all(&d);
+    }
+
+    #[test]
+    fn newer_month_is_not_rewritten() {
+        let d = tdir("newer");
+        let newer = format!(r#"{{"format": {}, "app_version": "9.0.0", "month": "2026-11", "entries": 5}}"#, JOURNAL_FORMAT + 1);
+        fs::write(d.join("2026-11.json"), &newer).unwrap();
+        let mut j = Journal::open(d.clone());
+        assert_eq!(j.month_mut("2026-11").err(), Some(storage::READ_ONLY.to_string()));
+        assert!(matches!(j.problems(), [(m, Problem::TooNew { found, .. })] if m == "2026-11" && found == "9.0.0"));
+        j.month_mut("2026-10").unwrap().entries.push(entry("Toast"));
+        j.save_dirty().unwrap();
+        assert_eq!(fs::read(d.join("2026-11.json")).unwrap(), newer.as_bytes());
+        assert!(!d.join("2026-11.json.bak").exists() && copies(&d, "2026-11").is_empty());
+        // a file that turns newer after it was loaded is refused at the save and locked
+        let mut k = Journal::open(d.clone());
+        k.month_mut("2026-09").unwrap().entries.push(entry("Rice"));
+        fs::write(d.join("2026-09.json"), &newer).unwrap();
+        assert_eq!(k.save_dirty(), Err(storage::READ_ONLY.to_string()));
+        assert_eq!(fs::read(d.join("2026-09.json")).unwrap(), newer.as_bytes());
+        assert!(k.month_mut("2026-09").is_err());
+        assert_eq!(k.save_dirty(), Ok(()));
+        let _ = fs::remove_dir_all(&d);
+    }
+
+    #[test]
+    fn journal_months_ignore_bak_tmp_and_damaged_names() {
+        let d = tdir("names");
+        for f in ["2026-11.json", "2026-11.json.bak", "2026-11.tmp", "2026-11-damaged-x.json", "profile.json", "2026-13.json", "notes.json"] {
+            fs::write(d.join(f), "{}").unwrap();
+        }
+        fs::create_dir_all(d.join("history")).unwrap();
+        fs::write(d.join("history").join("2026-10-5.json"), "{}").unwrap();
+        assert_eq!(Journal::open(d.clone()).months_on_disk(), vec!["2026-11".to_string()]);
+        let _ = fs::remove_dir_all(&d);
+    }
+
+    #[test]
+    fn snapshots_once_per_window_and_pruned() {
+        let d = tdir("snaps");
+        let hist = d.join("history");
+        let count = |p: &str| fs::read_dir(&hist).map(|rd| rd.flatten().filter(|e| e.file_name().to_string_lossy().starts_with(p)).count()).unwrap_or(0);
+        let mut j = Journal::open(d.clone());
+        for n in 0..4 {
+            j.month_mut("2026-11").unwrap().entries.push(entry(&format!("Food {n}")));
+            j.save_dirty().unwrap();
+            // write 1 creates the file; write 2 is the first replacement and snapshots; 3 and 4 are inside the window
+            assert_eq!(count("2026-11-"), if n == 0 { 0 } else { 1 }, "after write {}", n + 1);
+        }
+        // a second window: put the last snapshot back and the next write snapshots again
+        for e in fs::read_dir(&hist).unwrap().flatten() {
+            fs::remove_file(e.path()).unwrap();
+        }
+        j.last_snapshot.insert("2026-11".into(), now_secs() - JOURNAL_SNAPSHOT_GAP - 1);
+        j.month_mut("2026-11").unwrap().entries.push(entry("More"));
+        j.save_dirty().unwrap();
+        assert_eq!(count("2026-11-"), 1);
+        // pruning: 30 old files plus the new one leave 28, the oldest gone
+        for i in 0..30 {
+            fs::write(hist.join(format!("2026-11-{}.json", 100 + i)), "{}").unwrap();
+        }
+        j.last_snapshot.insert("2026-11".into(), 0);
+        j.month_mut("2026-11").unwrap().entries.push(entry("Again"));
+        j.save_dirty().unwrap();
+        assert_eq!(count("2026-11-"), JOURNAL_SNAPSHOTS_KEPT);
+        assert!(!hist.join("2026-11-100.json").exists() && hist.join("2026-11-129.json").exists());
+        let _ = fs::remove_dir_all(&d);
+    }
+
+    #[test]
+    fn profile_follows_the_same_rules() {
+        let d = tdir("profile-damaged");
+        fs::write(d.join("profile.json"), DAMAGED).unwrap();
+        let mut j = Journal::open(d.clone());
+        assert!(j.profile_mut().is_err());
+        assert!(matches!(j.problems(), [(k, Problem::Damaged { kept: Some(_), .. })] if k == "profile"));
+        assert_eq!(fs::read(&copies(&d, "profile")[0]).unwrap(), DAMAGED);
+        j.save_dirty().unwrap();
+        assert_eq!(fs::read(d.join("profile.json")).unwrap(), DAMAGED);
+        assert!(!d.join("profile.json.bak").exists());
+        let n = tdir("profile-newer");
+        let newer = format!(r#"{{"format": {}}}"#, JOURNAL_FORMAT + 1);
+        fs::write(n.join("profile.json"), &newer).unwrap();
+        let mut k = Journal::open(n.clone());
+        assert_eq!(k.profile_mut().err(), Some(storage::READ_ONLY.to_string()));
+        assert_eq!(fs::read(n.join("profile.json")).unwrap(), newer.as_bytes());
+        // a good profile saves and reads back
+        let g = tdir("profile-good");
+        let mut p = Journal::open(g.clone());
+        p.profile_mut().unwrap();
+        p.save_dirty().unwrap();
+        assert_eq!(Journal::open(g.clone()).profile_mut().unwrap().format, JOURNAL_FORMAT);
+        for x in [d, n, g] {
+            let _ = fs::remove_dir_all(&x);
+        }
     }
 }

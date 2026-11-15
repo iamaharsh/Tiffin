@@ -142,7 +142,12 @@ struct Header {
 }
 
 fn too_new(header: &[u8]) -> Option<String> {
-    let h = serde_json::from_slice::<Header>(header).ok().filter(|h| h.format > LIBRARY_FORMAT)?;
+    newer_than(header, LIBRARY_FORMAT)
+}
+
+/// The version that wrote `bytes` when its `format` is above `current`. It reads the header only, so it works even when the body doesn't parse. The journal files use it too.
+pub(crate) fn newer_than(bytes: &[u8], current: u32) -> Option<String> {
+    let h = serde_json::from_slice::<Header>(bytes).ok().filter(|h| h.format > current)?;
     Some(if h.app_version.is_empty() { "a newer version".into() } else { h.app_version })
 }
 
@@ -202,22 +207,25 @@ fn read_library(path: &Path) -> Read {
     }
 }
 
-/// Keep a verified copy of an unreadable file beside it as `library-damaged-<date>.json`
-/// (`-bak` before `.json` for the backup). The original is never touched. An existing copy with
-/// the same bytes is reused, so starting again on a file that stays damaged keeps one copy.
-fn quarantine(path: &Path) -> Result<PathBuf, String> {
+/// Keep a verified copy of an unreadable file beside it as `<stem>-damaged-<date>.json`, where the
+/// stem is the file name up to its first dot (`library`, `2026-11`, `profile`; `-bak` before
+/// `.json` for a backup). The original is never touched. An existing copy with the same bytes is
+/// reused, so starting again on a file that stays damaged keeps one copy.
+pub(crate) fn quarantine(path: &Path) -> Result<PathBuf, String> {
     let bytes = fs::read(path).map_err(|_| NO_SAFETY_COPY.to_string())?;
     let dir = path.parent().unwrap_or(Path::new("."));
+    let stem = path.file_name().map(|n| n.to_string_lossy().split('.').next().unwrap_or("").to_string()).unwrap_or_default();
+    let prefix = format!("{stem}-damaged-");
     if let Ok(rd) = fs::read_dir(dir) {
         for e in rd.flatten() {
             let name = e.file_name().to_string_lossy().to_string();
-            if name.starts_with("library-damaged-") && name.ends_with(".json") && e.metadata().map(|m| m.len()).ok() == Some(bytes.len() as u64) && fs::read(e.path()).ok().as_deref() == Some(&bytes[..]) {
+            if name.starts_with(&prefix) && name.ends_with(".json") && e.metadata().map(|m| m.len()).ok() == Some(bytes.len() as u64) && fs::read(e.path()).ok().as_deref() == Some(&bytes[..]) {
                 return Ok(e.path());
             }
         }
     }
     let t = now_secs();
-    let base = format!("library-damaged-{}-{:02}{}", fmt_stamp(t).replace([':', ' '], "-"), t % 60, if path.extension().is_some_and(|x| x == "bak") { "-bak" } else { "" });
+    let base = format!("{prefix}{}-{:02}{}", fmt_stamp(t).replace([':', ' '], "-"), t % 60, if path.extension().is_some_and(|x| x == "bak") { "-bak" } else { "" });
     let mut copy = dir.join(format!("{}.json", base));
     let mut n = 2;
     while copy.exists() {
