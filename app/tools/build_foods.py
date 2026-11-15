@@ -139,6 +139,19 @@ def read(path, enc="utf-8"):
         yield from csv.DictReader(f)
 
 
+def clean_counts(name, portions_text):
+    """Keep the portions text but drop count keys that are noise ("hot", "bean"): a key stays only when
+    it is a known count word, "each", or the food's own head noun (first word before the first comma)."""
+    head = (re.split(r"[ ,]", name.strip().lower())[0] if name.strip() else "")
+    head = head[:-1] if head.endswith("s") and not head.endswith("ss") else head
+    keep = []
+    for part in filter(None, portions_text.split(";")):
+        k = part.split("=", 1)[0]
+        if k == "ml" or k == "each" or k in COUNT_WORDS or (k == head and len(k) >= 3):
+            keep.append(part)
+    return ";".join(keep)
+
+
 def make_row(fid, source, cat, name, n, portions_text):
     """One output row, or None when the food has no usable energy. A value the source does not
     report stays None (unknown); only energy is required: reported, else 4P+9F+4C from the macros."""
@@ -323,10 +336,24 @@ def main():
         if r[1] != "N":
             for k, v in by_name.get(r[3].lower(), {}).items():
                 mine.setdefault(k, v)
-        r[11] = ";".join("%s=%s" % kv for kv in mine.items())
+        r[11] = clean_counts(r[3], ";".join("%s=%s" % kv for kv in mine.items()))
         r[4:11] = [None if v is None else max(0.0, v) for v in r[4:11]]
         fixed.append(r)
     rows = fixed
+    # Checks that list instead of silently accepting (alcohol, polyols and fibre explain some kcal gaps).
+    off = []
+    for r in rows:
+        kcal, p, fat, c = r[4:8]
+        if None in (kcal, p, fat, c):
+            continue
+        calc = 4 * p + 4 * c + 9 * fat
+        if abs(kcal - calc) > 0.15 * calc and abs(kcal - calc) > 5:
+            off.append(r[3])
+    zero = sum(1 for r in rows if not r[4])
+    print("%d rows with kcal more than 15%% from 4P+4C+9F; first 20: %s" % (len(off), off[:20]), file=sys.stderr)
+    print("%d rows with zero energy (%.2f%% of %d)" % (zero, 100.0 * zero / len(rows), len(rows)), file=sys.stderr)
+    if zero > 0.01 * len(rows):
+        sys.exit("Build stopped: more than 1%% of rows have zero energy (%d of %d)" % (zero, len(rows)))
     with open(out_path, "w", encoding="utf-8", newline="\n") as f:
         f.write("# Food composition per 100 g; a blank value is not reported (unknown), 0 is reported as zero. Built by tools/build_foods.py\n")
         for line in SOURCE_LINES:

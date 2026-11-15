@@ -18,7 +18,8 @@ use crate::ingredients::{self, parse_ingredient, ParsedIngredient};
 use crate::model::{now_secs, Library, MyFood, Nutrients, Nutrition, Recipe};
 
 /// Bump when the database or matching changes enough that saved estimates should be redone.
-pub const ESTIMATOR_VERSION: u32 = 2;
+/// 3: food table rebuilt from Canadian Nutrient File 2026 and Foundation Foods 2026-04.
+pub const ESTIMATOR_VERSION: u32 = 3;
 
 #[allow(dead_code)]
 pub struct DbFood {
@@ -1097,6 +1098,64 @@ mod tests {
             assert!(find_db_by_name(f.name).map(|i| in_estimator(&d.foods[i])).unwrap_or(true), "{}", f.name);
         }
         assert!(incomplete >= 1, "the table has no food missing a macro to test with");
+    }
+
+    /// (exact table name, published kcal per 100 g from USDA SR Legacy / FDC or CNF), each within 10%.
+    #[test]
+    fn food_spot_checks() {
+        let table: [(&str, f32); 25] = [
+            ("Egg, whole, raw, fresh", 143.0),
+            ("Bananas, raw", 89.0),
+            ("Rice, white, long-grain, regular, raw, enriched", 365.0),
+            ("Rice, white, long-grain, regular, enriched, cooked", 130.0),
+            ("Oil, olive, salad or cooking", 884.0),
+            ("Chicken, broiler or fryers, breast, skinless, boneless, meat only, raw", 120.0),
+            ("Cereals, oats, regular and quick, not fortified, dry", 380.0),
+            ("Milk, whole, 3.25% milkfat, with added vitamin D", 61.0),
+            ("Cheese, cheddar", 405.0),
+            ("Lentils, raw", 352.0),
+            ("Lentils, mature seeds, cooked, boiled, without salt", 116.0),
+            ("Tofu, raw, firm, prepared with calcium sulfate", 144.0),
+            ("Peanut butter, smooth, vitamin and mineral fortified", 590.0),
+            ("Broccoli, raw", 34.0),
+            ("Yogurt, Greek, plain, whole milk", 97.0),
+            ("Butter, salted", 717.0),
+            ("Nuts, almonds", 579.0),
+            ("Spinach, raw", 23.0),
+            ("Sugars, granulated", 387.0),
+            ("Wheat flour, white, all-purpose, enriched, bleached", 364.0),
+            ("Avocados, raw, all commercial varieties", 160.0),
+            ("Fish, salmon, Atlantic, farmed, raw", 208.0),
+            ("Apple, raw, with skin", 52.0),
+            ("Chicken, breast, boneless, skinless, raw", 120.0),
+            ("Milk, fluid, whole, pasteurized, homogenized, 3.25% M.F.", 61.0),
+        ];
+        let d = db();
+        for (name, kcal) in table {
+            let f = &d.foods[find_db_by_name(name).unwrap_or_else(|| panic!("{} is not in the table", name))];
+            assert!((f.per100[0] - kcal).abs() <= kcal * 0.10, "{}: table {} kcal, published {}", name, f.per100[0], kcal);
+        }
+        let protein = |n: &str| d.foods[find_db_by_name(n).unwrap()].per100[1];
+        assert!((protein("Egg, whole, raw, fresh") - 12.6).abs() < 1.3);
+        assert!((protein("Chicken, broiler or fryers, breast, skinless, boneless, meat only, raw") - 22.5).abs() < 2.3);
+    }
+
+    #[test]
+    fn cnf_milk_250ml_density() {
+        // CNF 2026 gives grams per measure (250 ml of whole milk is about 258 g), not a multiple of 100 g
+        let f = &db().foods[find_db_by_name("Milk, fluid, whole, pasteurized, homogenized, 3.25% M.F.").unwrap()];
+        assert_eq!(f.source, 'C');
+        let g = f.density.unwrap();
+        assert!(g > 1.02 && g < 1.04, "{}", g);
+    }
+
+    #[test]
+    fn count_keys_are_words() {
+        for f in &db().foods {
+            for (k, _) in &f.counts {
+                assert!(k.len() >= 3 && !k.chars().any(|c| c.is_ascii_digit()), "{}: count key {:?}", f.name, k);
+            }
+        }
     }
 
     #[test]

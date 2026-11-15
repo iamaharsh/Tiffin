@@ -617,14 +617,14 @@ fn load_state(data_dir: PathBuf) -> AppState {
     // does not win every later sync conflict.
     let mut estimates = false;
     if store.problem.is_none() && lib.nutrition_estimator < nutrition::ESTIMATOR_VERSION {
-        if !first_run {
-            let _ = store.snapshot(&lib, "before updating nutrition estimates");
+        // no snapshot, no rewrite: the old estimates stay and the next start tries again
+        if first_run || store.snapshot(&lib, "before updating nutrition estimates").is_ok() {
+            for r in lib.recipes.iter_mut().filter(|r| !r.nutrition_edited) {
+                r.nutrition = Some(nutrition::calculate(r).total);
+            }
+            lib.nutrition_estimator = nutrition::ESTIMATOR_VERSION;
+            estimates = true;
         }
-        for r in lib.recipes.iter_mut().filter(|r| !r.nutrition_edited) {
-            r.nutrition = Some(nutrition::calculate(r).total);
-        }
-        lib.nutrition_estimator = nutrition::ESTIMATOR_VERSION;
-        estimates = true;
     }
     if (first_run || cuisines || labels || estimates) && store.problem.is_none() {
         let _ = store.save(&lib);
@@ -993,6 +993,36 @@ mod tests {
         let again = load_state(d.clone());
         assert_eq!(again.lib.nutrition_estimator, nutrition::ESTIMATOR_VERSION);
         assert_eq!(again.store.snapshots().len(), 1);
+        let _ = std::fs::remove_dir_all(&d);
+    }
+
+    #[test]
+    fn failed_snapshot_keeps_the_old_estimates() {
+        let d = tdir("nosnapshot-estimates");
+        let mut lib = model::sample_library(model::today());
+        lib.app_version = model::APP_VERSION.into();
+        lib.format = model::LIBRARY_FORMAT;
+        lib.nutrition_estimator = nutrition::ESTIMATOR_VERSION - 1;
+        let old = model::Nutrition { calories: 1.0, ..Default::default() };
+        lib.recipes[0].nutrition_edited = false;
+        lib.recipes[0].nutrition = Some(old.clone());
+        storage::Store::new(d.clone(), false).save(&lib).unwrap();
+        let _ = std::fs::remove_dir_all(d.join("history"));
+        std::fs::write(d.join("history"), "a file where the history folder should be").unwrap();
+        // no snapshot, no rewrite: in memory and on disk the old estimate and estimator number stay
+        let st = load_state(d.clone());
+        assert_eq!(st.lib.nutrition_estimator, nutrition::ESTIMATOR_VERSION - 1);
+        assert_eq!(st.lib.recipes[0].nutrition.as_ref(), Some(&old));
+        let storage::LoadOutcome::Loaded { lib: on_disk } = storage::Store::new(d.clone(), true).load() else { panic!("expected Loaded") };
+        assert_eq!(on_disk.nutrition_estimator, nutrition::ESTIMATOR_VERSION - 1);
+        assert_eq!(on_disk.recipes[0].nutrition.as_ref(), Some(&old));
+        // the next start with a writable history folder redoes them, after its snapshot
+        drop(st);
+        std::fs::remove_file(d.join("history")).unwrap();
+        let st = load_state(d.clone());
+        assert_eq!(st.lib.nutrition_estimator, nutrition::ESTIMATOR_VERSION);
+        assert_ne!(st.lib.recipes[0].nutrition.as_ref(), Some(&old));
+        assert!(st.store.snapshots().iter().any(|s| s.reason == "before updating nutrition estimates"));
         let _ = std::fs::remove_dir_all(&d);
     }
 
