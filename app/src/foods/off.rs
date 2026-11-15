@@ -48,6 +48,11 @@ pub fn search(text: &str) -> OffAnswer {
     search_at(OFF_SEARCH_URL, text)
 }
 
+/// Seconds to wait after a stop. The header is the server's word, so it is bounded: at least 1 second, at most an hour.
+fn retry_after(header: Option<&str>) -> u64 {
+    header.and_then(|s| s.trim().parse::<u64>().ok()).unwrap_or(60).clamp(1, 3600)
+}
+
 fn search_at(url: &str, text: &str) -> OffAnswer {
     let Ok(tls) = native_tls::TlsConnector::new() else { return OffAnswer::Slow };
     // no redirects: the host is fixed and a search never needs one
@@ -62,7 +67,7 @@ fn search_at(url: &str, text: &str) -> OffAnswer {
         .call();
     let resp = match sent {
         Ok(r) => r,
-        Err(ureq::Error::Status(429 | 503, r)) => return OffAnswer::Limited(r.header("Retry-After").and_then(|s| s.trim().parse().ok()).unwrap_or(60)),
+        Err(ureq::Error::Status(429 | 503, r)) => return OffAnswer::Limited(retry_after(r.header("Retry-After"))),
         Err(ureq::Error::Status(..)) => return OffAnswer::Slow,
         Err(ureq::Error::Transport(t)) => {
             return if matches!(t.kind(), ureq::ErrorKind::Dns | ureq::ErrorKind::ConnectionFailed) { OffAnswer::Offline } else { OffAnswer::Slow };
@@ -196,7 +201,7 @@ impl Limiter {
 
     /// The service said stop: refuse everything until `now + secs`.
     pub fn block(&mut self, now: u64, secs: u64) {
-        self.blocked_until = now + secs;
+        self.blocked_until = now.saturating_add(secs);
     }
 }
 
@@ -367,6 +372,9 @@ mod tests {
         b.block(2000, 30);
         assert_eq!(b.allow(2010), Err(20));
         assert_eq!(b.allow(2030), Ok(()));
+        assert_eq!([None, Some("x"), Some("0"), Some("18446744073709551615"), Some(" 30 ")].map(retry_after), [60, 60, 1, 3600, 30]);
+        b.block(u64::MAX - 1, u64::MAX); // saturates instead of overflowing
+        assert!(b.allow(2040).is_err());
     }
 
     fn product(code: &str, name: &str) -> OnlineFood {
