@@ -67,15 +67,30 @@ Plans:
   3. User can create a custom food by hand and then find it in search.
   4. A backup made now includes the tracker files. Restore offers "recipes only" or "everything", and a backup made before this milestone still restores. The sync settings say that diary and body data stay on this PC.
   5. Tracker data lives in its own month files and profile file next to the library, saved atomically. A damaged tracker file is kept aside under a dated name, just like a damaged library. Day keys are local calendar dates; no screen writes diary entries yet, so crate tests check entries logged at 23:30 and across DST changes.
-**Plans**: 3 plans
+**Plans**: 7 plans
 **UI hint**: yes
 **Research**: Needed. Check the current FDC nutrient ids (Atwater 2047/2048 vs 1008 for SR Legacy, Foundation Foods energy), NLEA vs total sugars and fat ids, the CNF 2026 conversion-factor layout, and the index's size and search time (target 50 ms per keystroke). Also check the Open Food Facts Search-a-licious limits; design for 8 searches per minute.
 **Decisions**: I decided that a custom food is a My Food: one list, not a second food store. The food search is built as a component the user can open on its own now; in Phase 3 it becomes the diary's add-food dialog. Nutrients stay at seven fields with `Option` semantics, with `serde` defaults left in place for future columns.
 
 Plans:
-- [ ] 02-01: Tracker storage layer: `journal\YYYY-MM.json` and `profile.json` with atomic save, the quarantine and format guard shared with the library, local `YYYY-MM-DD` days, `Option` nutrients, the frozen entry shape, the backup/restore extension and sync exclusion
-- [ ] 02-02: Food database: `build_foods.py` extended to FNDDS and CNF 2026 (run with `python -I`), spot-check tests, `foods::search` with ranking and a `strsim` typo fallback, `foods::portions` with density and piece counts
-- [ ] 02-03: Food search and custom food form in the desktop app; on-demand Open Food Facts search with a rate limit and offline handling
+**Wave 1**
+- [ ] 02-01: Tracker storage: `journal\YYYY-MM.json` and `profile.json` with atomic save, the quarantine and format guard shared with the library, local `YYYY-MM-DD` days, the frozen entry shape, `Option` nutrients and a piece for My Foods, `LIBRARY_FORMAT` 2 after a snapshot, `mutate_journal`
+
+**Wave 2** *(blocked on Wave 1 completion)*
+- [ ] 02-02: Backups include the tracker; restore "recipes only" or "everything"; old backups still restore; diary data never reaches the sync folder, and Settings says so
+- [ ] 02-03: Food table rebuilt from Foundation, SR Legacy, CNF 2026 and FNDDS (about 18,000 foods, `python -I`, verified archives) with unreported values kept unknown; recipe estimates redone once after a snapshot
+
+**Wave 3** *(blocked on Wave 2 completion)*
+- [ ] 02-04: `foods::search` (one ranked, typo-tolerant list with `strsim`) and `foods::portions` (only supported units, amounts, rounding, unit changes, the My Food per-100 g preview)
+
+**Wave 4** *(blocked on Wave 3 completion)*
+- [ ] 02-05: Open Food Facts search on demand with a rate limit, offline states and a local cache; the Foods page commands
+
+**Wave 5** *(blocked on Wave 4 completion)*
+- [ ] 02-06: Foods page: offline search as you type, Search Online, and the detail panel with amount and unit
+
+**Wave 6** *(blocked on Wave 5 completion)*
+- [ ] 02-07: Custom foods on the Foods page (My Foods editor moved out of Settings), Save to My Foods for online results, finishing UI review
 
 ### Phase 3: Food Diary
 **Goal**: User can log what they eat each day from the database, their own recipes and My Foods, and see correct per-meal and daily totals that never change after the fact.
@@ -109,6 +124,7 @@ Plans:
 **UI hint**: yes
 **Research**: Needed. Exact calorie floors (1200 / 1500 kcal or 0.8 × BMR, medium confidence), wording for the loss-rate cap, the 2024 Adult Compendium edition, its redistribution terms (MET values must not be altered; email the maintainers before a public release) and whether its PDF values transcribe cleanly.
 **Order inside phase**: 04-01 (targets) before 04-02 (exercise budget). Exercise uses net `(MET − 1) × kg × hours`, labelled in the app, so the activity level is not counted twice.
+**Carried from Phase 2**: TRK-05 is only partly done there (diary month files and `profile.json`). When exercise and body records are added, extend `journal::bundle_from_disk`, `check_bundle`, `restore_bundle` and the 02-02 backup and restore tests so they are backed up, restored by "everything", and kept out of the sync folder.
 
 Plans:
 - [ ] 04-01: Goal engine and Targets page: profile, Mifflin-St Jeor with floor, cap and explanations, macro modes and presets, dated per-weekday targets, remaining budget and macro progress in the diary
@@ -142,7 +158,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Cleanup, Data Safety and Security | 8/8 | Complete    | 2026-11-14 |
-| 2. Tracker Data and Food Database | 0/3 | Not started | - |
+| 2. Tracker Data and Food Database | 0/7 | Not started | - |
 | 3. Food Diary | 0/3 | Not started | - |
 | 4. Targets, Exercise and Body | 0/3 | Not started | - |
 | 5. Scanning, Insights and Release | 0/3 | Not started | - |

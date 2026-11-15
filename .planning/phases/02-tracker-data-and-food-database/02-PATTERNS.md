@@ -1,8 +1,8 @@
 # Phase 2: Tracker Data and Food Database - Pattern Map
 
 **Mapped:** 2026-11-14
-**Files analyzed:** 24 (new and modified)
-**Analogs found:** 22 / 24 (all analog paths verified git-tracked)
+**Files analyzed:** 25 (new and modified)
+**Analogs found:** 23 / 25 (all analog paths verified git-tracked)
 
 ## File Classification
 
@@ -13,8 +13,8 @@
 | `app/src/tracker/mod.rs` (new) | config | - | `app/src/lib.rs` module list | exact |
 | `app/src/storage.rs` (modify: `quarantine`, `BackupFile.journal`, backup/restore scope) | service | file-I/O | itself | exact |
 | `app/src/model.rs` (modify: `Nutrients`, `MyFood`, `LIBRARY_FORMAT = 2`) | model | CRUD | `Nutrition`, `MyFood` in same file | exact |
-| `app/src/foods/db.rs` (moved loader from `nutrition.rs`) | service | transform | `app/src/nutrition.rs` `DbFood` + parse (lines 26, 84-95) | exact |
-| `app/src/foods/mod.rs` (`search`, `detail`) | service | request-response | `nutrition.rs` `search()` / `by_token` | role-match |
+| `app/src/nutrition.rs` loader (modify in place: `parse_row`, `known` mask, `DbFood::nutrients`, `db_foods()`; plans 02-03 and 02-04, no separate `foods/db.rs`) | service | transform | `app/src/nutrition.rs` `DbFood` + parse (lines 26, 84-95) | exact |
+| `app/src/foods/mod.rs` (`search`, `detail`, `amount`, `display`, `preview`) | service | request-response | `nutrition.rs` `search()` / `by_token` | role-match |
 | `app/src/foods/portions.rs` (new) | utility | transform | `ingredients::convert`, `nutrition.rs` `grams_mine` | role-match |
 | `app/src/foods/off.rs` (new) | service | request-response | `app/src/labels.rs` `open_food_facts` / `off_product` (231-294) | exact (with listed differences) |
 | `app/src/labels.rs` (modify: UA, `Nutrients`) | service | request-response | itself | exact |
@@ -25,6 +25,7 @@
 | `desktop/src-tauri/src/settings.rs` (modify: `backup_now`, `restore_backup` scope, `list_backups`) | controller | file-I/O | itself (136-150, 212-230) | exact |
 | `desktop/src/lib/api.ts` (modify) | client | request-response | existing one-line wrappers (141-162) | exact |
 | `desktop/src/lib/FoodsPage.svelte` (new) | component | request-response | `SettingsPage.svelte` foods tab (219-224) + `PantryPage.svelte` | role-match |
+| `desktop/src/lib/FoodSearch.svelte` (new; the one search component, reused by the Phase 3 add-food dialog) | component | request-response | `App.svelte` `seq` guard (67, 104-106) + `PantryPage.svelte` quick-add bar | role-match |
 | `desktop/src/lib/FoodDetail.svelte` (new) | component | request-response | `Dialog.svelte` + `Segmented.svelte` | role-match |
 | `desktop/src/lib/FoodForm.svelte` (new, moved) | component | CRUD | `SettingsPage.svelte` `food-form` (360-377) | exact |
 | `desktop/src/lib/SettingsPage.svelte` (modify: remove foods tab, restore dialog, sync note) | component | CRUD | itself | exact |
@@ -122,7 +123,7 @@ Differences to apply (do not copy `off_product` blindly): use `.query()` not `fo
 
 ---
 
-### `app/src/foods/db.rs` / `foods/mod.rs` (service)
+### `app/src/nutrition.rs` loader / `foods/mod.rs` (service)
 
 **Analog:** `app/src/nutrition.rs`: `DbFood` (line 26 `per100: [f32; 7]`, 27-28 `density`), TSV parse loop (92-95):
 ```rust
@@ -225,7 +226,7 @@ export const saveMyFood = (food: MyFood) => invoke<void>('save_my_food', { food 
 `Option<f32>` in `Nutrients`, omitted (never `null`) on save; TSV blanks; `DbFood.known` mask; sums with an unknown part are unknown.
 
 ### User-Agent
-One function `foods::off::user_agent()` using `option_env!("TIFFIN_OFF_CONTACT")`, used by `off.rs` and `labels::open_food_facts` (labels.rs:241).
+One function `foods::off::user_agent()` built only from the in-crate `OFF_CONTACT` constant (amended D-09; no build-time override), used by `off.rs` and `labels::open_food_facts` (labels.rs:241).
 
 ### Svelte
 Runes, `onclick` syntax, native `Dialog.svelte`, CSS variables only, visually hidden labels on icon-only buttons.

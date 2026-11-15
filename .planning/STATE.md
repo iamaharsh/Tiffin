@@ -1,17 +1,17 @@
 ---
 gsd_state_version: "1.0"
-current_phase: 2
+current_phase: 02
 current_phase_name: Tracker Data and Food Database
-status: planning
+status: executing
 stopped_at: Phase 2 UI-SPEC approved
-last_updated: "2026-11-14T23:57:01.716Z"
+last_updated: "2026-11-15T04:57:55.618Z"
 last_activity: 2026-11-14
 last_activity_desc: Phase 01 complete, transitioned to Phase 2
-state_head: 1fa9a5e4092b31f1279179cbfcb3f3fe2ee1be76
+state_head: c2ca9de4bc877c3fbb31476adc6819350cd193fe
 progress:
   total_phases: 5
   completed_phases: 1
-  total_plans: 8
+  total_plans: 15
   completed_plans: 8
   percent: 20
 ---
@@ -27,9 +27,9 @@ See: .planning/PROJECT.md (updated 2026-11-14)
 
 ## Current Position
 
-Phase: 2 — Tracker Data and Food Database
+Phase: 02 (Tracker Data and Food Database) — READY TO EXECUTE
 Plan: Not started
-Status: Ready to plan
+Status: Ready to execute
 Last activity: 2026-11-14 — Phase 01 complete, transitioned to Phase 2
 
 Progress: [██░░░░░░░░] 20%
@@ -104,6 +104,9 @@ None yet.
 - [Phase 1] the data folder `%APPDATA%\RecipeBox\` must not be renamed through the Tiffin rebrand
 - [Phase 1] labels::open_food_facts still uses its own ureq call (accepted risk T-01-15); move it onto the shared download() in Phase 5 (05-01)
 - [Resolved 2026-11-14] Phase 2: the owner gave the Open Food Facts User-Agent contact address: harshb123456@outlook.com
+- [Phase 2, owner decision pending] TRK-03 vs recipe estimates: recipe totals still count an unknown fiber, sugar or sodium as 0 (current behaviour, kept by 02-01/02-03). Owner picks (a) carry unknown through recipe totals (adds a plan 02-08) or (b) amend TRK-03 to exclude recipe estimates this milestone. Phase 2 verification cannot pass TRK-03 until this is settled.
+- [Phase 2, owner question, non-blocking] Does a Recipe Box exe built before Phase 1 still run against the same data or sync folder? It has no newer-format guard (CONTEXT D-16).
+- [Phase 2, owner check] Confirm the OFF contact address may sit as plain text in the code and binary (CONTEXT D-09 amended to match the 2026-11-14 decision).
 - Phase 4: the Compendium licence asks that MET values not be altered; email the maintainers before any public release
 - Phase 5: needs 3-5 real barcode photos and 10-20 real nutrition-label photos from the user; the USDA and CNF licence wording must be confirmed before release
 

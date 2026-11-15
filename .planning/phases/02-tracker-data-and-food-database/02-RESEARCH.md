@@ -433,16 +433,16 @@ let resp = agent.get("https://search.openfoodfacts.org/search")
 | A9 | OFF cache stores only opened products (D-10), not every search hit | Pattern 7 | If the owner wants every hit searchable offline, the cap needs raising |
 | A10 | The ranking tie-break levers listed will be enough to put plain foods first; this needs the golden test to prove | Pattern 8 | Extra tuning time in 02-02 |
 
-## Open Questions
+## Open Questions (RESOLVED)
 
-1. **What is the OFF contact address?**
+1. **What is the OFF contact address?** RESOLVED: the owner gave the address (STATE.md, 2026-11-14); it is a crate constant used only for OFF requests (CONTEXT D-09 amended; plan 02-05).
    - What we know: D-09 reads it from `TIFFIN_OFF_CONTACT` at build time; without it the UA is `Tiffin/<version> (contact not set)`. Nothing in the repo may hold it. No address was invented in this research; test requests used `Tiffin-research/0.1 (contact not set)`.
    - What's unclear: the value. It must be set by the owner on their machine, ideally before the first release build. Open Food Facts documents the header as `AppName/Version (ContactEmail)`.
    - Recommendation: planner adds a non-blocking checklist note (a `checkpoint:human-action` at release time, not a code blocker), a test of both branches of the constant, and surfaces the "contact not set" state in the self-test or About text later.
-2. **Bump `LIBRARY_FORMAT` to 2 now?** Recommended (A2). Confirm the owner has no older exe against the same sync folder.
-3. **Should FNDDS also feed recipe estimation?** Recommended no (A3).
-4. **Piece list for database foods:** one unit per cleaned count key, or only the best one (`each`/`medium`)? UI-SPEC says "the piece as its name" (singular). Recommendation: list up to 4 cleaned keys.
-5. **Dedupe CNF rows that duplicate SR rows?** Recommended no at build time; ties resolved by source order.
+2. **Bump `LIBRARY_FORMAT` to 2 now?** RESOLVED: yes (STATE.md, Phase 02 research decision; plan 02-01). Recommended (A2). Confirm the owner has no older exe against the same sync folder.
+3. **Should FNDDS also feed recipe estimation?** RESOLVED: no (STATE.md; plan 02-03). Recommended no (A3).
+4. **Piece list for database foods:** one unit per cleaned count key, or only the best one (`each`/`medium`)? UI-SPEC says "the piece as its name" (singular). Recommendation: list up to 4 cleaned keys. RESOLVED: up to 4 cleaned count keys, `each` and `medium` first (plan 02-04).
+5. **Dedupe CNF rows that duplicate SR rows?** RESOLVED: no dedupe at build time; ties resolved by source order (plan 02-03). Recommended no at build time.
 
 ## Environment Availability
 
