@@ -40,10 +40,10 @@ Milestone 1: cleanup and hardening, then the desktop health tracker.
 ### Food Database
 
 - [x] **FOOD-01**: User can search a bundled offline database of generic foods (USDA Foundation/SR Legacy/FNDDS + Canadian Nutrient File, about 18k foods) with results ranked by relevance, tolerant of typos
-- [ ] **FOOD-02**: User can search branded foods online through Open Food Facts on demand (not as-you-type), and the app works normally when offline
+- [x] **FOOD-02**: User can search branded foods online through Open Food Facts on demand (not as-you-type), and the app works normally when offline
 - [ ] **FOOD-03**: Search shows the user's recent and frequent foods, My Foods and recipes alongside database results
 - [x] **FOOD-04**: User can pick an amount in grams, ounces, cups, tablespoons, servings or pieces, but only in units the food supports (volumes need density data)
-- [ ] **FOOD-05**: User can create a custom food by hand
+- [x] **FOOD-05**: User can create a custom food by hand
 
 ### Diary
 
@@ -159,10 +159,10 @@ Which phases cover which requirements. Updated during roadmap creation.
 | TRK-04 | Phase 3 | Pending |
 | TRK-05 | Phase 2 | Pending |
 | FOOD-01 | Phase 2 | Complete |
-| FOOD-02 | Phase 2 | Pending |
+| FOOD-02 | Phase 2 | Complete |
 | FOOD-03 | Phase 3 | Pending |
 | FOOD-04 | Phase 2 | Complete |
-| FOOD-05 | Phase 2 | Pending |
+| FOOD-05 | Phase 2 | Complete |
 | DIARY-01 | Phase 3 | Pending |
 | DIARY-02 | Phase 3 | Pending |
 | DIARY-03 | Phase 3 | Pending |
