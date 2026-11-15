@@ -33,7 +33,7 @@ Milestone 1: cleanup and hardening, then the desktop health tracker.
 
 - [ ] **TRK-01**: Diary, exercise and body data are stored separately from the recipe library (monthly files plus a profile file), saved atomically, and protected from damage the same way as the library
 - [ ] **TRK-02**: Diary days are the user's local calendar date, so a meal logged late in the evening lands on the correct day
-- [ ] **TRK-03**: A nutrient a food does not report shows as unknown ("–") and is never counted as zero
+- [x] **TRK-03**: A nutrient a food does not report shows as unknown ("–") and is never counted as zero
 - [ ] **TRK-04**: Each logged entry keeps the nutrition values it was logged with; later edits to a recipe, My Food or the database never change past days
 - [ ] **TRK-05**: Backups include the diary, exercise, body data and profile, and restore can bring back recipes only or everything; older backups still restore
 
@@ -155,7 +155,7 @@ Which phases cover which requirements. Updated during roadmap creation.
 | SEC-03 | Phase 1 | Complete |
 | TRK-01 | Phase 2 | Pending |
 | TRK-02 | Phase 2 | Pending |
-| TRK-03 | Phase 2 | Pending |
+| TRK-03 | Phase 2 | Complete |
 | TRK-04 | Phase 3 | Pending |
 | TRK-05 | Phase 2 | Pending |
 | FOOD-01 | Phase 2 | Gaps Found |

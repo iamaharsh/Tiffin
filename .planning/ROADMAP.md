@@ -67,7 +67,7 @@ Plans:
   3. User can create a custom food by hand and then find it in search.
   4. A backup made now includes the tracker files. Restore offers "recipes only" or "everything", and a backup made before this milestone still restores. The sync settings say that diary and body data stay on this PC.
   5. Tracker data lives in its own month files and profile file next to the library, saved atomically. A damaged tracker file is kept aside under a dated name, just like a damaged library. Day keys are local calendar dates; no screen writes diary entries yet, so crate tests check entries logged at 23:30 and across DST changes.
-**Plans**: 7/8 plans executed
+**Plans**: 8/8 plans executed
 **UI hint**: yes
 **Research**: Needed. Check the current FDC nutrient ids (Atwater 2047/2048 vs 1008 for SR Legacy, Foundation Foods energy), NLEA vs total sugars and fat ids, the CNF 2026 conversion-factor layout, and the index's size and search time (target 50 ms per keystroke). Also check the Open Food Facts Search-a-licious limits; design for 8 searches per minute.
 **Decisions**: I decided that a custom food is a My Food: one list, not a second food store. The food search is built as a component the user can open on its own now; in Phase 3 it becomes the diary's add-food dialog. Nutrients stay at seven fields with `Option` semantics, with `serde` defaults left in place for future columns.
@@ -93,7 +93,7 @@ Plans:
 - [x] 02-07: Custom foods on the Foods page (My Foods editor moved out of Settings), Save to My Foods for online results, finishing UI review
 
 **Gap closure** *(after verification; TRK-03)*
-- [ ] 02-08: Recipe nutrition totals carry unknown: `Recipe.nutrition` stored as `Nutrients`, an unreported fiber, sugar or sodium is never summed as 0 and shows "–", old libraries and hand-typed values load unchanged, estimates redone once (`ESTIMATOR_VERSION` 4) after a snapshot, `LIBRARY_FORMAT` stays 2
+- [x] 02-08: Recipe nutrition totals carry unknown: `Recipe.nutrition` stored as `Nutrients`, an unreported fiber, sugar or sodium is never summed as 0 and shows "–", old libraries and hand-typed values load unchanged, estimates redone once (`ESTIMATOR_VERSION` 4) after a snapshot, `LIBRARY_FORMAT` stays 2
 
 ### Phase 3: Food Diary
 **Goal**: User can log what they eat each day from the database, their own recipes and My Foods, and see correct per-meal and daily totals that never change after the fact.
@@ -161,7 +161,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Cleanup, Data Safety and Security | 8/8 | Complete    | 2026-11-14 |
-| 2. Tracker Data and Food Database | 7/7 | In Progress | - |
+| 2. Tracker Data and Food Database | 8/8 | In Progress | - |
 | 3. Food Diary | 0/3 | Not started | - |
 | 4. Targets, Exercise and Body | 0/3 | Not started | - |
 | 5. Scanning, Insights and Release | 0/3 | Not started | - |

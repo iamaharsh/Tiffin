@@ -2,17 +2,17 @@
 gsd_state_version: "1.0"
 current_phase: 02
 current_phase_name: Tracker Data and Food Database
-status: executing
-stopped_at: Completed 02-07-PLAN.md
-last_updated: "2026-11-15T13:43:54.107Z"
+status: verifying
+stopped_at: Completed 02-08-PLAN.md
+last_updated: "2026-11-15T14:33:27.214Z"
 last_activity: 2026-11-15
 last_activity_desc: Phase 02 execution started
-state_head: d1262a912022afaaa6f6ebb5ceb5cded6aae97a2
+state_head: 9ba3df5b022b0a7da3b49f6c08e78c116cd7fa22
 progress:
   total_phases: 5
   completed_phases: 1
   total_plans: 16
-  completed_plans: 15
+  completed_plans: 16
   percent: 20
 ---
 
@@ -27,9 +27,9 @@ See: .planning/PROJECT.md (updated 2026-11-14)
 
 ## Current Position
 
-Phase: 02 (Tracker Data and Food Database) — READY TO EXECUTE
-Plan: 7 of 7
-Status: Ready to execute
+Phase: 02 (Tracker Data and Food Database) — EXECUTING
+Plan: 8 of 8
+Status: Phase complete — ready for verification
 Last activity: 2026-11-15 — Phase 02 execution started
 
 Progress: [██░░░░░░░░] 20%
@@ -70,6 +70,7 @@ Progress: [██░░░░░░░░] 20%
 | Phase 02 P05 | 30 min | 3 tasks | 6 files |
 | Phase 02 P06 | 25 min | 2 tasks | 9 files |
 | Phase 02 P07 | 18 min | 3 tasks | 9 files |
+| Phase 02 P08 | 40 min | 2 tasks | 11 files |
 
 ## Accumulated Context
 
@@ -112,6 +113,8 @@ Recent decisions affecting current work:
 - [Phase 02]: 02-06: results column uses minmax(0,1fr) so the 1100 px two-column breakpoint does not overflow (440+360+24 needs 1132 px).
 - [Phase 02]: 02-07: save_my_food runs foods::check_food before mutate; the My Food form shows the crate's problem, per-100 g line and warnings and keeps no rule copy
 - [Phase 02]: 02-07: Save to My Foods saves directly only when the draft is ready and no My Food has that name (same-name save replaces); otherwise the prefilled form opens
+- [Phase 02]: 02-08: Recipe.nutrition is Nutrients; calculate sums Nutrients::plus from ZERO so unknown is never summed as 0; LIBRARY_FORMAT stays 2 (old plain numbers load as known); plain-f32 Nutrition deleted
+- [Phase 02]: 02-08: real-data gate still open: pre-Phase-1 exe must be uninstalled or repointed before any 02-08 build opens %APPDATA%\RecipeBox
 
 ### Pending Todos
 
@@ -122,7 +125,7 @@ Recent decisions affecting current work:
 - [Phase 1] the data folder `%APPDATA%\RecipeBox\` must not be renamed through the Tiffin rebrand
 - [Phase 1] labels::open_food_facts still uses its own ureq call (accepted risk T-01-15); move it onto the shared download() in Phase 5 (05-01)
 - [Resolved 2026-11-14] Phase 2: the owner gave the Open Food Facts User-Agent contact address: harshb123456@outlook.com
-- [Phase 2, decided 2026-11-15] TRK-03 vs recipe estimates: the owner chose to carry unknown through recipe totals (an unknown fiber, sugar or sodium is never summed as 0). Needs a new plan 02-08, still to be planned; Phase 2 verification cannot pass TRK-03 until 02-08 lands.
+- [Phase 2, decided 2026-11-15] TRK-03 vs recipe estimates: the owner chose to carry unknown through recipe totals (an unknown fiber, sugar or sodium is never summed as 0). Done in 02-08 (2026-11-15); Phase 2 needs re-verification of TRK-03.
 - [Phase 2, ACTION before real data, checked 2026-11-15] No classic (egui) build exists anywhere. The only old exe is the installed Tauri app at `%LOCALAPPDATA%\Recipe Box\recipe-box-desktop.exe` (desktop shortcut "Recipe Box"), built 2026-11-13, before Phase 1, so it has no newer-format guard and could re-save a format-2 library without the new fields (CONTEXT D-16). The real `%APPDATA%\RecipeBox\library.json` is still format 1. Until Phase 2 is done, test builds use `--data-dir` on a copy, never the real folder.
 - [Release blocker, decided 2026-11-15] OFF contact address: the hard-coded address stays for testing only. Before the final release it must come from Settings or a user account, not the binary (CONTEXT D-09).
 - Phase 4: the Compendium licence asks that MET values not be altered; email the maintainers before any public release
@@ -138,6 +141,6 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-11-15T11:32:09.167Z
-Stopped at: Completed 02-07-PLAN.md
+Last session: 2026-11-15T14:33:26.995Z
+Stopped at: Completed 02-08-PLAN.md
 Resume file: None
