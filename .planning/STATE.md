@@ -3,16 +3,16 @@ gsd_state_version: "1.0"
 current_phase: 02
 current_phase_name: Tracker Data and Food Database
 status: executing
-stopped_at: Completed 02-03-PLAN.md
-last_updated: "2026-11-15T09:21:13.816Z"
+stopped_at: Completed 02-04-PLAN.md
+last_updated: "2026-11-15T10:19:15.743Z"
 last_activity: 2026-11-15
 last_activity_desc: Phase 02 execution started
-state_head: 6c08f70b22fcc7bdb7ceda664e026a4b24852645
+state_head: 96e1cd3775d0e14809d35481ba138e79509e2d5d
 progress:
   total_phases: 5
   completed_phases: 1
   total_plans: 15
-  completed_plans: 11
+  completed_plans: 12
   percent: 20
 ---
 
@@ -28,7 +28,7 @@ See: .planning/PROJECT.md (updated 2026-11-14)
 ## Current Position
 
 Phase: 02 (Tracker Data and Food Database) — EXECUTING
-Plan: 4 of 7
+Plan: 5 of 7
 Status: Ready to execute
 Last activity: 2026-11-15 — Phase 02 execution started
 
@@ -66,6 +66,7 @@ Progress: [██░░░░░░░░] 20%
 | Phase 01 P08 | 27 min | 3 tasks | 2 files |
 | Phase 02 P02 | 70 min | 3 tasks | 5 files |
 | Phase 02 P03 | 30 min | 2 tasks | 4 files |
+| Phase 02 P04 | 55 min | 2 tasks | 7 files |
 
 ## Accumulated Context
 
@@ -100,6 +101,8 @@ Recent decisions affecting current work:
 - [Phase 02]: 02-02: a backup's diary month key must pass is_month_key or the whole restore is refused (never sanitised); a backup without a diary is always recipes only
 - [Phase 02]: 02-03: foods.tsv blank cell = not reported; FNDDS rows and foods missing protein, fat or carbs are kept out of the recipe estimator by in_estimator; ESTIMATOR_VERSION 3 rewrites estimates only after the snapshot succeeded
 - [Phase 02]: 02-03: for 02-08, recipe totals are summed in nutrition::calculate over plain-f32 Nutrition (unknown fiber, sugar, sodium of DB foods and all My Foods unknowns count as 0); Recipe.nutrition is Option<Nutrition>
+- [Phase 02]: 02-04: food search ranks all sources in one list; the food the recipe estimator picks gets a +1.5 lever, and a My Food keeps its place above it
+- [Phase 02]: 02-04: unit conversion, 1-decimal rounding and the My Food form rules (preview, check_food) live in recipe_box::foods; the window only shows what they return
 
 ### Pending Todos
 
@@ -126,6 +129,6 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-11-15T09:21:12.918Z
-Stopped at: Completed 02-03-PLAN.md
+Last session: 2026-11-15T10:19:14.864Z
+Stopped at: Completed 02-04-PLAN.md
 Resume file: None
