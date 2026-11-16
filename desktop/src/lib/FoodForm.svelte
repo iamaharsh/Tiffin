@@ -1,6 +1,7 @@
 <script lang="ts">
   import { tick, untrack } from 'svelte';
   import Dialog from './Dialog.svelte';
+  import Icon from './Icon.svelte';
   import * as api from './api';
   import type { FoodPreview, MyFood, Nutrients } from './api';
 
@@ -134,7 +135,7 @@
 </script>
 
 {#snippet err(field: string)}
-  {#if problem?.field === field}<p class="fine warn" id="ff-err">{problem.message}</p>{/if}
+  {#if problem?.field === field}<p class="fine warn err" id="ff-err"><Icon name="warn" size={14} />{problem.message}</p>{/if}
 {/snippet}
 
 <Dialog wide title={food.id ? 'Edit Food' : 'Add a Food'} onclose={requestClose}>
@@ -252,6 +253,7 @@
   .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; }
   .nut { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 10px; }
   .warn { color: var(--warn); }
+  .err { display: inline-flex; gap: 4px; align-items: center; }
   .scroll { display: flex; flex-direction: column; gap: 12px; max-height: calc(100vh - 210px); overflow-y: auto; padding: 4px; margin: -4px; }
   input[aria-invalid='true']:not(:focus) { box-shadow: inset 0 0 0 1.5px var(--warn); }
 </style>

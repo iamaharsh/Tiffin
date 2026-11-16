@@ -144,10 +144,19 @@ pub(crate) fn food_amount(state: tauri::State<Shared>, off: tauri::State<OffStat
     amount_of(&state, &off, &key, amount, &unit, from.as_deref())
 }
 
-/// The My Food form's live line, warnings and blocking field. Reads nothing and saves nothing.
+/// The crate's preview plus a taken name as a name problem. The rule stays in the crate; the preview is where the form looks for problems.
+pub(crate) fn preview_of(state: &Shared, food: &MyFood) -> foods::Preview {
+    let mut p = foods::preview(food);
+    if p.problem.is_none() && recipe_box::nutrition::check_my_food_name(&state.lock().unwrap().lib, food).is_err() {
+        p.problem = Some(foods::FoodProblem { field: "name", message: foods::NAME_TAKEN });
+    }
+    p
+}
+
+/// The My Food form's live line, warnings and blocking field. Reads the open library and saves nothing.
 #[tauri::command]
-pub(crate) fn food_preview(food: MyFood) -> Result<foods::Preview, String> {
-    Ok(foods::preview(&food))
+pub(crate) fn food_preview(state: tauri::State<Shared>, food: MyFood) -> Result<foods::Preview, String> {
+    Ok(preview_of(&state, &food))
 }
 
 /// Search Online: one request with only the typed words. The limit is checked here, not only by the button.
@@ -210,7 +219,28 @@ mod tests {
         assert_eq!(amount_of(&shared, &off, &egg, Some(100.0), "oz", Some("g")).unwrap().amount, Some(3.5));
 
         let f = shared.lock().unwrap().lib.my_foods[0].clone();
-        assert_eq!(food_preview(f).unwrap().per100.unwrap().calories, Some(387.0));
+        assert_eq!(preview_of(&shared, &f).per100.unwrap().calories, Some(387.0));
+
+        assert_eq!(std::fs::read(d.join("library.json")).unwrap(), lib_before);
+        assert_eq!(shared.lock().unwrap().store.snapshots().len(), snaps_before);
+        let _ = std::fs::remove_dir_all(&d);
+    }
+
+    #[test]
+    fn preview_reports_a_taken_name() {
+        let d = tdir("taken");
+        let shared = with_my_food(&d);
+        let oat = MyFood { id: 8, name: "Oat milk".into(), serving: "1 cup".into(), serving_g: 240.0, per_serving: Nutrients { calories: Some(120.0), ..Default::default() }, ..Default::default() };
+        shared.lock().unwrap().lib.my_foods.push(oat.clone());
+        let lib_before = std::fs::read(d.join("library.json")).unwrap();
+        let snaps_before = shared.lock().unwrap().store.snapshots().len();
+
+        let taken = preview_of(&shared, &MyFood { id: 0, name: "oat MILK".into(), ..oat.clone() }).problem.expect("a taken name blocks");
+        assert_eq!((taken.field, taken.message), ("name", foods::NAME_TAKEN));
+        assert!(preview_of(&shared, &oat).problem.is_none(), "a food keeps its own name");
+        let empty = preview_of(&shared, &MyFood { id: 0, name: "  ".into(), ..oat.clone() }).problem.expect("an empty name blocks");
+        assert_eq!(empty.field, "name");
+        assert_ne!(empty.message, foods::NAME_TAKEN, "the crate's own name problem, not the taken-name one");
 
         assert_eq!(std::fs::read(d.join("library.json")).unwrap(), lib_before);
         assert_eq!(shared.lock().unwrap().store.snapshots().len(), snaps_before);

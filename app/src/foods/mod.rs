@@ -312,6 +312,9 @@ pub struct FoodProblem {
     pub message: &'static str,
 }
 
+/// The one sentence for a My Food name that another My Food already has (the preview under Name and the save-time refusal both use it).
+pub const NAME_TAKEN: &str = "A food with this name already exists. Pick another name, or edit that food.";
+
 /// The My Food form's live line: per 100 g, two warnings that do not block a save, and what does.
 #[derive(Serialize, Clone, Debug, PartialEq)]
 pub struct Preview {

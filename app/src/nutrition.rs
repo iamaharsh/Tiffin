@@ -1028,7 +1028,7 @@ pub fn refresh_estimates(lib: &mut Library) -> usize {
 pub fn check_my_food_name(lib: &Library, f: &MyFood) -> Result<(), String> {
     let name = f.name.trim();
     match lib.my_foods.iter().any(|x| x.id != f.id && x.name.trim().eq_ignore_ascii_case(name)) {
-        true => Err(format!("There is already a food called \u{201c}{name}\u{201d}. Pick another name, or edit that food.")),
+        true => Err(crate::foods::NAME_TAKEN.to_string()),
         false => Ok(()),
     }
 }
