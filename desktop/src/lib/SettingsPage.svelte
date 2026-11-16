@@ -128,7 +128,7 @@
             <p>Your food diary, exercise, body measurements and profile are never put in the sync folder, so they don’t reach your other devices. Use Back Up Now to keep a copy of them. Recipes, photos, pantry, meal plan and settings sync as before.</p>
           </div>
           <label class="field">Sync folder
-            <input bind:value={folder} placeholder="C:\Users\you\OneDrive\Tiffin" spellcheck="false" />
+            <input bind:value={folder} name="sync-folder" autocomplete="off" placeholder="C:\Users\you\OneDrive\Tiffin" spellcheck="false" />
           </label>
           {#if i.onedrive || i.dropbox}
             <div class="chips">
@@ -223,21 +223,21 @@
           <h2 class="about-h">Tiffin {i.version}</h2>
           <p class="lead">Your library lives outside the program folder, and a snapshot is taken whenever a new version first opens it, so updates and reinstalls can’t remove your recipes, favorites or collections.</p>
           <h2 class="sub">Updates</h2>
-          <div class="upd" role={update.status === 'checkfailed' || update.status === 'failed' ? 'alert' : 'status'}>
+          <div class="upd" role="status">
             {#if update.status === 'checking'}
               <p class="st"><span class="spin"><Icon name="refresh" size={16} /></span> Checking for updates…</p>
             {:else if update.status === 'current'}
               <p class="st ok"><Icon name="check" size={16} /> Tiffin {i.version} is up to date.</p>
               <p class="fine soft">Checked {update.checked}.</p>
             {:else if update.status === 'checkfailed'}
-              <p class="st bad"><Icon name="warn" size={16} /> Couldn’t check for updates: {update.reason}.</p>
+              <p class="st bad" role="alert"><Icon name="warn" size={16} /> Couldn’t check for updates: {update.reason}.</p>
             {:else if update.status === 'available'}
               <p class="st acc"><Icon name="refresh" size={16} /> Tiffin {update.info?.version} is available.</p>
               {#if update.unsaved}<p class="fine">Finish your edit to install.</p>{/if}
             {:else if update.status === 'installing'}
               <p class="st"><span class="spin"><Icon name="refresh" size={16} /></span> Backing up your library, then installing Tiffin {update.info?.version}. Tiffin restarts when it’s done.</p>
             {:else if update.status === 'failed'}
-              <p class="st bad"><Icon name="warn" size={16} /> Update couldn’t install: {update.reason}.</p>
+              <p class="st bad" role="alert"><Icon name="warn" size={16} /> Update couldn’t install: {update.reason}.</p>
             {:else}
               <p class="st">Tiffin {i.version} is installed.</p>
             {/if}
@@ -345,7 +345,8 @@
   .st.acc { color: var(--accent-text); }
   .soft { color: var(--ink-3); }
   [aria-disabled='true'] { opacity: 0.5; cursor: default; }
-  .spin { display: inline-flex; color: var(--ink-2); animation: turn 1s linear infinite; }
+  .spin { display: inline-flex; color: var(--ink-2); }
+  @media (prefers-reduced-motion: no-preference) { .spin { animation: turn 1s linear infinite; } }
   @keyframes turn { to { transform: rotate(360deg); } }
   .lead { margin: 0; color: var(--ink-2); max-width: 66ch; }
   .fine { margin: 0; font-size: 13px; color: var(--ink-2); }

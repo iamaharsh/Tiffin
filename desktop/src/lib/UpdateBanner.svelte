@@ -35,9 +35,9 @@
   }
 </script>
 
-<div class="live" role={update.status === 'failed' ? 'alert' : 'status'}>
+<div class="live" role="status">
   {#if shown}
-    <div class="banner" class:failed={update.status === 'failed'} transition:slide={{ duration: ms }}>
+    <div class="banner" class:failed={update.status === 'failed'} role={update.status === 'failed' ? 'alert' : undefined} transition:slide={{ duration: ms }}>
       {#if update.status === 'installing'}
         <span class="icon spin"><Icon name="refresh" size={16} /></span>
         <span class="text">Backing up your library, then installing Tiffin {update.info?.version}. Tiffin restarts when it’s done.</span>
