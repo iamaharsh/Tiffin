@@ -4,16 +4,16 @@ milestone: v0.2.0
 current_phase: "02.1"
 current_phase_name: Tiffin rebrand, updater and sort control
 status: executing
-stopped_at: Completed 02.1-03-PLAN.md
-last_updated: "2026-11-16T17:07:03.231Z"
+stopped_at: Completed 02.1-04-PLAN.md
+last_updated: "2026-11-16T17:13:26.715Z"
 last_activity: 2026-11-16
 last_activity_desc: Phase 02.1 execution started
-state_head: a1faec6d73753439b2f2fcbf4443e1103731e4b6
+state_head: b30aab1b407e279c71906149b380cb260cf29aef
 progress:
   total_phases: 6
   completed_phases: 1
   total_plans: 32
-  completed_plans: 18
+  completed_plans: 19
 ---
 
 # Project State
@@ -28,7 +28,7 @@ See: .planning/PROJECT.md (updated 2026-11-14)
 ## Current Position
 
 Phase: 02.1 (Tiffin rebrand, updater and sort control) — EXECUTING
-Plan: 3 of 12
+Plan: 4 of 12
 Status: Ready to execute
 Last activity: 2026-11-16 — Phase 02.1 execution started
 
@@ -73,6 +73,7 @@ Progress: [██░░░░░░░░] 17%
 | Phase 02 P08 | 40 min | 2 tasks | 11 files |
 | Phase 02.1 P01 | 20 min | 2 tasks | 7 files |
 | Phase 02.1 P03 | 25 min | 3 tasks | 6 files |
+| Phase 02.1 P04 | 15 min | 3 tasks | 9 files |
 
 ## Accumulated Context
 
@@ -120,6 +121,8 @@ Recent decisions affecting current work:
 - [Phase 02.1]: check_my_food_name returns foods::NAME_TAKEN so the preview and the save-time refusal use one sentence
 - [Phase 02.1]: Mica applied in Rust setup while the window is hidden; show_window is a Rust command, capabilities stay core:default (assumption A4 to confirm at end-of-phase UAT)
 - [Phase 02.1]: move_folder never overwrites: identical files count as moved, different ones keep the old folder; backups, tracker exports and inbox resolve through pick_folder so the old folder stays in use until emptied
+- [Phase 02.1]: Solid --focus-ring token for the outline; --focus becomes a 25% color-mix halo so 18 halo rules stay untouched
+- [Phase 02.1]: Logo.svelte mask id from $props.id(); lockup drawn by hand pending owner approval in plan 02.1-05
 
 ### Pending Todos
 
@@ -150,6 +153,6 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-11-16T17:07:02.828Z
-Stopped at: Completed 02.1-03-PLAN.md
+Last session: 2026-11-16T17:13:26.255Z
+Stopped at: Completed 02.1-04-PLAN.md
 Resume file: None
