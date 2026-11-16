@@ -3,6 +3,7 @@
   import FoodSearch from './FoodSearch.svelte';
   import FoodForm from './FoodForm.svelte';
   import * as api from './api';
+  import { holdsUnsaved } from './updates.svelte';
   import type { FoodDetail, MyFood } from './api';
 
   let { units = $bindable('metric'), onchanged, onerror, onnote }: {
@@ -14,6 +15,7 @@
   } = $props();
 
   let editing: MyFood | null = $state(null);
+  holdsUnsaved(() => editing !== null);
   let search: { refresh: (closeDetail?: boolean) => void } | undefined = $state();
   let saving = $state(false);
 

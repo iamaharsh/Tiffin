@@ -6,6 +6,7 @@
   import Menu, { type MenuItem } from './Menu.svelte';
   import Dialog from './Dialog.svelte';
   import * as api from './api';
+  import { holdsUnsaved } from './updates.svelte';
   import type { Pantry, PantryEdit, PantryItem } from './api';
 
   let { onerror, onnote }: { onerror: (m: string) => void; onnote: (m: string, action?: { label: string; run: () => void } | null) => void } = $props();
@@ -17,6 +18,7 @@
   /** one line per item: dates and tags hidden (remembered on this computer) */
   let compact = $state(remembered('pantry-compact') === '1');
   let quick = $state('');
+  holdsUnsaved(() => quick.trim() !== '');
   let quickBox: HTMLInputElement;
   let menu: { x: number; y: number; items: MenuItem[] } | null = $state(null);
   let edit: PantryEdit | null = $state(null);

@@ -6,6 +6,7 @@
   import Menu, { type MenuItem } from './Menu.svelte';
   import Dialog from './Dialog.svelte';
   import * as api from './api';
+  import { holdsUnsaved } from './updates.svelte';
   import type { Groceries, GroceryItem, Preview } from './api';
 
   let { plan = null, onerror, onnote }: {
@@ -25,6 +26,7 @@
   let compact = $state(remembered('grocery-compact') === '1');
   let recipeFilter = $state('');
   let quick = $state('');
+  holdsUnsaved(() => quick.trim() !== '');
   let quickBox: HTMLInputElement;
   let menu: { x: number; y: number; items: MenuItem[] } | null = $state(null);
   let dialog: null | { kind: 'clear'; all: boolean; pantry: boolean; which: number } | { kind: 'name'; id: number; name: string } | { kind: 'plan'; from: number; to: number; skip: boolean } | { kind: 'aisle'; item: GroceryItem; aisle: string } = $state(null);

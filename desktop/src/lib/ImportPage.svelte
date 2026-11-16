@@ -2,6 +2,7 @@
   import { slide, fade } from 'svelte/transition';
   import Icon from './Icon.svelte';
   import * as api from './api';
+  import { holdsUnsaved } from './updates.svelte';
   import type { Review, RuleRow } from './api';
 
   let { queue, onreview, onopen, onsetupclaude, onerror, onnote }: {
@@ -16,6 +17,7 @@
 
   let url = $state('');
   let paste = $state('');
+  holdsUnsaved(() => url.trim() !== '' || paste.trim() !== '');
   let reading: { id: number; url: string }[] = $state([]);
   let rules: RuleRow[] = $state([]);
   let updatedAny = $state(false);

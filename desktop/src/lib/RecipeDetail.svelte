@@ -5,6 +5,7 @@
   import Icon from './Icon.svelte';
   import Segmented from './Segmented.svelte';
   import * as api from './api';
+  import { holdsUnsaved } from './updates.svelte';
   import type { Detail, Nutrients, Units } from './api';
   import { startTimer } from './timers.svelte';
 
@@ -32,6 +33,7 @@
 
   // Nutrition typed in by hand (per serving); null while not editing. An empty box is unknown, not 0.
   let nEdit: Nutrients | null = $state(null);
+  holdsUnsaved(() => nEdit !== null);
   const nFields: [keyof Nutrients, string][] = [
     ['calories', 'Calories'], ['protein_g', 'Protein (g)'], ['carbs_g', 'Carbs (g)'], ['fat_g', 'Fat (g)'],
     ['fiber_g', 'Fiber (g)'], ['sugar_g', 'Sugar (g)'], ['sodium_mg', 'Sodium (mg)'],
