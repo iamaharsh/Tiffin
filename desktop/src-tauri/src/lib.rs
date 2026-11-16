@@ -571,16 +571,19 @@ async fn add_photo(state: tauri::State<'_, Shared>, request: tauri::ipc::Request
     storage::save_photo_bytes(bytes, &dir, &stem)
 }
 
-/// Windows 11's Mica backdrop behind the window. False on older Windows: the page then stays opaque.
+/// Whether Mica went on behind the window in `setup` (it can't on older Windows).
+struct MicaOn(bool);
+
+/// Tells the page whether Mica is on, so it can let the sidebar show it. The backdrop itself is applied in `setup`, before the window is shown.
 #[tauri::command]
-fn mica(window: tauri::WebviewWindow) -> bool {
-    #[cfg(windows)]
-    return window_vibrancy::apply_mica(&window, None).is_ok();
-    #[cfg(not(windows))]
-    {
-        let _ = window;
-        false
-    }
+fn mica(on: tauri::State<MicaOn>) -> bool {
+    on.0
+}
+
+/// The page calls this after its first paint. It is a Rust command so the capabilities stay `core:default`.
+#[tauri::command]
+fn show_window(window: tauri::WebviewWindow) -> Result<(), String> {
+    window.show().map_err(|e| e.to_string())
 }
 
 /// Open a web address in the browser. Only http(s), because this hands the text to the system opener.
@@ -736,6 +739,23 @@ pub fn run() {
             }
             .unwrap()
         })
+        .setup(|app| {
+            let w = app.get_webview_window("main");
+            // Mica goes on while the window is still hidden, so it never shows see-through (G-02-11).
+            #[cfg(windows)]
+            let on = w.as_ref().is_some_and(|w| window_vibrancy::apply_mica(w, None).is_ok());
+            #[cfg(not(windows))]
+            let on = false;
+            app.manage(MicaOn(on));
+            if let Some(w) = w {
+                // a page error must never leave the window hidden
+                std::thread::spawn(move || {
+                    std::thread::sleep(std::time::Duration::from_secs(5));
+                    let _ = w.show();
+                });
+            }
+            Ok(())
+        })
         .invoke_handler(tauri::generate_handler![
             overview,
             list,
@@ -749,6 +769,7 @@ pub fn run() {
             pending_notice,
             open_link,
             mica,
+            show_window,
             set_pinned,
             set_trashed,
             delete_forever,
