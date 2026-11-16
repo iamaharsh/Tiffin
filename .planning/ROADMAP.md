@@ -124,7 +124,7 @@ Plans:
 
 **Wave 2** *(blocked on 02.1-04)*
 - [ ] 02.1-02-PLAN.md (wave 2): Segmented sort control on Recipes (hidden in Recent and Top Rated) and Pantry (short labels), with arrows/Home/End, resize re-measure, bold sizer, status text, a wrapping 720 px toolbar and a scripted keyboard/screen-reader/reduced-motion check
-- [ ] 02.1-05-PLAN.md (wave 2): App icon: SVG masters, tauri icon set, six-layer .ico with a simplified 16-32 px mark; owner picks the drawn icon or the Canva export and approves the lockup against concept C
+- [ ] 02.1-05-PLAN.md (wave 2): App icon: SVG masters, tauri icon set, six-layer .ico with a simplified 16-32 px mark; owner supplies the refined Canva export (the drawn mark only as a recorded deviation) and approves the lockup against concept C
 
 **Wave 3** *(blocked on 02.1-01, 02.1-02, 02.1-03, 02.1-04, 02.1-07)*
 - [ ] 02.1-08-PLAN.md (wave 3): Tiffin identity (fyi.tiffin.desktop, tiffin.exe, NSIS, 0.2.0), launch migration (folder moves, silent old-app removal from the crate, old shortcuts) with a one-time notice, shell strings, Claude skill swap
