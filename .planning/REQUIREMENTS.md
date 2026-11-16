@@ -100,6 +100,21 @@ Milestone 1: cleanup and hardening, then the desktop health tracker.
 - [ ] **PRIV-03**: An About/data-sources screen credits USDA, Health Canada, Open Food Facts and the Compendium of Physical Activities
 - [ ] **PRIV-04**: User can delete all their health data in one action, including its snapshots
 
+### Tiffin Rebrand and Updates (Phase 02.1)
+
+- [ ] **BRAND-01**: The window title, installer, shortcuts, About/Settings and every user-facing string say Tiffin (shared error constants, backup file name, inbox README and Claude instructions included); backups named with the old "Recipe Box backup" stem still list and restore
+- [ ] **BRAND-02**: The app has the new Tiffin icon (taskbar, title bar, installer; .ico 16-256 px with a simplified mark at 16-32 px, legible at 16 px) and the "tiffin" wordmark lockup in the sidebar and Settings › About
+- [ ] **BRAND-03**: The app uses the terracotta, cream, cocoa and olive palette in light and dark mode with all text at WCAG AA contrast, and DESIGN.md matches the shipped tokens
+- [ ] **BRAND-04**: The app installs as Tiffin (`fyi.tiffin.desktop`, `tiffin.exe`), and its first launch removes the old Recipe Box install and its Desktop and Start-menu shortcuts without touching `%APPDATA%\RecipeBox`
+- [ ] **BRAND-05**: The Backups, Tracker Exports and Inbox folders in Documents move once to their Tiffin names by copy, verify, then delete; on any failure nothing is deleted, the old folder stays in use, the user is told once, and the move retries on the next launch
+- [ ] **UPD-01**: A version tag on the public GitHub repo builds, signs and publishes the installer and `latest.json` to GitHub Releases
+- [ ] **UPD-02**: On launch the app checks for a newer signed release without blocking and shows a quiet banner (What's new, Install and restart, Later); Settings has Check for updates
+- [ ] **UPD-03**: A library snapshot is taken before an update installs; if it can't be taken, nothing is installed
+- [ ] **UPD-04**: An unsigned or tampered update is refused, and a network, signature or installer failure is shown as banner text while the current version keeps running
+- [ ] **SORT-01**: Recipes and Pantry sort with a segmented control that works with the keyboard and a screen reader and respects reduced motion, hidden in Recent and Top Rated, with the saved sort and sort behaviour unchanged
+- [ ] **FIX-01**: Saving a My Food with a name that already exists shows the warning under Name with focus on Name (02-UAT test 8)
+- [ ] **FIX-02**: The window is never see-through while the app loads (G-02-11)
+
 ## v2 Requirements
 
 Deferred. Tracked but not in this milestone's roadmap.
@@ -200,12 +215,24 @@ Which phases cover which requirements. Updated during roadmap creation.
 | PRIV-02 | Phase 5 | Pending |
 | PRIV-03 | Phase 5 | Pending |
 | PRIV-04 | Phase 5 | Pending |
+| BRAND-01 | Phase 02.1 | Pending |
+| BRAND-02 | Phase 02.1 | Pending |
+| BRAND-03 | Phase 02.1 | Pending |
+| BRAND-04 | Phase 02.1 | Pending |
+| BRAND-05 | Phase 02.1 | Pending |
+| UPD-01 | Phase 02.1 | Pending |
+| UPD-02 | Phase 02.1 | Pending |
+| UPD-03 | Phase 02.1 | Pending |
+| UPD-04 | Phase 02.1 | Pending |
+| SORT-01 | Phase 02.1 | Pending |
+| FIX-01 | Phase 02.1 | Pending |
+| FIX-02 | Phase 02.1 | Pending |
 
 **Coverage:**
-- v1 requirements: 60 total
-- Mapped to phases: 60
+- v1 requirements: 72 total
+- Mapped to phases: 72
 - Unmapped: 0
 
 ---
 *Requirements defined: 2026-11-13*
-*Last updated: 2026-11-13 after roadmap creation*
+*Last updated: 2026-11-16 after Phase 02.1 planning (BRAND, UPD, SORT and FIX requirements added)*
