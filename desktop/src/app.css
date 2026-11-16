@@ -1,5 +1,5 @@
-/* Recipe Box, web interface. Warm paper neutrals, one teal for anything pressable, ten spice
-   label colours that follow each recipe, and vivid section tiles in the sidebar. */
+/* Tiffin, web interface. Warm cream and cocoa neutrals, one terracotta for anything pressable, ten
+   spice label colours that follow each recipe, and vivid section tiles in the sidebar. */
 
 @font-face {
   font-family: 'Barlow Condensed';
@@ -12,34 +12,45 @@
   color-scheme: light dark;
 
   /* surfaces */
-  --sidebar: #f1ede6;
+  --sidebar: #f3e9da;
   --sidebar-hover: rgba(60, 45, 30, 0.06);
-  --page: #fbfaf7;
-  --card: #ffffff;
-  --well: #f3f0eb;
-  --toolbar: rgba(251, 250, 247, 0.78);
+  --page: #fff6e9;
+  --card: #fffcf6;
+  --well: #f3ede3;
+  --toolbar: rgba(255, 246, 233, 0.78);
   --rule: rgba(40, 30, 20, 0.09);
   --rule-strong: rgba(40, 30, 20, 0.16);
 
   /* text */
-  --ink: #1f1b18;
-  --ink-2: #5a534d;
-  --ink-3: #706862; /* ≥ 4.5:1 on every light surface */
+  --ink: #2b2118;
+  --ink-2: #5a4c3f;
+  --ink-3: #6e5e50; /* ≥ 4.5:1 on every light surface */
 
   /* the one action colour */
-  --accent: #1f6f66;
-  --accent-press: #185a53;
-  --accent-text: #1f6f66;
-  --accent-wash: #e2f0ed;
-  --focus: rgba(31, 111, 102, 0.45);
+  --accent: #b04630;
+  --accent-press: #963a27;
+  --accent-text: #a94530;
+  --accent-wash: #fbe3d8;
+  --focus-ring: #b04630; /* the solid 2px keyboard outline */
+  --focus: color-mix(in srgb, var(--focus-ring) 25%, transparent); /* the soft halo on fields */
+
+  /* brand: the logo colour only (never text), olive only for the leaf and "up to date" */
+  --brand: #c8553d;
+  --leaf: #6b7a3a;
+  --olive-text: #5e6c31;
+  --pill: #fffcf6;
+
+  /* the toast is dark in both modes, so these two are not overridden in the dark block */
+  --toast-ok: #9cae5c;
+  --toast-act: #e8806a;
 
   /* state */
-  --heart: #d6334f;
+  --heart: #c22844;
   --star: #e09a12;
   --star-off: #dcd6ce;
   --ok: #1f7a45;
-  --warn: #9a6200;
-  --warn-wash: #fdf3dc;
+  --warn: #8a5700;
+  --warn-wash: #fbebcb;
 
   /* section tiles (white icon on top) */
   --tile-recipes: #e4572e;
@@ -56,9 +67,9 @@
   --fat: #e4572e;
 
   /* label colours: saffron, paprika, sage, indigo, cinnamon, sumac, plum, pepper, ocean, olive */
-  --l0: #946300; --l1: #b04014; --l2: #4c7022; --l3: #2e4f8a; --l4: #76482c;
+  --l0: #8a5c00; --l1: #b04014; --l2: #4c7022; --l3: #2e4f8a; --l4: #76482c;
   --l5: #8a2a60; --l6: #5e3a82; --l7: #4a5560; --l8: #146896; --l9: #66620e;
-  --l-none: #6f6862;
+  --l-none: #665e58;
   --label-lift: 0%;
 
   /* depth: only floating things cast shadows */
@@ -77,25 +88,29 @@
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --sidebar: #1b1917;
+    --sidebar: #211810;
     --sidebar-hover: rgba(255, 240, 225, 0.06);
-    --page: #22201e;
-    --card: #2b2826;
-    --well: #2a2725;
-    --toolbar: rgba(34, 32, 30, 0.78);
+    --page: #2b2118;
+    --card: #382b20;
+    --well: #33271d;
+    --toolbar: rgba(43, 33, 24, 0.78);
     --rule: rgba(255, 240, 225, 0.08);
     --rule-strong: rgba(255, 240, 225, 0.15);
-    --ink: #ece7e2;
-    --ink-2: #b6ada4;
-    --ink-3: #9a9189; /* ≥ 4.5:1 on every dark surface */
-    --accent-text: #5fb8ac;
-    --accent-wash: #1c3a36;
-    --focus: rgba(95, 184, 172, 0.5);
+    --ink: #fff6e9;
+    --ink-2: #c9bba8;
+    --ink-3: #a89a87; /* ≥ 4.5:1 on every dark surface */
+    --accent-text: #e8806a;
+    --accent-wash: #4a2a20;
+    --focus-ring: #e8806a;
+    --brand: #fff6e9; /* one-colour rule for dark */
+    --leaf: #9cae5c;
+    --olive-text: #9cae5c;
+    --pill: #4a3b2d;
     --heart: #ff5c74;
     --star-off: #4a4541;
     --ok: #5cc98a;
     --warn: #e4a850;
-    --warn-wash: #3d2f14;
+    --warn-wash: #4a3716;
     --label-lift: 45%;
     --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.3);
     --shadow-lift: 0 2px 4px rgba(0, 0, 0, 0.3), 0 12px 28px rgba(0, 0, 0, 0.4);
@@ -138,7 +153,7 @@ button {
 }
 
 :focus-visible {
-  outline: 2px solid var(--focus);
+  outline: 2px solid var(--focus-ring);
   outline-offset: 2px;
 }
 
