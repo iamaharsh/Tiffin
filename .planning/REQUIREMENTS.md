@@ -107,7 +107,7 @@ Milestone 1: cleanup and hardening, then the desktop health tracker.
 - [ ] **BRAND-03**: The app uses the terracotta, cream, cocoa and olive palette in light and dark mode with all text at WCAG AA contrast, and DESIGN.md matches the shipped tokens
 - [x] **BRAND-04**: The app installs as Tiffin (`fyi.tiffin.desktop`, `tiffin.exe`), and its first launch removes the old Recipe Box install and its Desktop and Start-menu shortcuts without touching `%APPDATA%\RecipeBox`
 - [x] **BRAND-05**: The Backups, Tracker Exports and Inbox folders in Documents move once to their Tiffin names by copy, verify, then delete; on any failure nothing is deleted, the old folder stays in use, the user is told once, and the move retries on the next launch
-- [ ] **UPD-01**: A version tag on the public GitHub repo builds, signs and publishes the installer and `latest.json` to GitHub Releases
+- [x] **UPD-01**: A version tag on the public GitHub repo builds, signs and publishes the installer and `latest.json` to GitHub Releases
 - [x] **UPD-02**: On launch the app checks for a newer signed release without blocking and shows a quiet banner (What's new, Install and restart, Later); Settings has Check for updates
 - [x] **UPD-03**: A library snapshot is taken before an update installs; if it can't be taken, nothing is installed
 - [x] **UPD-04**: An unsigned or tampered update is refused, and a network, signature or installer failure is shown as banner text while the current version keeps running
@@ -220,7 +220,7 @@ Which phases cover which requirements. Updated during roadmap creation.
 | BRAND-03 | Phase 02.1 | Pending |
 | BRAND-04 | Phase 02.1 | Complete |
 | BRAND-05 | Phase 02.1 | Complete |
-| UPD-01 | Phase 02.1 | Pending |
+| UPD-01 | Phase 02.1 | Complete |
 | UPD-02 | Phase 02.1 | Complete |
 | UPD-03 | Phase 02.1 | Complete |
 | UPD-04 | Phase 02.1 | Complete |
