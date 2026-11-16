@@ -4,16 +4,16 @@ milestone: v0.2.0
 current_phase: "02.1"
 current_phase_name: Tiffin rebrand, updater and sort control
 status: executing
-stopped_at: Completed 02.1-08-PLAN.md
-last_updated: "2026-11-16T18:41:22.562Z"
+stopped_at: Completed 02.1-09-PLAN.md
+last_updated: "2026-11-16T20:44:54.237Z"
 last_activity: 2026-11-16
 last_activity_desc: Phase 02.1 execution started
-state_head: 6257a97a431b246c1c6377f29bdb9dda951fb655
+state_head: 838d730ad4f5ee80ef2a7dacfbd08d638e23aec0
 progress:
   total_phases: 6
   completed_phases: 1
   total_plans: 32
-  completed_plans: 24
+  completed_plans: 25
 ---
 
 # Project State
@@ -28,7 +28,7 @@ See: .planning/PROJECT.md (updated 2026-11-14)
 ## Current Position
 
 Phase: 02.1 (Tiffin rebrand, updater and sort control) — EXECUTING
-Plan: 9 of 12
+Plan: 10 of 12
 Status: Ready to execute
 Last activity: 2026-11-16 — Phase 02.1 execution started
 
@@ -79,6 +79,7 @@ Progress: [██░░░░░░░░] 17%
 | Phase 02.1 P02 | 15 min | 2 tasks | 4 files |
 | Phase 02.1 P05 | 35 min | 3 tasks | 60 files |
 | Phase 02.1 P08 | n/a | 3 tasks | 9 files |
+| Phase 02.1 P09 | 45 min | 2 tasks | 10 files |
 
 ## Accumulated Context
 
@@ -133,6 +134,8 @@ Recent decisions affecting current work:
 - [Phase 02.1]: Segmented status text is set only on a user change (click or key), so first render and outside value changes announce nothing
 - [Phase 02.1]: Owner chose Canva concept C (tins, leaf, wordmark) as the icon and lockup art; lockup is a keyed raster because Canva Free exports no SVG
 - [Phase 02.1]: First Tiffin version is 0.2.0; launch migration skipped for debug builds and --data-dir; NSIS owns Tiffin.lnk
+- [Phase 02.1]: 02.1-09: owner decision 2026-11-16 "Private now, public later" lifts the plan 06 hold for a private release; plan 06 Task 3 done by the owner (signing key at %USERPROFILE%\.tauri\tiffin.key, secrets TAURI_SIGNING_PRIVATE_KEY and TAURI_SIGNING_PRIVATE_KEY_PASSWORD on GitHub); updater pubkey and endpoint compiled into tauri.conf.json
+- [Phase 02.1]: 02.1-09: install_update takes no unsaved argument; snapshot_first reads AppState.unsaved and Store::can_snapshot() under one lock, so no caller can skip the guard
 
 ### Pending Todos
 
@@ -148,7 +151,7 @@ Recent decisions affecting current work:
 - [Release blocker, decided 2026-11-15] OFF contact address: the hard-coded address stays for testing only. Before the final release it must come from Settings or a user account, not the binary (CONTEXT D-09).
 - Phase 4: the Compendium licence asks that MET values not be altered; email the maintainers before any public release
 - Phase 5: needs 3-5 real barcode photos and 10-20 real nutrition-label photos from the user; the USDA and CNF licence wording must be confirmed before release
-- Phase 02.1 publish HOLD (plan 06): OFF contact e-mail must leave the binary (Settings or account) before any public release. Plans 02.1-09..12 and UPD-01..UPD-04 move to a new phase (e.g. 02.2). Repo iamaharsh/Tiffin exists, private; do not push or make public.
+- [Resolved 2026-11-16] Phase 02.1 publish HOLD (plan 06): lifted for a PRIVATE release by the owner's decision "Private now, public later". Plans 02.1-09..12 stay in this phase. Repo iamaharsh/Tiffin stays private; do not make it public until the OFF contact e-mail has left the binary (release blocker above). Until then the in-app update check reports "couldn't check" (anonymous requests to private release assets get 404); that is expected.
 
 ### Roadmap Evolution
 
@@ -164,6 +167,6 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-11-16T18:41:21.785Z
-Stopped at: Completed 02.1-08-PLAN.md
+Last session: 2026-11-16T20:44:53.255Z
+Stopped at: Completed 02.1-09-PLAN.md
 Resume file: None
