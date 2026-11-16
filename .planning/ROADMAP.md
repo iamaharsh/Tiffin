@@ -112,7 +112,7 @@ Plans:
   3. When a newer signed release is on GitHub, the app says so on launch and installs it only after the user agrees. An unsigned or tampered update is refused, and no network or update failure blocks the app. A library snapshot is taken before an update installs.
   4. The Recipes and Pantry sort controls look like part of the app (not a default browser select), work with the keyboard and a screen reader, and keep their current sort behaviour.
   5. Saving a My Food whose name already exists shows the warning under Name with focus on Name (02-UAT test 8). The window is never see-through while the app loads (G-02-11).
-**Plans:** 12/12 plans executed
+**Plans:** 12/14 plans executed
 
 Plans:
 **Wave 1**
@@ -140,6 +140,10 @@ Plans:
 
 **Wave 7** *(blocked on 02.1-07, 02.1-11)*
 - [x] 02.1-12-PLAN.md (wave 7): Prove it on this PC: first launch removes Recipe Box and moves folders with the data intact, a wrong-key build refuses the update, the real update installs after a snapshot, offline stays quiet
+
+**Gap closure** *(from 02.1-VERIFICATION.md and 02.1-REVIEW.md; owner chose "Fix + release 0.2.1")*
+- [ ] 02.1-13-PLAN.md (wave 5, gap closure): WR-02: install_update downloads and verifies first, then runs the unsaved check and the snapshot, then installs; a failed download leaves no snapshot. WR-01: the version bump after the "before update from X" snapshot is saved through Store::save, so the snapshot is taken once
+- [ ] 02.1-14-PLAN.md (wave 7, gap closure, after 02.1-13): version 0.2.1, the full local gate (tests, checks, tauri build, self-test), a code-only fast-forward push to the private repo iamaharsh/Tiffin and the annotated tag v0.2.1; the owner checks Actions and Releases
 
 ### Phase 3: Food Diary
 **Goal**: User can log what they eat each day from the database, their own recipes and My Foods, and see correct per-meal and daily totals that never change after the fact.
