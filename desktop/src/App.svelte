@@ -475,12 +475,11 @@
             <Segmented label="Layout" options={['grid', 'list'] as ('grid' | 'list')[]} value={mode} onchange={(m) => (mode = m)}>
               {#snippet item(m)}<Icon name={m} size={16} /><span class="sr">{m === 'grid' ? 'Grid' : 'List'}</span>{/snippet}
             </Segmented>
-            <label class="sort" title="Sort">
-              <Icon name="sort" size={16} />
-              <select bind:value={sort} onchange={load} disabled={view === 'recent' || view === 'top'} aria-label="Sort by">
-                {#each sortNames as s, i}<option value={i}>{s}</option>{/each}
-              </select>
-            </label>
+            {#if view !== 'recent' && view !== 'top'}
+              <Segmented label="Sort by" title="Sort by" options={[0, 1, 2]} value={Math.max(sort, 0)} status={(i) => `Sorted by ${sortNames[i]}`} onchange={(v) => { sort = v; load(); }}>
+                {#snippet item(i)}{sortNames[i]}{/snippet}
+              </Segmented>
+            {/if}
             {#if view === 'trash' && cards.length}
               <button class="empty-trash" onclick={() => (confirmDelete = { ids: cards.map((c) => c.id), what: cards.length === 1 ? `“${cards[0].name}”` : `all ${cards.length} recipes in the Trash` })}>Empty Trash</button>
             {/if}
@@ -619,8 +618,8 @@
     display: flex;
     align-items: center;
     gap: 16px;
-    height: 64px;
-    padding: 0 32px;
+    min-height: 64px;
+    padding: 8px 32px;
     background: var(--toolbar);
     backdrop-filter: blur(20px) saturate(170%);
     border-bottom: 1px solid transparent;
@@ -639,9 +638,9 @@
     text-overflow: ellipsis;
   }
   .count { font-size: 16px; color: var(--ink-3); white-space: nowrap; }
-  .tools { display: flex; align-items: center; gap: 10px; }
+  .tools { display: flex; align-items: center; flex-wrap: wrap; row-gap: 8px; column-gap: 10px; justify-content: flex-end; min-width: 0; }
 
-  .sort, .search {
+  .search {
     display: flex;
     align-items: center;
     gap: 6px;
@@ -653,21 +652,8 @@
     color: var(--ink-2);
     transition: box-shadow 150ms ease-out, background-color 150ms ease-out;
   }
-  select {
-    appearance: none;
-    border: 0;
-    background: none;
-    color: var(--ink);
-    font: inherit;
-    font-size: 13px;
-    padding-right: 2px;
-    outline: none;
-  }
-  select:disabled { color: var(--ink-3); }
-  select option { color: #1f1b18; background: #fff; }
-  .sort:focus-within, .search:focus-within { background: var(--card); box-shadow: 0 0 0 3px var(--focus), inset 0 0 0 1px var(--accent); }
-  .search { width: 220px; transition: width 260ms var(--ease-out), box-shadow 150ms ease-out, background-color 150ms ease-out; }
-  .search:focus-within { width: 260px; }
+  .search:focus-within { background: var(--card); box-shadow: 0 0 0 3px var(--focus), inset 0 0 0 1px var(--accent); }
+  .search { flex: 1 1 160px; min-width: 140px; width: auto; }
   input {
     flex: 1;
     min-width: 0;
