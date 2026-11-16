@@ -5,13 +5,14 @@ on:
   push:
     tags: ['v*']
 
+# Actions are pinned to full commit SHAs (the trailing comment is the version). Let Dependabot or Renovate bump them.
 jobs:
   release:
     runs-on: windows-latest
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
       # The checkout may hold only the commit; fetch the tag object so its message can be the release notes.
       - name: Release notes from the tag message
@@ -33,15 +34,15 @@ jobs:
           TAG: ${{ github.ref_name }}
         run: node desktop/tools/check-versions.mjs "$TAG"
 
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
         with:
           node-version: lts/*
           cache: npm
           cache-dependency-path: desktop/package-lock.json
 
-      - uses: dtolnay/rust-toolchain@stable
+      - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
 
-      - uses: swatinem/rust-cache@v2
+      - uses: swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
         with:
           workspaces: |
             desktop/src-tauri -> target
@@ -56,7 +57,7 @@ jobs:
           cargo test --manifest-path app/Cargo.toml
           cargo test --manifest-path desktop/src-tauri/Cargo.toml
 
-      - uses: tauri-apps/tauri-action@v1
+      - uses: tauri-apps/tauri-action@1deb371b0cd8bd54025b384f1cd735e725c4060f # v1
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
