@@ -112,7 +112,7 @@ Plans:
   3. When a newer signed release is on GitHub, the app says so on launch and installs it only after the user agrees. An unsigned or tampered update is refused, and no network or update failure blocks the app. A library snapshot is taken before an update installs.
   4. The Recipes and Pantry sort controls look like part of the app (not a default browser select), work with the keyboard and a screen reader, and keep their current sort behaviour.
   5. Saving a My Food whose name already exists shows the warning under Name with focus on Name (02-UAT test 8). The window is never see-through while the app loads (G-02-11).
-**Plans:** 7/12 plans executed
+**Plans:** 8/12 plans executed
 
 Plans:
 **Wave 1**
@@ -127,7 +127,7 @@ Plans:
 - [x] 02.1-05-PLAN.md (wave 2): App icon: SVG masters, tauri icon set, six-layer .ico with a simplified 16-32 px mark; owner supplies the refined Canva export (the drawn mark only as a recorded deviation) and approves the lockup against concept C
 
 **Wave 3** *(blocked on 02.1-01, 02.1-02, 02.1-03, 02.1-04, 02.1-07)*
-- [ ] 02.1-08-PLAN.md (wave 3): Tiffin identity (fyi.tiffin.desktop, tiffin.exe, NSIS, 0.2.0), launch migration (folder moves, silent old-app removal from the crate, old shortcuts) with a one-time notice, shell strings, Claude skill swap
+- [x] 02.1-08-PLAN.md (wave 3): Tiffin identity (fyi.tiffin.desktop, tiffin.exe, NSIS, 0.2.0), launch migration (folder moves, silent old-app removal from the crate, old shortcuts) with a one-time notice, shell strings, Claude skill swap
 
 **Wave 4** *(blocked on 02.1-03, 02.1-04, 02.1-06, 02.1-08)*
 - [ ] 02.1-09-PLAN.md (wave 4): Rust-only updater: launch check and banner, snapshot-first Install and restart, failure reasons, What's new, unsaved-edit guard

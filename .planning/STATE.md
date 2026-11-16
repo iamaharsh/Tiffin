@@ -4,16 +4,16 @@ milestone: v0.2.0
 current_phase: "02.1"
 current_phase_name: Tiffin rebrand, updater and sort control
 status: executing
-stopped_at: Completed 02.1-05-PLAN.md
-last_updated: "2026-11-16T17:53:25.492Z"
+stopped_at: Completed 02.1-08-PLAN.md
+last_updated: "2026-11-16T18:41:22.562Z"
 last_activity: 2026-11-16
 last_activity_desc: Phase 02.1 execution started
-state_head: 4f4a4ae94fb075adbce939de818e5087f09d9100
+state_head: 6257a97a431b246c1c6377f29bdb9dda951fb655
 progress:
   total_phases: 6
   completed_phases: 1
   total_plans: 32
-  completed_plans: 23
+  completed_plans: 24
 ---
 
 # Project State
@@ -28,7 +28,7 @@ See: .planning/PROJECT.md (updated 2026-11-14)
 ## Current Position
 
 Phase: 02.1 (Tiffin rebrand, updater and sort control) — EXECUTING
-Plan: 8 of 12
+Plan: 9 of 12
 Status: Ready to execute
 Last activity: 2026-11-16 — Phase 02.1 execution started
 
@@ -78,6 +78,7 @@ Progress: [██░░░░░░░░] 17%
 | Phase 02.1 P07 | 25 min | 3 tasks | 1 files |
 | Phase 02.1 P02 | 15 min | 2 tasks | 4 files |
 | Phase 02.1 P05 | 35 min | 3 tasks | 60 files |
+| Phase 02.1 P08 | n/a | 3 tasks | 9 files |
 
 ## Accumulated Context
 
@@ -131,6 +132,7 @@ Recent decisions affecting current work:
 - [Phase 02.1]: 02.1-07: silent old-app uninstall (/S _?=dir) blocks (1.47s) and leaves %APPDATA%\RecipeBox unchanged; owner chose run-here
 - [Phase 02.1]: Segmented status text is set only on a user change (click or key), so first render and outside value changes announce nothing
 - [Phase 02.1]: Owner chose Canva concept C (tins, leaf, wordmark) as the icon and lockup art; lockup is a keyed raster because Canva Free exports no SVG
+- [Phase 02.1]: First Tiffin version is 0.2.0; launch migration skipped for debug builds and --data-dir; NSIS owns Tiffin.lnk
 
 ### Pending Todos
 
@@ -162,6 +164,6 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-11-16T17:53:24.737Z
-Stopped at: Completed 02.1-05-PLAN.md
+Last session: 2026-11-16T18:41:21.785Z
+Stopped at: Completed 02.1-08-PLAN.md
 Resume file: None
