@@ -112,7 +112,7 @@ Plans:
   3. When a newer signed release is on GitHub, the app says so on launch and installs it only after the user agrees. An unsigned or tampered update is refused, and no network or update failure blocks the app. A library snapshot is taken before an update installs.
   4. The Recipes and Pantry sort controls look like part of the app (not a default browser select), work with the keyboard and a screen reader, and keep their current sort behaviour.
   5. Saving a My Food whose name already exists shows the warning under Name with focus on Name (02-UAT test 8). The window is never see-through while the app loads (G-02-11).
-**Plans:** 9/12 plans executed
+**Plans:** 10/12 plans executed
 
 Plans:
 **Wave 1**
@@ -133,7 +133,7 @@ Plans:
 - [x] 02.1-09-PLAN.md (wave 4): Rust-only updater: launch check and banner, snapshot-first Install and restart, failure reasons, What's new, unsaved-edit guard
 
 **Wave 5** *(blocked on 02.1-09)*
-- [ ] 02.1-10-PLAN.md (wave 5): Settings › About with Check for updates and the update status line; channel and snooze controls removed from the UI, stored fields kept; the remaining pages' unsaved drafts hold the install
+- [x] 02.1-10-PLAN.md (wave 5): Settings › About with Check for updates and the update status line; channel and snooze controls removed from the UI, stored fields kept; the remaining pages' unsaved drafts hold the install
 
 **Wave 6** *(blocked on 02.1-05, 02.1-10)*
 - [ ] 02.1-11-PLAN.md (wave 6): Release build smoke and sweeps, finishing UI review (web-design-guidelines and Impeccable) with fixes, publish to the public repo and tag v0.2.0
