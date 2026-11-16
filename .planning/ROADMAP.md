@@ -133,7 +133,7 @@ Plans:
 - [ ] 02.1-09-PLAN.md (wave 4): Rust-only updater: launch check and banner, snapshot-first Install and restart, failure reasons, What's new, unsaved-edit guard
 
 **Wave 5** *(blocked on 02.1-09)*
-- [ ] 02.1-10-PLAN.md (wave 5): Settings › About with Check for updates and the update status line; channel and snooze controls removed from the UI, stored fields kept
+- [ ] 02.1-10-PLAN.md (wave 5): Settings › About with Check for updates and the update status line; channel and snooze controls removed from the UI, stored fields kept; the remaining pages' unsaved drafts hold the install
 
 **Wave 6** *(blocked on 02.1-05, 02.1-10)*
 - [ ] 02.1-11-PLAN.md (wave 6): Release build smoke and sweeps, finishing UI review (web-design-guidelines and Impeccable) with fixes, publish to the public repo and tag v0.2.0
