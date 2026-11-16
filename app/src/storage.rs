@@ -52,8 +52,102 @@ pub fn documents_dir() -> PathBuf {
     PathBuf::from(home).join("Documents")
 }
 
+/// Documents folders that moved once for the Tiffin rename: (label, old name, new name).
+/// `DATA_FOLDER` is not among them; it keeps its name (SAFE-05).
+pub const MOVED_FOLDERS: [(&str, &str, &str); 3] = [
+    ("Backups", "Recipe Box Backups", "Tiffin Backups"),
+    ("Tracker Exports", "Recipe Box Tracker Exports", "Tiffin Tracker Exports"),
+    ("Inbox", "Recipe Box Inbox", "Tiffin Inbox"),
+];
+
+/// The folder to use now: the old one while it still holds anything, else the new one.
+/// It keeps no state, so a move that stopped half way resumes (or keeps working) after a crash.
+pub fn pick_folder(docs: &Path, old: &str, new: &str) -> PathBuf {
+    let o = docs.join(old);
+    if fs::read_dir(&o).map(|mut r| r.next().is_some()).unwrap_or(false) {
+        o
+    } else {
+        docs.join(new)
+    }
+}
+
 pub fn backups_dir() -> PathBuf {
-    documents_dir().join("Recipe Box Backups")
+    pick_folder(&documents_dir(), MOVED_FOLDERS[0].1, MOVED_FOLDERS[0].2)
+}
+
+/// Shown when a Documents folder could not be moved to its Tiffin name; nothing was deleted.
+pub fn folder_not_moved(label: &str) -> String {
+    format!("Tiffin couldn't move your {label} folder to its new name yet. Nothing was deleted, and it will try again next time.")
+}
+
+/// Moves one of the [`MOVED_FOLDERS`] to its new name. The error is the sentence for the user.
+pub fn move_old_folder(label: &str) -> Result<(), String> {
+    let Some((_, old, new)) = MOVED_FOLDERS.iter().find(|f| f.0 == label) else { return Ok(()) };
+    let docs = documents_dir();
+    move_folder(&docs.join(old), &docs.join(new)).map_err(|_| folder_not_moved(label))
+}
+
+/// Every file and sub-folder under `root/rel`, as paths relative to `root`.
+fn walk(root: &Path, rel: &Path, files: &mut Vec<PathBuf>, dirs: &mut Vec<PathBuf>) -> Result<(), String> {
+    let here = root.join(rel);
+    for e in fs::read_dir(&here).map_err(|e| format!("Can't read {}: {}", here.display(), e))?.flatten() {
+        let r = rel.join(e.file_name());
+        if e.file_type().map(|t| t.is_dir()).unwrap_or(false) {
+            dirs.push(r.clone());
+            walk(root, &r, files, dirs)?;
+        } else {
+            files.push(r);
+        }
+    }
+    Ok(())
+}
+
+/// Moves every file of `from` into `to`, sub-folders included. Each copy is written atomically and read
+/// back; `from` is deleted only after every file is verified. A file already in `to` is never overwritten:
+/// an identical one counts as moved, a different one is a conflict. On any failure nothing is deleted.
+pub fn move_folder(from: &Path, to: &Path) -> Result<(), String> {
+    if !from.exists() {
+        return Ok(());
+    }
+    if to.exists() && !to.is_dir() {
+        return Err(format!("{} is not a folder.", to.display()));
+    }
+    let (mut files, mut dirs) = (vec![], vec![]);
+    walk(from, Path::new(""), &mut files, &mut dirs)?;
+    let mut problem: Option<String> = None;
+    for rel in &files {
+        let (src, dst) = (from.join(rel), to.join(rel));
+        let bytes = fs::read(&src).map_err(|e| format!("Can't read {}: {}", src.display(), e))?;
+        if dst.exists() {
+            if !matches!(fs::read(&dst), Ok(d) if d == bytes) {
+                problem.get_or_insert(format!("{} already exists with different contents.", dst.display()));
+            }
+            continue;
+        }
+        // write_atomic stages through this name and would replace whatever is there
+        if dst.with_extension("tmp").exists() {
+            problem.get_or_insert(format!("{} is in the way.", dst.with_extension("tmp").display()));
+            continue;
+        }
+        if let Err(e) = write_atomic(&dst, &bytes, false) {
+            problem.get_or_insert(format!("Can't write {}: {}", dst.display(), e));
+        } else if !matches!(fs::read(&dst), Ok(d) if d == bytes) {
+            let _ = fs::remove_file(&dst); // only the copy this call just made
+            problem.get_or_insert(format!("The copy of {} didn't match.", src.display()));
+        }
+    }
+    if let Some(p) = problem {
+        return Err(p);
+    }
+    for rel in &files {
+        let src = from.join(rel);
+        fs::remove_file(&src).map_err(|e| format!("Can't remove {}: {}", src.display(), e))?;
+    }
+    dirs.sort_by_key(|d| std::cmp::Reverse(d.components().count()));
+    for d in dirs.iter().map(|d| from.join(d)).chain(std::iter::once(from.to_path_buf())) {
+        fs::remove_dir(&d).map_err(|e| format!("Can't remove {}: {}", d.display(), e))?;
+    }
+    Ok(())
 }
 
 /// library.json inside a data folder.
@@ -684,7 +778,7 @@ pub fn backup_to(lib: &Library, dir: &Path) -> Result<PathBuf, String> {
 pub fn backup_with_photos(lib: &Library, dir: &Path, photos: Option<&Path>, journal: Option<&crate::tracker::journal::JournalBundle>) -> Result<PathBuf, String> {
     fs::create_dir_all(dir).map_err(|e| e.to_string())?;
     let t = now_secs();
-    let stem = format!("Recipe Box backup {}", fmt_stamp(t).replace([':', ' '], "-"));
+    let stem = format!("Tiffin backup {}", fmt_stamp(t).replace([':', ' '], "-"));
     let mut path = dir.join(format!("{stem}.{BACKUP_EXT}"));
     let mut n = 2;
     while path.exists() {
@@ -721,8 +815,14 @@ pub fn parse_backup(t: &str) -> Result<BackupFile, String> {
 /// Every backup in the backups folder and the extra folders: path, created, recipe count, and whether it has a diary.
 pub fn list_backups(extra: &[PathBuf]) -> Vec<(PathBuf, u64, usize, bool)> {
     let mut out = vec![];
-    let mut dirs = vec![backups_dir()];
-    dirs.extend(extra.iter().cloned());
+    let docs = documents_dir();
+    // both names, so backups made before the rename still list while the old folder exists
+    let mut dirs = vec![docs.join(MOVED_FOLDERS[0].2), docs.join(MOVED_FOLDERS[0].1)];
+    for d in extra {
+        if !dirs.contains(d) {
+            dirs.push(d.clone());
+        }
+    }
     for d in dirs {
         let Ok(rd) = fs::read_dir(&d) else { continue };
         for e in rd.flatten() {
@@ -920,6 +1020,88 @@ mod tests {
         assert!(!list_backups(&[dir.clone()]).is_empty());
         assert!(parse_backup("{}").is_err() && parse_backup(&fs::read_to_string(&a).unwrap()).unwrap().journal.is_none());
         let _ = fs::remove_dir_all(&dir);
+    }
+
+    fn put_file(p: &Path, bytes: &[u8]) {
+        fs::create_dir_all(p.parent().unwrap()).unwrap();
+        fs::write(p, bytes).unwrap();
+    }
+
+    #[test]
+    fn move_folder_copies_verifies_then_deletes() {
+        let d = tdir("mv-ok");
+        let (old, new) = (d.join("old"), d.join("new"));
+        put_file(&old.join("a.recipebox"), b"AAA");
+        put_file(&old.join("Imported/b.json"), b"BBB");
+        move_folder(&old, &new).unwrap();
+        assert_eq!(fs::read(new.join("a.recipebox")).unwrap(), b"AAA");
+        assert_eq!(fs::read(new.join("Imported/b.json")).unwrap(), b"BBB");
+        assert!(!old.exists());
+        let _ = fs::remove_dir_all(&d);
+    }
+
+    #[test]
+    fn move_folder_never_overwrites_and_keeps_the_old_copy() {
+        let d = tdir("mv-conflict");
+        let (old, new) = (d.join("old"), d.join("new"));
+        put_file(&old.join("a.recipebox"), b"OLD");
+        put_file(&old.join("b.recipebox"), b"BBB");
+        put_file(&new.join("a.recipebox"), b"NEW");
+        assert!(move_folder(&old, &new).is_err());
+        assert_eq!(fs::read(new.join("a.recipebox")).unwrap(), b"NEW");
+        assert_eq!(fs::read(old.join("a.recipebox")).unwrap(), b"OLD");
+        assert_eq!(fs::read(old.join("b.recipebox")).unwrap(), b"BBB");
+        // an identical file counts as moved
+        put_file(&new.join("a.recipebox"), b"OLD");
+        move_folder(&old, &new).unwrap();
+        assert!(!old.exists());
+        assert_eq!(fs::read(new.join("b.recipebox")).unwrap(), b"BBB");
+        // a missing old folder is fine and creates nothing
+        let (none, fresh) = (d.join("none"), d.join("fresh"));
+        move_folder(&none, &fresh).unwrap();
+        assert!(!none.exists() && !fresh.exists());
+        let _ = fs::remove_dir_all(&d);
+    }
+
+    #[test]
+    fn move_folder_fails_safe_when_the_target_cannot_be_made() {
+        let d = tdir("mv-blocked");
+        let (old, new) = (d.join("old"), d.join("new"));
+        put_file(&old.join("a.recipebox"), b"AAA");
+        put_file(&old.join("Imported/b.json"), b"BBB");
+        fs::write(&new, b"i am a file").unwrap();
+        assert!(move_folder(&old, &new).is_err());
+        assert_eq!(fs::read(old.join("a.recipebox")).unwrap(), b"AAA");
+        assert_eq!(fs::read(old.join("Imported/b.json")).unwrap(), b"BBB");
+        assert_eq!(fs::read(&new).unwrap(), b"i am a file");
+        let _ = fs::remove_dir_all(&d);
+    }
+
+    #[test]
+    fn pick_folder_keeps_the_old_folder_while_it_holds_files() {
+        let d = tdir("pick");
+        assert_eq!(pick_folder(&d, "Old", "New"), d.join("New"));
+        fs::create_dir_all(d.join("Old")).unwrap();
+        assert_eq!(pick_folder(&d, "Old", "New"), d.join("New"), "an empty old folder is not in use");
+        put_file(&d.join("Old/x.txt"), b"x");
+        assert_eq!(pick_folder(&d, "Old", "New"), d.join("Old"));
+        fs::remove_file(d.join("Old/x.txt")).unwrap();
+        assert_eq!(pick_folder(&d, "Old", "New"), d.join("New"));
+        let _ = fs::remove_dir_all(&d);
+    }
+
+    #[test]
+    fn old_named_backups_still_list() {
+        let d = tdir("oldbk");
+        let mut lib = Library::default();
+        lib.add_recipe(Recipe { name: "One".into(), ..Default::default() });
+        let p = backup_to(&lib, &d).unwrap();
+        assert!(p.file_name().unwrap().to_string_lossy().starts_with("Tiffin backup "));
+        let old = d.join("Recipe Box backup 2026-01-01-10-00.recipebox");
+        fs::rename(&p, &old).unwrap();
+        assert!(list_backups(&[d.clone()]).iter().any(|b| b.0 == old));
+        assert_eq!(read_backup(&old).unwrap().library.recipes.len(), 1);
+        let _ = fs::remove_dir_all(&d);
     }
 
     /// Builds a library with photos for screenshot checks: RB_DEMO=<folder> cargo test photo_demo -- --ignored

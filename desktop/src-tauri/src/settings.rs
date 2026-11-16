@@ -713,6 +713,17 @@ mod tests {
     }
 
     #[test]
+    fn old_named_backup_restores() {
+        let (d, shared) = state_in("restore-old-name");
+        let p = storage::backup_to(&model::sample_library(model::today()), &d.join("old")).unwrap();
+        let old = p.with_file_name("Recipe Box backup 2026-01-01-10-00.recipebox");
+        std::fs::rename(&p, &old).unwrap();
+        let msg = restore_file(&shared, &old, false, &d.join("backups")).unwrap();
+        assert!(msg.starts_with("Restored"), "{msg}");
+        let _ = std::fs::remove_dir_all(&d);
+    }
+
+    #[test]
     fn restore_recipes_only_leaves_the_diary() {
         let (d, shared) = state_in("restore-recipes");
         log(&shared, "2026-11", "Soup");
