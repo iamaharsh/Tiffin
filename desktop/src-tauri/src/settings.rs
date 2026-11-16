@@ -2,7 +2,7 @@
 //! inbox and app info. Same rules as the classic Settings window.
 
 use crate::{mutate, replace_library, replace_library_then, AppState, Shared};
-use recipe_box::model::{self, Library, MyFood, UpdateChannel};
+use recipe_box::model::{self, Library, MyFood};
 use recipe_box::tracker::journal;
 use recipe_box::{cooking, health, importer, inbox, labels, nutrition, selftest, storage};
 use serde::{Deserialize, Serialize};
@@ -25,8 +25,6 @@ pub(crate) struct Info {
     tracker_auto_send: bool,
     services: &'static [&'static str],
     service_url: &'static str,
-    beta: bool,
-    remind_after: Option<String>,
     inbox_dir: String,
     inbox_ready: bool,
     instructions: String,
@@ -56,8 +54,6 @@ pub(crate) fn settings_info(state: tauri::State<Shared>) -> Info {
         tracker_auto_send: set.tracker_auto_send,
         services: health::SERVICES,
         service_url: health::service_url(&set.tracker_service),
-        beta: set.update_channel == UpdateChannel::Beta,
-        remind_after: set.update_remind_after.map(storage::fmt_stamp),
         inbox_ready: dir.join(inbox::README_NAME).exists(),
         inbox_dir: dir.display().to_string(),
         instructions: inbox::claude_instructions(),
@@ -76,8 +72,6 @@ pub(crate) struct Change {
     tracker_service: Option<String>,
     tracker_folder: Option<String>,
     tracker_auto_send: Option<bool>,
-    beta: Option<bool>,
-    remind_later: bool,
 }
 
 #[tauri::command]
@@ -101,12 +95,6 @@ pub(crate) fn set_settings(state: tauri::State<Shared>, change: Change) -> Resul
         }
         if let Some(v) = change.tracker_auto_send {
             set.tracker_auto_send = v;
-        }
-        if let Some(b) = change.beta {
-            set.update_channel = if b { UpdateChannel::Beta } else { UpdateChannel::Stable };
-        }
-        if change.remind_later {
-            set.update_remind_after = Some(model::now_secs() + storage::UPDATE_REMIND_DAYS * 86_400);
         }
         Ok(())
     })

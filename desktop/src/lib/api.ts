@@ -130,10 +130,10 @@ export type SettingsInfo = {
   version: string; sync_folder: string; auto_sync: boolean; device_name: string; last_sync: string | null;
   onedrive: string | null; dropbox: string | null; backups_dir: string;
   tracker_service: string; tracker_folder: string; tracker_default: string; tracker_auto_send: boolean;
-  services: string[]; service_url: string; beta: boolean; remind_after: string | null;
+  services: string[]; service_url: string;
   inbox_dir: string; inbox_ready: boolean; instructions: string; recipes: number; favorites: number;
 };
-export type SettingsChange = Partial<{ sync_folder: string; auto_sync: boolean; device_name: string; tracker_service: string; tracker_folder: string; tracker_auto_send: boolean; beta: boolean; remind_later: boolean }>;
+export type SettingsChange = Partial<{ sync_folder: string; auto_sync: boolean; device_name: string; tracker_service: string; tracker_folder: string; tracker_auto_send: boolean }>;
 export type SavedVersion = { path: string; when: string; recipes: number; reason: string; favorites: number; has_diary: boolean };
 export type MyFood = { id: number; name: string; aliases: string; serving: string; serving_g: number; serving_ml: number; per_serving: Nutrients; piece: string; piece_g: number; source: string; modified: number };
 export const settingsInfo = () => invoke<SettingsInfo>('settings_info');

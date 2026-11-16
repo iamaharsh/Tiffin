@@ -5,7 +5,7 @@
   import Dialog from './Dialog.svelte';
   import Logo from './Logo.svelte';
   import * as api from './api';
-  import { update, checkForUpdate } from './updates.svelte';
+  import { update, checkForUpdate, installUpdate, holdsUnsaved } from './updates.svelte';
   import type { SavedVersion, SettingsInfo } from './api';
 
   type Tab = 'sync' | 'backup' | 'history' | 'trackers' | 'claude' | 'about';
@@ -27,6 +27,8 @@
   ];
   let info: SettingsInfo | null = $state(null);
   let folder = $state('');
+  // A typed or chip-picked sync folder is lost unless Save & Sync Now is pressed; the other fields here save on blur or change.
+  holdsUnsaved(() => info !== null && folder !== info.sync_folder);
   let device = $state('');
   let busy = $state('');
   let list: SavedVersion[] = $state([]);
@@ -229,6 +231,13 @@
               <p class="fine soft">Checked {update.checked}.</p>
             {:else if update.status === 'checkfailed'}
               <p class="st bad"><Icon name="warn" size={16} /> Couldn’t check for updates: {update.reason}.</p>
+            {:else if update.status === 'available'}
+              <p class="st acc"><Icon name="refresh" size={16} /> Tiffin {update.info?.version} is available.</p>
+              {#if update.unsaved}<p class="fine">Finish your edit to install.</p>{/if}
+            {:else if update.status === 'installing'}
+              <p class="st"><span class="spin"><Icon name="refresh" size={16} /></span> Backing up your library, then installing Tiffin {update.info?.version}. Tiffin restarts when it’s done.</p>
+            {:else if update.status === 'failed'}
+              <p class="st bad"><Icon name="warn" size={16} /> Update couldn’t install: {update.reason}.</p>
             {:else}
               <p class="st">Tiffin {i.version} is installed.</p>
             {/if}
@@ -236,6 +245,13 @@
           <div class="row">
             {#if update.status === 'checkfailed'}
               <button class="btn" onclick={() => checkForUpdate(true)}>Try again</button>
+            {:else if update.status === 'available'}
+              <button class="btn" onclick={() => (update.whatsNew = true)}>What’s new</button>
+              <button class="btn primary" aria-disabled={update.unsaved} onclick={installUpdate}>Install and restart</button>
+            {:else if update.status === 'failed'}
+              <button class="btn" onclick={installUpdate}>Try again</button>
+            {:else if update.status === 'installing'}
+              <!-- no buttons while the installer runs -->
             {:else}
               <button class="btn" disabled={update.status === 'checking'} onclick={() => checkForUpdate(true)}>Check for updates</button>
             {/if}
@@ -328,6 +344,7 @@
   .st.bad { color: var(--warn); }
   .st.acc { color: var(--accent-text); }
   .soft { color: var(--ink-3); }
+  [aria-disabled='true'] { opacity: 0.5; cursor: default; }
   .spin { display: inline-flex; color: var(--ink-2); animation: turn 1s linear infinite; }
   @keyframes turn { to { transform: rotate(360deg); } }
   .lead { margin: 0; color: var(--ink-2); max-width: 66ch; }
