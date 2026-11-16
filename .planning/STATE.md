@@ -1,19 +1,19 @@
 ---
 gsd_state_version: "1.0"
-current_phase: 02
-current_phase_name: Tracker Data and Food Database
-status: verifying
-stopped_at: Phase 3 UI-SPEC approved
-last_updated: "2026-11-15T16:07:33.778Z"
+current_phase: "02.1"
+current_phase_name: INSERTED, not planned
+status: "Phase 2 UAT complete (2 gaps, closed in 02.1); next: /gsd-discuss-phase 02.1"
+stopped_at: Phase 02.1 context gathered
+last_updated: "2026-11-16T08:59:41.220Z"
 last_activity: 2026-11-15
 last_activity_desc: Phase 02 execution started
-state_head: cc98163e317cab4433dd3a49a198bb31e0c0bfd7
+state_head: 91c3bc813ba79a63e7edbc3afffd3ef91c028912
 progress:
-  total_phases: 5
+  total_phases: 6
   completed_phases: 1
-  total_plans: 16
+  total_plans: 20
   completed_plans: 16
-  percent: 20
+  percent: 17
 ---
 
 # Project State
@@ -27,12 +27,12 @@ See: .planning/PROJECT.md (updated 2026-11-14)
 
 ## Current Position
 
-Phase: 02 (Tracker Data and Food Database) — EXECUTING
+Phase: 02.1 (Tiffin rebrand, updater and sort control) — INSERTED, not planned
 Plan: 8 of 8
-Status: Phase complete — ready for verification
+Status: Phase 2 UAT complete (2 gaps, closed in 02.1); next: /gsd-discuss-phase 02.1
 Last activity: 2026-11-15 — Phase 02 execution started
 
-Progress: [██░░░░░░░░] 20%
+Progress: [██░░░░░░░░] 17%
 
 ## Performance Metrics
 
@@ -131,6 +131,10 @@ Recent decisions affecting current work:
 - Phase 4: the Compendium licence asks that MET values not be altered; email the maintainers before any public release
 - Phase 5: needs 3-5 real barcode photos and 10-20 real nutrition-label photos from the user; the USDA and CNF licence wording must be confirmed before release
 
+### Roadmap Evolution
+
+- Phase 02.1 inserted after Phase 2: Tiffin rebrand (concept C leaf logo, brand palette), GitHub Releases updater, modern sort control, plus Phase 2 UAT gap closure (test 8, G-02-11) (URGENT)
+
 ## Deferred Items
 
 Items acknowledged and deferred at milestone close, most recent first:
@@ -141,6 +145,6 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-11-15T16:07:33.541Z
-Stopped at: Phase 3 UI-SPEC approved
-Resume file: .planning/phases/03-food-diary/03-UI-SPEC.md
+Last session: 2026-11-16T08:59:40.757Z
+Stopped at: Phase 02.1 context gathered
+Resume file: .planning/phases/02.1-tiffin-rebrand-updater-and-sort-control/02.1-CONTEXT.md
