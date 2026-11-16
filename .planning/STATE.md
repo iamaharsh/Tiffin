@@ -4,16 +4,16 @@ milestone: v0.2.0
 current_phase: "02.1"
 current_phase_name: Tiffin rebrand, updater and sort control
 status: executing
-stopped_at: Completed 02.1-06-PLAN.md (hold branch, Task 3 skipped)
-last_updated: "2026-11-16T17:21:27.985Z"
+stopped_at: Completed 02.1-07-PLAN.md
+last_updated: "2026-11-16T17:25:27.528Z"
 last_activity: 2026-11-16
 last_activity_desc: Phase 02.1 execution started
-state_head: ffb654a763df110f2978748d8cfe7b933fe77e03
+state_head: 05881d6b91f490ff8066679c71523c6a5bb6e559
 progress:
   total_phases: 6
   completed_phases: 1
   total_plans: 32
-  completed_plans: 20
+  completed_plans: 21
 ---
 
 # Project State
@@ -28,7 +28,7 @@ See: .planning/PROJECT.md (updated 2026-11-14)
 ## Current Position
 
 Phase: 02.1 (Tiffin rebrand, updater and sort control) — EXECUTING
-Plan: 5 of 12
+Plan: 6 of 12
 Status: Ready to execute
 Last activity: 2026-11-16 — Phase 02.1 execution started
 
@@ -75,6 +75,7 @@ Progress: [██░░░░░░░░] 17%
 | Phase 02.1 P03 | 25 min | 3 tasks | 6 files |
 | Phase 02.1 P04 | 15 min | 3 tasks | 9 files |
 | Phase 02.1 P06 | 20 min | 2 tasks | 5 files |
+| Phase 02.1 P07 | 25 min | 3 tasks | 1 files |
 
 ## Accumulated Context
 
@@ -125,6 +126,7 @@ Recent decisions affecting current work:
 - [Phase 02.1]: Solid --focus-ring token for the outline; --focus becomes a 25% color-mix halo so 18 halo rules stay untouched
 - [Phase 02.1]: Logo.svelte mask id from $props.id(); lockup drawn by hand pending owner approval in plan 02.1-05
 - [Phase 02.1]: Plan 06: publish decision is hold. The OFF contact e-mail may not ship in a public binary and moving it to Settings is out of this phase. Preferences kept for the follow-up phase: code-only public snapshot, no licence, repo iamaharsh/Tiffin (private for now). Updater UPD-01..UPD-04 and plans 09-12 move to a new phase (e.g. 02.2).
+- [Phase 02.1]: 02.1-07: silent old-app uninstall (/S _?=dir) blocks (1.47s) and leaves %APPDATA%\RecipeBox unchanged; owner chose run-here
 
 ### Pending Todos
 
@@ -156,6 +158,6 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-11-16T17:21:12.691Z
-Stopped at: Completed 02.1-06-PLAN.md (hold branch, Task 3 skipped)
+Last session: 2026-11-16T17:25:27.139Z
+Stopped at: Completed 02.1-07-PLAN.md
 Resume file: None
