@@ -4,16 +4,16 @@ milestone: v0.2.0
 current_phase: "02.1"
 current_phase_name: Tiffin rebrand, updater and sort control
 status: verifying
-stopped_at: Completed 02.1-12-PLAN.md (Task 2 deferred)
-last_updated: "2026-11-16T22:16:32.723Z"
+stopped_at: Completed 02.1-13-PLAN.md
+last_updated: "2026-11-16T23:45:09.963Z"
 last_activity: 2026-11-16
 last_activity_desc: Phase 02.1 execution started
-state_head: ce8fd631f164206e4cef2d2b659ddf2065fee15d
+state_head: fe058f413e09e3fb1121a5f0aef1878100fed9f3
 progress:
   total_phases: 6
   completed_phases: 1
-  total_plans: 32
-  completed_plans: 28
+  total_plans: 34
+  completed_plans: 29
 ---
 
 # Project State
@@ -82,6 +82,7 @@ Progress: [██░░░░░░░░] 17%
 | Phase 02.1 P09 | 45 min | 2 tasks | 10 files |
 | Phase 02.1 P10 | 20min | 3 tasks | 8 files |
 | Phase 02.1 P12 | 25 min | 2 tasks | 0 files |
+| Phase 02.1 P13 | 25min | 2 tasks | 3 files |
 
 ## Accumulated Context
 
@@ -139,6 +140,7 @@ Recent decisions affecting current work:
 - [Phase 02.1]: 02.1-09: owner decision 2026-11-16 "Private now, public later" lifts the plan 06 hold for a private release; plan 06 Task 3 done by the owner (signing key at %USERPROFILE%\.tauri\tiffin.key, secrets TAURI_SIGNING_PRIVATE_KEY and TAURI_SIGNING_PRIVATE_KEY_PASSWORD on GitHub); updater pubkey and endpoint compiled into tauri.conf.json
 - [Phase 02.1]: 02.1-09: install_update takes no unsaved argument; snapshot_first reads AppState.unsaved and Store::can_snapshot() under one lock, so no caller can skip the guard
 - [Phase 02.1]: Plan 12: update proofs (banner, snapshot-first install, wrong-key refusal, offline-quiet) deferred until the repo is public; moved to end-of-phase UAT and the before-going-public list
+- [Phase 02.1]: 02.1-13: update gate runs after the download (after_download); version bump saved after its snapshot; same-second snapshots get unique names
 
 ### Pending Todos
 
@@ -170,6 +172,6 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-11-16T22:16:32.308Z
-Stopped at: Completed 02.1-12-PLAN.md (Task 2 deferred)
+Last session: 2026-11-16T23:45:08.110Z
+Stopped at: Completed 02.1-13-PLAN.md
 Resume file: None
