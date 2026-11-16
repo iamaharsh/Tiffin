@@ -112,7 +112,7 @@ Plans:
   3. When a newer signed release is on GitHub, the app says so on launch and installs it only after the user agrees. An unsigned or tampered update is refused, and no network or update failure blocks the app. A library snapshot is taken before an update installs.
   4. The Recipes and Pantry sort controls look like part of the app (not a default browser select), work with the keyboard and a screen reader, and keep their current sort behaviour.
   5. Saving a My Food whose name already exists shows the warning under Name with focus on Name (02-UAT test 8). The window is never see-through while the app loads (G-02-11).
-**Plans:** 11/12 plans executed
+**Plans:** 12/12 plans executed
 
 Plans:
 **Wave 1**
@@ -139,7 +139,7 @@ Plans:
 - [x] 02.1-11-PLAN.md (wave 6): Release build smoke and sweeps, finishing UI review (web-design-guidelines and Impeccable) with fixes, publish to the public repo and tag v0.2.0
 
 **Wave 7** *(blocked on 02.1-07, 02.1-11)*
-- [ ] 02.1-12-PLAN.md (wave 7): Prove it on this PC: first launch removes Recipe Box and moves folders with the data intact, a wrong-key build refuses the update, the real update installs after a snapshot, offline stays quiet
+- [x] 02.1-12-PLAN.md (wave 7): Prove it on this PC: first launch removes Recipe Box and moves folders with the data intact, a wrong-key build refuses the update, the real update installs after a snapshot, offline stays quiet
 
 ### Phase 3: Food Diary
 **Goal**: User can log what they eat each day from the database, their own recipes and My Foods, and see correct per-meal and daily totals that never change after the fact.

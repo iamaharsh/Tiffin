@@ -3,17 +3,17 @@ gsd_state_version: "1.0"
 milestone: v0.2.0
 current_phase: "02.1"
 current_phase_name: Tiffin rebrand, updater and sort control
-status: executing
-stopped_at: Completed 02.1-10-PLAN.md
-last_updated: "2026-11-16T22:10:08.155Z"
+status: verifying
+stopped_at: Completed 02.1-12-PLAN.md (Task 2 deferred)
+last_updated: "2026-11-16T22:16:32.723Z"
 last_activity: 2026-11-16
 last_activity_desc: Phase 02.1 execution started
-state_head: 6941bcdc76b560deb77526d181c21095e54daa6b
+state_head: ce8fd631f164206e4cef2d2b659ddf2065fee15d
 progress:
   total_phases: 6
   completed_phases: 1
   total_plans: 32
-  completed_plans: 27
+  completed_plans: 28
 ---
 
 # Project State
@@ -29,7 +29,7 @@ See: .planning/PROJECT.md (updated 2026-11-14)
 
 Phase: 02.1 (Tiffin rebrand, updater and sort control) — EXECUTING
 Plan: 12 of 12
-Status: Ready to execute
+Status: Phase complete — ready for verification
 Last activity: 2026-11-16 — Phase 02.1 execution started
 
 Progress: [██░░░░░░░░] 17%
@@ -81,6 +81,7 @@ Progress: [██░░░░░░░░] 17%
 | Phase 02.1 P08 | n/a | 3 tasks | 9 files |
 | Phase 02.1 P09 | 45 min | 2 tasks | 10 files |
 | Phase 02.1 P10 | 20min | 3 tasks | 8 files |
+| Phase 02.1 P12 | 25 min | 2 tasks | 0 files |
 
 ## Accumulated Context
 
@@ -137,6 +138,7 @@ Recent decisions affecting current work:
 - [Phase 02.1]: First Tiffin version is 0.2.0; launch migration skipped for debug builds and --data-dir; NSIS owns Tiffin.lnk
 - [Phase 02.1]: 02.1-09: owner decision 2026-11-16 "Private now, public later" lifts the plan 06 hold for a private release; plan 06 Task 3 done by the owner (signing key at %USERPROFILE%\.tauri\tiffin.key, secrets TAURI_SIGNING_PRIVATE_KEY and TAURI_SIGNING_PRIVATE_KEY_PASSWORD on GitHub); updater pubkey and endpoint compiled into tauri.conf.json
 - [Phase 02.1]: 02.1-09: install_update takes no unsaved argument; snapshot_first reads AppState.unsaved and Store::can_snapshot() under one lock, so no caller can skip the guard
+- [Phase 02.1]: Plan 12: update proofs (banner, snapshot-first install, wrong-key refusal, offline-quiet) deferred until the repo is public; moved to end-of-phase UAT and the before-going-public list
 
 ### Pending Todos
 
@@ -168,6 +170,6 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-11-16T20:58:05.039Z
-Stopped at: Completed 02.1-10-PLAN.md
+Last session: 2026-11-16T22:16:32.308Z
+Stopped at: Completed 02.1-12-PLAN.md (Task 2 deferred)
 Resume file: None
