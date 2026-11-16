@@ -5,6 +5,7 @@
   import Dialog from './Dialog.svelte';
   import Logo from './Logo.svelte';
   import * as api from './api';
+  import { update, checkForUpdate } from './updates.svelte';
   import type { SavedVersion, SettingsInfo } from './api';
 
   type Tab = 'sync' | 'backup' | 'history' | 'trackers' | 'claude' | 'about';
@@ -217,17 +218,28 @@
           <details><summary>What the instructions say</summary><pre class="selectable">{i.instructions}</pre></details>
         {:else}
           <div class="about-logo"><Logo width={160} /></div>
-          <h2>Tiffin {i.version}</h2>
+          <h2 class="about-h">Tiffin {i.version}</h2>
           <p class="lead">Your library lives outside the program folder, and a snapshot is taken whenever a new version first opens it, so updates and reinstalls can’t remove your recipes, favorites or collections.</p>
-          <div class="radios" role="radiogroup" aria-label="Updates">
-            <label class="check"><input type="radio" name="ch" checked={!i.beta} onchange={() => set({ beta: false })} /> <span><b>Stable</b>: updates after they’ve been tested on the beta channel</span></label>
-            <label class="check"><input type="radio" name="ch" checked={i.beta} onchange={() => set({ beta: true })} /> <span><b>Beta</b>: get new versions early and help catch problems first</span></label>
+          <h2 class="sub">Updates</h2>
+          <div class="upd" role={update.status === 'checkfailed' || update.status === 'failed' ? 'alert' : 'status'}>
+            {#if update.status === 'checking'}
+              <p class="st"><span class="spin"><Icon name="refresh" size={16} /></span> Checking for updates…</p>
+            {:else if update.status === 'current'}
+              <p class="st ok"><Icon name="check" size={16} /> Tiffin {i.version} is up to date.</p>
+              <p class="fine soft">Checked {update.checked}.</p>
+            {:else if update.status === 'checkfailed'}
+              <p class="st bad"><Icon name="warn" size={16} /> Couldn’t check for updates: {update.reason}.</p>
+            {:else}
+              <p class="st">Tiffin {i.version} is installed.</p>
+            {/if}
           </div>
           <div class="row">
-            <button class="btn" onclick={() => onnote('No update server is set up for this build yet; you have the latest local version.')}>Check for Updates</button>
-            <button class="btn" onclick={() => set({ remind_later: true })}>Remind Me Later</button>
+            {#if update.status === 'checkfailed'}
+              <button class="btn" onclick={() => checkForUpdate(true)}>Try again</button>
+            {:else}
+              <button class="btn" disabled={update.status === 'checking'} onclick={() => checkForUpdate(true)}>Check for updates</button>
+            {/if}
           </div>
-          {#if i.remind_after}<p class="fine">Next update reminder: {i.remind_after}</p>{/if}
           <h2 class="sub">Tidy up</h2>
           <p class="lead">Find recipes saved more than once (same web address, or the same name and ingredients) and merge each into its older copy. Nothing is lost: missing details are filled in from the copy, and a snapshot goes to Version History first.</p>
           <div class="row"><button class="btn" disabled={busy === 'merge'} onclick={() => run('merge', api.mergeDuplicates, onchanged)}>{busy === 'merge' ? 'Merging…' : 'Find & Merge Duplicates'}</button></div>
@@ -309,6 +321,15 @@
   h2 { margin: 0; font: 700 21px var(--font-display); letter-spacing: -0.012em; }
   h2.sub { margin-top: 18px; }
   .about-logo { margin-bottom: 32px; }
+  .about-h { font-weight: 600; line-height: 1.2; }
+  .upd { display: flex; flex-direction: column; gap: 4px; }
+  .st { margin: 0; display: flex; align-items: center; gap: 8px; color: var(--ink); }
+  .st.ok { color: var(--olive-text); }
+  .st.bad { color: var(--warn); }
+  .st.acc { color: var(--accent-text); }
+  .soft { color: var(--ink-3); }
+  .spin { display: inline-flex; color: var(--ink-2); animation: turn 1s linear infinite; }
+  @keyframes turn { to { transform: rotate(360deg); } }
   .lead { margin: 0; color: var(--ink-2); max-width: 66ch; }
   .fine { margin: 0; font-size: 13px; color: var(--ink-2); }
   .note { display: flex; flex-direction: column; gap: 4px; padding: 16px; border-radius: 12px; background: var(--well); }
@@ -334,7 +355,6 @@
   .chip:hover { filter: brightness(0.97); }
   .check { display: flex; align-items: flex-start; gap: 9px; font-size: 14px; }
   .check input { accent-color: var(--accent); width: 16px; height: 16px; margin: 2px 0 0; flex: none; }
-  .radios { display: flex; flex-direction: column; gap: 10px; }
   .btn { display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 16px; border-radius: 9px; font-size: 14px; font-weight: 500; background: var(--well); box-shadow: inset 0 0 0 1px var(--rule); transition: background-color 120ms ease-out, transform 100ms ease-out; }
   .btn:hover:not(:disabled) { background: var(--rule); }
   .btn:active:not(:disabled) { transform: scale(0.97); }
