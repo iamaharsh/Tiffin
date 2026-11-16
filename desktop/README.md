@@ -1,6 +1,6 @@
-# Recipe Box (new design)
+# Tiffin (new design)
 
-The Tauri version of Recipe Box: Svelte screens in `src/`, a thin Rust layer in `src-tauri/`
+The Tauri version of Tiffin: Svelte screens in `src/`, a thin Rust layer in `src-tauri/`
 that uses all the logic from the `recipe_box` crate in `../app`.
 
 Ported so far:
@@ -43,10 +43,27 @@ npm run tauri build                            # installer in src-tauri/target/r
 ```
 
 Command-line flags (after `--` when started through `tauri dev`; directly on the built
-`recipe-box-desktop.exe`):
+`tiffin.exe`):
 
 ```
 --import <file or link>    drop a recipe file or web link in the inbox for the open window (or the next start) and quit
 --self-test                run the built-in release checks, print each one, exit 1 if any fails
 --data-dir <folder>        use another library folder
 ```
+
+## Building and releasing
+
+- **Local installer** (no signing key needed, no updater files): `npm --prefix desktop run tauri -- build`.
+  Updater artifacts are switched on only by `src-tauri/tauri.release.conf.json`, which only the release workflow passes.
+- **A release**: set the same version in `src-tauri/tauri.conf.json`, `src-tauri/Cargo.toml` and `../app/Cargo.toml`,
+  run `node desktop/tools/check-versions.mjs`, then `git tag -a vX.Y.Z -m "<release notes>"` and `git push origin vX.Y.Z`.
+  `.github/workflows/release.yml` checks that the tag and versions agree, runs both crates' tests, builds the NSIS
+  installer, signs it and publishes the release with `latest.json`. The tag message becomes the release notes.
+- **Signing key**: it lives only in the repo's Actions secrets (`TAURI_SIGNING_PRIVATE_KEY`,
+  `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`) plus the owner's offline backup. Losing it strands installed copies:
+  they stop accepting updates. `*.key` is git-ignored.
+
+## Data sources
+
+USDA FoodData Central (public domain), Health Canada Canadian Nutrient File (Open Government Licence - Canada),
+Open Food Facts (ODbL, online lookups), Barlow font (OFL).

@@ -27,6 +27,9 @@ usage.json
 # Screenshots from the classic --screenshot flag (goes away with the egui app)
 /app/shots/*.png
 
+# updater signing keys never enter the repo (the public .pub is fine)
+*.key
+
 # Local Claude settings
 .claude/settings.local.json
 
