@@ -76,13 +76,13 @@
   const title = $derived(view.startsWith('cat:') ? view.slice(4).split('/').join(' › ') : viewNames[view]);
   const sortNames = ['Name', 'Rating', 'Newest'];
 
-  /** Show a note at the bottom: an error, or (ok) a confirmation, optionally with an Undo-style action. */
-  function fail(msg: string, ok = false, action: { label: string; run: () => void } | null = null) {
+  /** Show a note at the bottom: an error, or (ok) a confirmation, optionally with an Undo-style action. `stay` keeps it until dismissed. */
+  function fail(msg: string, ok = false, action: { label: string; run: () => void } | null = null, stay = false) {
     toast = msg;
     toastOk = ok;
     toastAction = action;
     clearTimeout(toastTimer);
-    toastTimer = window.setTimeout(() => (toast = ''), action ? 10000 : 6000);
+    if (!stay) toastTimer = window.setTimeout(() => (toast = ''), action ? 10000 : 6000); // stay: until Dismiss
   }
   const note = (msg: string, action: { label: string; run: () => void } | null = null) => fail(msg, true, action);
 
@@ -257,6 +257,8 @@
     try {
       const got = await api.takeInbox();
       got.notes.forEach((n) => note(n));
+      const launch = await api.launchNotes();
+      if (launch.length) fail(launch.join(' '), false, null, true);
       if (got.notes.length) refresh();
       for (const rv of got.reviews) {
         const show = section === 'browser' && !editing && !cooking;
@@ -547,7 +549,7 @@
 {/if}
 
 {#if notice?.kind === 'replaced'}
-  <Dialog title="Your library file was changed outside Recipe Box" onclose={() => (notice = null)}>
+  <Dialog title="Your library file was changed outside Tiffin" onclose={() => (notice = null)}>
     <p class="msg">Another program changed or damaged the library file, so it couldn’t be read. It was kept as {nameOf(notice.kept)} in {folderOf(notice.kept)}, and the library you have open was saved in its place. Nothing shown here was lost.</p>
     {#snippet actions()}
       <button class="btn primary" onclick={() => (notice = null)}>OK</button>
@@ -558,7 +560,7 @@
     {#if notice.kept}
       <p class="msg">The main library file was damaged. It was kept as {nameOf(notice.kept)} in {folderOf(notice.kept)}, and your library was opened from its backup copy. The most recent changes may be missing.</p>
     {:else}
-      <p class="msg">The library file was missing, so Recipe Box restored its backup copy. The most recent changes may be missing.</p>
+      <p class="msg">The library file was missing, so Tiffin restored its backup copy. The most recent changes may be missing.</p>
     {/if}
     {#snippet actions()}
       <button class="btn primary" onclick={() => (notice = null)}>OK</button>
@@ -570,7 +572,7 @@
     {#if notice.kept}
       <p class="msg">Your damaged library file was kept as {nameOf(notice.kept)} in {folderOf(notice.kept)}. Nothing is saved until you choose how to continue.</p>
     {:else}
-      <p class="msg">Recipe Box couldn’t make a safety copy of {notice.file} yet, so the file is left exactly as it is. Each choice below tries the copy again first. Nothing is saved until you choose how to continue.</p>
+      <p class="msg">Tiffin couldn’t make a safety copy of {notice.file} yet, so the file is left exactly as it is. Each choice below tries the copy again first. Nothing is saved until you choose how to continue.</p>
     {/if}
     <div class="choices">
       {#if savedVersions.length}
@@ -709,8 +711,8 @@
     box-shadow: var(--shadow-float);
   }
   .toast :global(svg) { flex: none; color: #f0b44c; }
-  .toast.ok :global(svg) { color: #6fd0c2; }
-  .toast .act { width: auto; padding: 0 10px; font-weight: 600; color: #6fd0c2; }
+  .toast.ok :global(svg) { color: var(--toast-ok); }
+  .toast .act { width: auto; padding: 0 10px; font-weight: 600; color: var(--toast-act); }
   .empty-trash {
     height: 30px;
     padding: 0 12px;

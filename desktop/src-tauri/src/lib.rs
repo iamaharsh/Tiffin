@@ -1,4 +1,4 @@
-//! Recipe Box with a web interface. The window is Svelte (../src); everything it shows comes
+//! Tiffin with a web interface. The window is Svelte (../src); everything it shows comes
 //! from the `recipe_box` crate through the commands below.
 
 mod foods;
@@ -574,6 +574,16 @@ async fn add_photo(state: tauri::State<'_, Shared>, request: tauri::ipc::Request
 /// Whether Mica went on behind the window in `setup` (it can't on older Windows).
 struct MicaOn(bool);
 
+/// Problems the launch clean-up could not fix (a folder that did not move, the old app still installed);
+/// the page asks for them once and shows each as an error toast.
+pub(crate) struct LaunchNotes(pub(crate) std::sync::Arc<Mutex<Vec<String>>>);
+
+/// Hand over the launch problems, once.
+#[tauri::command]
+fn launch_notes(state: tauri::State<LaunchNotes>) -> Result<Vec<String>, String> {
+    Ok(std::mem::take(&mut *state.0.lock().unwrap()))
+}
+
 /// Tells the page whether Mica is on, so it can let the sidebar show it. The backdrop itself is applied in `setup`, before the window is shown.
 #[tauri::command]
 fn mica(on: tauri::State<MicaOn>) -> bool {
@@ -687,7 +697,7 @@ pub fn run() {
     // `--import <file|link>`: drop it in the inbox for the open window (or the next start) and quit.
     if let Some(i) = args.iter().position(|a| a == "--import") {
         match args.get(i + 1).map(|a| inbox::send_to_inbox(a)) {
-            Some(Ok(p)) => println!("Sent to the Recipe Box inbox: {}", p.display()),
+            Some(Ok(p)) => println!("Sent to the Tiffin inbox: {}", p.display()),
             Some(Err(e)) => {
                 eprintln!("Couldn't send: {e}");
                 std::process::exit(1);
@@ -702,14 +712,23 @@ pub fn run() {
     let data_dir = args.iter().position(|a| a == "--data-dir").and_then(|i| args.get(i + 1)).map(PathBuf::from).unwrap_or_else(storage::data_dir);
     // Opened with one recipe file or link (e.g. "Open with"): it goes to the inbox like the classic app.
     send_opened(&args);
-    // Keep the note Claude reads in the inbox naming this program, and repoint any shortcut that still
-    // launches the old classic exe. PowerShell is slow, so the shortcut work never holds up the window.
-    if inbox::inbox_dir().join(inbox::README_NAME).exists() {
-        let _ = inbox::setup_inbox();
-    }
-    if let Ok(exe) = std::env::current_exe() {
+    // dev builds and test copies never move the owner's folders or remove an installed app
+    let notes = std::sync::Arc::new(Mutex::new(Vec::<String>::new()));
+    if !cfg!(debug_assertions) && !args.iter().any(|a| a == "--data-dir") {
+        // the inbox moves before the window opens, so the inbox poll never races it
+        if let Err(m) = storage::move_old_folder("Inbox") {
+            notes.lock().unwrap().push(m);
+        }
+        // the README is refreshed only once the old inbox is gone, so a retried move never meets a different copy
+        if inbox::inbox_dir().join(inbox::README_NAME).exists() && !inbox::old_inbox_dir().exists() {
+            let _ = inbox::setup_inbox();
+        }
+        // PowerShell and the uninstaller are slow, so they never hold up the window
+        let notes = notes.clone();
         std::thread::spawn(move || {
-            shortcut::repoint_old_shortcuts(&exe);
+            let mut problems: Vec<String> = [storage::move_old_folder("Backups"), storage::move_old_folder("Tracker Exports"), shortcut::remove_old_recipe_box()].into_iter().filter_map(Result::err).collect();
+            shortcut::remove_old_shortcuts();
+            notes.lock().unwrap().append(&mut problems);
         });
     }
     ingredients::init_decimal_separator();
@@ -726,6 +745,7 @@ pub fn run() {
                 let _ = w.set_focus();
             }
         }))
+        .manage(LaunchNotes(notes))
         .manage(foods::OffState::new(&data_dir))
         .manage(Mutex::new(load_state(data_dir)))
         // photo://<file name> serves pictures from the library's photos folder, and nothing else.
@@ -769,6 +789,7 @@ pub fn run() {
             pending_notice,
             open_link,
             mica,
+            launch_notes,
             show_window,
             set_pinned,
             set_trashed,
@@ -851,7 +872,7 @@ pub fn run() {
             foods::online_food_draft,
         ])
         .run(tauri::generate_context!())
-        .expect("Recipe Box couldn't start");
+        .expect("Tiffin couldn't start");
 }
 
 #[cfg(test)]

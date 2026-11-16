@@ -93,6 +93,7 @@ export const reviewTidy = (review: Review) => invoke<Review>('review_tidy', { re
 export const reviewExisting = (id: number) => invoke<Review>('review_existing', { id });
 export const saveReview = (review: Review) => invoke<{ id: number; message: string }>('save_review', { review });
 export const takeInbox = () => invoke<{ reviews: Review[]; notes: string[] }>('take_inbox');
+export const launchNotes = () => invoke<string[]>('launch_notes');
 export const rulesOverview = (test: boolean) => invoke<{ rules: RuleRow[]; updated_any: boolean; inbox: string }>('rules_overview', { test });
 export const loadRules = (text: string) => invoke<string>('load_rules', { text });
 export const useBuiltinRules = () => invoke<void>('use_builtin_rules');
