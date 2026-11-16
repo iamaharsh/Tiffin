@@ -98,7 +98,7 @@ Plans:
 
 ### Phase 02.1: Tiffin rebrand, updater and sort control (INSERTED)
 
-**Goal:** The desktop app looks and installs as Tiffin (brand guideline, `Tiffin-Name-and-Logo-Guideline.md`), can update itself to a new signed version, and the Phase 2 UAT gaps are closed, without moving or rewriting user data.
+**Goal:** The desktop app looks and installs as Tiffin (brand guideline, `Tiffin-Name-and-Logo-Guideline.md`), can update itself to a new signed version, and the Phase 2 UAT gaps are closed. The data folder `%APPDATA%\RecipeBox` does not move, and the one-time move of the Documents folders (Backups, Tracker Exports, Inbox) to their Tiffin names never loses or overwrites a file.
 **Requirements**: BRAND-01, BRAND-02, BRAND-03, BRAND-04, BRAND-05, UPD-01, UPD-02, UPD-03, UPD-04, SORT-01, FIX-01, FIX-02
 **Depends on:** Phase 2
 **Decisions (owner, 2026-11-16):**
@@ -112,29 +112,34 @@ Plans:
   3. When a newer signed release is on GitHub, the app says so on launch and installs it only after the user agrees. An unsigned or tampered update is refused, and no network or update failure blocks the app. A library snapshot is taken before an update installs.
   4. The Recipes and Pantry sort controls look like part of the app (not a default browser select), work with the keyboard and a screen reader, and keep their current sort behaviour.
   5. Saving a My Food whose name already exists shows the warning under Name with focus on Name (02-UAT test 8). The window is never see-through while the app loads (G-02-11).
-**Plans:** 11 plans
+**Plans:** 12 plans
 
 Plans:
 **Wave 1**
-- [ ] 02.1-01-PLAN.md (wave 1): UAT gaps: a taken My Food name is reported under Name (preview_of, NAME_TAKEN); the window starts hidden, gets Mica in Rust setup and is shown after first paint with a 5 s fallback
-- [ ] 02.1-02-PLAN.md (wave 1): Segmented sort control on Recipes (hidden in Recent and Top Rated) and Pantry (short labels), with arrows/Home/End, resize re-measure, bold sizer, status text and a wrapping 720 px toolbar
-- [ ] 02.1-03-PLAN.md (wave 1): Crate: safe stateless move of the three Documents folders (copy, byte-compare, delete; never overwrite), resolvers, two-folder backup list and inbox scan, Tiffin backup stem, every crate string says Tiffin
-- [ ] 02.1-04-PLAN.md (wave 1): Tiffin palette light and dark with a contrast check tool, solid focus ring, concept C lockup (Logo.svelte) in the sidebar and About, page strings and DESIGN.md
-- [ ] 02.1-05-PLAN.md (wave 1): App icon: SVG masters, tauri icon set, six-layer .ico with a simplified 16-32 px mark; owner picks the drawn mark or the Canva export
-- [ ] 02.1-06-PLAN.md (wave 1): Release pipeline: tag-triggered sign-and-publish workflow, release-only updater config, version gate; owner decides what goes public, creates the repo, the signing key and the secrets
+- [ ] 02.1-01-PLAN.md (wave 1): UAT gaps: a taken My Food name is reported under Name (preview_of, one NAME_TAKEN sentence from check_my_food_name); the window starts hidden, gets Mica in Rust setup and is shown after first paint with a 5 s fallback
+- [ ] 02.1-03-PLAN.md (wave 1): Crate: safe stateless move of the three Documents folders (copy, byte-compare, delete; never overwrite), resolvers, two-folder backup list and inbox scan, Tiffin backup stem, every crate string says Tiffin, Store::can_snapshot for the updater
+- [ ] 02.1-04-PLAN.md (wave 1): Tiffin palette light and dark (toast tokens included) with a contrast check tool, solid focus ring, concept C lockup (Logo.svelte) in the sidebar and About, page strings and DESIGN.md
+- [ ] 02.1-06-PLAN.md (wave 1): Release pipeline: tag-triggered sign-and-publish workflow, release-only updater config, version gate; owner decides what goes public (OFF contact in the binary included, hold path defined), creates the repo, the signing key and the secrets
 - [ ] 02.1-07-PLAN.md (wave 1): D-02 proof: data manifest tool and safety copy, then the old Recipe Box uninstaller is run silently and shown not to touch %APPDATA%\RecipeBox (owner chooses where)
 
-**Wave 2** *(blocked on 02.1-01, 02.1-02, 02.1-03, 02.1-07)*
-- [ ] 02.1-08-PLAN.md (wave 2): Tiffin identity (fyi.tiffin.desktop, tiffin.exe, NSIS, 0.2.0), launch migration (folder moves, silent old-app removal, old shortcuts) with a one-time notice, shell strings, Claude skill swap
+**Wave 2** *(blocked on 02.1-04)*
+- [ ] 02.1-02-PLAN.md (wave 2): Segmented sort control on Recipes (hidden in Recent and Top Rated) and Pantry (short labels), with arrows/Home/End, resize re-measure, bold sizer, status text, a wrapping 720 px toolbar and a scripted keyboard/screen-reader/reduced-motion check
+- [ ] 02.1-05-PLAN.md (wave 2): App icon: SVG masters, tauri icon set, six-layer .ico with a simplified 16-32 px mark; owner picks the drawn icon or the Canva export and approves the lockup against concept C
 
-**Wave 3** *(blocked on 02.1-04, 02.1-06, 02.1-08)*
-- [ ] 02.1-09-PLAN.md (wave 3): Rust-only updater: launch check and banner, snapshot-first Install and restart, failure reasons, What's new, unsaved-edit guard, Settings › About with Check for updates
+**Wave 3** *(blocked on 02.1-01, 02.1-02, 02.1-03, 02.1-04, 02.1-07)*
+- [ ] 02.1-08-PLAN.md (wave 3): Tiffin identity (fyi.tiffin.desktop, tiffin.exe, NSIS, 0.2.0), launch migration (folder moves, silent old-app removal from the crate, old shortcuts) with a one-time notice, shell strings, Claude skill swap
 
-**Wave 4** *(blocked on 02.1-05, 02.1-09)*
-- [ ] 02.1-10-PLAN.md (wave 4): Release build smoke and sweeps, finishing UI review (web-design-guidelines and Impeccable) with fixes, publish to the public repo and tag v0.2.0
+**Wave 4** *(blocked on 02.1-03, 02.1-04, 02.1-06, 02.1-08)*
+- [ ] 02.1-09-PLAN.md (wave 4): Rust-only updater: launch check and banner, snapshot-first Install and restart, failure reasons, What's new, unsaved-edit guard
 
-**Wave 5** *(blocked on 02.1-07, 02.1-10)*
-- [ ] 02.1-11-PLAN.md (wave 5): Prove it on this PC: first launch removes Recipe Box and moves folders with the data intact, a wrong-key build refuses the update, the real update installs after a snapshot, offline stays quiet
+**Wave 5** *(blocked on 02.1-09)*
+- [ ] 02.1-10-PLAN.md (wave 5): Settings › About with Check for updates and the update status line; channel and snooze controls removed from the UI, stored fields kept
+
+**Wave 6** *(blocked on 02.1-05, 02.1-10)*
+- [ ] 02.1-11-PLAN.md (wave 6): Release build smoke and sweeps, finishing UI review (web-design-guidelines and Impeccable) with fixes, publish to the public repo and tag v0.2.0
+
+**Wave 7** *(blocked on 02.1-07, 02.1-11)*
+- [ ] 02.1-12-PLAN.md (wave 7): Prove it on this PC: first launch removes Recipe Box and moves folders with the data intact, a wrong-key build refuses the update, the real update installs after a snapshot, offline stays quiet
 
 ### Phase 3: Food Diary
 **Goal**: User can log what they eat each day from the database, their own recipes and My Foods, and see correct per-meal and daily totals that never change after the fact.
