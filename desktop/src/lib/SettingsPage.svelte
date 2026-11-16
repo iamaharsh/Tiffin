@@ -3,6 +3,7 @@
   import { fade } from 'svelte/transition';
   import Icon from './Icon.svelte';
   import Dialog from './Dialog.svelte';
+  import Logo from './Logo.svelte';
   import * as api from './api';
   import type { SavedVersion, SettingsInfo } from './api';
 
@@ -215,7 +216,8 @@
           </ol>
           <details><summary>What the instructions say</summary><pre class="selectable">{i.instructions}</pre></details>
         {:else}
-          <h2>Recipe Box {i.version}</h2>
+          <div class="about-logo"><Logo width={160} /></div>
+          <h2>Tiffin {i.version}</h2>
           <p class="lead">Your library lives outside the program folder, and a snapshot is taken whenever a new version first opens it, so updates and reinstalls can’t remove your recipes, favorites or collections.</p>
           <div class="radios" role="radiogroup" aria-label="Updates">
             <label class="check"><input type="radio" name="ch" checked={!i.beta} onchange={() => set({ beta: false })} /> <span><b>Stable</b>: updates after they’ve been tested on the beta channel</span></label>
@@ -306,6 +308,7 @@
   .pane { flex: 1; min-width: 0; max-width: 760px; padding: 28px 36px 64px; display: flex; flex-direction: column; gap: 14px; }
   h2 { margin: 0; font: 700 21px var(--font-display); letter-spacing: -0.012em; }
   h2.sub { margin-top: 18px; }
+  .about-logo { margin-bottom: 32px; }
   .lead { margin: 0; color: var(--ink-2); max-width: 66ch; }
   .fine { margin: 0; font-size: 13px; color: var(--ink-2); }
   .note { display: flex; flex-direction: column; gap: 4px; padding: 16px; border-radius: 12px; background: var(--well); }
