@@ -32,7 +32,8 @@
   }
   $effect(() => { untrack(load); });
 
-  const sorts = ['Section', 'Date Added', 'Expiration', 'In Stock'];
+  const sorts = ['Section', 'Added', 'Expires', 'In Stock'];
+  const sortTips = ['Sort by store section', 'Sort by date added', 'Sort by expiration date', "Sort by what's in stock"];
   const items = $derived.by(() => {
     if (!p) return [];
     const v = p.items.filter((i) => (show === 'in' ? i.in_stock : show === 'out' ? !i.in_stock : true));
@@ -167,12 +168,9 @@
       <Segmented label="Show" options={['all', 'in', 'out'] as ('all' | 'in' | 'out')[]} value={show} onchange={(v) => (show = v)}>
         {#snippet item(v)}{({ all: 'All', in: 'In Stock', out: 'Out of Stock' })[v]}{/snippet}
       </Segmented>
-      <label class="select" title="Sort">
-        <Icon name="sort" size={15} />
-        <select value={p?.sort ?? 0} aria-label="Sort by" onchange={(e) => { const v = Number(e.currentTarget.value); if (p) p.sort = v; run(api.setPantrySort(v)); }}>
-          {#each sorts as s, i}<option value={i}>{s}</option>{/each}
-        </select>
-      </label>
+      <Segmented label="Sort by" title="Sort by" options={[0, 1, 2, 3]} value={p?.sort ?? 0} status={(i) => `Sorted by ${sorts[i]}`} onchange={(v) => { if (p) p.sort = v; run(api.setPantrySort(v)); }}>
+        {#snippet item(i)}<span title={sortTips[i]}>{sorts[i]}</span>{/snippet}
+      </Segmented>
       <button class="icon" class:on={compact} aria-pressed={compact} aria-label="Compact rows" title={compact ? 'Show details' : 'Compact rows'} onclick={() => { compact = !compact; remember('pantry-compact', compact ? '1' : ''); }}><Icon name="list" size={18} /></button>
         <button class="icon" aria-label="More pantry actions" aria-haspopup="menu" onclick={moreMenu}><Icon name="more" size={18} /></button>
     </div>
@@ -328,10 +326,6 @@
   h1 { margin: 0; font: 700 26px var(--font-display); letter-spacing: -0.02em; color: var(--pantry-ink); }
   .count { font-size: 16px; color: var(--ink-3); white-space: nowrap; }
   .tools { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-  .select { display: flex; align-items: center; gap: 6px; height: 30px; padding: 0 10px; border-radius: 9px; background: var(--well); box-shadow: inset 0 0 0 1px var(--rule); color: var(--ink-2); }
-  .select select { border: 0; background: none; color: var(--ink); font: inherit; font-size: 13px; outline: none; appearance: none; }
-  .select select option { color: #1f1b18; background: #fff; }
-  .select:focus-within { box-shadow: 0 0 0 3px var(--focus), inset 0 0 0 1px var(--accent); }
   .icon { display: grid; place-items: center; width: 32px; height: 30px; border-radius: 9px; color: var(--accent-text); }
   .icon:hover { background: var(--accent-wash); }
   .icon :global(svg) { stroke-width: 2.6; }
