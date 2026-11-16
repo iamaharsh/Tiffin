@@ -38,8 +38,8 @@ pub(crate) struct Info {
 pub(crate) fn settings_info(state: tauri::State<Shared>) -> Info {
     let s = state.lock().unwrap();
     let set = &s.lib.settings;
-    let onedrive = ["OneDrive", "OneDriveConsumer"].iter().find_map(|v| std::env::var(v).ok()).map(|p| Path::new(&p).join("Recipe Box").display().to_string());
-    let dropbox = storage::documents_dir().parent().map(|h| h.join("Dropbox")).filter(|d| d.exists()).map(|d| d.join("Recipe Box").display().to_string());
+    let onedrive = ["OneDrive", "OneDriveConsumer"].iter().find_map(|v| std::env::var(v).ok()).map(|p| Path::new(&p).join("Tiffin").display().to_string());
+    let dropbox = storage::documents_dir().parent().map(|h| h.join("Dropbox")).filter(|d| d.exists()).map(|d| d.join("Tiffin").display().to_string());
     let dir = inbox::inbox_dir();
     Info {
         version: model::APP_VERSION,
@@ -132,7 +132,7 @@ pub(crate) async fn auto_sync(state: tauri::State<'_, Shared>) -> Result<Option<
     sync_now(state).await.map(Some)
 }
 
-/// One-file backup in Documents\Recipe Box Backups, plus a library-only copy in the sync folder if set.
+/// One-file backup in Documents\Tiffin Backups, plus a library-only copy in the sync folder if set.
 #[tauri::command]
 pub(crate) async fn backup_now(state: tauri::State<'_, Shared>) -> Result<String, String> {
     let (lib, photos, jdir) = {
@@ -821,7 +821,7 @@ mod tests {
         let row = picked_backup(&std::fs::read_to_string(&with).unwrap()).unwrap();
         assert!(row.has_diary && row.recipes == lib.recipes.len() && row.path.is_empty());
         assert!(!picked_backup(&std::fs::read_to_string(&without).unwrap()).unwrap().has_diary);
-        assert_eq!(picked_backup("{}").err(), Some("This file isn't a Recipe Box backup.".to_string()));
+        assert_eq!(picked_backup("{}").err(), Some("This file isn't a Tiffin backup.".to_string()));
         assert!(!d.join("backups").exists());
         let _ = std::fs::remove_dir_all(&d);
     }

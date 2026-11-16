@@ -29,11 +29,11 @@ pub const BACKUP_EXT: &str = "recipebox";
 /// Shown when a change is refused because the library file couldn't be read.
 pub const DAMAGED: &str = "Your library file couldn't be read, so nothing is saved until you choose how to recover it.";
 /// Shown when a damaged library file could not be copied aside, so it is left exactly as it is.
-pub const NO_SAFETY_COPY: &str = "Recipe Box couldn't make a safety copy of your damaged library file, so it won't replace it. Make sure the data folder isn't full or locked by another program, then try again.";
+pub const NO_SAFETY_COPY: &str = "Tiffin couldn't make a safety copy of your damaged library file, so it won't replace it. Make sure the data folder isn't full or locked by another program, then try again.";
 /// Shown when a change is refused because the library was saved by a newer version of the app.
-pub const READ_ONLY: &str = "This library was saved by a newer version of Recipe Box, so it's open read-only. Update the app to make changes.";
+pub const READ_ONLY: &str = "This library was saved by a newer version of Tiffin, so it's open read-only. Update the app to make changes.";
 /// Shown when a backup or saved version from a newer version of the app is restored; nothing is changed.
-pub const NEWER_BACKUP: &str = "This was saved by a newer version of Recipe Box. Update the app to restore it; nothing was changed.";
+pub const NEWER_BACKUP: &str = "This was saved by a newer version of Tiffin. Update the app to restore it; nothing was changed.";
 pub const SYNC_FILE: &str = "recipe-box-sync.json";
 
 /// The data folder keeps this name through the Tiffin rename, so existing users keep their library (SAFE-05).
@@ -182,13 +182,13 @@ impl Problem {
     /// The permanent message for the sidebar.
     pub fn banner(&self) -> String {
         match self {
-            Problem::Damaged { kept: Some(k), .. } => format!("Recipe Box couldn't read your library file, so nothing is being saved. A copy was kept at {}.", k.display()),
+            Problem::Damaged { kept: Some(k), .. } => format!("Tiffin couldn't read your library file, so nothing is being saved. A copy was kept at {}.", k.display()),
             Problem::Damaged { file, kept: None } => format!(
-                "Recipe Box couldn't read your library file at {} or make a safety copy of it, so the file is left exactly as it is and nothing is being saved.",
+                "Tiffin couldn't read your library file at {} or make a safety copy of it, so the file is left exactly as it is and nothing is being saved.",
                 file.display()
             ),
             Problem::TooNew { found, partial } => format!(
-                "This library was saved by a newer version of Recipe Box ({found}). You can look but not change anything here. Update the app to edit.{}",
+                "This library was saved by a newer version of Tiffin ({found}). You can look but not change anything here. Update the app to edit.{}",
                 if *partial { " Some items can't be shown in this version." } else { "" }
             ),
         }
@@ -371,6 +371,12 @@ pub struct Store {
 impl Store {
     pub fn new(dir: PathBuf, read_only: bool) -> Store {
         Store { dir, read_only, problem: None, last_snapshot: 0, pending: None, written: None, copied: None }
+    }
+
+    /// True only when a real snapshot can be written: the store is writable and the library loaded cleanly
+    /// (`snapshot` returns Ok without writing when read-only). The updater installs nothing when this is false.
+    pub fn can_snapshot(&self) -> bool {
+        !self.read_only && self.problem.is_none()
     }
 
     /// Err with the problem's message while the library can't be changed. Every writer in a shell calls this.
@@ -679,7 +685,7 @@ pub fn photo_scale(fill: bool, max: u32, w: u32, h: u32) -> (u32, u32, f64) {
 /// Decode, turn upright, shrink to ≤ 1200 px and save as JPEG under `name`.
 pub fn write_photo(bytes: &[u8], photos: &Path, name: &str) -> Result<(), String> {
     use image::ImageDecoder;
-    let bad = || "That file isn't a picture Recipe Box can read (use JPEG, PNG, WebP, GIF or BMP).".to_string();
+    let bad = || "That file isn't a picture Tiffin can read (use JPEG, PNG, WebP, GIF or BMP).".to_string();
     let mut decoder = image::ImageReader::new(std::io::Cursor::new(bytes)).with_guessed_format().map_err(|_| bad())?.into_decoder().map_err(|_| bad())?;
     let orientation = decoder.orientation().unwrap_or(image::metadata::Orientation::NoTransforms);
     let mut img = image::DynamicImage::from_decoder(decoder).map_err(|_| bad())?;
@@ -803,11 +809,11 @@ pub fn read_backup(path: &Path) -> Result<BackupFile, String> {
     parse_backup(&t)
 }
 
-/// The text of a backup file → the backup, or "This file isn't a Recipe Box backup.".
+/// The text of a backup file → the backup, or "This file isn't a Tiffin backup.".
 pub fn parse_backup(t: &str) -> Result<BackupFile, String> {
-    let b: BackupFile = serde_json::from_str(t).map_err(|_| "This file isn't a Recipe Box backup.".to_string())?;
+    let b: BackupFile = serde_json::from_str(t).map_err(|_| "This file isn't a Tiffin backup.".to_string())?;
     if b.kind != "recipe-box-backup" {
-        return Err("This file isn't a Recipe Box backup.".into());
+        return Err("This file isn't a Tiffin backup.".into());
     }
     Ok(b)
 }
@@ -940,7 +946,7 @@ pub fn sync_folder(lib: &mut Library, store: &mut Store) -> Result<SyncReport, S
         Err(e) => return Err(format!("Can't read the sync file in {} ({}). Nothing was changed; try syncing again in a moment.", dir.display(), e)),
     };
     if shared_text.as_deref().is_some_and(|t| too_new(t.as_bytes()).is_some()) {
-        return Err("The sync folder was written by a newer version of Recipe Box. Update this app before syncing; your library was not changed.".into());
+        return Err("The sync folder was written by a newer version of Tiffin. Update this app before syncing; your library was not changed.".into());
     }
     store.snapshot(lib, "before sync")?;
     let mut rep = SyncReport::default();
@@ -1212,6 +1218,23 @@ mod tests {
             LoadOutcome::Loaded { lib } => lib.recipes.len(),
             _ => panic!("expected Loaded"),
         }
+    }
+
+    #[test]
+    fn can_snapshot_only_when_writable_and_clean() {
+        let d = tdir("can-snap");
+        let mut st = Store::new(d.clone(), false);
+        assert!(matches!(st.load(), LoadOutcome::Missing));
+        assert!(st.can_snapshot());
+        st.read_only = true;
+        assert!(!st.can_snapshot());
+        let bad = tdir("can-snap-bad");
+        fs::write(main_of(&bad), "not json").unwrap();
+        let mut st = Store::new(bad.clone(), false);
+        assert!(matches!(st.load(), LoadOutcome::Damaged));
+        assert!(!st.can_snapshot());
+        let _ = fs::remove_dir_all(&d);
+        let _ = fs::remove_dir_all(&bad);
     }
 
     #[test]

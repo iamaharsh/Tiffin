@@ -52,11 +52,11 @@ const PICTURE_MAX_BYTES: usize = 15 * 1024 * 1024;
 const MAX_REDIRECTS: usize = 5;
 
 /// Refusals for links the importer won't open. Full sentences: the UI shows them as they are.
-pub const ONLY_WEB: &str = "Recipe Box only imports from web pages (http or https).";
+pub const ONLY_WEB: &str = "Tiffin only imports from web pages (http or https).";
 pub const DASH_LINK: &str = "That link starts with a dash, so it isn't a web address.";
 pub const USER_IN_LINK: &str = "Links with a user name or password in them aren't imported.";
-pub const TOO_MANY_REDIRECTS: &str = "The page redirected more than 5 times, so Recipe Box stopped.";
-pub const NOT_LOCAL: &str = "Recipe Box imports only from web pages on the internet, not from this computer or your home network.";
+pub const TOO_MANY_REDIRECTS: &str = "The page redirected more than 5 times, so Tiffin stopped.";
+pub const NOT_LOCAL: &str = "Tiffin imports only from web pages on the internet, not from this computer or your home network.";
 const NOT_AN_ADDRESS: &str = "That isn't a web address.";
 const PAGE_TOO_BIG: &str = "The page is larger than 10 MB, so it wasn't imported.";
 const PICTURE_TOO_BIG: &str = "The picture is larger than 15 MB, so it wasn't downloaded.";
