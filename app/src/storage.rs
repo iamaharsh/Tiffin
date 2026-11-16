@@ -555,7 +555,15 @@ impl Store {
         let text = serde_json::to_string(&snap).map_err(|e| e.to_string())?;
         let dir = history_dir(&self.dir);
         fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
-        write_atomic(&dir.join(format!("snapshot-{}.json", t)), text.as_bytes(), false)?;
+        // never overwrite a snapshot: a second one in the same second gets -1, -2, ...
+        let mut path = dir.join(format!("snapshot-{}.json", t));
+        for n in 1.. {
+            if !path.exists() {
+                break;
+            }
+            path = dir.join(format!("snapshot-{}-{}.json", t, n));
+        }
+        write_atomic(&path, text.as_bytes(), false)?;
         self.prune(lib.settings.snapshots_to_keep.max(5));
         Ok(())
     }
@@ -572,7 +580,8 @@ impl Store {
     fn prune(&self, keep: usize) {
         let mut list = self.snapshots();
         if list.len() > keep {
-            list.sort_by_key(|s| s.taken);
+            // same second: shorter name first, so snapshot-5 is older than snapshot-5-1 and snapshot-5-2 than snapshot-5-10
+            list.sort_by_key(|s| (s.taken, s.path.as_os_str().len(), s.path.clone()));
             for s in &list[..list.len() - keep] {
                 let _ = fs::remove_file(&s.path);
             }
@@ -1522,6 +1531,22 @@ mod tests {
         again.load();
         assert_eq!(again.last_snapshot, 0);
         assert_eq!(taken(&again), 1);
+        let _ = fs::remove_dir_all(&d);
+    }
+
+    #[test]
+    fn same_second_snapshots_never_overwrite() {
+        let d = tdir("samesec");
+        let mut st = Store::new(d.clone(), false);
+        let lib = good(1);
+        for i in 0..5 {
+            st.snapshot(&lib, &format!("reason {i}")).unwrap();
+        }
+        let files = fs::read_dir(d.join("history")).unwrap().count();
+        assert_eq!(files, 5, "five snapshots, five files, even when taken in the same second");
+        let mut reasons: Vec<String> = st.snapshots().into_iter().map(|s| s.reason).collect();
+        reasons.sort();
+        assert_eq!(reasons, (0..5).map(|i| format!("reason {i}")).collect::<Vec<_>>());
         let _ = fs::remove_dir_all(&d);
     }
 
