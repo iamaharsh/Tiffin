@@ -1,5 +1,5 @@
 ---
-status: complete
+status: diagnosed
 phase: 02-tracker-data-and-food-database
 source: [02-VERIFICATION.md]
 started: 2026-11-15T14:45:21Z
@@ -80,9 +80,14 @@ blocked: 0
   reason: "User reported: have it give a warning that can't add the same type of food that already exists"
   severity: minor
   test: 8
-  root_cause: ""
-  artifacts: []
-  missing: []
+  root_cause: "The same-name refusal is real (nutrition::check_my_food_name, run inside mutate in save_my_food) but it comes back as a rejected saveMyFood call; FoodForm.svelte save() sends it to onerror (page notice) instead of showing it under Name like the crate's other problems, and foodPreview does not check names, so the form gives no in-place warning"
+  artifacts:
+    - path: "desktop/src/lib/FoodForm.svelte"
+      issue: "save() catch sends the duplicate-name error to onerror, not to the Name field"
+    - path: "app/src/nutrition.rs"
+      issue: "check_my_food_name (line 1028) is only called from save_my_food, not from the preview"
+  missing:
+    - "Show the duplicate-name message under Name (aria-invalid, focus Name) when Save Food is pressed, e.g. run check_my_food_name in the food_preview command and return it as a name problem"
   debug_session: ""
 
 - gap_id: G-02-11
@@ -91,7 +96,12 @@ blocked: 0
   reason: "User reported: everytime the app is opening it is transparent as it loads"
   severity: cosmetic
   test: 11
-  root_cause: ""
-  artifacts: []
-  missing: []
+  root_cause: "tauri.conf.json makes the main window transparent (for Mica) and visible at once; Mica is only applied when main.ts calls the mica command after the page script loads, so until then the window has no backdrop and no painted page"
+  artifacts:
+    - path: "desktop/src-tauri/tauri.conf.json"
+      issue: "window is transparent: true with no visible: false, so it shows before anything is drawn"
+    - path: "desktop/src/main.ts"
+      issue: "mica is applied from the page, after load"
+  missing:
+    - "Create the window hidden (visible: false), apply Mica in Rust setup, and show the window once the page has mounted (main.ts calls show after mount, with a fallback show so a page error never leaves it hidden)"
   debug_session: ""
