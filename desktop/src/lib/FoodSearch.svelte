@@ -203,7 +203,7 @@
     <div class="results">
       {#if failure}
         <div class="notice">
-          <p>Couldn't search the food list: {failure}. Press Retry Search, or restart Recipe Box if it keeps happening.</p>
+          <p>Couldn't search the food list: {failure}. Press Retry Search, or restart Tiffin if it keeps happening.</p>
           <button type="button" class="online retry" onclick={() => search(q)}>Retry Search</button>
         </div>
       {:else if loaded && !rows.length}

@@ -1,26 +1,37 @@
 ---
-name: Recipe Box
-description: A home cook's recipe library for Windows with a calm, Mac-like feel. Warm paper neutrals, one teal for anything pressable, a bright tile for each section, and a spice label colour that follows each recipe everywhere.
+name: Tiffin
+description: A home cook's recipe library for Windows with a calm, Mac-like feel. Warm cream and cocoa neutrals, one terracotta for anything pressable, a bright tile for each section, and a spice label colour that follows each recipe everywhere.
 colors:
-  accent-teal: "#1F6F66"
-  accent-teal-press: "#185A53"
-  accent-text-dark: "#5FB8AC"
-  accent-wash: "#E2F0ED"
-  accent-wash-dark: "#1C3A36"
-  sidebar: "#F1EDE6"
-  sidebar-dark: "#1B1917"
-  page: "#FBFAF7"
-  page-dark: "#22201E"
-  card: "#FFFFFF"
-  card-dark: "#2B2826"
-  well: "#F3F0EB"
-  well-dark: "#2A2725"
-  ink: "#1F1B18"
-  ink-dark: "#ECE7E2"
-  ink-2: "#5A534D"
-  ink-2-dark: "#B6ADA4"
-  ink-3: "#706862"
-  ink-3-dark: "#9A9189"
+  accent: "#B04630"
+  accent-press: "#963A27"
+  accent-text: "#A94530"
+  accent-text-dark: "#E8806A"
+  accent-wash: "#FBE3D8"
+  accent-wash-dark: "#4A2A20"
+  focus-ring: "#B04630"
+  focus-ring-dark: "#E8806A"
+  brand: "#C8553D"
+  brand-dark: "#FFF6E9"
+  leaf: "#6B7A3A"
+  leaf-dark: "#9CAE5C"
+  olive-text: "#5E6C31"
+  olive-text-dark: "#9CAE5C"
+  pill: "#FFFCF6"
+  pill-dark: "#4A3B2D"
+  sidebar: "#F3E9DA"
+  sidebar-dark: "#211810"
+  page: "#FFF6E9"
+  page-dark: "#2B2118"
+  card: "#FFFCF6"
+  card-dark: "#382B20"
+  well: "#F3EDE3"
+  well-dark: "#33271D"
+  ink: "#2B2118"
+  ink-dark: "#FFF6E9"
+  ink-2: "#5A4C3F"
+  ink-2-dark: "#C9BBA8"
+  ink-3: "#6E5E50"
+  ink-3-dark: "#A89A87"
   tile-recipes: "#E4572E"
   tile-browser: "#2F7DE1"
   tile-groceries: "#2E9E5B"
@@ -28,7 +39,7 @@ colors:
   tile-foods: "#6A9A1F"
   tile-meals: "#8E5BD9"
   tile-menus: "#D6336C"
-  label-saffron: "#946300"
+  label-saffron: "#8A5C00"
   label-paprika: "#B04014"
   label-sage: "#4C7022"
   label-indigo: "#2E4F8A"
@@ -38,16 +49,19 @@ colors:
   label-pepper: "#4A5560"
   label-ocean: "#146896"
   label-olive: "#66620E"
-  unlabelled: "#6F6862"
-  heart: "#D6334F"
+  unlabelled: "#665E58"
+  heart: "#C22844"
   heart-dark: "#FF5C74"
   star: "#E09A12"
   star-off: "#DCD6CE"
   ok: "#1F7A45"
   ok-dark: "#5CC98A"
-  warn: "#9A6200"
+  warn: "#8A5700"
   warn-dark: "#E4A850"
-  warn-wash: "#FDF3DC"
+  warn-wash: "#FBEBCB"
+  warn-wash-dark: "#4A3716"
+  toast-ok: "#9CAE5C"
+  toast-act: "#E8806A"
   protein: "#2F7DE1"
   carbs: "#D99400"
   fat: "#E4572E"
@@ -98,7 +112,7 @@ spacing:
   xl: "34px"
 components:
   button-primary:
-    backgroundColor: "{colors.accent-teal}"
+    backgroundColor: "{colors.accent}"
     textColor: "#FFFFFF"
     rounded: "{rounded.control}"
     height: "34px"
@@ -124,18 +138,20 @@ components:
     shadow: "shadow-float"
 ---
 
-# Design System: Recipe Box
+# Design System: Tiffin
 
 ## Overview
 
-Recipe Box is a desktop app (Tauri + Svelte in `desktop/`) for a home cook's own recipes, pantry, shopping and meal plan. It should feel like a well-made Mac app running on Windows: quiet warm surfaces, one confident action colour, soft depth only where things float, and small, physical motion. It must not look like a generic web dashboard or "AI-made" template.
-
-The classic egui window in `app/` still works but is frozen; nothing new is designed for it.
+Tiffin is a desktop app (Tauri + Svelte in `desktop/`) for a home cook's own recipes, pantry, shopping and meal plan. It should feel like a well-made Mac app running on Windows: quiet warm surfaces, one confident action colour, soft depth only where things float, and small, physical motion. It must not look like a generic web dashboard or "AI-made" template.
 
 ## Colors
 
 ### Accent
-Teal (`#1F6F66`) is the only colour that means "you can press this": primary buttons, the selected sidebar row and Settings tab, links, focus rings and checkboxes. In dark mode, teal text lifts to `#5FB8AC`.
+Terracotta is the only colour that means "you can press this": primary buttons, the selected Library row and Settings tab, links, focus rings and checkboxes. The fill is `#B04630` (white text on it measures 5.58:1); terracotta text is `#A94530` on light surfaces and `#E8806A` in dark mode. The keyboard focus ring is a solid 2px outline (`#B04630` light, `#E8806A` dark); the soft halo on fields is the same colour at 25%.
+
+The brand terracotta `#C8553D` is the logo colour only (tins and wordmark; cream in dark mode). It is never used for text, buttons or links. Olive (`#6B7A3A` leaf, `#9CAE5C` in dark, `#5E6C31` for text) is reserved for the leaf in the logo and the "up to date" mark.
+
+Every text pair and the focus ring are checked at WCAG AA by `node desktop/tools/contrast-check.mjs`; run it after any token change.
 
 ### Section tiles
 Each section owns a bright tile colour (Recipes paprika, Browser blue, Groceries green, Pantry amber, Foods green-olive (#6A9A1F, the same in dark), Meals violet, Menus pink). Tiles appear as the small rounded square behind the sidebar icon, as the big tile heading an empty page, and as that section's own marks: grocery ticks are green, pantry jars are amber. Tile colours are never used for generic buttons.
@@ -144,13 +160,13 @@ Each section owns a bright tile colour (Recipes paprika, Browser blue, Groceries
 Ten spice colours (saffron, paprika, sage, indigo, cinnamon, sumac, plum, pepper, ocean, olive) are assigned to top-level categories and follow a recipe everywhere: the category chip on its card, the swatch in the sidebar, the bar on a meal in the calendar, the dot beside a grocery item. In dark mode, label text is lifted toward white (`--label-lift: 45%`) to stay readable.
 
 ### Neutrals
-Warm paper, not grey: page `#FBFAF7`, cards white, wells `#F3F0EB`, sidebar `#F1EDE6`. Rules are translucent warm brown (`rgba(40,30,20,.09)`). Three ink levels; `ink-3` still meets 4.5:1 on every surface. Dark mode is a warm charcoal (`#22201E` page), never pure black.
+Cream and cocoa, not grey: page `#FFF6E9`, cards `#FFFCF6`, wells `#F3EDE3`, sidebar `#F3E9DA`, text cocoa `#2B2118`. Rules are translucent warm brown (`rgba(40,30,20,.09)`). Three ink levels; `ink-3` still meets 4.5:1 on every surface. Dark mode inverts to a cocoa page (`#2B2118`) with cream text (`#FFF6E9`), never pure black.
 
 ### State
-Heart red for favourites and destructive actions, star gold for ratings, green for "done/passed", amber for "check this" (import warnings, use-soon). Macros use blue protein, amber carbs, paprika fat.
+Heart red (`#C22844`) for favourites and destructive actions, star gold for ratings, green for "done/passed", amber for "check this" (import warnings, use-soon). Macros use blue protein, amber carbs, paprika fat.
 
 ### Named Rules
-- **One pressable colour.** If it isn't teal (or a section's own control), it isn't a button.
+- **One pressable colour.** If it isn't terracotta (or a section's own control), it isn't a button.
 - **Colour follows the recipe.** A recipe's label colour is the same on every screen.
 
 ## Typography
@@ -165,7 +181,7 @@ Segoe UI Variable throughout: Display optical size for headings and card titles,
 
 ## Layout
 
-A light sidebar (244px) on the left: the seven section tiles at the top, then Library views, pinned recipes and the category tree, with Settings at the foot. The page scrolls on its own to the right of it. Content pages cap their reading width (760–860px) and centre; grids fill the width with 172px-minimum cards. Below 900px wide, secondary columns drop away instead of squeezing.
+A cream sidebar (244px) on the left: the seven section tiles at the top, then Library views, pinned recipes and the category tree, with Settings at the foot. The page scrolls on its own to the right of it. Content pages cap their reading width (760–860px) and centre; grids fill the width with 172px-minimum cards. Below 900px wide, secondary columns drop away instead of squeezing.
 
 On Windows 11 the window has a Mica backdrop. The sidebar is 62% opaque so Mica shows through it; the page itself stays solid. With "reduce transparency" on, or on older Windows, everything stays opaque.
 
@@ -189,19 +205,23 @@ Motion is quick and physical and always has a job: showing where something came 
 - Lists slide items in and out (160–220ms); toasts fade.
 - With reduced motion, transitions become instant and spinners slow down.
 
+## Brand
+
+The Tiffin lockup (stacked tins, the lowercase wordmark and a leaf) is inline SVG in `desktop/src/lib/Logo.svelte`, never an image or live text. It sits at the top of the sidebar at 120px wide and in Settings › About at 160px, never below 96px. Clear space around it equals the handle width (12px at 120px). Tins and wordmark use `--brand` and turn cream in dark mode; the leaf uses `--leaf`. No stretching, rotating, outlines, shadows or gradients, and no text inside the tins.
+
 ## Components
 
 ### Buttons
-Primary: teal with white text, 34px tall, 9px radius. Secondary: the well colour with a hairline inset border; hover darkens to the rule colour. Ghost: teal text, no fill. Small: 28px. Every button scales to 0.97 when pressed.
+Primary: terracotta with white text, 34px tall, 9px radius. Secondary: the well colour with a hairline inset border; hover darkens to the rule colour. Ghost: terracotta text, no fill. Small: 28px. Every button scales to 0.97 when pressed.
 
 ### Sidebar
-Section rows show a 24px colour tile with a white icon; the selected Library view or category is filled teal with white text. Categories show their label swatch and recipe count.
+Section rows show a 24px colour tile with a white icon; the selected Library view or category is filled terracotta with white text. Categories show their label swatch and recipe count.
 
 ### Recipe card (signature)
 Square photo (or a painted plate generated from the recipe's seed when there's no photo), the label chip, the title and stars with total time. Favourite and "lines to check" badges sit on the photo in white circles. List mode shows the same facts in one 64px row.
 
 ### Segmented control
-A Mac-style control for 2–3 choices (Show, Group by, grid/list). Arrow keys move the choice.
+A Mac-style control for 2–4 choices (Show, Group by, grid/list, Sort by). The pill (`--pill`) sits on a `well` track with a `rule-strong` edge. Arrow keys move the choice.
 
 ### Dialogs and menus
 Centred sheet, 16px radius, title, content and a right-aligned action row (Cancel, then the primary). Destructive actions are red and sit at the far left. Context menus open on right-click or the keyboard's menu key.
@@ -210,12 +230,12 @@ Centred sheet, 16px radius, title, content and a right-aligned action row (Cance
 Bottom-centre pill with an optional single action (Undo, Review). Errors stay until dismissed.
 
 ### Fields
-Inputs sit in the well colour with a hairline border; on focus they turn card-white with a teal ring.
+Inputs sit in the well colour with a hairline border; on focus they turn card-coloured with a terracotta ring.
 
 ## Do's and Don'ts
 
 ### Do:
-- Use teal for anything pressable, and nothing else.
+- Use terracotta for anything pressable, and nothing else.
 - Keep a recipe's label colour identical everywhere it appears.
 - Give floating things shadows and leave everything else flat.
 - Keep keyboard access for every action (menu key, arrow keys, Alt+arrows to move meals).
@@ -225,4 +245,4 @@ Inputs sit in the well colour with a hairline border; on focus they turn card-wh
 - Add gradients, glassy cards or glow effects; Mica in the sidebar is the only translucency.
 - Use section tile colours for general buttons.
 - Animate anything while the person is typing.
-- Add features to the classic egui window.
+- Use the brand terracotta (`#C8553D`) for text, buttons or links, or recolour the logo outside the palette.

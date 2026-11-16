@@ -106,7 +106,7 @@
   <section class="hero">
     <span class="tile"><Icon name="globe" size={26} /></span>
     <h1>Import a Recipe</h1>
-    <p>Paste a recipe page’s address. Recipe Box reads the page’s built-in recipe data first, then the tested rule for that site, then common recipe layouts. Anything it isn’t sure about is flagged for you to check before it’s saved.</p>
+    <p>Paste a recipe page’s address. Tiffin reads the page’s built-in recipe data first, then the tested rule for that site, then common recipe layouts. Anything it isn’t sure about is flagged for you to check before it’s saved.</p>
     <form class="url" onsubmit={(e) => { e.preventDefault(); importUrl(); }}>
       <Icon name="link" size={17} />
       <input bind:value={url} placeholder="https://www.allrecipes.com/recipe/…" aria-label="Recipe web address" spellcheck="false" autocomplete="off" inputmode="url" />

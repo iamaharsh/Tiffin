@@ -119,13 +119,13 @@
       <section class="pane" in:fade={{ duration: 160 }}>
         {#if tab === 'sync'}
           <h2>Keep your library the same on every device</h2>
-          <p class="lead">Choose a folder your devices share (OneDrive, Dropbox, iCloud Drive or a network folder). Recipe Box keeps one sync file there and merges changes both ways: the newest edit of each recipe wins, and favorites, ratings and categories travel with their recipe. Deleted recipes stay deleted. A snapshot is taken before every sync.</p>
+          <p class="lead">Choose a folder your devices share (OneDrive, Dropbox, iCloud Drive or a network folder). Tiffin keeps one sync file there and merges changes both ways: the newest edit of each recipe wins, and favorites, ratings and categories travel with their recipe. Deleted recipes stay deleted. A snapshot is taken before every sync.</p>
           <div class="note">
             <span class="caps">Stays on this PC</span>
             <p>Your food diary, exercise, body measurements and profile are never put in the sync folder, so they don’t reach your other devices. Use Back Up Now to keep a copy of them. Recipes, photos, pantry, meal plan and settings sync as before.</p>
           </div>
           <label class="field">Sync folder
-            <input bind:value={folder} placeholder="C:\Users\you\OneDrive\Recipe Box" spellcheck="false" />
+            <input bind:value={folder} placeholder="C:\Users\you\OneDrive\Tiffin" spellcheck="false" />
           </label>
           {#if i.onedrive || i.dropbox}
             <div class="chips">
@@ -167,7 +167,7 @@
           {@render versions('history')}
         {:else if tab === 'trackers'}
           <h2>Send recipes to a health tracker</h2>
-          <p class="lead">Recipe Box writes each recipe’s per-serving nutrition (and its ingredient list) as a file your tracker can import. In Cronometer, add it as a Custom Food or paste the ingredient list into its recipe importer.</p>
+          <p class="lead">Tiffin writes each recipe’s per-serving nutrition (and its ingredient list) as a file your tracker can import. In Cronometer, add it as a Custom Food or paste the ingredient list into its recipe importer.</p>
           <div class="two">
             <label class="field">Service
               <select value={i.tracker_service} onchange={(e) => set({ tracker_service: e.currentTarget.value })}>{#each i.services as s}<option>{s}</option>{/each}</select>
@@ -184,7 +184,7 @@
           </div>
         {:else if tab === 'claude'}
           <h2>Send recipes from Claude</h2>
-          <p class="lead">Ask Claude for a recipe, then say “save it to Recipe Box”. Claude drops it in a folder this app watches, and it shows up for a quick review within seconds.</p>
+          <p class="lead">Ask Claude for a recipe, then say “save it to Tiffin”. Claude drops it in a folder this app watches, and it shows up for a quick review within seconds.</p>
           <ol class="steps">
             <li class:done={i.inbox_ready}>
               <span class="n">{#if i.inbox_ready}<Icon name="check" size={14} />{:else}1{/if}</span>
@@ -211,7 +211,7 @@
             </li>
             <li>
               <span class="n">3</span>
-              <div><strong>Ask for a recipe</strong><p class="fine">For example: “Find me a good weeknight chili and save it to Recipe Box.” Keep Recipe Box open: the recipe opens for review, and duplicates are merged.</p></div>
+              <div><strong>Ask for a recipe</strong><p class="fine">For example: “Find me a good weeknight chili and save it to Tiffin.” Keep Tiffin open: the recipe opens for review, and duplicates are merged.</p></div>
             </li>
           </ol>
           <details><summary>What the instructions say</summary><pre class="selectable">{i.instructions}</pre></details>
