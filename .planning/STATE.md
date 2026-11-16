@@ -4,16 +4,16 @@ milestone: v0.2.0
 current_phase: "02.1"
 current_phase_name: Tiffin rebrand, updater and sort control
 status: executing
-stopped_at: Completed 02.1-04-PLAN.md
-last_updated: "2026-11-16T17:13:26.715Z"
+stopped_at: Completed 02.1-06-PLAN.md (hold branch, Task 3 skipped)
+last_updated: "2026-11-16T17:21:27.985Z"
 last_activity: 2026-11-16
 last_activity_desc: Phase 02.1 execution started
-state_head: b30aab1b407e279c71906149b380cb260cf29aef
+state_head: ffb654a763df110f2978748d8cfe7b933fe77e03
 progress:
   total_phases: 6
   completed_phases: 1
   total_plans: 32
-  completed_plans: 19
+  completed_plans: 20
 ---
 
 # Project State
@@ -28,7 +28,7 @@ See: .planning/PROJECT.md (updated 2026-11-14)
 ## Current Position
 
 Phase: 02.1 (Tiffin rebrand, updater and sort control) — EXECUTING
-Plan: 4 of 12
+Plan: 5 of 12
 Status: Ready to execute
 Last activity: 2026-11-16 — Phase 02.1 execution started
 
@@ -74,6 +74,7 @@ Progress: [██░░░░░░░░] 17%
 | Phase 02.1 P01 | 20 min | 2 tasks | 7 files |
 | Phase 02.1 P03 | 25 min | 3 tasks | 6 files |
 | Phase 02.1 P04 | 15 min | 3 tasks | 9 files |
+| Phase 02.1 P06 | 20 min | 2 tasks | 5 files |
 
 ## Accumulated Context
 
@@ -123,6 +124,7 @@ Recent decisions affecting current work:
 - [Phase 02.1]: move_folder never overwrites: identical files count as moved, different ones keep the old folder; backups, tracker exports and inbox resolve through pick_folder so the old folder stays in use until emptied
 - [Phase 02.1]: Solid --focus-ring token for the outline; --focus becomes a 25% color-mix halo so 18 halo rules stay untouched
 - [Phase 02.1]: Logo.svelte mask id from $props.id(); lockup drawn by hand pending owner approval in plan 02.1-05
+- [Phase 02.1]: Plan 06: publish decision is hold. The OFF contact e-mail may not ship in a public binary and moving it to Settings is out of this phase. Preferences kept for the follow-up phase: code-only public snapshot, no licence, repo iamaharsh/Tiffin (private for now). Updater UPD-01..UPD-04 and plans 09-12 move to a new phase (e.g. 02.2).
 
 ### Pending Todos
 
@@ -138,6 +140,7 @@ Recent decisions affecting current work:
 - [Release blocker, decided 2026-11-15] OFF contact address: the hard-coded address stays for testing only. Before the final release it must come from Settings or a user account, not the binary (CONTEXT D-09).
 - Phase 4: the Compendium licence asks that MET values not be altered; email the maintainers before any public release
 - Phase 5: needs 3-5 real barcode photos and 10-20 real nutrition-label photos from the user; the USDA and CNF licence wording must be confirmed before release
+- Phase 02.1 publish HOLD (plan 06): OFF contact e-mail must leave the binary (Settings or account) before any public release. Plans 02.1-09..12 and UPD-01..UPD-04 move to a new phase (e.g. 02.2). Repo iamaharsh/Tiffin exists, private; do not push or make public.
 
 ### Roadmap Evolution
 
@@ -153,6 +156,6 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-11-16T17:13:26.255Z
-Stopped at: Completed 02.1-04-PLAN.md
+Last session: 2026-11-16T17:21:12.691Z
+Stopped at: Completed 02.1-06-PLAN.md (hold branch, Task 3 skipped)
 Resume file: None

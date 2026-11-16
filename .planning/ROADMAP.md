@@ -112,14 +112,14 @@ Plans:
   3. When a newer signed release is on GitHub, the app says so on launch and installs it only after the user agrees. An unsigned or tampered update is refused, and no network or update failure blocks the app. A library snapshot is taken before an update installs.
   4. The Recipes and Pantry sort controls look like part of the app (not a default browser select), work with the keyboard and a screen reader, and keep their current sort behaviour.
   5. Saving a My Food whose name already exists shows the warning under Name with focus on Name (02-UAT test 8). The window is never see-through while the app loads (G-02-11).
-**Plans:** 3/12 plans executed
+**Plans:** 4/12 plans executed
 
 Plans:
 **Wave 1**
 - [x] 02.1-01-PLAN.md (wave 1): UAT gaps: a taken My Food name is reported under Name (preview_of, one NAME_TAKEN sentence from check_my_food_name); the window starts hidden, gets Mica in Rust setup and is shown after first paint with a 5 s fallback
 - [x] 02.1-03-PLAN.md (wave 1): Crate: safe stateless move of the three Documents folders (copy, byte-compare, delete; never overwrite), resolvers, two-folder backup list and inbox scan, Tiffin backup stem, every crate string says Tiffin, Store::can_snapshot for the updater
 - [x] 02.1-04-PLAN.md (wave 1): Tiffin palette light and dark (toast tokens included) with a contrast check tool, solid focus ring, concept C lockup (Logo.svelte) in the sidebar and About, page strings and DESIGN.md
-- [ ] 02.1-06-PLAN.md (wave 1): Release pipeline: tag-triggered sign-and-publish workflow, release-only updater config, version gate; owner decides what goes public (OFF contact in the binary included, hold path defined), creates the repo, the signing key and the secrets
+- [x] 02.1-06-PLAN.md (wave 1): Release pipeline: tag-triggered sign-and-publish workflow, release-only updater config, version gate; owner decides what goes public (OFF contact in the binary included, hold path defined), creates the repo, the signing key and the secrets
 - [ ] 02.1-07-PLAN.md (wave 1): D-02 proof: data manifest tool and safety copy, then the old Recipe Box uninstaller is run silently and shown not to touch %APPDATA%\RecipeBox (owner chooses where)
 
 **Wave 2** *(blocked on 02.1-04)*
