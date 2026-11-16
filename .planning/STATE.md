@@ -3,17 +3,17 @@ gsd_state_version: "1.0"
 milestone: v0.2.0
 current_phase: "02.1"
 current_phase_name: Tiffin rebrand, updater and sort control
-status: "Phase 2 UAT complete (2 gaps, closed in 02.1); next: /gsd-discuss-phase 02.1"
-stopped_at: Phase 02.1 UI-SPEC approved
-last_updated: "2026-11-16T16:47:10.005Z"
-last_activity: 2026-11-15
-last_activity_desc: Phase 02 execution started
-state_head: 9df841a9fcae9cce5e7a3b48635486317f425390
+status: executing
+stopped_at: Completed 02.1-01-PLAN.md
+last_updated: "2026-11-16T16:55:32.532Z"
+last_activity: 2026-11-16
+last_activity_desc: Phase 02.1 execution started
+state_head: c5fbc7a9fb523b702e1192f683ee85a4deed9442
 progress:
   total_phases: 6
   completed_phases: 1
   total_plans: 32
-  completed_plans: 16
+  completed_plans: 17
 ---
 
 # Project State
@@ -23,14 +23,14 @@ progress:
 See: .planning/PROJECT.md (updated 2026-11-14)
 
 **Core value:** Your recipe library and food diary are never lost or silently corrupted, and logging what you ate gives correct calories and macros against a target that fits your goals.
-**Current focus:** Phase 02 — Tracker Data and Food Database
+**Current focus:** Phase 02.1 — Tiffin rebrand, updater and sort control
 
 ## Current Position
 
-Phase: 02.1 (Tiffin rebrand, updater and sort control) — READY TO EXECUTE
-Plan: 8 of 8
-Status: Phase 2 UAT complete (2 gaps, closed in 02.1); next: /gsd-discuss-phase 02.1
-Last activity: 2026-11-15 — Phase 02 execution started
+Phase: 02.1 (Tiffin rebrand, updater and sort control) — EXECUTING
+Plan: 2 of 12
+Status: Ready to execute
+Last activity: 2026-11-16 — Phase 02.1 execution started
 
 Progress: [██░░░░░░░░] 17%
 
@@ -71,6 +71,7 @@ Progress: [██░░░░░░░░] 17%
 | Phase 02 P06 | 25 min | 2 tasks | 9 files |
 | Phase 02 P07 | 18 min | 3 tasks | 9 files |
 | Phase 02 P08 | 40 min | 2 tasks | 11 files |
+| Phase 02.1 P01 | 20 min | 2 tasks | 7 files |
 
 ## Accumulated Context
 
@@ -115,6 +116,8 @@ Recent decisions affecting current work:
 - [Phase 02]: 02-07: Save to My Foods saves directly only when the draft is ready and no My Food has that name (same-name save replaces); otherwise the prefilled form opens
 - [Phase 02]: 02-08: Recipe.nutrition is Nutrients; calculate sums Nutrients::plus from ZERO so unknown is never summed as 0; LIBRARY_FORMAT stays 2 (old plain numbers load as known); plain-f32 Nutrition deleted
 - [Phase 02]: 02-08: real-data gate still open: pre-Phase-1 exe must be uninstalled or repointed before any 02-08 build opens %APPDATA%\RecipeBox
+- [Phase 02.1]: check_my_food_name returns foods::NAME_TAKEN so the preview and the save-time refusal use one sentence
+- [Phase 02.1]: Mica applied in Rust setup while the window is hidden; show_window is a Rust command, capabilities stay core:default (assumption A4 to confirm at end-of-phase UAT)
 
 ### Pending Todos
 
@@ -145,6 +148,6 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-11-16T09:37:17.847Z
-Stopped at: Phase 02.1 UI-SPEC approved
-Resume file: .planning/phases/02.1-tiffin-rebrand-updater-and-sort-control/02.1-UI-SPEC.md
+Last session: 2026-11-16T16:55:32.138Z
+Stopped at: Completed 02.1-01-PLAN.md
+Resume file: None

@@ -112,8 +112,8 @@ Milestone 1: cleanup and hardening, then the desktop health tracker.
 - [ ] **UPD-03**: A library snapshot is taken before an update installs; if it can't be taken, nothing is installed
 - [ ] **UPD-04**: An unsigned or tampered update is refused, and a network, signature or installer failure is shown as banner text while the current version keeps running
 - [ ] **SORT-01**: Recipes and Pantry sort with a segmented control that works with the keyboard and a screen reader and respects reduced motion, hidden in Recent and Top Rated, with the saved sort and sort behaviour unchanged
-- [ ] **FIX-01**: Saving a My Food with a name that already exists shows the warning under Name with focus on Name (02-UAT test 8)
-- [ ] **FIX-02**: The window is never see-through while the app loads (G-02-11)
+- [x] **FIX-01**: Saving a My Food with a name that already exists shows the warning under Name with focus on Name (02-UAT test 8)
+- [x] **FIX-02**: The window is never see-through while the app loads (G-02-11)
 
 ## v2 Requirements
 
@@ -225,8 +225,8 @@ Which phases cover which requirements. Updated during roadmap creation.
 | UPD-03 | Phase 02.1 | Pending |
 | UPD-04 | Phase 02.1 | Pending |
 | SORT-01 | Phase 02.1 | Pending |
-| FIX-01 | Phase 02.1 | Pending |
-| FIX-02 | Phase 02.1 | Pending |
+| FIX-01 | Phase 02.1 | Complete |
+| FIX-02 | Phase 02.1 | Complete |
 
 **Coverage:**
 - v1 requirements: 72 total
