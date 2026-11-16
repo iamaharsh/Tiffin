@@ -4,16 +4,16 @@ milestone: v0.2.0
 current_phase: "02.1"
 current_phase_name: Tiffin rebrand, updater and sort control
 status: executing
-stopped_at: Completed 02.1-02-PLAN.md
-last_updated: "2026-11-16T17:31:10.933Z"
+stopped_at: Completed 02.1-05-PLAN.md
+last_updated: "2026-11-16T17:53:25.492Z"
 last_activity: 2026-11-16
 last_activity_desc: Phase 02.1 execution started
-state_head: be5853e1ddc31dc560d5286101a04449b8df7bf5
+state_head: 4f4a4ae94fb075adbce939de818e5087f09d9100
 progress:
   total_phases: 6
   completed_phases: 1
   total_plans: 32
-  completed_plans: 22
+  completed_plans: 23
 ---
 
 # Project State
@@ -28,7 +28,7 @@ See: .planning/PROJECT.md (updated 2026-11-14)
 ## Current Position
 
 Phase: 02.1 (Tiffin rebrand, updater and sort control) — EXECUTING
-Plan: 7 of 12
+Plan: 8 of 12
 Status: Ready to execute
 Last activity: 2026-11-16 — Phase 02.1 execution started
 
@@ -77,6 +77,7 @@ Progress: [██░░░░░░░░] 17%
 | Phase 02.1 P06 | 20 min | 2 tasks | 5 files |
 | Phase 02.1 P07 | 25 min | 3 tasks | 1 files |
 | Phase 02.1 P02 | 15 min | 2 tasks | 4 files |
+| Phase 02.1 P05 | 35 min | 3 tasks | 60 files |
 
 ## Accumulated Context
 
@@ -129,6 +130,7 @@ Recent decisions affecting current work:
 - [Phase 02.1]: Plan 06: publish decision is hold. The OFF contact e-mail may not ship in a public binary and moving it to Settings is out of this phase. Preferences kept for the follow-up phase: code-only public snapshot, no licence, repo iamaharsh/Tiffin (private for now). Updater UPD-01..UPD-04 and plans 09-12 move to a new phase (e.g. 02.2).
 - [Phase 02.1]: 02.1-07: silent old-app uninstall (/S _?=dir) blocks (1.47s) and leaves %APPDATA%\RecipeBox unchanged; owner chose run-here
 - [Phase 02.1]: Segmented status text is set only on a user change (click or key), so first render and outside value changes announce nothing
+- [Phase 02.1]: Owner chose Canva concept C (tins, leaf, wordmark) as the icon and lockup art; lockup is a keyed raster because Canva Free exports no SVG
 
 ### Pending Todos
 
@@ -160,6 +162,6 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-11-16T17:31:09.890Z
-Stopped at: Completed 02.1-02-PLAN.md
+Last session: 2026-11-16T17:53:24.737Z
+Stopped at: Completed 02.1-05-PLAN.md
 Resume file: None

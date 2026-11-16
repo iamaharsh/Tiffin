@@ -103,7 +103,7 @@ Milestone 1: cleanup and hardening, then the desktop health tracker.
 ### Tiffin Rebrand and Updates (Phase 02.1)
 
 - [ ] **BRAND-01**: The window title, installer, shortcuts, About/Settings and every user-facing string say Tiffin (shared error constants, backup file name, inbox README and Claude instructions included); backups named with the old "Recipe Box backup" stem still list and restore
-- [ ] **BRAND-02**: The app has the new Tiffin icon (taskbar, title bar, installer; .ico 16-256 px with a simplified mark at 16-32 px, legible at 16 px) and the "tiffin" wordmark lockup in the sidebar and Settings › About
+- [x] **BRAND-02**: The app has the new Tiffin icon (taskbar, title bar, installer; .ico 16-256 px with a simplified mark at 16-32 px, legible at 16 px) and the "tiffin" wordmark lockup in the sidebar and Settings › About
 - [ ] **BRAND-03**: The app uses the terracotta, cream, cocoa and olive palette in light and dark mode with all text at WCAG AA contrast, and DESIGN.md matches the shipped tokens
 - [x] **BRAND-04**: The app installs as Tiffin (`fyi.tiffin.desktop`, `tiffin.exe`), and its first launch removes the old Recipe Box install and its Desktop and Start-menu shortcuts without touching `%APPDATA%\RecipeBox`
 - [ ] **BRAND-05**: The Backups, Tracker Exports and Inbox folders in Documents move once to their Tiffin names by copy, verify, then delete; on any failure nothing is deleted, the old folder stays in use, the user is told once, and the move retries on the next launch
@@ -216,7 +216,7 @@ Which phases cover which requirements. Updated during roadmap creation.
 | PRIV-03 | Phase 5 | Pending |
 | PRIV-04 | Phase 5 | Pending |
 | BRAND-01 | Phase 02.1 | Pending |
-| BRAND-02 | Phase 02.1 | Pending |
+| BRAND-02 | Phase 02.1 | Complete |
 | BRAND-03 | Phase 02.1 | Pending |
 | BRAND-04 | Phase 02.1 | Complete |
 | BRAND-05 | Phase 02.1 | Pending |
