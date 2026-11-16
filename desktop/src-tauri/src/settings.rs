@@ -398,7 +398,7 @@ pub(crate) fn open_folder(state: tauri::State<Shared>, which: String) -> Result<
         "backups" => storage::backups_dir(),
         "tracker" => {
             let set = &state.lock().unwrap().lib.settings;
-            if set.tracker_folder.is_empty() { health::default_folder(&set.tracker_service) } else { PathBuf::from(&set.tracker_folder) }
+            health::folder_for(&set.tracker_service, &set.tracker_folder)
         }
         _ => return Err("Unknown folder.".into()),
     };

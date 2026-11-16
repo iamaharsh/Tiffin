@@ -1,5 +1,5 @@
-//! Recipe inbox: Claude (or any other app or script) can send recipes to Recipe Box by dropping a
-//! file into the inbox folder, or by running `recipe-box-desktop --import <file-or-web-address>`.
+//! Recipe inbox: Claude (or any other app or script) can send recipes to Tiffin by dropping a
+//! file into the inbox folder, or by running `tiffin --import <file-or-web-address>`.
 //!
 //! Accepted files:
 //!   *.url / *.txt holding just a web address  -> fetched and imported
@@ -14,8 +14,24 @@
 use std::fs;
 use std::path::{Path, PathBuf};
 
+/// Always the new folder: the README and `--import` go here.
 pub fn inbox_dir() -> PathBuf {
-    crate::storage::documents_dir().join("Recipe Box Inbox")
+    crate::storage::documents_dir().join(crate::storage::MOVED_FOLDERS[2].2)
+}
+
+/// The folder from before the rename; an old copy of the Claude skill may still drop files there.
+pub fn old_inbox_dir() -> PathBuf {
+    crate::storage::documents_dir().join(crate::storage::MOVED_FOLDERS[2].1)
+}
+
+/// Waiting items from the inbox and, while it exists, the old inbox.
+pub fn take_waiting() -> Vec<(String, InboxItem)> {
+    let mut out = take_items(&inbox_dir());
+    let old = old_inbox_dir();
+    if old.exists() {
+        out.extend(take_items(&old));
+    }
+    out
 }
 
 pub const README_NAME: &str = "README - how to send recipes (for Claude).md";
@@ -23,14 +39,14 @@ pub const README_NAME: &str = "README - how to send recipes (for Claude).md";
 /// The message the person pastes into Claude, with this computer's real paths filled in.
 pub fn claude_instructions() -> String {
     let dir = inbox_dir();
-    let exe = std::env::current_exe().map(|p| p.display().to_string()).unwrap_or_else(|_| "recipe-box-desktop".into());
+    let exe = std::env::current_exe().map(|p| p.display().to_string()).unwrap_or_else(|_| "tiffin".into());
     format!(
-        r#"Please save recipes to my Recipe Box app whenever I ask you to.
+        r#"Please save recipes to my Tiffin app whenever I ask you to.
 
 How: write one JSON file per recipe into this folder:
   {dir}
 Name it after the recipe, ending in .json, for example "weeknight-chili.json".
-Recipe Box picks the file up within a few seconds and asks me to review it.
+Tiffin picks the file up within a few seconds and asks me to review it.
 
 Use exactly this format (only "name" and "ingredients" are required):
 {{
@@ -58,7 +74,7 @@ To add a packaged food from its nutrition label (for example from a photo of the
   "calories": 120, "protein_g": 24, "fat_g": 1.5, "carbs_g": 3,
   "fiber_g": 0, "sugar_g": 1, "sodium_mg": 130
 }}
-Recipe Box adds it to My Foods and updates the nutrition of every recipe that uses it.
+Tiffin adds it to My Foods and updates the nutrition of every recipe that uses it.
 
 To send a recipe that is on a web page, the preferred way is a .url file containing just the address, written to the same folder. Or run:
   "{exe}" --import "https://the-recipe-page"
@@ -72,7 +88,7 @@ To send a recipe that is on a web page, the preferred way is a .url file contain
 pub fn setup_inbox() -> Result<PathBuf, String> {
     let dir = inbox_dir();
     fs::create_dir_all(&dir).map_err(|e| format!("Couldn't create {}: {}", dir.display(), e))?;
-    fs::write(dir.join(README_NAME), claude_instructions()).map_err(|e| e.to_string())?;
+    crate::storage::write_atomic(&dir.join(README_NAME), claude_instructions().as_bytes(), false)?;
     Ok(dir)
 }
 

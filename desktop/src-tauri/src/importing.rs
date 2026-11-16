@@ -274,13 +274,12 @@ pub(crate) struct Inbox {
 /// library can't be changed (damaged or newer), the files stay where they are.
 #[tauri::command]
 pub(crate) async fn take_inbox(state: tauri::State<'_, Shared>) -> Result<Inbox, String> {
-    let dir = inbox::inbox_dir();
     // Locked (damaged or newer library): leave the files where they are until the problem is gone (D-06).
     let locked = state.lock().unwrap().store.problem.is_some();
-    if locked || !dir.exists() {
+    if locked {
         return Ok(Inbox::default());
     }
-    let items = tauri::async_runtime::spawn_blocking(move || inbox::take_items(&dir)).await.map_err(|e| e.to_string())?;
+    let items = tauri::async_runtime::spawn_blocking(inbox::take_waiting).await.map_err(|e| e.to_string())?;
     let mut out = Inbox::default();
     for (name, item) in items {
         let origin = format!("Inbox: {name}");

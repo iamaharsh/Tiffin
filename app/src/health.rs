@@ -8,8 +8,37 @@ use std::path::PathBuf;
 
 pub const SERVICES: &[&str] = &["Cronometer", "MyFitnessPal", "Other (JSON file)"];
 
+/// The tracker exports folder in use now: the old one while it still holds files, else the Tiffin one.
+fn exports_root() -> PathBuf {
+    let (_, old, new) = crate::storage::MOVED_FOLDERS[1];
+    crate::storage::pick_folder(&crate::storage::documents_dir(), old, new)
+}
+
 pub fn default_folder(service: &str) -> PathBuf {
-    crate::storage::documents_dir().join("Recipe Box Tracker Exports").join(service.split(' ').next().unwrap_or("Other"))
+    exports_root().join(service.split(' ').next().unwrap_or("Other"))
+}
+
+/// The folder to export into: the default when `folder` is empty, a saved folder inside the old default
+/// folder follows the move, and any other saved folder is used as it is.
+pub fn folder_for(service: &str, folder: &str) -> PathBuf {
+    if folder.trim().is_empty() {
+        return default_folder(service);
+    }
+    let old = crate::storage::documents_dir().join(crate::storage::MOVED_FOLDERS[1].1);
+    remap(folder, &old, &exports_root())
+}
+
+/// `folder` with the `old_root` prefix swapped for `root`. Windows paths ignore case and slash direction.
+fn remap(folder: &str, old_root: &std::path::Path, root: &std::path::Path) -> PathBuf {
+    let norm = |s: &str| s.to_lowercase().replace('\\', "/");
+    let old_text = old_root.display().to_string();
+    let (f, o) = (norm(folder), norm(&old_text));
+    if f == o || f.starts_with(&format!("{}/", o.trim_end_matches('/'))) {
+        let rest: String = folder.chars().skip(old_text.chars().count()).collect();
+        let rest = rest.trim_start_matches(['\\', '/']);
+        return if rest.is_empty() { root.to_path_buf() } else { root.join(rest) };
+    }
+    PathBuf::from(folder)
 }
 
 fn safe_name(s: &str) -> String {
@@ -27,7 +56,7 @@ pub fn per_serving(r: &Recipe) -> Option<Nutrients> {
 
 pub fn export(r: &Recipe, service: &str, folder: &str) -> Result<PathBuf, String> {
     let n = per_serving(r).ok_or("Calculate nutrition for this recipe first.")?;
-    let dir = if folder.trim().is_empty() { default_folder(service) } else { PathBuf::from(folder) };
+    let dir = folder_for(service, folder);
     std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
     let base = safe_name(&r.name);
     let serving = format!("1 serving (1/{} of recipe)", crate::ingredients::format_qty(r.servings_count() as f64));
@@ -74,6 +103,18 @@ pub fn service_url(service: &str) -> &'static str {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::path::Path;
+
+    #[test]
+    fn saved_old_default_folder_follows_the_move() {
+        let (old, new) = (Path::new(r"C:\Users\a\Documents\Recipe Box Tracker Exports"), Path::new(r"C:\Users\a\Documents\Tiffin Tracker Exports"));
+        assert_eq!(remap(r"C:\Users\a\Documents\Recipe Box Tracker Exports\Cronometer", old, new), new.join("Cronometer"));
+        assert_eq!(remap(r"c:/users/a/documents/recipe box tracker exports/Cronometer", old, new), new.join("Cronometer"));
+        assert_eq!(remap(r"C:\Users\a\Documents\Recipe Box Tracker Exports", old, new), new);
+        assert_eq!(remap(r"D:\Exports\Cronometer", old, new), PathBuf::from(r"D:\Exports\Cronometer"));
+        assert_eq!(remap(r"C:\Users\a\Documents\Recipe Box Tracker Exports Extra", old, new), PathBuf::from(r"C:\Users\a\Documents\Recipe Box Tracker Exports Extra"));
+        assert_eq!(folder_for("Cronometer", " "), default_folder("Cronometer"));
+    }
 
     #[test]
     fn export_leaves_unknown_values_blank() {
