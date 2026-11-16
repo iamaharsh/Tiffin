@@ -130,6 +130,8 @@ export type SettingsInfo = {
   version: string; sync_folder: string; auto_sync: boolean; device_name: string; last_sync: string | null;
   onedrive: string | null; dropbox: string | null; backups_dir: string;
   tracker_service: string; tracker_folder: string; tracker_default: string; tracker_auto_send: boolean;
+  /** the contact email Open Food Facts is told about; empty means the next online search asks */
+  off_email: string;
   services: string[]; service_url: string;
   inbox_dir: string; inbox_ready: boolean; instructions: string; recipes: number; favorites: number;
 };
@@ -162,6 +164,10 @@ export const deleteMyFood = (id: number) => invoke<void>('delete_my_food', { id 
 /** What a product link, barcode or label photo filled in. */
 export type LabelGuess = { food: MyFood; source: string; missing: string[] };
 export const labelLookup = (input: string) => invoke<LabelGuess>('label_lookup', { input });
+/** The error a barcode lookup rejects with when no contact email is saved (mirrors `foods::off::NEEDS_EMAIL`). */
+export const NEEDS_EMAIL = 'needs_email';
+/** Saves, changes or clears (empty text) the contact email; rejects with the crate's message when it isn't an email address. */
+export const setOffEmail = (email: string) => invoke<void>('set_off_email', { email });
 /** Sends the photo as raw bytes; read offline with Windows' text recognition. */
 export const labelPhoto = async (file: File) =>
   invoke<LabelGuess>('label_photo', new Uint8Array(await file.arrayBuffer()), { headers: { name: file.name.replace(/[^\w .-]/g, '').slice(0, 60) || 'label' } });
@@ -174,7 +180,7 @@ export const mergeDuplicates = () => invoke<string>('merge_duplicates');
 export type Nutrients = Partial<Record<'calories' | 'protein_g' | 'fat_g' | 'carbs_g' | 'fiber_g' | 'sugar_g' | 'sodium_mg', number | null>>;
 export type FoodTag = 'My Food' | 'USDA' | 'Canada' | 'Open Food Facts';
 export type FoodRow = { key: string; name: string; brand: string; tag: FoodTag; kcal: number | null; protein: number | null; carbs: number | null; fat: number | null; basis: string };
-export type OnlineStatus = 'ok' | 'empty' | 'offline' | 'slow' | 'limited' | 'wait';
+export type OnlineStatus = 'ok' | 'empty' | 'offline' | 'slow' | 'limited' | 'wait' | 'needs_email';
 export type OnlineResult = { status: OnlineStatus; retry_in: number; added: number; rows: FoodRow[] };
 export type Unit = { id: string; label: string; grams: number };
 export type FoodDetail = { key: string; name: string; brand: string; tag: FoodTag; online: boolean; suspect: boolean; units: Unit[]; unit: string; amount: number };

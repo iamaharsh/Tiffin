@@ -458,6 +458,8 @@ pub struct Settings {
     pub recipe_sort: u8,
     pub pantry_sort: u8,
     pub grocery_by_recipe: bool,
+    /// The person's contact email for Open Food Facts requests; empty until they give one. Sent only to Open Food Facts.
+    pub off_email: String,
 }
 
 impl Default for Settings {
@@ -478,6 +480,7 @@ impl Default for Settings {
             recipe_sort: 0,
             pantry_sort: 0,
             grocery_by_recipe: false,
+            off_email: String::new(),
         }
     }
 }
@@ -864,6 +867,14 @@ mod tests {
         assert_eq!(sum.protein_g, None, "one unknown part makes the total unknown");
         let half = a.scaled(0.5);
         assert_eq!((half.calories, half.protein_g, half.fat_g), (Some(50.0), Some(2.5), None));
+    }
+
+    #[test]
+    fn library_without_the_off_email_still_loads() {
+        let lib: Library = serde_json::from_str(r#"{"format":1,"settings":{"sync_folder":"x","auto_sync":false}}"#).unwrap();
+        assert_eq!((lib.settings.off_email.as_str(), lib.settings.sync_folder.as_str()), ("", "x"));
+        let kept: Settings = serde_json::from_str(r#"{"off_email":"me@example.com"}"#).unwrap();
+        assert_eq!(kept.off_email, "me@example.com");
     }
 
     #[test]

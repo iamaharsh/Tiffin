@@ -8,7 +8,7 @@
   import { update, checkForUpdate, installUpdate, holdsUnsaved } from './updates.svelte';
   import type { SavedVersion, SettingsInfo } from './api';
 
-  type Tab = 'sync' | 'backup' | 'history' | 'trackers' | 'claude' | 'about';
+  type Tab = 'sync' | 'backup' | 'history' | 'trackers' | 'online' | 'claude' | 'about';
   let { tab = $bindable('sync'), onchanged, onerror, onnote }: {
     tab?: Tab;
     /** the library itself changed (restore, rollback, sync) */
@@ -22,14 +22,18 @@
     ['backup', 'Backup & Restore', 'tray'],
     ['history', 'Version History', 'clock'],
     ['trackers', 'Health Trackers', 'heart'],
+    ['online', 'Online Food Search', 'globe'],
     ['claude', 'Send from Claude', 'out'],
     ['about', 'About', 'book'],
   ];
   let info: SettingsInfo | null = $state(null);
   let folder = $state('');
   // A typed or chip-picked sync folder is lost unless Save & Sync Now is pressed; the other fields here save on blur or change.
-  holdsUnsaved(() => info !== null && folder !== info.sync_folder);
+  holdsUnsaved(() => info !== null && (folder !== info.sync_folder || email.trim() !== info.off_email));
   let device = $state('');
+  let email = $state('');
+  /** the crate's message when the address was refused */
+  let emailProblem = $state('');
   let busy = $state('');
   let list: SavedVersion[] = $state([]);
   let confirm: { kind: 'backup' | 'history'; path: string | null; text: string | null; label: string; diary: boolean } | null = $state(null);
@@ -42,6 +46,7 @@
       info = await api.settingsInfo();
       folder = info.sync_folder;
       device = info.device_name;
+      email = info.off_email;
     } catch (e) {
       onerror(String(e));
     }
@@ -69,6 +74,19 @@
     await load();
   }
   const set = (change: api.SettingsChange) => run('', () => api.setSettings(change));
+
+  /** Save, change or clear (empty) the Open Food Facts contact email; the crate decides whether it is acceptable. */
+  async function saveEmail(value: string) {
+    emailProblem = '';
+    try {
+      await api.setOffEmail(value);
+      info = await api.settingsInfo();
+      email = info.off_email;
+      onnote(email ? 'Email saved.' : 'Email removed. Tiffin will ask again the next time you search online.');
+    } catch (e) {
+      emailProblem = String(e);
+    }
+  }
 
   async function chooseBackup(e: Event) {
     const f = (e.currentTarget as HTMLInputElement).files?.[0];
@@ -185,6 +203,19 @@
             <button class="btn" onclick={() => api.openFolder('tracker').catch((e) => onerror(String(e)))}>Open Folder</button>
             {#if i.service_url}<button class="btn ghost" onclick={() => api.openLink(i.service_url).catch((e) => onerror(String(e)))}>Open {i.tracker_service} <Icon name="out" size={13} /></button>{/if}
           </div>
+        {:else if tab === 'online'}
+          <h2>Search more foods online</h2>
+          <p class="lead">Tiffin searches the foods stored on this PC first. Search Online and barcode lookups also ask Open Food Facts, which asks apps to include a contact email. Tiffin sends it only to Open Food Facts, and only when you search online. If you remove it, Tiffin asks again the next time you search online.</p>
+          <form class="stack" novalidate onsubmit={(e) => { e.preventDefault(); saveEmail(email); }}>
+            <label class="field narrow">Contact email
+              <input bind:value={email} name="email" type="email" autocomplete="email" spellcheck="false" placeholder="you@example.com" aria-invalid={emailProblem ? 'true' : undefined} aria-describedby={emailProblem ? 'off-email-problem' : undefined} />
+            </label>
+            <p class="problem" id="off-email-problem" role="alert">{#if emailProblem}<Icon name="warn" size={14} />{emailProblem}{/if}</p>
+            <div class="row">
+              <button class="btn primary" disabled={email.trim() === i.off_email}>Save email</button>
+              <button type="button" class="btn" disabled={!i.off_email} onclick={() => saveEmail('')}>Remove email</button>
+            </div>
+          </form>
         {:else if tab === 'claude'}
           <h2>Send recipes from Claude</h2>
           <p class="lead">Ask Claude for a recipe, then say “save it to Tiffin”. Claude drops it in a folder this app watches, and it shows up for a quick review within seconds.</p>
@@ -357,6 +388,9 @@
   .check.opt > span { display: flex; flex-direction: column; gap: 2px; }
   .check.opt input { margin-top: 2px; }
   code { font-size: 12.5px; padding: 1px 5px; border-radius: 5px; background: var(--well); overflow-wrap: anywhere; -webkit-user-select: text; user-select: text; }
+  .stack { display: flex; flex-direction: column; gap: 10px; }
+  .problem { display: flex; align-items: flex-start; gap: 6px; min-height: 18px; margin: 0; font-size: 12.5px; color: var(--warn); }
+  .problem :global(svg) { flex: none; margin-top: 1px; }
   .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
   .field { display: flex; flex-direction: column; gap: 5px; font-size: 12.5px; color: var(--ink-2); }
   .field.narrow { max-width: 320px; }

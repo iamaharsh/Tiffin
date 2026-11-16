@@ -2,6 +2,7 @@
   import { tick, untrack } from 'svelte';
   import Dialog from './Dialog.svelte';
   import Icon from './Icon.svelte';
+  import OffEmailDialog from './OffEmailDialog.svelte';
   import * as api from './api';
   import type { FoodPreview, MyFood, Nutrients } from './api';
 
@@ -48,6 +49,8 @@
   let seq = 0;
   let askDiscard = $state(false);
   let askDelete = $state(false);
+  /** a barcode lookup needs a contact email first; the lookup is kept to run again once it is saved */
+  let askEmail: (() => Promise<api.LabelGuess>) | null = $state(null);
   const start = untrack(() => JSON.stringify(payload(draft)));
   const dirty = $derived(JSON.stringify(payload(draft)) !== start);
 
@@ -119,7 +122,10 @@
       if (g.food.serving_g <= 0) text += ' Type in the serving’s weight in grams.';
       labelNote = { text, warn: g.missing.length > 0 || g.food.serving_g <= 0 };
     } catch (e) {
-      labelNote = { text: String(e), warn: true };
+      if (String(e) === api.NEEDS_EMAIL) {
+        labelNote = null; // nothing was sent
+        askEmail = job;
+      } else labelNote = { text: String(e), warn: true };
     } finally {
       busy = false;
     }
@@ -220,6 +226,10 @@
     <button type="submit" form="food-form" class="btn primary">Save Food</button>
   {/snippet}
 </Dialog>
+
+{#if askEmail}
+  <OffEmailDialog onsaved={() => { const again = askEmail!; askEmail = null; fill(again); }} oncancel={() => (askEmail = null)} />
+{/if}
 
 {#if askDiscard}
   <Dialog title="Discard changes?" onclose={() => (askDiscard = false)}>

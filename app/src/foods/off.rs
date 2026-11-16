@@ -16,13 +16,25 @@ use crate::model::{MyFood, Nutrients, APP_VERSION};
 
 pub const OFF_SEARCH_URL: &str = "https://search.openfoodfacts.org/search";
 
-/// Owner's contact for Open Food Facts (they ask apps to name themselves). Sent only to Open Food Facts.
-// shortcut: hard-coded for testing only (owner decision, CONTEXT D-09); before the final release it must come from Settings or a user account, not the binary.
-pub const OFF_CONTACT: &str = "harshb123456@outlook.com";
+/// What a barcode lookup returns when no valid contact email is saved; the page recognises it and asks for one.
+pub const NEEDS_EMAIL: &str = "needs_email";
 
-/// The User-Agent for every Open Food Facts request: `Tiffin/<version> (<contact>)`.
-pub fn user_agent() -> String {
-    format!("Tiffin/{} ({})", APP_VERSION, OFF_CONTACT)
+/// The one rule for the contact email: trimmed, one `@`, a dot in the domain, no gaps in it. The value goes into a
+/// request header, so only plain visible ASCII is allowed and header-breaking characters are refused. Returns the trimmed value.
+pub fn valid_email(s: &str) -> Result<String, String> {
+    let s = s.trim();
+    let bad = || "That doesn't look like an email address. Use the form name@example.com.".to_string();
+    let (local, domain) = s.split_once('@').ok_or_else(bad)?;
+    let plain = s.len() <= 254 && s.chars().all(|c| c.is_ascii_graphic() && !"()<>[],;:\\\"".contains(c));
+    if !plain || local.is_empty() || domain.contains('@') || !domain.contains('.') || domain.split('.').any(str::is_empty) {
+        return Err(bad());
+    }
+    Ok(s.to_string())
+}
+
+/// The User-Agent for every Open Food Facts request: `Tiffin/<version> (<email>)`. `None` when the email isn't valid, so nothing is sent.
+pub fn user_agent(email: &str) -> Option<String> {
+    valid_email(email).ok().map(|e| format!("Tiffin/{} ({})", APP_VERSION, e))
 }
 
 pub const OFF_MIN_LETTERS: usize = 2;
@@ -41,11 +53,13 @@ pub enum OffAnswer {
     Slow,
     /// The service said to stop (429 or 503); the seconds to wait.
     Limited(u64),
+    /// No valid contact email is saved, so nothing was sent.
+    NeedsEmail,
 }
 
-/// Search Open Food Facts for `text`. One request, 8 s timeout, at most 2 MB read.
-pub fn search(text: &str) -> OffAnswer {
-    search_at(OFF_SEARCH_URL, text)
+/// Search Open Food Facts for `text`, naming the person's `email` in the User-Agent. One request, 8 s timeout, at most 2 MB read.
+pub fn search(text: &str, email: &str) -> OffAnswer {
+    search_at(OFF_SEARCH_URL, text, email)
 }
 
 /// Seconds to wait after a stop. The header is the server's word, so it is bounded: at least 1 second, at most an hour.
@@ -53,13 +67,14 @@ fn retry_after(header: Option<&str>) -> u64 {
     header.and_then(|s| s.trim().parse::<u64>().ok()).unwrap_or(60).clamp(1, 3600)
 }
 
-fn search_at(url: &str, text: &str) -> OffAnswer {
+fn search_at(url: &str, text: &str, email: &str) -> OffAnswer {
+    let Some(agent_name) = user_agent(email) else { return OffAnswer::NeedsEmail };
     let Ok(tls) = native_tls::TlsConnector::new() else { return OffAnswer::Slow };
     // no redirects: the host is fixed and a search never needs one
     let agent = ureq::AgentBuilder::new().tls_connector(std::sync::Arc::new(tls)).timeout(Duration::from_secs(8)).redirects(0).build();
     let sent = agent
         .get(url)
-        .set("User-Agent", &user_agent())
+        .set("User-Agent", &agent_name)
         .query("q", text)
         .query("page_size", "20")
         .query("langs", "en")
@@ -297,7 +312,18 @@ mod tests {
 
     #[test]
     fn user_agent_names_tiffin_and_the_contact() {
-        assert_eq!(user_agent(), format!("Tiffin/{} (harshb123456@outlook.com)", APP_VERSION));
+        assert_eq!(user_agent(" a.b@example.com ").unwrap(), format!("Tiffin/{} (a.b@example.com)", APP_VERSION));
+        assert_eq!(user_agent(""), None);
+    }
+
+    #[test]
+    fn email_rule_keeps_header_breakers_out() {
+        assert_eq!(valid_email("  me@example.co.uk "), Ok("me@example.co.uk".to_string()));
+        for bad in ["", "   ", "me", "me@example", "@example.com", "me@", "me@@example.com", "a@b@example.com", "me@.com", "me@example.", "me@exa..mple.com", "me @example.com", "me@exam ple.com", "me@example.com\r\nX-Evil: 1", "me@exa\nmple.com", "me\t@example.com", "(me)@example.com", "me@example.com (x)", "me@exämple.com", "<me@example.com>", "\"me\"@example.com"] {
+            assert!(valid_email(bad).is_err(), "{bad:?} must be refused");
+        }
+        assert_eq!(valid_email("me@example.com\n"), Ok("me@example.com".to_string()), "the edge whitespace is trimmed away, never sent");
+        assert!(valid_email(&format!("{}@example.com", "a".repeat(250))).is_err(), "too long for a header contact");
     }
 
     #[test]
@@ -363,7 +389,10 @@ mod tests {
     #[test]
     fn unreachable_service_reads_as_offline() {
         // nothing listens on port 9 of this machine: no real network is touched
-        assert_eq!(search_at("http://127.0.0.1:9/search", "yogurt"), OffAnswer::Offline);
+        assert_eq!(search_at("http://127.0.0.1:9/search", "yogurt", "me@example.com"), OffAnswer::Offline);
+        // without a valid email nothing is sent, so the answer is NeedsEmail even though nothing listens
+        assert_eq!(search_at("http://127.0.0.1:9/search", "yogurt", ""), OffAnswer::NeedsEmail);
+        assert_eq!(search_at("http://127.0.0.1:9/search", "yogurt", "not an email"), OffAnswer::NeedsEmail);
     }
 
     #[test]

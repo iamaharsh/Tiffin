@@ -3,6 +3,7 @@
   import Icon from './Icon.svelte';
   import Dialog from './Dialog.svelte';
   import FoodDetail from './FoodDetail.svelte';
+  import OffEmailDialog from './OffEmailDialog.svelte';
   import SourceTag from './SourceTag.svelte';
   import * as api from './api';
   import type { FoodDetail as Info, FoodRow, OnlineResult } from './api';
@@ -19,6 +20,8 @@
   let preparing = $state(false);
   let searching = $state(false);
   let cooldown = $state(0);
+  /** no contact email is saved: ask for one before anything goes online */
+  let askEmail = $state(false);
   let status: { text: string; warn: boolean } | null = $state(null);
   let open: { key: string; name: string } | null = $state(null);
   let box: HTMLInputElement | undefined = $state();
@@ -95,6 +98,7 @@
     searching = true;
     try {
       const r = await api.offSearch(text);
+      if (r.status === 'needs_email') { askEmail = true; return; } // nothing was sent
       if (r.retry_in > 0) cooldown = r.retry_in;
       if (text === q) {
         rows = r.rows;
@@ -161,6 +165,10 @@
 
 <svelte:window onkeydown={windowKeys} />
 
+{#if askEmail}
+  <OffEmailDialog onsaved={() => { askEmail = false; searchOnline(); }} oncancel={() => (askEmail = false)} />
+{/if}
+
 {#snippet val(x: number | null)}{#if x == null}<span aria-hidden="true">–</span><span class="sr">not reported</span>{:else}{x}{/if}{/snippet}
 
 <div class="search">
@@ -195,7 +203,7 @@
     {:else if status}
       {#if status.warn}<Icon name="warn" size={14} />{/if}{status.text}
     {:else if trimmed}
-      Search Online sends only the words you typed to Open Food Facts.
+      Search Online sends only the words you typed, and your contact email, to Open Food Facts.
     {/if}
   </p>
 

@@ -70,7 +70,7 @@ fn rows(shared: &Shared, off: &OffState, q: &str, with_hits: bool) -> Vec<FoodRo
     foods::search(q, &mine, &online)
 }
 
-/// How an online search went. `status` is `ok`, `empty`, `offline`, `slow`, `limited` or `wait`; the rows are always the local results plus any hits.
+/// How an online search went. `status` is `ok`, `empty`, `offline`, `slow`, `limited`, `wait` or `needs_email` (nothing was sent: no contact email is saved); the rows are always the local results plus any hits.
 #[derive(Serialize)]
 pub(crate) struct OnlineResult {
     status: &'static str,
@@ -99,6 +99,7 @@ fn finish(shared: &Shared, off: &OffState, q: &str, answer: off::OffAnswer, now:
             }
             off::OffAnswer::Offline => ("offline", 0, 0),
             off::OffAnswer::Slow => ("slow", 0, 0),
+            off::OffAnswer::NeedsEmail => ("needs_email", 0, 0),
             off::OffAnswer::Limited(s) => {
                 o.limiter.block(now, s);
                 ("limited", s, 0)
@@ -165,12 +166,31 @@ pub(crate) async fn off_search(state: tauri::State<'_, Shared>, off: tauri::Stat
     if !off::query_ready(&q) {
         return Err("Type at least two letters to search online.".into());
     }
+    // no email, no send: the page asks for one, and the limiter doesn't count a request that never left
+    if off::valid_email(&state.lock().unwrap().lib.settings.off_email).is_err() {
+        return Ok(finish(&state, &off, &q, off::OffAnswer::NeedsEmail, model::now_secs()));
+    }
     if let Some(wait) = begin(&off, model::now_secs()) {
         return Ok(OnlineResult { status: "wait", retry_in: wait, added: 0, rows: rows(&state, &off, &q, true) });
     }
     let text = q.trim().to_string();
-    let answer = tauri::async_runtime::spawn_blocking(move || off::search(&text)).await.map_err(|e| e.to_string())?;
+    let email = state.lock().unwrap().lib.settings.off_email.clone();
+    let answer = tauri::async_runtime::spawn_blocking(move || off::search(&text, &email)).await.map_err(|e| e.to_string())?;
     Ok(finish(&state, &off, &q, answer, model::now_secs()))
+}
+
+/// Save, change or clear (empty) the contact email Open Food Facts is told about. The rule is `off::valid_email`; the error is its message.
+#[tauri::command]
+pub(crate) fn set_off_email(state: tauri::State<Shared>, email: String) -> Result<(), String> {
+    set_email(&state, &email)
+}
+
+fn set_email(state: &Shared, email: &str) -> Result<(), String> {
+    let value = if email.trim().is_empty() { String::new() } else { off::valid_email(email)? };
+    crate::mutate(state, |st| {
+        st.lib.settings.off_email = value;
+        Ok(())
+    })
 }
 
 #[cfg(test)]
@@ -292,6 +312,29 @@ mod tests {
         assert_eq!((r.status, r.retry_in, local(&r)), ("limited", 30, true));
         assert_eq!(begin(&fresh, 2010), Some(20), "a hard stop refuses later sends without a request");
         assert_eq!(begin(&fresh, 2030), None);
+        let _ = std::fs::remove_dir_all(&d);
+    }
+
+    #[test]
+    fn contact_email_is_saved_checked_and_cleared() {
+        let d = tdir("email");
+        let shared = with_my_food(&d);
+        let off = OffState::new(&d);
+        let saved = |s: &Shared| s.lock().unwrap().lib.settings.off_email.clone();
+        assert_eq!(saved(&shared), "", "nothing is saved until the person gives one");
+        let r = finish(&shared, &off, "whey", off::OffAnswer::NeedsEmail, 1000);
+        assert_eq!((r.status, r.added, r.retry_in), ("needs_email", 0, 0));
+        assert_eq!(begin(&off, 1000), None, "a request that never left uses no slot");
+
+        assert!(set_email(&shared, "nope").unwrap_err().contains("email address"));
+        assert!(set_email(&shared, "me@example.com\r\nX: 1").is_err());
+        assert_eq!(saved(&shared), "");
+        set_email(&shared, "  me@example.com ").unwrap();
+        assert_eq!(saved(&shared), "me@example.com");
+        assert!(set_email(&shared, "bad").is_err());
+        assert_eq!(saved(&shared), "me@example.com", "a refused value changes nothing");
+        set_email(&shared, "   ").unwrap();
+        assert_eq!(saved(&shared), "", "clearing means the next online search asks again");
         let _ = std::fs::remove_dir_all(&d);
     }
 }

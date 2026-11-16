@@ -211,14 +211,15 @@ fn off_barcode_from_url(url: &str) -> Option<String> {
     if is_barcode(&code) { Some(code) } else { None }
 }
 
-/// Look up a link or a barcode number. Runs on a background thread (network).
-pub fn lookup(input: &str) -> Result<LabelGuess, String> {
+/// Look up a link or a barcode number. Runs on a background thread (network). A barcode (or Open Food Facts link) needs the
+/// person's contact `email`; without a valid one nothing is sent and the error is `foods::off::NEEDS_EMAIL`.
+pub fn lookup(input: &str, email: &str) -> Result<LabelGuess, String> {
     let s = input.trim();
     if s.is_empty() {
         return Err("Paste a product link or type the barcode number.".into());
     }
     if let Some(code) = if is_barcode(s) { Some(s.to_string()) } else { off_barcode_from_url(s) } {
-        return open_food_facts(&code);
+        return open_food_facts(&code, email);
     }
     if !(s.starts_with("http://") || s.starts_with("https://") || s.contains('.')) {
         return Err("That doesn't look like a link or a barcode (8–14 digits).".into());
@@ -229,7 +230,8 @@ pub fn lookup(input: &str) -> Result<LabelGuess, String> {
     })
 }
 
-fn open_food_facts(code: &str) -> Result<LabelGuess, String> {
+fn open_food_facts(code: &str, email: &str) -> Result<LabelGuess, String> {
+    let agent_name = crate::foods::off::user_agent(email).ok_or_else(|| crate::foods::off::NEEDS_EMAIL.to_string())?;
     let url = format!(
         "https://world.openfoodfacts.org/api/v2/product/{}.json?fields=product_name,brands,serving_size,serving_quantity,nutriments",
         code
@@ -239,7 +241,7 @@ fn open_food_facts(code: &str) -> Result<LabelGuess, String> {
     let text = agent
         .get(&url)
         // Open Food Facts asks apps to name themselves
-        .set("User-Agent", &crate::foods::off::user_agent())
+        .set("User-Agent", &agent_name)
         .call()
         .map_err(|e| match e {
             ureq::Error::Status(404, _) => "That barcode isn't in Open Food Facts. Try a photo of the label.".to_string(),
@@ -524,6 +526,12 @@ Protein 25g";
         assert!((g.food.per_serving.sodium_mg.unwrap() - 39.9).abs() < 0.1);
         assert!(is_barcode("039978003850"));
         assert_eq!(off_barcode_from_url("https://world.openfoodfacts.org/product/3017620422003/nutella").as_deref(), Some("3017620422003"));
+    }
+
+    #[test]
+    fn barcode_lookup_sends_nothing_without_an_email() {
+        assert_eq!(lookup("039978003850", "").unwrap_err(), crate::foods::off::NEEDS_EMAIL);
+        assert_eq!(lookup("https://world.openfoodfacts.org/product/3017620422003/nutella", "nope").unwrap_err(), crate::foods::off::NEEDS_EMAIL);
     }
 
     #[test]

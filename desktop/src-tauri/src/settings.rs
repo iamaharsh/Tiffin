@@ -23,6 +23,8 @@ pub(crate) struct Info {
     tracker_folder: String,
     tracker_default: String,
     tracker_auto_send: bool,
+    /// the contact email Open Food Facts is told about; empty = the next online search asks
+    off_email: String,
     services: &'static [&'static str],
     service_url: &'static str,
     inbox_dir: String,
@@ -52,6 +54,7 @@ pub(crate) fn settings_info(state: tauri::State<Shared>) -> Info {
         tracker_folder: set.tracker_folder.clone(),
         tracker_default: health::default_folder(&set.tracker_service).display().to_string(),
         tracker_auto_send: set.tracker_auto_send,
+        off_email: set.off_email.clone(),
         services: health::SERVICES,
         service_url: health::service_url(&set.tracker_service),
         inbox_ready: dir.join(inbox::README_NAME).exists(),
@@ -436,10 +439,11 @@ impl From<labels::LabelGuess> for Guess {
     }
 }
 
-/// A product link or a barcode (Open Food Facts) → label numbers. Goes online.
+/// A product link or a barcode (Open Food Facts) → label numbers. Goes online; a barcode with no saved contact email is refused with `needs_email`.
 #[tauri::command]
-pub(crate) async fn label_lookup(input: String) -> Result<Guess, String> {
-    tauri::async_runtime::spawn_blocking(move || labels::lookup(input.trim()).map(Guess::from)).await.map_err(|e| e.to_string())?
+pub(crate) async fn label_lookup(state: tauri::State<'_, Shared>, input: String) -> Result<Guess, String> {
+    let email = state.lock().unwrap().lib.settings.off_email.clone();
+    tauri::async_runtime::spawn_blocking(move || labels::lookup(input.trim(), &email).map(Guess::from)).await.map_err(|e| e.to_string())?
 }
 
 /// A photo of the Nutrition Facts panel (raw bytes, `name` header) → label numbers, read
