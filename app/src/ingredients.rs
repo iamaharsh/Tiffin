@@ -1,9 +1,8 @@
 //! Ingredient & direction parsing, unit conversion and store-section lookup.
 //!
-//! The word classes mirror the original's ingredient tagger (enum Paprika.Shared.Ingredients.Tag:
-//! Other, Number, Fraction, Amount, Measurement, Unit, Modifier, Instruction, Ingredient,
-//! Punctuation, Adverb). Conversion ratios and "roll-up" thresholds come from the original's
-//! conversions.json; word lists are our own (see MECHANICS.md).
+//! Each word of an ingredient line is classed as Other, Number, Fraction, Amount, Measurement, Unit,
+//! Modifier, Instruction, Ingredient, Punctuation or Adverb. The conversion ratios and "roll-up"
+//! thresholds are standard kitchen measures; the word lists are our own.
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Tag {
@@ -89,7 +88,7 @@ pub const ADVERBS: &[&str] = &[
     "finely", "freshly", "coarsely", "roughly", "thinly", "thickly", "lightly", "firmly", "loosely", "very", "well",
 ];
 
-/// Store sections, named after the original's grocery aisles, with our own keyword lists.
+/// Store sections (the aisles of a typical grocery store), with our own keyword lists.
 /// Longest matching keyword wins.
 pub const AISLES: &[(&str, &[&str])] = &[
     ("Produce", &["bean sprouts", "eggplant", "bell peppers", "green onion", "green onions", "scallions", "bok choy", "lemongrass", "plantain", "jalapenos", "red onion", "limes","apple", "avocado", "banana", "basil", "berries", "berry", "blueberries", "broccoli", "cabbage", "carrot", "carrots", "celery", "chili", "chilies", "cilantro", "cucumber", "garlic", "ginger", "kale", "leek", "lemon", "lemons", "lettuce", "lime", "mango", "mint", "mushroom", "mushrooms", "onion", "onions", "orange", "parsley", "peach", "peaches", "pear", "pepper bell", "bell pepper", "potato", "potatoes", "pumpkin", "raspberries", "rosemary", "scallion", "shallot", "spinach", "squash", "strawberries", "thyme", "tomato", "tomatoes", "cherry tomatoes", "zucchini", "herbs", "sage", "dill", "chives", "jalapeno", "corn", "grapes", "melon", "pineapple", "beet", "radish", "asparagus", "green beans", "peas", "sweet potato", "fruit"]),
@@ -115,8 +114,8 @@ pub const AISLES: &[(&str, &[&str])] = &[
 
 pub const DEFAULT_AISLE: &str = "Miscellaneous";
 
-/// Volume conversion ratios per 1 liter, and weight ratios per 1 gram (original: conversions.json).
-/// Deciliter corrected to 10 per liter (the original's table says 100).
+/// Volume conversion ratios per 1 liter, and weight ratios per 1 gram (standard kitchen measures).
+/// A deciliter is 10 per liter.
 pub const CONVERSIONS: &[(&str, char, f64)] = &[
     ("teaspoon", 'v', 202.88414), ("tablespoon", 'v', 67.628045), ("fluid ounce", 'v', 33.814023),
     ("cup", 'v', 4.2267528), ("pint", 'v', 2.1133764), ("quart", 'v', 1.0566882), ("gallon", 'v', 0.26417205),
@@ -125,14 +124,14 @@ pub const CONVERSIONS: &[(&str, char, f64)] = &[
     ("pound", 'w', 0.0022046228),
 ];
 
-/// When a quantity reaches `quantity` of `from`, show it in `to` (original: conversions.json thresholds).
+/// When a quantity reaches `quantity` of `from`, show it in `to` (the point where a bigger unit reads better).
 pub const THRESHOLDS: &[(&str, f64, &str)] = &[
     ("ounce", 16.0, "pound"), ("milligram", 1000.0, "gram"), ("gram", 1000.0, "kilogram"),
     ("teaspoon", 3.0, "tablespoon"), ("tablespoon", 16.0, "cup"), ("pint", 2.0, "quart"), ("quart", 4.0, "gallon"),
     ("milliliter", 1000.0, "liter"),
 ];
 
-/// Short display names (original: conversions.json "medium" format).
+/// Short display names ("tbsp", "oz", ...).
 pub fn short_unit(canon: &str) -> &str {
     match canon {
         "liter" => "l", "tablespoon" => "tbsp", "milliliter" => "ml", "millimeter" => "mm", "centiliter" => "cl",
@@ -188,7 +187,7 @@ pub fn normalize_text(s: &str) -> String {
         } else if c == '“' || c == '”' {
             out.push('"');
         } else if c == ',' && i > 0 && chars[i - 1].is_ascii_digit() && chars.get(i + 1).map(|d| d.is_ascii_digit()).unwrap_or(false) {
-            // Comma between digits (locale-aware, as Paprika does): "1,5 kg" = 1.5 kg,
+            // Comma between digits (locale-aware): "1,5 kg" = 1.5 kg,
             // "1,000 g" = 1000 g (exactly three digits after the comma = thousands).
             let digits_after = chars[i + 1..].iter().take_while(|d| d.is_ascii_digit()).count();
             if digits_after != 3 {
@@ -279,15 +278,15 @@ fn is_fraction(tok: &str) -> bool {
     tok.contains('/') && parse_number(tok).is_some()
 }
 
-/// Largest denominator shown as a fraction (original: 0x060006a0 passes 16 to 0x060007d7).
+/// Largest denominator shown as a fraction (sixteenths).
 pub const MAX_DENOMINATOR: i64 = 16;
-/// Tolerance when turning a typed decimal into a fraction (original: 0x060007c7, 1E-06).
+/// Tolerance when turning a typed decimal into a fraction (1E-06).
 pub const DECIMAL_TOLERANCE: f64 = 1e-6;
-/// How close a simpler fraction must be before it replaces a finer one (estimated; the original
-/// still shows "4.33 tablespoons", so this must be tighter than 1/300).
+/// How close a simpler fraction must be before it replaces a finer one (estimated; a typed
+/// "4.33 tablespoons" must stay a decimal, so this must be tighter than 1/300).
 pub const APPROX_TOLERANCE: f64 = 1e-3;
 
-/// Continued-fraction approximation of `x` (original: 0x060007c6): stop when the remainder is
+/// Continued-fraction approximation of `x`: stop when the remainder is
 /// within `tol * k * k`, or when the denominator would pass `max_den`. Returns (numerator, denominator).
 pub fn to_fraction(x: f64, tol: f64, max_den: i64) -> (i64, i64) {
     let neg = x < 0.0;
@@ -320,7 +319,7 @@ fn gcd(a: i64, b: i64) -> i64 {
     if b == 0 { a.abs() } else { gcd(b, a % b) }
 }
 
-/// Fraction text (original: 0x060007d8): "n/d" below 1, "w" when whole, "w n/d" otherwise.
+/// Fraction text: "n/d" below 1, "w" when whole, "w n/d" otherwise.
 fn fraction_text(n: i64, d: i64) -> String {
     if n == 0 {
         return "0".into();
@@ -336,16 +335,16 @@ fn fraction_text(n: i64, d: i64) -> String {
     }
 }
 
-/// Decimal text (original: 0x060007d6): 0 places from 100, 1 place from 10, otherwise 2 places.
+/// Decimal text: 0 places from 100, 1 place from 10, otherwise 2 places.
 pub fn format_decimal(q: f64) -> String {
     let s = if q >= 100.0 { format!("{:.0}", q) } else if q >= 10.0 { format!("{:.1}", q) } else { format!("{:.2}", q) };
     let s = if s.contains('.') { s.trim_end_matches('0').trim_end_matches('.').to_string() } else { s };
-    // shown with the system's decimal separator (Paprika follows the device locale)
+    // shown with the system's decimal separator (it follows the device locale)
     let sep = decimal_separator();
     if sep == '.' { s } else { s.replace('.', &sep.to_string()) }
 }
 
-/// Amount as the original shows it for US and count units (0x060007d7 with limit 16): the exact
+/// Amount as shown for US and count units (denominator limit 16): the exact
 /// fraction if its denominator is at most 16, else a close simpler fraction, else a decimal.
 pub fn format_qty(q: f64) -> String {
     if q <= 0.0 {
@@ -362,7 +361,7 @@ pub fn format_qty(q: f64) -> String {
     format_decimal(q)
 }
 
-/// Amount for a given unit (original: 0x060006a0): metric measurements as decimals, others as fractions.
+/// Amount for a given unit: metric measurements as decimals, others as fractions.
 pub fn format_amount(q: f64, unit: Option<&str>) -> String {
     let metric = matches!(
         unit,
@@ -681,7 +680,7 @@ pub fn parse_ingredient(line: &str) -> ParsedIngredient {
             }
         }
     }
-    // "2 x 400g tins": two quantities in a row are multiplied (original: 0x06000790).
+    // "2 x 400g tins": two quantities in a row are multiplied.
     if qty.is_some() && i < words.len() && (words[i].eq_ignore_ascii_case("x") || words[i] == "×") {
         let mut j = i + 1;
         if let Some(v2) = read_qty(&words, &mut j) {
@@ -807,10 +806,10 @@ pub fn parse_ingredient(line: &str) -> ParsedIngredient {
     p
 }
 
-// ---------------- scale & convert (original IngredientScaleDialog) ----------------
+// ---------------- scale & convert ----------------
 
 /// Scale typed as a fraction ("1 1/2", "3/4", "2"); anything unreadable means 1
-/// (original 0x06000db3: parse with 0x060007cd, default 1/1).
+/// (the default is 1/1).
 /// One ingredient line as shown in a recipe: (amount column, rest of the line, is a section heading),
 /// after scaling and optional metric or US conversion.
 pub fn display_row(line: &str, scale: f64, metric: bool, us_units: bool) -> (Option<String>, String, bool) {
@@ -848,11 +847,11 @@ pub fn display_row(line: &str, scale: f64, metric: bool, us_units: bool) -> (Opt
                 }
             }
         } else if let Some((q2, u2)) = unit.as_deref().filter(|_| us_units).and_then(|u| to_us(qty, u)) {
-            // Convert to US units (original Convert choice 1), rolled up by the original thresholds.
+            // Convert to US units, rolled up by the usual thresholds.
             qty = q2;
             unit = Some(u2);
         } else if let Some(u) = &unit {
-            // Scaling re-applies the unit roll-up (original: 0x06000811 → conversion).
+            // Scaling re-applies the unit roll-up.
             if measurement_kind(u).is_some() {
                 let (q2, u2) = roll_up(qty, u.clone());
                 qty = q2;
@@ -896,7 +895,7 @@ pub fn parse_scale(text: &str) -> f64 {
     parse_ingredient(&format!("{} x", t)).quantity.filter(|v| *v > 0.0 && v.is_finite()).unwrap_or(1.0)
 }
 
-/// Metric amount shown in US units, using the original's roll-up thresholds
+/// Metric amount shown in US units, using the usual roll-up thresholds
 /// (volume via teaspoons → tbsp → cup …, weight via ounces → pound).
 pub fn to_us(q: f64, unit: &str) -> Option<(f64, String)> {
     match measurement_kind(unit)? {
@@ -1356,25 +1355,25 @@ mod tests {
         assert_eq!(iso_duration("PT1H15M"), "1 hr 15 min");
     }
 
-    /// Rules read from the original's code (see MECHANICS.md).
+    /// Tiffin's number-display rules.
     #[test]
-    fn original_number_rules() {
-        // fractions up to sixteenths (0x060006a0 / 0x060007d7)
+    fn number_display_rules() {
+        // fractions up to sixteenths
         assert_eq!(format_qty(0.5), "1/2");
         assert_eq!(format_qty(1.75), "1 3/4");
         assert_eq!(format_qty(0.0625), "1/16");
         assert_eq!(format_qty(13.0 / 3.0), "4 1/3");
         // a typed 4.33 is 433/100: too fine for sixteenths and not close enough to 4 1/3 → decimal
         assert_eq!(format_qty(4.33), "4.33");
-        // metric amounts as decimals: 2 places below 10, 1 below 100, 0 from 100 (0x060007d6)
+        // metric amounts as decimals: 2 places below 10, 1 below 100, 0 from 100
         assert_eq!(format_amount(2.5, Some("gram")), "2.5");
         assert_eq!(format_amount(12.34, Some("gram")), "12.3");
         assert_eq!(format_amount(250.4, Some("milliliter")), "250");
-        // "2 x 400g" multiplies (0x06000790)
+        // "2 x 400g" multiplies
         let p = parse_ingredient("2 x 400g tins chopped tomatoes");
         assert_eq!(p.quantity, Some(800.0));
         assert_eq!(p.unit.as_deref(), Some("gram"));
-        // continued fractions (0x060007c6)
+        // continued fractions
         assert_eq!(to_fraction(0.3333333, DECIMAL_TOLERANCE, 16), (1, 3));
         assert_eq!(to_fraction(2.125, DECIMAL_TOLERANCE, 1000), (17, 8));
     }

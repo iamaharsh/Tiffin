@@ -1,14 +1,14 @@
 //! Timers, step-by-step cook mode and recipe videos (logic only; drawn in ui.rs).
 
-/// A new timer starts at 300 s (original: TimerDialog ctor 0x06000d3d, ldc.r8 300).
+/// A new timer starts at 5 minutes (300 s).
 pub const NEW_TIMER_SECS: u32 = 300;
 
-/// Hours/minutes/seconds steppers → seconds (original 0x06000d49: h×3600 + m×60 + s).
+/// Hours/minutes/seconds steppers → seconds: h×3600 + m×60 + s.
 pub fn timer_seconds(h: u32, m: u32, s: u32) -> u32 {
     h * 3600 + m * 60 + s
 }
 
-/// Seconds → hours/minutes/seconds steppers (original 0x06000d4a, via TimeSpan).
+/// Seconds → hours/minutes/seconds steppers.
 pub fn timer_parts(secs: u32) -> (u32, u32, u32) {
     (secs / 3600, (secs % 3600) / 60, secs % 60)
 }

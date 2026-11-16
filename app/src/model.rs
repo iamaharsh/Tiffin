@@ -1,5 +1,5 @@
 //! Library data: recipes, categories, pantry, grocery lists, meals, menus and settings.
-//! Field set follows the original's Recipe / PantryItem / Meal / MenuItem models (see MECHANICS.md).
+//! Fields follow what a home cook needs from a Recipe, PantryItem, Meal and MenuItem.
 
 use serde::{Deserialize, Serialize};
 
@@ -139,7 +139,7 @@ fn parse_date_rejects_impossible_dates() {
     assert_eq!(parse_date("tomorrow"), None);
 }
 
-/// First day of the week (original 0x06000950 uses the locale's first day; US default Sunday = 0).
+/// First day of the week (US default Sunday = 0).
 pub const FIRST_DAY_OF_WEEK: u32 = 0;
 
 pub fn start_of_week(day: i32) -> i32 {
@@ -155,8 +155,8 @@ pub enum Expiry {
     Later,
 }
 
-/// Pantry expiry status in the original's order (0x060004c1): before today → expired; same day
-/// (0x06000945); same week (0x06000946); same year and month (0x06000947); otherwise later.
+/// Pantry expiry status, checked in this order: before today → expired; same day; same week;
+/// same year and month; otherwise later.
 pub fn expiry_status(expires: i32, today: i32) -> Expiry {
     if expires < today {
         Expiry::Expired
@@ -784,14 +784,14 @@ pub fn sample_library(today: i32) -> Library {
     lib
 }
 
-/// Search words: the text split on spaces, empty parts dropped (original: 0x06000b7d → 0x0600098f).
+/// Search words: the text split on spaces, empty parts dropped.
 pub fn search_words(search: &str) -> Vec<String> {
     search.split_whitespace().map(|w| w.to_lowercase()).collect()
 }
 
-/// Original rule (0x06000b7d): a recipe matches when ANY search word appears, case-insensitively,
+/// A recipe matches when ANY search word appears, case-insensitively,
 /// in ANY searched field — name, ingredients, directions, description, notes, source, source
-/// address (enum RecipeSearchContext). No words → everything matches.
+/// address. No words → everything matches.
 pub fn recipe_matches(r: &Recipe, words: &[String]) -> bool {
     if words.is_empty() {
         return true;

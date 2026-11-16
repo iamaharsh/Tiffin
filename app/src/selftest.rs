@@ -95,7 +95,7 @@ pub fn run_all(lib: &Library) -> Vec<TestResult> {
     let (before, after) = (crate::nutrition::calculate(&base).total.calories.unwrap_or(f32::NAN), crate::nutrition::calculate(&tried).total.calories.unwrap_or(f32::NAN));
     out.push(t("Nutrition", "Trying more butter raises calories without changing the recipe", after > before + 150.0 && base.ingredients.contains("2 tbsp butter") && tried.ingredients.contains("4 tbsp butter"), format!("{:.0} → {:.0} kcal", before, after)));
 
-    // ---- search (original 0x06000b7d: any word, any field)
+    // ---- search (any word, any field)
     let r = Recipe { name: "Garlic Shrimp".into(), ingredients: "1 lb shrimp".into(), notes: "spicy".into(), ..Default::default() };
     let m = |q: &str| crate::model::recipe_matches(&r, &crate::model::search_words(q));
     out.push(t("Search", "Any word in any field matches", m("SPICY pasta") && m("garlic") && !m("chocolate") && m(""), ""));

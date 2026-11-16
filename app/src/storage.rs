@@ -10,20 +10,19 @@ use std::fs;
 use std::path::{Path, PathBuf};
 
 pub const SNAPSHOT_MIN_GAP: u64 = 600;
-/// Periodic sync interval (original sync service: static 300 set in 0x060003a2, used ×1000 ms
-/// by the timer built in 0x06000386). The 120 s timers in 0x060005c6 belong to another component.
+/// Periodic sync interval: every 5 minutes.
 pub const AUTO_SYNC_SECS: f64 = 300.0;
-/// Retry back-off base and cap (original: 0x060003a2 sets 5 and 600).
+/// Retry back-off base (5 s) and cap (10 minutes).
 pub const SYNC_RETRY_BASE_SECS: f64 = 5.0;
 pub const SYNC_RETRY_MAX_SECS: f64 = 600.0;
-/// Delay after a reconnect (original: 0x0600039c calls the scheduler with 1).
+/// Delay after a reconnect (1 s).
 pub const SYNC_RECONNECT_SECS: f64 = 1.0;
 
-/// Seconds before retry number `failures` (original 0x0600039d: base × (n+1)², capped).
+/// Seconds before retry number `failures`: base × (n+1)², capped.
 pub fn sync_retry_delay(failures: u32) -> f64 {
     (SYNC_RETRY_BASE_SECS * ((failures as f64) + 1.0).powi(2)).min(SYNC_RETRY_MAX_SECS)
 }
-/// "Remind me later" for updates (original: 0x060012a6, TimeSpan.FromDays(7)).
+/// "Remind me later" for updates: 7 days.
 pub const UPDATE_REMIND_DAYS: u64 = 7;
 pub const BACKUP_EXT: &str = "recipebox";
 /// Shown when a change is refused because the library file couldn't be read.
@@ -667,10 +666,10 @@ pub fn save_photo_bytes(bytes: &[u8], photos: &Path, stem: &str) -> Result<Strin
     Ok(name)
 }
 
-/// JPEG quality for saved photos (original: 0x060005f6, `QualityLevel = 90`).
+/// JPEG quality for saved photos.
 pub const PHOTO_JPEG_QUALITY: u8 = 90;
 
-/// Scale factor and new size (original 0x060005f3). Fit mode: max ÷ longer side; fill mode:
+/// Scale factor and new size. Fit mode: max ÷ longer side; fill mode:
 /// max ÷ shorter side. Only shrinks (factor < 1), sizes rounded.
 pub fn photo_scale(fill: bool, max: u32, w: u32, h: u32) -> (u32, u32, f64) {
     let (w, h, m) = (w as f64, h as f64, max as f64);
@@ -689,7 +688,7 @@ pub fn write_photo(bytes: &[u8], photos: &Path, name: &str) -> Result<(), String
     let mut decoder = image::ImageReader::new(std::io::Cursor::new(bytes)).with_guessed_format().map_err(|_| bad())?.into_decoder().map_err(|_| bad())?;
     let orientation = decoder.orientation().unwrap_or(image::metadata::Orientation::NoTransforms);
     let mut img = image::DynamicImage::from_decoder(decoder).map_err(|_| bad())?;
-    // Camera orientation (original 0x060005f8): 3 → 180°, 6 → 90°, 8 → 270°; other values untouched.
+    // Camera orientation: 3 → 180°, 6 → 90°, 8 → 270°; other values untouched.
     use image::metadata::Orientation::*;
     img = match orientation {
         Rotate180 => img.rotate180(),
@@ -983,8 +982,8 @@ mod tests {
     }
 
     #[test]
-    fn original_photo_scale_rule() {
-        // fit: longer side to the limit, never enlarged (0x060005f3)
+    fn photo_scale_rule() {
+        // fit: longer side to the limit, never enlarged
         assert_eq!(photo_scale(false, 1200, 2400, 1600), (1200, 800, 0.5));
         assert_eq!(photo_scale(false, 1200, 800, 600), (800, 600, 1.0));
         // fill: shorter side to the limit

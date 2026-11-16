@@ -198,8 +198,8 @@ pub fn add_to_list(items: &mut Vec<GroceryItem>, new: GroceryItem) -> bool {
     true
 }
 
-/// Step an amount like "2 cups" or "1-2 cloves" by ±1 (original: 0x06000813 adds 1, 0x06000814
-/// subtracts 1 and stops at 0; both ends of a range move). No number → "1" when stepping up.
+/// Step an amount like "2 cups" or "1-2 cloves" by ±1 (stepping down stops at 0;
+/// both ends of a range move). No number → "1" when stepping up.
 pub fn step_quantity(text: &str, delta: f64) -> String {
     let p = parse_ingredient(&format!("{} x", text.trim()));
     let rest = text.trim().splitn(2, ' ').nth(1).unwrap_or("").to_string();
@@ -244,7 +244,7 @@ pub fn item_recipes(recipe: &str) -> impl Iterator<Item = &str> {
     recipe.split(", ").map(|s| s.trim()).filter(|s| !s.is_empty())
 }
 
-/// Distinct recipe names on a list, for the Filters menu (original: 0x06000a4d), sorted.
+/// Distinct recipe names on a list, for the Filters menu, sorted.
 pub fn list_recipe_names(items: &[GroceryItem]) -> Vec<String> {
     let mut v: Vec<String> = items.iter().flat_map(|i| item_recipes(&i.recipe).map(|s| s.to_string()).collect::<Vec<_>>()).collect();
     v.sort_by_key(|s| s.to_lowercase());
