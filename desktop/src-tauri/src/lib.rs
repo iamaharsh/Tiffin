@@ -8,6 +8,7 @@ mod meals;
 mod menus;
 mod pantry;
 mod settings;
+mod update;
 
 use recipe_box::model::{self, GroceryList, Library, MealType, Nutrients, PantryItem, Recipe};
 use recipe_box::{cooking, health, importer, inbox, ingredients, nutrition, selftest, shortcut, storage, tracker};
@@ -23,6 +24,8 @@ pub(crate) struct AppState {
     pub(crate) undo: Option<(Vec<GroceryList>, Vec<PantryItem>)>,
     /// Diary month files and the profile, in the journal folder beside library.json.
     pub(crate) journal: tracker::journal::Journal,
+    /// A page holds typed input that is not saved yet (set by the page through set_unsaved); an update install waits for it.
+    pub(crate) unsaved: bool,
 }
 
 pub(crate) type Shared = Mutex<AppState>;
@@ -647,7 +650,7 @@ fn load_state(data_dir: PathBuf) -> AppState {
         let _ = store.save(&lib);
     }
     remove_instance_file();
-    AppState { lib, store, undo: None, journal }
+    AppState { lib, store, undo: None, journal, unsaved: false }
 }
 
 /// The classic window kept a `instance-<user>.txt` (port and token of its listener) in the data
@@ -745,6 +748,7 @@ pub fn run() {
                 let _ = w.set_focus();
             }
         }))
+        .plugin(tauri_plugin_updater::Builder::new().build())
         .manage(LaunchNotes(notes))
         .manage(foods::OffState::new(&data_dir))
         .manage(Mutex::new(load_state(data_dir)))
@@ -797,6 +801,9 @@ pub fn run() {
             duplicate,
             set_nutrition,
             add_meal,
+            update::check_update,
+            update::install_update,
+            update::set_unsaved,
             importing::import_url,
             importing::import_text,
             importing::check_lines,

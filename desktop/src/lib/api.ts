@@ -235,3 +235,9 @@ export const photoUrl = (name: string) => convertFileSrc(name, 'photo');
 
 /** CSS colour for a label index (null = unlabelled). */
 export const labelVar = (i: number | null) => (i == null ? 'var(--l-none)' : `var(--l${i})`);
+
+export type UpdateInfo = { version: string; short: string; notes: string };
+export const checkUpdate = () => invoke<UpdateInfo | null>('check_update');
+export const installUpdate = () => invoke<void>('install_update');
+/** Tells Rust a page holds typed input that is not saved yet; the install refuses while it is true. */
+export const setUnsaved = (unsaved: boolean) => invoke<void>('set_unsaved', { unsaved });

@@ -22,6 +22,8 @@
   import MealsPage from './lib/MealsPage.svelte';
   import MenusPage from './lib/MenusPage.svelte';
   import SettingsPage from './lib/SettingsPage.svelte';
+  import UpdateBanner from './lib/UpdateBanner.svelte';
+  import { update, checkForUpdate, holdsUnsaved } from './lib/updates.svelte';
   import * as api from './lib/api';
   import type { Card, Detail, Draft, Overview, Review, Section } from './lib/api';
 
@@ -295,6 +297,18 @@
     return () => clearInterval(t);
   });
 
+  // A quiet update check 5 s after launch; a failure shows nothing and the next launch tries again.
+  $effect(() => {
+    const t = setTimeout(() => checkForUpdate(false), 5000);
+    return () => clearTimeout(t);
+  });
+  // An open editor, a recipe under review or imported recipes waiting hold an update install back.
+  holdsUnsaved(() => editing !== null || review !== null || queue.length > 0);
+  // Rust enforces it where the install runs; this also runs on mount, so a reload clears a stale value.
+  $effect(() => {
+    api.setUnsaved(update.unsaved).catch((e) => fail(String(e)));
+  });
+
   const busyEditing = () => (editing ? (fail('Save or cancel the recipe you’re editing first.'), true) : false);
 
   async function startEdit(id: number) {
@@ -404,6 +418,7 @@
   />
 
   <main bind:this={scroller} onscroll={() => (scrolled = scroller.scrollTop > 4)}>
+    <UpdateBanner />
     {#if editing}
       <div class="content">
         {#key editing}
