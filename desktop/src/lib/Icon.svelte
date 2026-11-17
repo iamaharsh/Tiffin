@@ -3,6 +3,7 @@
   let { name, size = 20 }: { name: string; size?: number } = $props();
 
   const paths: Record<string, string> = {
+    moon: 'M16.5 12.5A7 7 0 0 1 7.5 3.5a7 7 0 1 0 9 9z',
     book: 'M4 3.5h9.5a2 2 0 0 1 2 2V17H6a2 2 0 0 1-2-2zM4 15a2 2 0 0 1 2-2h9.5M7.5 7h5',
     globe: 'M10 3a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM3 10h14M10 3c2 2 2.8 4.5 2.8 7s-.8 5-2.8 7c-2-2-2.8-4.5-2.8-7S8 5 10 3z',
     cart: 'M2.5 3.5h2l2 9.5h8.5l1.5-7H6M8 16.5h.01M14 16.5h.01',
