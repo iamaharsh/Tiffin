@@ -1,0 +1,15 @@
+{
+  "version": "0.2.1",
+  "notes": "Updates now wait until the download is done before checking for open edits and backing up; the backup before an update is no longer repeated on every start.",
+  "pub_date": "2026-11-17T00:37:50.953Z",
+  "platforms": {
+    "windows-x86_64": {
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVRNmI4L09SYWZNd2FiVzVha2Ztc3ZtM0U2b29hSXBzcGloQ3BNSFBTTEZNc0hQMlphamJnYTc3Z1FEWVQxeW1QTHBsczE0eDBWZ3VaUG8yY0UrWHE1VDNkZE5oWFpSMEFVPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk0ODc1ODY3CWZpbGU6VGlmZmluXzAuMi4xX3g2NC1zZXR1cC5leGUJdmVyc2lvbjowLjIuMQpkSGpuU2IzdC94TFg0TDRiTVJxY0dEdkdkZnE2ZlAyZ05OUVJYV1UzN3doRllvdEE0LzZQNlAxbTVhRHkvbXhNZFI1Q09sZTM1WkcxSlY2elpHbnhBZz09Cg==",
+      "url": "https://api.github.com/repos/iamaharsh/Tiffin/releases/assets/757028789"
+    },
+    "windows-x86_64-nsis": {
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVRNmI4L09SYWZNd2FiVzVha2Ztc3ZtM0U2b29hSXBzcGloQ3BNSFBTTEZNc0hQMlphamJnYTc3Z1FEWVQxeW1QTHBsczE0eDBWZ3VaUG8yY0UrWHE1VDNkZE5oWFpSMEFVPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk0ODc1ODY3CWZpbGU6VGlmZmluXzAuMi4xX3g2NC1zZXR1cC5leGUJdmVyc2lvbjowLjIuMQpkSGpuU2IzdC94TFg0TDRiTVJxY0dEdkdkZnE2ZlAyZ05OUVJYV1UzN3doRllvdEE0LzZQNlAxbTVhRHkvbXhNZFI1Q09sZTM1WkcxSlY2elpHbnhBZz09Cg==",
+      "url": "https://api.github.com/repos/iamaharsh/Tiffin/releases/assets/757028789"
+    }
+  }
+}
