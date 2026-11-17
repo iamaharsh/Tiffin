@@ -51,9 +51,16 @@ pub fn from_food(d: &foods::FoodDetail, amount: f32, unit: &str) -> Result<NewEn
         // a My Food is known by its name, as the library's own sync knows it
         "my" => FoodRef::MyFood(d.name.trim().into()),
         "off" => FoodRef::Off(id.into()),
+        "recipe" => FoodRef::Recipe(id.into()),
         _ => return Err(foods::GONE.into()),
     };
-    Ok(NewEntry { name: d.name.clone(), source, grams: m.grams, amount, unit: unit.into(), basis: d.per100, per_100g: true })
+    // a unit with no weight (a recipe serving of unknown size): the basis is one serving and the entry counts servings
+    let weightless = d.units.iter().find(|u| u.id == unit).is_some_and(|u| u.grams <= 0.0);
+    let (basis, per_100g) = match d.per_serving.filter(|_| weightless) {
+        Some(per_serving) => (per_serving, false),
+        None => (d.per100, true),
+    };
+    Ok(NewEntry { name: d.name.clone(), source, grams: m.grams, amount, unit: unit.into(), basis, per_100g })
 }
 
 /// Put `e` into `day`'s month and return its uid. The day is checked before any month is touched.
@@ -318,12 +325,38 @@ mod tests {
         }
         assert_eq!(from_food(&detail(&f), 1.0, "cup").unwrap_err(), "That unit doesn't work for this food.");
         let mut gone = detail(&f);
-        gone.key = "recipe:abc".into();
+        gone.key = "zzz:abc".into();
         assert!(from_food(&gone, 1.0, "g").is_err());
         let e = from_food(&detail(&f), 1.0, "g").unwrap();
         assert!(add(&mut j, "2026-02-30", MealType::Lunch, e, 1).unwrap_err().contains("isn't a valid date"));
         j.save_dirty().unwrap();
         assert!(!d.join("2026-02.json").exists(), "a refused day touches no month");
+        let _ = fs::remove_dir_all(&d);
+    }
+
+    #[test]
+    fn recipe_logs_by_serving_with_unknowns() {
+        let d = tdir("recipe");
+        let mut j = Journal::open(d.clone());
+        let per = Nutrients { calories: Some(400.0), protein_g: Some(20.0), carbs_g: Some(50.0), ..Default::default() };
+        let soup = foods::RecipeFood { uid: "u1".into(), name: "Tomato soup".into(), per_serving: Some(per) };
+        // with a known weight it is measured in grams too
+        let e = from_food(&foods::recipe_detail(&soup, Some(250.0), false), 1.5, "serving").unwrap();
+        assert_eq!((e.source.clone(), e.per_100g, e.grams), (FoodRef::Recipe("u1".into()), true, Some(375.0)));
+        add(&mut j, "2026-03-10", MealType::Dinner, e, 1).unwrap();
+        // without one the basis is a serving and the entry counts servings
+        let e = from_food(&foods::recipe_detail(&soup, None, false), 2.0, "serving").unwrap();
+        assert_eq!((e.per_100g, e.grams, e.unit.as_str(), e.basis), (false, None, "serving", per));
+        add(&mut j, "2026-03-10", MealType::Lunch, e, 2).unwrap();
+        let v = day_view(&mut j, "2026-03-10", "2026-03-10").unwrap();
+        assert_eq!((v.slots[2].totals.calories, v.slots[1].totals.calories, v.slots[1].totals.carbs), (Some(600.0), Some(800.0), Some(100.0)));
+        assert_eq!((v.slots[1].entries[0].tag, v.slots[1].entries[0].amount_text.as_str(), v.slots[2].entries[0].amount_text.as_str()), ("Recipe", "2 serving", "1.5 serving (375 g)"));
+        assert_eq!(v.slots[1].totals.fiber, None, "an unreported value stays unknown while the known ones are kept");
+        // a recipe with no estimate still logs, with every value unknown
+        let e = from_food(&foods::recipe_detail(&foods::RecipeFood { per_serving: None, ..soup }, None, false), 1.0, "serving").unwrap();
+        add(&mut j, "2026-03-11", MealType::Lunch, e, 3).unwrap();
+        let v = day_view(&mut j, "2026-03-11", "2026-03-10").unwrap();
+        assert_eq!((v.slots[1].entries.len(), v.totals.calories, v.slots[1].entries[0].calories), (1, None, None));
         let _ = fs::remove_dir_all(&d);
     }
 }
