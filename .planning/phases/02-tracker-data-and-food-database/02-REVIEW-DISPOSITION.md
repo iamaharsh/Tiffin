@@ -39,3 +39,21 @@ IDs below are from the new `02-REVIEW.md` and are prefixed `08-` so they do not 
 | 08-IN-01 second snapshot on first start overwrites the upgrade snapshot (same-second name) | Info | open | |
 | 08-IN-02 in_estimator does not require calories | Info | open (same as IN-02 above) | |
 | 08-IN-03 page values: thousands separators, no upper bound | Info | open | |
+
+## Re-review after 02.1 (2026-11-17, REVIEW.md rewritten, base dd9d1a7)
+
+Scope: 36 Phase 2 source files changed by 02.1 that no earlier review covered. counts: { critical: 1, warning: 3, info: 7 }.
+
+| Finding | Severity | Disposition | Where |
+|---------|----------|-------------|-------|
+| CR-01 10 s updater timeout also applies to the installer download | Critical | skipped (false positive: tauri-plugin-updater 2.14.1 builds the `Update` with `timeout: None`, updater.rs:735, so the download has no timeout) | |
+| WR-01 Segmented resize observer cancels the spring on every selection | Warning | open | |
+| WR-02 half-failed inbox move imports files from both folders | Warning | open | |
+| WR-03 barcode lookup follows redirects with the contact email in the User-Agent | Warning | open | |
+| IN-01 update gate misses some drafts; "Try again" inert while one is open | Info | open | |
+| IN-02 MOVED_FOLDERS read by position in three modules | Info | open | |
+| IN-03 dead update settings and UPDATE_REMIND_DAYS | Info | open | |
+| IN-04 redundant old.exists() in take_waiting | Info | open | |
+| IN-05 contact email stored in library.json travels with backups and sync | Info | open | |
+| IN-06 per-machine old install leaves a toast on every launch | Info | open | |
+| IN-07 data-manifest and key-canva tool edge cases | Info | open | |
