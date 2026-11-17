@@ -26,12 +26,12 @@ Nothing here computes nutrition, targets or trends. The crate returns display-re
 | Tool | none (hand-built Svelte 5 components; no shadcn, no `components.json`) |
 | Preset | not applicable |
 | Component library | none; native `<dialog>`, `<select>`, `<input>`, `<details>` styled by the shared CSS custom properties in `desktop/src/app.css` |
-| Icon library | in-house line icons on a 20px grid, `desktop/src/lib/Icon.svelte`. Reused: `list`, `plus`, `back`, `chevron`, `check`, `copy`, `more`, `pencil`, `trash`, `calendar`, `search`, `warn`, `close`, `flame`. **Two new glyphs** (see prerequisite 2): `target`, `trend` |
+| Icon library | in-house line icons on a 20px grid, `desktop/src/lib/Icon.svelte`. Reused (non-exhaustive; the full set lives in `Icon.svelte`): `list`, `plus`, `back`, `chevron`, `check`, `copy`, `more`, `pencil`, `trash`, `calendar`, `search`, `warn`, `close`, `flame`. **Two new glyphs** (see prerequisite 2): `target`, `trend` |
 | Font | Segoe UI Variable Display (headings) and Text (body); Barlow Condensed SemiBold for `.caps` labels and `.num` figures |
 
 ### Reused building blocks (not a shadcn inventory)
 
-Enumerated by `ls desktop/src/lib/*.svelte | wc -l` — 37 components — in-repo `desktop/src/lib @ a4003dd` (commit from `git rev-parse --short HEAD` is the version) — 2026-11-17.
+Enumerated by `ls desktop/src/lib/*.svelte | wc -l` — 37 components — in-repo package `recipe-box-desktop@0.0.0` (`desktop/package.json`), `desktop/src/lib @ a4003dd` (commit from `git rev-parse --short HEAD`) — 2026-11-17.
 Filesystem cross-check: the directory listing is itself the filesystem count, so there is no tool count to disagree with. This list is non-exhaustive.
 
 | Block | File | Use in this phase |
@@ -74,7 +74,7 @@ Declared values (multiples of 4), the same scale as Phases 2 and 3:
 | 2xl | 48px | section header minimum height, empty-exercise row, table header row |
 | 3xl | 64px | page title row minimum height, save bar minimum height, page bottom padding |
 
-New sizes introduced here are also multiples of 4: Targets and Body columns capped at 840px content width and centred (904px with the 32px side padding, the Diary's figure); Targets bottom padding 96px while the save bar is showing so the last field clears it; macro name column 104px, mode select 144px, value input 96px; weekday cell minimum 96px; add-back input 80px; Remaining cell minimum 160px (the other nutrient cells keep 88px and the Calories cell 128px); meter height 4px; exercise row minimum 56px (two lines, keeps the pointer target above 44px); Add Exercise dialog 760px wide with a 480px minimum body and a 320px detail pane, as Add Food; Log Weight and the small dialogs at the default 440px; chart height 280px at container width 640px and up and 224px below; chart plot padding 48px left (y labels), 32px bottom (x labels), 16px top and right; chart hover tooltip padding 8px 16px; table date column 112px, measure columns minimum 88px, row minimum 48px; new icon-only controls 32 x 32px.
+New sizes introduced here are also multiples of 4: Targets and Body columns capped at 840px content width and centred (904px with the 32px side padding, the Diary's figure); Targets bottom padding 96px while the save bar is showing (the 64px save bar plus 32px xl, so the last field clears it); macro name column 104px, mode select 144px, value input 96px; weekday cell minimum 96px; add-back input 80px; Remaining cell minimum 160px (the other nutrient cells keep 88px and the Calories cell 128px); meter height 4px; exercise row minimum 56px (two lines, keeps the pointer target above 44px); Add Exercise dialog 760px wide with a 480px minimum body and a 320px detail pane, as Add Food; Log Weight and the small dialogs at the default 440px; chart height 280px at container width 640px and up and 224px below; chart plot padding 48px left (y labels), 32px bottom (x labels), 16px top and right; chart hover tooltip padding 8px 16px; table date column 112px, measure columns minimum 88px, row minimum 48px; new icon-only controls 32 x 32px.
 
 Layout thresholds are **container widths of the page column, never viewport widths** (02-UI-REVIEW fix 1). `.targets`, `.body-page` and `.diary` each set `container-type: inline-size`; the one threshold is **640px** on all three. Default window 1180px gives a 872px column (capped to 840 content); the minimum window 720px gives 412px. The weekday grid does not use a threshold: it is `repeat(auto-fit, minmax(96px, 1fr))` and wraps by itself.
 
@@ -86,7 +86,9 @@ Chart marks are not spacing and are exempt: raw dots have a 3px radius, the tren
 
 ## Typography
 
-New text uses the four sizes and two weights of Phases 2 and 3. **Declared exception (accepted by earlier checkers, unchanged):** the inherited page title `h1` (24px, 700; "Targets" and "Body") and the dialog title `h2` (19px, 700) sit outside the four sizes and two weights; they are the only places 700, 24px and 19px appear.
+This spec declares **four sizes (13, 14.5, 21, 26px) and two weights (400, 600)**, the table below. Every new element in this phase uses only those.
+
+**Inherited app title styles, not declared by this spec** (the same treatment as the inherited spacing values above): the page-title `h1` (24px, 700, Display, `-0.018em`, as the Diary's date heading and `DESIGN.md`'s page title) and the dialog-title `h2` (19px, 700, in `Dialog.svelte`) belong to the app's shared title tokens, not to this phase's type scale. Targets and Body reuse the page-title style by being `h1` elements in the same place the Diary's is, and every dialog here reuses `Dialog.svelte`'s title. Nothing in this phase restyles them and no new element may use 24px, 19px or weight 700. They are the only 24px, 19px and 700 on these screens.
 
 | Role | Size | Weight | Line Height |
 |------|------|--------|-------------|
@@ -97,7 +99,7 @@ New text uses the four sizes and two weights of Phases 2 and 3. **Declared excep
 
 Rules:
 
-- Weights declared: 400 and 600 only. No 500, no 700 outside the declared title exception. `.num` is Barlow Condensed SemiBold, so every figure is 600.
+- Weights declared: 400 and 600 only. No 500, and no 700 except inside the inherited title styles above. `.num` is Barlow Condensed SemiBold, so every figure is 600.
 - **No 12, 12.5, 13.5, 14, 15 or 16px** in new CSS. Inputs inside dialogs use 14.5px; `Dialog.svelte`'s own 12.5px `.fine` and 14px field sizes are inherited and new elements set 13px and 14.5px explicitly.
 - Every changing figure is `.num` (tabular), so nothing jitters while totals update.
 - Rounding for display is done by the crate (Phase 2 D-15 for food; weight and lengths to 0.1 in the chosen unit, body fat to 0.1%, kcal whole). The page prints what it is given. No `toFixed` in a component.
@@ -129,7 +131,7 @@ Page title colour (colour only; the inherited 24px / 700 stays): `color-mix(in s
 Accent reserved for (explicit list):
 
 1. Primary buttons: **Save Targets**, **Add Exercise** (the dialog's primary), **Save Changes** (Edit Exercise, Edit Template, Edit Measurements), **Save Template**, **Save Weight** and **Save Anyway**, **Save Measurement**, **Update Target** (in the drift result step), **Add Measure**, **Save Activity**, **Log Measurement** (the Body page's one page-level primary).
-2. Ghost actions (terracotta text, no fill): Use estimate, New Template, Show as Table / Show Chart, Try Again, Set Your Targets, Restore (archived measure), the per-row Edit pencil on a custom activity.
+2. Ghost actions (terracotta text, no fill): Use estimate, New Template, Show as Table / Show Chart, Try Again, Set Your Targets, Restore Measure, the per-row Edit pencil on a custom activity.
 3. The selected result row fill (`--accent-wash`), the focus ring, the selected activity-level row's radio (`accent-color`), the pressed segment's text where Segmented already uses it, checkboxes and radios (inherited `accent-color`).
 
 Not accent: the Remaining figure and every figure in the summary bar, the meters, tags, macro dots, the chart's lines and dots (section tint and ink), the Targets result card, the template tag, the page titles (tile tint), the "Saved" check (`--ok`), the over-budget text (`--warn`).
@@ -146,7 +148,7 @@ Not accent: the Remaining figure and every figure in the summary bar, the meters
 
 ### 2. Targets page (D-01 to D-12, D-16)
 
-Content column max 840px (904 with padding), centred, side padding 32px, bottom padding 64px (96px while the save bar shows), `container-type: inline-size`. Top to bottom, sections 32px apart, each a `<section aria-labelledby>` with its own `h2.caps` (14.5px, 600, `--ink`), flat with no card and no shadow except the result card, which has an inset hairline `--rule` and no shadow (nothing floats here, so nothing casts a shadow):
+Content column max 840px (904 with padding), centred, side padding 32px, bottom padding 64px (64px save bar + 32px xl = 96px while the save bar shows), `container-type: inline-size`. Top to bottom, sections 32px apart, each a `<section aria-labelledby>` with its own `h2.caps` (14.5px, 600, `--ink`), flat with no card and no shadow except the result card, which has an inset hairline `--rule` and no shadow (nothing floats here, so nothing casts a shadow):
 
 1. **Title row** (minimum height 64px): `h1` "Targets" in the tile tint.
 2. **Setup state** (only before any target exists): a `--well` box, 14px radius, 16px padding 24px sides: "Tell Tiffin about you to work out a daily calorie target. Fill in About You below, or choose Use My Own Number." No separate wizard.
@@ -176,7 +178,7 @@ Required fields (sex, birth date, height, weight, activity, goal) show the Quick
 #### 2b. Calorie Target (GOAL-02, GOAL-03, D-05, D-07, D-16)
 
 - A `Segmented` `label="Calorie target"`: **Calculated** / **My Own Number**. With My Own Number a number input (120px, `kcal a day` suffix) appears; the calculated figure and its working still show underneath, marked "for reference".
-- **Result card** (`--card`, 14px radius, inset hairline, 16px padding, 24px sides): the target as a Display `.num` figure with "kcal a day" in Fine after it, and a Fine line "In use from {date}. Earlier days keep the target they had." (the first save: "In use from today.").
+- **Result card** (`--card`, 14px radius, inset hairline, 16px padding, 24px sides) and **the page's focal point**: the target as the 26px Display `.num` figure, the largest and only Display text on the page, with the rest of the page (fields, macros, plan) subordinate to it; the figure sits with "kcal a day" in Fine after it, and a Fine line "In use from {date}. Earlier days keep the target they had." (the first save: "In use from today.").
 - **How it was worked out** (a `dl` inside the card, hairline between rows, label left in Fine, value right in `.num` body weight 600): `Resting energy (Mifflin-St Jeor)`, `Daily activity (× 1.375)`, `Maintenance`, `Goal: lose 0.5 kg a week`, `Your target`. Every line is a crate string and number; the page does not add them. With sex Other the first line says "(midpoint)". The `dl` is always visible, never behind a disclosure: GOAL-02 says the explanation is part of the answer.
 - **Adjustment notice** (GOAL-03, D-05): one `--warn-wash` block with a `warn` icon per adjustment, inside the card under the breakdown, `role="status"`. Each shows the crate's sentence verbatim (draft sentences in the Copywriting Contract) and, under it, a Fine row of the two numbers the crate returns: "You asked for {original}. Tiffin uses {adjusted}." Both numbers are separate crate fields, so the page never parses prose. Applies to: rate cap, calorie floor, BMI guard, under 18, manual number below the floor, and a weekday template's day number raised to the floor.
 - **Add back exercise** (D-16): a row labelled "Add back exercise": a number input (80px, `min` 0, `max` 100, `step` 5) with a "%" suffix, then Fine: "Exercise calories are estimates and often run high. Lower this if you tend to eat them back." The 100% default is shown filled in.
@@ -329,7 +331,7 @@ Column max 840px (904 with padding), centred, side padding 32px, bottom padding 
 
 **Edit Measurements dialog** (`Dialog wide`), opened from a table row: title "Measurements for Sun, Nov 15"; one labelled number input per measure shown in the table, each prefilled with that day's value or empty, with its unit; Fine "Clear a box and save to remove that value." Buttons: **Discard Edits** and **Save Changes** (primary). A cleared box soft-deletes that value. The weight box uses the ask-once flow. Saving shows one toast with Undo covering the whole dialog ("Updated measurements for Nov 15"); undo restores every value changed or removed in that save. No confirm on removal (the undo bar is the safety net, D-20).
 
-**Manage Measures dialog** (`Dialog wide`, from the More menu): lists the eight built-in measures (name, kind, no actions) and the custom measures (name, kind, ghost **Archive**); below, "Add a measure": **Name** (`maxlength` 40), **Kind** (`<select>`: Weight, Length, Percent, Number) and the primary **Add Measure**. An **Archived** disclosure (`<details>`, shown only when there are any) lists archived measures with a ghost **Restore**. Archiving hides the column and the picker entry and keeps every value (research: a measure with entries is archived, never deleted); the toast reads "Archived {name}" with Undo. Buttons: **Done** closes (a single Done is the only action, no primary).
+**Manage Measures dialog** (`Dialog wide`, from the More menu): lists the eight built-in measures (name, kind, no actions) and the custom measures (name, kind, ghost **Archive Measure**); below, "Add a measure": **Name** (`maxlength` 40), **Kind** (`<select>`: Weight, Length, Percent, Number) and the primary **Add Measure**. An **Archived** disclosure (`<details>`, shown only when there are any) lists archived measures with a ghost **Restore Measure**. Archiving hides the column and the picker entry and keeps every value (research: a measure with entries is archived, never deleted); the toast reads "Archived {name}" with Undo. Buttons: **Done Managing Measures** closes (it is the only action, no primary).
 
 ### 10. Page-level states
 
@@ -353,7 +355,7 @@ Buttons use Title Case like the rest of the app; body text uses sentences. Messa
 | Primary CTA (Add Exercise dialog) | Add Exercise |
 | Primary CTA (Log Weight) | Save Weight (Save Anyway after a plausibility question; Update Target in the drift step) |
 | Primary CTA (Edit dialogs) | Save Changes; Save Template; Save Activity; Save Measurement; Add Measure |
-| Secondary actions | Discard Changes, Discard Edits, Close Without Saving, Back to Search, Back to Results, Done Adding, Done, New Activity…, New Template, Not Now, Keep Template, Keep Activity, Show as Table, Show Chart, Try Again, Set Your Targets, Update Target |
+| Secondary actions | Discard Changes, Discard Edits, Close Without Saving, Back to Search, Back to Results, Done Adding, Done Managing Measures, Archive Measure, Restore Measure, New Activity…, New Template, Not Now, Keep Template, Keep Activity, Show as Table, Show Chart, Try Again, Set Your Targets, Update Target |
 | Empty state heading (Body) | Nothing logged yet. |
 | Empty state body (Body) | Log your weight to see your trend, or add a waist or body-fat measurement. |
 | Setup state (Targets) | Tell Tiffin about you to work out a daily calorie target. Fill in About You below, or choose Use My Own Number. |
@@ -401,13 +403,13 @@ Buttons use Title Case like the rest of the app; body text uses sentences. Messa
 | Destructive: Delete Entry (exercise) | No confirm dialog; undoable: "Deleted {name}" with Undo for 10 s and Ctrl+Z |
 | Destructive: clearing a measurement, replacing a weigh-in | No confirm dialog; undoable through the toast |
 
-Destructive actions in this phase: Delete Entry (soft delete, undo, no dialog); clearing or replacing a body value (soft delete, undo); Archive Measure (reversible through Restore, undo toast); Delete Template and Delete Activity (confirm dialog, because neither has an undo slot). Update Target and Save Targets change the target only from today; earlier days are never recomputed (GOAL-06), so neither needs a confirm.
+Destructive actions in this phase: Delete Entry (soft delete, undo, no dialog); clearing or replacing a body value (soft delete, undo); Archive Measure (reversible through Restore Measure, undo toast); Delete Template and Delete Activity (confirm dialog, because neither has an undo slot). Update Target and Save Targets change the target only from today; earlier days are never recomputed (GOAL-06), so neither needs a confirm.
 
 ---
 
 ## UI Considerations
 
-Applicable state considerations resolved: 27 covered, 6 backstop, 0 unresolved
+Applicable state considerations resolved: 27 covered, 5 backstop, 0 unresolved (32 rows)
 
 | Category | Element(s) | Status | Resolution / Reason |
 |----------|------------|--------|---------------------|
@@ -452,6 +454,7 @@ Applicable state considerations resolved: 27 covered, 6 backstop, 0 unresolved
 |----------|-------------|-------------|
 | shadcn official | none (no shadcn in this project) | not applicable |
 | third-party | none | not applicable |
+| npm (not a UI registry): `d3-scale`, `@types/d3-scale` and the transitive d3-* packages | chart scales only (prerequisite 7) | checkpoint:human-verify (pending): confirm release notes, `npm audit signatures`, `npm ls` shows only d3-* packages, before `npm install` |
 
 Not a UI registry, noted for the planner: the `d3-scale` and `@types/d3-scale` npm packages (prerequisite 7). The Package Legitimacy Audit in 04-RESEARCH.md rates `d3-scale` and its d3-* dependencies `SUS` for age only (published 2026-11-03, provenance present, no install scripts); the planner adds a `checkpoint:human-verify` before `npm install`, per that audit.
 
