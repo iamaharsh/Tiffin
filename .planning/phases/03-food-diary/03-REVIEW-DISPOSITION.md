@@ -23,6 +23,14 @@ findings:
     severity: warning
     disposition: open
     title: "A planned meal can be offered as loggable and then refuse the whole batch"
+  - id: WR-05
+    severity: warning
+    disposition: open
+    title: "Groceries \"Add from the Meal Plan\" ranges still use the UTC day, so they now disagree with the planner's Today"
+  - id: WR-06
+    severity: warning
+    disposition: open
+    title: "The planner's Today and the diary's today refresh at different times, so CR-01's mismatch returns after local midnight"
   - id: IN-01
     severity: info
     disposition: open
@@ -51,9 +59,9 @@ findings:
     severity: info
     disposition: open
     title: "`Logged` and `Changed` are identical structs"
-open: 11
-total: 12
-recorded: 2026-11-17T11:16:13.736Z
+open: 13
+total: 14
+recorded: 2026-11-17T16:36:11.662Z
 ---
 
 # Phase 03: Code Review Disposition
@@ -65,6 +73,8 @@ recorded: 2026-11-17T11:16:13.736Z
 | WR-02 | warning | open | - |
 | WR-03 | warning | open | - |
 | WR-04 | warning | open | - |
+| WR-05 | warning | open | - |
+| WR-06 | warning | open | - |
 | IN-01 | info | open | - |
 | IN-02 | info | open | - |
 | IN-03 | info | open | - |
