@@ -81,9 +81,10 @@ pub(crate) fn quick(shared: &Shared, day: &str, today: &str, slot: MealType, lab
     })
 }
 
-/// What the add dialog lists: recent and frequent foods for an empty box, and the ranked rows for what was typed.
+/// What the add dialog lists: the day's planned recipes first, then recent and frequent foods for an empty box, and the ranked rows for what was typed.
 #[derive(Serialize)]
 pub(crate) struct DiaryFoods {
+    planned: Vec<FoodRow>,
     recent: Vec<FoodRow>,
     frequent: Vec<FoodRow>,
     rows: Vec<FoodRow>,
@@ -91,17 +92,21 @@ pub(crate) struct DiaryFoods {
 }
 
 /// Local only: the bundled foods, My Foods, recipes and cached online products. The online products are read first so that lock is gone before `Shared` is taken.
-pub(crate) fn foods_for(shared: &Shared, off: &OffState, q: &str, today: &str) -> Result<DiaryFoods, String> {
+pub(crate) fn foods_for(shared: &Shared, off: &OffState, q: &str, today: &str, day: &str, slot: MealType) -> Result<DiaryFoods, String> {
     let online = crate::foods::online_foods(off, false);
-    let (mine, recipes, history) = {
+    let (mine, recipes, mut history, planned) = {
         let mut guard = shared.lock().unwrap();
         let st = &mut *guard;
         let recipes = crate::foods::recipe_foods(&st.lib);
         let history = diary::history(&mut st.journal, today, &st.lib.my_foods, &online, &recipes)?;
-        (st.lib.my_foods.clone(), recipes, history)
+        let planned = diary::planned_rows(&mut st.journal, day, slot, &st.lib.meals, &recipes, |id| st.lib.recipe(id).map(|r| r.uid.clone()))?;
+        (st.lib.my_foods.clone(), recipes, history, planned)
     };
     let logged: Vec<String> = history.recent.iter().chain(&history.frequent).map(|r| r.key.clone()).collect();
-    Ok(DiaryFoods { rows: foods::search_with(q, &mine, &online, &recipes, &logged), online_ready: off::query_ready(q), recent: history.recent, frequent: history.frequent })
+    // a planned row is listed once, under Planned
+    history.recent.retain(|r| !planned.iter().any(|p| p.key == r.key));
+    history.frequent.retain(|r| !planned.iter().any(|p| p.key == r.key));
+    Ok(DiaryFoods { planned, rows: foods::search_with(q, &mine, &online, &recipes, &logged), online_ready: off::query_ready(q), recent: history.recent, frequent: history.frequent })
 }
 
 /// One day's meals and totals. `day` and `today` are the page's local days (`YYYY-MM-DD`).
@@ -238,8 +243,8 @@ pub(crate) fn undo_diary(state: tauri::State<Shared>, day: String, today: String
 }
 
 #[tauri::command]
-pub(crate) fn diary_foods(state: tauri::State<Shared>, off: tauri::State<OffState>, q: String, today: String) -> Result<DiaryFoods, String> {
-    foods_for(&state, &off, &q, &today)
+pub(crate) fn diary_foods(state: tauri::State<Shared>, off: tauri::State<OffState>, q: String, today: String, day: String, slot: MealType) -> Result<DiaryFoods, String> {
+    foods_for(&state, &off, &q, &today, &day, slot)
 }
 
 #[cfg(test)]
@@ -576,15 +581,39 @@ mod tests {
         log(&shared, &off, "2026-03-10", "2026-03-10", MealType::Snack, "my:7", 1.0, "serving").unwrap();
         quick(&shared, "2026-03-10", "2026-03-10", MealType::Snack, "Cake", Some(300.0), None, None, None).unwrap();
 
-        let f = foods_for(&shared, &off, "", "2026-03-10").unwrap();
+        let f = foods_for(&shared, &off, "", "2026-03-10", "2026-03-10", MealType::Snack).unwrap();
+        assert!(f.planned.is_empty());
         assert_eq!(f.recent.iter().map(|r| r.key.clone()).collect::<Vec<_>>(), vec!["my:7".to_string(), egg.clone()]);
         assert!(f.frequent.is_empty(), "everything frequent is already in recent");
         assert!(f.rows.iter().all(|r| r.tag == "My Food"), "an empty box lists My Foods");
         assert!(!f.online_ready);
-        let f = foods_for(&shared, &off, "egg", "2026-03-10").unwrap();
+        let f = foods_for(&shared, &off, "egg", "2026-03-10", "2026-03-10", MealType::Snack).unwrap();
         assert_eq!(f.rows[0].key, egg, "a food logged before leads its ties");
         assert!(f.online_ready);
-        assert!(foods_for(&shared, &off, "egg", "nope").is_err());
+        assert!(foods_for(&shared, &off, "egg", "nope", "2026-03-10", MealType::Snack).is_err());
+        let _ = std::fs::remove_dir_all(&d);
+    }
+
+    #[test]
+    fn diary_foods_lead_with_the_days_plan() {
+        let d = tdir("foods-plan");
+        let shared = with_my_food(&d);
+        let off = OffState::new(&d);
+        let (a, b) = plan_today(&shared, "2026-03-10");
+        let (ka, kb) = (format!("recipe:{}", a.uid), format!("recipe:{}", b.uid));
+        let lib_before = lib_bytes(&d);
+        log(&shared, &off, "2026-03-09", "2026-03-10", MealType::Dinner, &kb, 1.0, "serving").unwrap();
+        let keys = |rows: &[FoodRow]| rows.iter().map(|r| r.key.clone()).collect::<Vec<_>>();
+        let f = foods_for(&shared, &off, "", "2026-03-10", "2026-03-10", MealType::Dinner).unwrap();
+        assert_eq!(keys(&f.planned), [kb.clone(), ka.clone()]);
+        assert!(!keys(&f.recent).contains(&kb), "a planned row is not repeated under recent");
+        log(&shared, &off, "2026-03-10", "2026-03-10", MealType::Lunch, &ka, 1.0, "serving").unwrap();
+        let f = foods_for(&shared, &off, "", "2026-03-10", "2026-03-10", MealType::Dinner).unwrap();
+        assert_eq!(keys(&f.planned), [kb], "an eaten meal is not offered");
+        let f = foods_for(&shared, &off, "", "2026-03-10", "2026-05-01", MealType::Dinner).unwrap();
+        assert!(f.planned.is_empty());
+        assert!(!d.join("journal").join("2026-05.json").exists(), "reading never creates a month");
+        assert_eq!(lib_bytes(&d), lib_before);
         let _ = std::fs::remove_dir_all(&d);
     }
 }

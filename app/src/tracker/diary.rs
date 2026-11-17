@@ -174,6 +174,68 @@ pub fn planned(meals: &[Meal], day: i32, recipe: impl Fn(u64) -> Option<(String,
         .collect()
 }
 
+/// `Meal.day` back as `YYYY-MM-DD`, formatted like `shift`.
+fn day_text(n: i32) -> String {
+    let (y, m, d) = civil_from_days(n);
+    format!("{y:04}-{m:02}-{d:02}")
+}
+
+/// The ids of the planned meals the diary confirms were eaten. Nothing is stored for this: a meal counts as eaten when its day has a live
+/// entry whose source is that meal's recipe. Each entry confirms one meal (so a recipe planned twice and logged once gets one check),
+/// the same slot is matched first, then any slot. Reads months only (never marks one dirty); a month that won't open confirms nothing.
+pub fn eaten(j: &mut Journal, meals: &[&Meal], uid_of: impl Fn(u64) -> Option<String>) -> Vec<u64> {
+    let mut days: Vec<i32> = meals.iter().map(|m| m.day).collect();
+    days.sort_unstable();
+    days.dedup();
+    let mut out = vec![];
+    for day in days {
+        let text = day_text(day);
+        let Ok(month) = j.month(&text[..7]) else { continue };
+        let mut pool: Vec<(String, MealType)> = month
+            .entries
+            .iter()
+            .filter(|e| e.deleted_at.is_none() && e.day == text)
+            .filter_map(|e| if let FoodRef::Recipe(uid) = &e.source { Some((uid.clone(), e.slot)) } else { None })
+            .collect();
+        let mut mine: Vec<(&Meal, String)> = meals.iter().filter(|m| m.day == day).filter_map(|m| Some((*m, uid_of(m.recipe_id?)?))).collect();
+        mine.sort_by_key(|(m, _)| (MealType::ALL.iter().position(|s| *s == m.kind), m.id));
+        let mut done = vec![false; mine.len()];
+        for same_slot in [true, false] {
+            for (i, (m, uid)) in mine.iter().enumerate() {
+                if done[i] {
+                    continue;
+                }
+                if let Some(p) = pool.iter().position(|(u, s)| u == uid && (!same_slot || *s == m.kind)) {
+                    pool.remove(p);
+                    done[i] = true;
+                    out.push(m.id);
+                }
+            }
+        }
+    }
+    out.sort_unstable();
+    out
+}
+
+/// Food rows for the recipes planned on `day`, not yet eaten, for the add dialog to offer first: the meal being added to (`slot`) first,
+/// then the rest of the day in meal order. Recipes that are gone or trashed (absent from `recipes`) drop out; each food appears once.
+pub fn planned_rows(j: &mut Journal, day: &str, slot: MealType, meals: &[Meal], recipes: &[RecipeFood], uid_of: impl Fn(u64) -> Option<String>) -> Result<Vec<FoodRow>, String> {
+    let n = day_number(day)?;
+    let todays: Vec<&Meal> = meals.iter().filter(|m| m.day == n).collect();
+    let eaten = eaten(j, &todays, &uid_of);
+    let mut left: Vec<&Meal> = todays.into_iter().filter(|m| !eaten.contains(&m.id)).collect();
+    left.sort_by_key(|m| (m.kind != slot, MealType::ALL.iter().position(|s| *s == m.kind), m.id));
+    let mut rows: Vec<FoodRow> = vec![];
+    for m in left {
+        let Some(uid) = m.recipe_id.and_then(&uid_of) else { continue };
+        let Some(row) = recipes.iter().find(|r| r.uid == uid).map(foods::recipe_row) else { continue };
+        if !rows.iter().any(|r| r.key == row.key) {
+            rows.push(row);
+        }
+    }
+    Ok(rows)
+}
+
 fn slot_label(slot: MealType) -> &'static str {
     if slot == MealType::Snack {
         "Snacks"
@@ -678,6 +740,67 @@ mod tests {
         let id = |i: u64| format!("my:{i}");
         assert_eq!(keys(&h.recent), (5..=12).rev().map(id).collect::<Vec<_>>(), "newest first, at most 8");
         assert_eq!(keys(&h.frequent), [1, 2, 4, 3, 16].map(id), "most entries first, a tie goes to the newer log, recent foods skipped");
+        let _ = fs::remove_dir_all(&d);
+    }
+
+    fn eat(j: &mut Journal, day: &str, slot: MealType, uid: &str, at: u64) -> String {
+        let e = NewEntry { name: uid.into(), source: FoodRef::Recipe(uid.into()), grams: None, amount: 1.0, unit: "serving".into(), basis: Nutrients::default(), per_100g: false };
+        add(j, day, slot, e, at).unwrap()
+    }
+
+    fn meal(id: u64, day: &str, kind: MealType, recipe_id: Option<u64>) -> Meal {
+        Meal { id, day: day_number(day).unwrap(), kind, recipe_id, ..Default::default() }
+    }
+
+    fn uid_of(id: u64) -> Option<String> {
+        Some(format!("r{id}"))
+    }
+
+    #[test]
+    fn eaten_confirms_one_planned_meal_per_entry() {
+        let d = tdir("eaten");
+        let mut j = Journal::open(d.clone());
+        let day = "2026-03-10";
+        let meals = [
+            meal(1, day, MealType::Lunch, Some(1)),
+            meal(2, day, MealType::Dinner, Some(1)),
+            meal(3, day, MealType::Breakfast, Some(2)),
+            meal(4, day, MealType::Lunch, Some(3)),
+            meal(5, day, MealType::Lunch, Some(4)),
+            meal(6, day, MealType::Lunch, None),
+            meal(7, "2026-04-01", MealType::Lunch, Some(5)),
+        ];
+        eat(&mut j, day, MealType::Dinner, "r1", 1);
+        eat(&mut j, day, MealType::Snack, "r2", 2);
+        eat(&mut j, "2026-03-11", MealType::Lunch, "r3", 3);
+        let gone = eat(&mut j, day, MealType::Lunch, "r4", 4);
+        delete(&mut j, day, &gone, 5).unwrap();
+        eat(&mut j, "2026-04-01", MealType::Lunch, "r5", 6);
+        let refs: Vec<&Meal> = meals.iter().collect();
+        assert_eq!(eaten(&mut j, &refs, uid_of), [2, 3, 7]);
+        let _ = fs::remove_dir_all(&d);
+    }
+
+    #[test]
+    fn planned_rows_lead_with_the_slot() {
+        let d = tdir("planned-rows");
+        let mut j = Journal::open(d.clone());
+        let day = "2026-03-10";
+        let meals = [
+            meal(1, day, MealType::Lunch, Some(1)),
+            meal(2, day, MealType::Dinner, Some(2)),
+            meal(3, day, MealType::Breakfast, Some(3)),
+            meal(4, day, MealType::Snack, None),
+            meal(5, day, MealType::Dinner, Some(2)),
+            meal(6, day, MealType::Lunch, Some(9)),
+            meal(7, "2026-03-11", MealType::Lunch, Some(1)),
+        ];
+        let recipes: Vec<RecipeFood> = (1..=3).map(|i| RecipeFood { uid: format!("r{i}"), name: format!("Recipe {i}"), per_serving: None }).collect();
+        eat(&mut j, day, MealType::Breakfast, "r3", 1);
+        let rows = |j: &mut Journal, slot| keys(&planned_rows(j, day, slot, &meals, &recipes, |id| if id == 9 { Some("r9".into()) } else { uid_of(id) }).unwrap());
+        assert_eq!(rows(&mut j, MealType::Dinner), ["recipe:r2", "recipe:r1"]);
+        assert_eq!(rows(&mut j, MealType::Breakfast), ["recipe:r1", "recipe:r2"], "r3 is eaten, r9 is not in the library");
+        assert!(planned_rows(&mut j, "2026-02-30", MealType::Lunch, &meals, &recipes, uid_of).is_err());
         let _ = fs::remove_dir_all(&d);
     }
 

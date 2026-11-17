@@ -6,12 +6,12 @@
   import OffEmailDialog from './OffEmailDialog.svelte';
   import SourceTag from './SourceTag.svelte';
   import * as api from './api';
-  import type { FoodDetail as Info, FoodRow, OnlineResult } from './api';
+  import type { FoodDetail as Info, FoodRow, MealType, OnlineResult } from './api';
 
   // The one food search: local results on every keystroke, Open Food Facts only when asked.
-  // `layout="page"` is the Foods page; `layout="dialog"` is the diary's Add Food dialog: recent and
+  // `layout="page"` is the Foods page; `layout="dialog"` is the diary's Add Food dialog: planned, recent and
   // frequent foods before typing, and two panes or a stacked list by its own width (never a nested sheet).
-  let { us, onerror, onadd, actions: extra, onenter, layout = 'page', today = '' }: {
+  let { us, onerror, onadd, actions: extra, onenter, layout = 'page', today = '', day = '', mealSlot = 'Breakfast' }: {
     us: boolean;
     onerror: (m: string) => void;
     onadd?: (name?: string) => void;
@@ -21,6 +21,10 @@
     layout?: 'page' | 'dialog';
     /** the local day, for ranking recent and frequent foods (dialog layout) */
     today?: string;
+    /** the diary day being added to, for the planned recipes listed first (dialog layout) */
+    day?: string;
+    /** the meal being added to: its planned recipes come first (dialog layout). Not `slot`: Svelte reserves that attribute on components. */
+    mealSlot?: MealType;
   } = $props();
   const dialog = $derived(layout === 'dialog');
 
@@ -36,6 +40,7 @@
   let askEmail = $state(false);
   let status: { text: string; warn: boolean; ok?: boolean } | null = $state(null);
   /** dialog layout: foods logged before, taken once when the dialog opens and not reordered while it stays open */
+  let planned: FoodRow[] = $state([]);
   let recent: FoodRow[] = $state([]);
   let frequent: FoodRow[] = $state([]);
   let history = false;
@@ -74,8 +79,8 @@
     try {
       let got: { rows: FoodRow[]; online_ready: boolean };
       if (dialog) {
-        const d = await api.diaryFoods(text, today);
-        if (mine === seq && !history && !text.trim()) { recent = d.recent; frequent = d.frequent; history = true; }
+        const d = await api.diaryFoods(text, today, day, mealSlot);
+        if (mine === seq && !history && !text.trim()) { planned = d.planned; recent = d.recent; frequent = d.frequent; history = true; }
         got = d;
       } else {
         got = await api.searchFoods(text);
@@ -258,6 +263,10 @@
     </div>
   {:else if dialog && !trimmed}
     {#if loaded}
+      {#if planned.length}
+        <h2 class="caps mine">Planned <span class="num">{planned.length}</span></h2>
+        <ul class="rows">{#each planned as r (r.key)}{@render rowItem(r)}{/each}</ul>
+      {/if}
       {#if recent.length}
         <h2 class="caps mine">Recent <span class="num">{recent.length}</span></h2>
         <ul class="rows">{#each recent as r (r.key)}{@render rowItem(r)}{/each}</ul>
@@ -266,7 +275,7 @@
         <h2 class="caps mine">Frequent <span class="num">{frequent.length}</span></h2>
         <ul class="rows">{#each frequent as r (r.key)}{@render rowItem(r)}{/each}</ul>
       {/if}
-      {#if !recent.length && !frequent.length}
+      {#if !planned.length && !recent.length && !frequent.length}
         <p class="fine first">Foods you log show up here, so the next one is a click away.</p>
         {#if rows.length}
           <h2 class="caps mine">My Foods <span class="num">{rows.length}</span></h2>
