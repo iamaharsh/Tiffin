@@ -3,17 +3,17 @@ gsd_state_version: "1.0"
 milestone: v0.2.0
 current_phase: "02.1"
 current_phase_name: Tiffin rebrand, updater and sort control
-status: verifying
-stopped_at: Completed 02.1-14-PLAN.md
-last_updated: "2026-11-17T00:03:54.710Z"
+status: executing
+stopped_at: Completed 02.1-16-PLAN.md
+last_updated: "2026-11-17T06:10:30.125Z"
 last_activity: 2026-11-16
 last_activity_desc: Phase 02.1 execution started
-state_head: a743ea7c9f6dcddf5d6c85188ed63414e68161fb
+state_head: 307d662a369baad3c84f81410443b5c0b4421f8a
 progress:
   total_phases: 6
   completed_phases: 1
-  total_plans: 34
-  completed_plans: 30
+  total_plans: 37
+  completed_plans: 31
 ---
 
 # Project State
@@ -28,8 +28,8 @@ See: .planning/PROJECT.md (updated 2026-11-14)
 ## Current Position
 
 Phase: 02.1 (Tiffin rebrand, updater and sort control) — EXECUTING
-Plan: 12 of 12
-Status: Phase complete — ready for verification
+Plan: 16 of 17
+Status: Ready to execute
 Last activity: 2026-11-16 — Phase 02.1 execution started
 
 Progress: [██░░░░░░░░] 17%
@@ -84,6 +84,7 @@ Progress: [██░░░░░░░░] 17%
 | Phase 02.1 P12 | 25 min | 2 tasks | 0 files |
 | Phase 02.1 P13 | 25min | 2 tasks | 3 files |
 | Phase 02.1 P14 | 25min | 2 tasks | 5 files |
+| Phase 02.1 P16 | 10min | 2 tasks | 8 files |
 
 ## Accumulated Context
 
@@ -143,6 +144,7 @@ Recent decisions affecting current work:
 - [Phase 02.1]: Plan 12: update proofs (banner, snapshot-first install, wrong-key refusal, offline-quiet) deferred until the repo is public; moved to end-of-phase UAT and the before-going-public list
 - [Phase 02.1]: 02.1-13: update gate runs after the download (after_download); version bump saved after its snapshot; same-second snapshots get unique names
 - [Phase 02.1]: 02.1-14: release 0.2.1 published from the Task 1 commit a743ea7 as one code-only fast-forward (c2eb495), tag v0.2.1
+- [Phase 02.1]: Capabilities now core:default plus core:window:allow-set-theme; one dark token block keyed by data-theme
 
 ### Pending Todos
 
@@ -174,6 +176,6 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-11-17T00:03:52.828Z
-Stopped at: Completed 02.1-14-PLAN.md
+Last session: 2026-11-17T06:10:27.211Z
+Stopped at: Completed 02.1-16-PLAN.md
 Resume file: None
