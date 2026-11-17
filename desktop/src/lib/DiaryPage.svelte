@@ -4,6 +4,8 @@
   import SourceTag from './SourceTag.svelte';
   import AddFoodDialog from './AddFoodDialog.svelte';
   import EditEntryDialog from './EditEntryDialog.svelte';
+  import PlannedMealsDialog from './PlannedMealsDialog.svelte';
+  import Menu, { type MenuItem } from './Menu.svelte';
   import * as api from './api';
   import type { DayView, EntryView, MealType, Totals } from './api';
 
@@ -74,6 +76,63 @@
     } finally {
       writing = false;
     }
+  }
+
+  const entries = (n: number) => (n === 1 ? '1 entry' : `${n} entries`);
+
+  /** Copy the day before the viewed day into it; copies sit next to what is there */
+  async function copyPrevious() {
+    if (!view || writing) return;
+    const at = day, from = view.prev, wasToday = view.is_today;
+    writing = true;
+    try {
+      const r = await api.copyEntries(from, at, today, null);
+      if (day === at) show(r.view);
+      offer(`Copied ${entries(r.count)} from ${wasToday ? 'yesterday' : 'the previous day'}`);
+    } catch (e) {
+      writeFailed(e);
+      load();
+    } finally {
+      writing = false;
+    }
+  }
+  /** one meal of a past day into the same meal today; the viewed day stays as it is */
+  async function copyMeal(s: { slot: MealType; label: string }) {
+    if (writing) return;
+    writing = true;
+    try {
+      const r = await api.copyEntries(day, today, today, s.slot);
+      offer(`Copied ${entries(r.count)} from ${s.label} to today`);
+    } catch (e) {
+      writeFailed(e);
+      load();
+    } finally {
+      writing = false;
+    }
+  }
+  async function toggleComplete() {
+    if (!view || writing) return;
+    const at = day;
+    writing = true;
+    try {
+      const v = await api.setDayComplete(at, today, !view.complete);
+      if (day === at) show(v);
+    } catch (e) {
+      writeFailed(e);
+      load();
+    } finally {
+      writing = false;
+    }
+  }
+
+  let menu: { x: number; y: number; items: MenuItem[] } | null = $state(null);
+  let planning = $state(false);
+  function more(e: MouseEvent) {
+    if (!view) return;
+    const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
+    const items: MenuItem[] = [{ label: view.is_today ? 'Copy Yesterday' : 'Copy the Previous Day', icon: 'copy', disabled: view.previous_day_count === 0, run: copyPrevious }];
+    if (view.is_today && view.planned_count > 0) items.push({ label: "Log Today's Planned Meals…", icon: 'calendar', run: () => (planning = true) });
+    menu = { x: r.right - 260, y: r.bottom + 8, items };
   }
 
   async function load() {
@@ -173,10 +232,18 @@
       <button type="button" class="arrow" aria-label="Previous day" title="Previous day (Alt+Left)" onclick={() => view && (day = view.prev)}><Icon name="back" size={18} /></button>
       <button type="button" class="arrow flip" aria-label="Next day" title="Next day (Alt+Right)" onclick={() => view && (day = view.next)}><Icon name="back" size={18} /></button>
       <h1>
-        <button type="button" class="datebtn" onclick={choose}>{dateText}<span class="chev"><Icon name="chevron" size={14} /></span><span class="sr">. Choose a date</span></button>
+        <button type="button" class="datebtn" onclick={choose}>{dateText}{#if view?.complete}<span class="done"><Icon name="check" size={16} /></span>{/if}<span class="chev"><Icon name="chevron" size={14} /></span><span class="sr">{view?.complete ? ', day complete' : ''}. Choose a date</span></button>
         <input bind:this={picker} class="picker" type="date" min="2000-01-01" value={day} onchange={picked} tabindex="-1" aria-hidden="true" />
       </h1>
       {#if day !== today}<button type="button" class="chip" onclick={() => (day = today)}>Show Today</button>{/if}
+      {#if view}
+        <div class="right">
+          <button type="button" class="btn complete" class:on={view.complete} aria-pressed={view.complete} title="Mark this day as fully logged. You can still edit it." onclick={toggleComplete}>
+            {#if view.complete}<Icon name="check" size={16} />Day Complete{:else}Mark Day Complete{/if}
+          </button>
+          <button type="button" class="icon" aria-label="More diary actions" aria-haspopup="menu" onclick={more}><Icon name="more" size={18} /></button>
+        </div>
+      {/if}
     </header>
 
     {#if view}
@@ -205,7 +272,15 @@
     {/if}
     {#if view}
       {#if view.slots.every((s) => !s.entries.length)}
-        <p class="empty">Nothing logged for this day yet.</p>
+        <div class="empty">
+          <p>Nothing logged for this day yet.</p>
+          {#if view.previous_day_count > 0}
+            <button type="button" class="btn ghost" onclick={copyPrevious}>{view.is_today ? 'Copy Yesterday' : 'Copy the Previous Day'}</button>
+          {/if}
+          {#if view.is_today && view.planned_count > 0}
+            <button type="button" class="btn ghost" onclick={() => (planning = true)}>Log Today's Planned Meals</button>
+          {/if}
+        </div>
       {/if}
       <div class="meals">
         {#each view.slots as s (s.slot)}
@@ -217,6 +292,9 @@
                   <span class="kcal"><span class="num">{@render val(s.totals.calories, 'not reported for some foods')}</span> kcal</span>
                   <span class="macros fine">{@render macros(s.totals, 'not reported for some foods')}</span>
                 </p>
+              {/if}
+              {#if !view.is_today && s.entries.length}
+                <button type="button" class="icon copy" aria-label="Copy {s.label} to Today" title="Copy {s.label} to Today" onclick={() => copyMeal(s)}><Icon name="copy" size={18} /></button>
               {/if}
               <button type="button" class="btn ghost add" data-add={s.slot} onclick={(e) => openAdd(s, e.currentTarget)}>
                 <Icon name="plus" size={16} />Add Food<span class="sr"> to {s.label}</span>
@@ -265,6 +343,19 @@
   />
 {/if}
 
+{#if menu}<Menu x={menu.x} y={menu.y} items={menu.items} onclose={() => (menu = null)} />{/if}
+{#if planning}
+  <PlannedMealsDialog
+    {today}
+    onclose={() => (planning = false)}
+    onlogged={(v, n) => {
+      if (day === today) show(v);
+      offer(`Logged ${n === 1 ? '1 planned meal' : `${n} planned meals`}`);
+    }}
+    {onerror}
+  />
+{/if}
+
 {#if adding && view}
   <AddFoodDialog
     {day}
@@ -305,6 +396,13 @@
   .datebtn:hover { background: var(--well); }
   .chev { display: inline-grid; transform: rotate(90deg); }
   .picker { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; pointer-events: none; }
+  .right { display: flex; align-items: center; gap: 8px; margin-left: auto; }
+  .icon { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 9px; color: var(--accent-text); }
+  .icon:hover { background: var(--accent-wash); }
+  .icon.copy { margin-left: auto; }
+  .icon.copy + .add { margin-left: 0; }
+  .btn.complete.on { background: var(--accent-wash); color: var(--accent-text); }
+  .done { display: inline-grid; color: var(--ok); }
   .chip { height: 28px; padding: 0 16px; border-radius: 14px; font-size: 13px; font-weight: 600; color: var(--diary-ink); background: color-mix(in srgb, var(--tile-diary) 12%, transparent); }
   .chip:hover { background: color-mix(in srgb, var(--tile-diary) 20%, transparent); }
 
@@ -323,7 +421,8 @@
   .notice { display: flex; align-items: center; gap: 16px; margin: 24px 0 0; padding: 8px 16px; border-radius: 14px; background: var(--warn-wash); color: var(--warn); }
   .notice :global(svg) { flex: none; }
   .notice p { flex: 1; margin: 0; }
-  .empty { margin: 24px 0 0; padding: 16px 24px; border-radius: 14px; background: var(--well); color: var(--ink-2); }
+  .empty { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin: 24px 0 0; padding: 16px 24px; border-radius: 14px; background: var(--well); color: var(--ink-2); }
+  .empty p { margin: 0; }
   .meals { display: flex; flex-direction: column; gap: 24px; margin-top: 24px; }
   .mhead { display: flex; align-items: center; gap: 16px; min-height: 48px; }
   .mhead h2 { margin: 0; font-size: 14.5px; color: var(--ink); }

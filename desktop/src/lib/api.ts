@@ -205,13 +205,21 @@ export const offSearch = (q: string) => invoke<OnlineResult>('off_search', { q }
 export type Totals = { calories: number | null; protein: number | null; carbs: number | null; fat: number | null; fiber: number | null; net_carbs: number | null };
 export type EntryView = { uid: string; name: string; tag: FoodTag; amount_text: string; calories: number | null; protein: number | null; carbs: number | null; fat: number | null };
 export type SlotView = { slot: MealType; label: string; totals: Totals; entries: EntryView[] };
-export type DayView = { day: string; prev: string; next: string; is_today: boolean; totals: Totals; slots: SlotView[] };
+export type DayView = { day: string; prev: string; next: string; is_today: boolean; totals: Totals; slots: SlotView[]; complete: boolean; previous_day_count: number; planned_count: number };
 export type Logged = { view: DayView; name: string };
 export type Changed = { view: DayView; name: string };
 /** `day` is the day the undone change was made on; `view` is the day being viewed. */
 export type Undone = { day: string; view: DayView };
 export const deleteEntry = (day: string, today: string, uid: string) => invoke<Changed>('delete_entry', { day, today, uid });
 export const editEntry = (day: string, today: string, uid: string, amount: number, unit: string, slot: MealType) => invoke<Changed>('edit_entry', { day, today, uid, amount, unit, slot });
+/** `view` is the target day's; `count` is how many entries were added. */
+export type Copied = { view: DayView; count: number };
+export type PlannedMeal = { meal_id: number; name: string; slot: MealType; slot_label: string; kcal: number | null; loggable: boolean; note: string | null };
+export type PlannedPick = { meal_id: number; servings: number };
+export const copyEntries = (from: string, day: string, today: string, slot: MealType | null) => invoke<Copied>('copy_entries', { from, day, today, slot });
+export const setDayComplete = (day: string, today: string, complete: boolean) => invoke<DayView>('set_day_complete', { day, today, complete });
+export const plannedMeals = (today: string) => invoke<PlannedMeal[]>('planned_meals', { today });
+export const logPlanned = (today: string, picks: PlannedPick[]) => invoke<Copied>('log_planned', { today, picks });
 export const undoDiary = (day: string, today: string) => invoke<Undone>('undo_diary', { day, today });
 /** The local calendar day, `YYYY-MM-DD`; never the UTC ISO string (TRK-02). */
 export const localDay = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
