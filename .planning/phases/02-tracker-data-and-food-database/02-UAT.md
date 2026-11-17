@@ -1,9 +1,9 @@
 ---
-status: diagnosed
+status: resolved
 phase: 02-tracker-data-and-food-database
 source: [02-VERIFICATION.md]
 started: 2026-11-15T14:45:21Z
-updated: 2026-11-16T08:14:55.000Z
+updated: 2026-11-17T08:13:56Z
 ---
 
 ## Current Test
@@ -76,7 +76,9 @@ blocked: 0
 ## Gaps
 
 - truth: "Saving a second My Food with a name that already exists is refused with a visible warning in the form, next to Name"
-  status: failed
+  status: resolved
+  resolved_by: 02.1-01-PLAN.md (phase 02.1, FIX-01/FIX-02)
+  resolved_at: 2026-11-17
   reason: "User reported: have it give a warning that can't add the same type of food that already exists"
   severity: minor
   test: 8
@@ -92,7 +94,9 @@ blocked: 0
 
 - gap_id: G-02-11
   truth: "The window shows an opaque background from the first frame while the app loads (no see-through window on launch)"
-  status: failed
+  status: resolved
+  resolved_by: 02.1-01-PLAN.md (phase 02.1, FIX-01/FIX-02)
+  resolved_at: 2026-11-17
   reason: "User reported: everytime the app is opening it is transparent as it loads"
   severity: cosmetic
   test: 11
