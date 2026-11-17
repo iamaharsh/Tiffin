@@ -207,6 +207,11 @@ export type EntryView = { uid: string; name: string; tag: FoodTag; amount_text: 
 export type SlotView = { slot: MealType; label: string; totals: Totals; entries: EntryView[] };
 export type DayView = { day: string; prev: string; next: string; is_today: boolean; totals: Totals; slots: SlotView[] };
 export type Logged = { view: DayView; name: string };
+export type Changed = { view: DayView; name: string };
+/** `day` is the day the undone change was made on; `view` is the day being viewed. */
+export type Undone = { day: string; view: DayView };
+export const deleteEntry = (day: string, today: string, uid: string) => invoke<Changed>('delete_entry', { day, today, uid });
+export const undoDiary = (day: string, today: string) => invoke<Undone>('undo_diary', { day, today });
 /** The local calendar day, `YYYY-MM-DD`; never the UTC ISO string (TRK-02). */
 export const localDay = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 export const diaryDay = (day: string, today: string) => invoke<DayView>('diary_day', { day, today });

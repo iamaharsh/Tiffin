@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { untrack } from 'svelte';
+  import { tick, untrack } from 'svelte';
   import Icon from './Icon.svelte';
   import SourceTag from './SourceTag.svelte';
   import AddFoodDialog from './AddFoodDialog.svelte';
@@ -11,7 +11,6 @@
   let { units, onerror, onnote }: {
     units: 'metric' | 'us';
     onerror: (m: string) => void;
-    /** 03-04 adds undo and copy messages */
     onnote: (m: string, action?: { label: string; run: () => void } | null) => void;
   } = $props();
 
@@ -26,6 +25,55 @@
   let seq = 0;
   /** the meal whose Add Food dialog is open, and the button to give focus back to */
   let adding: { slot: MealType; label: string; opener: HTMLElement } | null = $state(null);
+
+  /** the one undo the crate holds, and until when the page offers it (10 s, as the toast stays) */
+  let pending: { until: number } | null = null;
+  let writing = false;
+
+  /** a crate answer for the day being viewed replaces the page's view; a slower older load never overwrites it */
+  function show(v: DayView) {
+    seq++;
+    busy = false;
+    view = v;
+  }
+  const writeFailed = (e: unknown) => onerror(`Couldn't save that change: ${api.reason(e)}. Your diary is unchanged, so try again.`);
+  function offer(msg: string) {
+    pending = { until: Date.now() + 10000 };
+    onnote(msg, { label: 'Undo', run: undo });
+  }
+  async function undo() {
+    if (!pending || Date.now() > pending.until) return;
+    pending = null;
+    try {
+      const r = await api.undoDiary(day, today);
+      show(r.view);
+      onnote(r.day === day ? 'Put back' : `Put back on ${dateOf(r.day)}`);
+    } catch (e) {
+      onerror(`Couldn't undo that: ${api.reason(e)}. Your diary is unchanged.`);
+      load();
+    }
+  }
+  /** Delete on a row: no confirm, the undo is the safety net; focus stays inside the meal */
+  async function remove(slot: MealType, uid: string) {
+    if (writing) return;
+    const list = view?.slots.find((s) => s.slot === slot)?.entries ?? [];
+    const i = list.findIndex((x) => x.uid === uid);
+    const near = list[i + 1] ?? list[i - 1];
+    const at = day;
+    writing = true;
+    try {
+      const r = await api.deleteEntry(at, today, uid);
+      if (day === at) show(r.view);
+      offer(`Deleted ${r.name}`);
+      await tick();
+      (near && document.querySelector<HTMLElement>(`[data-uid="${CSS.escape(near.uid)}"]`) || document.querySelector<HTMLElement>(`[data-add="${slot}"]`))?.focus();
+    } catch (e) {
+      writeFailed(e);
+      load();
+    } finally {
+      writing = false;
+    }
+  }
 
   async function load() {
     const mine = ++seq; // a slower older answer never replaces a newer one
@@ -46,12 +94,13 @@
   });
 
   // the date is built from the day key's own parts, never parsed as a date string (that is UTC)
-  const dateText = $derived.by(() => {
-    const [y, m, d] = day.split('-').map(Number);
+  function dateOf(key: string) {
+    const [y, m, d] = key.split('-').map(Number);
     const opts: Intl.DateTimeFormatOptions = { weekday: 'short', month: 'short', day: 'numeric' };
     if (y !== Number(today.slice(0, 4))) opts.year = 'numeric';
     return new Date(y, m - 1, d).toLocaleDateString(undefined, opts);
-  });
+  }
+  const dateText = $derived(dateOf(day));
 
   const NET_HINT = "Carbs minus fiber. A food that doesn't report fiber counts as 0 fiber here.";
   const cells: { key: keyof Totals; label: string; unit: string; nutrient: string; dot?: 'p' | 'c' | 'f' }[] = [
@@ -72,11 +121,15 @@
   function picked(e: Event & { currentTarget: HTMLInputElement }) {
     if (e.currentTarget.value) day = e.currentTarget.value;
   }
-  /** Alt+Left and Alt+Right move a day, unless a dialog is open or a field has the keys */
+  /** Alt+Left and Alt+Right move a day, Ctrl+Z runs the pending undo; neither while a dialog is open or a field has the keys */
   function keys(e: KeyboardEvent) {
-    if (!e.altKey || !view || (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight')) return;
     const t = e.target;
     if (document.querySelector('dialog[open]') || t instanceof HTMLInputElement || t instanceof HTMLSelectElement || t instanceof HTMLTextAreaElement) return;
+    if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && e.key.toLowerCase() === 'z') {
+      if (pending && Date.now() <= pending.until) { e.preventDefault(); undo(); }
+      return;
+    }
+    if (!e.altKey || !view || (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight')) return;
     e.preventDefault();
     day = e.key === 'ArrowLeft' ? view.prev : view.next;
   }
@@ -156,14 +209,15 @@
                   <span class="macros fine">{@render macros(s.totals, 'not reported for some foods')}</span>
                 </p>
               {/if}
-              <button type="button" class="btn ghost add" onclick={(e) => openAdd(s, e.currentTarget)}>
+              <button type="button" class="btn ghost add" data-add={s.slot} onclick={(e) => openAdd(s, e.currentTarget)}>
                 <Icon name="plus" size={16} />Add Food<span class="sr"> to {s.label}</span>
               </button>
             </div>
             {#if s.entries.length}
               <ul class="entries">
                 {#each s.entries as e (e.uid)}
-                  <li class="entry">
+                  <li>
+                    <button type="button" class="entry" data-uid={e.uid} onkeydown={(k) => { if (k.key === 'Delete') { k.preventDefault(); remove(s.slot, e.uid); } }}>
                     <span class="l1">
                       <span class="name" title={e.name}>{e.name}</span>
                       <SourceTag tag={e.tag} />
@@ -173,6 +227,7 @@
                       <span>{e.amount_text}</span>
                       {@render macros(e, 'not reported')}
                     </span>
+                    </button>
                   </li>
                 {/each}
               </ul>
@@ -194,7 +249,11 @@
     label={adding.label}
     us={units === 'us'}
     onclose={closeAdd}
-    onlogged={(v) => { seq++; busy = false; view = v; }}
+    onlogged={(v, name) => {
+      show(v);
+      // the crate's log_food and quick_add drop the journal's undo, so the page drops it too and the old Undo toast is replaced
+      if (pending) { const live = Date.now() <= pending.until; pending = null; if (live) onnote(`Added ${name}`); }
+    }}
     onfailed={load}
     {onerror}
   />
@@ -251,7 +310,8 @@
   .m { display: inline-flex; align-items: center; gap: 4px; }
 
   .entries { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--rule); }
-  .entry { display: flex; flex-direction: column; justify-content: center; gap: 4px; min-height: 56px; padding: 8px 16px; border-bottom: 1px solid var(--rule); }
+  .entry { display: flex; flex-direction: column; justify-content: center; gap: 4px; width: 100%; min-height: 56px; padding: 8px 16px; border-bottom: 1px solid var(--rule); text-align: left; font: inherit; color: inherit; }
+  .entry:hover { background: var(--well); }
   .l1 { display: flex; align-items: center; gap: 8px; min-width: 0; }
   .name { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
   .kc { flex: none; font-weight: 600; }
