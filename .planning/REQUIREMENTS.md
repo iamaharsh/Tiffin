@@ -51,12 +51,12 @@ Milestone 1: cleanup and hardening, then the desktop health tracker.
 - [x] **DIARY-02**: User can add a food to a meal with an amount, and calories and macros recalculate instantly
 - [x] **DIARY-03**: User can log a number of servings (or grams) of one of their own recipes, using the recipe's calculated nutrition
 - [x] **DIARY-04**: User can log a My Food (branded product)
-- [ ] **DIARY-05**: User can edit an entry's amount, move it to another meal, or delete it with undo
+- [x] **DIARY-05**: User can edit an entry's amount, move it to another meal, or delete it with undo
 - [x] **DIARY-06**: User can quick-add calories (with optional macros) without picking a food
 - [x] **DIARY-07**: User sees per-meal and daily totals for calories, protein, carbs, fat and fiber, plus net carbs
-- [ ] **DIARY-08**: User can copy the previous day or a single meal into the current day
-- [ ] **DIARY-09**: User can mark a day complete; only complete days count in averages and reports
-- [ ] **DIARY-10**: User can log today's planned meals from the meal plan in one step
+- [x] **DIARY-08**: User can copy the previous day or a single meal into the current day
+- [x] **DIARY-09**: User can mark a day complete; only complete days count in averages and reports
+- [x] **DIARY-10**: User can log today's planned meals from the meal plan in one step
 
 ### Targets and Profile
 
@@ -182,12 +182,12 @@ Which phases cover which requirements. Updated during roadmap creation.
 | DIARY-02 | Phase 3 | Complete |
 | DIARY-03 | Phase 3 | Complete |
 | DIARY-04 | Phase 3 | Complete |
-| DIARY-05 | Phase 3 | Pending |
+| DIARY-05 | Phase 3 | Complete |
 | DIARY-06 | Phase 3 | Complete |
 | DIARY-07 | Phase 3 | Complete |
-| DIARY-08 | Phase 3 | Pending |
-| DIARY-09 | Phase 3 | Pending |
-| DIARY-10 | Phase 3 | Pending |
+| DIARY-08 | Phase 3 | Complete |
+| DIARY-09 | Phase 3 | Complete |
+| DIARY-10 | Phase 3 | Complete |
 | GOAL-01 | Phase 4 | Pending |
 | GOAL-02 | Phase 4 | Pending |
 | GOAL-03 | Phase 4 | Pending |

@@ -4,16 +4,16 @@ milestone: v0.2.0
 current_phase: 03
 current_phase_name: Food Diary
 status: executing
-stopped_at: Completed 03-01-PLAN.md
-last_updated: "2026-11-17T09:31:40.349Z"
+stopped_at: Completed 03-02-PLAN.md
+last_updated: "2026-11-17T10:09:13.025Z"
 last_activity: 2026-11-17
 last_activity_desc: Phase 03 execution started
-state_head: 4fcbca471433aa05d077f4a4b8e8172cde48c6f6
+state_head: e984f50e528f9ed0d64bbae725a2e20a67f27d73
 progress:
   total_phases: 6
   completed_phases: 2
   total_plans: 37
-  completed_plans: 34
+  completed_plans: 35
 ---
 
 # Project State
@@ -28,7 +28,7 @@ See: .planning/PROJECT.md (updated 2026-11-17)
 ## Current Position
 
 Phase: 03 (Food Diary) — EXECUTING
-Plan: 2 of 4
+Plan: 3 of 4
 Status: Ready to execute
 Last activity: 2026-11-17 — Phase 03 execution started
 
@@ -90,6 +90,7 @@ Progress: [███░░░░░░░] 33%
 | Phase 02.1 P15 | 15 min | 2 tasks | 5 files |
 | Phase 02.1 P17 | 20 min | 2 tasks | 4 files |
 | Phase 03 P01 | ~1h | 3 tasks | 8 files |
+| Phase 03 P02 | 35min | 3 tasks | 6 files |
 
 ## Accumulated Context
 
@@ -153,6 +154,8 @@ Recent decisions affecting current work:
 - [Phase 03]: My Foods get no uid: FoodRef::MyFood keeps the name; a rename keeps the old name in aliases so diary history still resolves
 - [Phase 03]: Recipe weight is known only when nutrition was not hand-typed and every ingredient line weighed; otherwise recipes log by serving with figures per serving
 - [Phase 03]: When per_100g is false a diary entry's basis is for one unit and the entry holds amount of them
+- [Phase 03]: 03-02: undo slot lives on Journal and follows the last good save; JOURNAL_FORMAT 2 (complete days), PROFILE_FORMAT 1; format-1 month copied to history before first rewrite
+- [Phase 03]: 03-02: D-11 applies to every entry, quick adds edit as portions; a single add clears the pending undo
 
 ### Pending Todos
 
@@ -186,6 +189,6 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-11-17T09:31:37.170Z
-Stopped at: Completed 03-01-PLAN.md
+Last session: 2026-11-17T10:09:10.471Z
+Stopped at: Completed 03-02-PLAN.md
 Resume file: None
