@@ -135,7 +135,7 @@ Accent reserved for (explicit list):
 2. Ghost actions (terracotta text, no fill): Use estimate, New Template, Show as Table / Show Chart, Try Again, Set Your Targets, Restore Measure, the per-row Edit pencil on a custom activity.
 3. The selected result row fill (`--accent-wash`), the focus ring, the selected activity-level row's radio (`accent-color`), the pressed segment's text where Segmented already uses it, checkboxes and radios (inherited `accent-color`).
 
-Not accent: the Remaining figure and every figure in the summary bar, the meters, tags, macro dots, the chart's lines and dots (section tint and ink), the Targets result card, the template tag, the page titles (tile tint), the "Saved" check (`--ok`), the over-budget text (`--warn`).
+Not accent: the Remaining figure and every figure in the summary bar, the meters, tags, macro dots, the chart's lines and dots (`--body-ink` and `--ink-3`), the Targets result card, the template tag, the page titles (`--targets-ink`, `--body-ink`), the "Saved" check (`--ok`), the over-budget text (`--warn`).
 
 ---
 
