@@ -5,10 +5,10 @@ current_phase: 4
 current_phase_name: Targets, Exercise and Body
 status: planning
 stopped_at: Phase 03 complete, ready to plan Phase 4
-last_updated: "2026-11-17T19:03:47.580Z"
+last_updated: "2026-11-17T19:44:25.517Z"
 last_activity: 2026-11-17
 last_activity_desc: Phase 03 complete, transitioned to Phase 4
-state_head: 8c50df8aa3f4711115e5362b30330c05b78d9c7b
+state_head: ce61967a24093e7de9e5b7aeafadea3fddf6b275
 progress:
   total_phases: 6
   completed_phases: 3
@@ -31,7 +31,7 @@ See: .planning/PROJECT.md (updated 2026-11-17)
 Phase: 4 — Targets, Exercise and Body
 Plan: Not started
 Status: Ready to plan
-Last activity: 2026-11-17 - Completed quick task 261117-erj: Diary follow-ups: visible Add button, Diary first in sidebar, planned meals first in suggestions, eaten check on Meals calendar
+Last activity: 2026-11-17 - Completed quick task 261117-g0d: Rename Meals tab to Meal Plan; recipe picker popup on calendar day like Add Food
 
 Progress: [█████░░░░░] 50%
 
@@ -189,6 +189,7 @@ Recent decisions affecting current work:
 | # | Description | Date | Commit | Directory |
 |---|-------------|------|--------|-----------|
 | 261117-erj | Diary follow-ups: visible Add button, Diary first in sidebar, planned meals first in suggestions, eaten check on Meals calendar | 2026-11-17 | 8c50df8 | [261117-erj-diary-follow-ups-visible-add-button-diar](./quick/261117-erj-diary-follow-ups-visible-add-button-diar/) |
+| 261117-g0d | Rename Meals tab to Meal Plan; recipe picker popup on calendar day like Add Food | 2026-11-17 | ce61967 | [261117-g0d-rename-meals-tab-to-meal-plan-recipe-pic](./quick/261117-g0d-rename-meals-tab-to-meal-plan-recipe-pic/) |
 
 ### Roadmap Evolution
 
