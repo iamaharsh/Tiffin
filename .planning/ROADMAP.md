@@ -160,14 +160,14 @@ Plans:
   3. User sees per-meal and daily calories, protein, carbs, fat, fiber and net carbs, and can edit an entry's amount, move it to another meal, or delete it and undo.
   4. Editing a recipe, a My Food or the food database after logging leaves past days' totals unchanged.
   5. User can copy yesterday or a single meal into today, log today's planned meals from the meal plan in one step, and mark a day complete.
-**Plans**: 2/4 plans executed
+**Plans**: 3/4 plans executed
 **UI hint**: yes
 **Research**: Not needed. Frozen-snapshot entries and the command shape are specified in the research ARCHITECTURE.md.
 
 Plans:
 - [x] 03-01-PLAN.md — (wave 1) Diary logging in the crate and commands: entries frozen at log time (database foods, My Foods, recipes by servings or grams, quick add), `DayView` totals that carry unknowns with D-16 net carbs, recent and frequent foods, recipes in search; the shell sends the local day
 - [x] 03-02-PLAN.md — (wave 2) Edits and speed rules in the crate and commands: failed writes leave the diary as on disk, delete, edit and move with one-level undo, copy a day or a meal, mark a day complete (`JOURNAL_FORMAT` 2), log today's planned meals as one batch
-- [ ] 03-03-PLAN.md — (wave 2, beside 03-02) Diary page and Add Food dialog: meal sections, sticky summary, day navigation and date picker, add foods, My Foods, recipes and quick add in one dialog session, Recent and Frequent before typing
+- [x] 03-03-PLAN.md — (wave 2, beside 03-02) Diary page and Add Food dialog: meal sections, sticky summary, day navigation and date picker, add foods, My Foods, recipes and quick add in one dialog session, Recent and Frequent before typing
 - [ ] 03-04-PLAN.md — (wave 3) On the page: delete with undo and Ctrl+Z, Edit Entry (amount, unit, meal), Copy Yesterday and Copy to Today, Mark Day Complete, Log Today's Planned Meals
 
 ### Phase 4: Targets, Exercise and Body
@@ -218,7 +218,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5
 |-------|----------------|--------|-----------|
 | 1. Cleanup, Data Safety and Security | 8/8 | Complete    | 2026-11-14 |
 | 2. Tracker Data and Food Database | 8/8 | Complete    | 2026-11-17 |
-| 3. Food Diary | 2/4 | In Progress | - |
+| 3. Food Diary | 3/4 | In Progress | - |
 | 4. Targets, Exercise and Body | 0/3 | Not started | - |
 | 5. Scanning, Insights and Release | 0/3 | Not started | - |
 

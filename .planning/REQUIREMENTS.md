@@ -47,7 +47,7 @@ Milestone 1: cleanup and hardening, then the desktop health tracker.
 
 ### Diary
 
-- [ ] **DIARY-01**: User can view a day's diary split into Breakfast, Lunch, Dinner and Snacks, and move between days or jump to a date
+- [x] **DIARY-01**: User can view a day's diary split into Breakfast, Lunch, Dinner and Snacks, and move between days or jump to a date
 - [x] **DIARY-02**: User can add a food to a meal with an amount, and calories and macros recalculate instantly
 - [x] **DIARY-03**: User can log a number of servings (or grams) of one of their own recipes, using the recipe's calculated nutrition
 - [x] **DIARY-04**: User can log a My Food (branded product)
@@ -178,7 +178,7 @@ Which phases cover which requirements. Updated during roadmap creation.
 | FOOD-03 | Phase 3 | Complete |
 | FOOD-04 | Phase 2 | Complete |
 | FOOD-05 | Phase 2 | Complete |
-| DIARY-01 | Phase 3 | Pending |
+| DIARY-01 | Phase 3 | Complete |
 | DIARY-02 | Phase 3 | Complete |
 | DIARY-03 | Phase 3 | Complete |
 | DIARY-04 | Phase 3 | Complete |
