@@ -31,19 +31,19 @@ Milestone 1: cleanup and hardening, then the desktop health tracker.
 
 ### Tracker Foundations
 
-- [ ] **TRK-01**: Diary, exercise and body data are stored separately from the recipe library (monthly files plus a profile file), saved atomically, and protected from damage the same way as the library
-- [ ] **TRK-02**: Diary days are the user's local calendar date, so a meal logged late in the evening lands on the correct day
+- [x] **TRK-01**: Diary, exercise and body data are stored separately from the recipe library (monthly files plus a profile file), saved atomically, and protected from damage the same way as the library
+- [x] **TRK-02**: Diary days are the user's local calendar date, so a meal logged late in the evening lands on the correct day
 - [x] **TRK-03**: A nutrient a food does not report shows as unknown ("–") and is never counted as zero
 - [ ] **TRK-04**: Each logged entry keeps the nutrition values it was logged with; later edits to a recipe, My Food or the database never change past days
-- [ ] **TRK-05**: Backups include the diary, exercise, body data and profile, and restore can bring back recipes only or everything; older backups still restore
+- [x] **TRK-05**: Backups include the diary, exercise, body data and profile, and restore can bring back recipes only or everything; older backups still restore
 
 ### Food Database
 
-- [ ] **FOOD-01**: User can search a bundled offline database of generic foods (USDA Foundation/SR Legacy/FNDDS + Canadian Nutrient File, about 18k foods) with results ranked by relevance, tolerant of typos
-- [ ] **FOOD-02**: User can search branded foods online through Open Food Facts on demand (not as-you-type), and the app works normally when offline
+- [x] **FOOD-01**: User can search a bundled offline database of generic foods (USDA Foundation/SR Legacy/FNDDS + Canadian Nutrient File, about 18k foods) with results ranked by relevance, tolerant of typos
+- [x] **FOOD-02**: User can search branded foods online through Open Food Facts on demand (not as-you-type), and the app works normally when offline
 - [ ] **FOOD-03**: Search shows the user's recent and frequent foods, My Foods and recipes alongside database results
-- [ ] **FOOD-04**: User can pick an amount in grams, ounces, cups, tablespoons, servings or pieces, but only in units the food supports (volumes need density data)
-- [ ] **FOOD-05**: User can create a custom food by hand
+- [x] **FOOD-04**: User can pick an amount in grams, ounces, cups, tablespoons, servings or pieces, but only in units the food supports (volumes need density data)
+- [x] **FOOD-05**: User can create a custom food by hand
 
 ### Diary
 
@@ -95,7 +95,7 @@ Milestone 1: cleanup and hardening, then the desktop health tracker.
 
 ### Privacy and Release
 
-- [ ] **PRIV-01**: Diary and body data stay on this PC (not in folder sync) this milestone, and the app says so
+- [x] **PRIV-01**: Diary and body data stay on this PC (not in folder sync) this milestone, and the app says so
 - [ ] **PRIV-02**: Health data never appears in logs, and online lookups send only the barcode or search text
 - [ ] **PRIV-03**: An About/data-sources screen credits USDA, Health Canada, Open Food Facts and the Compendium of Physical Activities
 - [ ] **PRIV-04**: User can delete all their health data in one action, including its snapshots
@@ -168,16 +168,16 @@ Which phases cover which requirements. Updated during roadmap creation.
 | SEC-01 | Phase 1 | Complete |
 | SEC-02 | Phase 1 | Complete |
 | SEC-03 | Phase 1 | Complete |
-| TRK-01 | Phase 2 | Pending |
-| TRK-02 | Phase 2 | Pending |
+| TRK-01 | Phase 2 | Complete |
+| TRK-02 | Phase 2 | Complete |
 | TRK-03 | Phase 2 | Complete |
 | TRK-04 | Phase 3 | Pending |
-| TRK-05 | Phase 2 | Pending |
-| FOOD-01 | Phase 2 | Gaps Found |
-| FOOD-02 | Phase 2 | Gaps Found |
+| TRK-05 | Phase 2 | Complete |
+| FOOD-01 | Phase 2 | Complete |
+| FOOD-02 | Phase 2 | Complete |
 | FOOD-03 | Phase 3 | Pending |
-| FOOD-04 | Phase 2 | Gaps Found |
-| FOOD-05 | Phase 2 | Gaps Found |
+| FOOD-04 | Phase 2 | Complete |
+| FOOD-05 | Phase 2 | Complete |
 | DIARY-01 | Phase 3 | Pending |
 | DIARY-02 | Phase 3 | Pending |
 | DIARY-03 | Phase 3 | Pending |
@@ -211,7 +211,7 @@ Which phases cover which requirements. Updated during roadmap creation.
 | SCAN-04 | Phase 5 | Pending |
 | SCAN-05 | Phase 5 | Pending |
 | SCAN-06 | Phase 5 | Pending |
-| PRIV-01 | Phase 2 | Gaps Found |
+| PRIV-01 | Phase 2 | Complete |
 | PRIV-02 | Phase 5 | Pending |
 | PRIV-03 | Phase 5 | Pending |
 | PRIV-04 | Phase 5 | Pending |

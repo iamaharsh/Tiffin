@@ -13,7 +13,7 @@ Milestone 1 first makes the existing app safe to build on: the egui app goes, a 
 Decimal phases appear between their surrounding integers in numeric order.
 
 - [x] **Phase 1: Cleanup, Data Safety and Security** - One front end, a load path that never overwrites a damaged library, and URL downloads limited to http/https (completed 2026-11-14)
-- [ ] **Phase 2: Tracker Data and Food Database** - Tracker storage, local dates and unknown-nutrient rules, plus offline food search, portions and custom foods
+- [x] **Phase 2: Tracker Data and Food Database** - Tracker storage, local dates and unknown-nutrient rules, plus offline food search, portions and custom foods (completed 2026-11-17)
 - [x] **Phase 02.1: Tiffin rebrand, updater and sort control** (INSERTED) - The app is called Tiffin with the leaf logo and brand palette, updates itself from GitHub Releases, has a modern sort control, and closes the two Phase 2 UAT gaps (completed 2026-11-17)
 - [ ] **Phase 3: Food Diary** - Daily diary with meals, logging from foods, My Foods and recipes, frozen history, and speed features
 - [ ] **Phase 4: Targets, Exercise and Body** - Safe calorie target and macro goals, exercise budget, body measurements and weight trend
@@ -68,7 +68,7 @@ Plans:
   3. User can create a custom food by hand and then find it in search.
   4. A backup made now includes the tracker files. Restore offers "recipes only" or "everything", and a backup made before this milestone still restores. The sync settings say that diary and body data stay on this PC.
   5. Tracker data lives in its own month files and profile file next to the library, saved atomically. A damaged tracker file is kept aside under a dated name, just like a damaged library. Day keys are local calendar dates; no screen writes diary entries yet, so crate tests check entries logged at 23:30 and across DST changes.
-**Plans**: 8/8 plans executed
+**Plans**: 8/8 plans complete
 **UI hint**: yes
 **Research**: Needed. Check the current FDC nutrient ids (Atwater 2047/2048 vs 1008 for SR Legacy, Foundation Foods energy), NLEA vs total sugars and fat ids, the CNF 2026 conversion-factor layout, and the index's size and search time (target 50 ms per keystroke). Also check the Open Food Facts Search-a-licious limits; design for 8 searches per minute.
 **Decisions**: I decided that a custom food is a My Food: one list, not a second food store. The food search is built as a component the user can open on its own now; in Phase 3 it becomes the diary's add-food dialog. Nutrients stay at seven fields with `Option` semantics, with `serde` defaults left in place for future columns.
@@ -217,7 +217,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Cleanup, Data Safety and Security | 8/8 | Complete    | 2026-11-14 |
-| 2. Tracker Data and Food Database | 8/8 | In Progress | - |
+| 2. Tracker Data and Food Database | 8/8 | Complete    | 2026-11-17 |
 | 3. Food Diary | 0/4 | Not started | - |
 | 4. Targets, Exercise and Body | 0/3 | Not started | - |
 | 5. Scanning, Insights and Release | 0/3 | Not started | - |
