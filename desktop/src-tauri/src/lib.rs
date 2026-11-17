@@ -880,6 +880,9 @@ pub fn run() {
             foods::online_food_draft,
             diary::diary_day,
             diary::log_food,
+            diary::quick_add,
+            diary::quick_add_check,
+            diary::diary_foods,
         ])
         .run(tauri::generate_context!())
         .expect("Tiffin couldn't start");

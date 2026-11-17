@@ -2,12 +2,13 @@
 //! nutrition at log time and totals are computed on read, so editing a food or recipe later never
 //! changes a day that is already logged. The day always comes from the shell (see `day.rs`).
 
-use crate::foods;
-use crate::model::{civil_from_days, days_from_civil, MealType, Nutrients};
+use crate::foods::{self, FoodRow, OnlineFood, RecipeFood};
+use crate::model::{civil_from_days, days_from_civil, MealType, MyFood, Nutrients};
 use crate::tracker::day::Day;
 use crate::tracker::journal::{DiaryEntry, FoodRef, Journal};
 use serde::Serialize;
 use std::collections::hash_map::RandomState;
+use std::collections::HashMap;
 use std::hash::{BuildHasher, Hasher};
 use std::sync::atomic::{AtomicU64, Ordering};
 
@@ -61,6 +62,26 @@ pub fn from_food(d: &foods::FoodDetail, amount: f32, unit: &str) -> Result<NewEn
         None => (d.per100, true),
     };
     Ok(NewEntry { name: d.name.clone(), source, grams: m.grams, amount, unit: unit.into(), basis, per_100g })
+}
+
+/// More calories than this in one entry gets a non-blocking warning (a typo such as 5000 for 500).
+const QUICK_ADD_LOTS: f32 = 3000.0;
+
+/// A quick add: calories (required) and optional protein, carbs and fat. A blank figure is unknown, never 0.
+pub fn quick(label: &str, calories: Option<f32>, protein: Option<f32>, carbs: Option<f32>, fat: Option<f32>) -> Result<NewEntry, String> {
+    let calories = calories.ok_or("Enter the calories for this entry.")?;
+    if [Some(calories), protein, carbs, fat].into_iter().flatten().any(|v| !v.is_finite() || v < 0.0) {
+        return Err("Nutrition numbers can't be negative.".into());
+    }
+    let label: String = label.trim().chars().take(80).collect();
+    let name = if label.trim().is_empty() { "Quick Add".to_string() } else { label.trim().to_string() };
+    let basis = Nutrients { calories: Some(calories), protein_g: protein, carbs_g: carbs, fat_g: fat, ..Default::default() };
+    Ok(NewEntry { name, source: FoodRef::Custom, grams: None, amount: 1.0, unit: "serving".into(), basis, per_100g: false })
+}
+
+/// The sentence to show beside a very large calorie figure; it never blocks the add.
+pub fn quick_add_warning(calories: Option<f32>) -> Option<&'static str> {
+    calories.filter(|c| *c > QUICK_ADD_LOTS).map(|_| "That is a lot of calories for one entry. Check the number.")
 }
 
 /// Put `e` into `day`'s month and return its uid. The day is checked before any month is touched.
@@ -195,6 +216,76 @@ pub fn day_view(j: &mut Journal, day: &str, today: &str) -> Result<DayView, Stri
         .collect();
     let all: Vec<&DiaryEntry> = live.iter().collect();
     Ok(DayView { day: d.as_str().into(), prev: shift(&d, -1), next: shift(&d, 1), is_today: d == t, totals: totals(&all), slots })
+}
+
+/// The foods the add dialog offers before anything is typed.
+#[derive(Serialize, Clone, Debug)]
+pub struct History {
+    pub recent: Vec<FoodRow>,
+    pub frequent: Vec<FoodRow>,
+}
+
+/// Rows listed in each of recent and frequent.
+const HISTORY_ROWS: usize = 8;
+/// Days of diary the history looks back over, today included.
+const HISTORY_DAYS: i32 = 60;
+
+/// Recent foods (most recently logged first) and frequent foods (most entries, minus the recent ones) over the last 60 days up to
+/// `today`. Deleted entries, quick adds and foods that no longer resolve are left out. A month that won't open is skipped.
+pub fn history(j: &mut Journal, today: &str, mine: &[MyFood], online: &[OnlineFood], recipes: &[RecipeFood]) -> Result<History, String> {
+    let end = Day::parse(today)?;
+    let start = Day::parse(&shift(&end, 1 - HISTORY_DAYS))?;
+    let mut months: Vec<String> = vec![];
+    for i in 0..HISTORY_DAYS {
+        let m = shift(&start, i)[..7].to_string();
+        if !months.contains(&m) {
+            months.push(m);
+        }
+    }
+    let mut seen: Vec<(u64, usize, DiaryEntry)> = vec![];
+    for m in &months {
+        let Ok(month) = j.month(m) else { continue };
+        for e in &month.entries {
+            if e.deleted_at.is_none() && e.source != FoodRef::Custom && e.day.as_str() >= start.as_str() && e.day.as_str() <= end.as_str() {
+                seen.push((e.logged_at, seen.len(), e.clone()));
+            }
+        }
+    }
+    seen.sort_by(|a, b| (b.0, b.1).cmp(&(a.0, a.1)));
+    // each source is looked up once; one that no longer resolves is dropped, and sources that resolve to the same food count together
+    let mut by_source: HashMap<String, Option<FoodRow>> = HashMap::new();
+    let mut rows: HashMap<String, FoodRow> = HashMap::new();
+    let mut order: Vec<String> = vec![];
+    let mut counts: HashMap<String, usize> = HashMap::new();
+    for (_, _, e) in &seen {
+        let Some(r) = by_source.entry(format!("{:?}", e.source)).or_insert_with(|| resolve(&e.source, mine, online, recipes)).clone() else { continue };
+        let n = counts.entry(r.key.clone()).or_insert(0);
+        if *n == 0 {
+            order.push(r.key.clone());
+            rows.insert(r.key.clone(), r);
+        }
+        *n += 1;
+    }
+    // `order` is newest first, so a stable sort by count keeps the newer log ahead on a tie
+    let recent: Vec<&String> = order.iter().take(HISTORY_ROWS).collect();
+    let mut rest: Vec<&String> = order.iter().filter(|k| !recent.contains(k)).collect();
+    rest.sort_by_key(|k| std::cmp::Reverse(counts[*k]));
+    Ok(History { recent: recent.into_iter().map(|k| rows[k].clone()).collect(), frequent: rest.into_iter().take(HISTORY_ROWS).map(|k| rows[k].clone()).collect() })
+}
+
+/// The row for a logged food's source today, or None when the food is gone.
+fn resolve(source: &FoodRef, mine: &[MyFood], online: &[OnlineFood], recipes: &[RecipeFood]) -> Option<FoodRow> {
+    match source {
+        FoodRef::Bundled(id) => crate::nutrition::db_foods().iter().find(|f| f.id == id).map(foods::db_row),
+        FoodRef::MyFood(name) => {
+            let name = name.trim();
+            let same = |s: &str| s.trim().eq_ignore_ascii_case(name);
+            mine.iter().find(|f| same(&f.name)).or_else(|| mine.iter().find(|f| f.aliases.split(',').any(same))).map(foods::my_row)
+        }
+        FoodRef::Off(code) => online.iter().find(|f| &f.code == code).map(foods::online_row),
+        FoodRef::Recipe(uid) => recipes.iter().find(|r| &r.uid == uid).map(foods::recipe_row),
+        FoodRef::Custom => None,
+    }
 }
 
 #[cfg(test)]
@@ -357,6 +448,86 @@ mod tests {
         add(&mut j, "2026-03-11", MealType::Lunch, e, 3).unwrap();
         let v = day_view(&mut j, "2026-03-11", "2026-03-10").unwrap();
         assert_eq!((v.slots[1].entries.len(), v.totals.calories, v.slots[1].entries[0].calories), (1, None, None));
+        let _ = fs::remove_dir_all(&d);
+    }
+
+    #[test]
+    fn quick_add_blank_macros_stay_unknown() {
+        let d = tdir("quick");
+        let mut j = Journal::open(d.clone());
+        let e = quick("", Some(250.0), None, Some(30.0), None).unwrap();
+        assert_eq!((e.name.as_str(), e.source.clone(), e.per_100g, e.amount, e.grams), ("Quick Add", FoodRef::Custom, false, 1.0, None));
+        assert_eq!(e.basis, Nutrients { calories: Some(250.0), carbs_g: Some(30.0), ..Default::default() });
+        add(&mut j, "2026-03-10", MealType::Snack, e, 1).unwrap();
+        let v = day_view(&mut j, "2026-03-10", "2026-03-10").unwrap();
+        assert_eq!((v.totals.calories, v.totals.protein, v.totals.fat, v.totals.net_carbs), (Some(250.0), None, None, Some(30.0)));
+        assert_eq!((v.slots[3].entries[0].tag, v.slots[3].entries[0].amount_text.as_str()), ("Quick Add", "Quick add"));
+        assert_eq!(quick(&"x".repeat(120), Some(1.0), None, None, None).unwrap().name.len(), 80);
+        assert_eq!(quick("  Cake  ", Some(0.0), Some(0.0), None, None).unwrap().basis.protein_g, Some(0.0), "a typed 0 stays 0");
+        assert_eq!(quick_add_warning(Some(3500.0)), Some("That is a lot of calories for one entry. Check the number."));
+        assert_eq!((quick_add_warning(Some(800.0)), quick_add_warning(None)), (None, None));
+        let _ = fs::remove_dir_all(&d);
+    }
+
+    #[test]
+    fn quick_add_needs_calories() {
+        assert_eq!(quick("Office cake", None, Some(1.0), None, None).unwrap_err(), "Enter the calories for this entry.");
+        for bad in [Some(-1.0), Some(f32::NAN), Some(f32::INFINITY)] {
+            assert_eq!(quick("x", Some(100.0), bad, None, None).unwrap_err(), "Nutrition numbers can't be negative.");
+            assert_eq!(quick("x", bad, None, None, None).unwrap_err(), "Nutrition numbers can't be negative.");
+        }
+    }
+
+    fn put(j: &mut Journal, day: &str, name: &str, at: u64) {
+        let e = NewEntry { name: name.into(), source: FoodRef::MyFood(name.into()), grams: Some(100.0), amount: 100.0, unit: "g".into(), basis: n(10.0, None, None), per_100g: true };
+        add(j, day, MealType::Snack, e, at).unwrap();
+    }
+
+    fn keys(rows: &[FoodRow]) -> Vec<String> {
+        rows.iter().map(|r| r.key.clone()).collect()
+    }
+
+    #[test]
+    fn recent_and_frequent_foods() {
+        let d = tdir("history");
+        let mut j = Journal::open(d.clone());
+        let mine: Vec<MyFood> = (1..=16).map(|i| per100(i, n(10.0, None, None))).collect();
+        for i in 1..=12 {
+            put(&mut j, "2026-11-01", &format!("Food {i}"), 100 + i);
+        }
+        // older and repeated logs make 1 and 2 frequent without changing the recent order
+        for (day, name, at) in [("2026-10-05", "Food 1", 10), ("2026-10-06", "Food 1", 11), ("2026-10-07", "Food 2", 12)] {
+            put(&mut j, day, name, at);
+        }
+        put(&mut j, "2026-09-17", "Food 16", 1); // the first day of the window
+        put(&mut j, "2026-09-16", "Food 15", 2); // one day too old
+        put(&mut j, "2026-11-16", "Food 14", 3); // after today
+        put(&mut j, "2026-11-02", "Food 13", 300);
+        j.month_mut("2026-11").unwrap().entries.last_mut().unwrap().deleted_at = Some(400);
+        put(&mut j, "2026-11-02", "Gone", 301); // no such My Food any more
+        add(&mut j, "2026-11-02", MealType::Snack, quick("Cake", Some(300.0), None, None, None).unwrap(), 302).unwrap();
+
+        let h = history(&mut j, "2026-11-15", &mine, &[], &[]).unwrap();
+        let id = |i: u64| format!("my:{i}");
+        assert_eq!(keys(&h.recent), (5..=12).rev().map(id).collect::<Vec<_>>(), "newest first, at most 8");
+        assert_eq!(keys(&h.frequent), [1, 2, 4, 3, 16].map(id), "most entries first, a tie goes to the newer log, recent foods skipped");
+        let _ = fs::remove_dir_all(&d);
+    }
+
+    #[test]
+    fn renamed_my_food_keeps_its_history() {
+        let d = tdir("renamed");
+        let mut j = Journal::open(d.clone());
+        // odd names: save_my_food sets the estimator's global My Foods, which other tests share
+        let mut lib = Default::default(); // inferred from save_my_food: the tracker never names the library type
+        crate::nutrition::save_my_food(&mut lib, MyFood { name: "Zxq whey".into(), serving_g: 31.0, ..Default::default() });
+        put(&mut j, "2026-11-10", "Zxq whey", 5);
+        let id = lib.my_foods[0].id;
+        crate::nutrition::save_my_food(&mut lib, MyFood { id, name: "Zxq vanilla whey".into(), serving_g: 31.0, ..Default::default() });
+        crate::nutrition::set_my_foods(&[]);
+        assert!(lib.my_foods[0].aliases.contains("Zxq whey"));
+        let h = history(&mut j, "2026-11-15", &lib.my_foods, &[], &[]).unwrap();
+        assert_eq!(h.recent.iter().map(|r| (r.key.clone(), r.name.clone())).collect::<Vec<_>>(), [(format!("my:{id}"), "Zxq vanilla whey".to_string())]);
         let _ = fs::remove_dir_all(&d);
     }
 }

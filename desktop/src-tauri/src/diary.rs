@@ -3,6 +3,7 @@
 
 use crate::foods::OffState;
 use crate::{mutate_journal, AppState, Shared};
+use recipe_box::foods::{self, off, FoodRow};
 use recipe_box::model::{self, MealType};
 use recipe_box::tracker::diary::{self, DayView};
 use serde::Serialize;
@@ -33,6 +34,39 @@ pub(crate) fn log(shared: &Shared, off: &OffState, day: &str, today: &str, slot:
     })
 }
 
+/// A quick add: calories, optional macros and a label. The crate checks the figures before anything is written.
+pub(crate) fn quick(shared: &Shared, day: &str, today: &str, slot: MealType, label: &str, calories: Option<f32>, protein: Option<f32>, carbs: Option<f32>, fat: Option<f32>) -> Result<Logged, String> {
+    let entry = diary::quick(label, calories, protein, carbs, fat)?;
+    let name = entry.name.clone();
+    mutate_journal(shared, |st| {
+        diary::add(&mut st.journal, day, slot, entry, model::now_secs())?;
+        Ok(Logged { view: view(st, day, today)?, name })
+    })
+}
+
+/// What the add dialog lists: recent and frequent foods for an empty box, and the ranked rows for what was typed.
+#[derive(Serialize)]
+pub(crate) struct DiaryFoods {
+    recent: Vec<FoodRow>,
+    frequent: Vec<FoodRow>,
+    rows: Vec<FoodRow>,
+    online_ready: bool,
+}
+
+/// Local only: the bundled foods, My Foods, recipes and cached online products. The online products are read first so that lock is gone before `Shared` is taken.
+pub(crate) fn foods_for(shared: &Shared, off: &OffState, q: &str, today: &str) -> Result<DiaryFoods, String> {
+    let online = crate::foods::online_foods(off, false);
+    let (mine, recipes, history) = {
+        let mut guard = shared.lock().unwrap();
+        let st = &mut *guard;
+        let recipes = crate::foods::recipe_foods(&st.lib);
+        let history = diary::history(&mut st.journal, today, &st.lib.my_foods, &online, &recipes)?;
+        (st.lib.my_foods.clone(), recipes, history)
+    };
+    let logged: Vec<String> = history.recent.iter().chain(&history.frequent).map(|r| r.key.clone()).collect();
+    Ok(DiaryFoods { rows: foods::search_with(q, &mine, &online, &recipes, &logged), online_ready: off::query_ready(q), recent: history.recent, frequent: history.frequent })
+}
+
 /// One day's meals and totals. `day` and `today` are the page's local days (`YYYY-MM-DD`).
 #[tauri::command]
 pub(crate) fn diary_day(state: tauri::State<Shared>, day: String, today: String) -> Result<DayView, String> {
@@ -42,6 +76,22 @@ pub(crate) fn diary_day(state: tauri::State<Shared>, day: String, today: String)
 #[tauri::command]
 pub(crate) fn log_food(state: tauri::State<Shared>, off: tauri::State<OffState>, day: String, today: String, slot: MealType, key: String, amount: f32, unit: String) -> Result<Logged, String> {
     log(&state, &off, &day, &today, slot, &key, amount, &unit)
+}
+
+#[tauri::command]
+pub(crate) fn quick_add(state: tauri::State<Shared>, day: String, today: String, slot: MealType, label: String, calories: Option<f32>, protein: Option<f32>, carbs: Option<f32>, fat: Option<f32>) -> Result<Logged, String> {
+    quick(&state, &day, &today, slot, &label, calories, protein, carbs, fat)
+}
+
+/// The warning to show beside a very large calorie figure, or nothing. Reads and writes nothing.
+#[tauri::command]
+pub(crate) fn quick_add_check(calories: Option<f32>) -> Result<Option<String>, String> {
+    Ok(diary::quick_add_warning(calories).map(String::from))
+}
+
+#[tauri::command]
+pub(crate) fn diary_foods(state: tauri::State<Shared>, off: tauri::State<OffState>, q: String, today: String) -> Result<DiaryFoods, String> {
+    foods_for(&state, &off, &q, &today)
 }
 
 #[cfg(test)]
@@ -107,6 +157,45 @@ mod tests {
         shared.lock().unwrap().lib.recipes.iter_mut().for_each(|r| r.nutrition = Some(Nutrients { calories: Some(99999.0), ..Default::default() }));
         assert_eq!(day_of(&shared, "2026-03-10", "2026-03-10").unwrap().totals, a.view.totals);
         assert_eq!(log(&shared, &off, "2026-03-10", "2026-03-10", MealType::Dinner, "recipe:nope", 1.0, "serving").err().as_deref(), Some("That recipe isn't in the library any more."));
+        let _ = std::fs::remove_dir_all(&d);
+    }
+
+    #[test]
+    fn quick_add_writes_only_the_journal() {
+        let d = tdir("quick");
+        let shared = with_my_food(&d);
+        let lib_before = std::fs::read(d.join("library.json")).unwrap();
+        let snaps_before = shared.lock().unwrap().store.snapshots().len();
+        let a = quick(&shared, "2026-03-10", "2026-03-10", MealType::Snack, "", Some(250.0), None, Some(30.0), None).unwrap();
+        assert_eq!((a.name.as_str(), a.view.slots[3].entries[0].tag, a.view.totals.protein, a.view.totals.calories), ("Quick Add", "Quick Add", None, Some(250.0)));
+        assert!(quick(&shared, "2026-03-10", "2026-03-10", MealType::Snack, "x", None, None, None, None).is_err());
+        assert_eq!(quick_add_check(Some(3500.0)).unwrap().as_deref(), Some("That is a lot of calories for one entry. Check the number."));
+        assert_eq!(quick_add_check(None).unwrap(), None);
+        assert!(d.join("journal").join("2026-03.json").exists());
+        assert_eq!(std::fs::read(d.join("library.json")).unwrap(), lib_before);
+        assert_eq!(shared.lock().unwrap().store.snapshots().len(), snaps_before);
+        let _ = std::fs::remove_dir_all(&d);
+    }
+
+    #[test]
+    fn diary_foods_lists_history_and_ranked_rows() {
+        let d = tdir("foods");
+        let shared = with_my_food(&d);
+        let off = OffState::new(&d);
+        let egg = foods::search("egg", &[], &[]).into_iter().find(|r| r.key.starts_with("db:")).unwrap().key;
+        log(&shared, &off, "2026-03-09", "2026-03-10", MealType::Breakfast, &egg, 100.0, "g").unwrap();
+        log(&shared, &off, "2026-03-10", "2026-03-10", MealType::Snack, "my:7", 1.0, "serving").unwrap();
+        quick(&shared, "2026-03-10", "2026-03-10", MealType::Snack, "Cake", Some(300.0), None, None, None).unwrap();
+
+        let f = foods_for(&shared, &off, "", "2026-03-10").unwrap();
+        assert_eq!(f.recent.iter().map(|r| r.key.clone()).collect::<Vec<_>>(), vec!["my:7".to_string(), egg.clone()]);
+        assert!(f.frequent.is_empty(), "everything frequent is already in recent");
+        assert!(f.rows.iter().all(|r| r.tag == "My Food"), "an empty box lists My Foods");
+        assert!(!f.online_ready);
+        let f = foods_for(&shared, &off, "egg", "2026-03-10").unwrap();
+        assert_eq!(f.rows[0].key, egg, "a food logged before leads its ties");
+        assert!(f.online_ready);
+        assert!(foods_for(&shared, &off, "egg", "nope").is_err());
         let _ = std::fs::remove_dir_all(&d);
     }
 }
