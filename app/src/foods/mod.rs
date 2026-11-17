@@ -301,7 +301,7 @@ pub(crate) fn recipe_row(r: &RecipeFood) -> FoodRow {
 // ---------------------------------------------------------------------------------------------
 // One food: units, amount, nutrients
 
-pub(crate) const GONE: &str = "That food isn't in the list any more.";
+pub const GONE: &str = "That food isn't in the list any more.";
 const BAD_UNIT: &str = "That unit doesn't work for this food.";
 const BAD_AMOUNT: &str = "Enter an amount of 0 or more.";
 

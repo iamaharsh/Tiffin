@@ -124,6 +124,44 @@ pub fn undo(j: &mut Journal, u: &DiaryUndo, now: u64) -> Result<(), String> {
     Ok(())
 }
 
+/// An entry opened as a food, for the Edit dialog and `food_amount`: units and figures come from the entry's own frozen basis, never from a live food (D-11, TRK-04).
+/// A weighed entry offers g, oz and the unit it was logged in; one with no weight (a recipe serving of unknown size, or a quick add) offers its one serving.
+pub fn entry_detail(j: &mut Journal, day: &str, uid: &str, us: bool) -> Result<foods::FoodDetail, String> {
+    let d = Day::parse(day)?;
+    let e = j.month(d.month())?.entries.iter().find(|e| e.uid == uid && e.deleted_at.is_none() && e.day == d.as_str()).ok_or(NOT_THERE)?.clone();
+    let unit = if e.unit.is_empty() { "serving".to_string() } else { e.unit.clone() };
+    let (units, per100, per_serving) = if e.per_100g {
+        let mut units = foods::portions::units(None, None, &[], us);
+        let each = e.grams.filter(|_| e.amount > 0.0).map(|g| g / e.amount).filter(|g| g.is_finite() && *g > 0.0);
+        if let (Some(grams), false) = (each, units.iter().any(|u| u.id == unit)) {
+            units.push(foods::portions::Unit { id: unit.clone(), label: format!("{} ({} g)", unit.strip_prefix("piece:").unwrap_or(&unit), foods::num1(grams)), grams });
+        }
+        (units, e.basis, None)
+    } else {
+        (vec![foods::portions::Unit { id: unit.clone(), label: "serving".into(), grams: 0.0 }], Nutrients::default(), Some(e.basis))
+    };
+    Ok(foods::FoodDetail { key: format!("entry:{}:{}", d.as_str(), e.uid), name: e.name.clone(), brand: String::new(), tag: tag_of(&e.source), online: false, suspect: false, units, unit, amount: e.amount, per100, per_serving, warning: None, note: None })
+}
+
+/// Change an entry's amount, unit and meal (D-11), measured against its own frozen basis. The basis, its kind, the source and the uid are never touched.
+pub fn edit(j: &mut Journal, day: &str, uid: &str, amount: f32, unit: &str, slot: MealType, now: u64) -> Result<(String, DiaryUndo), String> {
+    if !amount.is_finite() || amount <= 0.0 {
+        return Err(BAD_AMOUNT.into());
+    }
+    let m = foods::amount(&entry_detail(j, day, uid, false)?, Some(amount), unit, None)?;
+    let d = Day::parse(day)?;
+    let e = live_entry(j, &d, uid)?;
+    let before = e.clone();
+    e.amount = m.amount.unwrap_or(amount);
+    e.unit = unit.into();
+    if e.per_100g {
+        e.grams = m.grams;
+    }
+    e.slot = slot;
+    e.modified = now;
+    Ok((before.name.clone(), DiaryUndo { day: d.as_str().into(), before: vec![before], added: vec![] }))
+}
+
 /// What the entry holds, from its frozen basis only. Unknown stays unknown.
 pub fn entry_nutrients(e: &DiaryEntry) -> Nutrients {
     if e.per_100g {
@@ -187,7 +225,7 @@ fn tag_of(s: &FoodRef) -> &'static str {
 
 fn amount_text(e: &DiaryEntry) -> String {
     if e.source == FoodRef::Custom {
-        return "Quick add".into();
+        return if e.amount == 1.0 { "Quick add".into() } else { format!("Quick add × {}", foods::num1(e.amount)) };
     }
     let a = foods::num1(e.amount);
     if e.unit == "g" {
@@ -578,6 +616,104 @@ mod tests {
         undo(&mut j, &DiaryUndo { day: "2026-03-10".into(), before: vec![], added: vec![a, b] }, 9).unwrap();
         let left: Vec<&str> = j.month("2026-03").unwrap().entries.iter().map(|e| e.uid.as_str()).collect();
         assert_eq!(left, [keep.as_str()]);
+        let _ = fs::remove_dir_all(&d);
+    }
+
+    /// An entry logged from a My Food of 100 g servings, saved and ready to edit.
+    fn logged(j: &mut Journal, f: &MyFood, amount: f32, unit: &str) -> String {
+        log(j, "2026-03-10", MealType::Dinner, f, amount, unit)
+    }
+
+    fn the(j: &mut Journal, uid: &str) -> DiaryEntry {
+        j.month("2026-03").unwrap().entries.iter().find(|e| e.uid == uid).unwrap().clone()
+    }
+
+    #[test]
+    fn edit_keeps_the_frozen_basis() {
+        let d = tdir("edit");
+        let mut j = Journal::open(d.clone());
+        let mut f = per100(1, n(150.0, None, None));
+        let uid = logged(&mut j, &f, 100.0, "g");
+        f.per_serving.calories = Some(999.0); // the live food changes; the entry must not follow
+        let before = the(&mut j, &uid);
+        let (_, u) = edit(&mut j, "2026-03-10", &uid, 150.0, "g", MealType::Dinner, 7).unwrap();
+        let e = the(&mut j, &uid);
+        assert_eq!((e.basis, e.per_100g, e.grams, e.amount, e.source.clone()), (before.basis, true, Some(150.0), 150.0, before.source.clone()));
+        assert_eq!(day_view(&mut j, "2026-03-10", "2026-03-10").unwrap().totals.calories, Some(225.0));
+        edit(&mut j, "2026-03-10", &uid, 2.0, "oz", MealType::Dinner, 8).unwrap();
+        let g = the(&mut j, &uid).grams.unwrap();
+        assert!((g - 56.7).abs() < 0.05, "{g}");
+        // the undo of an edit puts back the old amount, unit, grams and slot
+        edit(&mut j, "2026-03-10", &uid, 3.0, "g", MealType::Snack, 9).unwrap();
+        undo(&mut j, &u, 10).unwrap();
+        let back = the(&mut j, &uid);
+        assert_eq!((back.amount, back.unit.as_str(), back.grams, back.slot), (100.0, "g", Some(100.0), MealType::Dinner));
+        let _ = fs::remove_dir_all(&d);
+    }
+
+    #[test]
+    fn entry_detail_offers_grams_oz_and_the_logged_unit() {
+        let d = tdir("detail");
+        let mut j = Journal::open(d.clone());
+        let f = MyFood { id: 3, name: "Bread".into(), serving: "1 slice".into(), serving_g: 28.0, per_serving: n(70.0, None, None), piece: "slice".into(), piece_g: 28.0, ..Default::default() };
+        let uid = logged(&mut j, &f, 2.0, "piece:slice");
+        let det = entry_detail(&mut j, "2026-03-10", &uid, false).unwrap();
+        assert_eq!(det.units.iter().map(|u| (u.id.as_str(), u.label.as_str())).collect::<Vec<_>>(), [("g", "g"), ("oz", "oz"), ("piece:slice", "slice (28 g)")]);
+        assert_eq!(det.units[2].grams, 28.0);
+        assert_eq!(det.key, format!("entry:2026-03-10:{uid}"));
+        edit(&mut j, "2026-03-10", &uid, 3.0, "piece:slice", MealType::Dinner, 5).unwrap();
+        assert_eq!(the(&mut j, &uid).grams, Some(84.0));
+        // a weightless recipe entry offers only its serving, and grams are refused
+        let soup = foods::RecipeFood { uid: "u1".into(), name: "Soup".into(), per_serving: Some(Nutrients { calories: Some(400.0), ..Default::default() }) };
+        let w = add(&mut j, "2026-03-10", MealType::Dinner, from_food(&foods::recipe_detail(&soup, None, false), 1.0, "serving").unwrap(), 6).unwrap();
+        assert_eq!(entry_detail(&mut j, "2026-03-10", &w, false).unwrap().units.iter().map(|u| u.id.as_str()).collect::<Vec<_>>(), ["serving"]);
+        edit(&mut j, "2026-03-10", &w, 2.0, "serving", MealType::Dinner, 7).unwrap();
+        assert_eq!(the(&mut j, &w).amount, 2.0);
+        assert_eq!(edit(&mut j, "2026-03-10", &w, 1.0, "g", MealType::Dinner, 8).unwrap_err(), "That unit doesn't work for this food.");
+        assert_eq!(day_view(&mut j, "2026-03-10", "2026-03-10").unwrap().slots[2].entries[1].calories, Some(800.0));
+        let _ = fs::remove_dir_all(&d);
+    }
+
+    #[test]
+    fn move_changes_only_the_meal() {
+        let d = tdir("move");
+        let mut j = Journal::open(d.clone());
+        let uid = logged(&mut j, &per100(1, n(150.0, None, None)), 120.0, "g");
+        let before = the(&mut j, &uid);
+        edit(&mut j, "2026-03-10", &uid, 120.0, "g", MealType::Lunch, 4).unwrap();
+        let after = the(&mut j, &uid);
+        assert_eq!(after.slot, MealType::Lunch);
+        assert_eq!((after.amount, after.unit.clone(), after.grams, after.basis, after.uid.clone()), (before.amount, before.unit.clone(), before.grams, before.basis, before.uid.clone()));
+        let _ = fs::remove_dir_all(&d);
+    }
+
+    #[test]
+    fn quick_add_entry_edits_its_portions_and_meal() {
+        let d = tdir("quickedit");
+        let mut j = Journal::open(d.clone());
+        let q = quick("", Some(300.0), None, Some(30.0), None).unwrap();
+        let uid = add(&mut j, "2026-03-10", MealType::Snack, q, 1).unwrap();
+        assert_eq!(entry_detail(&mut j, "2026-03-10", &uid, false).unwrap().units.iter().map(|u| u.id.as_str()).collect::<Vec<_>>(), ["serving"]);
+        edit(&mut j, "2026-03-10", &uid, 2.0, "serving", MealType::Dinner, 2).unwrap();
+        let v = day_view(&mut j, "2026-03-10", "2026-03-10").unwrap();
+        let e = &v.slots[2].entries[0];
+        assert_eq!((e.calories, e.carbs, e.amount_text.as_str(), the(&mut j, &uid).grams), (Some(600.0), Some(60.0), "Quick add × 2", None));
+        assert!(v.slots[3].entries.is_empty());
+        let _ = fs::remove_dir_all(&d);
+    }
+
+    #[test]
+    fn edit_refuses_bad_amounts_and_units() {
+        let d = tdir("editbad");
+        let mut j = Journal::open(d.clone());
+        let uid = logged(&mut j, &per100(1, n(150.0, None, None)), 100.0, "g");
+        for bad in [0.0, -1.0, f32::NAN, f32::INFINITY] {
+            assert_eq!(edit(&mut j, "2026-03-10", &uid, bad, "g", MealType::Dinner, 1).unwrap_err(), BAD_AMOUNT);
+        }
+        assert_eq!(edit(&mut j, "2026-03-10", &uid, 1.0, "cup", MealType::Dinner, 1).unwrap_err(), "That unit doesn't work for this food.");
+        assert_eq!(edit(&mut j, "2026-03-10", "nope", 1.0, "g", MealType::Dinner, 1).unwrap_err(), NOT_THERE);
+        assert!(edit(&mut j, "2026-02-30", &uid, 1.0, "g", MealType::Dinner, 1).unwrap_err().contains("isn't a valid date"));
+        assert_eq!(the(&mut j, &uid).amount, 100.0, "a refusal changes nothing");
         let _ = fs::remove_dir_all(&d);
     }
 

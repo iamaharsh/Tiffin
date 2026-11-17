@@ -149,6 +149,11 @@ pub(crate) fn detail_of(shared: &Shared, off: &OffState, key: &str, us: bool) ->
     if let Some(uid) = key.strip_prefix("recipe:") {
         return recipe_detail_in(&shared.lock().unwrap().lib, uid, us);
     }
+    // a logged entry: measured against its own frozen basis, never the live food (TRK-04)
+    if let Some(rest) = key.strip_prefix("entry:") {
+        let (day, uid) = rest.split_once(':').ok_or(foods::GONE)?;
+        return recipe_box::tracker::diary::entry_detail(&mut shared.lock().unwrap().journal, day, uid, us);
+    }
     let mine = shared.lock().unwrap().lib.my_foods.clone();
     let online = online_foods(off, true);
     foods::detail(key, &mine, &online, us)
@@ -359,6 +364,26 @@ mod tests {
         assert_eq!(saved(&shared), "me@example.com", "a refused value changes nothing");
         set_email(&shared, "   ").unwrap();
         assert_eq!(saved(&shared), "", "clearing means the next online search asks again");
+        let _ = std::fs::remove_dir_all(&d);
+    }
+
+    #[test]
+    fn entry_key_measures_against_the_frozen_basis() {
+        let d = tdir("entrykey");
+        let shared = with_my_food(&d);
+        let off = OffState::new(&d);
+        crate::diary::log(&shared, &off, "2026-03-10", "2026-03-10", model::MealType::Lunch, "my:7", 1.0, "serving").unwrap();
+        let uid = recipe_box::tracker::diary::day_view(&mut shared.lock().unwrap().journal, "2026-03-10", "2026-03-10").unwrap().slots[1].entries[0].uid.clone();
+        // the live My Food is edited afterwards; the entry keeps what it was logged with
+        shared.lock().unwrap().lib.my_foods[0].per_serving.calories = Some(999.0);
+        let key = format!("entry:2026-03-10:{uid}");
+        let det = detail_of(&shared, &off, &key, false).unwrap();
+        assert_eq!(det.units.iter().map(|u| u.id.as_str()).collect::<Vec<_>>(), ["g", "oz", "serving"]);
+        let m = amount_of(&shared, &off, &key, Some(62.0), "g", None).unwrap();
+        assert_eq!((m.grams, m.nutrients.calories), (Some(62.0), Some(240.0)), "62 g of the frozen 120 kcal per 31 g");
+        assert_eq!(detail_of(&shared, &off, "entry:nope", false).unwrap_err(), "That food isn't in the list any more.");
+        assert!(detail_of(&shared, &off, "entry:2026-02-30:x", false).unwrap_err().contains("isn't a valid date"));
+        assert_eq!(detail_of(&shared, &off, "entry:2026-03-10:nope", false).unwrap_err(), "That entry isn't in the diary any more.");
         let _ = std::fs::remove_dir_all(&d);
     }
 

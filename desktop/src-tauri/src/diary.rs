@@ -125,6 +125,20 @@ pub(crate) fn undo_last(shared: &Shared, day: &str, today: &str) -> Result<Undon
     })
 }
 
+/// Change an entry's amount, unit and meal against its frozen basis, and keep the undo.
+pub(crate) fn change(shared: &Shared, day: &str, today: &str, uid: &str, amount: f32, unit: &str, slot: MealType) -> Result<Changed, String> {
+    mutate_journal(shared, |st| {
+        let (name, u) = diary::edit(&mut st.journal, day, uid, amount, unit, slot, model::now_secs())?;
+        st.journal.set_undo(u);
+        Ok(Changed { view: view(st, day, today)?, name })
+    })
+}
+
+#[tauri::command]
+pub(crate) fn edit_entry(state: tauri::State<Shared>, day: String, today: String, uid: String, amount: f32, unit: String, slot: MealType) -> Result<Changed, String> {
+    change(&state, &day, &today, &uid, amount, &unit, slot)
+}
+
 #[tauri::command]
 pub(crate) fn delete_entry(state: tauri::State<Shared>, day: String, today: String, uid: String) -> Result<Changed, String> {
     remove(&state, &day, &today, &uid)
@@ -249,6 +263,21 @@ mod tests {
         assert!(ids.len() == 2 && ids.contains(&uid));
         assert_eq!(undo_last(&shared, "2026-03-10", "2026-03-10").err().as_deref(), Some("Undo isn't available after another change."));
         assert_eq!(lib_bytes(&d), lib_before);
+        let _ = std::fs::remove_dir_all(&d);
+    }
+
+    #[test]
+    fn edit_then_undo_restores_amount_and_meal() {
+        let d = tdir("edit");
+        let shared = with_my_food(&d);
+        let off = OffState::new(&d);
+        let a = log(&shared, &off, "2026-03-10", "2026-03-10", MealType::Lunch, "my:7", 1.0, "serving").unwrap();
+        let uid = a.view.slots[1].entries[0].uid.clone();
+        let c = change(&shared, "2026-03-10", "2026-03-10", &uid, 2.0, "serving", MealType::Dinner).unwrap();
+        assert_eq!((c.view.slots[1].entries.len(), c.view.slots[2].entries[0].calories), (0, Some(240.0)));
+        assert_eq!(change(&shared, "2026-03-10", "2026-03-10", &uid, 0.0, "serving", MealType::Dinner).err().as_deref(), Some("Enter an amount above 0."));
+        let u = undo_last(&shared, "2026-03-10", "2026-03-10").unwrap();
+        assert_eq!((u.view.slots[1].entries[0].calories, u.view.slots[1].entries[0].amount_text.as_str(), u.view.slots[2].entries.len()), (Some(120.0), "1 serving (31 g)", 0));
         let _ = std::fs::remove_dir_all(&d);
     }
 

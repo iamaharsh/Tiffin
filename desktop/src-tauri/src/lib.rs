@@ -887,6 +887,7 @@ pub fn run() {
             diary::quick_add,
             diary::quick_add_check,
             diary::diary_foods,
+            diary::edit_entry,
             diary::delete_entry,
             diary::undo_diary,
         ])
