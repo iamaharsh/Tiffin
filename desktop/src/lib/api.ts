@@ -45,7 +45,8 @@ export type Draft = {
 export type Section = 'recipes' | 'browser' | 'groceries' | 'pantry' | 'foods' | 'diary' | 'meals' | 'menus' | 'settings';
 export type Units = 'original' | 'metric' | 'us';
 
-export const overview = () => invoke<Overview>('overview');
+// the local day, so the Meals planner's Today is the diary's today
+export const overview = () => invoke<Overview>('overview', { today: localDay() });
 export const list = (view: string, search: string, sort: number) => invoke<Card[]>('list', { view, search, sort });
 export const recipe = (id: number, scale: number, units: Units) => invoke<Detail>('recipe', { id, scale, units });
 export const setFavorite = (id: number, on: boolean) => invoke<void>('set_favorite', { id, on });

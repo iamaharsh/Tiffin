@@ -421,6 +421,30 @@ mod tests {
         let _ = std::fs::remove_dir_all(&d);
     }
 
+    /// The planner's Today (what MealDialog stores as Meal.day) is the diary's local day, not the UTC day (CR-01).
+    #[test]
+    fn planner_today_is_the_diary_local_day() {
+        let d = tdir("planner-day");
+        let shared = with_my_food(&d);
+        let utc = model::days_from_civil(2026, 11, 14) as i64 * 86400 + 4 * 3600 + 30 * 60;
+        let local = recipe_box::tracker::day::local_day(utc, -300);
+        assert_eq!(local.as_str(), "2026-11-13");
+        let planner = crate::overview_of(&shared.lock().unwrap(), local.as_str()).unwrap().today;
+        assert_eq!(planner, model::days_from_civil(2026, 11, 13));
+        assert_ne!(planner, utc.div_euclid(86400) as i32, "the UTC day is already the 14th");
+        {
+            let mut st = shared.lock().unwrap();
+            let a = st.lib.recipes.iter().find(|r| r.nutrition.is_some_and(|n| n.calories.is_some()) && !r.uid.is_empty()).cloned().unwrap();
+            st.lib.meals = vec![model::Meal { id: 201, day: planner, kind: MealType::Lunch, recipe_id: Some(a.id), ..Default::default() }];
+        }
+        let listed = planned_for(&shared, local.as_str()).unwrap();
+        assert_eq!(listed.iter().map(|p| (p.meal_id, p.loggable)).collect::<Vec<_>>(), [(201, true)]);
+        let r = log_planned_in(&shared, local.as_str(), &[Pick { meal_id: 201, servings: 1.0 }]).unwrap();
+        assert_eq!((r.count, r.view.day.as_str(), r.view.slots[1].entries.len()), (1, "2026-11-13", 1));
+        assert_eq!(shared.lock().unwrap().journal.month("2026-11").unwrap().entries.len(), 1);
+        let _ = std::fs::remove_dir_all(&d);
+    }
+
     #[test]
     fn log_planned_refuses_bad_picks() {
         let d = tdir("planned-bad");

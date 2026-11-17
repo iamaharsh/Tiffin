@@ -51,7 +51,7 @@ struct Overview {
     pinned: Vec<Pinned>,
     /// grocery list names, for "Add to Grocery List"
     lists: Vec<String>,
-    /// days since 1970-01-01, for the meal plan
+    /// the viewer's local calendar day as days since 1970-01-01, the number the diary compares Meal.day with (never `model::today()`, the UTC day)
     today: i32,
     /// why the library can't be changed right now (damaged file); shown as a permanent banner
     locked: Option<String>,
@@ -232,8 +232,11 @@ fn card(lib: &Library, r: &Recipe) -> Card {
 }
 
 #[tauri::command]
-fn overview(state: tauri::State<Shared>) -> Overview {
-    let s = state.lock().unwrap();
+fn overview(state: tauri::State<Shared>, today: String) -> Result<Overview, String> {
+    overview_of(&state.lock().unwrap(), &today)
+}
+
+fn overview_of(s: &AppState, today: &str) -> Result<Overview, String> {
     let live: Vec<&Recipe> = s.lib.recipes.iter().filter(|r| !r.in_trash).collect();
     let mut paths = s.lib.categories.clone();
     paths.sort_by_key(|p| p.to_lowercase());
@@ -248,7 +251,7 @@ fn overview(state: tauri::State<Shared>) -> Overview {
         })
         .collect();
     let n = |f: &dyn Fn(&Recipe) -> bool| live.iter().filter(|r| f(r)).count();
-    Overview {
+    Ok(Overview {
         sort: s.lib.settings.recipe_sort,
         categories,
         counts: [
@@ -261,9 +264,9 @@ fn overview(state: tauri::State<Shared>) -> Overview {
         ],
         pinned: live.iter().filter(|r| r.pinned).map(|r| Pinned { id: r.id, name: r.name.clone() }).collect(),
         lists: s.lib.grocery_lists.iter().map(|l| l.name.clone()).collect(),
-        today: model::today(),
+        today: tracker::diary::day_number(today)?,
         locked: s.store.problem.as_ref().map(|p| p.banner()),
-    }
+    })
 }
 
 /// `view`: all | recent | top | favorites | uncategorized | trash | cat:<path>.
