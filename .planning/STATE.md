@@ -24,7 +24,7 @@ progress:
 See: .planning/PROJECT.md (updated 2026-11-17)
 
 **Core value:** Your recipe library and food diary are never lost or silently corrupted, and logging what you ate gives correct calories and macros against a target that fits your goals.
-**Current focus:** Phase 2 — Tracker Data and Food Database (verification after 02.1 closed its UAT gaps)
+**Current focus:** Phase 3 — Food Diary
 
 ## Current Position
 
@@ -158,6 +158,8 @@ Recent decisions affecting current work:
 ### Blockers/Concerns
 
 - [Phase 1] the data folder `%APPDATA%\RecipeBox\` must not be renamed through the Tiffin rebrand
+- [Phase 2] review 08-WR-01: a My Food with no serving weight counts as a known zero; fix before diary logging (Phase 3)
+- [Phase 2] re-review warnings WR-01 (Segmented spring snaps), WR-02 (half-failed inbox move imports twice), WR-03 (barcode lookup follows redirects with the contact email) open in 02-REVIEW-DISPOSITION.md
 - [Phase 1] labels::open_food_facts still uses its own ureq call (accepted risk T-01-15); move it onto the shared download() in Phase 5 (05-01)
 - [Resolved 2026-11-14] Phase 2: the owner gave the Open Food Facts User-Agent contact address: harshb123456@outlook.com
 - [Phase 2, decided 2026-11-15] TRK-03 vs recipe estimates: the owner chose to carry unknown through recipe totals (an unknown fiber, sugar or sodium is never summed as 0). Done in 02-08 (2026-11-15); Phase 2 needs re-verification of TRK-03.
@@ -181,6 +183,6 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-11-17T06:48:20.682Z
-Stopped at: Phase 02 complete, ready to execute Phase 03
+Last session: 2026-11-17
+Stopped at: Phase 2 complete (re-verified after 02.1), ready to execute Phase 3
 Resume file: None

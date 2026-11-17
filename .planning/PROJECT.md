@@ -32,12 +32,13 @@ Your recipe library and food diary are never lost or silently corrupted. Logging
 - ✓ The app looks and installs as Tiffin (icon, palette, lockup in Settings › About, Light / Dark / Follow Windows choice); `%APPDATA%\RecipeBox` stays put and the Documents folders move to Tiffin names without losing a file — Phase 02.1
 - ✓ Self-update from signed GitHub Releases with a snapshot first and an unsaved-edit guard; the release feed links straight to the installer — Phase 02.1 (the wrong-key refusal is not yet tested: backlog 999.1)
 - ✓ Segmented sort control on Recipes and Pantry — Phase 02.1
+- ✓ Tracker storage kept apart from the library (monthly files plus profile, atomic saves, local-day dates); backups carry it and it stays out of folder sync — Phase 2
+- ✓ Search a bundled offline food database (USDA + Canadian, about 18k foods, typo-tolerant) and branded foods online via Open Food Facts on demand; units limited to what a food supports; custom foods by hand; unknown nutrients stay unknown — Phase 2
 
 ### Active
 
 **Health and calorie tracking (desktop)**
 - [ ] Daily food diary split into Breakfast, Lunch, Dinner and Snacks
-- [ ] Search a large food database (bundled USDA + Canadian generic foods offline, branded foods online via Open Food Facts)
 - [ ] Log a food with a portion in grams, ounces, cups or servings; calories and macros recalculate instantly
 - [ ] Log a serving of one of the user's own recipes, or a My Food, into the diary
 - [ ] Daily totals for calories, protein, carbs and fat against targets
@@ -114,4 +115,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-11-17 after Phase 02.1*
+*Last updated: 2026-11-17 after Phase 2*
