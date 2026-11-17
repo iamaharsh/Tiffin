@@ -165,10 +165,17 @@ Plans:
 **Research**: Not needed. Frozen-snapshot entries and the command shape are specified in the research ARCHITECTURE.md.
 
 Plans:
+**Wave 1**
 - [x] 03-01-PLAN.md — (wave 1) Diary logging in the crate and commands: entries frozen at log time (database foods, My Foods, recipes by servings or grams, quick add), `DayView` totals that carry unknowns with D-16 net carbs, recent and frequent foods, recipes in search; the shell sends the local day
+
+**Wave 2** *(blocked on Wave 1 completion)*
 - [x] 03-02-PLAN.md — (wave 2) Edits and speed rules in the crate and commands: failed writes leave the diary as on disk, delete, edit and move with one-level undo, copy a day or a meal, mark a day complete (`JOURNAL_FORMAT` 2), log today's planned meals as one batch
 - [x] 03-03-PLAN.md — (wave 2, beside 03-02) Diary page and Add Food dialog: meal sections, sticky summary, day navigation and date picker, add foods, My Foods, recipes and quick add in one dialog session, Recent and Frequent before typing
+
+**Wave 3** *(blocked on Wave 2 completion)*
 - [x] 03-04-PLAN.md — (wave 3) On the page: delete with undo and Ctrl+Z, Edit Entry (amount, unit, meal), Copy Yesterday and Copy to Today, Mark Day Complete, Log Today's Planned Meals
+
+**Wave 4** *(blocked on Wave 3 completion)*
 - [ ] 03-05-PLAN.md — (wave 4, gap closure CR-01 / DIARY-10) The Meals planner's Today becomes the diary's local day: `overview` takes the local day from the webview; tests cover the local day behind UTC, ahead of it and across a year end; saved `Meal.day` values are left as stored
 
 ### Phase 4: Targets, Exercise and Body
