@@ -112,7 +112,7 @@ Plans:
   3. When a newer signed release is on GitHub, the app says so on launch and installs it only after the user agrees. An unsigned or tampered update is refused, and no network or update failure blocks the app. A library snapshot is taken before an update installs.
   4. The Recipes and Pantry sort controls look like part of the app (not a default browser select), work with the keyboard and a screen reader, and keep their current sort behaviour.
   5. Saving a My Food whose name already exists shows the warning under Name with focus on Name (02-UAT test 8). The window is never see-through while the app loads (G-02-11).
-**Plans:** 15/17 plans executed
+**Plans:** 16/17 plans executed
 
 Plans:
 **Wave 1**
@@ -146,7 +146,7 @@ Plans:
 - [x] 02.1-14-PLAN.md (wave 7, gap closure, after 02.1-13): version 0.2.1, the full local gate (tests, checks, tauri build, self-test), a code-only fast-forward push to the private repo iamaharsh/Tiffin and the annotated tag v0.2.1; the owner checks Actions and Releases
 
 **Gap closure 2** *(from 02.1-UAT.md tests 6 and 8, G-02.1-6 and G-02.1-8)*
-- [ ] 02.1-15-PLAN.md (wave 8, gap closure G-02.1-6): release.yml rewrites latest.json after tauri-action to the direct releases/download link (desktop/tools/direct-feed-urls.mjs, gh release upload --clobber) and fails the run otherwise; the published v0.2.1 feed is replaced only after the owner approves (checkpoint)
+- [x] 02.1-15-PLAN.md (wave 8, gap closure G-02.1-6): release.yml rewrites latest.json after tauri-action to the direct releases/download link (desktop/tools/direct-feed-urls.mjs, gh release upload --clobber) and fails the run otherwise; the published v0.2.1 feed is replaced only after the owner approves (checkpoint)
 - [x] 02.1-16-PLAN.md (wave 8, gap closure G-02.1-8): Settings › Appearance offers Follow Windows / Light / Dark, remembered on this PC, applied before first paint, with the title bar, Mica and the About lockup following (theme.ts, one dark block under data-theme, core:window:allow-set-theme)
 - [ ] 02.1-17-PLAN.md (wave 9, gap closure G-02.1-8, after 02.1-16): the sidebar goes back to its look before the lockup (About keeps it), DESIGN.md and BRAND-02/03 match what ships, and both UI reviewers check the changed UI
 
