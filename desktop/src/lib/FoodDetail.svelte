@@ -209,7 +209,7 @@
     font-size: 14.5px;
     outline: none;
   }
-  .field input.num { font-size: 16px; font-family: var(--font-label); }
+  .field input.num { font-size: 14.5px; font-weight: 600; font-family: var(--font-label); }
   .field input:focus, .field select:focus { box-shadow: 0 0 0 3px var(--focus), inset 0 0 0 1px var(--accent); }
 
   .weight { display: flex; align-items: center; gap: 8px; margin: -4px 0 0; }

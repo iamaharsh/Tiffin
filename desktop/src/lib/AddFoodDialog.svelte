@@ -21,9 +21,9 @@
     onerror: (m: string) => void;
   } = $props();
 
-  let added = $state('');
   let failure = $state('');
   let busy = false;
+  let search: { clear: () => void; confirm: (text: string) => void; escape: () => boolean } | undefined = $state();
 
   async function addFood(d: Info) {
     if (busy) return;
@@ -31,12 +31,13 @@
     failure = '';
     try {
       const r = await api.logFood(day, today, slot, d.key, d.amount, d.unit);
-      added = `Added ${r.name} to ${label}`;
       onlogged(r.view, r.name);
+      // the next food starts from a clean, focused search; the status line says what went in
+      search?.clear();
+      search?.confirm(`Added ${r.name} to ${label}`);
     } catch (e) {
       // the toast sits behind a modal, so the notice is inline
       failure = `Couldn't save that change: ${api.reason(e)}. Your diary is unchanged, so try again.`;
-      added = '';
       onfailed?.();
     } finally {
       busy = false;
@@ -48,9 +49,9 @@
   <button type="button" class="btn primary" onclick={() => addFood(d)}>Add to {label}</button>
 {/snippet}
 
-<Dialog wide title="Add Food to {label}" {onclose}>
-  <FoodSearch {us} {onerror} actions={add} />
-  <p class="added fine" role="status" aria-live="polite">{#if added}<Icon name="check" size={16} />{added}{/if}</p>
+<!-- Esc undoes typed text, then a stacked detail, and only then closes; a click outside and Done Adding close at once -->
+<Dialog large title="Add Food to {label}" {onclose} oncancel={() => { if (!search?.escape()) onclose(); }}>
+  <FoodSearch bind:this={search} layout="dialog" {today} {us} {onerror} actions={add} onenter={addFood} />
   {#if failure}
     <p class="notice" role="alert"><Icon name="warn" size={16} />{failure}</p>
   {/if}
@@ -60,8 +61,6 @@
 </Dialog>
 
 <style>
-  .added { display: flex; align-items: center; gap: 8px; min-height: 24px; margin: 0; font-size: 13px; line-height: 1.4; color: var(--ink-2); }
-  .added :global(svg) { flex: none; color: var(--ok); }
   .notice { display: flex; align-items: flex-start; gap: 8px; margin: 0; padding: 8px 16px; border-radius: 9px; background: var(--warn-wash); color: var(--warn); }
   .notice :global(svg) { flex: none; margin-top: 4px; }
 </style>

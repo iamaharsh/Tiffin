@@ -183,7 +183,7 @@ export type FoodRow = { key: string; name: string; brand: string; tag: FoodTag; 
 export type OnlineStatus = 'ok' | 'empty' | 'offline' | 'slow' | 'limited' | 'wait' | 'needs_email';
 export type OnlineResult = { status: OnlineStatus; retry_in: number; added: number; rows: FoodRow[] };
 export type Unit = { id: string; label: string; grams: number };
-export type FoodDetail = { key: string; name: string; brand: string; tag: FoodTag; online: boolean; suspect: boolean; units: Unit[]; unit: string; amount: number };
+export type FoodDetail = { key: string; name: string; brand: string; tag: FoodTag; online: boolean; suspect: boolean; units: Unit[]; unit: string; amount: number; warning: string | null; note: string | null };
 export type Amount = { amount: number | null; grams: number | null; nutrients: Nutrients };
 export type FoodPreview = { per100: Nutrients | null; heavy: boolean; dense: boolean; problem: { field: string; message: string } | null };
 /** `online_ready` is the crate's rule for when Search Online may be pressed. */
@@ -213,6 +213,12 @@ export const diaryDay = (day: string, today: string) => invoke<DayView>('diary_d
 /** A crate message ready to sit inside a sentence: its final period dropped so the line never ends a clause with "..". */
 export const reason = (e: unknown) => String(e).replace(/\.+$/, '');
 export const logFood = (day: string, today: string, slot: MealType, key: string, amount: number, unit: string) => invoke<Logged>('log_food', { day, today, slot, key, amount, unit });
+export type DiaryFoods = { recent: FoodRow[]; frequent: FoodRow[]; rows: FoodRow[]; online_ready: boolean };
+/** The Add Food dialog's search: recent and frequent foods when `q` is empty, else one ranked list (local only). */
+export const diaryFoods = (q: string, today: string) => invoke<DiaryFoods>('diary_foods', { q, today });
+export const quickAdd = (day: string, today: string, slot: MealType, label: string, calories: number | null, protein: number | null, carbs: number | null, fat: number | null) => invoke<Logged>('quick_add', { day, today, slot, label, calories, protein, carbs, fat });
+/** A sentence when the calories look too large to be right (never blocks the add), else null. */
+export const quickAddCheck = (calories: number | null) => invoke<string | null>('quick_add_check', { calories });
 
 // ---- menus ----
 export type MenuEntry = { day: number; kind: MealType; recipe_id: number | null; name: string };

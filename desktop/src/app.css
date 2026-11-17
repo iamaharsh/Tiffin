@@ -52,6 +52,10 @@
   --warn: #8a5700;
   --warn-wash: #fbebcb;
 
+  /* text on an accent or danger fill, and the hairline under it */
+  --on-accent: #ffffff;
+  --btn-edge: rgba(0, 0, 0, 0.15);
+
   /* section tiles (white icon on top) */
   --tile-recipes: #e4572e;
   --tile-browser: #2f7de1;
@@ -60,6 +64,7 @@
   --tile-foods: #6a9a1f;
   --tile-meals: #8e5bd9;
   --tile-menus: #d6336c;
+  --tile-diary: #0F9AB8;
 
   /* macros */
   --protein: #2f7de1;
@@ -151,6 +156,33 @@ button {
   padding: 0;
   cursor: default;
 }
+
+/* The shared button, written once: secondary by default, .primary and .danger filled, .ghost text only.
+   A component with its own .btn keeps it (scoped rules win). */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 84px;
+  height: 34px;
+  padding: 0 16px;
+  border-radius: 9px;
+  font-size: 14.5px;
+  font-weight: 600;
+  background: var(--well);
+  color: var(--ink);
+  box-shadow: inset 0 0 0 1px var(--rule);
+  transition: background-color 120ms ease-out, transform 100ms ease-out;
+}
+.btn:hover { background: var(--rule); }
+.btn:active { transform: scale(0.97); }
+.btn.primary { background: var(--accent); color: var(--on-accent); box-shadow: inset 0 -1px 0 var(--btn-edge); }
+.btn.primary:hover { background: var(--accent-press); }
+.btn.danger { background: var(--heart); color: var(--on-accent); box-shadow: none; }
+.btn.ghost { min-width: 0; background: none; color: var(--accent-text); box-shadow: none; }
+.btn.ghost:hover { background: none; text-decoration: underline; }
+.btn:disabled { opacity: 0.5; transform: none; }
 
 :focus-visible {
   outline: 2px solid var(--focus-ring);
