@@ -210,6 +210,8 @@ export type Logged = { view: DayView; name: string };
 /** The local calendar day, `YYYY-MM-DD`; never the UTC ISO string (TRK-02). */
 export const localDay = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 export const diaryDay = (day: string, today: string) => invoke<DayView>('diary_day', { day, today });
+/** A crate message ready to sit inside a sentence: its final period dropped so the line never ends a clause with "..". */
+export const reason = (e: unknown) => String(e).replace(/\.+$/, '');
 export const logFood = (day: string, today: string, slot: MealType, key: string, amount: number, unit: string) => invoke<Logged>('log_food', { day, today, slot, key, amount, unit });
 
 // ---- menus ----

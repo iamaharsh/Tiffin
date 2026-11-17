@@ -1,0 +1,212 @@
+<script lang="ts">
+  import { untrack } from 'svelte';
+  import Icon from './Icon.svelte';
+  import SourceTag from './SourceTag.svelte';
+  import AddFoodDialog from './AddFoodDialog.svelte';
+  import * as api from './api';
+  import type { DayView, MealType, Totals } from './api';
+
+  // One scrolling day: four meals, a summary bar that stays in view. The page does no nutrition
+  // maths; every figure is printed as the crate returned it.
+  let { units, onerror, onnote }: {
+    units: 'metric' | 'us';
+    onerror: (m: string) => void;
+    /** 03-04 adds undo and copy messages */
+    onnote: (m: string, action?: { label: string; run: () => void } | null) => void;
+  } = $props();
+
+  // the page opens on today every time the section opens: a stale day is how food lands on the wrong date
+  const start = api.localDay();
+  let today = $state(start);
+  let day = $state(start);
+  let view: DayView | null = $state(null);
+  let busy = $state(false);
+  let seq = 0;
+  /** the meal whose Add Food dialog is open, and the button to give focus back to */
+  let adding: { slot: MealType; label: string; opener: HTMLElement } | null = $state(null);
+
+  async function load() {
+    const mine = ++seq; // a slower older answer never replaces a newer one
+    busy = true;
+    try {
+      const v = await api.diaryDay(day, today);
+      if (mine === seq) view = v;
+    } catch (e) {
+      onerror(String(e));
+    } finally {
+      if (mine === seq) busy = false;
+    }
+  }
+  $effect(() => {
+    day; today;
+    untrack(load);
+  });
+
+  // the date is built from the day key's own parts, never parsed as a date string (that is UTC)
+  const dateText = $derived.by(() => {
+    const [y, m, d] = day.split('-').map(Number);
+    const opts: Intl.DateTimeFormatOptions = { weekday: 'short', month: 'short', day: 'numeric' };
+    if (y !== Number(today.slice(0, 4))) opts.year = 'numeric';
+    return new Date(y, m - 1, d).toLocaleDateString(undefined, opts);
+  });
+
+  const NET_HINT = "Carbs minus fiber. A food that doesn't report fiber counts as 0 fiber here.";
+  const cells: { key: keyof Totals; label: string; unit: string; nutrient: string; dot?: 'p' | 'c' | 'f' }[] = [
+    { key: 'calories', label: 'Calories', unit: 'kcal', nutrient: 'calories' },
+    { key: 'protein', label: 'Protein', unit: 'g', nutrient: 'protein', dot: 'p' },
+    { key: 'carbs', label: 'Carbs', unit: 'g', nutrient: 'carbs', dot: 'c' },
+    { key: 'fat', label: 'Fat', unit: 'g', nutrient: 'fat', dot: 'f' },
+    { key: 'fiber', label: 'Fiber', unit: 'g', nutrient: 'fiber' },
+    { key: 'net_carbs', label: 'Net Carbs', unit: 'g', nutrient: 'carbs' },
+  ];
+
+  function openAdd(s: { slot: MealType; label: string }, opener: HTMLElement) {
+    adding = { slot: s.slot, label: s.label, opener };
+  }
+  function closeAdd() {
+    const back = adding?.opener;
+    adding = null;
+    queueMicrotask(() => back?.focus());
+  }
+</script>
+
+{#snippet val(x: number | null, said: string)}{#if x == null}<span aria-hidden="true">–</span><span class="sr">{said}</span>{:else}{x}{/if}{/snippet}
+{#snippet macros(t: { protein: number | null; carbs: number | null; fat: number | null }, said: string)}
+  <span class="m"><i class="dot p" aria-hidden="true"></i><span class="caps">P</span> <span class="num">{@render val(t.protein, said)}</span></span>
+  <span class="m"><i class="dot c" aria-hidden="true"></i><span class="caps">C</span> <span class="num">{@render val(t.carbs, said)}</span></span>
+  <span class="m"><i class="dot f" aria-hidden="true"></i><span class="caps">F</span> <span class="num">{@render val(t.fat, said)}</span></span>
+{/snippet}
+
+<div class="diary">
+  <div class="head">
+    <header class="nav">
+      <button type="button" class="arrow" aria-label="Previous day" title="Previous day (Alt+Left)" onclick={() => view && (day = view.prev)}><Icon name="back" size={18} /></button>
+      <button type="button" class="arrow flip" aria-label="Next day" title="Next day (Alt+Right)" onclick={() => view && (day = view.next)}><Icon name="back" size={18} /></button>
+      <h1>{dateText}</h1>
+    </header>
+
+    {#if view}
+      <div class="bar" role="group" aria-label="Day totals">
+        {#each cells as c (c.key)}
+          {@const v = view.totals[c.key]}
+          <div class="cell" class:cal={c.key === 'calories'} title={v == null ? `At least one food here doesn't report ${c.nutrient}.` : undefined}>
+            <span class="lab caps" title={c.key === 'net_carbs' ? NET_HINT : undefined} aria-describedby={c.key === 'net_carbs' ? 'net-hint' : undefined}>
+              {#if c.dot}<i class="dot {c.dot}" aria-hidden="true"></i>{/if}{c.label}
+            </span>
+            <span class="fig"><span class="num">{@render val(v, 'not reported for some foods')}</span>{#if v != null}<span class="unit"> {c.unit}</span>{/if}</span>
+          </div>
+        {/each}
+        <span id="net-hint" class="sr">{NET_HINT}</span>
+      </div>
+    {/if}
+  </div>
+
+  <div class="content" aria-busy={busy}>
+    {#if view}
+      {#if view.slots.every((s) => !s.entries.length)}
+        <p class="empty">Nothing logged for this day yet.</p>
+      {/if}
+      <div class="meals">
+        {#each view.slots as s (s.slot)}
+          <section aria-labelledby="meal-{s.slot}">
+            <div class="mhead">
+              <h2 id="meal-{s.slot}" class="caps">{s.label}</h2>
+              {#if s.entries.length}
+                <p class="sub">
+                  <span class="kcal"><span class="num">{@render val(s.totals.calories, 'not reported for some foods')}</span> kcal</span>
+                  <span class="macros fine">{@render macros(s.totals, 'not reported for some foods')}</span>
+                </p>
+              {/if}
+              <button type="button" class="btn ghost add" onclick={(e) => openAdd(s, e.currentTarget)}>
+                <Icon name="plus" size={16} />Add Food<span class="sr"> to {s.label}</span>
+              </button>
+            </div>
+            {#if s.entries.length}
+              <ul class="entries">
+                {#each s.entries as e (e.uid)}
+                  <li class="entry">
+                    <span class="l1">
+                      <span class="name" title={e.name}>{e.name}</span>
+                      <SourceTag tag={e.tag} />
+                      <span class="kc"><span class="num">{@render val(e.calories, 'not reported')}</span> <span class="fine">kcal</span></span>
+                    </span>
+                    <span class="l2 fine">
+                      <span>{e.amount_text}</span>
+                      {@render macros(e, 'not reported')}
+                    </span>
+                  </li>
+                {/each}
+              </ul>
+            {:else}
+              <p class="none">Nothing in {s.label} yet.</p>
+            {/if}
+          </section>
+        {/each}
+      </div>
+    {/if}
+  </div>
+</div>
+
+{#if adding && view}
+  <AddFoodDialog
+    {day}
+    {today}
+    slot={adding.slot}
+    label={adding.label}
+    us={units === 'us'}
+    onclose={closeAdd}
+    onlogged={(v) => { seq++; busy = false; view = v; }}
+    onfailed={load}
+    {onerror}
+  />
+{/if}
+
+<style>
+  .diary { max-width: 840px; margin: 0 auto; padding: 0 32px 64px; font-size: 14.5px; line-height: 1.45; }
+  .fine { font-size: 13px; line-height: 1.4; color: var(--ink-2); }
+  .head {
+    position: sticky;
+    top: 0;
+    z-index: 4;
+    margin: 0 -32px;
+    padding: 0 32px 8px;
+    background: var(--toolbar);
+    backdrop-filter: blur(20px) saturate(170%);
+  }
+  .nav { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 4px; min-height: 64px; }
+  .arrow { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 9px; color: var(--ink-2); }
+  .arrow:hover { background: var(--well); color: var(--ink); }
+  .flip :global(svg) { transform: scaleX(-1); }
+  h1 { margin: 0 8px; font: 700 24px var(--font-display); letter-spacing: -0.018em; color: color-mix(in srgb, var(--tile-diary), var(--ink) 35%); }
+
+  .bar { display: flex; gap: 16px; padding: 16px 24px; border-radius: 14px; background: var(--card); box-shadow: var(--shadow-card), inset 0 0 0 1px var(--rule); }
+  .cell { flex: 1 1 88px; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+  .cell.cal { flex: 1.4 1 128px; }
+  .lab { display: flex; align-items: center; gap: 4px; font-size: 13px; line-height: 1.4; color: var(--ink-2); white-space: nowrap; }
+  .fig { display: block; font-size: 21px; line-height: 1.2; white-space: nowrap; }
+  .cal .fig { font-size: 26px; line-height: 1.1; }
+  .unit { font-size: 13px; color: var(--ink-2); }
+  .dot { width: 8px; height: 8px; border-radius: 50%; flex: none; }
+  .dot.p { background: var(--protein); }
+  .dot.c { background: var(--carbs); }
+  .dot.f { background: var(--fat); }
+
+  .empty { margin: 24px 0 0; padding: 16px 24px; border-radius: 14px; background: var(--well); color: var(--ink-2); }
+  .meals { display: flex; flex-direction: column; gap: 24px; margin-top: 24px; }
+  .mhead { display: flex; align-items: center; gap: 16px; min-height: 48px; }
+  .mhead h2 { margin: 0; font-size: 14.5px; color: var(--ink); }
+  .sub { flex: 1; display: flex; align-items: baseline; justify-content: flex-end; flex-wrap: wrap; gap: 4px 16px; min-width: 0; margin: 0; }
+  .kcal { font-weight: 600; }
+  .macros { display: inline-flex; align-items: center; gap: 8px; }
+  .add { margin-left: auto; }
+  .m { display: inline-flex; align-items: center; gap: 4px; }
+
+  .entries { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--rule); }
+  .entry { display: flex; flex-direction: column; justify-content: center; gap: 4px; min-height: 56px; padding: 8px 16px; border-bottom: 1px solid var(--rule); }
+  .l1 { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .name { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+  .kc { flex: none; font-weight: 600; }
+  .kc .fine { font-weight: 400; }
+  .l2 { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; }
+  .none { display: flex; align-items: center; min-height: 48px; margin: 0; padding: 0 16px; font-size: 13px; line-height: 1.4; color: var(--ink-3); border-top: 1px solid var(--rule); }
+</style>

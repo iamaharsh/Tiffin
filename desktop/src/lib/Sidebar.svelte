@@ -20,6 +20,7 @@
     ['groceries', 'Groceries', 'cart'],
     ['pantry', 'Pantry', 'jar'],
     ['foods', 'Foods', 'flame'],
+    ['diary', 'Diary', 'list'],
     ['meals', 'Meals', 'calendar'],
     ['menus', 'Menus', 'menu'],
     ['browser', 'Browser', 'globe'],

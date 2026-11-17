@@ -19,6 +19,7 @@
   import GroceriesPage from './lib/GroceriesPage.svelte';
   import PantryPage from './lib/PantryPage.svelte';
   import FoodsPage from './lib/FoodsPage.svelte';
+  import DiaryPage from './lib/DiaryPage.svelte';
   import MealsPage from './lib/MealsPage.svelte';
   import MenusPage from './lib/MenusPage.svelte';
   import SettingsPage from './lib/SettingsPage.svelte';
@@ -477,6 +478,8 @@
       <PantryPage onerror={fail} onnote={note} />
     {:else if section === 'foods'}
       <FoodsPage bind:units={foodUnits} onchanged={refresh} onerror={fail} onnote={note} />
+    {:else if section === 'diary'}
+      <DiaryPage units={foodUnits} onerror={fail} onnote={note} />
     {:else if section !== 'recipes'}
       <!-- a page whose data hasn't loaded yet shows nothing, rather than falling through to the recipe list -->
     {:else}

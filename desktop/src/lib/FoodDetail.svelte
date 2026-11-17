@@ -7,13 +7,17 @@
 
   // One food: pick an amount and a unit, see calories and macros. The crate does all unit math
   // and rounding; this page only shows its answers. `actions` is where later plans add buttons.
-  let { key, us, onerror, named = true, actions }: {
+  let { key, us, onerror, named = true, name = '', actions, onenter }: {
     key: string;
     us: boolean;
     onerror: (m: string) => void;
     /** false when the surrounding dialog already shows the name */
     named?: boolean;
+    /** the name the row already showed, so the panel is never blank while the food loads */
+    name?: string;
     actions?: Snippet<[Info]>;
+    /** Enter in the Amount box: the host does what its primary button does */
+    onenter?: (d: Info) => void;
   } = $props();
 
   let detail: Info | null = $state(null);
@@ -88,6 +92,17 @@
     }
   }
 
+  // actions get the food with the amount and unit now chosen, not its defaults
+  const chosen = $derived.by(() => {
+    const d = detail;
+    return d ? { ...d, amount: amount ?? 0, unit } : null;
+  });
+  function amountKeys(e: KeyboardEvent) {
+    if (e.key !== 'Enter' || !chosen) return;
+    e.preventDefault();
+    onenter?.(chosen);
+  }
+
   // an empty or zero amount has no figures at all
   const live = $derived(amount ? result : null);
   const n = $derived(live?.nutrients ?? {});
@@ -116,6 +131,7 @@
           bind:this={amountBox}
           bind:value={amount}
           oninput={typed}
+          onkeydown={amountKeys}
           class="num"
           type="number"
           min="0"
@@ -152,7 +168,10 @@
       </ul>
     </section>
 
-    {#if actions}<div class="actions">{@render actions(detail)}</div>{/if}
+    {#if actions && chosen}<div class="actions">{@render actions(chosen)}</div>{/if}
+  {:else}
+    {#if named && name}<h3 title={name}>{name}</h3>{/if}
+    <p class="fine">Loading amounts…</p>
   {/if}
 </div>
 
