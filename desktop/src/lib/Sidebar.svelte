@@ -21,7 +21,7 @@
     ['groceries', 'Groceries', 'cart'],
     ['pantry', 'Pantry', 'jar'],
     ['foods', 'Foods', 'flame'],
-    ['meals', 'Meals', 'calendar'],
+    ['meals', 'Meal Plan', 'calendar'],
     ['menus', 'Menus', 'menu'],
     ['browser', 'Browser', 'globe'],
   ];
