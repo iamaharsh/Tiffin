@@ -223,3 +223,14 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5
 | 5. Scanning, Insights and Release | 0/3 | Not started | - |
 
 **Coverage:** 60/60 v1 requirements mapped (see REQUIREMENTS.md, Traceability).
+
+## Backlog
+
+### Phase 999.1: Follow-up — Phase 02.1 deferred UAT follow-up: Test 3 (BACKLOG)
+
+**Goal:** Prove UPD-04: an update signed with the wrong key is refused and Tiffin keeps running
+**Source phase:** 02.1
+**Deferred at:** 2026-11-17 during /gsd-verify-work 02.1 session completion
+**Follow-ups:**
+- [ ] Rust unit test for the `BAD_SIGNATURE` refusal mapping in `desktop/src-tauri/src/update.rs` (none exists today)
+- [ ] Test 3: real wrong-key refusal run with a throw-away-key build (deferred 2026-11-17)
