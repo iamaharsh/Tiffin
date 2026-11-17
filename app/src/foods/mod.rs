@@ -273,7 +273,7 @@ fn online_row(f: &OnlineFood) -> FoodRow {
 // ---------------------------------------------------------------------------------------------
 // One food: units, amount, nutrients
 
-const GONE: &str = "That food isn't in the list any more.";
+pub(crate) const GONE: &str = "That food isn't in the list any more.";
 const BAD_UNIT: &str = "That unit doesn't work for this food.";
 const BAD_AMOUNT: &str = "Enter an amount of 0 or more.";
 

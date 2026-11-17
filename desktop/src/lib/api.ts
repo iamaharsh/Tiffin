@@ -42,7 +42,7 @@ export type Draft = {
   difficulty: string; source: string; source_url: string; video_url: string; categories: string[];
   description: string; ingredients: string; directions: string; notes: string; photo: string; photo_seed: number;
 };
-export type Section = 'recipes' | 'browser' | 'groceries' | 'pantry' | 'foods' | 'meals' | 'menus' | 'settings';
+export type Section = 'recipes' | 'browser' | 'groceries' | 'pantry' | 'foods' | 'diary' | 'meals' | 'menus' | 'settings';
 export type Units = 'original' | 'metric' | 'us';
 
 export const overview = () => invoke<Overview>('overview');
@@ -178,7 +178,7 @@ export const mergeDuplicates = () => invoke<string>('merge_duplicates');
 // ---- foods ----
 /** A missing key is unknown, never 0. */
 export type Nutrients = Partial<Record<'calories' | 'protein_g' | 'fat_g' | 'carbs_g' | 'fiber_g' | 'sugar_g' | 'sodium_mg', number | null>>;
-export type FoodTag = 'My Food' | 'USDA' | 'Canada' | 'Open Food Facts';
+export type FoodTag = 'My Food' | 'USDA' | 'Canada' | 'Open Food Facts' | 'Recipe' | 'Quick Add';
 export type FoodRow = { key: string; name: string; brand: string; tag: FoodTag; kcal: number | null; protein: number | null; carbs: number | null; fat: number | null; basis: string };
 export type OnlineStatus = 'ok' | 'empty' | 'offline' | 'slow' | 'limited' | 'wait' | 'needs_email';
 export type OnlineResult = { status: OnlineStatus; retry_in: number; added: number; rows: FoodRow[] };
@@ -199,6 +199,18 @@ export const offOpen = (code: string) => invoke<void>('off_open', { code });
 export const onlineFoodDraft = (code: string) => invoke<{ food: MyFood; ready: boolean }>('online_food_draft', { code });
 /** Online search: only when the person presses Search Online, never while typing. */
 export const offSearch = (q: string) => invoke<OnlineResult>('off_search', { q });
+
+// ---- diary ----
+/** Sums for a meal or a day; null is "not reported for some food", never a partial sum. */
+export type Totals = { calories: number | null; protein: number | null; carbs: number | null; fat: number | null; fiber: number | null; net_carbs: number | null };
+export type EntryView = { uid: string; name: string; tag: FoodTag; amount_text: string; calories: number | null; protein: number | null; carbs: number | null; fat: number | null };
+export type SlotView = { slot: MealType; label: string; totals: Totals; entries: EntryView[] };
+export type DayView = { day: string; prev: string; next: string; is_today: boolean; totals: Totals; slots: SlotView[] };
+export type Logged = { view: DayView; name: string };
+/** The local calendar day, `YYYY-MM-DD`; never the UTC ISO string (TRK-02). */
+export const localDay = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+export const diaryDay = (day: string, today: string) => invoke<DayView>('diary_day', { day, today });
+export const logFood = (day: string, today: string, slot: MealType, key: string, amount: number, unit: string) => invoke<Logged>('log_food', { day, today, slot, key, amount, unit });
 
 // ---- menus ----
 export type MenuEntry = { day: number; kind: MealType; recipe_id: number | null; name: string };

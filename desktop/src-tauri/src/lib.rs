@@ -2,6 +2,7 @@
 //! from the `recipe_box` crate through the commands below.
 
 mod foods;
+mod diary;
 mod grocery;
 mod importing;
 mod meals;
@@ -383,7 +384,6 @@ pub(crate) fn mutate_keeping_undo<T>(state: &Shared, f: impl FnOnce(&mut AppStat
 /// Change the diary or profile and save the journal files that changed. It never touches
 /// library.json (no save, no library snapshot), and it doesn't check the library's lock: a damaged
 /// or newer library must not block the diary. Each journal file guards itself.
-#[cfg_attr(not(test), allow(dead_code))] // first caller: the diary commands in Phase 3
 pub(crate) fn mutate_journal<T>(state: &Shared, f: impl FnOnce(&mut AppState) -> Result<T, String>) -> Result<T, String> {
     let mut guard = state.lock().unwrap();
     let st = &mut *guard;
@@ -878,6 +878,8 @@ pub fn run() {
             foods::food_preview,
             foods::off_open,
             foods::online_food_draft,
+            diary::diary_day,
+            diary::log_food,
         ])
         .run(tauri::generate_context!())
         .expect("Tiffin couldn't start");
