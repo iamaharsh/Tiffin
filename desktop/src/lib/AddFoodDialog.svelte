@@ -6,8 +6,8 @@
   import * as api from './api';
   import type { DayView, FoodDetail as Info, MealType } from './api';
 
-  // Add Food to {Meal}: the Foods search and detail, with one Add button that logs the amount and
-  // unit chosen in the panel. The dialog stays open, so a whole meal goes in during one visit.
+  // Add Food to {Meal}: the Foods search and detail. Add to {Meal} is the footer's primary button, so it never scrolls away; it logs the
+  // amount and unit chosen in the panel. Done Adding is the secondary. The dialog stays open, so a whole meal goes in during one visit.
   let { day, today, slot, label, us, onclose, onlogged, onfailed, onerror }: {
     day: string;
     today: string;
@@ -25,7 +25,7 @@
   let failure = $state('');
   let quick = $state(false);
   let busy = false;
-  let search: { clear: () => void; confirm: (text: string) => void; escape: () => boolean } | undefined = $state();
+  let search: { clear: () => void; confirm: (text: string) => void; escape: () => boolean; chosen: () => Info | null } | undefined = $state();
 
   async function addFood(d: Info) {
     if (busy) return;
@@ -47,19 +47,21 @@
   }
 </script>
 
-{#snippet add(d: Info)}
-  <button type="button" class="btn primary" onclick={() => addFood(d)}>Add to {label}</button>
-{/snippet}
-
 <!-- Esc undoes typed text, then a stacked detail, and only then closes; a click outside and Done Adding close at once -->
 <Dialog large title="Add Food to {label}" {onclose} oncancel={() => { if (!search?.escape()) onclose(); }}>
-  <FoodSearch bind:this={search} layout="dialog" {today} {day} mealSlot={slot} {us} {onerror} actions={add} onenter={addFood} />
+  <FoodSearch bind:this={search} layout="dialog" {today} {day} mealSlot={slot} {us} {onerror} onenter={addFood} />
   {#if failure}
     <p class="notice" role="alert"><Icon name="warn" size={16} />{failure}</p>
   {/if}
   {#snippet actions()}
     <button type="button" class="btn quick" onclick={() => (quick = true)}>Quick Add…</button>
     <button type="button" class="btn" onclick={onclose}>Done Adding</button>
+    <button
+      type="button"
+      class="btn primary"
+      aria-disabled={search?.chosen() ? undefined : 'true'}
+      onclick={() => { const d = search?.chosen(); if (d) addFood(d); }}
+    >Add to {label}</button>
   {/snippet}
 </Dialog>
 
@@ -82,6 +84,7 @@
 
 <style>
   .quick { margin-right: auto; }
+  .btn[aria-disabled='true'] { opacity: 0.5; }
   .notice { display: flex; align-items: flex-start; gap: 8px; margin: 0; padding: 8px 16px; border-radius: 9px; background: var(--warn-wash); color: var(--warn); }
   .notice :global(svg) { flex: none; margin-top: 4px; }
 </style>

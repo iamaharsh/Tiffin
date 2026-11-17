@@ -50,7 +50,7 @@
   let bodyEl: HTMLElement | undefined = $state();
   let bodyW = $state(0);
   let panel: HTMLElement | undefined = $state();
-  let detail: { focusAmount: () => void } | undefined = $state();
+  let detail: { focusAmount: () => void; food: () => Info | null } | undefined = $state();
   let seq = 0;
   let gen = $state(0);
 
@@ -179,6 +179,10 @@
     if (q) { clear(); return true; }
     if (dialog && !split && open) { closeDetail(); return true; }
     return false;
+  }
+  /** The open food with the amount and unit chosen, or null when none is open or it is still loading (for the host's Add button). */
+  export function chosen(): Info | null {
+    return open ? (detail?.food() ?? null) : null;
   }
   async function closeDetail() {
     const k = open?.key;

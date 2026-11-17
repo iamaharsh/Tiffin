@@ -16,11 +16,11 @@
   } = $props();
 
   const sections: [Section, string, string][] = [
+    ['diary', 'Diary', 'list'],
     ['recipes', 'Recipes', 'book'],
     ['groceries', 'Groceries', 'cart'],
     ['pantry', 'Pantry', 'jar'],
     ['foods', 'Foods', 'flame'],
-    ['diary', 'Diary', 'list'],
     ['meals', 'Meals', 'calendar'],
     ['menus', 'Menus', 'menu'],
     ['browser', 'Browser', 'globe'],

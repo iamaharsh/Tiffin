@@ -38,6 +38,10 @@
   export function current(): { amount: number; unit: string } {
     return { amount: amount ?? 0, unit };
   }
+  /** The open food with the amount and unit now chosen, or null while loading, for a host that keeps its own Add button. */
+  export function food(): Info | null {
+    return chosen;
+  }
   $effect(() => {
     if (amountBox && wantFocus) { wantFocus = false; amountBox.focus(); amountBox.select(); }
   });
