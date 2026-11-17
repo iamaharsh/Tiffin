@@ -205,7 +205,7 @@ Plans:
 **Success Criteria** (what must be TRUE):
   1. User can pick or drop a photo of a UPC/EAN barcode, see the product looked up, choose an amount and add it to a meal. A product scanned before also works offline.
   2. User can pick or drop a nutrition-label photo and get an editable draft custom food (per serving and per 100 g handled, kJ converted). Online and OCR values with obvious errors are flagged, nothing is saved without review, and when a food is not found the app offers database, then barcode, then label photo, then manual entry.
-  3. User sees a dashboard with today's calories, macros, weight trend and recent activity, charts of daily calories and macros over time, and a nutrition report that averages a chosen date range over complete days only.
+  3. User has a Home dashboard tab with today's calories and macros, planned meals and recent activity; the share of days meeting macro targets over the last week, month, 3 months, 6 months, year and all time; a streak of consecutive logged days; a daily energy bar chart (x = day, y = kcal) stacked and colour-coded by kcal from protein, carbs and fat (alcohol when known); and a weight-change chart (x = date, y = change) with a dotted goal line. A Reports tab shows, over a chosen range of complete days: calories consumed as a colour donut, calories burned as resting energy (BMR) plus logged exercise, remaining calories, macro targets against actual, and a complete nutrient summary.
   4. User sees foods and their own recipes that fit the protein, carbs and fat left today.
   5. An About/data-sources screen credits USDA, Health Canada, Open Food Facts and the Compendium of Physical Activities. User can delete all their health data, including its snapshots, in one action. Logs contain no health data, and online lookups send only the barcode or the search text.
 **Plans**: 3 plans
@@ -214,7 +214,7 @@ Plans:
 
 Plans:
 - [ ] 05-01: Barcode and label capture: `rxing` decode with multi-scale and rotation retry, check digit verified before any lookup, Open Food Facts v3 with a GTIN cache and a validation pass, label photo to draft custom food, the not-found chain
-- [ ] 05-02: Dashboard, calorie and macro charts, nutrition report over complete days, remaining-macro suggestions from the database and the user's recipes
+- [ ] 05-02: Home dashboard (macro hit rate by range, logging streak, stacked energy chart, weight-change chart with goal line) and Reports tab (calorie donut, BMR + exercise burned, remaining calories, macros vs targets, full nutrient summary over complete days), remaining-macro suggestions from the database and the user's recipes
 - [ ] 05-03: Privacy and release review: About/data-sources screen, delete all health data with snapshot pruning, audit of logs and outgoing requests
 
 ## Progress

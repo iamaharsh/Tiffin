@@ -5,16 +5,15 @@ current_phase: 4
 current_phase_name: Targets, Exercise and Body
 status: planning
 stopped_at: Phase 03 complete, ready to plan Phase 4
-last_updated: "2026-11-17T19:44:25.517Z"
+last_updated: "2026-11-17T20:11:55.837Z"
 last_activity: 2026-11-17
 last_activity_desc: Phase 03 complete, transitioned to Phase 4
-state_head: ce61967a24093e7de9e5b7aeafadea3fddf6b275
+state_head: 8cfc692e802239e318df44617f469fcef74baaf0
 progress:
   total_phases: 6
   completed_phases: 3
   total_plans: 38
   completed_plans: 38
-  percent: 50
 ---
 
 # Project State
@@ -194,6 +193,7 @@ Recent decisions affecting current work:
 ### Roadmap Evolution
 
 - Phase 02.1 inserted after Phase 2: Tiffin rebrand (concept C leaf logo, brand palette), GitHub Releases updater, modern sort control, plus Phase 2 UAT gap closure (test 8, G-02-11) (URGENT)
+- Phase 5 edited: edited fields: success_criteria 3, plan 05-02; BODY-05/06 enriched (Home dashboard, Reports tab); fasting stays out of scope; burned calories = BMR + logged exercise until mobile milestone
 
 ## Deferred Items
 

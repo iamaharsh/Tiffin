@@ -80,8 +80,8 @@ Milestone 1: cleanup and hardening, then the desktop health tracker.
 - [ ] **BODY-02**: User sees a weight chart with raw weigh-ins and a smoothed trend line over a selectable range
 - [ ] **BODY-03**: User sees a forecast date for reaching their goal weight once there is enough data
 - [ ] **BODY-04**: User sees charts of daily calories and macros over time
-- [ ] **BODY-05**: User sees a dashboard with today's calories, macros, weight trend and recent activity
-- [ ] **BODY-06**: User can view a nutrition report averaging calories and macros over a chosen date range (complete days only)
+- [ ] **BODY-05**: User sees a Home dashboard with today's calories, macros and planned meals, recent activity, macro-target hit rate over week / month / 3 months / 6 months / year / all time, a logging streak, a daily energy chart stacked by macro, and a weight-change chart with a goal line
+- [ ] **BODY-06**: User can view a Reports tab over a chosen date range (complete days only): calories consumed as a donut, calories burned as BMR + logged exercise, remaining calories, macros vs targets, and a complete nutrient summary
 - [ ] **BODY-07**: User sees suggestions of foods and their own recipes that fit the protein, carbs and fat remaining today
 
 ### Scanning (desktop: from images)
@@ -131,7 +131,7 @@ Deferred. Tracked but not in this milestone's roadmap.
 
 - **WEB-01**: Web version of the app (milestone 2)
 - **MOB-01**: iOS and Android apps with live camera barcode and label scanning (milestone 3)
-- **MOB-02**: Wearable and health-platform sync (Apple Health, Google Health, Garmin, Fitbit, Oura) (milestone 3)
+- **MOB-02**: Wearable and health-platform sync (Apple Health, Google Health, Garmin, Fitbit, Oura) (milestone 3); until then desktop burned calories are BMR + logged exercise
 - **SYNC-01**: Fix sync merge bugs (deleted items come back, meals link to wrong recipe) as part of the sync redesign
 - **AI-01**: AI meal-photo recognition
 - **VOICE-01**: Voice logging
@@ -144,7 +144,7 @@ Deferred. Tracked but not in this milestone's roadmap.
 | Live camera scanning on desktop | Desktop reads images; camera belongs to mobile |
 | Accounts, ads, social feeds | Not wanted; local-first app |
 | Streaks and gamification | Eating-disorder sensitivity; neutral design |
-| Fasting timer, progress photos, sleep, CGM, blood pressure | Outside the requested scope |
+| Fasting timer, progress photos, sleep, CGM, blood pressure | Outside the requested scope (re-confirmed 2026-11-17; fasting kept as a backlog idea) |
 | Bundling the USDA Branded database | 3 GB; branded foods come from Open Food Facts |
 | Guessed volume-to-weight conversions | Wrong numbers; volumes only where density data exists |
 | New features in the egui UI | Being deleted |
