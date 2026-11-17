@@ -3,17 +3,17 @@ gsd_state_version: "1.0"
 milestone: v0.2.0
 current_phase: 03
 current_phase_name: Food Diary
-status: executing
-stopped_at: Completed 03-03-PLAN.md
-last_updated: "2026-11-17T10:33:31.721Z"
+status: verifying
+stopped_at: Completed 03-04-PLAN.md
+last_updated: "2026-11-17T10:50:52.499Z"
 last_activity: 2026-11-17
 last_activity_desc: Phase 03 execution started
-state_head: 23fbf01517a3c52808ce928e6c8e69a6563400bf
+state_head: 3b282342436fcee24cde38b14b04855587e7cb57
 progress:
   total_phases: 6
   completed_phases: 2
   total_plans: 37
-  completed_plans: 36
+  completed_plans: 37
 ---
 
 # Project State
@@ -29,7 +29,7 @@ See: .planning/PROJECT.md (updated 2026-11-17)
 
 Phase: 03 (Food Diary) — EXECUTING
 Plan: 4 of 4
-Status: Ready to execute
+Status: Phase complete — ready for verification
 Last activity: 2026-11-17 — Phase 03 execution started
 
 Progress: [███░░░░░░░] 33%
@@ -92,6 +92,7 @@ Progress: [███░░░░░░░] 33%
 | Phase 03 P01 | ~1h | 3 tasks | 8 files |
 | Phase 03 P02 | 35min | 3 tasks | 6 files |
 | Phase 3 P03 | 50min | 3 tasks | 11 files |
+| Phase 03 P04 | 30min | 3 tasks | 5 files |
 
 ## Accumulated Context
 
@@ -158,6 +159,8 @@ Recent decisions affecting current work:
 - [Phase 03]: 03-02: undo slot lives on Journal and follows the last good save; JOURNAL_FORMAT 2 (complete days), PROFILE_FORMAT 1; format-1 month copied to history before first rewrite
 - [Phase 03]: 03-02: D-11 applies to every entry, quick adds edit as portions; a single add clears the pending undo
 - [Phase 3]: 03-03: Dialog gets an optional oncancel so Esc can undo typed text while a backdrop click closes; below 640 px the diary head is display: contents so the summary bar stays sticky
+- [Phase 03]: 03-04: a single add clears the page's pending undo and replaces a live Undo toast with an Added note, mirroring the crate's take_undo
+- [Phase 03]: 03-04: Edit Entry saves exactly what FoodDetail.current() shows for every entry, quick adds included
 
 ### Pending Todos
 
@@ -191,6 +194,6 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-11-17T10:33:28.927Z
-Stopped at: Completed 03-03-PLAN.md
+Last session: 2026-11-17T10:50:49.582Z
+Stopped at: Completed 03-04-PLAN.md
 Resume file: None
