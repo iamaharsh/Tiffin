@@ -5,10 +5,10 @@ current_phase: 4
 current_phase_name: Targets, Exercise and Body
 status: planning
 stopped_at: Phase 03 complete, ready to plan Phase 4
-last_updated: "2026-11-17T18:33:58.605Z"
+last_updated: "2026-11-17T19:03:47.580Z"
 last_activity: 2026-11-17
 last_activity_desc: Phase 03 complete, transitioned to Phase 4
-state_head: c9f279b5d89023123ad19c78c084b2968f50d496
+state_head: 8c50df8aa3f4711115e5362b30330c05b78d9c7b
 progress:
   total_phases: 6
   completed_phases: 3
@@ -31,7 +31,7 @@ See: .planning/PROJECT.md (updated 2026-11-17)
 Phase: 4 — Targets, Exercise and Body
 Plan: Not started
 Status: Ready to plan
-Last activity: 2026-11-17 — Phase 03 complete, transitioned to Phase 4
+Last activity: 2026-11-17 - Completed quick task 261117-erj: Diary follow-ups: visible Add button, Diary first in sidebar, planned meals first in suggestions, eaten check on Meals calendar
 
 Progress: [█████░░░░░] 50%
 
@@ -183,6 +183,12 @@ Recent decisions affecting current work:
 - Phase 4: the Compendium licence asks that MET values not be altered; email the maintainers before any public release
 - Phase 5: needs 3-5 real barcode photos and 10-20 real nutrition-label photos from the user; the USDA and CNF licence wording must be confirmed before release
 - [Resolved 2026-11-16] Phase 02.1 publish HOLD (plan 06): lifted for a PRIVATE release by the owner's decision "Private now, public later". Plans 02.1-09..12 stay in this phase. Repo iamaharsh/Tiffin stays private; do not make it public until the OFF contact e-mail has left the binary (release blocker above). Until then the in-app update check reports "couldn't check" (anonymous requests to private release assets get 404); that is expected. Update 2026-11-16: the owner made the repo public ("I made the repo public now") after the OFF e-mail had left the binary (blocker above resolved), and licensed it MIT (c7f5a7d on origin main, local 913a44e). Anonymous update checks now work (02.1-UAT test 1 passed).
+
+### Quick Tasks Completed
+
+| # | Description | Date | Commit | Directory |
+|---|-------------|------|--------|-----------|
+| 261117-erj | Diary follow-ups: visible Add button, Diary first in sidebar, planned meals first in suggestions, eaten check on Meals calendar | 2026-11-17 | 8c50df8 | [261117-erj-diary-follow-ups-visible-add-button-diar](./quick/261117-erj-diary-follow-ups-visible-add-button-diar/) |
 
 ### Roadmap Evolution
 
