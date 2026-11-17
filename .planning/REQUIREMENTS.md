@@ -34,26 +34,26 @@ Milestone 1: cleanup and hardening, then the desktop health tracker.
 - [x] **TRK-01**: Diary, exercise and body data are stored separately from the recipe library (monthly files plus a profile file), saved atomically, and protected from damage the same way as the library
 - [x] **TRK-02**: Diary days are the user's local calendar date, so a meal logged late in the evening lands on the correct day
 - [x] **TRK-03**: A nutrient a food does not report shows as unknown ("–") and is never counted as zero
-- [ ] **TRK-04**: Each logged entry keeps the nutrition values it was logged with; later edits to a recipe, My Food or the database never change past days
+- [x] **TRK-04**: Each logged entry keeps the nutrition values it was logged with; later edits to a recipe, My Food or the database never change past days
 - [x] **TRK-05**: Backups include the diary, exercise, body data and profile, and restore can bring back recipes only or everything; older backups still restore
 
 ### Food Database
 
 - [x] **FOOD-01**: User can search a bundled offline database of generic foods (USDA Foundation/SR Legacy/FNDDS + Canadian Nutrient File, about 18k foods) with results ranked by relevance, tolerant of typos
 - [x] **FOOD-02**: User can search branded foods online through Open Food Facts on demand (not as-you-type), and the app works normally when offline
-- [ ] **FOOD-03**: Search shows the user's recent and frequent foods, My Foods and recipes alongside database results
+- [x] **FOOD-03**: Search shows the user's recent and frequent foods, My Foods and recipes alongside database results
 - [x] **FOOD-04**: User can pick an amount in grams, ounces, cups, tablespoons, servings or pieces, but only in units the food supports (volumes need density data)
 - [x] **FOOD-05**: User can create a custom food by hand
 
 ### Diary
 
 - [ ] **DIARY-01**: User can view a day's diary split into Breakfast, Lunch, Dinner and Snacks, and move between days or jump to a date
-- [ ] **DIARY-02**: User can add a food to a meal with an amount, and calories and macros recalculate instantly
-- [ ] **DIARY-03**: User can log a number of servings (or grams) of one of their own recipes, using the recipe's calculated nutrition
-- [ ] **DIARY-04**: User can log a My Food (branded product)
+- [x] **DIARY-02**: User can add a food to a meal with an amount, and calories and macros recalculate instantly
+- [x] **DIARY-03**: User can log a number of servings (or grams) of one of their own recipes, using the recipe's calculated nutrition
+- [x] **DIARY-04**: User can log a My Food (branded product)
 - [ ] **DIARY-05**: User can edit an entry's amount, move it to another meal, or delete it with undo
-- [ ] **DIARY-06**: User can quick-add calories (with optional macros) without picking a food
-- [ ] **DIARY-07**: User sees per-meal and daily totals for calories, protein, carbs, fat and fiber, plus net carbs
+- [x] **DIARY-06**: User can quick-add calories (with optional macros) without picking a food
+- [x] **DIARY-07**: User sees per-meal and daily totals for calories, protein, carbs, fat and fiber, plus net carbs
 - [ ] **DIARY-08**: User can copy the previous day or a single meal into the current day
 - [ ] **DIARY-09**: User can mark a day complete; only complete days count in averages and reports
 - [ ] **DIARY-10**: User can log today's planned meals from the meal plan in one step
@@ -171,20 +171,20 @@ Which phases cover which requirements. Updated during roadmap creation.
 | TRK-01 | Phase 2 | Complete |
 | TRK-02 | Phase 2 | Complete |
 | TRK-03 | Phase 2 | Complete |
-| TRK-04 | Phase 3 | Pending |
+| TRK-04 | Phase 3 | Complete |
 | TRK-05 | Phase 2 | Complete |
 | FOOD-01 | Phase 2 | Complete |
 | FOOD-02 | Phase 2 | Complete |
-| FOOD-03 | Phase 3 | Pending |
+| FOOD-03 | Phase 3 | Complete |
 | FOOD-04 | Phase 2 | Complete |
 | FOOD-05 | Phase 2 | Complete |
 | DIARY-01 | Phase 3 | Pending |
-| DIARY-02 | Phase 3 | Pending |
-| DIARY-03 | Phase 3 | Pending |
-| DIARY-04 | Phase 3 | Pending |
+| DIARY-02 | Phase 3 | Complete |
+| DIARY-03 | Phase 3 | Complete |
+| DIARY-04 | Phase 3 | Complete |
 | DIARY-05 | Phase 3 | Pending |
-| DIARY-06 | Phase 3 | Pending |
-| DIARY-07 | Phase 3 | Pending |
+| DIARY-06 | Phase 3 | Complete |
+| DIARY-07 | Phase 3 | Complete |
 | DIARY-08 | Phase 3 | Pending |
 | DIARY-09 | Phase 3 | Pending |
 | DIARY-10 | Phase 3 | Pending |

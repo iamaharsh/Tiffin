@@ -4,17 +4,16 @@ milestone: v0.2.0
 current_phase: 03
 current_phase_name: Food Diary
 status: executing
-stopped_at: Phase 02 complete, ready to execute Phase 03
-last_updated: "2026-11-17T09:02:08.226Z"
+stopped_at: Completed 03-01-PLAN.md
+last_updated: "2026-11-17T09:31:40.349Z"
 last_activity: 2026-11-17
-last_activity_desc: Phase 02 complete, transitioned to Phase 03
-state_head: d3be8fc93c720228066940c29d06e5d5fb941ecc
+last_activity_desc: Phase 03 execution started
+state_head: 4fcbca471433aa05d077f4a4b8e8172cde48c6f6
 progress:
   total_phases: 6
   completed_phases: 2
   total_plans: 37
-  completed_plans: 33
-  percent: 33
+  completed_plans: 34
 ---
 
 # Project State
@@ -24,14 +23,14 @@ progress:
 See: .planning/PROJECT.md (updated 2026-11-17)
 
 **Core value:** Your recipe library and food diary are never lost or silently corrupted, and logging what you ate gives correct calories and macros against a target that fits your goals.
-**Current focus:** Phase 3 — Food Diary
+**Current focus:** Phase 03 — Food Diary
 
 ## Current Position
 
-Phase: 03 — Food Diary
-Plan: Not started
+Phase: 03 (Food Diary) — EXECUTING
+Plan: 2 of 4
 Status: Ready to execute
-Last activity: 2026-11-17 — Phase 02 complete, transitioned to Phase 03
+Last activity: 2026-11-17 — Phase 03 execution started
 
 Progress: [███░░░░░░░] 33%
 
@@ -90,6 +89,7 @@ Progress: [███░░░░░░░] 33%
 | Phase 02.1 P16 | 10min | 2 tasks | 8 files |
 | Phase 02.1 P15 | 15 min | 2 tasks | 5 files |
 | Phase 02.1 P17 | 20 min | 2 tasks | 4 files |
+| Phase 03 P01 | ~1h | 3 tasks | 8 files |
 
 ## Accumulated Context
 
@@ -150,6 +150,9 @@ Recent decisions affecting current work:
 - [Phase 02.1]: 02.1-13: update gate runs after the download (after_download); version bump saved after its snapshot; same-second snapshots get unique names
 - [Phase 02.1]: 02.1-14: release 0.2.1 published from the Task 1 commit a743ea7 as one code-only fast-forward (c2eb495), tag v0.2.1
 - [Phase 02.1]: Capabilities now core:default plus core:window:allow-set-theme; one dark token block keyed by data-theme
+- [Phase 03]: My Foods get no uid: FoodRef::MyFood keeps the name; a rename keeps the old name in aliases so diary history still resolves
+- [Phase 03]: Recipe weight is known only when nutrition was not hand-typed and every ingredient line weighed; otherwise recipes log by serving with figures per serving
+- [Phase 03]: When per_100g is false a diary entry's basis is for one unit and the entry holds amount of them
 
 ### Pending Todos
 
@@ -183,6 +186,6 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-11-17
-Stopped at: Phase 2 complete (re-verified after 02.1), ready to execute Phase 3
+Last session: 2026-11-17T09:31:37.170Z
+Stopped at: Completed 03-01-PLAN.md
 Resume file: None
