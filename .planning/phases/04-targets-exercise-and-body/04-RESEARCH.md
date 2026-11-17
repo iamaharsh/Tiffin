@@ -335,6 +335,7 @@ pub struct MacroSpec { pub protein: MacroMode, pub carbs: MacroMode, pub fat: Ma
 - kcal per gram 4 / 4 / 9, one constant block. Percent specs of all three modes must sum to 100 within ±0.5; with a `Rest` slot the other two may be anything that leaves a non-negative remainder.
 - With protein as `PerKg`, fat and carbs fill the remaining calories: the remainder is split by the user's fat share of the remainder (default from the active preset's fat:carb ratio) or one of them is `Rest`.
 - Validation at the resolved calorie number (PITFALLS 18): reject or flag when a resolved gram value is negative, fat < 20% of kcal (the lower AMDR bound, [ASSUMED]) or protein exceeds the budget. `PerKg` uses `basis_weight_kg` stored in the same `TargetSet`; so "grams follow the weight" (D-09) means they follow it **when the user accepts a target update**, not live; this keeps a past day's macro goals fixed (interpretation, see A13).
+  - **Superseded at plan check (2026-11-17):** D-09 is locked ("in g/kg mode the grams follow the weight"), so `PerKg` resolves against the weight as of the day judged (`body::weight_basis(day)`, built only from weigh-ins on or before that day), with `basis_weight_kg` as the fallback; today and later days follow each weigh-in, and a past day keeps its grams. See 04-01 and 04-02.
 - Presets fill the fields as percent specs; [ASSUMED, A10]: balanced P20/C50/F30, high-protein P30/C40/F30, low-carb P30/C20/F50, keto P20/C5/F75.
 - The diary compares net carbs eaten (as D-13 says) against the carb goal in grams; display "over by N" in the `--warn` amber, not red.
 
@@ -345,6 +346,7 @@ pub struct MacroSpec { pub protein: MacroMode, pub carbs: MacroMode, pub fat: Ma
 - The adult-compendium page lists two PDFs (the 2024 table and a tracking guide) and states no licence or terms. [CITED: pacompendium.com/adult-compendium]
 - The journal article is CC BY-NC-ND 4.0, which governs the article, not necessarily the table. [CITED: search result for the JSHS article; treat as unconfirmed]
 - **Action for the owner before `mets.tsv` is committed:** the repository is already public and MIT-licensed (STATE.md), so committing the table publishes it. Email the maintainers (embedding in a free open-source app, credit line, request the Excel file) and keep the reply. Record the answer in the file header and in the repo credits; PRIV-03 (Phase 5) adds the in-app credit. This is a human checkpoint, not something the plan can automate.
+  - **Superseded by Open Question 1's resolution (owner, 2026-11-17):** no checkpoint; `mets.tsv` is committed locally, the public repo receives only release snapshots, and those ship a header-only stand-in until the maintainers reply (04-09).
 
 **Does the PDF transcribe cleanly? Mostly, with known exceptions** (tested this session on the PDF from `pacompendium.com/wp-content/uploads/2024/01/2024-adult-compendium_1_2024.pdf`, 375 KB):
 - `pdftotext -layout` is **misleading**: multi-line description cells are vertically centred, so descriptions appear shifted against the code and MET columns. Do not parse the `-layout` output. `pdftotext -raw -enc UTF-8` (and `-table`) give one `Heading CODE MET description` row per line, with the first rows reading, for example, `Bicycling 01003 14.0 Bicycling, mountain, uphill, vigorous`. [VERIFIED: extraction run this session]
@@ -551,21 +553,24 @@ let template = ts.week[wd].and_then(|id| ts.templates.iter().find(|t| t.id == id
 | A10 | Preset splits (20/50/30, 30/40/30, 30/20/50, 20/5/75) and fat ≥ 20% validation | Macro rules | Presets feel wrong; trivial to edit |
 | A11 | Forecast thresholds (5 weigh-ins, 14 days, |slope| ≥ 0.05 kg/week, 730-day cap) | Body log | Forecast appears too early or never; D-23 allows tuning |
 | A12 | Plausibility: ask when change > max(2 kg, 5%) | Body log | Over-asking; discretion |
-| A13 | "Grams follow the weight" (D-09) means at each dated target record (when the user accepts an update), not live | Macro rules | If the owner wants live-following, past days' macro goals would change; confirm in discuss or at plan check |
+| A13 | "Grams follow the weight" (D-09) means at each dated target record (when the user accepts an update), not live | Macro rules | Superseded at plan check: D-09 is locked, so the grams follow the weight as of each day; past days stay fixed because later weigh-ins never enter their weight |
 | A14 | The add-back percentage is stored in the dated target record | Pattern 1 | If it should be one global setting, past Remaining values would change with it |
 | A15 | lb/in conversion constants are exact by definition | Body log | None |
 | A16 | The article's CC BY-NC-ND licence does not govern the table; maintainers' reply needed | Exercise | Redistribution not allowed; the owner's email resolves it before commit |
 
 **If the owner wants any of A4, A9, A13 or A14 changed, say so before planning; the others are tuning constants.**
 
-## Open Questions
+## Open Questions (RESOLVED)
 
 1. **Does the Compendium maintainers' answer allow shipping the full table in an MIT repository?**
    - What we know: free commercial use, "do not change MET values or combine activities", cite the source; embedding is not addressed.
    - What's unclear: whether redistribution inside open-source software is acceptable.
    - Recommendation: the owner emails before `mets.tsv` is committed; plan a `checkpoint:human-verify` task, and make the file header and README credit carry the reply.
+   - **RESOLVED (owner, 2026-11-17):** commit `mets.tsv` locally now, no checkpoint. The file header says permission is pending, and the public release snapshot leaves `mets.tsv` out until the maintainers reply. The owner sends the permission email (drafted during planning) as user setup.
 2. **Under-18 users.** The calculated path refuses; should a manual number be allowed? Recommendation: allow manual only with the floor, plus the "talk to a doctor or dietitian" sentence. The owner is an adult, so this only matters for the later web build.
+   - **RESOLVED (planner default, per owner's decide-yourself preference):** follow the recommendation. `manual_target` for an under-18 profile keeps the floor and shows the "talk to a doctor or dietitian" sentence.
 3. **Which of the three missing Compendium rows** (1,111 found vs 1,114 stated) are absent? Resolve in `build_mets.py` by diffing against the maintainers' Excel file if they send it; otherwise by scanning the raw text for code/MET lines the regex missed.
+   - **RESOLVED:** `build_mets.py` reports the found count, and the `mets.tsv` header records the count and any missing codes. A short table does not block the plans.
 
 ## Environment Availability
 
