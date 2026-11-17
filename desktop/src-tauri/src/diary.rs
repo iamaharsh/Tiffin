@@ -424,24 +424,58 @@ mod tests {
     /// The planner's Today (what MealDialog stores as Meal.day) is the diary's local day, not the UTC day (CR-01).
     #[test]
     fn planner_today_is_the_diary_local_day() {
-        let d = tdir("planner-day");
-        let shared = with_my_food(&d);
-        let utc = model::days_from_civil(2026, 11, 14) as i64 * 86400 + 4 * 3600 + 30 * 60;
-        let local = recipe_box::tracker::day::local_day(utc, -300);
-        assert_eq!(local.as_str(), "2026-11-13");
-        let planner = crate::overview_of(&shared.lock().unwrap(), local.as_str()).unwrap().today;
-        assert_eq!(planner, model::days_from_civil(2026, 11, 13));
-        assert_ne!(planner, utc.div_euclid(86400) as i32, "the UTC day is already the 14th");
-        {
-            let mut st = shared.lock().unwrap();
-            let a = st.lib.recipes.iter().find(|r| r.nutrition.is_some_and(|n| n.calories.is_some()) && !r.uid.is_empty()).cloned().unwrap();
-            st.lib.meals = vec![model::Meal { id: 201, day: planner, kind: MealType::Lunch, recipe_id: Some(a.id), ..Default::default() }];
+        // (label, UTC y-m-d, hour, minute, offset minutes, local day, month file)
+        let cases = [
+            ("behind", (2026, 11, 14), 4, 30, -300, "2026-11-13", "2026-11"),
+            ("ahead", (2026, 11, 13), 20, 0, 330, "2026-11-14", "2026-11"),
+            ("year-end", (2027, 1, 1), 3, 0, -300, "2026-12-31", "2026-12"),
+        ];
+        for (label, (y, m, dd), h, min, offset, want_day, want_month) in cases {
+            let d = tdir(&format!("planner-day-{label}"));
+            let shared = with_my_food(&d);
+            let utc = model::days_from_civil(y, m, dd) as i64 * 86400 + h * 3600 + min * 60;
+            let local = recipe_box::tracker::day::local_day(utc, offset);
+            assert_eq!(local.as_str(), want_day, "{label}: local day");
+            let planner = crate::overview_of(&shared.lock().unwrap(), local.as_str()).unwrap().today;
+            assert_eq!(planner, diary::day_number(want_day).unwrap(), "{label}: planner Today is the diary's day number");
+            assert_ne!(planner, utc.div_euclid(86400) as i32, "{label}: the UTC day differs from the local day");
+            {
+                let mut st = shared.lock().unwrap();
+                let a = st.lib.recipes.iter().find(|r| r.nutrition.is_some_and(|n| n.calories.is_some()) && !r.uid.is_empty()).cloned().unwrap();
+                st.lib.meals = vec![model::Meal { id: 201, day: planner, kind: MealType::Lunch, recipe_id: Some(a.id), ..Default::default() }];
+            }
+            let listed = planned_for(&shared, local.as_str()).unwrap();
+            assert_eq!(listed.iter().map(|p| (p.meal_id, p.loggable)).collect::<Vec<_>>(), [(201, true)], "{label}: listed");
+            let r = log_planned_in(&shared, local.as_str(), &[Pick { meal_id: 201, servings: 1.0 }]).unwrap();
+            assert_eq!((r.count, r.view.day.as_str(), r.view.slots[1].entries.len()), (1, want_day, 1), "{label}: logged into the local day");
+            assert_eq!(shared.lock().unwrap().journal.month(want_month).unwrap().entries.len(), 1, "{label}: month {want_month}");
+            if label == "year-end" {
+                assert!(!d.join("journal").join("2027-01.json").exists(), "year-end: no 2027-01 month file");
+            }
+            let _ = std::fs::remove_dir_all(&d);
         }
-        let listed = planned_for(&shared, local.as_str()).unwrap();
-        assert_eq!(listed.iter().map(|p| (p.meal_id, p.loggable)).collect::<Vec<_>>(), [(201, true)]);
-        let r = log_planned_in(&shared, local.as_str(), &[Pick { meal_id: 201, servings: 1.0 }]).unwrap();
-        assert_eq!((r.count, r.view.day.as_str(), r.view.slots[1].entries.len()), (1, "2026-11-13", 1));
-        assert_eq!(shared.lock().unwrap().journal.month("2026-11").unwrap().entries.len(), 1);
+        let d = tdir("planner-day-invalid");
+        let shared = with_my_food(&d);
+        let err = crate::overview_of(&shared.lock().unwrap(), "2026-02-30").err().unwrap();
+        assert!(err.contains("isn't a valid date"), "an invalid day is refused, never the UTC day: {err}");
+        let _ = std::fs::remove_dir_all(&d);
+    }
+
+    /// A Meal.day saved before the fix keeps its number and its calendar date: nothing migrates it (data safety).
+    #[test]
+    fn stored_meal_days_keep_their_calendar_date() {
+        let d = tdir("planner-stored");
+        let shared = with_my_food(&d);
+        let lib_before = lib_bytes(&d);
+        let utc = model::days_from_civil(2026, 11, 14) as i64 * 86400 + 4 * 3600 + 30 * 60;
+        let old_today = utc.div_euclid(86400) as i32; // what the UTC "Today" stored at local 2026-11-13 23:30
+        shared.lock().unwrap().lib.meals = vec![model::Meal { id: 301, day: old_today, kind: MealType::Lunch, name: "Soup".into(), ..Default::default() }];
+        let planner = crate::overview_of(&shared.lock().unwrap(), "2026-11-13").unwrap().today;
+        assert_ne!(planner, old_today);
+        assert_eq!(shared.lock().unwrap().lib.meals[0].day, old_today, "the stored day is untouched");
+        assert!(planned_for(&shared, "2026-11-13").unwrap().is_empty());
+        assert_eq!(planned_for(&shared, "2026-11-14").unwrap().iter().map(|p| p.meal_id).collect::<Vec<_>>(), [301]);
+        assert_eq!(lib_bytes(&d), lib_before, "reading the planner and the diary writes nothing");
         let _ = std::fs::remove_dir_all(&d);
     }
 

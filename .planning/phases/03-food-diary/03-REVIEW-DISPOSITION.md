@@ -5,7 +5,7 @@ titles: json
 findings:
   - id: CR-01
     severity: critical
-    disposition: open
+    disposition: fixed
     title: "Diary \"today\" is the local day, but planned meals are keyed on the UTC day, so \"Log Today's Planned Meals\" shows the wrong day's plan for hours every day"
   - id: WR-01
     severity: warning
@@ -51,7 +51,7 @@ findings:
     severity: info
     disposition: open
     title: "`Logged` and `Changed` are identical structs"
-open: 12
+open: 11
 total: 12
 recorded: 2026-11-17T11:16:13.736Z
 ---
@@ -60,7 +60,7 @@ recorded: 2026-11-17T11:16:13.736Z
 
 | Finding | Severity | Disposition | Source |
 |---------|----------|-------------|--------|
-| CR-01 | critical | open | - |
+| CR-01 | critical | fixed | 03-05 |
 | WR-01 | warning | open | - |
 | WR-02 | warning | open | - |
 | WR-03 | warning | open | - |
