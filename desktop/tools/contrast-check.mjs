@@ -7,9 +7,9 @@ const css = readFileSync(fileURLToPath(new URL('../src/app.css', import.meta.url
 // Value of every `--name: #hex` inside one block of text.
 const hexes = (block) => Object.fromEntries([...block.matchAll(/(--[\w-]+):\s*(#[0-9a-f]{6})\b/gi)].map((m) => [m[1], m[2]]));
 
-// The light :root block runs to the first closing brace; the dark one sits in the dark media query.
-const lightBlock = css.slice(css.indexOf(':root {'), css.indexOf('@media (prefers-color-scheme: dark)'));
-const darkBlock = css.slice(css.indexOf('@media (prefers-color-scheme: dark)'), css.indexOf('* { box-sizing'));
+// The light :root block runs to the first closing brace; the dark one is the :root[data-theme='dark'] block.
+const lightBlock = css.slice(css.indexOf(':root {'), css.indexOf(":root[data-theme='dark'] {"));
+const darkBlock = css.slice(css.indexOf(":root[data-theme='dark'] {"), css.indexOf('* { box-sizing'));
 const light = hexes(lightBlock);
 const dark = { ...light, ...hexes(darkBlock) }; // dark falls back to light for tokens it does not set
 

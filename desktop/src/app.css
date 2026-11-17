@@ -9,7 +9,7 @@
 }
 
 :root {
-  color-scheme: light dark;
+  color-scheme: light;
 
   /* surfaces */
   --sidebar: #f3e9da;
@@ -86,36 +86,36 @@
   --font-label: 'Barlow Condensed', 'Segoe UI', sans-serif;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --sidebar: #211810;
-    --sidebar-hover: rgba(255, 240, 225, 0.06);
-    --page: #2b2118;
-    --card: #382b20;
-    --well: #33271d;
-    --toolbar: rgba(43, 33, 24, 0.78);
-    --rule: rgba(255, 240, 225, 0.08);
-    --rule-strong: rgba(255, 240, 225, 0.15);
-    --ink: #fff6e9;
-    --ink-2: #c9bba8;
-    --ink-3: #a89a87; /* ≥ 4.5:1 on every dark surface */
-    --accent-text: #e8806a;
-    --accent-wash: #4a2a20;
-    --focus-ring: #e8806a;
-    --brand: #fff6e9; /* one-colour rule for dark */
-    --leaf: #9cae5c;
-    --olive-text: #9cae5c;
-    --pill: #4a3b2d;
-    --heart: #ff5c74;
-    --star-off: #4a4541;
-    --ok: #5cc98a;
-    --warn: #e4a850;
-    --warn-wash: #4a3716;
-    --label-lift: 45%;
-    --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.3);
-    --shadow-lift: 0 2px 4px rgba(0, 0, 0, 0.3), 0 12px 28px rgba(0, 0, 0, 0.4);
-    --shadow-float: 0 8px 24px rgba(0, 0, 0, 0.5), 0 1px 3px rgba(0, 0, 0, 0.4);
-  }
+/* set by lib/theme.ts from Settings › Appearance, or from Windows on Follow Windows */
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --sidebar: #211810;
+  --sidebar-hover: rgba(255, 240, 225, 0.06);
+  --page: #2b2118;
+  --card: #382b20;
+  --well: #33271d;
+  --toolbar: rgba(43, 33, 24, 0.78);
+  --rule: rgba(255, 240, 225, 0.08);
+  --rule-strong: rgba(255, 240, 225, 0.15);
+  --ink: #fff6e9;
+  --ink-2: #c9bba8;
+  --ink-3: #a89a87; /* ≥ 4.5:1 on every dark surface */
+  --accent-text: #e8806a;
+  --accent-wash: #4a2a20;
+  --focus-ring: #e8806a;
+  --brand: #fff6e9; /* one-colour rule for dark */
+  --leaf: #9cae5c;
+  --olive-text: #9cae5c;
+  --pill: #4a3b2d;
+  --heart: #ff5c74;
+  --star-off: #4a4541;
+  --ok: #5cc98a;
+  --warn: #e4a850;
+  --warn-wash: #4a3716;
+  --label-lift: 45%;
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --shadow-lift: 0 2px 4px rgba(0, 0, 0, 0.3), 0 12px 28px rgba(0, 0, 0, 0.4);
+  --shadow-float: 0 8px 24px rgba(0, 0, 0, 0.5), 0 1px 3px rgba(0, 0, 0, 0.4);
 }
 
 * { box-sizing: border-box; }
