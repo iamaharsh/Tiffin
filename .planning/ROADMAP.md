@@ -187,16 +187,32 @@ Plans:
   2. User can set macro goals in grams or percentages or start from a preset, and give each weekday its own targets. Changing targets later leaves past days judged against the target in force on that day.
   3. User can log one of about 100+ activities with a duration, see the estimated calories burned for their weight, and override that number. The diary shows remaining calories as target + exercise − food, using the add-back percentage (default 100%), and each macro against its goal, with no alarming red styling.
   4. User can log weight, body fat and measurements (one value per day per measure, editable and deletable). They see a weight chart with raw weigh-ins and a smoothed trend over a chosen range, and a forecast date for their goal weight once there is enough data.
-**Plans**: 3 plans
+**Plans**: 8 plans
 **UI hint**: yes
 **Research**: Needed. Exact calorie floors (1200 / 1500 kcal or 0.8 × BMR, medium confidence), wording for the loss-rate cap, the 2024 Adult Compendium edition, its redistribution terms (MET values must not be altered; email the maintainers before a public release) and whether its PDF values transcribe cleanly.
-**Order inside phase**: 04-01 (targets) before 04-02 (exercise budget). Exercise uses net `(MET − 1) × kg × hours`, labelled in the app, so the activity level is not counted twice.
+**Order inside phase**: targets (04-01 to 04-03) before the exercise budget (04-04, 04-05), then body (04-06 to 04-08). Exercise uses net `(MET − 1) × kg × hours`, labelled in the app, so the activity level is not counted twice.
 **Carried from Phase 2**: TRK-05 is only partly done there (diary month files and `profile.json`). When exercise and body records are added, extend `journal::bundle_from_disk`, `check_bundle`, `restore_bundle` and the 02-02 backup and restore tests so they are backed up, restored by "everything", and kept out of the sync folder.
 
 Plans:
-- [ ] 04-01: Goal engine and Targets page: profile, Mifflin-St Jeor with floor, cap and explanations, macro modes and presets, dated per-weekday targets, remaining budget and macro progress in the diary
-- [ ] 04-02: Exercise: MET table in `app/data/mets.tsv` (cited, unaltered), net kcal, manual override, add-back setting, exercise rows in the diary
-- [ ] 04-03: Body log and weight chart: one value per day with a plausibility check, EWMA trend, range selector, goal forecast, a reusable SVG chart component (d3 scales only)
+**Wave 1**
+- [ ] 04-01-PLAN.md (wave 1): Goal engine in the crate: one format bump (JOURNAL_FORMAT 3, PROFILE_FORMAT 2) declaring exercise, body and target records; Mifflin-St Jeor with floors, caps, BMI and age guards and their explanations; units; macro modes and presets; dated weekday templates
+
+**Wave 2** *(blocked on 04-01)*
+- [ ] 04-02-PLAN.md (wave 2): Targets commands, the diary budget (Remaining, formula line, macro goals, template) and the trend-weight, ask-once and drift rules; backups carry the new records (TRK-05 carry-over)
+
+**Wave 3** *(blocked on 04-02)*
+- [ ] 04-03-PLAN.md (wave 3): Targets page: About You with per-field units, the target with how it was worked out, My Own Number, add-back, drift note, macro editor, weekday plan and template dialog, draft and Save Targets; Targets and Body tiles
+- [ ] 04-04-PLAN.md (wave 3, beside 04-03): Exercise in the crate and commands: the cited 2024 Compendium table in `app/data/mets.tsv`, net kcal frozen at log time, override and Use estimate, custom activities, one undo and Copy Yesterday with food
+
+**Wave 4** *(blocked on Wave 3)*
+- [ ] 04-05-PLAN.md (wave 4): Diary budget and exercise screens: Remaining cell, formula line, macro meters in amber words, the Exercise section, Add Exercise, Edit Exercise and New Activity
+- [ ] 04-06-PLAN.md (wave 4, beside 04-05): Body log in the crate and commands: one value per day per measure with ask-once, custom measures that archive, trend-first headline, chart data over six ranges and the goal forecast
+
+**Wave 5** *(blocked on Wave 4)*
+- [ ] 04-07-PLAN.md (wave 5): Body page, Log Measurement, the d3-scale legitimacy checkpoint, and the reusable LineChart (d3 scales only) with range picker and table view
+
+**Wave 6** *(blocked on 04-07)*
+- [ ] 04-08-PLAN.md (wave 6): Log Weight from the Diary with the drift offer, Edit Measurements and Manage Measures, and the finishing UI review with both reviewers
 
 ### Phase 5: Scanning, Insights and Release
 **Goal**: User can log packaged foods from a barcode or label photo and see their progress on a dashboard and in reports. Health data stays private and can be deleted.
@@ -227,7 +243,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5
 | 1. Cleanup, Data Safety and Security | 8/8 | Complete    | 2026-11-14 |
 | 2. Tracker Data and Food Database | 8/8 | Complete    | 2026-11-17 |
 | 3. Food Diary | 5/5 | Complete    | 2026-11-17 |
-| 4. Targets, Exercise and Body | 0/3 | Not started | - |
+| 4. Targets, Exercise and Body | 0/8 | Not started | - |
 | 5. Scanning, Insights and Release | 0/3 | Not started | - |
 
 **Coverage:** 60/60 v1 requirements mapped (see REQUIREMENTS.md, Traceability).
