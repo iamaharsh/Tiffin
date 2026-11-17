@@ -103,8 +103,8 @@ Milestone 1: cleanup and hardening, then the desktop health tracker.
 ### Tiffin Rebrand and Updates (Phase 02.1)
 
 - [x] **BRAND-01**: The window title, installer, shortcuts, About/Settings and every user-facing string say Tiffin (shared error constants, backup file name, inbox README and Claude instructions included); backups named with the old "Recipe Box backup" stem still list and restore
-- [x] **BRAND-02**: The app has the new Tiffin icon (taskbar, title bar, installer; .ico 16-256 px with a simplified mark at 16-32 px, legible at 16 px) and the "tiffin" wordmark lockup in the sidebar and Settings › About
-- [x] **BRAND-03**: The app uses the terracotta, cream, cocoa and olive palette in light and dark mode with all text at WCAG AA contrast, and DESIGN.md matches the shipped tokens
+- [x] **BRAND-02**: The app has the new Tiffin icon (taskbar, title bar, installer; .ico 16-256 px with a simplified mark at 16-32 px, legible at 16 px) and the "tiffin" wordmark lockup in Settings › About (the sidebar stays plain, owner decision at UAT 2026-11-17)
+- [x] **BRAND-03**: The app uses the terracotta, cream, cocoa and olive palette in light and dark mode with all text at WCAG AA contrast, and DESIGN.md matches the shipped tokens; Settings › Appearance picks Follow Windows, Light or Dark, remembered on this PC
 - [x] **BRAND-04**: The app installs as Tiffin (`fyi.tiffin.desktop`, `tiffin.exe`), and its first launch removes the old Recipe Box install and its Desktop and Start-menu shortcuts without touching `%APPDATA%\RecipeBox`
 - [x] **BRAND-05**: The Backups, Tracker Exports and Inbox folders in Documents move once to their Tiffin names by copy, verify, then delete; on any failure nothing is deleted, the old folder stays in use, the user is told once, and the move retries on the next launch
 - [x] **UPD-01**: A version tag on the public GitHub repo builds, signs and publishes the installer and `latest.json` to GitHub Releases

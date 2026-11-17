@@ -160,7 +160,7 @@ Each section owns a bright tile colour (Recipes paprika, Browser blue, Groceries
 Ten spice colours (saffron, paprika, sage, indigo, cinnamon, sumac, plum, pepper, ocean, olive) are assigned to top-level categories and follow a recipe everywhere: the category chip on its card, the swatch in the sidebar, the bar on a meal in the calendar, the dot beside a grocery item. In dark mode, label text is lifted toward white (`--label-lift: 45%`) to stay readable.
 
 ### Neutrals
-Cream and cocoa, not grey: page `#FFF6E9`, cards `#FFFCF6`, wells `#F3EDE3`, sidebar `#F3E9DA`, text cocoa `#2B2118`. Rules are translucent warm brown (`rgba(40,30,20,.09)`). Three ink levels; `ink-3` still meets 4.5:1 on every surface. Dark mode inverts to a cocoa page (`#2B2118`) with cream text (`#FFF6E9`), never pure black.
+Cream and cocoa, not grey: page `#FFF6E9`, cards `#FFFCF6`, wells `#F3EDE3`, sidebar `#F3E9DA`, text cocoa `#2B2118`. Rules are translucent warm brown (`rgba(40,30,20,.09)`). Three ink levels; `ink-3` still meets 4.5:1 on every surface. Dark mode inverts to a cocoa page (`#2B2118`) with cream text (`#FFF6E9`), never pure black. Light or dark follows Windows unless Settings › Appearance picks Light or Dark; the choice is kept on this computer, and the title bar and Mica follow it.
 
 ### State
 Heart red (`#C22844`) for favourites and destructive actions, star gold for ratings, green for "done/passed", amber for "check this" (import warnings, use-soon). Macros use blue protein, amber carbs, paprika fat.
@@ -207,7 +207,7 @@ Motion is quick and physical and always has a job: showing where something came 
 
 ## Brand
 
-The Tiffin lockup (stacked tins, the lowercase wordmark and a leaf) is inline SVG in `desktop/src/lib/Logo.svelte`, never an image or live text. It sits at the top of the sidebar at 120px wide and in Settings › About at 160px, never below 96px. Clear space around it equals the handle width (12px at 120px). Tins and wordmark use `--brand` and turn cream in dark mode; the leaf uses `--leaf`. No stretching, rotating, outlines, shadows or gradients, and no text inside the tins.
+The Tiffin lockup (stacked tins, the lowercase wordmark and a leaf) is the owner's concept C Canva export, a keyed raster in `desktop/src/lib/Logo.svelte` (not SVG, never live text). It appears only in Settings › About at 160px, never below 96px; the sidebar has no lockup (owner, UAT 2026-11-17). Clear space around it equals the handle width. The art is terracotta and olive, so in dark mode it sits on a small cream tile instead of recolouring. No stretching, rotating, outlines, shadows or gradients, and no text inside the tins.
 
 ## Components
 
