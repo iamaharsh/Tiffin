@@ -125,6 +125,11 @@
       {/if}
     </header>
 
+    {#if detail.warning}
+      <p class="fine caution"><Icon name="warn" size={16} />{detail.warning}</p>
+    {/if}
+    {#if detail.note}<p class="fine note">{detail.note}</p>{/if}
+
     <div class="amountrow">
       <label class="field amt">Amount
         <input
@@ -192,6 +197,7 @@
   .fine { font-size: 13px; line-height: 1.4; color: var(--ink-2); }
   .caution { display: flex; align-items: flex-start; gap: 6px; margin: 0; color: var(--warn); }
   .caution :global(svg) { flex: none; margin-top: 2px; }
+  .note { margin: 0; }
 
   .amountrow { display: flex; gap: 8px; align-items: flex-end; }
   .field { display: flex; flex-direction: column; gap: 4px; flex: 1; min-width: 0; font-size: 13px; line-height: 1.4; color: var(--ink-2); }

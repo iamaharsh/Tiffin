@@ -1,6 +1,7 @@
 <script lang="ts">
   import Dialog from './Dialog.svelte';
   import FoodSearch from './FoodSearch.svelte';
+  import QuickAddDialog from './QuickAddDialog.svelte';
   import Icon from './Icon.svelte';
   import * as api from './api';
   import type { DayView, FoodDetail as Info, MealType } from './api';
@@ -22,6 +23,7 @@
   } = $props();
 
   let failure = $state('');
+  let quick = $state(false);
   let busy = false;
   let search: { clear: () => void; confirm: (text: string) => void; escape: () => boolean } | undefined = $state();
 
@@ -56,11 +58,30 @@
     <p class="notice" role="alert"><Icon name="warn" size={16} />{failure}</p>
   {/if}
   {#snippet actions()}
+    <button type="button" class="btn quick" onclick={() => (quick = true)}>Quick Add…</button>
     <button type="button" class="btn" onclick={onclose}>Done Adding</button>
   {/snippet}
 </Dialog>
 
+{#if quick}
+  <QuickAddDialog
+    {day}
+    {today}
+    {slot}
+    {label}
+    onclose={() => (quick = false)}
+    onlogged={(v, name) => {
+      onlogged(v, name);
+      search?.clear();
+      search?.confirm(`Added ${name} to ${label}`);
+    }}
+    {onfailed}
+    {onerror}
+  />
+{/if}
+
 <style>
+  .quick { margin-right: auto; }
   .notice { display: flex; align-items: flex-start; gap: 8px; margin: 0; padding: 8px 16px; border-radius: 9px; background: var(--warn-wash); color: var(--warn); }
   .notice :global(svg) { flex: none; margin-top: 4px; }
 </style>

@@ -37,6 +37,7 @@ colors:
   tile-groceries: "#2E9E5B"
   tile-pantry: "#C98500"
   tile-foods: "#6A9A1F"
+  tile-diary: "#0F9AB8"
   tile-meals: "#8E5BD9"
   tile-menus: "#D6336C"
   label-saffron: "#8A5C00"
@@ -154,7 +155,7 @@ The brand terracotta `#C8553D` is the logo colour only (tins and wordmark; cream
 Every text pair and the focus ring are checked at WCAG AA by `node desktop/tools/contrast-check.mjs`; run it after any token change.
 
 ### Section tiles
-Each section owns a bright tile colour (Recipes paprika, Browser blue, Groceries green, Pantry amber, Foods green-olive (#6A9A1F, the same in dark), Meals violet, Menus pink). Tiles appear as the small rounded square behind the sidebar icon, as the big tile heading an empty page, and as that section's own marks: grocery ticks are green, pantry jars are amber. Tile colours are never used for generic buttons.
+Each section owns a bright tile colour (Recipes paprika, Browser blue, Groceries green, Pantry amber, Foods green-olive (#6A9A1F, the same in dark), Diary cyan (#0F9AB8, the same in dark), Meals violet, Menus pink). Tiles appear as the small rounded square behind the sidebar icon, as the big tile heading an empty page, and as that section's own marks: grocery ticks are green, pantry jars are amber. Diary is the tracker pair with Foods; its page title uses the same 35% ink mix as Foods (`color-mix(in srgb, var(--tile-diary), var(--ink) 35%)`). Tile colours are never used for generic buttons.
 
 ### Label colours
 Ten spice colours (saffron, paprika, sage, indigo, cinnamon, sumac, plum, pepper, ocean, olive) are assigned to top-level categories and follow a recipe everywhere: the category chip on its card, the swatch in the sidebar, the bar on a meal in the calendar, the dot beside a grocery item. In dark mode, label text is lifted toward white (`--label-lift: 45%`) to stay readable.

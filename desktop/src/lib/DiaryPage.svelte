@@ -21,6 +21,8 @@
   let day = $state(start);
   let view: DayView | null = $state(null);
   let busy = $state(false);
+  let loadError = $state('');
+  let picker: HTMLInputElement | undefined = $state();
   let seq = 0;
   /** the meal whose Add Food dialog is open, and the button to give focus back to */
   let adding: { slot: MealType; label: string; opener: HTMLElement } | null = $state(null);
@@ -30,8 +32,9 @@
     busy = true;
     try {
       const v = await api.diaryDay(day, today);
-      if (mine === seq) view = v;
+      if (mine === seq) { view = v; loadError = ''; }
     } catch (e) {
+      if (mine === seq) loadError = api.reason(e);
       onerror(String(e));
     } finally {
       if (mine === seq) busy = false;
@@ -60,6 +63,28 @@
     { key: 'net_carbs', label: 'Net Carbs', unit: 'g', nutrient: 'carbs' },
   ];
 
+  // shortcut: native date picker; swap for a small month picker if WebView2 anchors the popup badly, when a user reports it
+  function choose() {
+    try {
+      picker?.showPicker();
+    } catch { /* showPicker refuses outside a click; there is nothing else to open */ }
+  }
+  function picked(e: Event & { currentTarget: HTMLInputElement }) {
+    if (e.currentTarget.value) day = e.currentTarget.value;
+  }
+  /** Alt+Left and Alt+Right move a day, unless a dialog is open or a field has the keys */
+  function keys(e: KeyboardEvent) {
+    if (!e.altKey || !view || (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight')) return;
+    const t = e.target;
+    if (document.querySelector('dialog[open]') || t instanceof HTMLInputElement || t instanceof HTMLSelectElement || t instanceof HTMLTextAreaElement) return;
+    e.preventDefault();
+    day = e.key === 'ArrowLeft' ? view.prev : view.next;
+  }
+  /** back from a long absence (or past midnight): re-read today; the viewed day does not jump */
+  function visible() {
+    if (document.visibilityState === 'visible') today = api.localDay();
+  }
+
   function openAdd(s: { slot: MealType; label: string }, opener: HTMLElement) {
     adding = { slot: s.slot, label: s.label, opener };
   }
@@ -69,6 +94,9 @@
     queueMicrotask(() => back?.focus());
   }
 </script>
+
+<svelte:window onkeydown={keys} />
+<svelte:document onvisibilitychange={visible} />
 
 {#snippet val(x: number | null, said: string)}{#if x == null}<span aria-hidden="true">–</span><span class="sr">{said}</span>{:else}{x}{/if}{/snippet}
 {#snippet macros(t: { protein: number | null; carbs: number | null; fat: number | null }, said: string)}
@@ -82,7 +110,11 @@
     <header class="nav">
       <button type="button" class="arrow" aria-label="Previous day" title="Previous day (Alt+Left)" onclick={() => view && (day = view.prev)}><Icon name="back" size={18} /></button>
       <button type="button" class="arrow flip" aria-label="Next day" title="Next day (Alt+Right)" onclick={() => view && (day = view.next)}><Icon name="back" size={18} /></button>
-      <h1>{dateText}</h1>
+      <h1>
+        <button type="button" class="datebtn" onclick={choose}>{dateText}<span class="chev"><Icon name="chevron" size={14} /></span><span class="sr">. Choose a date</span></button>
+        <input bind:this={picker} class="picker" type="date" min="2000-01-01" value={day} onchange={picked} tabindex="-1" aria-hidden="true" />
+      </h1>
+      {#if day !== today}<button type="button" class="chip" onclick={() => (day = today)}>Show Today</button>{/if}
     </header>
 
     {#if view}
@@ -102,6 +134,13 @@
   </div>
 
   <div class="content" aria-busy={busy}>
+    {#if loadError}
+      <div class="notice" role="alert">
+        <Icon name="warn" size={16} />
+        <p>Couldn't open this day: {loadError}. Press Try Again, or restart Tiffin if it keeps happening.</p>
+        <button type="button" class="btn ghost" onclick={load}>Try Again</button>
+      </div>
+    {/if}
     {#if view}
       {#if view.slots.every((s) => !s.entries.length)}
         <p class="empty">Nothing logged for this day yet.</p>
@@ -162,7 +201,8 @@
 {/if}
 
 <style>
-  .diary { max-width: 840px; margin: 0 auto; padding: 0 32px 64px; font-size: 14.5px; line-height: 1.45; }
+  /* the column is 840 px of content; every layout threshold below is this column's own width, never the window's */
+  .diary { container-type: inline-size; --diary-ink: color-mix(in srgb, var(--tile-diary), var(--ink) 35%); max-width: 904px; margin: 0 auto; padding: 0 32px 64px; font-size: 14.5px; line-height: 1.45; }
   .fine { font-size: 13px; line-height: 1.4; color: var(--ink-2); }
   .head {
     position: sticky;
@@ -177,7 +217,13 @@
   .arrow { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 9px; color: var(--ink-2); }
   .arrow:hover { background: var(--well); color: var(--ink); }
   .flip :global(svg) { transform: scaleX(-1); }
-  h1 { margin: 0 8px; font: 700 24px var(--font-display); letter-spacing: -0.018em; color: color-mix(in srgb, var(--tile-diary), var(--ink) 35%); }
+  h1 { position: relative; margin: 0 8px 0 4px; font: 700 24px var(--font-display); letter-spacing: -0.018em; color: var(--diary-ink); }
+  .datebtn { display: inline-flex; align-items: center; gap: 8px; padding: 0 8px; border-radius: 9px; font: inherit; letter-spacing: inherit; color: inherit; white-space: nowrap; }
+  .datebtn:hover { background: var(--well); }
+  .chev { display: inline-grid; transform: rotate(90deg); }
+  .picker { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; pointer-events: none; }
+  .chip { height: 28px; padding: 0 16px; border-radius: 14px; font-size: 13px; font-weight: 600; color: var(--diary-ink); background: color-mix(in srgb, var(--tile-diary) 12%, transparent); }
+  .chip:hover { background: color-mix(in srgb, var(--tile-diary) 20%, transparent); }
 
   .bar { display: flex; gap: 16px; padding: 16px 24px; border-radius: 14px; background: var(--card); box-shadow: var(--shadow-card), inset 0 0 0 1px var(--rule); }
   .cell { flex: 1 1 88px; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
@@ -191,6 +237,9 @@
   .dot.c { background: var(--carbs); }
   .dot.f { background: var(--fat); }
 
+  .notice { display: flex; align-items: center; gap: 16px; margin: 24px 0 0; padding: 8px 16px; border-radius: 14px; background: var(--warn-wash); color: var(--warn); }
+  .notice :global(svg) { flex: none; }
+  .notice p { flex: 1; margin: 0; }
   .empty { margin: 24px 0 0; padding: 16px 24px; border-radius: 14px; background: var(--well); color: var(--ink-2); }
   .meals { display: flex; flex-direction: column; gap: 24px; margin-top: 24px; }
   .mhead { display: flex; align-items: center; gap: 16px; min-height: 48px; }
@@ -209,4 +258,11 @@
   .kc .fine { font-weight: 400; }
   .l2 { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; }
   .none { display: flex; align-items: center; min-height: 48px; margin: 0; padding: 0 16px; font-size: 13px; line-height: 1.4; color: var(--ink-3); border-top: 1px solid var(--rule); }
+
+  /* under 640 px of column the date and arrows scroll away and only the totals stay, as 3 x 2 */
+  @container (max-width: 639px) {
+    .head { display: contents; }
+    .bar { position: sticky; top: 0; z-index: 4; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .macros { display: none; }
+  }
 </style>
