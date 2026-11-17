@@ -71,7 +71,7 @@ export const setNutrition = (id: number, perServing: Nutrients | null) => invoke
 export type MealType = 'Breakfast' | 'Lunch' | 'Dinner' | 'Snack';
 /** No kind: the first meal of that day that's still free. */
 export const addMeal = (recipeId: number, day: number, kind: MealType | null = null) => invoke<void>('add_meal', { recipeId, day, kind });
-export type Meal = { id: number; day: number; kind: MealType; recipe_id: number | null; name: string; modified: number; label: number | null; photo: string; seed: number };
+export type Meal = { id: number; day: number; kind: MealType; recipe_id: number | null; name: string; modified: number; label: number | null; photo: string; seed: number; eaten: boolean };
 export const meals = (from: number, to: number) => invoke<Meal[]>('meals', { from, to });
 export const updateMeal = (id: number, day: number | null, kind: MealType | null) => invoke<void>('update_meal', { id, day, kind });
 /** Returns what was removed, for Undo. */

@@ -217,10 +217,11 @@
     onkeydown={(e) => mealKeys(e, m)}
     data-meal={m.id}
     aria-keyshortcuts="Alt+ArrowLeft Alt+ArrowRight Alt+ArrowUp Alt+ArrowDown"
-    title="{m.kind}: {m.name} (Alt+arrow keys move it)"
+    title="{m.kind}: {m.name}{m.eaten ? ' · eaten (in the diary)' : ''} (Alt+arrow keys move it)"
   >
     {#if big}<span class="thumb"><Photo photo={m.photo} seed={m.seed} /></span>{:else}<span class="bar"></span>{/if}
     <span class="mname">{m.name}</span>
+    {#if m.eaten}<span class="eaten"><Icon name="check" size={13} /><span class="sr">Eaten, logged in the diary</span></span>{/if}
     {#if !big}<span class="kind" aria-label={m.kind}>{kindShort[m.kind]}</span>{/if}
   </button>
 {/snippet}
@@ -370,6 +371,7 @@
 {/if}
 
 <style>
+  .eaten { display: inline-flex; flex: none; color: var(--ok); }
   /* purple text dark enough to read on both themes; a deeper purple behind white text */
   .meals {
     --meals-ink: color-mix(in srgb, var(--tile-meals), var(--ink) 30%);
