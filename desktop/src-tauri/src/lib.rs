@@ -383,13 +383,17 @@ pub(crate) fn mutate_keeping_undo<T>(state: &Shared, f: impl FnOnce(&mut AppStat
 
 /// Change the diary or profile and save the journal files that changed. It never touches
 /// library.json (no save, no library snapshot), and it doesn't check the library's lock: a damaged
-/// or newer library must not block the diary. Each journal file guards itself.
+/// or newer library must not block the diary. Each journal file guards itself. When `f` or the save
+/// fails, the unsaved change is dropped from memory too (and the pending undo goes back), so what the
+/// next read shows is what is on disk.
 pub(crate) fn mutate_journal<T>(state: &Shared, f: impl FnOnce(&mut AppState) -> Result<T, String>) -> Result<T, String> {
     let mut guard = state.lock().unwrap();
     let st = &mut *guard;
-    let out = f(st)?;
-    st.journal.save_dirty()?;
-    Ok(out)
+    let out = f(st).and_then(|v| st.journal.save_dirty().map(|_| v));
+    if out.is_err() {
+        st.journal.discard_unsaved();
+    }
+    out
 }
 
 /// What every recipe change ends with (the classic save_recipe_changes): a new modified time,
@@ -883,6 +887,8 @@ pub fn run() {
             diary::quick_add,
             diary::quick_add_check,
             diary::diary_foods,
+            diary::delete_entry,
+            diary::undo_diary,
         ])
         .run(tauri::generate_context!())
         .expect("Tiffin couldn't start");

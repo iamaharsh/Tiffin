@@ -5,7 +5,7 @@
 use crate::foods::{self, FoodRow, OnlineFood, RecipeFood};
 use crate::model::{civil_from_days, days_from_civil, MealType, MyFood, Nutrients};
 use crate::tracker::day::Day;
-use crate::tracker::journal::{DiaryEntry, FoodRef, Journal};
+use crate::tracker::journal::{DiaryEntry, DiaryUndo, FoodRef, Journal};
 use serde::Serialize;
 use std::collections::hash_map::RandomState;
 use std::collections::HashMap;
@@ -13,6 +13,7 @@ use std::hash::{BuildHasher, Hasher};
 use std::sync::atomic::{AtomicU64, Ordering};
 
 pub const BAD_AMOUNT: &str = "Enter an amount above 0.";
+pub const NOT_THERE: &str = "That entry isn't in the diary any more.";
 
 /// A fresh entry id: 32 hex characters, so two devices never mint the same one.
 pub fn new_uid() -> String {
@@ -91,6 +92,36 @@ pub fn add(j: &mut Journal, day: &str, slot: MealType, e: NewEntry, now: u64) ->
     let entry = DiaryEntry { uid: uid.clone(), day: d.as_str().into(), slot, logged_at: now, modified: now, deleted_at: None, name: e.name, source: e.source, grams: e.grams, amount: e.amount, unit: e.unit, basis: e.basis, per_100g: e.per_100g };
     j.month_mut(d.month())?.entries.push(entry);
     Ok(uid)
+}
+
+/// A live (not deleted) entry of `day` by uid, for changing. A miss after `month_mut` is harmless: the shell's `mutate_journal` discards unsaved changes on any error.
+fn live_entry<'a>(j: &'a mut Journal, d: &Day, uid: &str) -> Result<&'a mut DiaryEntry, String> {
+    j.month_mut(d.month())?.entries.iter_mut().find(|e| e.uid == uid && e.deleted_at.is_none() && e.day == d.as_str()).ok_or_else(|| NOT_THERE.to_string())
+}
+
+/// Delete an entry the soft way (D-15): it stays in the month file with `deleted_at` set. Returns its name and the undo.
+pub fn delete(j: &mut Journal, day: &str, uid: &str, now: u64) -> Result<(String, DiaryUndo), String> {
+    let d = Day::parse(day)?;
+    let e = live_entry(j, &d, uid)?;
+    let before = e.clone();
+    e.deleted_at = Some(now);
+    e.modified = now;
+    Ok((before.name.clone(), DiaryUndo { day: d.as_str().into(), before: vec![before], added: vec![] }))
+}
+
+/// Put back what `u` replaced and remove what it added. A restored entry gets a new `modified`, so a later sync merge sees it as the newest.
+pub fn undo(j: &mut Journal, u: &DiaryUndo, now: u64) -> Result<(), String> {
+    let d = Day::parse(&u.day)?;
+    let month = j.month_mut(d.month())?;
+    for b in &u.before {
+        let back = DiaryEntry { modified: now, ..b.clone() };
+        match month.entries.iter_mut().find(|e| e.uid == back.uid) {
+            Some(e) => *e = back,
+            None => month.entries.push(back),
+        }
+    }
+    month.entries.retain(|e| !u.added.contains(&e.uid));
+    Ok(())
 }
 
 /// What the entry holds, from its frozen basis only. Unknown stays unknown.
@@ -511,6 +542,42 @@ mod tests {
         let id = |i: u64| format!("my:{i}");
         assert_eq!(keys(&h.recent), (5..=12).rev().map(id).collect::<Vec<_>>(), "newest first, at most 8");
         assert_eq!(keys(&h.frequent), [1, 2, 4, 3, 16].map(id), "most entries first, a tie goes to the newer log, recent foods skipped");
+        let _ = fs::remove_dir_all(&d);
+    }
+
+    #[test]
+    fn delete_hides_and_undo_restores_the_same_entry() {
+        let d = tdir("delete");
+        let mut j = Journal::open(d.clone());
+        let f = per100(1, n(150.0, None, None));
+        let uid = log(&mut j, "2026-03-10", MealType::Lunch, &f, 100.0, "g");
+        j.save_dirty().unwrap();
+        let original = j.month("2026-03").unwrap().entries[0].clone();
+        let (name, u) = delete(&mut j, "2026-03-10", &uid, 5000).unwrap();
+        j.save_dirty().unwrap();
+        assert_eq!((name.as_str(), u.day.as_str(), u.added.len()), ("Food 1", "2026-03-10", 0));
+        assert!(day_view(&mut j, "2026-03-10", "2026-03-10").unwrap().slots.iter().all(|s| s.entries.is_empty()));
+        let kept = Journal::open(d.clone()).month("2026-03").unwrap().entries[0].clone();
+        assert_eq!(kept.deleted_at, Some(5000), "the record stays in the month file");
+        assert_eq!(delete(&mut j, "2026-03-10", &uid, 1).unwrap_err(), NOT_THERE, "a deleted entry is not there");
+        undo(&mut j, &u, 6000).unwrap();
+        let back = &j.month("2026-03").unwrap().entries[0];
+        assert_eq!((&back.uid, back.deleted_at, back.basis, back.amount, back.grams), (&original.uid, None, original.basis, original.amount, original.grams));
+        assert_eq!(day_view(&mut j, "2026-03-10", "2026-03-10").unwrap().slots[1].entries.len(), 1);
+        let _ = fs::remove_dir_all(&d);
+    }
+
+    #[test]
+    fn undo_removes_only_what_was_added() {
+        let d = tdir("undoadded");
+        let mut j = Journal::open(d.clone());
+        let f = per100(1, n(10.0, None, None));
+        let keep = log(&mut j, "2026-03-10", MealType::Lunch, &f, 100.0, "g");
+        let a = log(&mut j, "2026-03-10", MealType::Lunch, &f, 100.0, "g");
+        let b = log(&mut j, "2026-03-10", MealType::Dinner, &f, 100.0, "g");
+        undo(&mut j, &DiaryUndo { day: "2026-03-10".into(), before: vec![], added: vec![a, b] }, 9).unwrap();
+        let left: Vec<&str> = j.month("2026-03").unwrap().entries.iter().map(|e| e.uid.as_str()).collect();
+        assert_eq!(left, [keep.as_str()]);
         let _ = fs::remove_dir_all(&d);
     }
 

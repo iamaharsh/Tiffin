@@ -15,6 +15,22 @@ pub(crate) struct Logged {
     name: String,
 }
 
+/// The day after a delete or an edit: the whole view, plus the name of the entry.
+#[derive(Serialize)]
+pub(crate) struct Changed {
+    view: DayView,
+    name: String,
+}
+
+const NO_UNDO: &str = "Undo isn't available after another change.";
+
+/// The day after an undo: `day` is the day the undone change was made on (the page says "Put back on {date}"); `view` is the day being viewed.
+#[derive(Serialize)]
+pub(crate) struct Undone {
+    day: String,
+    view: DayView,
+}
+
 fn view(st: &mut AppState, day: &str, today: &str) -> Result<DayView, String> {
     diary::day_view(&mut st.journal, day, today)
 }
@@ -29,6 +45,7 @@ pub(crate) fn log(shared: &Shared, off: &OffState, day: &str, today: &str, slot:
     let entry = diary::from_food(&crate::foods::detail_of(shared, off, key, false)?, amount, unit)?;
     let name = entry.name.clone();
     mutate_journal(shared, |st| {
+        st.journal.take_undo(); // a single add ends the pending undo (D-12)
         diary::add(&mut st.journal, day, slot, entry, model::now_secs())?;
         Ok(Logged { view: view(st, day, today)?, name })
     })
@@ -39,6 +56,7 @@ pub(crate) fn quick(shared: &Shared, day: &str, today: &str, slot: MealType, lab
     let entry = diary::quick(label, calories, protein, carbs, fat)?;
     let name = entry.name.clone();
     mutate_journal(shared, |st| {
+        st.journal.take_undo(); // a single add ends the pending undo (D-12)
         diary::add(&mut st.journal, day, slot, entry, model::now_secs())?;
         Ok(Logged { view: view(st, day, today)?, name })
     })
@@ -87,6 +105,34 @@ pub(crate) fn quick_add(state: tauri::State<Shared>, day: String, today: String,
 #[tauri::command]
 pub(crate) fn quick_add_check(calories: Option<f32>) -> Result<Option<String>, String> {
     Ok(diary::quick_add_warning(calories).map(String::from))
+}
+
+/// Delete an entry (it stays in the month file) and keep the undo.
+pub(crate) fn remove(shared: &Shared, day: &str, today: &str, uid: &str) -> Result<Changed, String> {
+    mutate_journal(shared, |st| {
+        let (name, u) = diary::delete(&mut st.journal, day, uid, model::now_secs())?;
+        st.journal.set_undo(u);
+        Ok(Changed { view: view(st, day, today)?, name })
+    })
+}
+
+/// Put back the last change. When the save fails the rollback gives the slot back, so it can be tried again.
+pub(crate) fn undo_last(shared: &Shared, day: &str, today: &str) -> Result<Undone, String> {
+    mutate_journal(shared, |st| {
+        let u = st.journal.take_undo().ok_or(NO_UNDO)?;
+        diary::undo(&mut st.journal, &u, model::now_secs())?;
+        Ok(Undone { day: u.day, view: view(st, day, today)? })
+    })
+}
+
+#[tauri::command]
+pub(crate) fn delete_entry(state: tauri::State<Shared>, day: String, today: String, uid: String) -> Result<Changed, String> {
+    remove(&state, &day, &today, &uid)
+}
+
+#[tauri::command]
+pub(crate) fn undo_diary(state: tauri::State<Shared>, day: String, today: String) -> Result<Undone, String> {
+    undo_last(&state, &day, &today)
 }
 
 #[tauri::command]
@@ -174,6 +220,84 @@ mod tests {
         assert!(d.join("journal").join("2026-03.json").exists());
         assert_eq!(std::fs::read(d.join("library.json")).unwrap(), lib_before);
         assert_eq!(shared.lock().unwrap().store.snapshots().len(), snaps_before);
+        let _ = std::fs::remove_dir_all(&d);
+    }
+
+    fn lib_bytes(d: &Path) -> Vec<u8> {
+        std::fs::read(d.join("library.json")).unwrap()
+    }
+
+    fn lunch(shared: &Shared, day: &str) -> Vec<String> {
+        day_of(shared, day, day).unwrap().slots[1].entries.iter().map(|e| e.uid.clone()).collect()
+    }
+
+    #[test]
+    fn delete_then_undo_puts_the_entry_back() {
+        let d = tdir("delete");
+        let shared = with_my_food(&d);
+        let off = OffState::new(&d);
+        let lib_before = lib_bytes(&d);
+        let a = log(&shared, &off, "2026-03-10", "2026-03-10", MealType::Lunch, "my:7", 1.0, "serving").unwrap();
+        log(&shared, &off, "2026-03-10", "2026-03-10", MealType::Lunch, "my:7", 2.0, "serving").unwrap();
+        let uid = a.view.slots[1].entries[0].uid.clone();
+        let c = remove(&shared, "2026-03-10", "2026-03-10", &uid).unwrap();
+        assert_eq!((c.name.as_str(), c.view.slots[1].entries.len()), ("Vanilla whey", 1));
+        // undone while another day is viewed: the answer names the day it changed and carries the viewed day
+        let u = undo_last(&shared, "2026-03-11", "2026-03-10").unwrap();
+        assert_eq!((u.day.as_str(), u.view.day.as_str()), ("2026-03-10", "2026-03-11"));
+        let ids = lunch(&shared, "2026-03-10");
+        assert!(ids.len() == 2 && ids.contains(&uid));
+        assert_eq!(undo_last(&shared, "2026-03-10", "2026-03-10").err().as_deref(), Some("Undo isn't available after another change."));
+        assert_eq!(lib_bytes(&d), lib_before);
+        let _ = std::fs::remove_dir_all(&d);
+    }
+
+    #[test]
+    fn a_refused_change_keeps_the_pending_undo() {
+        let d = tdir("refused");
+        let shared = with_my_food(&d);
+        let off = OffState::new(&d);
+        let a = log(&shared, &off, "2026-03-10", "2026-03-10", MealType::Lunch, "my:7", 1.0, "serving").unwrap();
+        let uid = a.view.slots[1].entries[0].uid.clone();
+        remove(&shared, "2026-03-10", "2026-03-10", &uid).unwrap();
+        assert_eq!(remove(&shared, "2026-03-10", "2026-03-10", "nope").err().as_deref(), Some("That entry isn't in the diary any more."));
+        assert_eq!(undo_last(&shared, "2026-03-10", "2026-03-10").unwrap().view.slots[1].entries.len(), 1);
+        let _ = std::fs::remove_dir_all(&d);
+    }
+
+    #[test]
+    fn failed_write_leaves_the_day_as_saved() {
+        let d = tdir("failed");
+        let shared = with_my_food(&d);
+        let off = OffState::new(&d);
+        log(&shared, &off, "2026-03-10", "2026-03-10", MealType::Lunch, "my:7", 1.0, "serving").unwrap();
+        let bad = diary::NewEntry { name: "Bad".into(), source: recipe_box::tracker::journal::FoodRef::Custom, grams: None, amount: f32::INFINITY, unit: "serving".into(), basis: Nutrients::default(), per_100g: false };
+        let r = mutate_journal(&shared, |st| {
+            diary::add(&mut st.journal, "2026-03-10", MealType::Lunch, bad, 1)?;
+            Ok(())
+        });
+        assert!(r.is_err());
+        assert_eq!(lunch(&shared, "2026-03-10").len(), 1, "the refused entry is not in the day");
+        // and a later good change does not write it either
+        log(&shared, &off, "2026-03-10", "2026-03-10", MealType::Lunch, "my:7", 1.0, "serving").unwrap();
+        assert_eq!(lunch(&shared, "2026-03-10").len(), 2);
+        let _ = std::fs::remove_dir_all(&d);
+    }
+
+    #[test]
+    fn an_add_clears_the_pending_undo() {
+        let d = tdir("addclears");
+        let shared = with_my_food(&d);
+        let off = OffState::new(&d);
+        let a = log(&shared, &off, "2026-03-10", "2026-03-10", MealType::Lunch, "my:7", 1.0, "serving").unwrap();
+        let uid = a.view.slots[1].entries[0].uid.clone();
+        remove(&shared, "2026-03-10", "2026-03-10", &uid).unwrap();
+        log(&shared, &off, "2026-03-10", "2026-03-10", MealType::Lunch, "my:7", 1.0, "serving").unwrap();
+        assert_eq!(undo_last(&shared, "2026-03-10", "2026-03-10").err().as_deref(), Some("Undo isn't available after another change."));
+        assert_eq!(lunch(&shared, "2026-03-10").len(), 1, "the deleted entry stays deleted");
+        remove(&shared, "2026-03-10", "2026-03-10", &lunch(&shared, "2026-03-10")[0]).unwrap();
+        quick(&shared, "2026-03-10", "2026-03-10", MealType::Snack, "x", Some(10.0), None, None, None).unwrap();
+        assert!(undo_last(&shared, "2026-03-10", "2026-03-10").is_err(), "a quick add clears it too");
         let _ = std::fs::remove_dir_all(&d);
     }
 

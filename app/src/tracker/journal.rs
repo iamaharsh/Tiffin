@@ -53,9 +53,18 @@ pub struct DiaryEntry {
     pub grams: Option<f32>,
     pub amount: f32,
     pub unit: String,
-    /// The nutrition the entry was logged with: per 100 g when `per_100g`, otherwise for the whole amount.
+    /// The nutrition the entry was logged with: per 100 g when `per_100g`, otherwise for one `unit` (one serving), and the entry holds `amount` of them.
     pub basis: Nutrients,
     pub per_100g: bool,
+}
+
+/// What one diary change replaced, so it can be put back. `before` holds the entries as they were and
+/// `added` the uids the change created.
+#[derive(Clone, Debug, PartialEq, Default)]
+pub struct DiaryUndo {
+    pub day: String,
+    pub before: Vec<DiaryEntry>,
+    pub added: Vec<String>,
 }
 
 /// One month's diary. Month files will gain exercise and body records the same way, with a `JOURNAL_FORMAT` bump.
@@ -112,6 +121,10 @@ pub struct Journal {
     pub recovered: Vec<(String, Option<PathBuf>)>,
     /// When each file last got a history snapshot, by key.
     last_snapshot: BTreeMap<String, u64>,
+    /// The pending one-level undo. It lives here, not on the app state, so opening a new journal (a backup restore) drops it.
+    undo: Option<DiaryUndo>,
+    /// The undo as of the last good save; [`Journal::discard_unsaved`] puts it back.
+    saved_undo: Option<DiaryUndo>,
 }
 
 /// What reading one journal file found.
@@ -137,7 +150,30 @@ fn read_file<T: DeserializeOwned>(path: &Path) -> FileRead<T> {
 impl Journal {
     /// A journal over a folder. Reads nothing.
     pub fn open(dir: PathBuf) -> Journal {
-        Journal { dir, months: BTreeMap::new(), dirty: BTreeSet::new(), profile: None, profile_dirty: false, problems: vec![], recovered: vec![], last_snapshot: BTreeMap::new() }
+        Journal { dir, months: BTreeMap::new(), dirty: BTreeSet::new(), profile: None, profile_dirty: false, problems: vec![], recovered: vec![], last_snapshot: BTreeMap::new(), undo: None, saved_undo: None }
+    }
+
+    /// Keep `u` as the one pending undo. The slot changes only together with a successful save.
+    pub fn set_undo(&mut self, u: DiaryUndo) {
+        self.undo = Some(u);
+    }
+
+    /// Take the pending undo, leaving none.
+    pub fn take_undo(&mut self) -> Option<DiaryUndo> {
+        self.undo.take()
+    }
+
+    /// After a failed change, make memory match the files again: every changed month is dropped (the next read
+    /// loads it from disk), the profile too, and the pending undo goes back to the one from the last good save.
+    pub fn discard_unsaved(&mut self) {
+        for m in std::mem::take(&mut self.dirty) {
+            self.months.remove(&m);
+        }
+        if self.profile_dirty {
+            self.profile = None;
+            self.profile_dirty = false;
+        }
+        self.undo = self.saved_undo.clone();
     }
 
     fn path(&self, key: &str) -> PathBuf {
@@ -262,6 +298,9 @@ impl Journal {
                 self.profile_dirty = false;
             }
             first_err = first_err.or(r.err());
+        }
+        if first_err.is_none() {
+            self.saved_undo = self.undo.clone();
         }
         first_err.map_or(Ok(()), Err)
     }
@@ -450,6 +489,42 @@ mod tests {
         assert!(j.save_dirty().is_err());
         assert_eq!(fs::read(d.join("2026-11.json")).unwrap(), before, "the good file is left alone");
         assert!(copies(&d, "2026-11").is_empty(), "and nothing is quarantined");
+        let _ = fs::remove_dir_all(&d);
+    }
+
+    #[test]
+    fn failed_change_is_not_kept_in_memory() {
+        let d = tdir("rollback");
+        let mut j = Journal::open(d.clone());
+        j.month_mut("2026-11").unwrap().entries.push(entry("A"));
+        j.save_dirty().unwrap();
+        j.month_mut("2026-11").unwrap().entries.push(DiaryEntry { amount: f32::INFINITY, ..entry("Bad") });
+        assert!(j.save_dirty().is_err());
+        j.discard_unsaved();
+        let names = |j: &mut Journal| j.month("2026-11").unwrap().entries.iter().map(|e| e.name.clone()).collect::<Vec<_>>();
+        assert_eq!(names(&mut j), ["A"], "read from disk again");
+        j.month_mut("2026-11").unwrap().entries.push(entry("B"));
+        j.save_dirty().unwrap();
+        assert_eq!(names(&mut Journal::open(d.clone())), ["A", "B"], "the next good change saves without the bad entry");
+        let _ = fs::remove_dir_all(&d);
+    }
+
+    #[test]
+    fn undo_slot_follows_the_last_good_save() {
+        let d = tdir("undoslot");
+        let mut j = Journal::open(d.clone());
+        let u = |day: &str| DiaryUndo { day: day.into(), ..Default::default() };
+        j.month_mut("2026-11").unwrap().entries.push(entry("A"));
+        j.set_undo(u("x"));
+        j.save_dirty().unwrap();
+        j.month_mut("2026-11").unwrap().entries.push(DiaryEntry { amount: f32::INFINITY, ..entry("Bad") });
+        j.set_undo(u("y"));
+        assert!(j.save_dirty().is_err());
+        j.discard_unsaved();
+        assert_eq!(j.take_undo(), Some(u("x")));
+        assert_eq!(j.take_undo(), None);
+        j.set_undo(u("z"));
+        assert_eq!(Journal::open(d.clone()).take_undo(), None, "a fresh journal (a restore) has no undo");
         let _ = fs::remove_dir_all(&d);
     }
 
