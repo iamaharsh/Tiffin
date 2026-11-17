@@ -3,7 +3,7 @@
 //! changes a day that is already logged. The day always comes from the shell (see `day.rs`).
 
 use crate::foods::{self, FoodRow, OnlineFood, RecipeFood};
-use crate::model::{civil_from_days, days_from_civil, MealType, MyFood, Nutrients};
+use crate::model::{civil_from_days, days_from_civil, Meal, MealType, MyFood, Nutrients};
 use crate::tracker::day::Day;
 use crate::tracker::journal::{DiaryEntry, DiaryUndo, FoodRef, Journal};
 use serde::Serialize;
@@ -87,11 +87,99 @@ pub fn quick_add_warning(calories: Option<f32>) -> Option<&'static str> {
 
 /// Put `e` into `day`'s month and return its uid. The day is checked before any month is touched.
 pub fn add(j: &mut Journal, day: &str, slot: MealType, e: NewEntry, now: u64) -> Result<String, String> {
-    let d = Day::parse(day)?;
+    put(j, &Day::parse(day)?, slot, e, now)
+}
+
+fn put(j: &mut Journal, d: &Day, slot: MealType, e: NewEntry, at: u64) -> Result<String, String> {
     let uid = new_uid();
-    let entry = DiaryEntry { uid: uid.clone(), day: d.as_str().into(), slot, logged_at: now, modified: now, deleted_at: None, name: e.name, source: e.source, grams: e.grams, amount: e.amount, unit: e.unit, basis: e.basis, per_100g: e.per_100g };
+    let entry = DiaryEntry { uid: uid.clone(), day: d.as_str().into(), slot, logged_at: at, modified: at, deleted_at: None, name: e.name, source: e.source, grams: e.grams, amount: e.amount, unit: e.unit, basis: e.basis, per_100g: e.per_100g };
     j.month_mut(d.month())?.entries.push(entry);
     Ok(uid)
+}
+
+/// Add several entries to one day in one step (a planned-meal batch). `logged_at` rises by item so the log order holds.
+/// The day is checked first; the undo removes exactly what was added.
+pub fn add_all(j: &mut Journal, day: &str, items: Vec<(MealType, NewEntry)>, now: u64) -> Result<DiaryUndo, String> {
+    let d = Day::parse(day)?;
+    let mut added = vec![];
+    for (i, (slot, e)) in items.into_iter().enumerate() {
+        added.push(put(j, &d, slot, e, now + i as u64)?);
+    }
+    Ok(DiaryUndo { day: d.as_str().into(), before: vec![], added })
+}
+
+/// Copy the live entries of `from` (only meal `slot` when given) into the same meals of `to`, as new entries with the same frozen values.
+/// Nothing that is already in `to` is changed. Returns how many were copied, and the undo that removes exactly those.
+pub fn copy(j: &mut Journal, from: &str, to: &str, slot: Option<MealType>, now: u64) -> Result<(usize, DiaryUndo), String> {
+    let (f, t) = (Day::parse(from)?, Day::parse(to)?);
+    if f == t {
+        return Err("Pick another day to copy from.".into());
+    }
+    let source: Vec<DiaryEntry> = j.month(f.month())?.entries.iter().filter(|e| e.deleted_at.is_none() && e.day == f.as_str() && slot.map_or(true, |s| e.slot == s)).cloned().collect();
+    if source.is_empty() {
+        return Err("There's nothing to copy from that day.".into());
+    }
+    let copies: Vec<DiaryEntry> = source.into_iter().map(|e| DiaryEntry { uid: new_uid(), day: t.as_str().into(), logged_at: now, modified: now, deleted_at: None, ..e }).collect();
+    let added: Vec<String> = copies.iter().map(|e| e.uid.clone()).collect();
+    j.month_mut(t.month())?.entries.extend(copies);
+    Ok((added.len(), DiaryUndo { day: t.as_str().into(), before: vec![], added }))
+}
+
+/// Mark a day complete or not. The day stays editable. A toggle has no undo.
+pub fn set_complete(j: &mut Journal, day: &str, on: bool) -> Result<(), String> {
+    let d = Day::parse(day)?;
+    let month = j.month_mut(d.month())?;
+    if on {
+        month.complete.insert(d.as_str().into());
+    } else {
+        month.complete.remove(d.as_str());
+    }
+    Ok(())
+}
+
+/// A day as the number `Meal.day` counts in.
+pub fn day_number(day: &str) -> Result<i32, String> {
+    let d = Day::parse(day)?;
+    let s = d.as_str();
+    Ok(days_from_civil(s[..4].parse().unwrap_or(1970), s[5..7].parse().unwrap_or(1), s[8..].parse().unwrap_or(1)))
+}
+
+/// One meal planned for the day, as the Log Planned Meals dialog lists it.
+#[derive(Serialize, Clone, Debug, PartialEq)]
+pub struct PlannedMeal {
+    pub meal_id: u64,
+    pub name: String,
+    pub slot: MealType,
+    pub slot_label: &'static str,
+    pub kcal: Option<f32>,
+    pub loggable: bool,
+    pub note: Option<&'static str>,
+}
+
+/// The meals planned for `day` in meal order, then by id. `recipe` gives a recipe's name and per-serving values by id (None when it is gone).
+/// A meal with no recipe or a missing one can't be logged; a recipe with no estimate can, with every value unknown.
+pub fn planned(meals: &[Meal], day: i32, recipe: impl Fn(u64) -> Option<(String, Option<Nutrients>)>) -> Vec<PlannedMeal> {
+    let mut mine: Vec<&Meal> = meals.iter().filter(|m| m.day == day).collect();
+    mine.sort_by_key(|m| (MealType::ALL.iter().position(|s| *s == m.kind), m.id));
+    mine.into_iter()
+        .map(|m| {
+            let (name, kcal, loggable, note) = match m.recipe_id.map(|id| recipe(id)) {
+                None => (m.name.clone(), None, false, Some("No recipe linked. Add it by hand.")),
+                Some(None) => (m.name.clone(), None, false, Some("This recipe isn't in your library any more.")),
+                Some(Some((name, None))) => (name, None, true, Some("No nutrition estimate yet. It will be logged with values unknown.")),
+                Some(Some((name, Some(per)))) => (name, foods::display(&per).calories, true, None),
+            };
+            PlannedMeal { meal_id: m.id, name, slot: m.kind, slot_label: slot_label(m.kind), kcal, loggable, note }
+        })
+        .collect()
+}
+
+fn slot_label(slot: MealType) -> &'static str {
+    if slot == MealType::Snack {
+        "Snacks"
+    } else {
+        slot.label()
+    }
 }
 
 /// A live (not deleted) entry of `day` by uid, for changing. A miss after `month_mut` is harmless: the shell's `mutate_journal` discards unsaved changes on any error.
@@ -261,6 +349,12 @@ pub struct DayView {
     pub is_today: bool,
     pub totals: Totals,
     pub slots: Vec<SlotView>,
+    /// The day is marked complete (it stays editable).
+    pub complete: bool,
+    /// Live entries on the day before, for Copy Yesterday.
+    pub previous_day_count: usize,
+    /// Meals planned for today; 0 here, the shell fills it for today.
+    pub planned_count: usize,
 }
 
 fn shift(d: &Day, n: i32) -> String {
@@ -274,17 +368,21 @@ fn shift(d: &Day, n: i32) -> String {
 /// The four meals of `day` with their entries and totals. `today` is the shell's local day; this crate never reads the clock for it.
 pub fn day_view(j: &mut Journal, day: &str, today: &str) -> Result<DayView, String> {
     let (d, t) = (Day::parse(day)?, Day::parse(today)?);
-    let live: Vec<DiaryEntry> = j.month(d.month())?.entries.iter().filter(|e| e.deleted_at.is_none() && e.day == d.as_str()).cloned().collect();
+    let month = j.month(d.month())?;
+    let complete = month.complete.contains(d.as_str());
+    let live: Vec<DiaryEntry> = month.entries.iter().filter(|e| e.deleted_at.is_none() && e.day == d.as_str()).cloned().collect();
+    let prev = shift(&d, -1);
+    let previous_day_count = j.month(&prev[..7]).map_or(0, |m| m.entries.iter().filter(|e| e.deleted_at.is_none() && e.day == prev).count());
     let slots = MealType::ALL
         .iter()
         .map(|&slot| {
             let mine: Vec<&DiaryEntry> = live.iter().filter(|e| e.slot == slot).collect();
-            let label = if slot == MealType::Snack { "Snacks" } else { slot.label() };
+            let label = slot_label(slot);
             SlotView { slot, label, totals: totals(&mine), entries: mine.into_iter().map(entry_view).collect() }
         })
         .collect();
     let all: Vec<&DiaryEntry> = live.iter().collect();
-    Ok(DayView { day: d.as_str().into(), prev: shift(&d, -1), next: shift(&d, 1), is_today: d == t, totals: totals(&all), slots })
+    Ok(DayView { day: d.as_str().into(), prev, next: shift(&d, 1), is_today: d == t, totals: totals(&all), slots, complete, previous_day_count, planned_count: 0 })
 }
 
 /// The foods the add dialog offers before anything is typed.
@@ -715,6 +813,140 @@ mod tests {
         assert!(edit(&mut j, "2026-02-30", &uid, 1.0, "g", MealType::Dinner, 1).unwrap_err().contains("isn't a valid date"));
         assert_eq!(the(&mut j, &uid).amount, 100.0, "a refusal changes nothing");
         let _ = fs::remove_dir_all(&d);
+    }
+
+    /// Two foods on the 14th (lunch and dinner), a deleted one, and one breakfast already on the 15th.
+    fn two_days(j: &mut Journal) -> (String, String) {
+        let f = per100(1, n(150.0, Some(10.0), None));
+        let a = log(j, "2026-11-14", MealType::Lunch, &f, 100.0, "g");
+        let b = log(j, "2026-11-14", MealType::Dinner, &f, 200.0, "g");
+        let gone = log(j, "2026-11-14", MealType::Snack, &f, 50.0, "g");
+        delete(j, "2026-11-14", &gone, 9).unwrap();
+        log(j, "2026-11-15", MealType::Breakfast, &f, 30.0, "g");
+        (a, b)
+    }
+
+    fn live(j: &mut Journal, day: &str) -> Vec<DiaryEntry> {
+        j.month(&day[..7]).unwrap().entries.iter().filter(|e| e.day == day && e.deleted_at.is_none()).cloned().collect()
+    }
+
+    #[test]
+    fn copy_adds_new_uids_and_keeps_values() {
+        let d = tdir("copy");
+        let mut j = Journal::open(d.clone());
+        let (a, b) = two_days(&mut j);
+        let (before14, before15) = (live(&mut j, "2026-11-14"), live(&mut j, "2026-11-15"));
+        let (count, u) = copy(&mut j, "2026-11-14", "2026-11-15", None, 777).unwrap();
+        assert_eq!((count, u.day.as_str(), u.before.len(), u.added.len()), (2, "2026-11-15", 0, 2));
+        let (now14, now15) = (live(&mut j, "2026-11-14"), live(&mut j, "2026-11-15"));
+        assert_eq!(now14, before14, "the source day is unchanged");
+        assert_eq!(&now15[..1], &before15[..], "what was there is untouched");
+        assert_eq!(now15.len(), 3, "the deleted entry is not copied");
+        for (copy, orig) in now15[1..].iter().zip(&before14[..2]) {
+            assert!(copy.uid != orig.uid && copy.uid != a && copy.uid != b && u.added.contains(&copy.uid));
+            assert_eq!((copy.day.as_str(), copy.logged_at, copy.deleted_at), ("2026-11-15", 777, None));
+            assert_eq!((&copy.name, &copy.source, copy.slot, copy.amount, &copy.unit, copy.grams, copy.basis, copy.per_100g), (&orig.name, &orig.source, orig.slot, orig.amount, &orig.unit, orig.grams, orig.basis, orig.per_100g));
+        }
+        let _ = fs::remove_dir_all(&d);
+    }
+
+    #[test]
+    fn copy_never_removes_and_undo_removes_only_copies() {
+        let d = tdir("copyundo");
+        let mut j = Journal::open(d.clone());
+        two_days(&mut j);
+        let before = (live(&mut j, "2026-11-14"), live(&mut j, "2026-11-15"));
+        let (_, u) = copy(&mut j, "2026-11-14", "2026-11-15", None, 5).unwrap();
+        // into a day of another month too
+        let (_, u2) = copy(&mut j, "2026-11-14", "2026-12-01", None, 6).unwrap();
+        assert_eq!(live(&mut j, "2026-12-01").len(), 2);
+        undo(&mut j, &u2, 7).unwrap();
+        undo(&mut j, &u, 8).unwrap();
+        assert_eq!((live(&mut j, "2026-11-14"), live(&mut j, "2026-11-15"), live(&mut j, "2026-12-01").len()), (before.0, before.1, 0));
+        let _ = fs::remove_dir_all(&d);
+    }
+
+    #[test]
+    fn copy_of_one_meal_goes_to_the_same_meal() {
+        let d = tdir("copymeal");
+        let mut j = Journal::open(d.clone());
+        two_days(&mut j);
+        let (count, _) = copy(&mut j, "2026-11-14", "2026-11-16", Some(MealType::Lunch), 5).unwrap();
+        let got = live(&mut j, "2026-11-16");
+        assert_eq!((count, got.len(), got[0].slot, got[0].amount), (1, 1, MealType::Lunch, 100.0));
+        let _ = fs::remove_dir_all(&d);
+    }
+
+    #[test]
+    fn copy_refuses_same_day_and_empty_source() {
+        let d = tdir("copybad");
+        let mut j = Journal::open(d.clone());
+        two_days(&mut j);
+        assert_eq!(copy(&mut j, "2026-11-14", "2026-11-14", None, 1).unwrap_err(), "Pick another day to copy from.");
+        assert_eq!(copy(&mut j, "2026-11-20", "2026-11-14", None, 1).unwrap_err(), "There's nothing to copy from that day.");
+        assert_eq!(copy(&mut j, "2026-11-14", "2026-11-16", Some(MealType::Breakfast), 1).unwrap_err(), "There's nothing to copy from that day.");
+        assert!(copy(&mut j, "2026-02-30", "2026-11-14", None, 1).is_err());
+        assert_eq!(live(&mut j, "2026-11-14").len(), 2);
+        let _ = fs::remove_dir_all(&d);
+    }
+
+    #[test]
+    fn complete_flag_shows_in_the_view() {
+        let d = tdir("complete");
+        let mut j = Journal::open(d.clone());
+        let f = per100(1, n(10.0, None, None));
+        assert!(!day_view(&mut j, "2026-11-15", "2026-11-15").unwrap().complete);
+        set_complete(&mut j, "2026-11-15", true).unwrap();
+        j.save_dirty().unwrap();
+        assert!(fs::read_to_string(d.join("2026-11.json")).unwrap().contains("2026-11-15"));
+        assert!(Journal::open(d.clone()).month("2026-11").unwrap().complete.contains("2026-11-15"));
+        let v = day_view(&mut j, "2026-11-15", "2026-11-15").unwrap();
+        assert!(v.complete && !day_view(&mut j, "2026-11-14", "2026-11-15").unwrap().complete);
+        // the day stays editable
+        let uid = log(&mut j, "2026-11-15", MealType::Lunch, &f, 100.0, "g");
+        edit(&mut j, "2026-11-15", &uid, 200.0, "g", MealType::Lunch, 3).unwrap();
+        assert!(day_view(&mut j, "2026-11-15", "2026-11-15").unwrap().complete);
+        set_complete(&mut j, "2026-11-15", false).unwrap();
+        j.save_dirty().unwrap();
+        assert!(!day_view(&mut j, "2026-11-15", "2026-11-15").unwrap().complete);
+        assert!(!fs::read_to_string(d.join("2026-11.json")).unwrap().contains("\"complete\""));
+        let _ = fs::remove_dir_all(&d);
+    }
+
+    #[test]
+    fn previous_day_count_counts_live_entries() {
+        let d = tdir("prevcount");
+        let mut j = Journal::open(d.clone());
+        two_days(&mut j); // the 14th has 2 live and 1 deleted
+        assert_eq!(day_view(&mut j, "2026-11-15", "2026-11-15").unwrap().previous_day_count, 2);
+        assert_eq!(day_view(&mut j, "2026-11-14", "2026-11-15").unwrap().previous_day_count, 0);
+        // across a month end
+        log(&mut j, "2026-10-31", MealType::Lunch, &per100(1, n(1.0, None, None)), 10.0, "g");
+        assert_eq!(day_view(&mut j, "2026-11-01", "2026-11-15").unwrap().previous_day_count, 1);
+        assert_eq!(day_view(&mut j, "2026-11-01", "2026-11-15").unwrap().planned_count, 0);
+        let _ = fs::remove_dir_all(&d);
+    }
+
+    #[test]
+    fn planned_meals_list_in_meal_order_with_notes() {
+        let today = day_number("2026-11-15").unwrap();
+        let meal = |id: u64, day: i32, kind: MealType, recipe_id: Option<u64>, name: &str| Meal { id, day, kind, recipe_id, name: name.into(), ..Default::default() };
+        let meals = [
+            meal(3, today, MealType::Dinner, Some(1), ""),
+            meal(1, today, MealType::Breakfast, None, "Toast"),
+            meal(4, today, MealType::Lunch, Some(2), ""),
+            meal(2, today, MealType::Lunch, Some(99), "Old salad"),
+            meal(5, today + 1, MealType::Lunch, Some(1), ""),
+        ];
+        let lookup = |id: u64| match id {
+            1 => Some(("Soup".to_string(), Some(n(400.0, None, None)))),
+            2 => Some(("Rice".to_string(), None)),
+            _ => None,
+        };
+        let got = planned(&meals, today, lookup);
+        assert_eq!(got.iter().map(|p| (p.meal_id, p.name.as_str(), p.loggable, p.kcal, p.slot_label)).collect::<Vec<_>>(), [(1, "Toast", false, None, "Breakfast"), (2, "Old salad", false, None, "Lunch"), (4, "Rice", true, None, "Lunch"), (3, "Soup", true, Some(400.0), "Dinner")]);
+        assert_eq!(got.iter().map(|p| p.note).collect::<Vec<_>>(), [Some("No recipe linked. Add it by hand."), Some("This recipe isn't in your library any more."), Some("No nutrition estimate yet. It will be logged with values unknown."), None]);
+        assert_eq!(day_number("2026-11-16").unwrap() - today, 1);
     }
 
     #[test]

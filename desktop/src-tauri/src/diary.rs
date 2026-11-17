@@ -5,8 +5,8 @@ use crate::foods::OffState;
 use crate::{mutate_journal, AppState, Shared};
 use recipe_box::foods::{self, off, FoodRow};
 use recipe_box::model::{self, MealType};
-use recipe_box::tracker::diary::{self, DayView};
-use serde::Serialize;
+use recipe_box::tracker::diary::{self, DayView, PlannedMeal};
+use serde::{Deserialize, Serialize};
 
 /// The day after a log: the whole view, plus the name of the food that was added.
 #[derive(Serialize)]
@@ -31,8 +31,27 @@ pub(crate) struct Undone {
     view: DayView,
 }
 
+/// After a copy or a planned-meal log: the viewed day, and how many entries were added.
+#[derive(Serialize)]
+pub(crate) struct Copied {
+    view: DayView,
+    count: usize,
+}
+
+/// One planned meal the person ticked in Log Planned Meals, and the servings they ate.
+#[derive(Deserialize)]
+pub(crate) struct Pick {
+    meal_id: u64,
+    servings: f32,
+}
+
 fn view(st: &mut AppState, day: &str, today: &str) -> Result<DayView, String> {
-    diary::day_view(&mut st.journal, day, today)
+    let mut v = diary::day_view(&mut st.journal, day, today)?;
+    if v.is_today {
+        let n = diary::day_number(today)?;
+        v.planned_count = st.lib.meals.iter().filter(|m| m.day == n).count();
+    }
+    Ok(v)
 }
 
 fn day_of(shared: &Shared, day: &str, today: &str) -> Result<DayView, String> {
@@ -132,6 +151,75 @@ pub(crate) fn change(shared: &Shared, day: &str, today: &str, uid: &str, amount:
         st.journal.set_undo(u);
         Ok(Changed { view: view(st, day, today)?, name })
     })
+}
+
+/// Copy a day, or one meal of it, into `day` as new entries, and keep the undo. Nothing already in `day` is touched.
+pub(crate) fn copy_in(shared: &Shared, from: &str, day: &str, today: &str, slot: Option<MealType>) -> Result<Copied, String> {
+    mutate_journal(shared, |st| {
+        let (count, u) = diary::copy(&mut st.journal, from, day, slot, model::now_secs())?;
+        st.journal.set_undo(u);
+        Ok(Copied { view: view(st, day, today)?, count })
+    })
+}
+
+/// Mark a day complete or not. The undo slot is left alone.
+pub(crate) fn mark_complete(shared: &Shared, day: &str, today: &str, complete: bool) -> Result<DayView, String> {
+    mutate_journal(shared, |st| {
+        diary::set_complete(&mut st.journal, day, complete)?;
+        view(st, day, today)
+    })
+}
+
+/// The meals planned for today. A recipe in the trash counts as gone.
+pub(crate) fn planned_for(shared: &Shared, today: &str) -> Result<Vec<PlannedMeal>, String> {
+    let st = shared.lock().unwrap();
+    let lookup = |id: u64| st.lib.recipe(id).filter(|r| !r.in_trash).map(|r| (r.name.clone(), recipe_box::health::per_serving(r)));
+    Ok(diary::planned(&st.lib.meals, diary::day_number(today)?, lookup))
+}
+
+/// Log the picked planned meals into today in one batch (D-10). Each meal's recipe is resolved to its uid now and its per-serving values
+/// are frozen through the same recipe detail the add dialog uses. One undo step; any refused pick writes nothing.
+pub(crate) fn log_planned_in(shared: &Shared, today: &str, picks: &[Pick]) -> Result<Copied, String> {
+    mutate_journal(shared, |st| {
+        if picks.is_empty() {
+            return Err("Pick at least one meal to log.".into());
+        }
+        let n = diary::day_number(today)?;
+        let mut items = vec![];
+        for (i, p) in picks.iter().enumerate() {
+            if picks[..i].iter().any(|q| q.meal_id == p.meal_id) {
+                return Err("Pick each meal only once.".into());
+            }
+            let meal = st.lib.meals.iter().find(|m| m.id == p.meal_id && m.day == n).ok_or("That planned meal isn't in the plan any more.")?;
+            let recipe = st.lib.recipe(meal.recipe_id.ok_or("No recipe linked. Add it by hand.")?).filter(|r| !r.in_trash && !r.uid.is_empty()).ok_or(crate::GONE)?;
+            let detail = crate::foods::recipe_detail_in(&st.lib, &recipe.uid, false)?;
+            items.push((meal.kind, diary::from_food(&detail, p.servings, "serving")?));
+        }
+        let count = items.len();
+        let u = diary::add_all(&mut st.journal, today, items, model::now_secs())?;
+        st.journal.set_undo(u);
+        Ok(Copied { view: view(st, today, today)?, count })
+    })
+}
+
+#[tauri::command]
+pub(crate) fn copy_entries(state: tauri::State<Shared>, from: String, day: String, today: String, slot: Option<MealType>) -> Result<Copied, String> {
+    copy_in(&state, &from, &day, &today, slot)
+}
+
+#[tauri::command]
+pub(crate) fn set_day_complete(state: tauri::State<Shared>, day: String, today: String, complete: bool) -> Result<DayView, String> {
+    mark_complete(&state, &day, &today, complete)
+}
+
+#[tauri::command]
+pub(crate) fn planned_meals(state: tauri::State<Shared>, today: String) -> Result<Vec<PlannedMeal>, String> {
+    planned_for(&state, &today)
+}
+
+#[tauri::command]
+pub(crate) fn log_planned(state: tauri::State<Shared>, today: String, picks: Vec<Pick>) -> Result<Copied, String> {
+    log_planned_in(&state, &today, &picks)
 }
 
 #[tauri::command]
@@ -278,6 +366,96 @@ mod tests {
         assert_eq!(change(&shared, "2026-03-10", "2026-03-10", &uid, 0.0, "serving", MealType::Dinner).err().as_deref(), Some("Enter an amount above 0."));
         let u = undo_last(&shared, "2026-03-10", "2026-03-10").unwrap();
         assert_eq!((u.view.slots[1].entries[0].calories, u.view.slots[1].entries[0].amount_text.as_str(), u.view.slots[2].entries.len()), (Some(120.0), "1 serving (31 g)", 0));
+        let _ = std::fs::remove_dir_all(&d);
+    }
+
+    #[test]
+    fn copy_then_undo_removes_only_the_copies() {
+        let d = tdir("copy");
+        let shared = with_my_food(&d);
+        let off = OffState::new(&d);
+        let lib_before = lib_bytes(&d);
+        log(&shared, &off, "2026-03-14", "2026-03-15", MealType::Lunch, "my:7", 1.0, "serving").unwrap();
+        log(&shared, &off, "2026-03-15", "2026-03-15", MealType::Lunch, "my:7", 2.0, "serving").unwrap();
+        let before = lunch(&shared, "2026-03-15");
+        let c = copy_in(&shared, "2026-03-14", "2026-03-15", "2026-03-15", None).unwrap();
+        assert_eq!((c.count, c.view.slots[1].entries.len(), c.view.previous_day_count), (1, 2, 1));
+        assert_eq!(lunch(&shared, "2026-03-15")[0], before[0], "what was there stays first and untouched");
+        assert_eq!(copy_in(&shared, "2026-03-15", "2026-03-15", "2026-03-15", None).err().as_deref(), Some("Pick another day to copy from."));
+        undo_last(&shared, "2026-03-15", "2026-03-15").unwrap();
+        assert_eq!(lunch(&shared, "2026-03-15"), before);
+        assert_eq!(lunch(&shared, "2026-03-14").len(), 1);
+        assert_eq!(lib_bytes(&d), lib_before);
+        let _ = std::fs::remove_dir_all(&d);
+    }
+
+    /// Two recipes with a calorie estimate, planned today as lunch and dinner, and a name-only meal as a snack. Planted in memory only.
+    fn plan_today(shared: &Shared, today: &str) -> (recipe_box::model::Recipe, recipe_box::model::Recipe) {
+        let mut st = shared.lock().unwrap();
+        let mut found = st.lib.recipes.iter().filter(|r| r.nutrition.is_some_and(|n| n.calories.is_some()) && !r.uid.is_empty()).cloned();
+        let (a, b) = (found.next().unwrap(), found.next().unwrap());
+        let day = diary::day_number(today).unwrap();
+        let meal = |id, kind, recipe_id: Option<u64>, name: &str| model::Meal { id, day, kind, recipe_id, name: name.into(), ..Default::default() };
+        st.lib.meals = vec![meal(101, MealType::Lunch, Some(a.id), ""), meal(102, MealType::Dinner, Some(b.id), ""), meal(103, MealType::Snack, None, "Fruit")];
+        (a, b)
+    }
+
+    #[test]
+    fn log_planned_is_one_undo_step() {
+        let d = tdir("planned");
+        let shared = with_my_food(&d);
+        let (a, b) = plan_today(&shared, "2026-03-10");
+        let lib_before = lib_bytes(&d);
+        let listed = planned_for(&shared, "2026-03-10").unwrap();
+        assert_eq!(listed.iter().map(|p| (p.meal_id, p.loggable)).collect::<Vec<_>>(), [(101, true), (102, true), (103, false)]);
+        assert_eq!(day_of(&shared, "2026-03-10", "2026-03-10").unwrap().planned_count, 3);
+        assert_eq!(day_of(&shared, "2026-03-11", "2026-03-10").unwrap().planned_count, 0);
+
+        let r = log_planned_in(&shared, "2026-03-10", &[Pick { meal_id: 101, servings: 1.0 }, Pick { meal_id: 102, servings: 1.5 }]).unwrap();
+        assert_eq!((r.count, r.view.slots[1].entries.len(), r.view.slots[2].entries.len(), r.view.slots[3].entries.len()), (2, 1, 1, 0));
+        let sources: Vec<_> = shared.lock().unwrap().journal.month("2026-03").unwrap().entries.iter().map(|e| e.source.clone()).collect();
+        assert_eq!(sources, [recipe_box::tracker::journal::FoodRef::Recipe(a.uid.clone()), recipe_box::tracker::journal::FoodRef::Recipe(b.uid.clone())]);
+        undo_last(&shared, "2026-03-10", "2026-03-10").unwrap();
+        assert_eq!(day_of(&shared, "2026-03-10", "2026-03-10").unwrap().slots.iter().map(|s| s.entries.len()).sum::<usize>(), 0, "one undo removes both");
+        assert_eq!(lib_bytes(&d), lib_before);
+        let _ = std::fs::remove_dir_all(&d);
+    }
+
+    #[test]
+    fn log_planned_refuses_bad_picks() {
+        let d = tdir("planned-bad");
+        let shared = with_my_food(&d);
+        plan_today(&shared, "2026-03-10");
+        let pick = |meal_id, servings| Pick { meal_id, servings };
+        let said = |picks: &[Pick]| log_planned_in(&shared, "2026-03-10", picks).err();
+        assert_eq!(said(&[]).as_deref(), Some("Pick at least one meal to log."));
+        assert_eq!(said(&[pick(101, 1.0), pick(999, 1.0)]).as_deref(), Some("That planned meal isn't in the plan any more."));
+        assert_eq!(said(&[pick(101, 1.0), pick(101, 1.0)]).as_deref(), Some("Pick each meal only once."));
+        assert_eq!(said(&[pick(101, 1.0), pick(102, 0.0)]).as_deref(), Some("Enter an amount above 0."));
+        assert_eq!(said(&[pick(103, 1.0)]).as_deref(), Some("No recipe linked. Add it by hand."));
+        shared.lock().unwrap().lib.recipes.iter_mut().for_each(|r| r.in_trash = true);
+        assert_eq!(said(&[pick(101, 1.0)]).as_deref(), Some(crate::GONE));
+        assert_eq!(day_of(&shared, "2026-03-10", "2026-03-10").unwrap().slots.iter().map(|s| s.entries.len()).sum::<usize>(), 0, "every refusal wrote nothing");
+        assert!(!d.join("journal").join("2026-03.json").exists());
+        let _ = std::fs::remove_dir_all(&d);
+    }
+
+    #[test]
+    fn complete_toggle_writes_only_the_journal() {
+        let d = tdir("complete");
+        let shared = with_my_food(&d);
+        let off = OffState::new(&d);
+        let lib_before = lib_bytes(&d);
+        let snaps_before = shared.lock().unwrap().store.snapshots().len();
+        let a = log(&shared, &off, "2026-03-10", "2026-03-10", MealType::Lunch, "my:7", 1.0, "serving").unwrap();
+        remove(&shared, "2026-03-10", "2026-03-10", &a.view.slots[1].entries[0].uid).unwrap();
+        let v = mark_complete(&shared, "2026-03-10", "2026-03-10", true).unwrap();
+        assert!(v.complete);
+        assert!(std::fs::read_to_string(d.join("journal").join("2026-03.json")).unwrap().contains("\"complete\""));
+        assert!(!mark_complete(&shared, "2026-03-10", "2026-03-10", false).unwrap().complete);
+        assert_eq!(undo_last(&shared, "2026-03-10", "2026-03-10").unwrap().view.slots[1].entries.len(), 1, "the toggle leaves the undo alone");
+        assert_eq!(lib_bytes(&d), lib_before);
+        assert_eq!(shared.lock().unwrap().store.snapshots().len(), snaps_before);
         let _ = std::fs::remove_dir_all(&d);
     }
 

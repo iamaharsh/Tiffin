@@ -888,6 +888,10 @@ pub fn run() {
             diary::quick_add_check,
             diary::diary_foods,
             diary::edit_entry,
+            diary::copy_entries,
+            diary::set_day_complete,
+            diary::planned_meals,
+            diary::log_planned,
             diary::delete_entry,
             diary::undo_diary,
         ])

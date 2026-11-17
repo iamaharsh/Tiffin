@@ -11,10 +11,23 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
 use std::path::{Path, PathBuf};
 
-/// The number that decides whether a month file or profile.json is too new for this build. Bump it
+/// The number that decides whether a month file is too new for this build. Bump it
 /// only for a change an older build would lose when it re-saves one of these files (for example a
 /// new kind of record in month files), exactly as `LIBRARY_FORMAT` does for the library.
-pub const JOURNAL_FORMAT: u32 = 1;
+/// 2: month files hold the complete-day flags (03-02); a format-1 build would drop them when it re-saves or backs up a month, so it opens a format-2 file read-only.
+pub const JOURNAL_FORMAT: u32 = 2;
+
+/// profile.json has its own format number, so a month-file change never changes it.
+pub const PROFILE_FORMAT: u32 = 1;
+
+/// The format number a journal file is checked against: profile.json has its own.
+fn format_of(key: &str) -> u32 {
+    if key == "profile" {
+        PROFILE_FORMAT
+    } else {
+        JOURNAL_FORMAT
+    }
+}
 
 /// Where a diary entry's food came from. Recipes are referenced by uid, never by numeric id.
 #[derive(Clone, Serialize, Deserialize, Debug, PartialEq, Default)]
@@ -75,11 +88,14 @@ pub struct JournalMonth {
     /// `YYYY-MM`
     pub month: String,
     pub entries: Vec<DiaryEntry>,
+    /// The days (`YYYY-MM-DD`) marked complete. A day stays editable.
+    #[serde(skip_serializing_if = "BTreeSet::is_empty")]
+    pub complete: BTreeSet<String>,
 }
 
 impl Default for JournalMonth {
     fn default() -> Self {
-        JournalMonth { format: JOURNAL_FORMAT, month: String::new(), entries: vec![] }
+        JournalMonth { format: JOURNAL_FORMAT, month: String::new(), entries: vec![], complete: BTreeSet::new() }
     }
 }
 
@@ -92,7 +108,7 @@ pub struct Profile {
 
 impl Default for Profile {
     fn default() -> Self {
-        Profile { format: JOURNAL_FORMAT }
+        Profile { format: PROFILE_FORMAT }
     }
 }
 
@@ -127,18 +143,27 @@ pub struct Journal {
     saved_undo: Option<DiaryUndo>,
 }
 
+/// Only the format of a journal file, read without caring what else it holds.
+#[derive(Deserialize)]
+struct Header {
+    #[serde(default)]
+    format: u32,
+}
+
+const NO_UPGRADE_COPY: &str = "Couldn't keep a copy of this diary month before updating it, so nothing was saved. Make sure the data folder isn't full, then try again.";
+
 /// What reading one journal file found.
 enum FileRead<T> {
     Missing,
     Ok(T),
     Bad,
-    /// `format` above [`JOURNAL_FORMAT`]; holds the version that wrote it.
+    /// `format` above what this build reads; holds the version that wrote it.
     TooNew(String),
 }
 
-fn read_file<T: DeserializeOwned>(path: &Path) -> FileRead<T> {
+fn read_file<T: DeserializeOwned>(path: &Path, current: u32) -> FileRead<T> {
     match fs::read(path) {
-        Ok(bytes) => match storage::newer_than(&bytes, JOURNAL_FORMAT) {
+        Ok(bytes) => match storage::newer_than(&bytes, current) {
             Some(found) => FileRead::TooNew(found),
             None => serde_json::from_slice(&bytes).map_or(FileRead::Bad, FileRead::Ok),
         },
@@ -202,10 +227,11 @@ impl Journal {
         let main = self.path(key);
         let bak = main.with_extension("json.bak");
         let too_new = |found| Problem::TooNew { found, partial: false };
-        match read_file::<T>(&main) {
+        let cur = format_of(key);
+        match read_file::<T>(&main, cur) {
             FileRead::Ok(v) => Ok(v),
             FileRead::TooNew(found) => Err(self.lock(key, too_new(found))), // never read or touch the .bak
-            FileRead::Missing => match read_file::<T>(&bak) {
+            FileRead::Missing => match read_file::<T>(&bak, cur) {
                 FileRead::Ok(v) => {
                     self.recovered.push((key.into(), None));
                     Ok(v)
@@ -219,7 +245,7 @@ impl Journal {
             },
             FileRead::Bad => {
                 let kept = storage::quarantine(&main).ok();
-                match read_file::<T>(&bak) {
+                match read_file::<T>(&bak, cur) {
                     FileRead::Ok(v) if kept.is_some() => {
                         self.recovered.push((key.into(), kept));
                         Ok(v)
@@ -260,7 +286,9 @@ impl Journal {
     pub fn month_mut(&mut self, m: &str) -> Result<&mut JournalMonth, String> {
         self.ensure_month(m)?;
         self.dirty.insert(m.into());
-        Ok(self.months.get_mut(m).unwrap())
+        let month = self.months.get_mut(m).unwrap();
+        month.format = JOURNAL_FORMAT; // a month this build changes is written in this build's format
+        Ok(month)
     }
 
     /// The profile for changing; marked changed. Err while profile.json is locked.
@@ -314,10 +342,15 @@ impl Journal {
             return Err("Couldn't save the diary: it holds a number that can't be stored. Your earlier entries are untouched.".into());
         }
         let path = self.path(key);
-        let keep_bak = match read_file::<T>(&path) {
+        let keep_bak = match read_file::<T>(&path, format_of(key)) {
             FileRead::Missing => false,
             FileRead::Ok(_) => {
-                self.snapshot_if_due(key, &path);
+                // a file in an older format is copied first whatever the snapshot window says, and a failed copy stops the write (snapshot before migrations)
+                if fs::read(&path).ok().and_then(|b| serde_json::from_slice::<Header>(&b).ok()).is_some_and(|h| h.format < format_of(key)) {
+                    self.copy_to_history(key, &path).map_err(|_| NO_UPGRADE_COPY.to_string())?;
+                } else {
+                    self.snapshot_if_due(key, &path);
+                }
                 true
             }
             FileRead::Bad => {
@@ -337,9 +370,16 @@ impl Journal {
             return;
         }
         self.last_snapshot.insert(key.into(), now);
+        let _ = self.copy_to_history(key, path);
+    }
+
+    /// Copy the file's exact bytes to `history/<key>-<secs>.json`, then drop the oldest beyond [`JOURNAL_SNAPSHOTS_KEPT`].
+    fn copy_to_history(&mut self, key: &str, path: &Path) -> Result<(), String> {
+        let now = now_secs();
         let hist = self.dir.join("history");
-        if let Ok(bytes) = fs::read(path) {
-            let _ = storage::write_atomic(&hist.join(format!("{key}-{now}.json")), &bytes, false);
+        let copied = fs::read(path).map_err(|e| e.to_string()).and_then(|bytes| storage::write_atomic(&hist.join(format!("{key}-{now}.json")), &bytes, false));
+        if copied.is_ok() {
+            self.last_snapshot.insert(key.into(), now);
         }
         let prefix = format!("{key}-");
         let mut mine: Vec<(u64, PathBuf)> = fs::read_dir(&hist)
@@ -356,6 +396,7 @@ impl Journal {
         for (_, old) in mine.iter().take(mine.len().saturating_sub(JOURNAL_SNAPSHOTS_KEPT)) {
             let _ = fs::remove_file(old);
         }
+        copied
     }
 
     /// The months that have a file, sorted. Only `YYYY-MM.json` counts: backups, temp files, damaged copies, the profile and the history folder are ignored.
@@ -388,7 +429,7 @@ pub fn bundle_from_disk(dir: &Path) -> (Option<JournalBundle>, Vec<String>) {
     let mut b = JournalBundle::default();
     let mut left_out = vec![];
     for key in Journal::open(dir.to_path_buf()).months_on_disk() {
-        match read_file::<JournalMonth>(&dir.join(format!("{key}.json"))) {
+        match read_file::<JournalMonth>(&dir.join(format!("{key}.json")), JOURNAL_FORMAT) {
             FileRead::Ok(m) => {
                 b.months.insert(key, m);
             }
@@ -396,7 +437,7 @@ pub fn bundle_from_disk(dir: &Path) -> (Option<JournalBundle>, Vec<String>) {
             _ => left_out.push(key),
         }
     }
-    match read_file::<Profile>(&dir.join("profile.json")) {
+    match read_file::<Profile>(&dir.join("profile.json"), PROFILE_FORMAT) {
         FileRead::Ok(p) => b.profile = Some(p),
         FileRead::Missing => {}
         _ => left_out.push("profile".into()),
@@ -411,7 +452,7 @@ pub fn check_bundle(b: &JournalBundle) -> Result<(), String> {
     if let Some(bad) = b.months.keys().find(|k| !is_month_key(k)) {
         return Err(format!("This backup has a diary month with a bad name ({bad}), so nothing was restored."));
     }
-    if b.months.values().any(|m| m.format > JOURNAL_FORMAT) || b.profile.as_ref().is_some_and(|p| p.format > JOURNAL_FORMAT) {
+    if b.months.values().any(|m| m.format > JOURNAL_FORMAT) || b.profile.as_ref().is_some_and(|p| p.format > PROFILE_FORMAT) {
         return Err(storage::NEWER_BACKUP.into());
     }
     Ok(())
@@ -525,6 +566,94 @@ mod tests {
         assert_eq!(j.take_undo(), None);
         j.set_undo(u("z"));
         assert_eq!(Journal::open(d.clone()).take_undo(), None, "a fresh journal (a restore) has no undo");
+        let _ = fs::remove_dir_all(&d);
+    }
+
+    const FORMAT_1: &str = r#"{"format": 1, "month": "2026-11", "entries": [{"uid": "u1", "day": "2026-11-13", "name": "Soup"}]}"#;
+
+    fn history_files(d: &Path) -> Vec<PathBuf> {
+        let mut v: Vec<PathBuf> = fs::read_dir(d.join("history")).into_iter().flatten().flatten().map(|e| e.path()).collect();
+        v.sort();
+        v
+    }
+
+    #[test]
+    fn format_1_month_loads_and_is_written_as_format_2() {
+        let d = tdir("fmt1");
+        fs::write(d.join("2026-11.json"), FORMAT_1).unwrap();
+        let mut j = Journal::open(d.clone());
+        let m = j.month("2026-11").unwrap();
+        assert_eq!((m.entries.len(), m.complete.len(), m.format), (1, 0, 1));
+        j.month_mut("2026-11").unwrap().entries.push(entry("Tea"));
+        j.save_dirty().unwrap();
+        let text = fs::read_to_string(d.join("2026-11.json")).unwrap();
+        assert!(text.contains("\"format\": 2") && !text.contains("complete"), "{text}");
+        // a format-1 build opens it read-only
+        assert!(storage::newer_than(text.as_bytes(), 1).is_some());
+        assert_eq!(Journal::open(d.clone()).month("2026-11").unwrap().entries.len(), 2);
+        let _ = fs::remove_dir_all(&d);
+    }
+
+    #[test]
+    fn complete_days_round_trip() {
+        let d = tdir("complete");
+        let mut j = Journal::open(d.clone());
+        j.month_mut("2026-11").unwrap().complete.insert("2026-11-15".into());
+        j.save_dirty().unwrap();
+        let text = fs::read_to_string(d.join("2026-11.json")).unwrap();
+        assert!(text.contains("\"complete\"") && text.contains("2026-11-15"));
+        assert!(Journal::open(d.clone()).month("2026-11").unwrap().complete.contains("2026-11-15"));
+        j.month_mut("2026-11").unwrap().complete.clear();
+        j.save_dirty().unwrap();
+        assert!(!fs::read_to_string(d.join("2026-11.json")).unwrap().contains("complete"), "the key is written only while a day is set");
+        let _ = fs::remove_dir_all(&d);
+    }
+
+    #[test]
+    fn format_upgrade_is_copied_inside_the_snapshot_window() {
+        let d = tdir("upgrade");
+        fs::write(d.join("2026-11.json"), FORMAT_1).unwrap();
+        let mut j = Journal::open(d.clone());
+        j.last_snapshot.insert("2026-11".into(), now_secs()); // inside the 6 h window
+        j.month_mut("2026-11").unwrap().entries.push(entry("Tea"));
+        j.save_dirty().unwrap();
+        let h = history_files(&d);
+        assert_eq!(h.len(), 1);
+        assert_eq!(fs::read(&h[0]).unwrap(), FORMAT_1.as_bytes(), "exactly the format-1 bytes");
+        assert!(fs::read_to_string(d.join("2026-11.json")).unwrap().contains("\"format\": 2"));
+        // the next save is format 2 already, so the window applies again
+        j.month_mut("2026-11").unwrap().entries.push(entry("More"));
+        j.save_dirty().unwrap();
+        assert_eq!(history_files(&d).len(), 1);
+        let _ = fs::remove_dir_all(&d);
+    }
+
+    #[test]
+    fn format_upgrade_refused_when_its_copy_fails() {
+        let d = tdir("upgrade-fail");
+        fs::write(d.join("2026-11.json"), FORMAT_1).unwrap();
+        fs::write(d.join("history"), "in the way").unwrap(); // a file where the folder must go
+        let mut j = Journal::open(d.clone());
+        j.month_mut("2026-11").unwrap().entries.push(entry("Tea"));
+        assert_eq!(j.save_dirty().unwrap_err(), NO_UPGRADE_COPY);
+        assert_eq!(fs::read(d.join("2026-11.json")).unwrap(), FORMAT_1.as_bytes(), "the old file is as it was");
+        j.discard_unsaved();
+        assert_eq!(j.month("2026-11").unwrap().entries.len(), 1, "the day reads as it did on disk");
+        let _ = fs::remove_dir_all(&d);
+    }
+
+    #[test]
+    fn profile_keeps_its_own_format() {
+        let d = tdir("profile-format");
+        let mut j = Journal::open(d.clone());
+        j.profile_mut().unwrap();
+        j.month_mut("2026-11").unwrap();
+        j.save_dirty().unwrap();
+        assert!(fs::read_to_string(d.join("profile.json")).unwrap().contains("\"format\": 1"));
+        assert!(fs::read_to_string(d.join("2026-11.json")).unwrap().contains("\"format\": 2"));
+        assert_eq!((PROFILE_FORMAT, JOURNAL_FORMAT), (1, 2));
+        fs::write(d.join("profile.json"), r#"{"format": 2}"#).unwrap();
+        assert_eq!(Journal::open(d.clone()).profile_mut().err(), Some(storage::READ_ONLY.to_string()));
         let _ = fs::remove_dir_all(&d);
     }
 
@@ -704,7 +833,7 @@ mod tests {
         let mut p = Journal::open(g.clone());
         p.profile_mut().unwrap();
         p.save_dirty().unwrap();
-        assert_eq!(Journal::open(g.clone()).profile_mut().unwrap().format, JOURNAL_FORMAT);
+        assert_eq!(Journal::open(g.clone()).profile_mut().unwrap().format, PROFILE_FORMAT);
         for x in [d, n, g] {
             let _ = fs::remove_dir_all(&x);
         }
