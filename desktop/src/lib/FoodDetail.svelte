@@ -34,6 +34,10 @@
   export function focusAmount() {
     if (amountBox) { amountBox.focus(); amountBox.select(); } else wantFocus = true;
   }
+  /** The amount and unit now in the box (0 while empty or still loading), for hosts that keep their own buttons, like Edit Entry. */
+  export function current(): { amount: number; unit: string } {
+    return { amount: amount ?? 0, unit };
+  }
   $effect(() => {
     if (amountBox && wantFocus) { wantFocus = false; amountBox.focus(); amountBox.select(); }
   });

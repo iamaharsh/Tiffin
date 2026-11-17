@@ -3,8 +3,9 @@
   import Icon from './Icon.svelte';
   import SourceTag from './SourceTag.svelte';
   import AddFoodDialog from './AddFoodDialog.svelte';
+  import EditEntryDialog from './EditEntryDialog.svelte';
   import * as api from './api';
-  import type { DayView, MealType, Totals } from './api';
+  import type { DayView, EntryView, MealType, Totals } from './api';
 
   // One scrolling day: four meals, a summary bar that stays in view. The page does no nutrition
   // maths; every figure is printed as the crate returned it.
@@ -141,6 +142,14 @@
   function openAdd(s: { slot: MealType; label: string }, opener: HTMLElement) {
     adding = { slot: s.slot, label: s.label, opener };
   }
+  /** the entry whose Edit Entry dialog is open, and the row to give focus back to */
+  let editing: { entry: EntryView; slot: MealType; opener: HTMLElement } | null = $state(null);
+  function closeEdit() {
+    const g = editing;
+    editing = null;
+    // a moved or deleted entry's row is gone: fall back to the meal's Add Food button
+    queueMicrotask(() => (document.querySelector<HTMLElement>(`[data-uid="${CSS.escape(g?.entry.uid ?? '')}"]`) ?? (g?.opener.isConnected ? g.opener : document.querySelector<HTMLElement>(`[data-add="${g?.slot}"]`)))?.focus());
+  }
   function closeAdd() {
     const back = adding?.opener;
     adding = null;
@@ -217,7 +226,7 @@
               <ul class="entries">
                 {#each s.entries as e (e.uid)}
                   <li>
-                    <button type="button" class="entry" data-uid={e.uid} onkeydown={(k) => { if (k.key === 'Delete') { k.preventDefault(); remove(s.slot, e.uid); } }}>
+                    <button type="button" class="entry" data-uid={e.uid} onclick={(ev) => (editing = { entry: e, slot: s.slot, opener: ev.currentTarget })} onkeydown={(k) => { if (k.key === 'Delete') { k.preventDefault(); remove(s.slot, e.uid); } }}>
                     <span class="l1">
                       <span class="name" title={e.name}>{e.name}</span>
                       <SourceTag tag={e.tag} />
@@ -240,6 +249,21 @@
     {/if}
   </div>
 </div>
+
+{#if editing && view}
+  <EditEntryDialog
+    {day}
+    {today}
+    entry={editing.entry}
+    slot={editing.slot}
+    us={units === 'us'}
+    onclose={closeEdit}
+    onsaved={(v, message) => { show(v); offer(message); closeEdit(); }}
+    ondeleted={(v, name) => { show(v); offer(`Deleted ${name}`); closeEdit(); }}
+    onfailed={load}
+    {onerror}
+  />
+{/if}
 
 {#if adding && view}
   <AddFoodDialog
