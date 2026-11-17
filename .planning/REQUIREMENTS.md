@@ -56,7 +56,7 @@ Milestone 1: cleanup and hardening, then the desktop health tracker.
 - [ ] **DIARY-07**: User sees per-meal and daily totals for calories, protein, carbs, fat and fiber, plus net carbs
 - [ ] **DIARY-08**: User can copy the previous day or a single meal into the current day
 - [ ] **DIARY-09**: User can mark a day complete; only complete days count in averages and reports
-- [ ] **DIARY-10**: User can log today's planned meals from the meal plan in one step
+- [x] **DIARY-10**: User can log today's planned meals from the meal plan in one step
 
 ### Targets and Profile
 
@@ -187,7 +187,7 @@ Which phases cover which requirements. Updated during roadmap creation.
 | DIARY-07 | Phase 3 | Gaps Found |
 | DIARY-08 | Phase 3 | Gaps Found |
 | DIARY-09 | Phase 3 | Gaps Found |
-| DIARY-10 | Phase 3 | Gaps Found |
+| DIARY-10 | Phase 3 | Complete |
 | GOAL-01 | Phase 4 | Pending |
 | GOAL-02 | Phase 4 | Pending |
 | GOAL-03 | Phase 4 | Pending |

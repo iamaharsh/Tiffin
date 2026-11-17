@@ -160,7 +160,7 @@ Plans:
   3. User sees per-meal and daily calories, protein, carbs, fat, fiber and net carbs, and can edit an entry's amount, move it to another meal, or delete it and undo.
   4. Editing a recipe, a My Food or the food database after logging leaves past days' totals unchanged.
   5. User can copy yesterday or a single meal into today, log today's planned meals from the meal plan in one step, and mark a day complete.
-**Plans**: 4/5 plans executed (03-05 gap closure planned)
+**Plans**: 5/5 plans executed (03-05 gap closure planned)
 **UI hint**: yes
 **Research**: Not needed. Frozen-snapshot entries and the command shape are specified in the research ARCHITECTURE.md.
 
@@ -176,7 +176,7 @@ Plans:
 - [x] 03-04-PLAN.md — (wave 3) On the page: delete with undo and Ctrl+Z, Edit Entry (amount, unit, meal), Copy Yesterday and Copy to Today, Mark Day Complete, Log Today's Planned Meals
 
 **Wave 4** *(blocked on Wave 3 completion)*
-- [ ] 03-05-PLAN.md — (wave 4, gap closure CR-01 / DIARY-10) The Meals planner's Today becomes the diary's local day: `overview` takes the local day from the webview; tests cover the local day behind UTC, ahead of it and across a year end; saved `Meal.day` values are left as stored
+- [x] 03-05-PLAN.md — (wave 4, gap closure CR-01 / DIARY-10) The Meals planner's Today becomes the diary's local day: `overview` takes the local day from the webview; tests cover the local day behind UTC, ahead of it and across a year end; saved `Meal.day` values are left as stored
 
 ### Phase 4: Targets, Exercise and Body
 **Goal**: User gets a safe daily calorie target and macro goals that fit their body and goal, logs exercise and body measurements, and sees what is left today and how their weight is trending.
@@ -226,7 +226,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5
 |-------|----------------|--------|-----------|
 | 1. Cleanup, Data Safety and Security | 8/8 | Complete    | 2026-11-14 |
 | 2. Tracker Data and Food Database | 8/8 | Complete    | 2026-11-17 |
-| 3. Food Diary | 4/4 | In Progress | - |
+| 3. Food Diary | 5/5 | In Progress | - |
 | 4. Targets, Exercise and Body | 0/3 | Not started | - |
 | 5. Scanning, Insights and Release | 0/3 | Not started | - |
 
