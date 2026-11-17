@@ -34,13 +34,11 @@ Your recipe library and food diary are never lost or silently corrupted. Logging
 - ✓ Segmented sort control on Recipes and Pantry — Phase 02.1
 - ✓ Tracker storage kept apart from the library (monthly files plus profile, atomic saves, local-day dates); backups carry it and it stays out of folder sync — Phase 2
 - ✓ Search a bundled offline food database (USDA + Canadian, about 18k foods, typo-tolerant) and branded foods online via Open Food Facts on demand; units limited to what a food supports; custom foods by hand; unknown nutrients stay unknown — Phase 2
+- ✓ Food diary by meal (Breakfast, Lunch, Dinner, Snacks) with day navigation; log database foods, My Foods, recipes by servings or grams and quick adds; entries frozen at log time; edit, move, delete with undo, copy a day or meal, mark complete, log today's planned meals — Phase 3
 
 ### Active
 
 **Health and calorie tracking (desktop)**
-- [ ] Daily food diary split into Breakfast, Lunch, Dinner and Snacks
-- [ ] Log a food with a portion in grams, ounces, cups or servings; calories and macros recalculate instantly
-- [ ] Log a serving of one of the user's own recipes, or a My Food, into the diary
 - [ ] Daily totals for calories, protein, carbs and fat against targets
 - [ ] Macro goals as grams or percentages, with presets (e.g. high-protein, low-carb)
 - [ ] Exercise log (running, weightlifting, swimming, etc.) that estimates energy burned and adds it to the day's budget
@@ -115,4 +113,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-11-17 after Phase 2*
+*Last updated: 2026-11-17 after Phase 3*
