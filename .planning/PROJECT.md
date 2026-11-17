@@ -29,6 +29,9 @@ Your recipe library and food diary are never lost or silently corrupted. Logging
 - ✓ All classic-app interaction removed (`instance::is_running()` lock-out, egui feature, `main.rs`, `ui/`) — Phase 1
 - ✓ An unreadable library file is kept under a dated name, the user sees a clear message, and the app never overwrites it with sample data; a newer-version library opens read-only — Phase 1
 - ✓ Image and page downloads accept only http/https URLs, cannot inject curl options and cannot reach local hosts — Phase 1
+- ✓ The app looks and installs as Tiffin (icon, palette, lockup in Settings › About, Light / Dark / Follow Windows choice); `%APPDATA%\RecipeBox` stays put and the Documents folders move to Tiffin names without losing a file — Phase 02.1
+- ✓ Self-update from signed GitHub Releases with a snapshot first and an unsaved-edit guard; the release feed links straight to the installer — Phase 02.1 (the wrong-key refusal is not yet tested: backlog 999.1)
+- ✓ Segmented sort control on Recipes and Pantry — Phase 02.1
 
 ### Active
 
@@ -89,7 +92,9 @@ Your recipe library and food diary are never lost or silently corrupted. Logging
 | Calorie target uses Mifflin-St Jeor × activity factor, adjusted for goal rate; exercise adds to budget | Industry standard, matches Cronometer and MyFitnessPal behaviour | — Pending |
 | Milestones: 1 cleanup + desktop tracker, 2 web, 3 iOS/Android | User approved | — Pending |
 | Newer-ness decided by the existing `format` field only; newer libraries, backups and snapshots are read-only or refused | No new field needed; an older build never strips newer data | ✓ Good — Phase 1 |
-| Public name Tiffin; "Recipe Box" stays as the internal code name for now | Tiffin-Name-and-Logo-Guideline.md records the choice | — Pending |
+| Public name Tiffin; "Recipe Box" stays as the internal code name for now | Tiffin-Name-and-Logo-Guideline.md records the choice | ✓ Good — shipped as 0.2.0/0.2.1 in Phase 02.1 |
+| Updates ship through a public GitHub repo (code-only snapshot, MIT) and a CI step that rewrites latest.json to direct download links | Owner made the repo public 2026-11-16; tauri-action only writes API asset links | ✓ Good — Phase 02.1 (next tag is the CI step's first real run) |
+| Sidebar stays plain; the lockup lives only in Settings › About | Owner at UAT 2026-11-17 | ✓ Good — Phase 02.1 |
 
 ## Evolution
 
@@ -109,4 +114,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-11-14 after Phase 1*
+*Last updated: 2026-11-17 after Phase 02.1*

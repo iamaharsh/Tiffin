@@ -14,7 +14,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 
 - [x] **Phase 1: Cleanup, Data Safety and Security** - One front end, a load path that never overwrites a damaged library, and URL downloads limited to http/https (completed 2026-11-14)
 - [ ] **Phase 2: Tracker Data and Food Database** - Tracker storage, local dates and unknown-nutrient rules, plus offline food search, portions and custom foods
-- [ ] **Phase 02.1: Tiffin rebrand, updater and sort control** (INSERTED) - The app is called Tiffin with the leaf logo and brand palette, updates itself from GitHub Releases, has a modern sort control, and closes the two Phase 2 UAT gaps
+- [x] **Phase 02.1: Tiffin rebrand, updater and sort control** (INSERTED) - The app is called Tiffin with the leaf logo and brand palette, updates itself from GitHub Releases, has a modern sort control, and closes the two Phase 2 UAT gaps (completed 2026-11-17)
 - [ ] **Phase 3: Food Diary** - Daily diary with meals, logging from foods, My Foods and recipes, frozen history, and speed features
 - [ ] **Phase 4: Targets, Exercise and Body** - Safe calorie target and macro goals, exercise budget, body measurements and weight trend
 - [ ] **Phase 5: Scanning, Insights and Release** - Barcode and label photos, dashboard, charts, reports and suggestions, and privacy review
@@ -112,7 +112,7 @@ Plans:
   3. When a newer signed release is on GitHub, the app says so on launch and installs it only after the user agrees. An unsigned or tampered update is refused, and no network or update failure blocks the app. A library snapshot is taken before an update installs.
   4. The Recipes and Pantry sort controls look like part of the app (not a default browser select), work with the keyboard and a screen reader, and keep their current sort behaviour.
   5. Saving a My Food whose name already exists shows the warning under Name with focus on Name (02-UAT test 8). The window is never see-through while the app loads (G-02-11).
-**Plans:** 17/17 plans executed
+**Plans:** 17/17 plans complete
 
 Plans:
 **Wave 1**
