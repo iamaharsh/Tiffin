@@ -217,7 +217,7 @@ export type Budget = {
   template: string | null; template_title: string | null; protein: MacroGoal; carbs: MacroGoal; fat: MacroGoal;
 };
 /** One logged workout; `kcal` and `kcal_text` are null when no weight was on record. `tag` is Compendium, Custom or Workout. */
-export type ExerciseView = { uid: string; name: string; tag: string; edited: boolean; minutes_text: string; basis_text: string; weight_text: string | null; kcal: number | null; kcal_text: string | null };
+export type ExerciseView = { uid: string; name: string; tag: string; edited: boolean; minutes: number; minutes_text: string; frozen_text: string; basis_text: string; weight_text: string | null; kcal: number | null; kcal_text: string | null };
 export type ExerciseSection = { entries: ExerciseView[]; total_text: string | null; counted_text: string | null };
 export type DayView = {
   day: string; prev: string; next: string; is_today: boolean; totals: Totals; slots: SlotView[]; exercise: ExerciseSection; complete: boolean;

@@ -37,7 +37,7 @@ pub enum ActivityRef {
 }
 
 /// A number to two places with no trailing zeros: 4.8 is "4.8", 45.0 is "45".
-fn trim(v: f64) -> String {
+pub(crate) fn trim(v: f64) -> String {
     let s = format!("{v:.2}");
     s.trim_end_matches('0').trim_end_matches('.').to_string()
 }

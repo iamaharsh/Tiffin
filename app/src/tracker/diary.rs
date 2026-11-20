@@ -558,8 +558,12 @@ pub struct ExerciseView {
     pub tag: &'static str,
     /// The calories are the person's own number.
     pub edited: bool,
+    /// The duration as a number, for the Edit Exercise box.
+    pub minutes: f64,
     /// "45 min"
     pub minutes_text: String,
+    /// What Edit Exercise says is kept from log time: the MET and weight, or the person's own rate.
+    pub frozen_text: String,
     /// "MET 7.5", or "your estimate" for a kcal-per-hour activity.
     pub basis_text: String,
     /// "at 82.4 kg", in the person's weight unit; None when no weight was on record.
@@ -599,7 +603,13 @@ fn exercise_view(e: &ExerciseEntry, unit: goals::MassUnit) -> ExerciseView {
             ExerciseSource::Workout(_) => "Workout",
         },
         edited: e.kcal_override.is_some(),
+        minutes: e.minutes,
         minutes_text: exercise::minutes_text(e.minutes),
+        frozen_text: match (&e.basis, e.weight_kg) {
+            (ExerciseBasis::Met(m), Some(kg)) => format!("MET {} and {} are kept as they were when you logged this, even if your weight has changed since.", exercise::met_str(*m), goals::mass_text(kg, unit)),
+            (ExerciseBasis::Met(m), None) => format!("MET {} is kept as it was when you logged this. No weight was on record, so the calories stay unknown unless you enter your own.", exercise::met_str(*m)),
+            (ExerciseBasis::KcalPerHour(k), _) => format!("Your own rate, {} kcal an hour, is kept as you saved it.", exercise::trim(*k)),
+        },
         basis_text: match e.basis {
             ExerciseBasis::Met(m) => format!("MET {}", exercise::met_str(m)),
             ExerciseBasis::KcalPerHour(_) => "your estimate".into(),
@@ -1567,6 +1577,26 @@ mod tests {
         exercise::log(&mut j, "2026-11-10", &boulder, 30.0, None, 30).unwrap();
         let v = view_of(&mut j, "2026-11-10");
         assert_eq!((v.exercise.entries[0].kcal, v.exercise.entries[0].kcal_text.clone(), v.exercise.total_text.as_deref(), v.exercise.counted_text.clone()), (None, None, Some("–"), None));
+        let _ = fs::remove_dir_all(&d);
+    }
+
+    #[test]
+    fn exercise_row_carries_minutes_and_the_frozen_line() {
+        let d = tdir("exercise-frozen");
+        let mut j = Journal::open(d.clone());
+        body::set_value(&mut j, "2026-11-17", "2026-11-30", "weight", 80.0, 1).unwrap();
+        let boulder = custom(&mut j, "Bouldering", ExerciseBasis::Met(5.8));
+        let rate = custom(&mut j, "Rowing", ExerciseBasis::KcalPerHour(600.0));
+        exercise::log(&mut j, "2026-11-17", &boulder, 37.5, None, 10).unwrap();
+        exercise::log(&mut j, "2026-11-17", &rate, 30.0, None, 20).unwrap();
+        exercise::log(&mut j, "2026-11-10", &boulder, 30.0, None, 30).unwrap();
+        let v = view_of(&mut j, "2026-11-17");
+        let (a, b) = (&v.exercise.entries[0], &v.exercise.entries[1]);
+        assert_eq!((a.minutes, b.minutes), (37.5, 30.0));
+        assert_eq!(a.frozen_text, "MET 5.8 and 80.0 kg are kept as they were when you logged this, even if your weight has changed since.");
+        assert_eq!(b.frozen_text, "Your own rate, 600 kcal an hour, is kept as you saved it.");
+        let none = &view_of(&mut j, "2026-11-10").exercise.entries[0];
+        assert_eq!(none.frozen_text, "MET 5.8 is kept as it was when you logged this. No weight was on record, so the calories stay unknown unless you enter your own.");
         let _ = fs::remove_dir_all(&d);
     }
 
