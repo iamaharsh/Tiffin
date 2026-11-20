@@ -337,6 +337,126 @@ pub fn log(j: &mut Journal, day: &str, today: &str, measure: &str, value: f64, u
     Ok(Logged { confirm: None, text, undo: Some(undo_of(day, set)) })
 }
 
+// ---------- editing a day, clearing a value, the person's own measures (D-19, D-20) ----------
+
+pub const NO_NAME: &str = "Give the measure a name.";
+pub const NAME_TAKEN: &str = "You already have a measure with that name.";
+pub const TOO_MANY: &str = "You can keep up to 30 measures of your own.";
+pub const NOTHING_TO_REMOVE: &str = "There's no value to remove for that day.";
+pub const MAX_CUSTOM_MEASURES: usize = 30;
+pub const MAX_MEASURE_NAME: usize = 40;
+
+/// One box of the Edit Measurements dialog: a value typed in `unit`, or None for a box cleared.
+#[derive(Clone, Deserialize, Debug, PartialEq)]
+pub struct DayValue {
+    pub measure: String,
+    pub value: Option<f64>,
+    pub unit: UnitIn,
+}
+
+fn measure_name(j: &mut Journal, id: &str) -> String {
+    match BUILT_IN.iter().find(|(b, _, _)| *b == id) {
+        Some((_, name, _)) => name.to_string(),
+        None => j.profile().ok().and_then(|p| p.measures.iter().find(|m| m.uid == id).map(|m| m.name.clone())).unwrap_or_default(),
+    }
+}
+
+/// Soft-delete the live value of `measure` on `day` and give back what it was. None (and nothing marked changed) when there isn't one.
+fn clear_live(j: &mut Journal, day: &str, measure: &str, now: u64) -> Result<Option<BodyEntry>, String> {
+    let d = Day::parse(day)?;
+    let live = |e: &&mut BodyEntry| e.deleted_at.is_none() && e.day == day && e.measure == measure;
+    if !j.month(d.month())?.body.iter().any(|e| e.deleted_at.is_none() && e.day == day && e.measure == measure) {
+        return Ok(None);
+    }
+    Ok(j.month_mut(d.month())?.body.iter_mut().find(live).map(|e| {
+        let before = e.clone();
+        e.deleted_at = Some(now);
+        e.modified = now;
+        before
+    }))
+}
+
+/// Save or clear several measures of one day in one step with one undo (D-20). Everything is checked before anything is written;
+/// a weight in the set gets the same ask-once check as `log`. `text` is the day, for the toast ("Nov 15"). A set that changes
+/// nothing (clearing boxes that were empty) keeps no undo.
+pub fn set_day(j: &mut Journal, day: &str, today: &str, values: &[DayValue], confirmed: bool, now: u64) -> Result<Logged, String> {
+    check_day(day, today)?;
+    let mut plan: Vec<(&str, Option<f64>)> = vec![];
+    for v in values {
+        if plan.iter().any(|(m, _)| *m == v.measure) {
+            return Err("Each measure can be changed once in one save.".into());
+        }
+        let canon = match v.value {
+            None => {
+                measure_kind(j, &v.measure, true)?;
+                None
+            }
+            Some(x) => {
+                let kind = measure_kind(j, &v.measure, false)?;
+                let c = canonical(kind, x, v.unit)?;
+                check_value(kind, c)?;
+                Some(c)
+            }
+        };
+        plan.push((&v.measure, canon));
+    }
+    if let Some((_, Some(kg))) = plan.iter().find(|(m, _)| *m == "weight") {
+        if let Some(ask) = weight_gate(j, day, *kg, confirmed)? {
+            return Ok(Logged { confirm: Some(ask), text: String::new(), undo: None });
+        }
+    }
+    let mut undo = DiaryUndo { day: day.into(), ..Default::default() };
+    for (measure, value) in plan {
+        match value {
+            Some(v) => {
+                let set = set_value(j, day, today, measure, v, now)?;
+                match set.before {
+                    Some(b) => undo.before_body.push(b),
+                    None => undo.added_body.push(set.uid),
+                }
+            }
+            None => undo.before_body.extend(clear_live(j, day, measure, now)?),
+        }
+    }
+    let changed = !undo.before_body.is_empty() || !undo.added_body.is_empty();
+    Ok(Logged { confirm: None, text: goals::date_text(day), undo: changed.then_some(undo) })
+}
+
+/// Remove one value (it stays in the month file, marked deleted). Returns the measure's name and the undo.
+pub fn delete_value(j: &mut Journal, day: &str, measure: &str, now: u64) -> Result<(String, DiaryUndo), String> {
+    let name = measure_name(j, measure);
+    let before = clear_live(j, day, measure, now)?.ok_or(NOTHING_TO_REMOVE)?;
+    Ok((name, DiaryUndo { day: day.into(), before_body: vec![before], ..Default::default() }))
+}
+
+/// Add one of the person's own measures and return its uid. The name is trimmed and cut to 40 characters; it can't repeat a
+/// built-in or one of theirs (archived too, so a restore never makes two of a name), and there are at most 30.
+pub fn save_measure(j: &mut Journal, name: &str, kind: MeasureKind) -> Result<String, String> {
+    let name: String = name.trim().chars().take(MAX_MEASURE_NAME).collect::<String>().trim().to_string();
+    if name.is_empty() {
+        return Err(NO_NAME.into());
+    }
+    let same = |other: &str| other.to_lowercase() == name.to_lowercase();
+    let p = j.profile()?;
+    if BUILT_IN.iter().any(|(_, b, _)| same(b)) || p.measures.iter().any(|m| same(&m.name)) {
+        return Err(NAME_TAKEN.into());
+    }
+    if p.measures.len() >= MAX_CUSTOM_MEASURES {
+        return Err(TOO_MANY.into());
+    }
+    let uid = diary::new_uid();
+    j.profile_mut()?.measures.push(CustomMeasure { uid: uid.clone(), name, kind, archived: false });
+    Ok(uid)
+}
+
+/// Hide a custom measure from new entries and the table, or bring it back. Every value stays. There is no delete: a measure with
+/// values is archived, never removed. Returns its name.
+pub fn archive_measure(j: &mut Journal, uid: &str, archived: bool) -> Result<String, String> {
+    let m = j.profile_mut()?.measures.iter_mut().find(|m| m.uid == uid).ok_or_else(|| NO_MEASURE.to_string())?;
+    m.archived = archived;
+    Ok(m.name.clone())
+}
+
 // ---------- the Body view ----------
 
 /// How far back the chart and table reach, ending today (both ends included).
@@ -1150,7 +1270,7 @@ mod tests {
         assert_eq!(v.columns.iter().map(|c| (c.name.as_str(), c.unit_text)).collect::<Vec<_>>(), [("Weight", "kg"), ("Calf", "cm")]);
         assert_eq!(v.measures.len(), 10);
         // at most 30 of their own
-        for i in 2..=30 {
+        for i in 3..=30 {
             save_measure(&mut j, &format!("Measure {i}"), MeasureKind::Number).unwrap();
         }
         assert_eq!(save_measure(&mut j, "One too many", MeasureKind::Number).unwrap_err(), "You can keep up to 30 measures of your own.");

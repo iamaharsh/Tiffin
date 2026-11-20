@@ -914,6 +914,9 @@ pub fn run() {
             body::body_view,
             body::log_measure,
             body::undo_body,
+            body::edit_measurements,
+            body::save_measure,
+            body::archive_measure,
         ])
         .run(tauri::generate_context!())
         .expect("Tiffin couldn't start");

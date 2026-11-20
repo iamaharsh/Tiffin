@@ -4,7 +4,7 @@
 use crate::diary::NO_UNDO;
 use crate::{mutate_journal, Shared};
 use recipe_box::model;
-use recipe_box::tracker::body::{self, BodyRange, BodyView, UnitIn};
+use recipe_box::tracker::body::{self, BodyRange, BodyView, DayValue, MeasureKind, UnitIn};
 use recipe_box::tracker::diary;
 use recipe_box::tracker::goals::{self, Drift};
 use serde::Serialize;
@@ -51,6 +51,40 @@ pub(crate) fn undo_in(shared: &Shared, range: BodyRange, today: &str) -> Result<
     })
 }
 
+/// Save or clear several measures of one day in one step with one undo. Weight asks once, as `log_in` does.
+pub(crate) fn edit_in(shared: &Shared, day: &str, today: &str, values: Vec<DayValue>, confirmed: bool, range: Option<BodyRange>) -> Result<BodyLogged, String> {
+    mutate_journal(shared, |st| {
+        let logged = body::set_day(&mut st.journal, day, today, &values, confirmed, model::now_secs())?;
+        let saved = logged.undo.is_some();
+        if let Some(u) = logged.undo {
+            st.journal.set_undo(u);
+        }
+        let weighed = values.iter().any(|v| v.measure == "weight" && v.value.is_some());
+        let drift = if saved && weighed { goals::drift(&mut st.journal, today) } else { None };
+        let view = match range {
+            Some(r) => Some(body::body_view(&mut st.journal, r, today)?),
+            None => None,
+        };
+        Ok(BodyLogged { confirm: logged.confirm, text: logged.text, drift, view })
+    })
+}
+
+/// Add one of the person's own measures, then read the page.
+pub(crate) fn save_in(shared: &Shared, name: &str, kind: MeasureKind, range: BodyRange, today: &str) -> Result<BodyView, String> {
+    mutate_journal(shared, |st| {
+        body::save_measure(&mut st.journal, name, kind)?;
+        body::body_view(&mut st.journal, range, today)
+    })
+}
+
+/// Hide one of the person's own measures, or bring it back. Every value stays.
+pub(crate) fn archive_in(shared: &Shared, uid: &str, archived: bool, range: BodyRange, today: &str) -> Result<BodyView, String> {
+    mutate_journal(shared, |st| {
+        body::archive_measure(&mut st.journal, uid, archived)?;
+        body::body_view(&mut st.journal, range, today)
+    })
+}
+
 #[tauri::command]
 pub(crate) fn body_view(state: tauri::State<Shared>, range: BodyRange, today: String) -> Result<BodyView, String> {
     view_of(&state, range, &today)
@@ -65,6 +99,21 @@ pub(crate) fn log_measure(state: tauri::State<Shared>, day: String, today: Strin
 #[tauri::command]
 pub(crate) fn undo_body(state: tauri::State<Shared>, range: BodyRange, today: String) -> Result<BodyView, String> {
     undo_in(&state, range, &today)
+}
+
+#[tauri::command]
+pub(crate) fn edit_measurements(state: tauri::State<Shared>, day: String, today: String, values: Vec<DayValue>, confirmed: bool, range: Option<BodyRange>) -> Result<BodyLogged, String> {
+    edit_in(&state, &day, &today, values, confirmed, range)
+}
+
+#[tauri::command]
+pub(crate) fn save_measure(state: tauri::State<Shared>, name: String, kind: MeasureKind, range: BodyRange, today: String) -> Result<BodyView, String> {
+    save_in(&state, &name, kind, range, &today)
+}
+
+#[tauri::command]
+pub(crate) fn archive_measure(state: tauri::State<Shared>, uid: String, archived: bool, range: BodyRange, today: String) -> Result<BodyView, String> {
+    archive_in(&state, &uid, archived, range, &today)
 }
 
 #[cfg(test)]
