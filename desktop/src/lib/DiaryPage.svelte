@@ -8,6 +8,7 @@
   import Menu, { type MenuItem } from './Menu.svelte';
   import Meter from './Meter.svelte';
   import AddExerciseDialog from './AddExerciseDialog.svelte';
+  import LogWeightDialog from './LogWeightDialog.svelte';
   import EditExerciseDialog from './EditExerciseDialog.svelte';
   import * as api from './api';
   import type { DayView, EntryView, ExerciseView, MacroGoal, MealType, Section, Totals } from './api';
@@ -265,6 +266,13 @@
     addingExercise = null;
     queueMicrotask(() => back?.focus());
   }
+  /** the Log Weight button, to give focus back to */
+  let loggingWeight: { opener: HTMLElement } | null = $state(null);
+  function closeLogWeight() {
+    const back = loggingWeight?.opener;
+    loggingWeight = null;
+    queueMicrotask(() => back?.focus());
+  }
 </script>
 
 <svelte:window onkeydown={keys} />
@@ -289,6 +297,7 @@
       {#if day !== today}<button type="button" class="chip" onclick={() => (day = today)}>Show Today</button>{/if}
       {#if view}
         <div class="right">
+          <button type="button" class="btn" onclick={(e) => (loggingWeight = { opener: e.currentTarget })}>Log Weight</button>
           <button type="button" class="btn complete" class:on={view.complete} aria-pressed={view.complete} title="Mark this day as fully logged. You can still edit it." onclick={toggleComplete}>
             {#if view.complete}<Icon name="check" size={16} />Day Complete{:else}Mark Day Complete{/if}
           </button>
@@ -502,6 +511,18 @@
       if (pending) { const live = Date.now() <= pending.until; pending = null; if (live) onnote(`Added ${name}`); }
     }}
     onfailed={load}
+    {onerror}
+  />
+{/if}
+
+{#if loggingWeight && view}
+  <LogWeightDialog
+    {day}
+    {today}
+    {dateText}
+    onclose={closeLogWeight}
+    onlogged={(text) => { load(); offer(`Logged ${text} for ${day === today ? 'today' : dateText}`); }}
+    onupdated={(message) => { load(); onnote(message); }}
     {onerror}
   />
 {/if}
