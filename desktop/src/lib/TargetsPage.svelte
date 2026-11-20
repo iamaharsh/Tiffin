@@ -5,7 +5,7 @@
   import MacroEditor from './MacroEditor.svelte';
   import TemplateDialog from './TemplateDialog.svelte';
   import * as api from './api';
-  import type { GoalKind, HeightUnit, MassUnit, Sex, TargetsDraft, TargetsResult, TargetsView, Template } from './api';
+  import type { GoalKind, HeightUnit, MassUnit, Sex, TargetSource, TargetsDraft, TargetsResult, TargetsView, Template } from './api';
   import { adoptSaved, discard, dropTemplate, putTemplate, targets, targetsDirty } from './targets.svelte';
 
   // The Targets page prints the crate's answers and does no maths: every figure, unit conversion and sentence below
@@ -119,6 +119,21 @@
     commit();
   }
 
+  // the rate select offers the crate's presets in the rate's own unit, or Custom; a rate the presets don't hold reads as Custom
+  const ratePresets = $derived((d?.rate.unit === 'lb' ? view?.rate_presets_lb : view?.rate_presets_kg) ?? []);
+  let rateCustom = $state(false);
+  const rateChoice = $derived(rateCustom || d?.rate.value == null || !ratePresets.includes(d.rate.value) ? 'custom' : String(d.rate.value));
+  function pickRate(e: Event & { currentTarget: HTMLSelectElement }) {
+    if (!d) return;
+    if (e.currentTarget.value === 'custom') {
+      rateCustom = true;
+      return;
+    }
+    rateCustom = false;
+    d.rate.value = Number(e.currentTarget.value);
+    commit('rate');
+  }
+
   // ---- problems ----
   const IDS: Record<string, string> = {
     sex: 'tg-sex', 'birth date': 'tg-birth', height: 'tg-height', weight: 'tg-weight', 'activity level': 'tg-activity', rate: 'tg-rate',
@@ -174,6 +189,31 @@
       onerror(saveError);
     } finally {
       saving = false;
+    }
+  }
+
+  /** Update Target: the only thing that moves the target when the trend weight drifts; it writes a new record from today */
+  let accepting = false;
+  async function accept() {
+    if (accepting || locked) return;
+    accepting = true;
+    try {
+      const v = await api.acceptTargetUpdate(today);
+      view = v;
+      if (targetsDirty()) {
+        // the person's edits stay; only what is saved moves
+        targets.saved = JSON.stringify(v.draft);
+        recalc();
+      } else {
+        adoptSaved(v.draft);
+        result = v.result;
+      }
+      onnote(`Target updated to ${v.result.kcal_text} kcal from today.`);
+    } catch (e) {
+      onerror(`Couldn't update your target: ${api.reason(e)}. Nothing was changed, so try again.`);
+      load();
+    } finally {
+      accepting = false;
     }
   }
 
@@ -337,23 +377,82 @@
             {#snippet item(o)}{GOAL[o]}{/snippet}
           </Segmented>
         </div>
+
+        {#if d.goal !== 'maintain'}
+          <div class="field">
+            <label class="lab" for="tg-rate">Rate per week</label>
+            <div class="inline">
+              <select id="tg-rate" class="in" aria-invalid={bad('rate')} aria-describedby={why('rate', 'tg-rate-msg')} value={rateChoice} onchange={pickRate}>
+                {#each ratePresets as p (p)}<option value={String(p)}>{p} {d.rate.unit}</option>{/each}
+                <option value="custom">Custom</option>
+              </select>
+              {#if rateChoice === 'custom'}
+                <input class="in w96" type="number" min="0" step="any" inputmode="decimal" autocomplete="off" aria-label="Custom rate per week" aria-invalid={bad('rate')}
+                  value={d.rate.value ?? ''} onchange={(e) => { d.rate.value = numOf(e); commit('rate'); }} />
+                <span class="fine">{d.rate.unit}</span>
+              {/if}
+              <Segmented label="Rate unit" options={MASS} value={d.units.rate} onchange={(u) => flipMass('rate', u)}>
+                {#snippet item(o)}{o}{/snippet}
+              </Segmented>
+            </div>
+            {#if problemOf('rate')}<p id="tg-rate-msg" class="fine warn" role="status">{problemOf('rate')}</p>{/if}
+          </div>
+        {/if}
+
+        <div class="field">
+          <label class="lab" for="tg-goal-weight">Goal weight (optional)</label>
+          <div class="inline">
+            <input id="tg-goal-weight" class="in w96" type="number" min="0" step="any" inputmode="decimal" autocomplete="off" aria-invalid={bad('goal weight')} aria-describedby={why('goal weight', 'tg-goal-weight-msg')}
+              value={d.goal_weight.value ?? ''} onchange={(e) => { d.goal_weight.value = numOf(e); commit('goal weight'); }} />
+            <span class="fine">{d.goal_weight.unit}</span>
+            <Segmented label="Goal weight unit" options={MASS} value={d.units.goal_weight} onchange={(u) => flipMass('goal_weight', u)}>
+              {#snippet item(o)}{o}{/snippet}
+            </Segmented>
+          </div>
+          {#if problemOf('goal weight')}<p id="tg-goal-weight-msg" class="fine warn" role="status">{problemOf('goal weight')}</p>{/if}
+          <p class="fine">Used for the forecast on the Body page. Leave it empty if you don't have one.</p>
+        </div>
       </div>
     </section>
 
     <section aria-labelledby="tg-target">
       <h2 id="tg-target" class="caps">Calorie Target</h2>
+      <div class="inline source">
+        <Segmented label="Calorie target" options={['calculated', 'manual']} value={d.source} onchange={(v) => { d.source = v as TargetSource; commit(); }}>
+          {#snippet item(o)}{o === 'manual' ? 'My Own Number' : 'Calculated'}{/snippet}
+        </Segmented>
+        {#if d.source === 'manual'}
+          <input
+            id="tg-manual"
+            class="in w120"
+            type="number"
+            min="0"
+            step="any"
+            inputmode="decimal"
+            autocomplete="off"
+            aria-label="Your own number of calories a day"
+            aria-invalid={bad('calories')}
+            aria-describedby={why('calories', 'tg-manual-msg')}
+            value={d.manual_kcal ?? ''}
+            onchange={(e) => { d.manual_kcal = numOf(e); commit('calories'); }}
+          />
+          <span class="fine">kcal a day</span>
+        {/if}
+      </div>
+      {#if problemOf('calories')}<p id="tg-manual-msg" class="fine warn" role="status">{problemOf('calories')}</p>{/if}
       <div class="card" aria-live="polite" aria-busy={busy}>
         {#if result?.ready}
           <p class="target"><span class="figure num">{result.kcal_text}</span><span class="fine">kcal a day</span></p>
           {#if view.in_use_text}<p class="fine">{view.in_use_text}</p>{/if}
+          {#if result.calculated_text}<p class="fine ref">{result.calculated_text} <span class="caps">for reference</span></p>{/if}
           {#if result.lines.length}
             <dl>
-              {#each result.lines as l (l.label)}
+              {#each result.lines as l}
                 <div><dt class="fine">{l.label}</dt><dd class="num">{l.value}</dd></div>
               {/each}
             </dl>
           {/if}
-          {#each result.adjustments as a (a.kind)}
+          {#each result.adjustments as a}
             <div class="adjust" role="status">
               <Icon name="warn" size={16} />
               <div>
@@ -366,6 +465,47 @@
           <p class="fine">Fill in About You to see your target.</p>
         {/if}
       </div>
+
+      <div class="field addback">
+        <label class="lab" for="tg-addback">Add back exercise</label>
+        <div class="inline">
+          <input
+            id="tg-addback"
+            class="in w80"
+            type="number"
+            min="0"
+            max="100"
+            step="5"
+            inputmode="numeric"
+            autocomplete="off"
+            aria-invalid={bad('add-back')}
+            aria-describedby={why('add-back', 'tg-addback-msg')}
+            value={d.addback_pct ?? ''}
+            onchange={(e) => { d.addback_pct = numOf(e); commit('add-back'); }}
+          />
+          <span class="fine">%</span>
+        </div>
+        {#if problemOf('add-back')}<p id="tg-addback-msg" class="fine warn" role="status">{problemOf('add-back')}</p>{/if}
+        <p class="fine">Exercise calories are estimates and often run high. Lower this if you tend to eat them back.</p>
+      </div>
+
+      {#if view.drift}
+        <div class="drift">
+          <p class="fine">{view.drift.text}</p>
+          <button type="button" class="btn" aria-disabled={locked ? 'true' : undefined} title={locked || undefined} onclick={accept}>Update Target</button>
+        </div>
+      {/if}
+
+      {#if view.earlier.length}
+        <details class="earlier">
+          <summary>Earlier Targets <span class="fine">({view.earlier.length})</span></summary>
+          <ul>
+            {#each view.earlier as e}
+              <li><span class="when">{e.date_text}</span><span class="num">{e.kcal_text}</span><span class="fine">{e.macros_text}</span></li>
+            {/each}
+          </ul>
+        </details>
+      {/if}
     </section>
 
     <section aria-labelledby="tg-macros-h">
@@ -435,7 +575,7 @@
             <p>You have unsaved changes.</p>
             <p class="fine warn" role="status">{announce}</p>
           </div>
-          <button type="button" class="btn" onclick={() => { discard(); confirm = ''; attempted = false; touched = []; announce = ''; saveError = ''; recalc(); }}>Discard Changes</button>
+          <button type="button" class="btn" onclick={() => { discard(); adopting.clear(); confirm = ''; attempted = false; touched = []; announce = ''; saveError = ''; recalc(); }}>Discard Changes</button>
           <button
             type="button"
             class="btn primary"
@@ -500,7 +640,9 @@
   }
   .in:focus { box-shadow: 0 0 0 3px var(--focus), inset 0 0 0 1px var(--accent); }
   .in[aria-invalid='true'] { box-shadow: inset 0 0 0 1px var(--warn); }
+  .w80 { width: 80px; }
   .w96 { width: 96px; }
+  .w120 { width: 120px; }
 
   .radios { display: flex; flex-direction: column; width: 100%; margin-top: 8px; border-top: 1px solid var(--rule); }
   .opt { display: flex; align-items: center; gap: 16px; min-height: 56px; padding: 8px 16px; border-bottom: 1px solid var(--rule); }
@@ -533,6 +675,17 @@
   .day { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
   .day select.in { width: 100%; min-width: 0; }
   .today { margin-top: 16px; }
+
+  .source { margin-bottom: 16px; }
+  .ref { margin-top: 4px; }
+  .addback { margin-top: 24px; }
+  .drift { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-top: 24px; padding: 16px 24px; border-radius: 14px; background: var(--well); }
+  .drift p { flex: 1 1 240px; }
+  .earlier { margin-top: 24px; }
+  .earlier summary { min-height: 40px; display: flex; align-items: center; gap: 8px; font-weight: 600; cursor: default; }
+  .earlier ul { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--rule); }
+  .earlier li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px; min-height: 48px; padding: 8px 0; border-bottom: 1px solid var(--rule); }
+  .earlier .when { min-width: 96px; font-weight: 600; }
 
   .saved { display: flex; align-items: center; gap: 8px; min-height: 0; margin-top: 16px; }
   .saved:empty { display: none; }
