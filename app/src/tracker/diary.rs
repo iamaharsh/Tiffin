@@ -5,8 +5,8 @@
 use crate::foods::{self, FoodRow, OnlineFood, RecipeFood};
 use crate::model::{civil_from_days, days_from_civil, Meal, MealType, MyFood, Nutrients};
 use crate::tracker::day::Day;
-use crate::tracker::journal::{DiaryEntry, DiaryUndo, ExerciseEntry, FoodRef, Journal};
-use crate::tracker::{body, goals};
+use crate::tracker::journal::{DiaryEntry, DiaryUndo, ExerciseBasis, ExerciseEntry, ExerciseSource, FoodRef, Journal};
+use crate::tracker::{body, exercise, goals};
 use serde::Serialize;
 use std::collections::hash_map::RandomState;
 use std::collections::HashMap;
@@ -526,6 +526,86 @@ fn budget(j: &mut Journal, day: &str, exercise: &[ExerciseEntry], t: &Totals) ->
     (Some(b), BudgetState::Set, None)
 }
 
+/// One logged workout as the day shows it. The kcal is the person's own number when there is one, else the frozen estimate; None is unknown.
+#[derive(Serialize, Clone, Debug, PartialEq)]
+pub struct ExerciseView {
+    pub uid: String,
+    pub name: String,
+    /// "Compendium", "Custom" or "Workout".
+    pub tag: &'static str,
+    /// The calories are the person's own number.
+    pub edited: bool,
+    /// "45 min"
+    pub minutes_text: String,
+    /// "MET 7.5", or "your estimate" for a kcal-per-hour activity.
+    pub basis_text: String,
+    /// "at 82.4 kg", in the person's weight unit; None when no weight was on record.
+    pub weight_text: Option<String>,
+    pub kcal: Option<i32>,
+    /// "−320" with a true minus; None when unknown.
+    pub kcal_text: Option<String>,
+}
+
+/// The day's Exercise section: its rows in log order and the net total.
+#[derive(Serialize, Clone, Debug, PartialEq, Default)]
+pub struct ExerciseSection {
+    pub entries: Vec<ExerciseView>,
+    /// "−560 kcal", "–" when every row is unknown, None with no rows.
+    pub total_text: Option<String>,
+    /// "counts as −280", only when the day's add-back is under 100%.
+    pub counted_text: Option<String>,
+}
+
+/// Calories burned as a negative figure with a true minus sign: 320 is "−320".
+fn burned_text(kcal: i32) -> String {
+    if kcal == 0 {
+        "0".into()
+    } else {
+        format!("\u{2212}{}", goals::kcal_text(kcal.abs()))
+    }
+}
+
+fn exercise_view(e: &ExerciseEntry, unit: goals::MassUnit) -> ExerciseView {
+    let kcal = e.kcal_override.or(e.est_kcal).map(|k| k.round() as i32);
+    ExerciseView {
+        uid: e.uid.clone(),
+        name: e.name.clone(),
+        tag: match e.source {
+            ExerciseSource::Compendium(_) => "Compendium",
+            ExerciseSource::Custom(_) => "Custom",
+            ExerciseSource::Workout(_) => "Workout",
+        },
+        edited: e.kcal_override.is_some(),
+        minutes_text: exercise::minutes_text(e.minutes),
+        basis_text: match e.basis {
+            ExerciseBasis::Met(m) => format!("MET {}", exercise::met_str(m)),
+            ExerciseBasis::KcalPerHour(_) => "your estimate".into(),
+        },
+        weight_text: e.weight_kg.map(|kg| format!("at {}", goals::mass_text(kg, unit))),
+        kcal,
+        kcal_text: kcal.map(burned_text),
+    }
+}
+
+/// The Exercise section for `day` from its live entries (log order). The total is net and leaves unknown rows out, summed the way the budget sums it.
+fn exercise_section(j: &mut Journal, day: &str, entries: &[ExerciseEntry]) -> ExerciseSection {
+    let mut sorted: Vec<&ExerciseEntry> = entries.iter().collect();
+    sorted.sort_by_key(|e| e.logged_at); // stable: file order breaks a tie
+    let (unit, pct) = match j.profile() {
+        Ok(p) => (p.units.weight, goals::target_for_day(&p.targets, day).map_or(100, |t| i32::from(t.addback_pct))),
+        Err(_) => (goals::MassUnit::default(), 100),
+    };
+    let known: Vec<f64> = entries.iter().filter_map(|e| e.kcal_override.or(e.est_kcal)).collect();
+    let raw = (!known.is_empty()).then(|| known.iter().sum::<f64>().round() as i32);
+    let total_text = match (entries.is_empty(), raw) {
+        (true, _) => None,
+        (false, Some(r)) => Some(format!("{} kcal", burned_text(r))),
+        (false, None) => Some("–".to_string()),
+    };
+    let counted_text = raw.filter(|_| pct < 100).map(|r| format!("counts as {}", burned_text((f64::from(r) * f64::from(pct) / 100.0).round() as i32)));
+    ExerciseSection { entries: sorted.into_iter().map(|e| exercise_view(e, unit)).collect(), total_text, counted_text }
+}
+
 /// A day as the diary page shows it. `prev` and `next` are the neighbouring days, across month and year ends.
 #[derive(Serialize, Clone, Debug, PartialEq)]
 pub struct DayView {
@@ -535,6 +615,8 @@ pub struct DayView {
     pub is_today: bool,
     pub totals: Totals,
     pub slots: Vec<SlotView>,
+    /// The fifth section, after Snacks.
+    pub exercise: ExerciseSection,
     /// The day is marked complete (it stays editable).
     pub complete: bool,
     /// Live entries on the day before, for Copy Yesterday.
@@ -575,7 +657,8 @@ pub fn day_view(j: &mut Journal, day: &str, today: &str) -> Result<DayView, Stri
     let all: Vec<&DiaryEntry> = live.iter().collect();
     let day_totals = totals(&all);
     let (budget, budget_state, budget_note) = budget(j, d.as_str(), &workouts, &day_totals);
-    Ok(DayView { day: d.as_str().into(), prev, next: shift(&d, 1), is_today: d == t, totals: day_totals, slots, complete, previous_day_count, planned_count: 0, budget, budget_state, budget_note })
+    let exercise = exercise_section(j, d.as_str(), &workouts);
+    Ok(DayView { day: d.as_str().into(), prev, next: shift(&d, 1), is_today: d == t, totals: day_totals, slots, exercise, complete, previous_day_count, planned_count: 0, budget, budget_state, budget_note })
 }
 
 /// The foods the add dialog offers before anything is typed.
@@ -1413,6 +1496,54 @@ mod tests {
         assert_eq!((protein(&mut j, "2026-11-05"), protein(&mut j, "2026-11-10"), protein(&mut j, "2026-11-20")), (160, 162, 164), "a later weigh-in never reaches an earlier day");
         j.save_dirty().unwrap();
         assert_eq!(fs::read(d.join("profile.json")).unwrap(), profile_bytes, "reading the budget never rewrites the profile");
+        let _ = fs::remove_dir_all(&d);
+    }
+
+    // ---- the Exercise section ----
+
+    fn custom(j: &mut Journal, name: &str, basis: ExerciseBasis) -> exercise::ActivityRef {
+        exercise::ActivityRef::Custom(exercise::save_activity(j, crate::tracker::journal::CustomActivity { uid: String::new(), name: name.into(), basis }).unwrap())
+    }
+
+    #[test]
+    fn day_view_lists_exercise() {
+        let d = tdir("exercise-view");
+        let mut j = Journal::open(d.clone());
+        set_target(&mut j, "2026-11-01", 2100, |_| {});
+        body::set_value(&mut j, "2026-11-17", "2026-11-30", "weight", 80.0, 1).unwrap();
+        let boulder = custom(&mut j, "Bouldering", ExerciseBasis::Met(5.8));
+        lunch(&mut j, "2026-11-17", 1, n(1700.0, None, None));
+        assert_eq!(view_of(&mut j, "2026-11-17").exercise, ExerciseSection::default());
+        let before = view_of(&mut j, "2026-11-17").budget.unwrap();
+        assert_eq!(before.remaining, Some(400));
+
+        exercise::log(&mut j, "2026-11-17", &boulder, 45.0, None, 10).unwrap();
+        let v = view_of(&mut j, "2026-11-17");
+        let x = &v.exercise.entries[0];
+        assert_eq!((x.name.as_str(), x.tag, x.edited, x.minutes_text.as_str(), x.basis_text.as_str()), ("Bouldering", "Custom", false, "45 min", "MET 5.8"));
+        assert_eq!((x.weight_text.as_deref(), x.kcal, x.kcal_text.as_deref()), (Some("at 80.0 kg"), Some(288), Some("\u{2212}288")));
+        assert_eq!((v.exercise.total_text.as_deref(), v.exercise.counted_text.as_deref()), (Some("\u{2212}288 kcal"), None));
+        let b = v.budget.unwrap();
+        assert_eq!((b.target, b.remaining), (2100, Some(688)), "Remaining moves, the target stays");
+
+        // half counts: the section says so and Remaining follows the add-back
+        set_target(&mut j, "2026-11-05", 2100, |t| t.addback_pct = 50);
+        let v = view_of(&mut j, "2026-11-17");
+        assert_eq!(v.exercise.counted_text.as_deref(), Some("counts as \u{2212}144"));
+        assert_eq!((v.budget.as_ref().unwrap().target, v.budget.unwrap().remaining), (2100, Some(544)));
+
+        // the person's weight unit, the person's own number, an unknown row, and log order
+        j.profile_mut().unwrap().units.weight = goals::MassUnit::Lb;
+        let rate = custom(&mut j, "Rowing", ExerciseBasis::KcalPerHour(600.0));
+        exercise::log(&mut j, "2026-11-17", &rate, 30.0, Some(250.0), 20).unwrap();
+        let v = view_of(&mut j, "2026-11-17");
+        assert_eq!(v.exercise.entries.iter().map(|e| e.name.as_str()).collect::<Vec<_>>(), ["Bouldering", "Rowing"]);
+        assert_eq!((v.exercise.entries[0].weight_text.as_deref(), v.exercise.entries[1].weight_text.clone()), (Some("at 176.4 lb"), None));
+        assert_eq!((v.exercise.entries[1].edited, v.exercise.entries[1].basis_text.as_str(), v.exercise.entries[1].kcal), (true, "your estimate", Some(250)));
+        // no weight on 2026-11-10 (before the weigh-in): unknown, never 0
+        exercise::log(&mut j, "2026-11-10", &boulder, 30.0, None, 30).unwrap();
+        let v = view_of(&mut j, "2026-11-10");
+        assert_eq!((v.exercise.entries[0].kcal, v.exercise.entries[0].kcal_text.clone(), v.exercise.total_text.as_deref(), v.exercise.counted_text.clone()), (None, None, Some("–"), None));
         let _ = fs::remove_dir_all(&d);
     }
 }

@@ -11,15 +11,15 @@ use serde::{Deserialize, Serialize};
 /// The day after a log: the whole view, plus the name of the food that was added.
 #[derive(Serialize)]
 pub(crate) struct Logged {
-    view: DayView,
-    name: String,
+    pub(crate) view: DayView,
+    pub(crate) name: String,
 }
 
 /// The day after a delete or an edit: the whole view, plus the name of the entry.
 #[derive(Serialize)]
 pub(crate) struct Changed {
-    view: DayView,
-    name: String,
+    pub(crate) view: DayView,
+    pub(crate) name: String,
 }
 
 const NO_UNDO: &str = "Undo isn't available after another change.";

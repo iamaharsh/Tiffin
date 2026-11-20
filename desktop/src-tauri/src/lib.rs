@@ -3,6 +3,7 @@
 
 mod foods;
 mod diary;
+mod exercise;
 mod goals;
 mod grocery;
 mod importing;
@@ -898,6 +899,9 @@ pub fn run() {
             diary::log_planned,
             diary::delete_entry,
             diary::undo_diary,
+            exercise::exercise_estimate,
+            exercise::log_exercise,
+            exercise::save_activity,
             goals::targets_view,
             goals::targets_preview,
             goals::save_targets,

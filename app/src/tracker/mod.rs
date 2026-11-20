@@ -3,5 +3,6 @@
 pub mod body;
 pub mod day;
 pub mod diary;
+pub mod exercise;
 pub mod goals;
 pub mod journal;

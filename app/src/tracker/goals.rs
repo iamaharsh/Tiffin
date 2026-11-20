@@ -1076,7 +1076,7 @@ fn macros_line(m: &MacroResult) -> String {
 const MONTHS: [&str; 12] = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
 /// "Nov 17", built from the parts of a day key (never a parsed date string).
-fn date_text(day: &str) -> String {
+pub(crate) fn date_text(day: &str) -> String {
     let m: Option<usize> = day.get(5..7).and_then(|s| s.parse().ok());
     let d: Option<u32> = day.get(8..).and_then(|s| s.parse().ok());
     match (m.filter(|m| (1..=12).contains(m)), d) {
