@@ -5,7 +5,7 @@
 use crate::foods::{self, FoodRow, OnlineFood, RecipeFood};
 use crate::model::{civil_from_days, days_from_civil, Meal, MealType, MyFood, Nutrients};
 use crate::tracker::day::Day;
-use crate::tracker::journal::{DiaryEntry, DiaryUndo, ExerciseBasis, ExerciseEntry, ExerciseSource, FoodRef, Journal};
+use crate::tracker::journal::{BodyEntry, DiaryEntry, DiaryUndo, ExerciseBasis, ExerciseEntry, ExerciseSource, FoodRef, Journal};
 use crate::tracker::{body, exercise, goals};
 use serde::Serialize;
 use std::collections::hash_map::RandomState;
@@ -109,7 +109,7 @@ pub fn add_all(j: &mut Journal, day: &str, items: Vec<(MealType, NewEntry)>, now
     Ok(DiaryUndo { day: d.as_str().into(), added, ..Default::default() })
 }
 
-/// Copy the live entries of `from` (only meal `slot` when given) into the same meals of `to`, as new entries with the same frozen values.
+/// Copy the live entries of `from` (only meal `slot` when given; a whole day also carries its workouts) into the same meals of `to`, as new entries with the same frozen values.
 /// Nothing that is already in `to` is changed. Returns how many were copied, and the undo that removes exactly those.
 pub fn copy(j: &mut Journal, from: &str, to: &str, slot: Option<MealType>, now: u64) -> Result<(usize, DiaryUndo), String> {
     let (f, t) = (Day::parse(from)?, Day::parse(to)?);
@@ -117,13 +117,19 @@ pub fn copy(j: &mut Journal, from: &str, to: &str, slot: Option<MealType>, now: 
         return Err("Pick another day to copy from.".into());
     }
     let source: Vec<DiaryEntry> = j.month(f.month())?.entries.iter().filter(|e| e.deleted_at.is_none() && e.day == f.as_str() && slot.map_or(true, |s| e.slot == s)).cloned().collect();
-    if source.is_empty() {
+    // a whole day carries its workouts too; one meal has none (exercise has no meal)
+    let workouts: Vec<ExerciseEntry> = if slot.is_none() { j.month(f.month())?.exercise.iter().filter(|e| e.deleted_at.is_none() && e.day == f.as_str()).cloned().collect() } else { vec![] };
+    if source.is_empty() && workouts.is_empty() {
         return Err("There's nothing to copy from that day.".into());
     }
     let copies: Vec<DiaryEntry> = source.into_iter().map(|e| DiaryEntry { uid: new_uid(), day: t.as_str().into(), logged_at: now, modified: now, deleted_at: None, ..e }).collect();
     let added: Vec<String> = copies.iter().map(|e| e.uid.clone()).collect();
-    j.month_mut(t.month())?.entries.extend(copies);
-    Ok((added.len(), DiaryUndo { day: t.as_str().into(), added, ..Default::default() }))
+    let workout_copies: Vec<ExerciseEntry> = workouts.into_iter().map(|e| ExerciseEntry { uid: new_uid(), day: t.as_str().into(), logged_at: now, modified: now, deleted_at: None, ..e }).collect();
+    let added_exercise: Vec<String> = workout_copies.iter().map(|e| e.uid.clone()).collect();
+    let month = j.month_mut(t.month())?;
+    month.entries.extend(copies);
+    month.exercise.extend(workout_copies);
+    Ok((added.len() + added_exercise.len(), DiaryUndo { day: t.as_str().into(), added, added_exercise, ..Default::default() }))
 }
 
 /// Mark a day complete or not. The day stays editable. A toggle has no undo.
@@ -272,6 +278,23 @@ pub fn undo(j: &mut Journal, u: &DiaryUndo, now: u64) -> Result<(), String> {
         }
     }
     month.entries.retain(|e| !u.added.contains(&e.uid));
+    // exercise and body ride in the same step and the same month write, so one undo covers them all
+    for b in &u.before_exercise {
+        let back = ExerciseEntry { modified: now, ..b.clone() };
+        match month.exercise.iter_mut().find(|e| e.uid == back.uid) {
+            Some(e) => *e = back,
+            None => month.exercise.push(back),
+        }
+    }
+    month.exercise.retain(|e| !u.added_exercise.contains(&e.uid));
+    for b in &u.before_body {
+        let back = BodyEntry { modified: now, ..b.clone() };
+        match month.body.iter_mut().find(|e| e.uid == back.uid) {
+            Some(e) => *e = back,
+            None => month.body.push(back),
+        }
+    }
+    month.body.retain(|e| !u.added_body.contains(&e.uid));
     Ok(())
 }
 
@@ -619,7 +642,7 @@ pub struct DayView {
     pub exercise: ExerciseSection,
     /// The day is marked complete (it stays editable).
     pub complete: bool,
-    /// Live entries on the day before, for Copy Yesterday.
+    /// Live entries and workouts on the day before, for Copy Yesterday.
     pub previous_day_count: usize,
     /// Meals planned for today; 0 here, the shell fills it for today.
     pub planned_count: usize,
@@ -645,7 +668,7 @@ pub fn day_view(j: &mut Journal, day: &str, today: &str) -> Result<DayView, Stri
     let live: Vec<DiaryEntry> = month.entries.iter().filter(|e| e.deleted_at.is_none() && e.day == d.as_str()).cloned().collect();
     let workouts: Vec<ExerciseEntry> = month.exercise.iter().filter(|e| e.deleted_at.is_none() && e.day == d.as_str()).cloned().collect();
     let prev = shift(&d, -1);
-    let previous_day_count = j.month(&prev[..7]).map_or(0, |m| m.entries.iter().filter(|e| e.deleted_at.is_none() && e.day == prev).count());
+    let previous_day_count = j.month(&prev[..7]).map_or(0, |m| m.entries.iter().filter(|e| e.deleted_at.is_none() && e.day == prev).count() + m.exercise.iter().filter(|e| e.deleted_at.is_none() && e.day == prev).count());
     let slots = MealType::ALL
         .iter()
         .map(|&slot| {
@@ -735,7 +758,6 @@ fn resolve(source: &FoodRef, mine: &[MyFood], online: &[OnlineFood], recipes: &[
 mod tests {
     use super::*;
     use crate::model::MyFood;
-    use crate::tracker::journal::BodyEntry;
     use std::fs;
     use std::path::PathBuf;
 

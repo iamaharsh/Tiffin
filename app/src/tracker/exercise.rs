@@ -175,23 +175,45 @@ pub fn save_activity(j: &mut Journal, mut a: CustomActivity) -> Result<String, S
     Ok(uid)
 }
 
+/// A live (not deleted) workout of `day` by uid, for changing. A miss after `month_mut` is harmless: the shell's `mutate_journal` discards unsaved changes on any error.
+fn live_exercise<'a>(j: &'a mut Journal, d: &Day, uid: &str) -> Result<&'a mut ExerciseEntry, String> {
+    j.month_mut(d.month())?.exercise.iter_mut().find(|e| e.uid == uid && e.deleted_at.is_none() && e.day == d.as_str()).ok_or_else(|| NOT_THERE.to_string())
+}
+
 /// Change a workout's duration and calories. The estimate is worked again from the entry's own frozen MET and weight, never from today's
 /// weight; the person's own number (`kcal`) sticks until `use_estimate` clears it (D-17a, D-17b). Returns the name and the undo.
 pub fn edit(j: &mut Journal, day: &str, uid: &str, minutes: f64, kcal: Option<f64>, use_estimate: bool, now: u64) -> Result<(String, DiaryUndo), String> {
-    let _ = (j, day, uid, minutes, kcal, use_estimate, now);
-    Err("todo".into())
+    let d = Day::parse(day)?;
+    check_minutes(minutes)?;
+    let kcal = check_kcal(kcal)?;
+    let e = live_exercise(j, &d, uid)?;
+    let before = e.clone();
+    e.minutes = minutes;
+    e.est_kcal = estimate_kcal(&e.basis, e.weight_kg, minutes);
+    if use_estimate {
+        e.kcal_override = None;
+    } else if kcal.is_some() {
+        e.kcal_override = kcal;
+    }
+    e.modified = now;
+    Ok((before.name.clone(), DiaryUndo { day: d.as_str().into(), before_exercise: vec![before], ..Default::default() }))
 }
 
 /// Delete a workout the soft way: it stays in the month file with `deleted_at` set. Returns its name and the undo.
 pub fn delete(j: &mut Journal, day: &str, uid: &str, now: u64) -> Result<(String, DiaryUndo), String> {
-    let _ = (j, day, uid, now);
-    Err("todo".into())
+    let d = Day::parse(day)?;
+    let e = live_exercise(j, &d, uid)?;
+    let before = e.clone();
+    e.deleted_at = Some(now);
+    e.modified = now;
+    Ok((before.name.clone(), DiaryUndo { day: d.as_str().into(), before_exercise: vec![before], ..Default::default() }))
 }
 
 /// Remove one of the person's own activities. Workouts already logged with it are not touched. Returns its name.
 pub fn delete_activity(j: &mut Journal, uid: &str) -> Result<String, String> {
-    let _ = (j, uid);
-    Err("todo".into())
+    let list = &mut j.profile_mut()?.activities;
+    let i = list.iter().position(|a| a.uid == uid).ok_or(NO_CUSTOM)?;
+    Ok(list.remove(i).name)
 }
 
 // ---- the compiled-in activity table ----

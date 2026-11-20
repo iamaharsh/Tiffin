@@ -34,20 +34,25 @@ pub(crate) fn save_in(shared: &Shared, activity: CustomActivity) -> Result<Strin
 
 /// Change a workout's duration and calories against its frozen basis, and keep the undo.
 pub(crate) fn edit_in(shared: &Shared, day: &str, today: &str, uid: &str, minutes: f64, kcal: Option<f64>, use_estimate: bool) -> Result<Changed, String> {
-    let _ = (shared, day, today, uid, minutes, kcal, use_estimate);
-    Err("todo".into())
+    mutate_journal(shared, |st| {
+        let (name, u) = exercise::edit(&mut st.journal, day, uid, minutes, kcal, use_estimate, model::now_secs())?;
+        st.journal.set_undo(u);
+        Ok(Changed { view: crate::diary::view(st, day, today)?, name })
+    })
 }
 
 /// Delete a workout (it stays in the month file) and keep the undo.
 pub(crate) fn delete_in(shared: &Shared, day: &str, today: &str, uid: &str) -> Result<Changed, String> {
-    let _ = (shared, day, today, uid);
-    Err("todo".into())
+    mutate_journal(shared, |st| {
+        let (name, u) = exercise::delete(&mut st.journal, day, uid, model::now_secs())?;
+        st.journal.set_undo(u);
+        Ok(Changed { view: crate::diary::view(st, day, today)?, name })
+    })
 }
 
 /// Remove one of the person's own activities. What was logged with it stays as logged.
 pub(crate) fn delete_activity_in(shared: &Shared, uid: &str) -> Result<String, String> {
-    let _ = (shared, uid);
-    Err("todo".into())
+    mutate_journal(shared, |st| exercise::delete_activity(&mut st.journal, uid))
 }
 
 #[tauri::command]
@@ -63,6 +68,21 @@ pub(crate) fn exercise_estimate(state: tauri::State<Shared>, day: String, activi
 #[tauri::command]
 pub(crate) fn log_exercise(state: tauri::State<Shared>, day: String, today: String, activity: ActivityRef, minutes: f64, kcal: Option<f64>) -> Result<Logged, String> {
     log_in(&state, &day, &today, &activity, minutes, kcal)
+}
+
+#[tauri::command]
+pub(crate) fn edit_exercise(state: tauri::State<Shared>, day: String, today: String, uid: String, minutes: f64, kcal: Option<f64>, use_estimate: bool) -> Result<Changed, String> {
+    edit_in(&state, &day, &today, &uid, minutes, kcal, use_estimate)
+}
+
+#[tauri::command]
+pub(crate) fn delete_exercise(state: tauri::State<Shared>, day: String, today: String, uid: String) -> Result<Changed, String> {
+    delete_in(&state, &day, &today, &uid)
+}
+
+#[tauri::command]
+pub(crate) fn delete_activity(state: tauri::State<Shared>, uid: String) -> Result<String, String> {
+    delete_activity_in(&state, &uid)
 }
 
 #[tauri::command]
