@@ -1,6 +1,7 @@
 //! The daily calorie target and macro goals, worked out from the profile and the body log. Every clamp lives
 //! here in the crate, never in a UI, so a later web or mobile build shows the same numbers and sentences.
 
+use crate::tracker::body;
 use crate::tracker::day::Day;
 use crate::tracker::journal::Profile;
 use serde::{Deserialize, Serialize};
@@ -264,73 +265,155 @@ pub const KG_PER_LB: f64 = 0.45359237;
 pub const CM_PER_IN: f64 = 2.54;
 
 pub fn other_note(sex: Sex) -> Option<&'static str> {
-    todo!("{sex:?}")
+    (sex == Sex::Other).then_some(OTHER_NOTE)
 }
 
-/// The lowest target for a person: the sex's own floor or 0.8 x resting energy, whichever is higher.
+/// The lowest target for a person: the sex's own floor (the higher one for Other) or 0.8 x resting energy,
+/// whichever is higher.
 fn floor_kcal(sex: Sex, bmr: f64) -> i32 {
-    todo!("{sex:?} {bmr}")
+    let sex_floor: f64 = match sex {
+        Sex::Female => 1200.0,
+        Sex::Male | Sex::Other => 1500.0,
+    };
+    sex_floor.max(0.8 * bmr).round() as i32
 }
 
+/// A number the person chose themselves (D-05). It is raised to the floor, with no maintenance guard because it
+/// is not a deficit request, and the original number is kept in the adjustment. Under 18 the floor still applies
+/// and the under-18 sentence comes first. `age` is None when no birth date is known.
 pub fn manual_target(kcal: f64, sex: Sex, bmr: f64, age: Option<u32>) -> Result<(i32, Vec<Adjustment>), String> {
-    todo!("{kcal} {sex:?} {bmr} {age:?}")
+    if !kcal.is_finite() || !(1.0..=10_000.0).contains(&kcal) {
+        return Err("Enter a number of calories from 1 to 10,000.".into());
+    }
+    let (raw, floor) = (kcal.round() as i32, floor_kcal(sex, bmr));
+    let used = raw.max(floor);
+    let adj = |kind, reason: &str| Adjustment { kind, original: format!("{} kcal", kcal_text(raw)), adjusted: format!("{} kcal", kcal_text(used)), reason: reason.into() };
+    let mut out = vec![];
+    if age.is_some_and(|a| a < 18) {
+        out.push(adj(AdjustKind::Age, UNDER_18));
+    }
+    if raw < floor {
+        out.push(adj(AdjustKind::Manual, &MANUAL_BELOW_FLOOR.replace("{raw}", &kcal_text(raw)).replace("{floor}", &kcal_text(floor))));
+    }
+    Ok((used, out))
 }
 
 pub fn kg_from(value: f64, unit: MassUnit) -> f64 {
-    todo!("{value} {unit:?}")
+    match unit {
+        MassUnit::Kg => value,
+        MassUnit::Lb => value * KG_PER_LB,
+    }
 }
 
 pub fn in_unit(kg: f64, unit: MassUnit) -> f64 {
-    todo!("{kg} {unit:?}")
+    match unit {
+        MassUnit::Kg => kg,
+        MassUnit::Lb => kg / KG_PER_LB,
+    }
 }
 
-/// A weight with one decimal and its unit, "180.0 lb".
+fn unit_word(unit: MassUnit) -> &'static str {
+    match unit {
+        MassUnit::Kg => "kg",
+        MassUnit::Lb => "lb",
+    }
+}
+
+/// A number with at most `decimals` places and no trailing zeros: 0.50 is "0.5", 1.00 is "1".
+fn trimmed(v: f64, decimals: usize) -> String {
+    let s = format!("{v:.decimals$}");
+    if s.contains('.') {
+        s.trim_end_matches('0').trim_end_matches('.').to_string()
+    } else {
+        s
+    }
+}
+
+/// A weight with one decimal and its unit, "180.0 lb". Only the text is rounded; stored values are not.
 pub fn mass_text(kg: f64, unit: MassUnit) -> String {
-    todo!("{kg} {unit:?}")
+    format!("{:.1} {}", in_unit(kg, unit), unit_word(unit))
 }
 
 /// A weekly rate, up to two decimals with the unit, "0.75 kg".
 pub fn rate_text(kg: f64, unit: MassUnit) -> String {
-    todo!("{kg} {unit:?}")
+    format!("{} {}", trimmed(in_unit(kg, unit), 2), unit_word(unit))
 }
 
 pub fn cm_from_ft_in(ft: f64, inches: f64) -> f64 {
-    todo!("{ft} {inches}")
+    (ft * 12.0 + inches) * CM_PER_IN
 }
 
+/// Feet and inches, the inches to 0.1; an inch count that rounds up to 12 carries into the feet.
 pub fn ft_in_parts(cm: f64) -> (u32, f64) {
-    todo!("{cm}")
+    let tenths = (cm / CM_PER_IN * 10.0).round().max(0.0) as u32;
+    (tenths / 120, (tenths % 120) as f64 / 10.0)
 }
 
 pub fn ft_in_text(cm: f64) -> String {
-    todo!("{cm}")
+    let (ft, inches) = ft_in_parts(cm);
+    format!("{ft} ft {} in", trimmed(inches, 1))
 }
 
 pub fn height_text(cm: f64, unit: HeightUnit) -> String {
-    todo!("{cm} {unit:?}")
+    match unit {
+        HeightUnit::Cm => format!("{} cm", trimmed(cm, 1)),
+        HeightUnit::FtIn => ft_in_text(cm),
+    }
 }
 
 /// Whole kcal with thousands separators, "2,475".
 pub fn kcal_text(kcal: i32) -> String {
-    todo!("{kcal}")
+    let digits = kcal.unsigned_abs().to_string();
+    let mut out = String::new();
+    for (i, c) in digits.chars().enumerate() {
+        if i > 0 && (digits.len() - i) % 3 == 0 {
+            out.push(',');
+        }
+        out.push(c);
+    }
+    if kcal < 0 {
+        format!("-{out}")
+    } else {
+        out
+    }
+}
+
+/// A signed change, "+550" or "-550".
+fn signed_kcal_text(kcal: i32) -> String {
+    if kcal >= 0 {
+        format!("+{}", kcal_text(kcal))
+    } else {
+        kcal_text(kcal)
+    }
 }
 
 /// A height the engine will work with: finite and 50 to 272 cm.
 pub fn check_height_cm(cm: f64) -> Result<f64, String> {
-    todo!("{cm}")
+    if cm.is_finite() && (50.0..=272.0).contains(&cm) {
+        Ok(cm)
+    } else {
+        Err("That height isn't possible. Enter a height from 50 to 272 cm.".into())
+    }
 }
 
 fn problem(field: &str, text: String) -> Problem {
     Problem { field: field.into(), text }
 }
 
+const LOSE_CEILING_KG: f64 = 1.0;
+const GAIN_CEILING_KG: f64 = 0.5;
+const KCAL_PER_KG: f64 = 7700.0;
+
 /// The calorie target for a profile and a weight, as of `today`. With anything missing it returns no target and
-/// one problem per missing field; nothing is ever worked out from a default.
+/// one problem per missing field; nothing is ever worked out from a default. Otherwise the clamps run in this
+/// order: age, BMI guard, rate cap, floor, and each one that changes the request is returned as an
+/// [`Adjustment`] with what was asked, what was used and why. The maths runs unrounded and each printed kcal is
+/// rounded once, so the printed lines add up.
 pub fn compute(p: &Profile, weight_kg: Option<f64>, today: &str) -> Result<Breakdown, Vec<Problem>> {
-    let mut missing = vec![];
+    let mut problems = vec![];
     let mut need = |ok: bool, field: &str| {
         if !ok {
-            missing.push(problem(field, format!("Enter your {field}.")));
+            problems.push(problem(field, format!("Enter your {field}.")));
         }
     };
     need(p.sex.is_some(), "sex");
@@ -338,33 +421,118 @@ pub fn compute(p: &Profile, weight_kg: Option<f64>, today: &str) -> Result<Break
     need(p.height_cm.is_some(), "height");
     need(p.activity.is_some(), "activity level");
     need(weight_kg.is_some(), "weight");
-    let (Some(sex), Some(birth), Some(cm), Some(activity), Some(kg)) = (p.sex, p.birth_date.as_deref(), p.height_cm, p.activity, weight_kg) else {
-        return Err(missing);
+    if let Some(cm) = p.height_cm {
+        if let Err(e) = check_height_cm(cm) {
+            problems.push(problem("height", e));
+        }
+    }
+    if let Some(kg) = weight_kg {
+        if let Err(e) = body::check_value(body::MeasureKind::Mass, kg) {
+            problems.push(problem("weight", e.into()));
+        }
+    }
+    if p.goal != GoalKind::Maintain && !(p.rate_kg_week.is_finite() && (0.0..=2.0).contains(&p.rate_kg_week)) {
+        problems.push(problem("rate", "That weekly rate isn't possible. Enter a number from 0 to 2 kg a week.".into()));
+    }
+    let mut age = None;
+    if let Some(birth) = &p.birth_date {
+        match age_on(birth, today) {
+            Ok(_) if birth.as_str() < "1900-01-01" => problems.push(problem("birth date", "The birth date isn't possible. Enter a date from 1900 on.".into())),
+            Ok(a) if a < 18 => problems.push(problem("birth date", UNDER_18.into())),
+            Ok(a) => age = Some(a),
+            Err(e) => problems.push(problem("birth date", e)),
+        }
+    }
+    let (Some(sex), Some(age), Some(cm), Some(activity), Some(kg), true) = (p.sex, age, p.height_cm, p.activity, weight_kg, problems.is_empty()) else {
+        return Err(problems);
     };
-    let age = age_on(birth, today).map_err(|e| vec![problem("birth date", e)])?;
+
     let resting = bmr(kg, cm, age, sex);
     let maintenance = (resting * activity.factor()).round() as i32;
-    let rate = match p.goal {
-        GoalKind::Maintain => 0.0,
-        GoalKind::Lose => -p.rate_kg_week,
-        GoalKind::Gain => p.rate_kg_week,
+    let floor = floor_kcal(sex, resting);
+    let unit = p.units.rate;
+    let per_week = |kg: f64| format!("{} a week", rate_text(kg, unit));
+    let m = cm / 100.0;
+    let bmi = kg / (m * m);
+    let mut adjustments = vec![];
+    let (mut goal, mut rate) = (p.goal, p.rate_kg_week);
+
+    if goal == GoalKind::Lose && bmi < 18.5 {
+        adjustments.push(Adjustment { kind: AdjustKind::BmiGuard, original: format!("Lose {}", per_week(rate)), adjusted: "Keep your weight".into(), reason: BMI_GUARD.into() });
+        goal = GoalKind::Maintain;
+    }
+    match goal {
+        GoalKind::Lose => {
+            let (pct, tier) = (0.01 * kg, if bmi < 25.0 { 0.5 } else { f64::INFINITY });
+            let cap = LOSE_CEILING_KG.min(pct).min(tier);
+            if rate > cap + 1e-9 {
+                let why = if cap == tier {
+                    " (the pace for a BMI under 25)"
+                } else if cap == pct {
+                    " (about 1% of your weight)"
+                } else {
+                    ""
+                };
+                let reason = RATE_CAP.replace("{req}", &rate_text(rate, unit)).replace("{cap}", &rate_text(cap, unit)).replace("{why}", why);
+                adjustments.push(Adjustment { kind: AdjustKind::RateCap, original: per_week(rate), adjusted: per_week(cap), reason });
+                rate = cap;
+            }
+        }
+        GoalKind::Gain if rate > GAIN_CEILING_KG + 1e-9 => {
+            let reason = GAIN_CAP.replace("{req}", &rate_text(rate, unit)).replace("{cap}", &rate_text(GAIN_CEILING_KG, unit));
+            adjustments.push(Adjustment { kind: AdjustKind::RateCap, original: per_week(rate), adjusted: per_week(GAIN_CEILING_KG), reason });
+            rate = GAIN_CEILING_KG;
+        }
+        GoalKind::Gain => {}
+        GoalKind::Maintain => rate = 0.0,
+    }
+
+    let signed = match goal {
+        GoalKind::Lose => -rate,
+        _ => rate,
     };
-    let change = (rate * 7700.0 / 7.0).round() as i32;
-    let kcal = maintenance + change;
+    let requested = maintenance + (signed * KCAL_PER_KG / 7.0).round() as i32;
+    // a loss is never raised above the person's own maintenance by the floor
+    let (kcal, floor_kcal) = if goal == GoalKind::Lose {
+        let guard = floor.min(maintenance);
+        if requested < guard {
+            let raw = kcal_text(requested);
+            let reason = if maintenance < floor {
+                FLOOR_AT_MAINTENANCE.replace("{raw}", &raw).replace("{floor}", &kcal_text(floor)).replace("{used}", &kcal_text(maintenance))
+            } else {
+                FLOOR.replace("{raw}", &raw).replace("{floor}", &kcal_text(guard))
+            };
+            adjustments.push(Adjustment { kind: AdjustKind::Floor, original: format!("{raw} kcal"), adjusted: format!("{} kcal", kcal_text(guard)), reason });
+            (guard, guard)
+        } else {
+            (requested, guard)
+        }
+    } else {
+        (requested, floor)
+    };
+
+    let resting_printed = resting.round() as i32;
+    let goal_label = match goal {
+        GoalKind::Lose => format!("Goal: lose {}", per_week(rate)),
+        GoalKind::Maintain => "Goal: keep your weight".to_string(),
+        GoalKind::Gain => format!("Goal: gain {}", per_week(rate)),
+    };
+    let sex_label = if sex == Sex::Other { "Resting energy (Mifflin-St Jeor, midpoint)" } else { "Resting energy (Mifflin-St Jeor)" };
+    let line = |label: String, value: String| Line { label, value };
     Ok(Breakdown {
         lines: vec![
-            Line { label: "Resting energy (Mifflin-St Jeor)".into(), value: format!("{}", resting.round() as i32) },
-            Line { label: format!("Daily activity (x {})", activity.factor()), value: format!("{}", maintenance - resting.round() as i32) },
-            Line { label: "Maintenance".into(), value: format!("{maintenance}") },
-            Line { label: "Goal".into(), value: format!("{change}") },
-            Line { label: "Your target".into(), value: format!("{kcal}") },
+            line(sex_label.into(), kcal_text(resting_printed)),
+            line(format!("Daily activity (x {})", activity.factor()), kcal_text(maintenance - resting_printed)),
+            line("Maintenance".into(), kcal_text(maintenance)),
+            line(goal_label, signed_kcal_text(kcal - maintenance)),
+            line("Your target".into(), kcal_text(kcal)),
         ],
-        adjustments: vec![],
+        adjustments,
         bmr: resting,
         maintenance,
         kcal,
-        floor_kcal: 0,
-        rate_kg_week: p.rate_kg_week,
+        floor_kcal,
+        rate_kg_week: rate,
     })
 }
 
@@ -386,7 +554,6 @@ pub fn put_target(p: &mut Profile, t: TargetSet) {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::tracker::body;
     use crate::tracker::journal::Journal;
     use std::fs;
 
