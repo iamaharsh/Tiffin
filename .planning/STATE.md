@@ -1,19 +1,19 @@
 ---
 gsd_state_version: "1.0"
 milestone: v0.2.0
-current_phase: 4
+current_phase: 04
 current_phase_name: Targets, Exercise and Body
-status: planning
-stopped_at: Phase 4 UI-SPEC approved
-last_updated: "2026-11-17T21:28:29.600Z"
-last_activity: 2026-11-17
-last_activity_desc: Phase 03 complete, transitioned to Phase 4
-state_head: 9831b020a21e39049f86982c9ee573591a074b63
+status: executing
+stopped_at: Completed 04-01-PLAN.md
+last_updated: "2026-11-20T05:38:44.642Z"
+last_activity: 2026-11-19
+last_activity_desc: Phase 04 execution started
+state_head: b5d8877ac14ed635eec72ce1abe3307f78520e6c
 progress:
   total_phases: 6
   completed_phases: 3
-  total_plans: 38
-  completed_plans: 38
+  total_plans: 48
+  completed_plans: 39
 ---
 
 # Project State
@@ -23,14 +23,14 @@ progress:
 See: .planning/PROJECT.md (updated 2026-11-17)
 
 **Core value:** Your recipe library and food diary are never lost or silently corrupted, and logging what you ate gives correct calories and macros against a target that fits your goals.
-**Current focus:** Phase 4 — Targets, Exercise and Body
+**Current focus:** Phase 04 — Targets, Exercise and Body
 
 ## Current Position
 
-Phase: 4 — Targets, Exercise and Body
-Plan: Not started
-Status: Ready to plan
-Last activity: 2026-11-17 - Completed quick task 261117-g0d: Rename Meals tab to Meal Plan; recipe picker popup on calendar day like Add Food
+Phase: 04 (Targets, Exercise and Body) — EXECUTING
+Plan: 2 of 10
+Status: Ready to execute
+Last activity: 2026-11-19 — Phase 04 execution started
 
 Progress: [█████░░░░░] 50%
 
@@ -95,6 +95,7 @@ Progress: [█████░░░░░] 50%
 | Phase 3 P03 | 50min | 3 tasks | 11 files |
 | Phase 03 P04 | 30min | 3 tasks | 5 files |
 | Phase 03 P05 | 12 min | 2 tasks | 4 files |
+| Phase 04 P01 | 35 min | 3 tasks | 4 files |
 
 ## Accumulated Context
 
@@ -164,6 +165,9 @@ Recent decisions affecting current work:
 - [Phase 03]: 03-04: a single add clears the page's pending undo and replaces a live Undo toast with an Added note, mirroring the crate's take_undo
 - [Phase 03]: 03-04: Edit Entry saves exactly what FoodDetail.current() shows for every entry, quick adds included
 - [Phase 03]: 03-05: planner Today is the diary's local day (overview takes the webview's local day); saved Meal.day values are not migrated
+- [Phase 04]: 04-01: one journal format bump for the phase (month files 3, profile 2); Grams per kg follows the day's own weigh-in via day_target(weight_kg), replacing RESEARCH A13 per D-09 — A later weigh-in never changes an earlier day; the record's basis weight is only the fallback
+- [Phase 04]: 04-01: Sex Other uses the -78 midpoint offset and the higher 1,500 kcal floor; under 18 gets no calculated target but a manual number keeps the floor with the under-18 sentence — D-03 discretion and RESEARCH Open Question 2
+- [Phase 04]: 04-01: the breakdown Goal line is the printed target minus printed maintenance, and a maintenance-bound floor uses its own sentence — Printed lines always add up and the text never contradicts the number
 
 ### Pending Todos
 
@@ -205,6 +209,6 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-11-17T21:28:25.337Z
-Stopped at: Phase 4 UI-SPEC approved
-Resume file: .planning/phases/04-targets-exercise-and-body/04-UI-SPEC.md
+Last session: 2026-11-20T05:38:42.755Z
+Stopped at: Completed 04-01-PLAN.md
+Resume file: None
