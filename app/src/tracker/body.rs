@@ -6,6 +6,7 @@ use crate::tracker::diary;
 use crate::tracker::goals;
 use crate::tracker::journal::{BodyEntry, Journal};
 use serde::{Deserialize, Serialize};
+use std::collections::BTreeMap;
 
 /// What a measure's number means, which decides the values it can hold.
 #[derive(Clone, Copy, Serialize, Deserialize, Debug, PartialEq, Eq, Default)]
@@ -114,41 +115,76 @@ pub fn set_value(j: &mut Journal, day: &str, today: &str, measure: &str, value: 
 #[derive(Clone, Debug, PartialEq, Serialize)]
 pub struct WeightBasis {
     pub kg: f64,
-    /// True when the number is a smoothed trend rather than one weigh-in (04-02 adds the trend rule).
+    /// True when the number is the smoothed trend rather than one weigh-in.
     pub trend: bool,
-    /// The day of the weigh-in used.
+    /// The day of the latest weigh-in on or before the day judged.
     pub day: String,
 }
 
-/// The latest live weight on or before `day`, from the body log only (D-06). Months are searched newest first
-/// and the search stops at the first that has one; a month that won't open is skipped. A weigh-in after `day`
-/// never counts, so a past day keeps the weight it had.
-pub fn weight_basis(j: &mut Journal, day: &str) -> Option<WeightBasis> {
-    let d = Day::parse(day).ok()?;
-    let months: Vec<String> = j.months_with_data().into_iter().filter(|m| m.as_str() <= d.month()).collect();
-    for m in months.iter().rev() {
-        let Ok(month) = j.month(m) else { continue };
-        let best = month.body.iter().filter(|e| e.deleted_at.is_none() && e.measure == "weight" && e.day.as_str() <= day).max_by(|a, b| a.day.cmp(&b.day).then(a.logged_at.cmp(&b.logged_at)));
-        if let Some(e) = best {
-            return Some(WeightBasis { kg: e.value, trend: false, day: e.day.clone() });
-        }
-    }
-    None
-}
-
-/// Weigh-ins in the last [`TREND_WINDOW_DAYS`] days it takes before the formula uses the trend (D-06).
+/// Weigh-ins it takes in the last [`TREND_WINDOW_DAYS`] days before the formula uses the trend (D-06; RESEARCH A8).
 pub const TREND_MIN_WEIGH_INS: usize = 5;
 /// The window those weigh-ins must fall in, ending on the day judged.
 pub const TREND_WINDOW_DAYS: i32 = 28;
+/// The weight the trend moves toward a new reading each day: the Hacker's Diet 10% a day.
+const TREND_ALPHA_PER_DAY: f64 = 0.1;
+/// A typed weight this far from the last weigh-in, or this share of it (the larger), is asked about once (D-21; RESEARCH A12).
+const PLAUSIBLE_MIN_KG: f64 = 2.0;
+const PLAUSIBLE_SHARE: f64 = 0.05;
 
-/// Every live weigh-in on or before `upto`: (day number, kg), ascending, one per day.
-pub fn weight_points(_j: &mut Journal, _upto: &str) -> Vec<(i32, f64)> {
-    vec![]
+/// Every live weigh-in on or before `upto` as (day number, kg, day), ascending and one per day (a second one on
+/// a day can't happen through `set_value`, but a merged or restored file might hold it: the later logged wins).
+/// A month that won't open is skipped.
+fn live_weights(j: &mut Journal, upto: &str) -> Vec<(i32, f64, String)> {
+    let Ok(u) = Day::parse(upto) else { return vec![] };
+    let months: Vec<String> = j.months_with_data().into_iter().filter(|m| m.as_str() <= u.month()).collect();
+    let mut by_day: BTreeMap<i32, (u64, f64, String)> = BTreeMap::new();
+    for m in &months {
+        let Ok(month) = j.month(m) else { continue };
+        for e in month.body.iter().filter(|e| e.deleted_at.is_none() && e.measure == "weight" && e.day.as_str() <= u.as_str()) {
+            let Ok(n) = diary::day_number(&e.day) else { continue };
+            if by_day.get(&n).is_none_or(|(at, _, _)| e.logged_at > *at) {
+                by_day.insert(n, (e.logged_at, e.value, e.day.clone()));
+            }
+        }
+    }
+    by_day.into_iter().map(|(n, (_, kg, day))| (n, kg, day)).collect()
 }
 
-/// The smoothed weight at each point.
-pub fn trend(_points: &[(i32, f64)]) -> Vec<(i32, f64)> {
-    vec![]
+/// Every live weigh-in on or before `upto`: (day number, kg), ascending, one per day.
+pub fn weight_points(j: &mut Journal, upto: &str) -> Vec<(i32, f64)> {
+    live_weights(j, upto).into_iter().map(|(n, kg, _)| (n, kg)).collect()
+}
+
+/// The smoothed weight at each point: an exponentially weighted average that moves toward each reading by 10% a
+/// day (the Hacker's Diet smoothing, cited). A gap of `gap` days moves it by `1 - 0.9^gap`, so a missed week
+/// counts for more than one reading (RESEARCH A8). The first value is the first weigh-in. Points come in ascending.
+pub fn trend(points: &[(i32, f64)]) -> Vec<(i32, f64)> {
+    let mut out: Vec<(i32, f64)> = Vec::with_capacity(points.len());
+    for &(day, kg) in points {
+        let t = match out.last() {
+            None => kg,
+            Some(&(prev_day, prev)) => prev + (1.0 - (1.0 - TREND_ALPHA_PER_DAY).powi((day - prev_day).max(1))) * (kg - prev),
+        };
+        out.push((day, t));
+    }
+    out
+}
+
+/// The weight to work from on `day`, from the body log only (D-06): the trend at the latest weigh-in once there are
+/// [`TREND_MIN_WEIGH_INS`] in the 28 days ending on `day`, else the latest weigh-in itself. A weigh-in after `day`
+/// never counts, so a past day keeps the weight it had.
+pub fn weight_basis(j: &mut Journal, day: &str) -> Option<WeightBasis> {
+    let d = Day::parse(day).ok()?;
+    let points = live_weights(j, d.as_str());
+    let (_, latest, latest_day) = points.last()?.clone();
+    let today = diary::day_number(d.as_str()).ok()?;
+    let recent = points.iter().filter(|p| p.0 > today - TREND_WINDOW_DAYS).count();
+    if recent >= TREND_MIN_WEIGH_INS {
+        let series: Vec<(i32, f64)> = points.iter().map(|p| (p.0, p.1)).collect();
+        let smoothed = trend(&series).last()?.1;
+        return Some(WeightBasis { kg: smoothed, trend: true, day: latest_day });
+    }
+    Some(WeightBasis { kg: latest, trend: false, day: latest_day })
 }
 
 /// What the body log says about a typed weight.
@@ -157,16 +193,30 @@ pub enum WeightCheck {
     Ok,
     /// Far from the last weigh-in: ask once, with this sentence.
     Confirm(String),
+    /// Not a weight at all.
     Refused(String),
 }
 
-pub fn check_weight(_previous_kg: Option<f64>, _new_kg: f64, _unit: goals::MassUnit) -> WeightCheck {
+/// Judge a typed weight against the last weigh-in. Outside 0 to 500 kg (or not a number) is refused; a change
+/// strictly greater than max(2 kg, 5% of the last weigh-in) is asked about once; anything else, including a
+/// change exactly at that line, goes through. The one boundary rule for every weight the person types.
+pub fn check_weight(previous_kg: Option<f64>, new_kg: f64, unit: goals::MassUnit) -> WeightCheck {
+    if check_value(MeasureKind::Mass, new_kg).is_err() {
+        return WeightCheck::Refused(BAD_MASS.into());
+    }
+    let Some(prev) = previous_kg else { return WeightCheck::Ok };
+    let change = new_kg - prev;
+    if change.abs() > PLAUSIBLE_MIN_KG.max(PLAUSIBLE_SHARE * prev) {
+        let way = if change < 0.0 { "less" } else { "more" };
+        return WeightCheck::Confirm(format!("That's {} {way} than your last weigh-in. Save anyway?", goals::mass_change_text(change, unit)));
+    }
     WeightCheck::Ok
 }
 
-/// The latest live weigh-in before `day`.
-pub fn previous_weight(_j: &mut Journal, _day: &str) -> Option<f64> {
-    None
+/// The latest live weigh-in before `day`. An entry on `day` itself is the one being replaced, so it doesn't count.
+pub fn previous_weight(j: &mut Journal, day: &str) -> Option<f64> {
+    let n = diary::day_number(day).ok()?;
+    live_weights(j, day).into_iter().rev().find(|p| p.0 < n).map(|p| p.1)
 }
 
 #[cfg(test)]
@@ -263,10 +313,10 @@ mod tests {
             set_value(&mut j, day, "2026-11-30", "weight", kg, 1).unwrap();
         }
         assert_eq!(weight_points(&mut j, "2026-11-30").iter().map(|p| p.1).collect::<Vec<_>>(), [80.0, 80.5, 81.0, 81.5], "ascending, one per day");
-        let b = weight_basis(&mut j, "2026-11-30").unwrap();
+        let b = weight_basis(&mut j, "2026-11-04").unwrap();
         assert_eq!((b.kg, b.trend, b.day.as_str()), (81.5, false, "2026-11-04"), "four weigh-ins: the latest one");
         set_value(&mut j, "2026-11-05", "2026-11-30", "weight", 82.0, 1).unwrap();
-        let b = weight_basis(&mut j, "2026-11-30").unwrap();
+        let b = weight_basis(&mut j, "2026-11-05").unwrap();
         assert!(b.trend && near(b.kg, 80.45245), "{b:?}");
         assert_eq!(b.day, "2026-11-05");
         // weigh-ins after the day are ignored: on the 4th there were only four

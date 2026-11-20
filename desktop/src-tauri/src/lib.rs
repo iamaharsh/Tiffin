@@ -901,6 +901,7 @@ pub fn run() {
             goals::targets_view,
             goals::targets_preview,
             goals::save_targets,
+            goals::accept_target_update,
         ])
         .run(tauri::generate_context!())
         .expect("Tiffin couldn't start");

@@ -1327,7 +1327,7 @@ pub fn targets_view(j: &mut Journal, today: &str) -> TargetsView {
         presets: PRESETS.iter().map(|(name, spec)| PresetOption { name: *name, spec: *spec }).collect(),
         rate_presets_kg: [0.25, 0.5, 0.75, 1.0],
         rate_presets_lb: [0.5, 1.0, 1.5, 2.0],
-        drift: None,
+        drift: drift(j, today),
         read_only,
     }
 }
@@ -1351,24 +1351,66 @@ pub fn mass_change_text(kg: f64, unit: MassUnit) -> String {
     format!("{} {}", trimmed(in_unit(kg.abs(), unit), 1), unit_word(unit))
 }
 
-/// An update to the calorie target, offered when the trend weight has moved. Reads only.
-pub fn drift(_j: &mut Journal, _today: &str) -> Option<Drift> {
-    None
+const NO_UPDATE: &str = "There's no update to make.";
+
+/// The record in force, the target recomputed from the trend weight, and that weight, when an update is worth
+/// offering: a calculated target (never a number the person chose) built on a weight, a trend weight at least
+/// max(2 kg, 2.5%) from it, and a recomputed target at least 25 kcal away. Reads only.
+fn drift_parts(j: &mut Journal, today: &str) -> Option<(TargetSet, Breakdown, f64)> {
+    let p = j.profile().ok()?.clone();
+    let set = target_for_day(&p.targets, today)?.clone();
+    if set.manual_kcal.is_some() {
+        return None;
+    }
+    let basis = set.basis_weight_kg?;
+    let w = body::weight_basis(j, today).filter(|w| w.trend)?;
+    if (w.kg - basis).abs() < DRIFT_MIN_KG.max(DRIFT_MIN_SHARE * basis) {
+        return None;
+    }
+    let b = compute(&p, Some(w.kg), today).ok()?;
+    ((b.kcal - set.kcal).abs() >= DRIFT_MIN_KCAL).then_some((set, b, w.kg))
 }
 
-/// Write the offered update as a new target effective `today`. The only writer a drift ever has.
-pub fn accept_update(_j: &mut Journal, _today: &str, _now: u64) -> Result<i32, String> {
-    Err("There's no update to make.".into())
+/// An update to the calorie target, offered when the trend weight has moved. Dismissing it is not stored (R-14): it
+/// is offered again while the condition holds. Reads only.
+pub fn drift(j: &mut Journal, today: &str) -> Option<Drift> {
+    let (set, b, kg) = drift_parts(j, today)?;
+    let basis = set.basis_weight_kg?;
+    let unit = j.profile().ok()?.units.weight;
+    let way = if kg < basis { "lower" } else { "higher" };
+    Some(Drift { text: format!("Your trend weight is {} {way}. Update target to {} kcal?", mass_change_text(kg - basis, unit), kcal_text(b.kcal)), kcal: b.kcal })
+}
+
+/// Write the offered update as a new target effective `today`: the record in force with the recomputed calories,
+/// floor and basis weight, and its macros, templates, week and add-back as they were. Earlier days keep their
+/// numbers. The only writer a drift ever has; returns the new calories.
+pub fn accept_update(j: &mut Journal, today: &str, _now: u64) -> Result<i32, String> {
+    Day::parse(today)?;
+    let (set, b, kg) = drift_parts(j, today).ok_or(NO_UPDATE)?;
+    let new = TargetSet { effective_from: today.into(), kcal: b.kcal, calculated_kcal: Some(b.kcal), floor_kcal: b.floor_kcal, basis_weight_kg: Some(kg), ..set };
+    put_target(j.profile_mut()?, new);
+    Ok(b.kcal)
 }
 
 /// Save a draft: the body details and unit choices, one target effective `today` (a second save the same day
 /// replaces that day's record, earlier records are untouched), and, when a weight was typed, today's weigh-in.
-/// Nothing is written when anything is wrong; the first problem's sentence comes back.
-pub fn save(j: &mut Journal, d: &TargetsDraft, today: &str, now: u64, _confirmed: bool) -> Result<Saved, String> {
+/// Nothing is written when anything is wrong; the first problem's sentence comes back. A typed weight far from the last
+/// weigh-in comes back as `Saved::confirm` and is saved only when `confirmed` is true.
+pub fn save(j: &mut Journal, d: &TargetsDraft, today: &str, now: u64, confirmed: bool) -> Result<Saved, String> {
     let w = work(j, d, today);
     let Some(set) = w.set.filter(|_| w.result.can_save) else {
         return Err(w.result.problems.first().map_or_else(|| "Nothing to save yet.".to_string(), |p| p.text.clone()));
     };
+    // a typed weight is a weigh-in, so it gets the same ask-once check as Log Weight (D-06, D-21); nothing is written before the answer
+    if d.weight_edited {
+        let kg = w.weight_kg.ok_or("Enter your weight.")?;
+        match body::check_weight(body::previous_weight(j, today), kg, d.units.weight) {
+            body::WeightCheck::Ok => {}
+            body::WeightCheck::Refused(s) => return Err(s),
+            body::WeightCheck::Confirm(s) if !confirmed => return Ok(Saved { confirm: Some(s) }),
+            body::WeightCheck::Confirm(_) => {}
+        }
+    }
     let p = j.profile_mut()?;
     p.sex = w.profile.sex;
     p.birth_date = w.profile.birth_date;
@@ -2119,7 +2161,7 @@ mod tests {
         assert_eq!(save(&mut e, &at, TODAY, 2, false).unwrap().confirm, None);
         let mut past = draft();
         past.weight.value = Some(84.1);
-        assert!(save(&mut e, &past, "2026-11-18", 3, false).unwrap().confirm.is_some());
+        assert!(save(&mut e, &past, TODAY, 3, false).unwrap().confirm.is_some(), "4.1 kg from the 80 before today");
         // impossible values are refused outright, with or without the answer
         for bad in [0.0, -5.0, 500.1] {
             let mut x = draft();
@@ -2160,7 +2202,7 @@ mod tests {
         assert_eq!(targets_view(&mut j, "2026-11-15").drift, Some(offer));
         j.save_dirty().unwrap();
         assert_eq!(fs::read(d.join("profile.json")).unwrap(), profile_before);
-        assert_eq!(j.profile().unwrap().targets.iter().map(|t| t.kcal).collect::<Vec<_>>(), [2475]);
+        assert_eq!(j.profile().unwrap().targets.iter().map(|t| t.kcal).collect::<Vec<_>>(), [2503]);
 
         // under 2 kg (and under 2.5%): no offer
         let small = tdir("drift-small");
@@ -2196,7 +2238,7 @@ mod tests {
         assert!(new.basis_weight_kg.is_some_and(|w| w < 79.0 && w > 78.0), "{:?}", new.basis_weight_kg);
         assert_eq!((&new.macros, &new.templates, new.week, new.addback_pct), (&old.macros, &old.templates, old.week, old.addback_pct));
         // an earlier day keeps the old number
-        assert_eq!(day_target(target_for_day(&p.targets, "2026-11-19").unwrap(), "2026-11-19", None).unwrap().kcal, 2475);
+        assert_eq!(day_target(target_for_day(&p.targets, "2026-11-19").unwrap(), "2026-11-19", None).unwrap().kcal, 2503);
         assert_eq!(target_for_day(&p.targets, "2026-11-20").map(|t| t.kcal), Some(offer.kcal));
         // the update is used up: nothing more to offer
         assert_eq!(drift(&mut j, "2026-11-20"), None);
