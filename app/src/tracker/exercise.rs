@@ -3,10 +3,11 @@
 
 use crate::tracker::body;
 use crate::tracker::day::Day;
-use crate::tracker::diary::new_uid;
+use crate::tracker::diary::{self, new_uid};
 use crate::tracker::goals::{self, kcal_text};
 use crate::tracker::journal::{CustomActivity, ExerciseBasis, ExerciseEntry, ExerciseSource, Journal};
 use serde::{Deserialize, Serialize};
+use std::sync::OnceLock;
 
 pub const BAD_MINUTES: &str = "Enter a duration above 0 minutes.";
 pub const TOO_LONG: &str = "A day has 1,440 minutes. Enter a shorter duration.";
@@ -81,13 +82,13 @@ fn estimate_kcal(basis: &ExerciseBasis, weight_kg: Option<f64>, minutes: f64) ->
     }
 }
 
-fn resolve(j: &mut Journal, r: &ActivityRef) -> Result<(String, ExerciseSource, ExerciseBasis), String> {
+fn resolve(table: &[Met], j: &mut Journal, r: &ActivityRef) -> Result<(String, ExerciseSource, ExerciseBasis), String> {
     match r {
         ActivityRef::Custom(uid) => {
             let a = j.profile()?.activities.iter().find(|a| a.uid == *uid).ok_or(NO_CUSTOM)?;
             Ok((a.name.clone(), ExerciseSource::Custom(uid.clone()), a.basis.clone()))
         }
-        ActivityRef::Compendium(_) => Err(NO_ACTIVITY.into()),
+        ActivityRef::Compendium(id) => compendium(table, id),
     }
 }
 
@@ -107,7 +108,7 @@ pub struct Estimate {
 pub fn estimate(j: &mut Journal, day: &str, r: &ActivityRef, minutes: f64) -> Result<Estimate, String> {
     let d = Day::parse(day)?;
     check_minutes(minutes)?;
-    let (_, _, basis) = resolve(j, r)?;
+    let (_, _, basis) = resolve(table(), j, r)?;
     let unit = j.profile().map(|p| p.units.weight).unwrap_or_default();
     let mins = trim(minutes);
     Ok(match basis {
@@ -130,10 +131,15 @@ pub fn estimate(j: &mut Journal, day: &str, r: &ActivityRef, minutes: f64) -> Re
 /// Log `minutes` of an activity on `day`. The name, source, MET, weight and estimate are frozen into the entry (D-17b); a MET entry with
 /// no weight on record keeps an unknown estimate, which a typed `kcal_override` can still give calories. Returns the activity's name.
 pub fn log(j: &mut Journal, day: &str, r: &ActivityRef, minutes: f64, kcal_override: Option<f64>, now: u64) -> Result<String, String> {
+    log_in(table(), j, day, r, minutes, kcal_override, now)
+}
+
+/// [`log`] against a given table, so the public stand-in (no rows) is testable beside the full one.
+fn log_in(table: &[Met], j: &mut Journal, day: &str, r: &ActivityRef, minutes: f64, kcal_override: Option<f64>, now: u64) -> Result<String, String> {
     let d = Day::parse(day)?;
     check_minutes(minutes)?;
     let kcal_override = check_kcal(kcal_override)?;
-    let (name, source, basis) = resolve(j, r)?;
+    let (name, source, basis) = resolve(table, j, r)?;
     let weight_kg = match basis {
         ExerciseBasis::Met(_) => body::weight_basis(j, d.as_str()).map(|w| w.kg),
         ExerciseBasis::KcalPerHour(_) => None,
@@ -167,6 +173,100 @@ pub fn save_activity(j: &mut Journal, mut a: CustomActivity) -> Result<String, S
         None => list.push(a),
     }
     Ok(uid)
+}
+
+// ---- the compiled-in activity table ----
+
+/// The 2024 Adult Compendium table 04-09 builds (`app/tools/build_mets.py`).
+const MET_TABLE: &str = include_str!("../../data/mets.tsv");
+/// The first words of the line a header-only stand-in carries. The public release snapshot compiles the stand-in until the
+/// maintainers allow the rows to ship (RESEARCH Open Question 1), so an empty table is a normal case, not an error.
+const STAND_IN: &str = "# Stand-in:";
+
+#[derive(Clone, Copy, PartialEq, Debug)]
+enum Shown {
+    /// Offered before anything is typed.
+    Common,
+    /// Found only by typing.
+    Search,
+    /// Never listed (the Inactivity rows).
+    Hidden,
+}
+
+/// One row of the table. `met_text` is the value as printed in the file, so "8.00" stays "8.00".
+#[derive(Clone, Debug)]
+struct Met {
+    id: String,
+    heading: String,
+    met: f64,
+    met_text: String,
+    description: String,
+    shown: Shown,
+}
+
+/// One table row; None for a `#` line, a blank, a short row or the column-heading line.
+fn parse_row(line: &str) -> Option<Met> {
+    let _ = line;
+    None
+}
+
+fn parse_table(text: &str) -> Vec<Met> {
+    text.lines().filter_map(parse_row).collect()
+}
+
+fn table() -> &'static [Met] {
+    static TABLE: OnceLock<Vec<Met>> = OnceLock::new();
+    TABLE.get_or_init(|| parse_table(MET_TABLE))
+}
+
+/// True when the compiled table holds the Compendium rows rather than the stand-in.
+#[cfg(test)]
+fn full_table() -> bool {
+    !MET_TABLE.lines().any(|l| l.starts_with(STAND_IN))
+}
+
+/// The table row `id` names, for an activity a person may log (a hidden row is not one).
+fn compendium(table: &[Met], id: &str) -> Result<(String, ExerciseSource, ExerciseBasis), String> {
+    let _ = (table, id);
+    Err(NO_ACTIVITY.into())
+}
+
+/// One activity in a picker list.
+#[derive(Serialize, Clone, Debug, PartialEq)]
+pub struct ActivityRow {
+    pub key: ActivityRef,
+    pub text: String,
+    pub heading: String,
+    /// "MET 14.0" as the table prints it, or "600 kcal an hour".
+    pub met_text: String,
+    pub tag: &'static str,
+    pub custom: bool,
+}
+
+/// The common rows of one Compendium heading.
+#[derive(Serialize, Clone, Debug, PartialEq)]
+pub struct CommonGroup {
+    pub heading: String,
+    pub rows: Vec<ActivityRow>,
+}
+
+/// What the picker lists. Before anything is typed: `recent`, `mine` and `common`. Typing: `rows` alone, ranked.
+#[derive(Serialize, Clone, Debug, PartialEq, Default)]
+pub struct Activities {
+    pub recent: Vec<ActivityRow>,
+    pub mine: Vec<ActivityRow>,
+    pub common: Vec<CommonGroup>,
+    pub rows: Vec<ActivityRow>,
+}
+
+pub fn activities(j: &mut Journal, q: &str, today: &str) -> Result<Activities, String> {
+    activities_in(table(), j, q, today)
+}
+
+fn activities_in(table: &[Met], j: &mut Journal, q: &str, today: &str) -> Result<Activities, String> {
+    let _ = (table, j, q, today);
+    let _ = diary::HISTORY_DAYS;
+    Ok(Activities::default())
 }
 
 #[cfg(test)]
@@ -277,6 +377,203 @@ mod tests {
         assert!(log(&mut j, "2026-02-30", &r, 30.0, None, 1).unwrap_err().contains("isn't a valid date"));
         assert!(log(&mut j, "2026-11-17", &ActivityRef::Custom("nope".into()), 30.0, None, 1).is_err());
         assert!(log(&mut j, "2031-01-05", &r, 30.0, None, 1).is_ok(), "planning ahead is allowed");
+        let _ = fs::remove_dir_all(&d);
+    }
+
+    // ---- the compiled-in table, the picker and the public stand-in ----
+
+    /// A few rows in the file's own shape: a repeated heading, a value printed "8.00", and a hidden row.
+    const SAMPLE: &str = "# 2024 Adult Compendium sample\n# Rows: 6\nid\tcode\theading\tmet\tdescription\tshown\n\
+01009\t01009\tBicycling\t8.5\tBicycling, mountain, general\tcommon\n\
+01003\t01003\tBicycling\t14.0\tBicycling, mountain, uphill, vigorous\tsearch\n\
+12020\t12020\tRunning\t7.5\tJogging, general, self-selected pace\tcommon\n\
+12150\t12150\tRunning\t8.00\tRunning, 5 mph (12 min/mile)\tcommon\n\
+12040\t12040\tRunning\t6.0\tJogging in place\tsearch\n\
+07010\t07010\tInactivity\t1.0\tLying quietly and watching television\thidden\n";
+
+    /// The header-only file the public release snapshot compiles (build_mets.py --stand-in).
+    const STAND_IN_TEXT: &str = "# 2024 Adult Compendium of Physical Activities, Herrmann SD et al.\n# MET values unaltered; activities are not combined.\n# Permission to embed: asked of the maintainers, reply pending.\n# Stand-in: the cited Compendium rows are left out of public builds until the maintainers reply. Custom activities still work.\nid\tcode\theading\tmet\tdescription\tshown\n";
+
+    fn ids(rows: &[ActivityRow]) -> Vec<String> {
+        rows.iter()
+            .map(|r| match &r.key {
+                ActivityRef::Compendium(id) => id.clone(),
+                ActivityRef::Custom(_) => format!("custom:{}", r.text),
+            })
+            .collect()
+    }
+
+    fn group_ids(a: &Activities) -> Vec<(String, Vec<String>)> {
+        a.common.iter().map(|g| (g.heading.clone(), ids(&g.rows))).collect()
+    }
+
+    fn put(j: &mut Journal, t: &[Met], r: &ActivityRef, at: u64) {
+        log_in(t, j, "2026-11-17", r, 30.0, Some(100.0), at).unwrap();
+    }
+
+    #[test]
+    fn table_and_spot_checks() {
+        let t = parse_table(SAMPLE);
+        assert_eq!(t.len(), 6);
+        let run = t.iter().find(|m| m.id == "12150").unwrap();
+        assert_eq!((run.met, run.met_text.as_str(), run.heading.as_str(), run.shown), (8.0, "8.00", "Running", Shown::Common));
+        assert_eq!(t.iter().filter(|m| m.shown == Shown::Hidden).count(), 1);
+        // short, blank, comment, column-heading and unreadable rows are skipped, never a panic
+        assert!(parse_table("# c\n\nid\tcode\theading\tmet\tdescription\tshown\nx\ty\n9\t9\tH\tabc\tD\tcommon\n9\t9\tH\t5.0\tD\tsometimes\n\t9\tH\t5.0\tD\tcommon\n").is_empty());
+
+        // the file compiled into this build
+        let t = table();
+        if !full_table() {
+            assert!(t.is_empty(), "the public stand-in compiles with no rows (RESEARCH Open Question 1)");
+            return;
+        }
+        assert_eq!(t.len(), 1111);
+        let mut seen: Vec<&str> = t.iter().map(|m| m.id.as_str()).collect();
+        seen.sort_unstable();
+        seen.dedup();
+        assert_eq!(seen.len(), t.len(), "ids are unique");
+        let by = |id: &str| t.iter().find(|m| m.id == id).unwrap_or_else(|| panic!("no row {id}"));
+        let (a, b, c) = (by("01003"), by("02050"), by("12020"));
+        assert_eq!((a.heading.as_str(), a.met, a.description.as_str()), ("Bicycling", 14.0, "Bicycling, mountain, uphill, vigorous"));
+        assert_eq!((b.met, c.met), (6.0, 7.5));
+        let common = t.iter().filter(|m| m.shown == Shown::Common).count();
+        assert!((100..=140).contains(&common), "{common} common rows");
+        let hidden: Vec<&Met> = t.iter().filter(|m| m.shown == Shown::Hidden).collect();
+        assert_eq!(hidden.len(), 17);
+        assert!(hidden.iter().all(|m| m.heading == "Inactivity"));
+        assert_eq!((by("12355").met, by("12355-2").met), (16.0, 9.0), "a repeated code is two rows");
+    }
+
+    #[test]
+    fn stand_in_table_is_empty_and_refuses_compendium() {
+        let t = parse_table(STAND_IN_TEXT);
+        assert!(t.is_empty());
+        assert_eq!(compendium(&t, "12020").unwrap_err(), "That activity isn't in the list.");
+        assert_eq!(compendium(&t, "").unwrap_err(), NO_ACTIVITY);
+
+        // the picker and the logging still work on custom activities
+        let d = tdir("stand-in");
+        let mut j = Journal::open(d.clone());
+        let r = mine(&mut j, "Bouldering", ExerciseBasis::Met(5.8));
+        weigh(&mut j, "2026-11-17", 80.0);
+        assert_eq!(log_in(&t, &mut j, "2026-11-17", &ActivityRef::Compendium("12020".into()), 30.0, None, 1).unwrap_err(), NO_ACTIVITY);
+        assert_eq!(log_in(&t, &mut j, "2026-11-17", &r, 30.0, None, 2).unwrap(), "Bouldering");
+        let a = activities_in(&t, &mut j, "", "2026-11-17").unwrap();
+        assert_eq!((ids(&a.recent), ids(&a.mine), a.common.len(), a.rows.len()), (vec!["custom:Bouldering".to_string()], vec!["custom:Bouldering".to_string()], 0, 0));
+        assert_eq!(ids(&activities_in(&t, &mut j, "boulder", "2026-11-17").unwrap().rows), ["custom:Bouldering"]);
+        assert!(activities_in(&t, &mut j, "jog", "2026-11-17").unwrap().rows.is_empty());
+        // an entry logged earlier from the full table keeps its name and calories, and just drops out of Recent
+        let mut old = entries(&mut j, "2026-11").remove(0);
+        old.uid = "old".into();
+        old.logged_at = 99;
+        old.name = "Jogging, general, self-selected pace".into();
+        old.source = ExerciseSource::Compendium("12020".into());
+        old.basis = ExerciseBasis::Met(7.5);
+        j.month_mut("2026-11").unwrap().exercise.push(old);
+        let a = activities_in(&t, &mut j, "", "2026-11-17").unwrap();
+        assert_eq!(ids(&a.recent), ["custom:Bouldering"]);
+        let _ = fs::remove_dir_all(&d);
+    }
+
+    #[test]
+    fn hidden_rows_never_listed() {
+        let t = parse_table(SAMPLE);
+        let d = tdir("hidden");
+        let mut j = Journal::open(d.clone());
+        for q in ["", "lying", "television", "inactivity", "a", "e"] {
+            let a = activities_in(&t, &mut j, q, "2026-11-17").unwrap();
+            let every: Vec<String> = ids(&a.rows).into_iter().chain(group_ids(&a).into_iter().flat_map(|g| g.1)).collect();
+            assert!(!every.contains(&"07010".to_string()), "query {q:?}");
+        }
+        assert_eq!(compendium(&t, "07010").unwrap_err(), NO_ACTIVITY, "a hidden row can't be logged");
+        if full_table() {
+            let hidden: Vec<&str> = table().iter().filter(|m| m.shown == Shown::Hidden).map(|m| m.id.as_str()).collect();
+            for q in ["inactivity", "sleeping", "lying", "sitting", "quiet", "a"] {
+                let a = activities(&mut j, q, "2026-11-17").unwrap();
+                assert!(ids(&a.rows).iter().all(|id| !hidden.contains(&id.as_str())), "query {q:?}");
+            }
+        }
+        let _ = fs::remove_dir_all(&d);
+    }
+
+    #[test]
+    fn activities_before_typing() {
+        let t = parse_table(SAMPLE);
+        let d = tdir("before-typing");
+        let mut j = Journal::open(d.clone());
+        let a = activities_in(&t, &mut j, "  ", "2026-11-17").unwrap();
+        assert!(a.recent.is_empty() && a.mine.is_empty() && a.rows.is_empty());
+        assert_eq!(group_ids(&a), [("Bicycling".to_string(), vec!["01009".to_string()]), ("Running".to_string(), vec!["12020".to_string(), "12150".to_string()])]);
+        let r = &a.common[1].rows[1];
+        assert_eq!((r.text.as_str(), r.heading.as_str(), r.met_text.as_str(), r.tag, r.custom), ("Running, 5 mph (12 min/mile)", "Running", "MET 8.00", "Compendium", false));
+
+        let zumba = mine(&mut j, "Zumba", ExerciseBasis::KcalPerHour(500.0));
+        mine(&mut j, "aerobics", ExerciseBasis::Met(6.0));
+        put(&mut j, &t, &ActivityRef::Compendium("12020".into()), 10);
+        put(&mut j, &t, &ActivityRef::Compendium("01009".into()), 20);
+        put(&mut j, &t, &zumba, 30);
+        put(&mut j, &t, &ActivityRef::Compendium("12020".into()), 40);
+        let a = activities_in(&t, &mut j, "", "2026-11-17").unwrap();
+        assert_eq!(ids(&a.recent), ["12020", "custom:Zumba", "01009"], "newest first, each activity once");
+        assert_eq!(ids(&a.mine), ["custom:aerobics", "custom:Zumba"], "alphabetical, ignoring case");
+        assert_eq!((a.mine[0].met_text.as_str(), a.mine[1].met_text.as_str(), a.mine[0].tag, a.mine[0].custom), ("MET 6.0", "500 kcal an hour", "Custom", true));
+
+        // at most 8, and only the last 60 days up to today
+        for i in 0..10 {
+            let r = mine(&mut j, &format!("Own {i}"), ExerciseBasis::Met(3.0));
+            put(&mut j, &t, &r, 100 + i);
+        }
+        assert_eq!(activities_in(&t, &mut j, "", "2026-11-17").unwrap().recent.len(), 8);
+        assert!(activities_in(&t, &mut j, "", "2027-03-01").unwrap().recent.is_empty(), "nothing in the 60 days before 2027-03-01");
+        assert!(activities_in(&t, &mut j, "", "2026-11-10").unwrap().recent.is_empty(), "a day after today is not recent");
+        let _ = fs::remove_dir_all(&d);
+    }
+
+    #[test]
+    fn search_ranks_recent_first() {
+        let t = parse_table(SAMPLE);
+        let d = tdir("search");
+        let mut j = Journal::open(d.clone());
+        let q = |j: &mut Journal, q: &str| ids(&activities_in(&t, j, q, "2026-11-17").unwrap().rows);
+        assert_eq!(q(&mut j, "jog"), ["12020", "12040"], "equal matches keep table order");
+        assert_eq!(q(&mut j, "JOG"), ["12020", "12040"], "case doesn't matter");
+        put(&mut j, &t, &ActivityRef::Compendium("12040".into()), 5);
+        assert_eq!(q(&mut j, "jog"), ["12040", "12020"], "a recent activity wins among equal matches");
+        // a description that starts with the words beats one that only has them in the heading
+        assert_eq!(q(&mut j, "running"), ["12150", "12040", "12020"]);
+        // every typed word has to match, in the description or the heading
+        assert_eq!(q(&mut j, "mountain general"), ["01009"]);
+        assert_eq!(q(&mut j, "bicycling vigorous"), ["01003"]);
+        assert!(q(&mut j, "zzz").is_empty());
+        // the person's own activities are searched too
+        mine(&mut j, "Jogging with the dog", ExerciseBasis::Met(5.0));
+        let rows = q(&mut j, "jog");
+        assert_eq!((rows.len(), rows[0].as_str()), (3, "12040"));
+        assert!(rows.contains(&"custom:Jogging with the dog".to_string()));
+        let _ = fs::remove_dir_all(&d);
+    }
+
+    #[test]
+    fn compendium_log_freezes_the_row() {
+        let t = parse_table(SAMPLE);
+        let d = tdir("compendium-log");
+        let mut j = Journal::open(d.clone());
+        weigh(&mut j, "2026-11-17", 80.0);
+        let name = log_in(&t, &mut j, "2026-11-17", &ActivityRef::Compendium("12020".into()), 30.0, None, 7).unwrap();
+        assert_eq!(name, "Jogging, general, self-selected pace");
+        let e = entries(&mut j, "2026-11").remove(0);
+        assert_eq!((e.name.as_str(), e.source.clone(), e.basis.clone(), e.weight_kg), ("Jogging, general, self-selected pace", ExerciseSource::Compendium("12020".into()), ExerciseBasis::Met(7.5), Some(80.0)));
+        assert!((e.est_kcal.unwrap() - 260.0).abs() < 0.001);
+        assert_eq!(log_in(&t, &mut j, "2026-11-17", &ActivityRef::Compendium("99999".into()), 30.0, None, 8).unwrap_err(), NO_ACTIVITY);
+        assert_eq!(entries(&mut j, "2026-11").len(), 1);
+        let r = ActivityRef::Compendium("12020".into());
+        if full_table() {
+            // the real table through the public functions
+            assert_eq!(log(&mut j, "2026-11-17", &r, 30.0, None, 9).unwrap(), "Jogging, general, self-selected pace");
+            assert_eq!(estimate(&mut j, "2026-11-17", &r, 30.0).unwrap().kcal, Some(260));
+        } else {
+            assert_eq!(log(&mut j, "2026-11-17", &r, 30.0, None, 9).unwrap_err(), NO_ACTIVITY);
+        }
         let _ = fs::remove_dir_all(&d);
     }
 }

@@ -629,7 +629,7 @@ pub struct DayView {
     pub budget_note: Option<String>,
 }
 
-fn shift(d: &Day, n: i32) -> String {
+pub(crate) fn shift(d: &Day, n: i32) -> String {
     let s = d.as_str();
     // a Day is already checked, so these parts always parse
     let (y, m, dd): (i32, u32, u32) = (s[..4].parse().unwrap_or(1970), s[5..7].parse().unwrap_or(1), s[8..].parse().unwrap_or(1));
@@ -671,7 +671,7 @@ pub struct History {
 /// Rows listed in each of recent and frequent.
 const HISTORY_ROWS: usize = 8;
 /// Days of diary the history looks back over, today included.
-const HISTORY_DAYS: i32 = 60;
+pub(crate) const HISTORY_DAYS: i32 = 60;
 
 /// Recent foods (most recently logged first) and frequent foods (most entries, minus the recent ones) over the last 60 days up to
 /// `today`. Deleted entries, quick adds and foods that no longer resolve are left out. A month that won't open is skipped.
