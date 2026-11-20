@@ -187,6 +187,41 @@ mod tests {
     }
 
     #[test]
+    fn edit_measurements_is_one_undo() {
+        let d = tdir("edit");
+        let shared = open(&d);
+        let day = "2026-11-15";
+        log_in(&shared, day, TODAY, "weight", 80.0, UnitIn::Kg, true, None).unwrap();
+        log_in(&shared, day, TODAY, "waist", 90.0, UnitIn::Cm, true, None).unwrap();
+        let set = vec![DayValue { measure: "weight".into(), value: Some(79.5), unit: UnitIn::Kg }, DayValue { measure: "waist".into(), value: None, unit: UnitIn::Cm }, DayValue { measure: "chest".into(), value: Some(98.0), unit: UnitIn::Cm }];
+        let r = edit_in(&shared, day, TODAY, set, false, Some(BodyRange::M3)).unwrap();
+        assert_eq!((r.text.as_str(), r.confirm.is_none()), ("Nov 15", true));
+        let v = r.view.unwrap();
+        assert_eq!(v.columns.iter().map(|c| c.name.as_str()).collect::<Vec<_>>(), ["Weight", "Chest"], "the cleared waist is gone, the chest has a value");
+        assert_eq!(v.rows[0].cells, [Some("79.5 kg".to_string()), Some("98.0 cm".to_string())]);
+        let v = undo_in(&shared, BodyRange::M3, TODAY).unwrap();
+        assert_eq!(v.columns.iter().map(|c| c.name.as_str()).collect::<Vec<_>>(), ["Weight", "Waist"]);
+        assert_eq!(v.rows[0].cells, [Some("80.0 kg".to_string()), Some("90.0 cm".to_string())]);
+        let _ = std::fs::remove_dir_all(&d);
+    }
+
+    #[test]
+    fn custom_measure_archive_keeps_values() {
+        let d = tdir("archive");
+        let shared = open(&d);
+        let v = save_in(&shared, "Calf", MeasureKind::Length, BodyRange::M3, TODAY).unwrap();
+        let uid = v.measures.iter().find(|m| m.name == "Calf").unwrap().id.clone();
+        log_in(&shared, TODAY, TODAY, &uid, 38.0, UnitIn::Cm, false, None).unwrap();
+        let v = archive_in(&shared, &uid, true, BodyRange::M3, TODAY).unwrap();
+        assert_eq!((v.columns.len(), v.archived.len()), (1, 1));
+        assert!(shared.lock().unwrap().journal.month("2026-11").unwrap().body.iter().any(|e| e.measure == uid && e.deleted_at.is_none()), "the value is still in the month file");
+        let v = archive_in(&shared, &uid, false, BodyRange::M3, TODAY).unwrap();
+        assert_eq!((v.columns.len(), v.archived.len()), (2, 0));
+        assert!(save_in(&shared, "calf", MeasureKind::Number, BodyRange::M3, TODAY).is_err());
+        let _ = std::fs::remove_dir_all(&d);
+    }
+
+    #[test]
     fn weight_save_reports_drift() {
         let d = tdir("drift");
         let shared = open(&d);

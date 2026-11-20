@@ -1133,6 +1133,115 @@ mod tests {
     }
 
     #[test]
+    fn custom_measure_rules() {
+        let d = tdir("custom-rules");
+        let mut j = Journal::open(d.clone());
+        let uid = save_measure(&mut j, "  Calf ", MeasureKind::Length).unwrap();
+        assert_eq!(j.profile().unwrap().measures, [CustomMeasure { uid: uid.clone(), name: "Calf".into(), kind: MeasureKind::Length, archived: false }]);
+        assert_eq!(save_measure(&mut j, "calf", MeasureKind::Length).unwrap_err(), "You already have a measure with that name.");
+        assert_eq!(save_measure(&mut j, "Waist", MeasureKind::Length).unwrap_err(), "You already have a measure with that name.");
+        assert_eq!(save_measure(&mut j, "   ", MeasureKind::Number).unwrap_err(), "Give the measure a name.");
+        let long = save_measure(&mut j, &"x".repeat(41), MeasureKind::Number).unwrap();
+        assert_eq!(j.profile().unwrap().measures.iter().find(|m| m.uid == long).unwrap().name.chars().count(), 40);
+        // a custom measure logs in its kind's unit and gets a column
+        let l = log(&mut j, TODAY, TODAY, &uid, 38.0, UnitIn::Cm, false, 1).unwrap();
+        assert_eq!(l.text, "38.0 cm");
+        let v = body_view(&mut j, BodyRange::M3, TODAY).unwrap();
+        assert_eq!(v.columns.iter().map(|c| (c.name.as_str(), c.unit_text)).collect::<Vec<_>>(), [("Weight", "kg"), ("Calf", "cm")]);
+        assert_eq!(v.measures.len(), 10);
+        // at most 30 of their own
+        for i in 2..=30 {
+            save_measure(&mut j, &format!("Measure {i}"), MeasureKind::Number).unwrap();
+        }
+        assert_eq!(save_measure(&mut j, "One too many", MeasureKind::Number).unwrap_err(), "You can keep up to 30 measures of your own.");
+        let _ = fs::remove_dir_all(&d);
+    }
+
+    #[test]
+    fn archive_hides_and_keeps() {
+        let d = tdir("archive");
+        let mut j = Journal::open(d.clone());
+        let uid = save_measure(&mut j, "Calf", MeasureKind::Length).unwrap();
+        log(&mut j, TODAY, TODAY, &uid, 38.0, UnitIn::Cm, false, 1).unwrap();
+        assert_eq!(archive_measure(&mut j, &uid, true).unwrap(), "Calf");
+        let v = body_view(&mut j, BodyRange::M3, TODAY).unwrap();
+        assert_eq!(v.columns.len(), 1, "its column is hidden");
+        assert!(v.measures.iter().all(|m| m.id != uid) && v.archived.iter().map(|m| m.name.as_str()).collect::<Vec<_>>() == ["Calf"]);
+        assert!(!v.empty && v.rows.is_empty(), "the value is kept, just not shown");
+        assert_eq!(j.month("2026-11").unwrap().body.iter().filter(|e| e.measure == uid && e.deleted_at.is_none()).count(), 1);
+        assert_eq!(log(&mut j, TODAY, TODAY, &uid, 39.0, UnitIn::Cm, false, 2).unwrap_err(), NO_MEASURE);
+        // restoring brings back the column, the picker entry and the value
+        archive_measure(&mut j, &uid, false).unwrap();
+        let v = body_view(&mut j, BodyRange::M3, TODAY).unwrap();
+        assert_eq!((v.columns.len(), v.archived.len(), v.rows[0].cells[1].as_deref()), (2, 0, Some("38.0 cm")));
+        assert_eq!(archive_measure(&mut j, "nope", true).unwrap_err(), NO_MEASURE);
+        let _ = fs::remove_dir_all(&d);
+    }
+
+    fn dv(measure: &str, value: Option<f64>, unit: UnitIn) -> DayValue {
+        DayValue { measure: measure.into(), value, unit }
+    }
+
+    #[test]
+    fn set_day_one_undo() {
+        let d = tdir("set-day");
+        let mut j = Journal::open(d.clone());
+        let day = "2026-11-15";
+        log(&mut j, day, TODAY, "weight", 80.0, UnitIn::Kg, true, 1).unwrap();
+        log(&mut j, day, TODAY, "waist", 90.0, UnitIn::Cm, true, 1).unwrap();
+        let r = set_day(&mut j, day, TODAY, &[dv("weight", Some(78.9), UnitIn::Kg), dv("waist", None, UnitIn::Cm), dv("chest", Some(98.0), UnitIn::Cm)], false, 50).unwrap();
+        assert_eq!((r.confirm.clone(), r.text.as_str()), (None, "Nov 15"));
+        let u = r.undo.unwrap();
+        assert_eq!((u.before_body.len(), u.added_body.len()), (2, 1));
+        let live = |j: &mut Journal, m: &str| j.month("2026-11").unwrap().body.iter().find(|e| e.measure == m && e.deleted_at.is_none()).map(|e| e.value);
+        assert_eq!((live(&mut j, "weight"), live(&mut j, "waist"), live(&mut j, "chest")), (Some(78.9), None, Some(98.0)));
+        assert!(j.month("2026-11").unwrap().body.iter().any(|e| e.measure == "waist" && e.deleted_at == Some(50)), "cleared is soft-deleted, not removed");
+        // one undo puts all three back
+        diary::undo(&mut j, &u, 60).unwrap();
+        assert_eq!((live(&mut j, "weight"), live(&mut j, "waist"), live(&mut j, "chest")), (Some(80.0), Some(90.0), None));
+        // clearing something that isn't there changes nothing and keeps no undo
+        let none = set_day(&mut j, day, TODAY, &[dv("neck", None, UnitIn::Cm)], false, 70).unwrap();
+        assert!(none.undo.is_none());
+        // one bad value stops the whole save before anything is written
+        let before = j.month("2026-11").unwrap().body.clone();
+        assert_eq!(set_day(&mut j, day, TODAY, &[dv("hips", Some(95.0), UnitIn::Cm), dv("waist", Some(0.0), UnitIn::Cm)], false, 80).unwrap_err(), BAD_LENGTH);
+        assert_eq!(set_day(&mut j, day, TODAY, &[dv("hips", Some(95.0), UnitIn::Cm), dv("hips", Some(96.0), UnitIn::Cm)], false, 80).unwrap_err(), "Each measure can be changed once in one save.");
+        assert_eq!(set_day(&mut j, "2026-11-18", TODAY, &[dv("hips", Some(95.0), UnitIn::Cm)], false, 80).unwrap_err(), FUTURE_DAY);
+        assert_eq!(j.month("2026-11").unwrap().body, before);
+        let _ = fs::remove_dir_all(&d);
+    }
+
+    #[test]
+    fn set_day_asks_once_for_weight() {
+        let d = tdir("set-day-ask");
+        let mut j = Journal::open(d.clone());
+        put(&mut j, "2026-11-10", 148.9);
+        let set = [dv("weight", Some(78.9), UnitIn::Kg), dv("waist", Some(80.0), UnitIn::Cm)];
+        let ask = set_day(&mut j, TODAY, TODAY, &set, false, 5).unwrap();
+        assert_eq!(ask.confirm.as_deref(), Some("That's 70 kg less than your last weigh-in. Save anyway?"));
+        assert!(ask.undo.is_none());
+        assert_eq!(j.month("2026-11").unwrap().body.len(), 1, "not even the waist was written");
+        let yes = set_day(&mut j, TODAY, TODAY, &set, true, 6).unwrap();
+        assert!(yes.confirm.is_none());
+        assert_eq!(j.month("2026-11").unwrap().body.len(), 3);
+        let _ = fs::remove_dir_all(&d);
+    }
+
+    #[test]
+    fn delete_value_and_undo() {
+        let d = tdir("delete-value");
+        let mut j = Journal::open(d.clone());
+        log(&mut j, TODAY, TODAY, "waist", 84.0, UnitIn::Cm, false, 1).unwrap();
+        let (name, u) = delete_value(&mut j, TODAY, "waist", 9).unwrap();
+        assert_eq!(name, "Waist");
+        assert!(body_view(&mut j, BodyRange::M3, TODAY).unwrap().empty);
+        assert!(delete_value(&mut j, TODAY, "waist", 10).is_err(), "nothing left to delete");
+        diary::undo(&mut j, &u, 11).unwrap();
+        assert_eq!(body_view(&mut j, BodyRange::M3, TODAY).unwrap().rows[0].cells.len(), 2);
+        let _ = fs::remove_dir_all(&d);
+    }
+
+    #[test]
     fn a_custom_measure_works_until_it_is_archived() {
         let d = tdir("custom");
         let mut j = Journal::open(d.clone());
