@@ -21,6 +21,7 @@
   import FoodsPage from './lib/FoodsPage.svelte';
   import DiaryPage from './lib/DiaryPage.svelte';
   import TargetsPage from './lib/TargetsPage.svelte';
+  import BodyPage from './lib/BodyPage.svelte';
   import { targetsDirty } from './lib/targets.svelte';
   import MealsPage from './lib/MealsPage.svelte';
   import MenusPage from './lib/MenusPage.svelte';
@@ -486,6 +487,8 @@
       <DiaryPage units={foodUnits} onerror={fail} onnote={note} ongoto={(s) => { if (!busyEditing()) { parkReview(); planFor = null; section = s; scroller.scrollTop = 0; } }} />
     {:else if section === 'targets'}
       <TargetsPage onerror={fail} onnote={note} />
+    {:else if section === 'body'}
+      <BodyPage onerror={fail} onnote={note} />
     {:else if section !== 'recipes'}
       <!-- a page whose data hasn't loaded yet shows nothing, rather than falling through to the recipe list -->
     {:else}

@@ -42,7 +42,7 @@ export type Draft = {
   difficulty: string; source: string; source_url: string; video_url: string; categories: string[];
   description: string; ingredients: string; directions: string; notes: string; photo: string; photo_seed: number;
 };
-export type Section = 'recipes' | 'browser' | 'groceries' | 'pantry' | 'foods' | 'diary' | 'targets' | 'meals' | 'menus' | 'settings';
+export type Section = 'recipes' | 'browser' | 'groceries' | 'pantry' | 'foods' | 'diary' | 'targets' | 'body' | 'meals' | 'menus' | 'settings';
 export type Units = 'original' | 'metric' | 'us';
 
 // the local day, so the Meals planner's Today is the diary's today
@@ -327,6 +327,41 @@ export const targetsView = (today: string) => invoke<TargetsView>('targets_view'
 export const targetsPreview = (draft: TargetsDraft, today: string) => invoke<TargetsResult>('targets_preview', { draft, today });
 export const saveTargets = (draft: TargetsDraft, today: string, confirmed: boolean) => invoke<SavedTargets>('save_targets', { draft, today, confirmed });
 export const acceptTargetUpdate = (today: string) => invoke<TargetsView>('accept_target_update', { today });
+
+// ---- body ----
+// Hand-kept mirror of app/src/tracker/body.rs. The page prints the crate's numbers and sentences and maps nothing but pixels.
+export type BodyRange = '2w' | '1m' | '3m' | '6m' | '1y' | 'all';
+export type MeasureKind = 'mass' | 'length' | 'percent' | 'number';
+export type UnitIn = 'kg' | 'lb' | 'cm' | 'in' | 'none';
+/** x is a day number (days since 1970-01-01); a day with no weigh-in has no point. */
+export type ChartPoint = { day: number; raw: number | null; trend: number | null };
+export type ChartRow = { date_text: string; raw_text: string; trend_text: string };
+export type Chart = {
+  points: ChartPoint[]; x_min: number; x_max: number; y_min: number; y_max: number; goal: number | null; goal_text: string | null;
+  unit_text: string; label: string; empty_text: string | null; table: ChartRow[];
+};
+export type BodyColumn = { id: string; name: string; unit_text: string };
+/** A stored value in the person's unit at full precision: an edit starts from this, never from the rounded cell text. */
+export type CellValue = { value: number; unit: UnitIn };
+/** `cells` are the rounded display strings; `values` line up with them and hold the exact numbers. */
+export type BodyRow = { day: string; date_text: string; cells: (string | null)[]; values: (CellValue | null)[] };
+export type MeasureOption = { id: string; name: string; kind: MeasureKind; unit_text: string };
+export type BodyView = {
+  empty: boolean; headline: string | null; trend_text: string | null; rate_text: string | null; note: string; forecast: string | null;
+  columns: BodyColumn[]; rows: BodyRow[]; measures: MeasureOption[]; archived: MeasureOption[]; chart: Chart | null; read_only: string | null;
+};
+/** A box of Edit Measurements: `value` null clears it. */
+export type DayValue = { measure: string; value: number | null; unit: UnitIn };
+/** `confirm` is the question to ask when a weight looks wrong (nothing saved; the same call with `confirmed` saves); `text` is what was saved. */
+export type BodyLogged = { confirm: string | null; text: string; drift: Drift | null; view: BodyView | null };
+export const bodyView = (range: BodyRange, today: string) => invoke<BodyView>('body_view', { range, today });
+export const logMeasure = (day: string, today: string, measure: string, value: number, unit: UnitIn, confirmed: boolean, range: BodyRange | null) =>
+  invoke<BodyLogged>('log_measure', { day, today, measure, value, unit, confirmed, range });
+export const undoBody = (range: BodyRange, today: string) => invoke<BodyView>('undo_body', { range, today });
+export const editMeasurements = (day: string, today: string, values: DayValue[], confirmed: boolean, range: BodyRange | null) =>
+  invoke<BodyLogged>('edit_measurements', { day, today, values, confirmed, range });
+export const saveMeasure = (name: string, kind: MeasureKind, range: BodyRange, today: string) => invoke<BodyView>('save_measure', { name, kind, range, today });
+export const archiveMeasure = (uid: string, archived: boolean, range: BodyRange, today: string) => invoke<BodyView>('archive_measure', { uid, archived, range, today });
 
 // ---- menus ----
 export type MenuEntry = { day: number; kind: MealType; recipe_id: number | null; name: string };

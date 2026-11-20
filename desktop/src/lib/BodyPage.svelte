@@ -1,0 +1,188 @@
+<script lang="ts">
+  import { untrack } from 'svelte';
+  import Icon from './Icon.svelte';
+  import LogMeasurementDialog from './LogMeasurementDialog.svelte';
+  import * as api from './api';
+  import type { BodyLogged, BodyRange, BodyView, MeasureOption } from './api';
+
+  // The Body page prints the crate's answers and maps nothing but pixels: the trend, the rate, the forecast and every
+  // table cell are the crate's numbers and sentences. No day is praised or warned about.
+  let { onerror, onnote }: {
+    onerror: (m: string) => void;
+    onnote: (m: string, action?: { label: string; run: () => void } | null) => void;
+  } = $props();
+
+  // the page opens on today every time the section opens: a stale day is how a value lands on the wrong date
+  const today = api.localDay();
+  let range: BodyRange = $state('3m');
+  let view: BodyView | null = $state(null);
+  let busy = $state(false);
+  let loadError = $state('');
+  let logging = $state(false);
+  let opener: HTMLElement | undefined;
+  let seq = 0;
+  /** until when the page offers the crate's one undo (10 s, as the toast stays) */
+  let pending: { until: number } | null = null;
+
+  async function load() {
+    const mine = ++seq; // a slower older answer never replaces a newer one
+    busy = true;
+    try {
+      const v = await api.bodyView(range, today);
+      if (mine === seq) { view = v; loadError = ''; }
+    } catch (e) {
+      if (mine === seq) loadError = api.reason(e);
+      onerror(String(e));
+    } finally {
+      if (mine === seq) busy = false;
+    }
+  }
+  $effect(() => {
+    range;
+    untrack(load);
+  });
+
+  /** "Nov 15", from the day key's own parts (never parsed as a date string, that is UTC), with the year when it isn't this one */
+  function dateOf(key: string) {
+    const [y, m, d] = key.split('-').map(Number);
+    const opts: Intl.DateTimeFormatOptions = { month: 'short', day: 'numeric' };
+    if (y !== Number(today.slice(0, 4))) opts.year = 'numeric';
+    return new Date(y, m - 1, d).toLocaleDateString(undefined, opts);
+  }
+
+  async function undo() {
+    if (!pending || Date.now() > pending.until) return;
+    pending = null;
+    try {
+      view = await api.undoBody(range, today);
+      onnote('Put back');
+    } catch (e) {
+      onerror(`Couldn't undo that: ${api.reason(e)}. Your changes are unchanged.`);
+      load();
+    }
+  }
+
+  function logged(r: BodyLogged, m: MeasureOption, day: string) {
+    seq++; // an older load never replaces what the save just showed
+    if (r.view) view = r.view;
+    else load();
+    pending = { until: Date.now() + 10000 };
+    onnote(`Logged ${m.name.toLowerCase()} ${r.text} for ${dateOf(day)}`, { label: 'Undo', run: undo });
+  }
+
+  function openLog(e: MouseEvent) {
+    if (view?.read_only) return;
+    opener = e.currentTarget as HTMLElement;
+    logging = true;
+  }
+  function closeLog() {
+    logging = false;
+    opener?.focus();
+  }
+</script>
+
+<div class="body-page" aria-busy={busy}>
+  <div class="title">
+    <h1>Body</h1>
+    <button type="button" class="btn primary" aria-disabled={view?.read_only ? 'true' : undefined} title={view?.read_only ?? undefined} onclick={openLog}>Log Measurement</button>
+  </div>
+
+  {#if loadError}
+    <div class="notice" role="alert">
+      <Icon name="warn" size={16} />
+      <p>Couldn't open your body log: {loadError}. Press Try Again, or restart Tiffin if it keeps happening.</p>
+      <button type="button" class="btn ghost" onclick={load}>Try Again</button>
+    </div>
+  {/if}
+  {#if view?.read_only}
+    <div class="notice" role="alert"><Icon name="warn" size={16} /><p>{view.read_only}</p></div>
+  {/if}
+
+  {#if view}
+    {#if view.empty}
+      <div class="empty">
+        <span class="etile"><Icon name="trend" size={30} /></span>
+        <p class="fine">Nothing logged yet.</p>
+        <p>Log your weight to see your trend, or add a waist or body-fat measurement.</p>
+      </div>
+    {:else}
+      {#if view.headline}
+        <section class="headline" aria-label="Weight trend">
+          <span class="caps fine" aria-hidden="true">Trend</span>
+          <p class="figure" aria-hidden="true">
+            <span class="num trend">{view.trend_text}</span>
+            {#if view.rate_text}<span class="fine rate">{view.rate_text}</span>{/if}
+          </p>
+          <span class="sr">{view.headline}</span>
+          {#if view.forecast}<p class="fine">{view.forecast}</p>{/if}
+          <p class="fine quiet">{view.note}</p>
+        </section>
+      {/if}
+
+      <section>
+        <h2 class="caps" id="measurements-h">Measurements</h2>
+        <!-- a sideways-scrolling area has to take the keyboard, or a wide table can't be read without a mouse -->
+        <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
+        <div class="scroll" tabindex="0" role="region" aria-label="Measurements">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col" class="date caps">Date</th>
+                {#each view.columns as c (c.id)}
+                  <th scope="col" class="caps">{c.name}{#if c.unit_text} <span class="unit">{c.unit_text}</span>{/if}</th>
+                {/each}
+              </tr>
+            </thead>
+            <tbody>
+              {#each view.rows as r (r.day)}
+                <tr>
+                  <th scope="row" class="date">{r.date_text}</th>
+                  {#each r.cells as cell}
+                    <td class="num">{#if cell != null}{cell}{:else}<span aria-hidden="true">–</span><span class="sr">not logged</span>{/if}</td>
+                  {/each}
+                </tr>
+              {/each}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    {/if}
+  {/if}
+</div>
+
+{#if logging && view}
+  <LogMeasurementDialog {view} {today} {range} onclose={closeLog} onlogged={logged} {onerror} />
+{/if}
+
+<style>
+  /* the column is 840 px of content; the one layout threshold is this column's own width, never the window's */
+  .body-page { container-type: inline-size; max-width: 904px; margin: 0 auto; padding: 0 32px 64px; font-size: 14.5px; line-height: 1.45; }
+  .fine { margin: 0; font-size: 13px; line-height: 1.4; color: var(--ink-2); }
+  .quiet { color: var(--ink-3); }
+  .title { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 64px; }
+  h1 { margin: 0 8px 0 4px; font: 700 24px var(--font-display); letter-spacing: -0.018em; color: var(--body-ink); }
+  section { margin-top: 32px; }
+  h2.caps { margin: 0 0 16px; font-size: 14.5px; color: var(--ink); }
+  p { margin: 0; }
+  .btn[aria-disabled='true'] { opacity: 0.5; }
+
+  .notice { display: flex; align-items: flex-start; gap: 16px; margin: 8px 0 0; padding: 8px 16px; border-radius: 14px; background: var(--warn-wash); color: var(--warn); }
+  .notice :global(svg) { flex: none; margin-top: 4px; }
+  .notice p { flex: 1; }
+
+  .empty { display: flex; flex-direction: column; align-items: center; gap: 8px; margin-top: 64px; text-align: center; color: var(--ink-2); }
+  .etile { display: inline-grid; place-items: center; width: 64px; height: 64px; margin-bottom: 8px; border-radius: 18px; color: #fff; background: var(--tile-body); box-shadow: var(--shadow-lift); }
+
+  .headline { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
+  .figure { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px; }
+  .trend { font-size: 26px; line-height: 1.1; color: var(--body-ink); }
+
+  .scroll { overflow-x: auto; border-top: 1px solid var(--rule); }
+  table { width: 100%; border-collapse: separate; border-spacing: 0; }
+  th, td { min-width: 88px; height: 48px; padding: 8px 16px; text-align: right; white-space: nowrap; border-bottom: 1px solid var(--rule); }
+  thead th { font-size: 13px; color: var(--ink-2); }
+  .unit { font-family: var(--font-text); font-weight: 400; text-transform: none; letter-spacing: 0; color: var(--ink-3); }
+  .date { position: sticky; left: 0; min-width: 112px; width: 112px; padding-left: 0; text-align: left; background: var(--page); font-weight: 400; }
+  tbody th.date { font-weight: 600; }
+  td.num { font-size: 14.5px; }
+</style>
