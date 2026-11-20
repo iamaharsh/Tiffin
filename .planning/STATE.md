@@ -4,16 +4,16 @@ milestone: v0.2.0
 current_phase: 04
 current_phase_name: Targets, Exercise and Body
 status: executing
-stopped_at: Completed 04-06-PLAN.md
-last_updated: "2026-11-20T10:19:06.942Z"
+stopped_at: Completed 04-07-PLAN.md
+last_updated: "2026-11-20T10:50:29.722Z"
 last_activity: 2026-11-19
 last_activity_desc: Phase 04 execution started
-state_head: ede38b86a5ddcfd971a8c4fe95cd4ae5919e6c52
+state_head: ce0281856830210657dd3b14e3dd6255ddaffc88
 progress:
   total_phases: 6
   completed_phases: 3
   total_plans: 48
-  completed_plans: 46
+  completed_plans: 47
 ---
 
 # Project State
@@ -28,7 +28,7 @@ See: .planning/PROJECT.md (updated 2026-11-17)
 ## Current Position
 
 Phase: 04 (Targets, Exercise and Body) — EXECUTING
-Plan: 9 of 10
+Plan: 10 of 10
 Status: Ready to execute
 Last activity: 2026-11-19 — Phase 04 execution started
 
@@ -103,6 +103,7 @@ Progress: [█████░░░░░] 50%
 | Phase 04 P04 | 35min | 3 tasks | 8 files |
 | Phase 04 P05 | 45min | 3 tasks | 10 files |
 | Phase 04 P06 | 50min | 3 tasks | 4 files |
+| Phase 04 P07 | 75 min | 3 tasks | 10 files |
 
 ## Accumulated Context
 
@@ -191,6 +192,8 @@ Recent decisions affecting current work:
 - [Phase 04]: 04-06: the Body headline trend is the all-history EWMA, not weight_basis, so 2 to 4 weigh-ins never lead with the scale number (D-24)
 - [Phase 04]: 04-06: forecast direction comes from the goal kind (Lose down, Gain up); with Maintain the side the 28-day trend started on decides, which separates at-goal from moving-away
 - [Phase 04]: 04-06: custom measure names are unique across archived ones too, so Restore Measure never makes two of a name
+- [Phase 04]: Body rows carry exact numbers (Row.values) so Edit Measurements prefills from numbers, never from rounded cell text
+- [Phase 04]: d3-scale 4.0.3 and @types/d3-scale 4.0.9 installed at exact versions after owner approval; LineChart imports only scaleLinear
 
 ### Pending Todos
 
@@ -233,6 +236,6 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-11-20T10:18:47.229Z
-Stopped at: Completed 04-06-PLAN.md
+Last session: 2026-11-20T10:50:28.943Z
+Stopped at: Completed 04-07-PLAN.md
 Resume file: None
