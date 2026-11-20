@@ -2,9 +2,11 @@
   import { tick, untrack } from 'svelte';
   import Icon from './Icon.svelte';
   import Segmented from './Segmented.svelte';
+  import MacroEditor from './MacroEditor.svelte';
+  import TemplateDialog from './TemplateDialog.svelte';
   import * as api from './api';
-  import type { GoalKind, HeightUnit, MassUnit, Sex, TargetsDraft, TargetsResult, TargetsView } from './api';
-  import { adoptSaved, discard, targets, targetsDirty } from './targets.svelte';
+  import type { GoalKind, HeightUnit, MassUnit, Sex, TargetsDraft, TargetsResult, TargetsView, Template } from './api';
+  import { adoptSaved, discard, dropTemplate, putTemplate, targets, targetsDirty } from './targets.svelte';
 
   // The Targets page prints the crate's answers and does no maths: every figure, unit conversion and sentence below
   // comes from the crate (no rounding, no kcal arithmetic here). Edits live in a draft module until Save Targets.
@@ -175,6 +177,29 @@
     }
   }
 
+  // ---- the weekday plan: templates are edited in a dialog and change the draft only ----
+  const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+  /** the template being edited (null: a new one) and the button to give focus back to */
+  let editing = $state(null as { t: Template | null; opener: HTMLElement | null } | null);
+  function closeTemplate() {
+    const back = editing?.opener;
+    editing = null;
+    // a deleted template's row is gone: fall back to New Template
+    tick().then(() => (back?.isConnected ? back : document.getElementById('tg-new-template'))?.focus());
+  }
+  function saveTemplate(t: Template) {
+    if (!d) return;
+    putTemplate(d, t);
+    commit();
+    closeTemplate();
+  }
+  function removeTemplate(id: number) {
+    if (!d) return;
+    dropTemplate(d, id);
+    commit();
+    closeTemplate();
+  }
+
   const SEX: Record<string, string> = { male: 'Male', female: 'Female', other: 'Other' };
   const GOAL: Record<string, string> = { lose: 'Lose', maintain: 'Maintain', gain: 'Gain' };
   const MASS: MassUnit[] = ['kg', 'lb'];
@@ -343,6 +368,58 @@
       </div>
     </section>
 
+    <section aria-labelledby="tg-macros-h">
+      <h2 id="tg-macros-h" class="caps">Macros</h2>
+      <MacroEditor id="tg-m" bind:spec={d.macros} result={result?.macros ?? null} ready={!!result?.ready} presets={view.presets} unit={d.per_kg_unit} onchange={() => commit()} />
+    </section>
+
+    <section aria-labelledby="tg-week-h" id="tg-week">
+      <h2 id="tg-week-h" class="caps">Weekday Plan</h2>
+      <p class="fine">Make a template for days that need a different target, such as Training and Rest days, then choose one for each weekday. A template adds or subtracts calories from your base target.</p>
+      <ul class="tpls" id="tg-templates">
+        {#each d.templates as t (t.id)}
+          {@const r = result?.templates.find((x) => x.id === t.id)}
+          <li>
+            <button type="button" class="tpl" id="tg-tpl-{t.id}" onclick={(e) => (editing = { t, opener: e.currentTarget })}>
+              <span class="l1">
+                <span class="name" title={t.name}>{t.name}</span>
+                <span class="num">{r?.offset_text ?? ''}</span>
+                <span class="num">{r?.day_text ?? ''}</span>
+                <span class="pencil" aria-hidden="true"><Icon name="pencil" size={16} /></span>
+              </span>
+              <span class="fine">{r?.macros_text ?? ''}</span>
+              <span class="sr">Edit {t.name}</span>
+            </button>
+          </li>
+        {/each}
+      </ul>
+      {#if !d.templates.length}<p class="fine none">No weekday plans yet.</p>{/if}
+      <button type="button" class="btn ghost new" id="tg-new-template" aria-disabled={locked ? 'true' : undefined} title={locked || undefined} onclick={(e) => { if (!locked) editing = { t: null, opener: e.currentTarget }; }}>
+        <Icon name="plus" size={16} />New Template
+      </button>
+
+      <div class="week">
+        {#each DAYS as day, i (day)}
+          {@const w = result?.week[i]}
+          <div class="day">
+            <span class="caps lab" aria-hidden="true">{w?.label ?? day}</span>
+            <select
+              class="in"
+              aria-label="Template for {day}"
+              value={d.week[i] ?? ''}
+              onchange={(e) => { d.week[i] = e.currentTarget.value === '' ? null : Number(e.currentTarget.value); commit(); }}
+            >
+              <option value="">Default plan</option>
+              {#each d.templates as t (t.id)}<option value={String(t.id)}>{t.name}</option>{/each}
+            </select>
+            <span class="fine num">{w?.kcal_text ?? ''}</span>
+            {#if w?.note}<span class="fine warn" title={w.note}>{w.note}</span>{/if}
+          </div>
+        {/each}
+      </div>
+      {#if result?.today_text}<p class="fine today">{result.today_text}</p>{/if}
+    </section>
+
     <p class="saved fine" role="status">{#if savedNote}<span class="ok"><Icon name="check" size={16} /></span>Targets saved. They apply from today.{/if}</p>
 
     {#if dirty}
@@ -371,6 +448,19 @@
     {/if}
   {/if}
 </div>
+
+{#if editing && view && d}
+  <TemplateDialog
+    template={editing.t}
+    draft={d}
+    presets={view.presets}
+    {today}
+    onsave={saveTemplate}
+    onremove={removeTemplate}
+    onclose={closeTemplate}
+    {onerror}
+  />
+{/if}
 
 <style>
   /* the column is 840 px of content; the one layout threshold below is this column's own width, never the window's */
@@ -430,6 +520,19 @@
   .adjust { display: flex; align-items: flex-start; gap: 8px; margin-top: 16px; padding: 8px 16px; border-radius: 9px; background: var(--warn-wash); color: var(--warn); }
   .adjust :global(svg) { flex: none; margin-top: 4px; }
   .adjust .fine { color: var(--warn); }
+
+  .tpls { list-style: none; margin: 16px 0 0; padding: 0; border-top: 1px solid var(--rule); }
+  .tpl { position: relative; display: flex; flex-direction: column; justify-content: center; gap: 4px; width: 100%; min-height: 56px; padding: 8px 16px; border-bottom: 1px solid var(--rule); text-align: left; font: inherit; color: inherit; }
+  .tpl:hover { background: var(--well); }
+  .tpl .l1 { display: flex; align-items: center; gap: 16px; min-width: 0; }
+  .tpl .name { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+  .pencil { display: grid; place-items: center; width: 32px; height: 32px; flex: none; color: var(--accent-text); }
+  .none { margin-top: 8px; }
+  .new { margin-top: 8px; padding: 0; }
+  .week { display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: 8px; margin-top: 24px; }
+  .day { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+  .day select.in { width: 100%; min-width: 0; }
+  .today { margin-top: 16px; }
 
   .saved { display: flex; align-items: center; gap: 8px; min-height: 0; margin-top: 16px; }
   .saved:empty { display: none; }
