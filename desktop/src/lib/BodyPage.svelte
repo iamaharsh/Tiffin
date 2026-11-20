@@ -3,9 +3,12 @@
   import Icon from './Icon.svelte';
   import LineChart from './LineChart.svelte';
   import LogMeasurementDialog from './LogMeasurementDialog.svelte';
+  import EditMeasurementsDialog from './EditMeasurementsDialog.svelte';
+  import ManageMeasuresDialog from './ManageMeasuresDialog.svelte';
+  import Menu, { type MenuItem } from './Menu.svelte';
   import Segmented from './Segmented.svelte';
   import * as api from './api';
-  import type { BodyLogged, BodyRange, BodyView, MeasureOption } from './api';
+  import type { BodyLogged, BodyRange, BodyRow, BodyView, MeasureOption } from './api';
 
   // The Body page prints the crate's answers and maps nothing but pixels: the trend, the rate, the forecast and every
   // table cell are the crate's numbers and sentences. No day is praised or warned about.
@@ -26,6 +29,9 @@
   let busy = $state(false);
   let loadError = $state('');
   let logging = $state(false);
+  let editing: BodyRow | null = $state(null);
+  let managing = $state(false);
+  let menu: { x: number; y: number; items: MenuItem[] } | null = $state(null);
   let opener: HTMLElement | undefined;
   let seq = 0;
   /** until when the page offers the crate's one undo (10 s, as the toast stays) */
@@ -77,6 +83,44 @@
     onnote(`Logged ${m.name.toLowerCase()} ${r.text} for ${dateOf(day)}`, { label: 'Undo', run: undo });
   }
 
+  function edited(r: BodyLogged, day: string) {
+    seq++;
+    if (r.view) view = r.view;
+    else load();
+    pending = { until: Date.now() + 10000 };
+    onnote(`Updated measurements for ${dateOf(day)}`, { label: 'Undo', run: undo });
+  }
+
+  /** the row's date button gets focus back; the row is still there because a day is never removed by an edit */
+  function closeEdit() {
+    const day = editing?.day;
+    editing = null;
+    queueMicrotask(() => document.querySelector<HTMLElement>(`[data-day="${CSS.escape(day ?? '')}"]`)?.focus());
+  }
+
+  function more(e: MouseEvent) {
+    const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
+    menu = { x: r.right - 220, y: r.bottom + 8, items: [{ label: 'Manage Measures…', icon: 'gear', disabled: !!view?.read_only, run: () => (managing = true) }] };
+  }
+
+  /** an archive has its own Undo: restore the measure (the diary's undo slot is not involved, so the weigh-in Undo stays valid) */
+  function archived(v: BodyView, m: MeasureOption) {
+    seq++;
+    view = v;
+    onnote(`Archived ${m.name}`, {
+      label: 'Undo',
+      run: async () => {
+        try {
+          view = await api.archiveMeasure(m.id, false, range, today);
+          onnote('Put back');
+        } catch (e) {
+          onerror(`Couldn't undo that: ${api.reason(e)}. Your changes are unchanged.`);
+          load();
+        }
+      },
+    });
+  }
+
   /** swap the chart and its table; focus moves to the swapped-in content so a keyboard user lands on it */
   async function toggleTable() {
     asTable = !asTable;
@@ -98,7 +142,10 @@
 <div class="body-page" aria-busy={busy}>
   <div class="title">
     <h1>Body</h1>
-    <button type="button" class="btn primary" aria-disabled={view?.read_only ? 'true' : undefined} title={view?.read_only ?? undefined} onclick={openLog}>Log Measurement</button>
+    <span class="actions">
+      <button type="button" class="btn primary" aria-disabled={view?.read_only ? 'true' : undefined} title={view?.read_only ?? undefined} onclick={openLog}>Log Measurement</button>
+      <button type="button" class="icon" aria-label="More body actions" aria-haspopup="menu" onclick={more}><Icon name="more" size={18} /></button>
+    </span>
   </div>
 
   {#if loadError}
@@ -177,8 +224,10 @@
             </thead>
             <tbody>
               {#each view.rows as r (r.day)}
-                <tr>
-                  <th scope="row" class="date">{r.date_text}</th>
+                <!-- the whole row takes a click; the date button is its keyboard and screen-reader way in (Enter, Space) -->
+                <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions -->
+                <tr onclick={() => { if (!view?.read_only) editing = r; }}>
+                  <th scope="row" class="date"><button type="button" class="rowbtn" data-day={r.day} aria-disabled={view.read_only ? 'true' : undefined} title={view.read_only ?? undefined} aria-label="Edit measurements for {r.date_text}">{r.date_text}</button></th>
                   {#each r.cells as cell}
                     <td class="num">{#if cell != null}{cell}{:else}<span aria-hidden="true">–</span><span class="sr">not logged</span>{/if}</td>
                   {/each}
@@ -191,6 +240,14 @@
     {/if}
   {/if}
 </div>
+
+{#if editing && view}
+  <EditMeasurementsDialog {view} row={editing} dateText={editing.date_text} {today} {range} onclose={closeEdit} onsaved={edited} {onerror} />
+{/if}
+{#if managing && view}
+  <ManageMeasuresDialog {view} {range} {today} onclose={() => (managing = false)} onview={(v) => { seq++; view = v; }} onarchived={archived} />
+{/if}
+{#if menu}<Menu x={menu.x} y={menu.y} items={menu.items} onclose={() => (menu = null)} />{/if}
 
 {#if logging && view}
   <LogMeasurementDialog {view} {today} {range} onclose={closeLog} onlogged={logged} {onerror} />
@@ -206,7 +263,10 @@
   section { margin-top: 32px; }
   h2.caps { margin: 0 0 16px; font-size: 14.5px; color: var(--ink); }
   p { margin: 0; }
-  .btn[aria-disabled='true'] { opacity: 0.5; }
+  .btn[aria-disabled='true'], .rowbtn[aria-disabled='true'] { opacity: 0.5; }
+  .actions { display: flex; align-items: center; gap: 8px; }
+  .icon { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 9px; color: var(--accent-text); }
+  .icon:hover { background: var(--accent-wash); }
 
   .notice { display: flex; align-items: flex-start; gap: 16px; margin: 8px 0 0; padding: 8px 16px; border-radius: 14px; background: var(--warn-wash); color: var(--warn); }
   .notice :global(svg) { flex: none; margin-top: 4px; }
@@ -229,5 +289,9 @@
   .unit { font-family: var(--font-text); font-weight: 400; text-transform: none; letter-spacing: 0; color: var(--ink-3); }
   .date { position: sticky; left: 0; min-width: 112px; width: 112px; padding-left: 0; text-align: left; background: var(--page); font-weight: 400; }
   tbody th.date { font-weight: 600; }
+  tbody tr:hover > * { background: var(--well); }
+  tbody tr:hover th.date { background: var(--well); }
+  .rowbtn { padding: 0; font: inherit; color: inherit; text-align: left; border-radius: 4px; }
+  .rowbtn:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
   td.num { font-size: 14.5px; }
 </style>
