@@ -888,6 +888,8 @@ pub struct TemplateRow {
     pub day_text: String,
     /// "Protein 150 g · Carbs 250 g · Fat 67 g"
     pub macros_text: String,
+    /// The template's own three macros at its day's calories, so its editor shows the same readouts as the default plan.
+    pub macros: MacroResult,
 }
 
 /// What a draft works out to. Nothing here has been written.
@@ -1213,7 +1215,7 @@ fn work(j: &mut Journal, d: &TargetsDraft, today: &str) -> Work {
             let day_kcal = (base + t.kcal_offset).max(set.floor_kcal);
             let m = resolve_macros(&t.macros, day_kcal, weight_kg);
             problems.extend(m.problems.iter().map(|p| problem(&format!("template {} {}", t.id, p.field), p.text.clone())));
-            template_rows.push(TemplateRow { id: t.id, name: t.name.clone(), offset_text: format!("{} kcal", signed_kcal_text(t.kcal_offset)), day_text: format!("= {} kcal", kcal_text(day_kcal)), macros_text: macros_line(&m) });
+            template_rows.push(TemplateRow { id: t.id, name: t.name.clone(), offset_text: format!("{} kcal", signed_kcal_text(t.kcal_offset)), day_text: format!("= {} kcal", kcal_text(day_kcal)), macros_text: macros_line(&m), macros: m });
         }
         week_rows_out = week_rows(set);
         if let Ok(dt) = day_target(set, today, weight_kg) {
@@ -2268,6 +2270,23 @@ mod tests {
         assert_eq!(v.result.week[0].template_name.as_deref(), Some("Training"));
         let v = targets_view(&mut j, "2026-11-20");
         assert_eq!(v.in_use_text.as_deref(), Some("In use from Nov 17. Earlier days keep the target they had."));
+        let _ = fs::remove_dir_all(&d);
+    }
+
+    #[test]
+    fn a_template_row_carries_its_own_macro_readouts() {
+        let d = tdir("template-macros");
+        let mut j = Journal::open(d.clone());
+        let mut dr = draft();
+        dr.templates = vec![Template { id: 1, name: "Training".into(), kcal_offset: 300, macros: MacroSpec::default() }];
+        let m = &preview(&mut j, &dr, TODAY).templates[0].macros;
+        assert_eq!(m.total_text, "Total 2,775 kcal · 100%");
+        assert_eq!(m.rows[0].readout, "139 g · 20% · 555 kcal");
+        assert!(m.problems.is_empty());
+        // an empty protein box (sent as -1 by the page) is answered with the crate's own sentence, on that template's macros
+        dr.templates[0].macros.protein = MacroMode::Grams(-1.0);
+        let m = &preview(&mut j, &dr, TODAY).templates[0].macros;
+        assert_eq!(m.problems.iter().map(|p| (p.field.as_str(), p.text.as_str())).collect::<Vec<_>>(), [("protein", "Enter a number of 0 or more for protein.")]);
         let _ = fs::remove_dir_all(&d);
     }
 }
