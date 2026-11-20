@@ -34,6 +34,24 @@ impl Activity {
             Activity::Physical => 1.725,
         }
     }
+
+    pub fn name(self) -> &'static str {
+        match self {
+            Activity::Sitting => "Mostly sitting",
+            Activity::Light => "Light movement",
+            Activity::OnFeet => "On your feet",
+            Activity::Physical => "Physical work",
+        }
+    }
+
+    pub fn description(self) -> &'static str {
+        match self {
+            Activity::Sitting => "Desk, study or home most of the day",
+            Activity::Light => "On your feet some of the day",
+            Activity::OnFeet => "On your feet most of the day",
+            Activity::Physical => "Hard physical work most of the day",
+        }
+    }
 }
 
 /// What the person wants their weight to do.
@@ -229,6 +247,79 @@ pub struct Breakdown {
     pub rate_kg_week: f64,
 }
 
+pub const UNDER_18: &str = "Tiffin can't work out a calorie target for anyone under 18. A doctor or dietitian can help with that.";
+pub const BMI_GUARD: &str = "Your BMI is under 18.5, so Tiffin won't set a weight-loss target. Your target is set to keep your weight.";
+/// `{why}` is " (about 1% of your weight)", " (the pace for a BMI under 25)" or nothing, whichever rule set the cap.
+pub const RATE_CAP: &str = "You asked to lose {req} a week. Tiffin limits loss to {cap} a week{why}, in line with the 0.5 to 1 kg (1 to 2 lb) a week that the CDC and NHS describe as a steady pace. Your target uses {cap} a week.";
+pub const GAIN_CAP: &str = "You asked to gain {req} a week. Tiffin limits gain to {cap} a week. Your target uses {cap} a week.";
+pub const FLOOR: &str = "That request works out to {raw} kcal a day. Tiffin doesn't set a target below {floor} kcal without a health professional, so your target is {floor} kcal. If you are worried about your eating, a doctor or dietitian can help.";
+/// The floor case where the person's own maintenance is under the usual floor, so maintenance is the target.
+pub const FLOOR_AT_MAINTENANCE: &str = "That request works out to {raw} kcal a day, under the {floor} kcal Tiffin sets as its lowest without a health professional. Your maintenance is {used} kcal, so your target is {used} kcal to keep your weight. If you are worried about your eating, a doctor or dietitian can help.";
+pub const MANUAL_BELOW_FLOOR: &str = "Your own number, {raw} kcal, is below {floor} kcal, so Tiffin uses {floor} kcal.";
+pub const OTHER_NOTE: &str = "Other uses the midpoint of the two formulas. The minimum target is the higher one, 1,500 kcal.";
+pub const ACTIVITY_LEAD: &str = "This is your ordinary day without workouts. Log workouts in the Diary; they're added on top.";
+
+/// Exactly 0.45359237 kg to the pound and 2.54 cm to the inch; values are stored in kg and cm and converted only at the edge.
+pub const KG_PER_LB: f64 = 0.45359237;
+pub const CM_PER_IN: f64 = 2.54;
+
+pub fn other_note(sex: Sex) -> Option<&'static str> {
+    todo!("{sex:?}")
+}
+
+/// The lowest target for a person: the sex's own floor or 0.8 x resting energy, whichever is higher.
+fn floor_kcal(sex: Sex, bmr: f64) -> i32 {
+    todo!("{sex:?} {bmr}")
+}
+
+pub fn manual_target(kcal: f64, sex: Sex, bmr: f64, age: Option<u32>) -> Result<(i32, Vec<Adjustment>), String> {
+    todo!("{kcal} {sex:?} {bmr} {age:?}")
+}
+
+pub fn kg_from(value: f64, unit: MassUnit) -> f64 {
+    todo!("{value} {unit:?}")
+}
+
+pub fn in_unit(kg: f64, unit: MassUnit) -> f64 {
+    todo!("{kg} {unit:?}")
+}
+
+/// A weight with one decimal and its unit, "180.0 lb".
+pub fn mass_text(kg: f64, unit: MassUnit) -> String {
+    todo!("{kg} {unit:?}")
+}
+
+/// A weekly rate, up to two decimals with the unit, "0.75 kg".
+pub fn rate_text(kg: f64, unit: MassUnit) -> String {
+    todo!("{kg} {unit:?}")
+}
+
+pub fn cm_from_ft_in(ft: f64, inches: f64) -> f64 {
+    todo!("{ft} {inches}")
+}
+
+pub fn ft_in_parts(cm: f64) -> (u32, f64) {
+    todo!("{cm}")
+}
+
+pub fn ft_in_text(cm: f64) -> String {
+    todo!("{cm}")
+}
+
+pub fn height_text(cm: f64, unit: HeightUnit) -> String {
+    todo!("{cm} {unit:?}")
+}
+
+/// Whole kcal with thousands separators, "2,475".
+pub fn kcal_text(kcal: i32) -> String {
+    todo!("{kcal}")
+}
+
+/// A height the engine will work with: finite and 50 to 272 cm.
+pub fn check_height_cm(cm: f64) -> Result<f64, String> {
+    todo!("{cm}")
+}
+
 fn problem(field: &str, text: String) -> Problem {
     Problem { field: field.into(), text }
 }
@@ -354,6 +445,231 @@ mod tests {
         assert_eq!(p.targets.iter().map(|t| t.effective_from.as_str()).collect::<Vec<_>>(), ["2026-11-10", "2026-11-17", "2026-11-20"]);
         p.targets.push(set("2026-02-30", 999));
         assert_eq!(kcal(&p, "2026-12-01"), Some(1800), "a record with a bad date is skipped");
+    }
+
+    const TODAY: &str = "2026-11-17";
+
+    fn prof(sex: Sex, birth: &str, cm: f64, act: Activity, goal: GoalKind, rate: f64) -> Profile {
+        Profile { sex: Some(sex), birth_date: Some(birth.into()), height_cm: Some(cm), activity: Some(act), goal, rate_kg_week: rate, ..Default::default() }
+    }
+
+    /// A 25-year-old man, 180 cm, light movement.
+    fn male(goal: GoalKind, rate: f64) -> Profile {
+        prof(Sex::Male, "2001-05-01", 180.0, Activity::Light, goal, rate)
+    }
+
+    /// A 60-year-old woman, 155 cm, mostly sitting.
+    fn woman(goal: GoalKind, rate: f64) -> Profile {
+        prof(Sex::Female, "1966-01-01", 155.0, Activity::Sitting, goal, rate)
+    }
+
+    fn run(p: &Profile, kg: f64) -> Breakdown {
+        compute(p, Some(kg), TODAY).unwrap()
+    }
+
+    fn kinds(b: &Breakdown) -> Vec<AdjustKind> {
+        b.adjustments.iter().map(|a| a.kind).collect()
+    }
+
+    fn labels_values(b: &Breakdown) -> (Vec<String>, Vec<String>) {
+        (b.lines.iter().map(|l| l.label.clone()).collect(), b.lines.iter().map(|l| l.value.clone()).collect())
+    }
+
+    #[test]
+    fn bmr_and_target() {
+        assert_eq!(bmr(80.0, 180.0, 25, Sex::Male), 1805.0);
+        assert_eq!(bmr(55.0, 155.0, 60, Sex::Female), 1057.75);
+        assert_eq!(bmr(80.0, 180.0, 25, Sex::Other), 1805.0 - 83.0, "the midpoint offset is -78");
+        let b = run(&male(GoalKind::Maintain, 0.5), 80.0);
+        let (l, v) = labels_values(&b);
+        assert_eq!(l, ["Resting energy (Mifflin-St Jeor)", "Daily activity (x 1.375)", "Maintenance", "Goal: keep your weight", "Your target"]);
+        assert_eq!(v, ["1,805", "677", "2,482", "+0", "2,482"]);
+        assert_eq!((b.kcal, b.maintenance, b.floor_kcal, b.adjustments.len()), (2482, 2482, 1500, 0));
+        let w = run(&woman(GoalKind::Maintain, 0.5), 55.0);
+        assert_eq!(labels_values(&w).1[0], "1,058", "1,057.75 rounded once");
+        let o = run(&prof(Sex::Other, "2001-05-01", 180.0, Activity::Light, GoalKind::Maintain, 0.5), 80.0);
+        assert!(o.lines[0].label.contains("midpoint") && !b.lines[0].label.contains("midpoint"));
+        assert_eq!((o.floor_kcal, o.bmr), (1500, 1722.0));
+        assert_eq!((other_note(Sex::Other), other_note(Sex::Male), other_note(Sex::Female)), (Some(OTHER_NOTE), None, None));
+        assert_eq!((Activity::Sitting.name(), Activity::Physical.description()), ("Mostly sitting", "Hard physical work most of the day"));
+        let lose = run(&male(GoalKind::Lose, 0.5), 80.0);
+        assert_eq!((lose.lines[3].label.as_str(), lose.lines[3].value.as_str(), lose.kcal, lose.adjustments.len()), ("Goal: lose 0.5 kg a week", "-550", 1932, 0), "BMI 24.7 sets the cap to 0.5, so 0.5 is used unchanged");
+        let mut lb = male(GoalKind::Lose, 0.5);
+        lb.units.rate = MassUnit::Lb;
+        assert_eq!(run(&lb, 80.0).lines[3].label, "Goal: lose 1.1 lb a week");
+    }
+
+    #[test]
+    fn clamps() {
+        // BMI under 25: lose 0.75 is capped to 0.5
+        let b = run(&male(GoalKind::Lose, 0.75), 80.0);
+        assert_eq!(kinds(&b), [AdjustKind::RateCap]);
+        let a = &b.adjustments[0];
+        assert_eq!((a.original.as_str(), a.adjusted.as_str()), ("0.75 kg a week", "0.5 kg a week"));
+        assert!(a.reason.contains("(the pace for a BMI under 25)") && !a.reason.contains("1%"), "{}", a.reason);
+        assert_eq!((b.rate_kg_week, b.kcal), (0.5, 1932));
+        // BMI 34: the 1 kg ceiling sets the cap, no parenthetical
+        let b = run(&male(GoalKind::Lose, 1.5), 110.0);
+        assert_eq!(kinds(&b), [AdjustKind::RateCap]);
+        assert!(!b.adjustments[0].reason.contains("(about") && !b.adjustments[0].reason.contains("(the pace"), "{}", b.adjustments[0].reason);
+        assert_eq!(b.adjustments[0].adjusted, "1 kg a week");
+        assert!(run(&male(GoalKind::Lose, 1.0), 110.0).adjustments.is_empty());
+        assert_eq!(kinds(&run(&male(GoalKind::Lose, 1.01), 110.0)), [AdjustKind::RateCap]);
+        // BMI 31 at 90 kg: 1% of the weight is 0.9
+        let b = run(&prof(Sex::Male, "2001-05-01", 170.0, Activity::Light, GoalKind::Lose, 1.0), 90.0);
+        assert_eq!((b.adjustments[0].adjusted.as_str(), b.rate_kg_week), ("0.9 kg a week", 0.9));
+        assert!(b.adjustments[0].reason.contains("(about 1% of your weight)"), "{}", b.adjustments[0].reason);
+        // gain
+        let b = run(&male(GoalKind::Gain, 0.75), 80.0);
+        assert_eq!(kinds(&b), [AdjustKind::RateCap]);
+        assert_eq!(b.adjustments[0].reason, "You asked to gain 0.75 kg a week. Tiffin limits gain to 0.5 kg a week. Your target uses 0.5 kg a week.");
+        assert_eq!((b.lines[3].value.as_str(), b.kcal), ("+550", 3032));
+        // BMI guard turns lose into maintain
+        let b = run(&male(GoalKind::Lose, 0.5), 50.0);
+        assert_eq!(kinds(&b), [AdjustKind::BmiGuard]);
+        assert_eq!(b.adjustments[0].reason, BMI_GUARD);
+        assert_eq!((b.lines[3].label.as_str(), b.kcal, b.kcal == b.maintenance), ("Goal: keep your weight", 2069, true));
+        // clamp order: the rate cap runs before the floor
+        let b = run(&woman(GoalKind::Lose, 0.75), 55.0);
+        assert_eq!(kinds(&b), [AdjustKind::RateCap, AdjustKind::Floor]);
+        // under 18: no target
+        let young = prof(Sex::Male, "2009-11-17", 175.0, Activity::Light, GoalKind::Maintain, 0.5);
+        let e = compute(&young, Some(60.0), TODAY).unwrap_err();
+        assert_eq!(e, [Problem { field: "birth date".into(), text: UNDER_18.into() }]);
+    }
+
+    #[test]
+    fn floor_never_raises_loss_above_maintenance() {
+        // Female 60, 55 kg, 155 cm: maintenance 1,269, request 719, floor 1,200
+        let b = run(&woman(GoalKind::Lose, 0.75), 55.0);
+        assert_eq!((b.bmr.round() as i32, b.maintenance, b.kcal, b.floor_kcal), (1058, 1269, 1200, 1200));
+        let f = b.adjustments.iter().find(|a| a.kind == AdjustKind::Floor).unwrap();
+        assert_eq!((f.original.as_str(), f.adjusted.as_str()), ("719 kcal", "1,200 kcal"));
+        assert_eq!(f.reason, FLOOR.replace("{raw}", "719").replace("{floor}", "1,200"));
+        // Female 70, 45 kg, 150 cm: maintenance 1,052 is under the 1,200 floor, so the target is maintenance
+        let small = prof(Sex::Female, "1956-01-01", 150.0, Activity::Sitting, GoalKind::Lose, 0.5);
+        let b = run(&small, 45.0);
+        assert_eq!((b.maintenance, b.kcal, b.floor_kcal), (1052, 1052, 1052));
+        let f = b.adjustments.iter().find(|a| a.kind == AdjustKind::Floor).unwrap();
+        assert_eq!(f.adjusted, "1,052 kcal", "the floor adjustment names maintenance as the result");
+        assert!(f.reason.contains("Your maintenance is 1,052 kcal"), "{}", f.reason);
+        // maintain is never floored
+        let keep = run(&Profile { goal: GoalKind::Maintain, ..small }, 45.0);
+        assert_eq!((keep.kcal, keep.adjustments.len()), (1052, 0));
+    }
+
+    #[test]
+    fn manual_below_floor() {
+        let (k, adj) = manual_target(1000.0, Sex::Female, 1058.0, Some(30)).unwrap();
+        assert_eq!(k, 1200);
+        assert_eq!(adj.len(), 1);
+        assert_eq!((adj[0].kind, adj[0].reason.as_str()), (AdjustKind::Manual, "Your own number, 1,000 kcal, is below 1,200 kcal, so Tiffin uses 1,200 kcal."));
+        assert_eq!((adj[0].original.as_str(), adj[0].adjusted.as_str()), ("1,000 kcal", "1,200 kcal"));
+        assert_eq!(manual_target(2000.0, Sex::Female, 1058.0, Some(30)).unwrap(), (2000, vec![]));
+        // exactly at the floor is unchanged, 1 below is raised; no maintenance guard on a manual number
+        assert_eq!(manual_target(1200.0, Sex::Female, 1058.0, None).unwrap().1.len(), 0);
+        assert_eq!(manual_target(1199.0, Sex::Female, 1058.0, None).unwrap().0, 1200);
+        // 0.8 x resting energy can be the higher floor
+        assert_eq!(manual_target(1500.0, Sex::Male, 2000.0, None).unwrap().0, 1600);
+        for bad in [f64::NAN, f64::INFINITY, 0.0, 0.5, 10_001.0, -5.0] {
+            assert!(manual_target(bad, Sex::Male, 1800.0, None).is_err(), "{bad}");
+        }
+    }
+
+    #[test]
+    fn manual_under_18_keeps_the_floor() {
+        let (k, adj) = manual_target(1000.0, Sex::Female, 1058.0, Some(16)).unwrap();
+        assert_eq!(k, 1200);
+        assert_eq!(adj.iter().map(|a| a.kind).collect::<Vec<_>>(), [AdjustKind::Age, AdjustKind::Manual]);
+        assert_eq!((adj[0].reason.as_str(), adj[0].original.as_str(), adj[0].adjusted.as_str()), (UNDER_18, "1,000 kcal", "1,200 kcal"));
+        let (k, adj) = manual_target(2000.0, Sex::Female, 1058.0, Some(17)).unwrap();
+        assert_eq!((k, adj.iter().map(|a| a.kind).collect::<Vec<_>>()), (2000, vec![AdjustKind::Age]));
+        for age in [Some(18), None] {
+            assert!(manual_target(2000.0, Sex::Female, 1058.0, age).unwrap().1.is_empty());
+        }
+    }
+
+    #[test]
+    fn boundaries() {
+        // age: 18 gets a target on the birthday, 17 the day before
+        let adult = |birth: &str| compute(&prof(Sex::Male, birth, 180.0, Activity::Light, GoalKind::Maintain, 0.5), Some(80.0), TODAY);
+        assert!(adult("2008-11-17").is_ok());
+        assert!(adult("2008-11-18").is_err());
+        // BMI exactly 18.5 keeps lose, just below does not
+        let thin = |kg: f64| run(&prof(Sex::Male, "2001-05-01", 200.0, Activity::Light, GoalKind::Lose, 0.5), kg);
+        assert!(!kinds(&thin(74.0)).contains(&AdjustKind::BmiGuard));
+        assert!(kinds(&thin(73.9)).contains(&AdjustKind::BmiGuard));
+        // a floor result exactly at the floor is unchanged, 1 kcal below is raised (maintenance 1,269, floor 1,200)
+        let b = run(&woman(GoalKind::Lose, 0.0627), 55.0);
+        assert_eq!((b.kcal, b.adjustments.len()), (1200, 0), "the request is exactly 1,200");
+        let b = run(&woman(GoalKind::Lose, 0.0636), 55.0);
+        assert_eq!((b.kcal, kinds(&b)), (1200, vec![AdjustKind::Floor]));
+        assert_eq!(b.adjustments[0].original, "1,199 kcal");
+        // bad inputs come back as problems tied to their field
+        let bad = |f: &dyn Fn(&mut Profile)| {
+            let mut p = male(GoalKind::Lose, 0.5);
+            f(&mut p);
+            compute(&p, Some(80.0), TODAY).unwrap_err()
+        };
+        assert_eq!(bad(&|p| p.height_cm = Some(f64::NAN))[0].field, "height");
+        assert_eq!(bad(&|p| p.height_cm = Some(49.0))[0].field, "height");
+        assert_eq!(bad(&|p| p.rate_kg_week = 2.5)[0].field, "rate");
+        assert_eq!(bad(&|p| p.rate_kg_week = f64::NAN)[0].field, "rate");
+        assert_eq!(bad(&|p| p.birth_date = Some("1899-12-31".into()))[0].field, "birth date");
+        assert_eq!(bad(&|p| p.birth_date = Some("2026-11-18".into()))[0].field, "birth date");
+        assert_eq!(compute(&male(GoalKind::Maintain, 0.5), Some(500.1), TODAY).unwrap_err()[0].field, "weight");
+        assert_eq!(compute(&male(GoalKind::Maintain, 0.5), Some(f64::NAN), TODAY).unwrap_err()[0].field, "weight");
+    }
+
+    #[test]
+    fn units_round_trip() {
+        assert!((kg_from(180.0, MassUnit::Lb) - 81.6466266).abs() < 1e-6);
+        assert_eq!(mass_text(kg_from(180.0, MassUnit::Lb), MassUnit::Lb), "180.0 lb");
+        assert_eq!(mass_text(80.0, MassUnit::Kg), "80.0 kg");
+        for i in 500..=4500 {
+            let lb = i as f64 / 10.0;
+            assert_eq!(mass_text(kg_from(lb, MassUnit::Lb), MassUnit::Lb), format!("{lb:.1} lb"), "{lb}");
+            assert!((in_unit(kg_from(lb, MassUnit::Lb), MassUnit::Lb) - lb).abs() < 1e-9);
+        }
+        assert!((cm_from_ft_in(5.0, 11.0) - 180.34).abs() < 1e-9);
+        assert_eq!(ft_in_text(180.34), "5 ft 11 in");
+        assert_eq!(ft_in_text(cm_from_ft_in(5.0, 11.5)), "5 ft 11.5 in");
+        assert_eq!(ft_in_parts(cm_from_ft_in(6.0, 0.0)), (6, 0.0));
+        assert_eq!(ft_in_text(cm_from_ft_in(5.0, 11.96)), "6 ft 0 in", "inches carry into feet");
+        assert_eq!((height_text(180.34, HeightUnit::Cm).as_str(), height_text(180.0, HeightUnit::Cm).as_str()), ("180.3 cm", "180 cm"));
+        assert_eq!(height_text(180.34, HeightUnit::FtIn), "5 ft 11 in");
+        assert_eq!((rate_text(0.75, MassUnit::Kg).as_str(), rate_text(0.5, MassUnit::Kg).as_str(), rate_text(1.0, MassUnit::Kg).as_str()), ("0.75 kg", "0.5 kg", "1 kg"));
+        assert_eq!((kcal_text(2475), kcal_text(999), kcal_text(-1100), kcal_text(0), kcal_text(1_234_567)), ("2,475".to_string(), "999".to_string(), "-1,100".to_string(), "0".to_string(), "1,234,567".to_string()));
+        for ok in [50.0, 180.34, 272.0] {
+            assert_eq!(check_height_cm(ok), Ok(ok));
+        }
+        for bad in [f64::NAN, f64::INFINITY, 49.9, 272.1, -170.0] {
+            assert!(check_height_cm(bad).unwrap_err().contains("50 to 272 cm"), "{bad}");
+        }
+    }
+
+    #[test]
+    fn lines_add_up() {
+        let n = |s: &str| s.replace([',', '+'], "").parse::<i32>().unwrap();
+        let fixtures: Vec<(Profile, f64)> = vec![
+            (male(GoalKind::Maintain, 0.5), 80.0),
+            (male(GoalKind::Lose, 0.5), 80.0),
+            (male(GoalKind::Lose, 0.75), 80.0),
+            (male(GoalKind::Lose, 1.5), 110.0),
+            (male(GoalKind::Gain, 0.75), 80.0),
+            (male(GoalKind::Lose, 0.5), 50.0),
+            (woman(GoalKind::Lose, 0.75), 55.0),
+            (woman(GoalKind::Lose, 0.0636), 55.0),
+            (prof(Sex::Female, "1956-01-01", 150.0, Activity::Sitting, GoalKind::Lose, 0.5), 45.0),
+            (prof(Sex::Other, "2001-05-01", 180.0, Activity::OnFeet, GoalKind::Lose, 0.5), 80.0),
+        ];
+        for (p, kg) in fixtures {
+            let b = run(&p, kg);
+            let v: Vec<i32> = b.lines.iter().map(|l| n(&l.value)).collect();
+            assert_eq!(v[0] + v[1], v[2], "resting + activity = maintenance: {:?}", b.lines);
+            assert_eq!(v[2] + v[3], v[4], "maintenance + goal = target: {:?}", b.lines);
+            assert_eq!((v[2], v[4]), (b.maintenance, b.kcal));
+        }
     }
 
     #[test]
