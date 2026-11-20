@@ -260,7 +260,7 @@ export type ActivityRef = { compendium: string } | { custom: string };
 export type ExerciseBasis = { Met: number } | { KcalPerHour: number };
 /** The person's own activity; an empty `uid` makes a new one. */
 export type CustomActivity = { uid: string; name: string; basis: ExerciseBasis };
-export type ActivityRow = { key: ActivityRef; text: string; heading: string; met_text: string; tag: string; custom: boolean };
+export type ActivityRow = { key: ActivityRef; text: string; heading: string; met_text: string; tag: string; custom: boolean; basis: ExerciseBasis | null };
 export type CommonGroup = { heading: string; rows: ActivityRow[] };
 /** Blank search: `recent`, `mine` and `common`. Typed words: `rows` only. */
 export type Activities = { recent: ActivityRow[]; mine: ActivityRow[]; common: CommonGroup[]; rows: ActivityRow[] };

@@ -298,6 +298,8 @@ pub struct ActivityRow {
     pub met_text: String,
     pub tag: &'static str,
     pub custom: bool,
+    /// A custom activity's own value, so Edit Activity can open it; None for a table row.
+    pub basis: Option<ExerciseBasis>,
 }
 
 /// The common rows of one Compendium heading.
@@ -326,7 +328,7 @@ const RECENT_ROWS: usize = 8;
 const SEARCH_ROWS: usize = 100;
 
 fn met_row(m: &Met) -> ActivityRow {
-    ActivityRow { key: ActivityRef::Compendium(m.id.clone()), text: m.description.clone(), heading: m.heading.clone(), met_text: format!("MET {}", m.met_text), tag: "Compendium", custom: false }
+    ActivityRow { key: ActivityRef::Compendium(m.id.clone()), text: m.description.clone(), heading: m.heading.clone(), met_text: format!("MET {}", m.met_text), tag: "Compendium", custom: false, basis: None }
 }
 
 fn custom_row(a: &CustomActivity) -> ActivityRow {
@@ -334,7 +336,7 @@ fn custom_row(a: &CustomActivity) -> ActivityRow {
         ExerciseBasis::Met(m) => format!("MET {}", met_str(m)),
         ExerciseBasis::KcalPerHour(k) => format!("{} kcal an hour", trim(k)),
     };
-    ActivityRow { key: ActivityRef::Custom(a.uid.clone()), text: a.name.clone(), heading: "My Activities".into(), met_text, tag: "Custom", custom: true }
+    ActivityRow { key: ActivityRef::Custom(a.uid.clone()), text: a.name.clone(), heading: "My Activities".into(), met_text, tag: "Custom", custom: true, basis: Some(a.basis.clone()) }
 }
 
 /// Every distinct activity logged in the last 60 days up to `today`, newest first, as rows. An activity that no longer resolves
@@ -658,6 +660,7 @@ mod tests {
         assert_eq!(ids(&a.recent), ["12020", "custom:Zumba", "01009"], "newest first, each activity once");
         assert_eq!(ids(&a.mine), ["custom:aerobics", "custom:Zumba"], "alphabetical, ignoring case");
         assert_eq!((a.mine[0].met_text.as_str(), a.mine[1].met_text.as_str(), a.mine[0].tag, a.mine[0].custom), ("MET 6.0", "500 kcal an hour", "Custom", true));
+        assert_eq!((a.mine[0].basis.clone(), a.mine[1].basis.clone(), a.common[0].rows[0].basis.clone()), (Some(ExerciseBasis::Met(6.0)), Some(ExerciseBasis::KcalPerHour(500.0)), None), "a custom row carries its value so it can be edited");
 
         // at most 8, and only the last 60 days up to today
         for i in 0..10 {
