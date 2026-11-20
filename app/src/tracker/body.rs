@@ -452,15 +452,20 @@ fn day_key(n: i32) -> String {
     format!("{y:04}-{m:02}-{d:02}")
 }
 
-/// "Tue, Nov 17", with the year when it isn't `this_year`, built from the day's parts.
-fn date_long(n: i32, this_year: i32) -> String {
-    let base = format!("{}, {}", WEEKDAYS[weekday(n) as usize], goals::date_text(&day_key(n)));
+/// "Nov 17", with the year when it isn't `this_year`, built from the day's parts.
+fn date_short(n: i32, this_year: i32) -> String {
+    let base = goals::date_text(&day_key(n));
     let y = civil_from_days(n).0;
     if y == this_year {
         base
     } else {
         format!("{base}, {y}")
     }
+}
+
+/// "Tue, Nov 17", with the year when it isn't `this_year`.
+fn date_long(n: i32, this_year: i32) -> String {
+    format!("{}, {}", WEEKDAYS[weekday(n) as usize], date_short(n, this_year))
 }
 
 /// Every live record in every month, in no particular order. A month that won't open is skipped.
@@ -474,18 +479,178 @@ fn live_entries(j: &mut Journal) -> Vec<BodyEntry> {
     out
 }
 
-fn range_start(range: BodyRange, live: &[BodyEntry], today_n: i32) -> i32 {
+fn range_start(j: &mut Journal, range: BodyRange, today_n: i32) -> i32 {
     match range.days() {
         Some(n) => today_n - (n - 1),
-        None => live.iter().filter_map(|e| diary::day_number(&e.day).ok()).min().unwrap_or(today_n),
+        None => live_entries(j).iter().filter_map(|e| diary::day_number(&e.day).ok()).min().unwrap_or(today_n),
     }
 }
 
-/// The trend as of the latest weigh-in, as text, and the weekly rate once there are enough weigh-ins (D-24).
+// ---------- trend, rate, chart and forecast (BODY-02, BODY-03, D-22 to D-24) ----------
+
+/// Weigh-ins it takes in the last 28 days, spanning this many days, before a rate or a forecast is said: one idea of "enough" (RESEARCH A8, A11).
+pub const FORECAST_MIN_WEIGH_INS: usize = TREND_MIN_WEIGH_INS;
+pub const FORECAST_MIN_SPAN_DAYS: i32 = 14;
+pub const FORECAST_WINDOW_DAYS: i32 = TREND_WINDOW_DAYS;
+/// A trend that moves less than this many kg a week is flat.
+pub const FLAT_KG_PER_WEEK: f64 = 0.05;
+/// A goal further off than this many days at the current pace is "more than 2 years".
+pub const FORECAST_MAX_DAYS: f64 = 730.0;
+/// A trend this close to the goal, in kg, is at it.
+const AT_GOAL_KG: f64 = 0.05;
+
+pub const NOT_ENOUGH: &str = "Not enough data yet.";
+const FLAT: &str = "Your trend is flat.";
+const AT_GOAL: &str = "Your trend is at your goal weight.";
+const TOO_FAR: &str = "More than 2 years at this pace.";
+const NO_POINTS: &str = "No weigh-ins in this range. Try a longer range.";
+
+/// Least-squares slope of (day, value) points, per day. None for fewer than two points or no spread in days.
+pub fn slope(points: &[(i32, f64)]) -> Option<f64> {
+    if points.len() < 2 {
+        return None;
+    }
+    let n = points.len() as f64;
+    let (mx, my) = (points.iter().map(|p| f64::from(p.0)).sum::<f64>() / n, points.iter().map(|p| p.1).sum::<f64>() / n);
+    let sxx: f64 = points.iter().map(|p| (f64::from(p.0) - mx).powi(2)).sum();
+    if sxx == 0.0 {
+        return None;
+    }
+    Some(points.iter().map(|p| (f64::from(p.0) - mx) * (p.1 - my)).sum::<f64>() / sxx)
+}
+
+/// The points of an ascending series that fall in the 28 days ending `today_n`.
+fn recent(series: &[(i32, f64)], today_n: i32) -> &[(i32, f64)] {
+    &series[series.partition_point(|p| p.0 <= today_n - FORECAST_WINDOW_DAYS)..]
+}
+
+fn enough(window: &[(i32, f64)]) -> bool {
+    window.len() >= FORECAST_MIN_WEIGH_INS && window.last().zip(window.first()).is_some_and(|(l, f)| l.0 - f.0 >= FORECAST_MIN_SPAN_DAYS)
+}
+
+/// The trend's weekly change in kg, once there are enough weigh-ins.
+fn week_rate(series: &[(i32, f64)], today_n: i32) -> Option<f64> {
+    let w = recent(series, today_n);
+    enough(w).then(|| slope(w)).flatten().map(|per_day| per_day * 7.0)
+}
+
+/// "−0.3 kg/week" with a true minus, "+0.3 kg/week", or "0.0 kg/week" when it rounds to nothing.
+fn rate_text(kg_week: f64, unit: MassUnit) -> String {
+    let shown = goals::in_unit(kg_week.abs(), unit);
+    let sign = if (shown * 10.0).round() == 0.0 {
+        ""
+    } else if kg_week < 0.0 {
+        "\u{2212}"
+    } else {
+        "+"
+    };
+    format!("{sign}{shown:.1} {}/week", mass_word(unit))
+}
+
+/// The trend as of the latest weigh-in, and its weekly rate once there are enough weigh-ins. Never the day's scale number (D-24).
 fn headline_parts(j: &mut Journal, today: &str, unit: MassUnit) -> Option<(String, Option<String>)> {
     let series = trend(&weight_points(j, today));
     let latest = series.last()?.1;
-    Some((goals::mass_text(latest, unit), None))
+    let rate = week_rate(&series, diary::day_number(today).ok()?).map(|r| rate_text(r, unit));
+    Some((goals::mass_text(latest, unit), rate))
+}
+
+fn range_name(range: BodyRange) -> &'static str {
+    match range {
+        BodyRange::W2 => "last 2 weeks",
+        BodyRange::M1 => "last month",
+        BodyRange::M3 => "last 3 months",
+        BodyRange::M6 => "last 6 months",
+        BodyRange::Y1 => "last year",
+        BodyRange::All => "all time",
+    }
+}
+
+/// The weight chart's data for `range`: one point per weigh-in day, the raw value and its trend (computed over all history,
+/// then sliced), nothing for the days between. Everything is in the person's unit. The y domain always holds the goal.
+pub fn weight_chart(j: &mut Journal, range: BodyRange, today: &str) -> Chart {
+    let unit = units_of(j).weight;
+    let goal_kg = j.profile().ok().and_then(|p| p.goal_weight_kg);
+    let today_n = diary::day_number(today).unwrap_or(0);
+    let this_year = civil_from_days(today_n).0;
+    let start = range_start(j, range, today_n);
+    let weights = weight_points(j, today);
+    let series = trend(&weights);
+    // (day, raw kg, trend kg) inside the range, both ends included
+    let inside: Vec<(i32, f64, f64)> = weights.iter().zip(&series).filter(|(w, _)| (start..=today_n).contains(&w.0)).map(|(w, t)| (w.0, w.1, t.1)).collect();
+    let conv = |kg: f64| goals::in_unit(kg, unit);
+    let points: Vec<Point> = inside.iter().map(|&(day, raw, t)| Point { day, raw: Some(conv(raw)), trend: Some(conv(t)) }).collect();
+    let table = inside.iter().map(|&(day, raw, t)| ChartRow { date_text: date_long(day, this_year), raw_text: goals::mass_text(raw, unit), trend_text: goals::mass_text(t, unit) }).collect();
+    let goal = goal_kg.map(conv);
+    let shown: Vec<f64> = points.iter().flat_map(|p| [p.raw, p.trend]).flatten().chain(goal).collect();
+    let (lo, hi) = shown.iter().fold((f64::INFINITY, f64::NEG_INFINITY), |(lo, hi), v| (lo.min(*v), hi.max(*v)));
+    let (y_min, y_max) = if shown.is_empty() {
+        (0.0, 1.0)
+    } else {
+        let pad = 0.5_f64.max(0.05 * (hi - lo));
+        (lo - pad, hi + pad)
+    };
+    let word = mass_word(unit);
+    let name = range_name(range);
+    let label = match inside.as_slice() {
+        [] => format!("Weight, {name}: no weigh-ins."),
+        [only] => format!("Weight, {name}: trend {}.", goals::mass_text(only.2, unit)),
+        [first, .., last] => {
+            let rate = week_rate(&series, today_n).map(|r| format!(", {}", rate_text(r, unit))).unwrap_or_default();
+            format!("Weight, {name}: trend from {:.1} to {}{rate}.", conv(first.2), goals::mass_text(last.2, unit))
+        }
+    };
+    Chart {
+        empty_text: points.is_empty().then_some(NO_POINTS),
+        points,
+        x_min: start,
+        x_max: today_n,
+        y_min,
+        y_max,
+        goal,
+        goal_text: goal.map(|g| format!("Goal {} {word}", trimmed1(g))),
+        unit_text: word,
+        label,
+        table,
+    }
+}
+
+/// When the trend reaches the goal weight, said plainly (D-23). A date shows only with enough weigh-ins, a goal weight, and a trend
+/// moving toward it at 0.05 kg a week or more; "toward" is the way the goal kind asks for, or with none chosen the side the
+/// trend started on. None with no goal weight.
+pub fn forecast(j: &mut Journal, today: &str) -> Option<String> {
+    let (goal, kind, unit) = {
+        let p = j.profile().ok()?;
+        (p.goal_weight_kg?, p.goal, p.units.weight)
+    };
+    let today_n = diary::day_number(today).ok()?;
+    let series = trend(&weight_points(j, today));
+    let w = recent(&series, today_n);
+    if !enough(w) {
+        return Some(NOT_ENOUGH.into());
+    }
+    let per_day = slope(w)?;
+    let (first, now) = (w.first()?.1, w.last()?.1);
+    let want_down = match kind {
+        goals::GoalKind::Lose => true,
+        goals::GoalKind::Gain => false,
+        goals::GoalKind::Maintain => first >= goal,
+    };
+    if (goal - now).abs() < AT_GOAL_KG || (want_down && now <= goal) || (!want_down && now >= goal) {
+        return Some(AT_GOAL.into());
+    }
+    if per_day.abs() * 7.0 < FLAT_KG_PER_WEEK {
+        return Some(FLAT.into());
+    }
+    if (per_day < 0.0) != want_down {
+        return Some(NOT_ENOUGH.into()); // moving away from the goal: no date, no new wording
+    }
+    let days = (goal - now) / per_day;
+    if days > FORECAST_MAX_DAYS {
+        return Some(TOO_FAR.into());
+    }
+    let on = date_short(today_n + days.ceil() as i32, civil_from_days(today_n).0);
+    Some(format!("At this pace you reach {} around {on}.", goals::mass_text(goal, unit)))
 }
 
 /// The Body page: the headline, the measurement table for `range`, and the lists of measures. Reads only.
@@ -506,7 +671,7 @@ pub fn body_view(j: &mut Journal, range: BodyRange, today: &str) -> Result<BodyV
     let shown: Vec<&MeasureOption> = measures.iter().filter(|m| m.id == "weight" || live.iter().any(|e| e.measure == m.id)).collect();
     let columns = shown.iter().map(|m| Column { id: m.id.clone(), name: m.name.clone(), unit_text: m.unit_text }).collect();
 
-    let start = range_start(range, &live, today_n);
+    let start = range_start(j, range, today_n);
     let mut by_day: BTreeMap<i32, BTreeMap<&str, (u64, f64)>> = BTreeMap::new();
     for e in &live {
         let Ok(n) = diary::day_number(&e.day) else { continue };
@@ -528,13 +693,18 @@ pub fn body_view(j: &mut Journal, range: BodyRange, today: &str) -> Result<BodyV
         })
         .collect();
 
-    let parts = headline_parts(j, today, units.weight);
-    let (trend_text, rate_text) = match parts {
-        Some((t, r)) => (Some(t), Some(r.unwrap_or_else(|| FEW_FOR_RATE.to_string()))),
+    let (trend_text, rate_text) = match headline_parts(j, today, units.weight) {
+        Some((t, r)) => (Some(t), Some(r)),
         None => (None, None),
     };
-    let headline = trend_text.as_ref().map(|t| format!("Trend {t}"));
-    Ok(BodyView { empty: live.is_empty(), headline, trend_text, rate_text, note: SWINGS_NOTE, forecast: None, columns, rows, measures, archived, chart: None, read_only })
+    let headline = trend_text.as_ref().map(|t| match rate_text.as_ref().and_then(Option::as_ref) {
+        Some(r) => format!("Trend {t}, {r}"),
+        None => format!("Trend {t}"),
+    });
+    let rate_text = rate_text.map(|r| r.unwrap_or_else(|| FEW_FOR_RATE.to_string()));
+    let forecast = forecast(j, today);
+    let chart = Some(weight_chart(j, range, today));
+    Ok(BodyView { empty: live.is_empty(), headline, trend_text, rate_text, note: SWINGS_NOTE, forecast, columns, rows, measures, archived, chart, read_only })
 }
 
 #[cfg(test)]
