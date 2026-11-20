@@ -4,16 +4,16 @@ milestone: v0.2.0
 current_phase: 04
 current_phase_name: Targets, Exercise and Body
 status: executing
-stopped_at: Completed 04-01-PLAN.md
-last_updated: "2026-11-20T05:38:44.642Z"
+stopped_at: Completed 04-09-PLAN.md
+last_updated: "2026-11-20T05:57:01.502Z"
 last_activity: 2026-11-19
 last_activity_desc: Phase 04 execution started
-state_head: b5d8877ac14ed635eec72ce1abe3307f78520e6c
+state_head: b5c4e15220d0d68c08a6b71528a79c4c6f33f35c
 progress:
   total_phases: 6
   completed_phases: 3
   total_plans: 48
-  completed_plans: 39
+  completed_plans: 40
 ---
 
 # Project State
@@ -28,7 +28,7 @@ See: .planning/PROJECT.md (updated 2026-11-17)
 ## Current Position
 
 Phase: 04 (Targets, Exercise and Body) — EXECUTING
-Plan: 2 of 10
+Plan: 3 of 10
 Status: Ready to execute
 Last activity: 2026-11-19 — Phase 04 execution started
 
@@ -96,6 +96,7 @@ Progress: [█████░░░░░] 50%
 | Phase 03 P04 | 30min | 3 tasks | 5 files |
 | Phase 03 P05 | 12 min | 2 tasks | 4 files |
 | Phase 04 P01 | 35 min | 3 tasks | 4 files |
+| Phase 04 P09 | 25 min | 2 tasks | 2 files |
 
 ## Accumulated Context
 
@@ -168,6 +169,8 @@ Recent decisions affecting current work:
 - [Phase 04]: 04-01: one journal format bump for the phase (month files 3, profile 2); Grams per kg follows the day's own weigh-in via day_target(weight_kg), replacing RESEARCH A13 per D-09 — A later weigh-in never changes an earlier day; the record's basis weight is only the fallback
 - [Phase 04]: 04-01: Sex Other uses the -78 midpoint offset and the higher 1,500 kcal floor; under 18 gets no calculated target but a manual number keeps the floor with the under-18 sentence — D-03 discretion and RESEARCH Open Question 2
 - [Phase 04]: 04-01: the breakdown Goal line is the printed target minus printed maintenance, and a maintenance-bound floor uses its own sentence — Printed lines always add up and the text never contradicts the number
+- [Phase 04]: 04-09: mets.tsv holds 1,111 of 1,114 stated Compendium rows (130 common, 17 hidden); five codes repeat in the PDF and get -2 ids — The PDF text yields no other code and MET pair; a short table is recorded in the header, never padded
+- [Phase 04]: 04-09: mets.tsv is committed locally only; public release snapshots ship the header-only stand-in from build_mets.py --stand-in — The maintainers' reply on embedding is still pending; the crate must accept an empty table (04-04)
 
 ### Pending Todos
 
@@ -186,6 +189,7 @@ Recent decisions affecting current work:
 - Phase 4: the Compendium licence asks that MET values not be altered; email the maintainers before any public release
 - Phase 5: needs 3-5 real barcode photos and 10-20 real nutrition-label photos from the user; the USDA and CNF licence wording must be confirmed before release
 - [Resolved 2026-11-16] Phase 02.1 publish HOLD (plan 06): lifted for a PRIVATE release by the owner's decision "Private now, public later". Plans 02.1-09..12 stay in this phase. Repo iamaharsh/Tiffin stays private; do not make it public until the OFF contact e-mail has left the binary (release blocker above). Until then the in-app update check reports "couldn't check" (anonymous requests to private release assets get 404); that is expected. Update 2026-11-16: the owner made the repo public ("I made the repo public now") after the OFF e-mail had left the binary (blocker above resolved), and licensed it MIT (c7f5a7d on origin main, local 913a44e). Anonymous update checks now work (02.1-UAT test 1 passed).
+- Phase 4 release step: until the Compendium maintainers reply, every public release snapshot must run 'python -I app/tools/build_mets.py --stand-in $SRC/app/data/mets.tsv $W/app/data/mets.tsv', confirm --check prints 'OK: stand-in, 0 rows', and run the crate tests in the worktree before pushing (beside the Compendium licence blocker; owner sends the permission email in 04-09-PLAN.md)
 
 ### Quick Tasks Completed
 
@@ -209,6 +213,6 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-11-20T05:38:42.755Z
-Stopped at: Completed 04-01-PLAN.md
+Last session: 2026-11-20T05:56:59.580Z
+Stopped at: Completed 04-09-PLAN.md
 Resume file: None
