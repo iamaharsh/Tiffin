@@ -76,9 +76,9 @@ Milestone 1: cleanup and hardening, then the desktop health tracker.
 
 ### Body and Trends
 
-- [ ] **BODY-01**: User can log body weight, body-fat percentage and body measurements (waist, hips, chest, etc.), one value per day per measure, and edit or delete them
-- [ ] **BODY-02**: User sees a weight chart with raw weigh-ins and a smoothed trend line over a selectable range
-- [ ] **BODY-03**: User sees a forecast date for reaching their goal weight once there is enough data
+- [x] **BODY-01**: User can log body weight, body-fat percentage and body measurements (waist, hips, chest, etc.), one value per day per measure, and edit or delete them
+- [x] **BODY-02**: User sees a weight chart with raw weigh-ins and a smoothed trend line over a selectable range
+- [x] **BODY-03**: User sees a forecast date for reaching their goal weight once there is enough data
 - [ ] **BODY-04**: User sees charts of daily calories and macros over time
 - [ ] **BODY-05**: User sees a Home dashboard with today's calories, macros and planned meals, recent activity, macro-target hit rate over week / month / 3 months / 6 months / year / all time, a logging streak, a daily energy chart stacked by macro, and a weight-change chart with a goal line
 - [ ] **BODY-06**: User can view a Reports tab over a chosen date range (complete days only): calories consumed as a donut, calories burned as BMR + logged exercise, remaining calories, macros vs targets, and a complete nutrient summary
@@ -198,9 +198,9 @@ Which phases cover which requirements. Updated during roadmap creation.
 | EXER-01 | Phase 4 | Complete |
 | EXER-02 | Phase 4 | Complete |
 | EXER-03 | Phase 4 | Complete |
-| BODY-01 | Phase 4 | Pending |
-| BODY-02 | Phase 4 | Pending |
-| BODY-03 | Phase 4 | Pending |
+| BODY-01 | Phase 4 | Complete |
+| BODY-02 | Phase 4 | Complete |
+| BODY-03 | Phase 4 | Complete |
 | BODY-04 | Phase 5 | Pending |
 | BODY-05 | Phase 5 | Pending |
 | BODY-06 | Phase 5 | Pending |

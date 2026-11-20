@@ -4,16 +4,16 @@ milestone: v0.2.0
 current_phase: 04
 current_phase_name: Targets, Exercise and Body
 status: executing
-stopped_at: Completed 04-05-PLAN.md
-last_updated: "2026-11-20T09:54:27.786Z"
+stopped_at: Completed 04-06-PLAN.md
+last_updated: "2026-11-20T10:19:06.942Z"
 last_activity: 2026-11-19
 last_activity_desc: Phase 04 execution started
-state_head: b974bf31be1a59f7a841b4027568a3b3a96b70af
+state_head: ede38b86a5ddcfd971a8c4fe95cd4ae5919e6c52
 progress:
   total_phases: 6
   completed_phases: 3
   total_plans: 48
-  completed_plans: 45
+  completed_plans: 46
 ---
 
 # Project State
@@ -28,7 +28,7 @@ See: .planning/PROJECT.md (updated 2026-11-17)
 ## Current Position
 
 Phase: 04 (Targets, Exercise and Body) — EXECUTING
-Plan: 8 of 10
+Plan: 9 of 10
 Status: Ready to execute
 Last activity: 2026-11-19 — Phase 04 execution started
 
@@ -102,6 +102,7 @@ Progress: [█████░░░░░] 50%
 | Phase 04 P03 | 25 min | 3 tasks | 9 files |
 | Phase 04 P04 | 35min | 3 tasks | 8 files |
 | Phase 04 P05 | 45min | 3 tasks | 10 files |
+| Phase 04 P06 | 50min | 3 tasks | 4 files |
 
 ## Accumulated Context
 
@@ -187,6 +188,9 @@ Recent decisions affecting current work:
 - [Phase 04]: Crate and tests accept the header-only mets.tsv stand-in (zero Compendium rows, custom activities still work)
 - [Phase 04]: Diary over-budget and over-goal states are amber words with no sign or red; --heart stays on delete actions
 - [Phase 04]: Edit Exercise: an own number is sent only when present; clearing it sends use_estimate, an untouched estimate stays an estimate
+- [Phase 04]: 04-06: the Body headline trend is the all-history EWMA, not weight_basis, so 2 to 4 weigh-ins never lead with the scale number (D-24)
+- [Phase 04]: 04-06: forecast direction comes from the goal kind (Lose down, Gain up); with Maintain the side the 28-day trend started on decides, which separates at-goal from moving-away
+- [Phase 04]: 04-06: custom measure names are unique across archived ones too, so Restore Measure never makes two of a name
 
 ### Pending Todos
 
@@ -229,6 +233,6 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-11-20T09:54:26.820Z
-Stopped at: Completed 04-05-PLAN.md
+Last session: 2026-11-20T10:18:47.229Z
+Stopped at: Completed 04-06-PLAN.md
 Resume file: None
