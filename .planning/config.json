@@ -84,7 +84,13 @@
   },
   "project_code": null,
   "phase_naming": "sequential",
-  "agent_skills": {},
+  "agent_skills": {
+    "gsd-executor": [
+      "global:andrej-karpathy-skills:karpathy-guidelines",
+      "global:agent-skills:incremental-implementation",
+      "global:agent-skills:test-driven-development"
+    ]
+  },
   "claude_md_path": "./.claude/CLAUDE.md",
   "plan_review": {
     "source_grounding": true,
