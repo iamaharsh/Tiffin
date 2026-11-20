@@ -5,6 +5,7 @@
 use crate::model::{now_secs, MealType, Nutrients};
 use crate::storage::{self, Problem};
 use crate::tracker::day::is_month_key;
+use crate::tracker::{body, goals};
 use serde::de::DeserializeOwned;
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
@@ -15,10 +16,12 @@ use std::path::{Path, PathBuf};
 /// only for a change an older build would lose when it re-saves one of these files (for example a
 /// new kind of record in month files), exactly as `LIBRARY_FORMAT` does for the library.
 /// 2: month files hold the complete-day flags (03-02); a format-1 build would drop them when it re-saves or backs up a month, so it opens a format-2 file read-only.
-pub const JOURNAL_FORMAT: u32 = 2;
+/// 3: month files hold exercise and body records (04-01); a format-2 build would drop them when it re-saves or backs up a month, so it opens a format-3 file read-only.
+pub const JOURNAL_FORMAT: u32 = 3;
 
 /// profile.json has its own format number, so a month-file change never changes it.
-pub const PROFILE_FORMAT: u32 = 1;
+/// 2: profile.json holds the body details, dated targets, unit choices, custom activities and custom measures (04-01).
+pub const PROFILE_FORMAT: u32 = 2;
 
 /// The format number a journal file is checked against: profile.json has its own.
 fn format_of(key: &str) -> u32 {
@@ -71,6 +74,90 @@ pub struct DiaryEntry {
     pub per_100g: bool,
 }
 
+/// What was exercised with. A source names where the activity came from; the numbers it was logged with
+/// are in the entry's [`ExerciseBasis`], so a later change to a table or a custom activity never moves a logged one.
+#[derive(Clone, Serialize, Deserialize, Debug, PartialEq)]
+pub enum ExerciseSource {
+    /// A row of the bundled activity table (`mets.tsv`), by its id.
+    Compendium(String),
+    /// One of the user's own activities, by `CustomActivity.uid`.
+    Custom(String),
+    /// Reserved for the future Workouts tab (D-17d); nothing writes it yet.
+    Workout(String),
+}
+
+impl Default for ExerciseSource {
+    fn default() -> Self {
+        ExerciseSource::Custom(String::new())
+    }
+}
+
+/// How an activity turns minutes into energy.
+#[derive(Clone, Serialize, Deserialize, Debug, PartialEq)]
+pub enum ExerciseBasis {
+    /// A MET value; the energy above resting is (MET - 1) x kg x hours.
+    Met(f64),
+    /// Net kcal an hour, already above resting.
+    KcalPerHour(f64),
+}
+
+impl Default for ExerciseBasis {
+    fn default() -> Self {
+        ExerciseBasis::Met(1.0)
+    }
+}
+
+/// One logged workout. Frozen at log time (D-17b): the shown kcal is `kcal_override` or else `est_kcal`;
+/// None is unknown, never 0.
+#[derive(Clone, Serialize, Deserialize, Debug, PartialEq, Default)]
+#[serde(default)]
+pub struct ExerciseEntry {
+    pub uid: String,
+    /// A valid `YYYY-MM-DD` day (see `Day::parse`).
+    pub day: String,
+    pub logged_at: u64,
+    pub modified: u64,
+    /// Set when the entry is deleted, so a deletion survives a sync merge.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub deleted_at: Option<u64>,
+    pub name: String,
+    pub source: ExerciseSource,
+    pub basis: ExerciseBasis,
+    pub minutes: f64,
+    /// The body weight the estimate was made with, when there was one.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub weight_kg: Option<f64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub est_kcal: Option<f64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub kcal_override: Option<f64>,
+}
+
+/// One body measurement. `value` is canonical (kg, cm, percent or a plain number) and converted only at the
+/// edge; there is one live entry per (day, measure).
+#[derive(Clone, Serialize, Deserialize, Debug, PartialEq, Default)]
+#[serde(default)]
+pub struct BodyEntry {
+    pub uid: String,
+    pub day: String,
+    pub logged_at: u64,
+    pub modified: u64,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub deleted_at: Option<u64>,
+    /// A `body::BUILT_IN` id or a `CustomMeasure.uid`.
+    pub measure: String,
+    pub value: f64,
+}
+
+/// An activity the user made up, kept apart from the cited table (D-15).
+#[derive(Clone, Serialize, Deserialize, Debug, PartialEq, Default)]
+#[serde(default)]
+pub struct CustomActivity {
+    pub uid: String,
+    pub name: String,
+    pub basis: ExerciseBasis,
+}
+
 /// What one diary change replaced, so it can be put back. `before` holds the entries as they were and
 /// `added` the uids the change created.
 #[derive(Clone, Debug, PartialEq, Default)]
@@ -80,7 +167,7 @@ pub struct DiaryUndo {
     pub added: Vec<String>,
 }
 
-/// One month's diary. Month files will gain exercise and body records the same way, with a `JOURNAL_FORMAT` bump.
+/// One month: the diary, the workouts and the body measurements logged in it (exercise and body are format 3).
 #[derive(Clone, Serialize, Deserialize, Debug, PartialEq)]
 #[serde(default)]
 pub struct JournalMonth {
@@ -91,24 +178,79 @@ pub struct JournalMonth {
     /// The days (`YYYY-MM-DD`) marked complete. A day stays editable.
     #[serde(skip_serializing_if = "BTreeSet::is_empty")]
     pub complete: BTreeSet<String>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub exercise: Vec<ExerciseEntry>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub body: Vec<BodyEntry>,
 }
 
 impl Default for JournalMonth {
     fn default() -> Self {
-        JournalMonth { format: JOURNAL_FORMAT, month: String::new(), entries: vec![], complete: BTreeSet::new() }
+        JournalMonth { format: JOURNAL_FORMAT, month: String::new(), entries: vec![], complete: BTreeSet::new(), exercise: vec![], body: vec![] }
     }
 }
 
-/// The user's body details and targets. Only the format for now; the goal engine fills it in.
+fn is_default<T: Default + PartialEq>(v: &T) -> bool {
+    *v == T::default()
+}
+
+fn is_default_rate(v: &f64) -> bool {
+    *v == DEFAULT_RATE_KG_WEEK
+}
+
+/// The weekly rate a new profile starts with.
+const DEFAULT_RATE_KG_WEEK: f64 = 0.5;
+
+/// The user's body details, goal, dated targets and own lists. There is no weight field: the body log is the
+/// only source of weight (D-06), so a weight is never typed twice. Heights, weights and rates are kg or cm;
+/// the unit is in the name or the type and a value is converted only at the edge.
 #[derive(Clone, Serialize, Deserialize, Debug, PartialEq)]
 #[serde(default)]
 pub struct Profile {
     pub format: u32,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub sex: Option<goals::Sex>,
+    /// `YYYY-MM-DD`
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub birth_date: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub height_cm: Option<f64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub activity: Option<goals::Activity>,
+    #[serde(skip_serializing_if = "is_default")]
+    pub goal: goals::GoalKind,
+    /// The weekly change asked for, in kg a week, whatever unit the page shows.
+    #[serde(skip_serializing_if = "is_default_rate")]
+    pub rate_kg_week: f64,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub goal_weight_kg: Option<f64>,
+    #[serde(skip_serializing_if = "is_default")]
+    pub units: goals::UnitChoice,
+    /// Dated full snapshots, ascending by `effective_from`.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub targets: Vec<goals::TargetSet>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub activities: Vec<CustomActivity>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub measures: Vec<body::CustomMeasure>,
 }
 
 impl Default for Profile {
     fn default() -> Self {
-        Profile { format: PROFILE_FORMAT }
+        Profile {
+            format: PROFILE_FORMAT,
+            sex: None,
+            birth_date: None,
+            height_cm: None,
+            activity: None,
+            goal: goals::GoalKind::default(),
+            rate_kg_week: DEFAULT_RATE_KG_WEEK,
+            goal_weight_kg: None,
+            units: goals::UnitChoice::default(),
+            targets: vec![],
+            activities: vec![],
+            measures: vec![],
+        }
     }
 }
 
@@ -291,16 +433,30 @@ impl Journal {
         Ok(month)
     }
 
-    /// The profile for changing; marked changed. Err while profile.json is locked.
-    pub fn profile_mut(&mut self) -> Result<&mut Profile, String> {
+    fn ensure_profile(&mut self) -> Result<(), String> {
         if let Some(p) = self.locked("profile") {
             return Err(p.refusal().into());
         }
         if self.profile.is_none() {
             self.profile = Some(self.load("profile", Profile::default())?);
         }
+        Ok(())
+    }
+
+    /// The profile for reading. The diary reads it on every view, and a read must never rewrite profile.json,
+    /// so this does not mark it changed. Err while profile.json is locked.
+    pub fn profile(&mut self) -> Result<&Profile, String> {
+        self.ensure_profile()?;
+        Ok(self.profile.as_ref().unwrap())
+    }
+
+    /// The profile for changing; marked changed. Err while profile.json is locked.
+    pub fn profile_mut(&mut self) -> Result<&mut Profile, String> {
+        self.ensure_profile()?;
         self.profile_dirty = true;
-        Ok(self.profile.as_mut().unwrap())
+        let p = self.profile.as_mut().unwrap();
+        p.format = PROFILE_FORMAT; // a profile this build changes is written in this build's format
+        Ok(p)
     }
 
     /// Write every changed month and the profile. Each file is read again first, so what is on disk
@@ -409,6 +565,13 @@ impl Journal {
             .collect();
         out.sort();
         out
+    }
+
+    /// Every month that has a file or is held in memory (a month changed but not yet saved counts), sorted.
+    pub fn months_with_data(&self) -> Vec<String> {
+        let mut out: BTreeSet<String> = self.months_on_disk().into_iter().collect();
+        out.extend(self.months.keys().cloned());
+        out.into_iter().collect()
     }
 }
 
@@ -578,7 +741,7 @@ mod tests {
     }
 
     #[test]
-    fn format_1_month_loads_and_is_written_as_format_2() {
+    fn older_month_loads_and_is_written_in_the_current_format() {
         let d = tdir("fmt1");
         fs::write(d.join("2026-11.json"), FORMAT_1).unwrap();
         let mut j = Journal::open(d.clone());
@@ -587,9 +750,9 @@ mod tests {
         j.month_mut("2026-11").unwrap().entries.push(entry("Tea"));
         j.save_dirty().unwrap();
         let text = fs::read_to_string(d.join("2026-11.json")).unwrap();
-        assert!(text.contains("\"format\": 2") && !text.contains("complete"), "{text}");
-        // a format-1 build opens it read-only
-        assert!(storage::newer_than(text.as_bytes(), 1).is_some());
+        assert!(text.contains("\"format\": 3") && !text.contains("complete"), "{text}");
+        // a format-2 build opens it read-only
+        assert!(storage::newer_than(text.as_bytes(), 2).is_some());
         assert_eq!(Journal::open(d.clone()).month("2026-11").unwrap().entries.len(), 2);
         let _ = fs::remove_dir_all(&d);
     }
@@ -620,8 +783,8 @@ mod tests {
         let h = history_files(&d);
         assert_eq!(h.len(), 1);
         assert_eq!(fs::read(&h[0]).unwrap(), FORMAT_1.as_bytes(), "exactly the format-1 bytes");
-        assert!(fs::read_to_string(d.join("2026-11.json")).unwrap().contains("\"format\": 2"));
-        // the next save is format 2 already, so the window applies again
+        assert!(fs::read_to_string(d.join("2026-11.json")).unwrap().contains("\"format\": 3"));
+        // the next save is the current format already, so the window applies again
         j.month_mut("2026-11").unwrap().entries.push(entry("More"));
         j.save_dirty().unwrap();
         assert_eq!(history_files(&d).len(), 1);
@@ -649,11 +812,83 @@ mod tests {
         j.profile_mut().unwrap();
         j.month_mut("2026-11").unwrap();
         j.save_dirty().unwrap();
-        assert!(fs::read_to_string(d.join("profile.json")).unwrap().contains("\"format\": 1"));
-        assert!(fs::read_to_string(d.join("2026-11.json")).unwrap().contains("\"format\": 2"));
-        assert_eq!((PROFILE_FORMAT, JOURNAL_FORMAT), (1, 2));
-        fs::write(d.join("profile.json"), r#"{"format": 2}"#).unwrap();
+        assert!(fs::read_to_string(d.join("profile.json")).unwrap().contains("\"format\": 2"));
+        assert!(fs::read_to_string(d.join("2026-11.json")).unwrap().contains("\"format\": 3"));
+        assert_eq!((PROFILE_FORMAT, JOURNAL_FORMAT), (2, 3));
+        fs::write(d.join("profile.json"), r#"{"format": 3}"#).unwrap();
         assert_eq!(Journal::open(d.clone()).profile_mut().err(), Some(storage::READ_ONLY.to_string()));
+        let _ = fs::remove_dir_all(&d);
+    }
+
+    const FORMAT_2: &str = r#"{"format": 2, "month": "2026-11", "entries": [{"uid": "u1", "day": "2026-11-13", "name": "Soup"}]}"#;
+
+    #[test]
+    fn format_2_month_gains_exercise_and_body_after_a_history_copy() {
+        let d = tdir("fmt2");
+        fs::write(d.join("2026-11.json"), FORMAT_2).unwrap();
+        let mut j = Journal::open(d.clone());
+        j.last_snapshot.insert("2026-11".into(), now_secs()); // inside the 6 h window: the copy is still made
+        let m = j.month_mut("2026-11").unwrap();
+        m.exercise.push(ExerciseEntry { uid: "x1".into(), day: "2026-11-13".into(), name: "Walk".into(), minutes: 30.0, est_kcal: Some(90.0), ..Default::default() });
+        m.body.push(BodyEntry { uid: "b1".into(), day: "2026-11-13".into(), measure: "weight".into(), value: 80.0, ..Default::default() });
+        j.save_dirty().unwrap();
+        let h = history_files(&d);
+        assert_eq!(h.len(), 1);
+        assert_eq!(fs::read(&h[0]).unwrap(), FORMAT_2.as_bytes(), "exactly the format-2 bytes");
+        let back = Journal::open(d.clone()).month("2026-11").unwrap().clone();
+        assert_eq!((back.entries.len(), back.exercise.len(), back.body.len(), back.format), (1, 1, 1, 3));
+        assert_eq!(back.exercise[0].est_kcal, Some(90.0));
+        assert!(storage::newer_than(fs::read_to_string(d.join("2026-11.json")).unwrap().as_bytes(), 2).is_some(), "a format-2 build opens it read-only");
+        let _ = fs::remove_dir_all(&d);
+    }
+
+    #[test]
+    fn month_without_new_records_has_no_new_keys() {
+        let d = tdir("nonew");
+        let mut j = Journal::open(d.clone());
+        j.month_mut("2026-11").unwrap().entries.push(entry("Soup"));
+        j.save_dirty().unwrap();
+        let text = fs::read_to_string(d.join("2026-11.json")).unwrap();
+        assert!(!text.contains("exercise") && !text.contains("body"), "{text}");
+        let _ = fs::remove_dir_all(&d);
+    }
+
+    #[test]
+    fn profile_read_never_dirties_it() {
+        let d = tdir("profile-read");
+        let mut j = Journal::open(d.clone());
+        assert_eq!(j.profile().unwrap(), &Profile::default());
+        j.save_dirty().unwrap();
+        assert!(!d.join("profile.json").exists(), "reading the profile writes nothing");
+        // a profile with nothing set writes only its format
+        j.profile_mut().unwrap();
+        j.save_dirty().unwrap();
+        assert_eq!(fs::read_to_string(d.join("profile.json")).unwrap().split_whitespace().collect::<String>(), r#"{"format":2}"#);
+        // a format-1 profile is read without a rewrite, and its first rewrite copies the old bytes
+        let old = r#"{"format": 1}"#;
+        fs::write(d.join("profile.json"), old).unwrap();
+        let mut k = Journal::open(d.clone());
+        k.profile().unwrap();
+        k.save_dirty().unwrap();
+        assert_eq!(fs::read(d.join("profile.json")).unwrap(), old.as_bytes());
+        assert!(history_files(&d).is_empty());
+        k.profile_mut().unwrap().height_cm = Some(180.0);
+        k.save_dirty().unwrap();
+        let h = history_files(&d);
+        assert_eq!((h.len(), fs::read(&h[0]).unwrap()), (1, old.as_bytes().to_vec()));
+        let text = fs::read_to_string(d.join("profile.json")).unwrap();
+        assert!(text.contains("\"format\": 2") && text.contains("180"), "{text}");
+        let _ = fs::remove_dir_all(&d);
+    }
+
+    #[test]
+    fn months_with_data_counts_unsaved_months() {
+        let d = tdir("withdata");
+        let mut j = Journal::open(d.clone());
+        j.month_mut("2026-10").unwrap().entries.push(entry("A"));
+        j.save_dirty().unwrap();
+        j.month_mut("2026-12").unwrap().entries.push(entry("B"));
+        assert_eq!(j.months_with_data(), ["2026-10", "2026-12"]);
         let _ = fs::remove_dir_all(&d);
     }
 
