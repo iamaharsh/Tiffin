@@ -1332,10 +1332,39 @@ pub fn targets_view(j: &mut Journal, today: &str) -> TargetsView {
     }
 }
 
+/// What a save did: `confirm` is the sentence to ask when a typed weight is far from the last weigh-in. Nothing
+/// is written until the person says yes (D-21).
+#[derive(Clone, Serialize, Debug, PartialEq, Default)]
+pub struct Saved {
+    pub confirm: Option<String>,
+}
+
+/// The least the trend weight must have moved from the weight the target was built on, in kg, for an update to be offered (D-07).
+pub const DRIFT_MIN_KG: f64 = 2.0;
+/// The same as a share of that weight; the larger of the two applies.
+pub const DRIFT_MIN_SHARE: f64 = 0.025;
+/// The least the recomputed target must differ, in kcal.
+pub const DRIFT_MIN_KCAL: i32 = 25;
+
+/// A change in weight, "2.1 kg" or "22 lb": one decimal, no trailing zero.
+pub fn mass_change_text(kg: f64, unit: MassUnit) -> String {
+    format!("{} {}", trimmed(in_unit(kg.abs(), unit), 1), unit_word(unit))
+}
+
+/// An update to the calorie target, offered when the trend weight has moved. Reads only.
+pub fn drift(_j: &mut Journal, _today: &str) -> Option<Drift> {
+    None
+}
+
+/// Write the offered update as a new target effective `today`. The only writer a drift ever has.
+pub fn accept_update(_j: &mut Journal, _today: &str, _now: u64) -> Result<i32, String> {
+    Err("There's no update to make.".into())
+}
+
 /// Save a draft: the body details and unit choices, one target effective `today` (a second save the same day
 /// replaces that day's record, earlier records are untouched), and, when a weight was typed, today's weigh-in.
 /// Nothing is written when anything is wrong; the first problem's sentence comes back.
-pub fn save(j: &mut Journal, d: &TargetsDraft, today: &str, now: u64) -> Result<(), String> {
+pub fn save(j: &mut Journal, d: &TargetsDraft, today: &str, now: u64, _confirmed: bool) -> Result<Saved, String> {
     let w = work(j, d, today);
     let Some(set) = w.set.filter(|_| w.result.can_save) else {
         return Err(w.result.problems.first().map_or_else(|| "Nothing to save yet.".to_string(), |p| p.text.clone()));
@@ -1354,7 +1383,7 @@ pub fn save(j: &mut Journal, d: &TargetsDraft, today: &str, now: u64) -> Result<
         let kg = w.weight_kg.ok_or("Enter your weight.")?;
         body::set_value(j, today, today, "weight", kg, now)?;
     }
-    Ok(())
+    Ok(Saved { confirm: None })
 }
 
 #[cfg(test)]
@@ -1885,7 +1914,7 @@ mod tests {
         assert!(bytes_of(&d).is_empty(), "nothing on disk after a preview of a fresh journal");
 
         // and over saved files: every byte stays
-        save(&mut j, &draft(), TODAY, 10).unwrap();
+        save(&mut j, &draft(), TODAY, 10, false).unwrap();
         j.save_dirty().unwrap();
         let before = bytes_of(&d);
         let mut other = draft();
@@ -1904,7 +1933,7 @@ mod tests {
     fn save_writes_the_details_one_dated_target_and_todays_weigh_in() {
         let d = tdir("save");
         let mut j = Journal::open(d.clone());
-        save(&mut j, &draft(), TODAY, 10).unwrap();
+        save(&mut j, &draft(), TODAY, 10, false).unwrap();
         j.save_dirty().unwrap();
         let mut fresh = Journal::open(d.clone());
         let p = fresh.profile().unwrap().clone();
@@ -1921,8 +1950,8 @@ mod tests {
         let mut lose = draft();
         lose.goal = GoalKind::Lose;
         lose.rate = MassInput { value: Some(0.5), unit: MassUnit::Kg };
-        save(&mut earlier, &lose, TODAY, 11).unwrap();
-        save(&mut earlier, &lose, TODAY, 12).unwrap();
+        save(&mut earlier, &lose, TODAY, 11, false).unwrap();
+        save(&mut earlier, &lose, TODAY, 12, false).unwrap();
         let t = &earlier.profile().unwrap().targets;
         assert_eq!(t.iter().map(|x| (x.effective_from.as_str(), x.kcal)).collect::<Vec<_>>(), [("2026-11-01", 2000), (TODAY, 1925)]);
         assert_eq!(weights(&mut earlier).len(), 1, "the same day's weigh-in is replaced, not added");
@@ -1932,7 +1961,7 @@ mod tests {
         let mut j2 = Journal::open(d2.clone());
         let mut no_sex = draft();
         no_sex.sex = None;
-        assert_eq!(save(&mut j2, &no_sex, TODAY, 1), Err("Enter your sex.".into()));
+        assert_eq!(save(&mut j2, &no_sex, TODAY, 1, false), Err("Enter your sex.".into()));
         j2.save_dirty().unwrap();
         assert!(bytes_of(&d2).is_empty());
         for x in [&d, &d2] {
@@ -1954,24 +1983,24 @@ mod tests {
         let mut dr = draft();
         dr.height.cm = Some(180.3);
         dr.rate = MassInput { value: Some(1.1), unit: MassUnit::Lb };
-        save(&mut j, &dr, TODAY, 1).unwrap();
+        save(&mut j, &dr, TODAY, 1, false).unwrap();
         let p = j.profile().unwrap();
         assert_eq!((p.height_cm, p.rate_kg_week), (Some(180.34), 0.5), "shown rounded, saved unrounded");
         dr.height.cm = Some(181.0);
         dr.rate.value = Some(1.5);
-        save(&mut j, &dr, TODAY, 2).unwrap();
+        save(&mut j, &dr, TODAY, 2, false).unwrap();
         let p = j.profile().unwrap();
         assert_eq!(p.height_cm, Some(181.0));
         assert!((p.rate_kg_week - 1.5 * KG_PER_LB).abs() < 1e-12);
         // a protein figure shown in g per lb and left alone stays its g per kg
         let mut with_per_kg = draft();
         with_per_kg.macros = MacroSpec { protein: MacroMode::PerKg(2.0), carbs: MacroMode::Rest, fat: MacroMode::Percent(30.0) };
-        save(&mut j, &with_per_kg, TODAY, 3).unwrap();
+        save(&mut j, &with_per_kg, TODAY, 3, false).unwrap();
         let mut again = draft();
         again.weight_edited = false;
         again.macros = MacroSpec { protein: MacroMode::PerKg(0.9), carbs: MacroMode::Rest, fat: MacroMode::Percent(30.0) };
         again.per_kg_unit = MassUnit::Lb;
-        save(&mut j, &again, TODAY, 4).unwrap();
+        save(&mut j, &again, TODAY, 4, false).unwrap();
         assert_eq!(j.profile().unwrap().targets[0].macros.protein, MacroMode::PerKg(2.0));
         let _ = fs::remove_dir_all(&d);
     }
@@ -1986,7 +2015,7 @@ mod tests {
         dr.weight.value = None;
         let r = preview(&mut j, &dr, TODAY);
         assert_eq!(r.weight_basis_text.as_deref(), Some("This target uses 79.0 kg (latest weigh-in)."));
-        save(&mut j, &dr, TODAY, 2).unwrap();
+        save(&mut j, &dr, TODAY, 2, false).unwrap();
         assert_eq!(weights(&mut j), [("2026-11-10".to_string(), 79.0)]);
         assert_eq!(j.profile().unwrap().targets[0].basis_weight_kg, Some(79.0));
         let _ = fs::remove_dir_all(&d);
@@ -2004,7 +2033,7 @@ mod tests {
         assert_eq!(r.kcal, Some(1307), "0.8 x resting energy (1,634) is above the 1,200 floor for this body");
         assert_eq!(r.adjustments.len(), 1);
         assert!(r.calculated_text.as_deref().is_some_and(|t| t.starts_with("Calculated for you: ")));
-        save(&mut j, &dr, TODAY, 1).unwrap();
+        save(&mut j, &dr, TODAY, 1, false).unwrap();
         let t = j.profile().unwrap().targets[0].clone();
         assert_eq!((t.kcal, t.manual_kcal), (1307, Some(1000)));
         assert!(t.calculated_kcal.is_some(), "the calculated number is kept for reference");
@@ -2035,7 +2064,7 @@ mod tests {
         let r = preview(&mut j, &dr, TODAY);
         assert!(!r.can_save);
         assert!(r.problems.iter().any(|p| p.text == UNDER_18), "{:?}", r.problems);
-        assert_eq!(save(&mut j, &dr, TODAY, 1), Err(UNDER_18.into()));
+        assert_eq!(save(&mut j, &dr, TODAY, 1, false), Err(UNDER_18.into()));
         assert!(j.profile().unwrap().targets.is_empty());
 
         dr.source = TargetSource::Manual;
@@ -2044,7 +2073,7 @@ mod tests {
         assert!(r.can_save, "{:?}", r.problems);
         assert_eq!(r.adjustments.iter().map(|a| (a.kind, a.reason.as_str())).next(), Some((AdjustKind::Age, UNDER_18)));
         assert_eq!(r.adjustments.iter().map(|a| a.kind).collect::<Vec<_>>(), [AdjustKind::Age, AdjustKind::Manual]);
-        save(&mut j, &dr, TODAY, 2).unwrap();
+        save(&mut j, &dr, TODAY, 2, false).unwrap();
         let t = &j.profile().unwrap().targets[0];
         assert_eq!((t.kcal, t.manual_kcal), (1200, Some(1000)));
         let _ = fs::remove_dir_all(&d);
@@ -2066,6 +2095,116 @@ mod tests {
     }
 
     #[test]
+    fn save_asks_once_for_an_implausible_weight() {
+        let d = tdir("ask");
+        let mut j = Journal::open(d.clone());
+        body::set_value(&mut j, "2026-11-10", TODAY, "weight", 150.0, 1).unwrap();
+        j.save_dirty().unwrap();
+        let before = bytes_of(&d);
+        let r = save(&mut j, &draft(), TODAY, 2, false).unwrap(); // 80 kg typed, 70 kg below the last weigh-in
+        assert_eq!(r.confirm.as_deref(), Some("That's 70 kg less than your last weigh-in. Save anyway?"));
+        j.save_dirty().unwrap();
+        assert_eq!(bytes_of(&d), before, "nothing written on the first press");
+        assert!(j.profile().unwrap().targets.is_empty());
+        // the same draft with the answer yes saves the weigh-in and the target
+        let r = save(&mut j, &draft(), TODAY, 3, true).unwrap();
+        assert_eq!(r.confirm, None);
+        assert_eq!(weights(&mut j), [("2026-11-10".to_string(), 150.0), (TODAY.to_string(), 80.0)]);
+        assert_eq!(j.profile().unwrap().targets.len(), 1);
+        // exactly at max(2 kg, 5%) saves without asking; just past it asks
+        let mut e = Journal::open(tdir("ask-edge"));
+        body::set_value(&mut e, "2026-11-10", TODAY, "weight", 80.0, 1).unwrap();
+        let mut at = draft();
+        at.weight.value = Some(84.0);
+        assert_eq!(save(&mut e, &at, TODAY, 2, false).unwrap().confirm, None);
+        let mut past = draft();
+        past.weight.value = Some(84.1);
+        assert!(save(&mut e, &past, "2026-11-18", 3, false).unwrap().confirm.is_some());
+        // impossible values are refused outright, with or without the answer
+        for bad in [0.0, -5.0, 500.1] {
+            let mut x = draft();
+            x.weight.value = Some(bad);
+            assert!(save(&mut e, &x, "2026-11-19", 4, true).is_err(), "{bad}");
+        }
+        assert_eq!(weights(&mut e).len(), 2, "only the two that were accepted");
+        let _ = fs::remove_dir_all(&d);
+        let _ = fs::remove_dir_all(std::env::temp_dir().join(format!("rb-goals-ask-edge-{}", std::process::id())));
+    }
+
+    /// A target built on a typed 82 kg on 2026-11-01, then daily weigh-ins at `kg` up to `last` (a day in November).
+    fn drifting(dir: &std::path::Path, kg: f64, last: u32) -> Journal {
+        let mut j = Journal::open(dir.to_path_buf());
+        let mut dr = draft();
+        dr.weight.value = Some(82.0);
+        save(&mut j, &dr, "2026-11-01", 1, false).unwrap();
+        for day in 2..=last {
+            body::set_value(&mut j, &format!("2026-11-{day:02}"), "2026-11-30", "weight", kg, 1).unwrap();
+        }
+        j
+    }
+
+    #[test]
+    fn drift_is_offered_never_applied() {
+        let d = tdir("drift");
+        let mut j = drifting(&d, 78.0, 15); // 14 days at 78 kg: the trend is about 78.9
+        j.save_dirty().unwrap();
+        let profile_before = fs::read(d.join("profile.json")).unwrap();
+        let basis = body::weight_basis(&mut j, "2026-11-15").unwrap();
+        assert!(basis.trend && (basis.kg - 78.915).abs() < 0.01, "{basis:?}");
+        let offer = drift(&mut j, "2026-11-15").expect("a drift of about 3.1 kg is offered");
+        let want = compute(j.profile().unwrap(), Some(basis.kg), "2026-11-15").unwrap().kcal;
+        assert_eq!(offer.kcal, want);
+        assert_eq!(offer.text, format!("Your trend weight is {} lower. Update target to {} kcal?", mass_change_text(82.0 - basis.kg, MassUnit::Kg), kcal_text(want)));
+        assert!(offer.text.starts_with("Your trend weight is 3.1 kg lower."), "{}", offer.text);
+        // the view carries it, and looking changes nothing
+        assert_eq!(targets_view(&mut j, "2026-11-15").drift, Some(offer));
+        j.save_dirty().unwrap();
+        assert_eq!(fs::read(d.join("profile.json")).unwrap(), profile_before);
+        assert_eq!(j.profile().unwrap().targets.iter().map(|t| t.kcal).collect::<Vec<_>>(), [2475]);
+
+        // under 2 kg (and under 2.5%): no offer
+        let small = tdir("drift-small");
+        let mut j = drifting(&small, 81.0, 15);
+        assert_eq!(drift(&mut j, "2026-11-15"), None);
+        // before there is a trend (four weigh-ins), no offer
+        let few = tdir("drift-few");
+        let mut j = drifting(&few, 70.0, 4);
+        assert!(!body::weight_basis(&mut j, "2026-11-04").unwrap().trend);
+        assert_eq!(drift(&mut j, "2026-11-04"), None);
+        // a number the person chose is never second-guessed
+        let manual = tdir("drift-manual");
+        let mut j = drifting(&manual, 78.0, 15);
+        j.profile_mut().unwrap().targets[0].manual_kcal = Some(2400);
+        assert_eq!(drift(&mut j, "2026-11-15"), None);
+        for x in [&d, &small, &few, &manual] {
+            let _ = fs::remove_dir_all(x);
+        }
+    }
+
+    #[test]
+    fn accept_update_dates_a_new_target() {
+        let d = tdir("accept");
+        let mut j = drifting(&d, 78.0, 15);
+        assert_eq!(accept_update(&mut j, "2026-11-06", 5), Err("There's no update to make.".into()), "a trend of about 80.4 is under the threshold");
+        let offer = drift(&mut j, "2026-11-15").unwrap();
+        let old = j.profile().unwrap().targets[0].clone();
+        assert_eq!(accept_update(&mut j, "2026-11-20", 6), Ok(offer.kcal), "accepted on a later day, with the weigh-ins as of then");
+        let p = j.profile().unwrap().clone();
+        assert_eq!(p.targets.len(), 2);
+        let new = &p.targets[1];
+        assert_eq!((new.effective_from.as_str(), new.kcal, new.calculated_kcal), ("2026-11-20", offer.kcal, Some(offer.kcal)));
+        assert!(new.basis_weight_kg.is_some_and(|w| w < 79.0 && w > 78.0), "{:?}", new.basis_weight_kg);
+        assert_eq!((&new.macros, &new.templates, new.week, new.addback_pct), (&old.macros, &old.templates, old.week, old.addback_pct));
+        // an earlier day keeps the old number
+        assert_eq!(day_target(target_for_day(&p.targets, "2026-11-19").unwrap(), "2026-11-19", None).unwrap().kcal, 2475);
+        assert_eq!(target_for_day(&p.targets, "2026-11-20").map(|t| t.kcal), Some(offer.kcal));
+        // the update is used up: nothing more to offer
+        assert_eq!(drift(&mut j, "2026-11-20"), None);
+        assert_eq!(accept_update(&mut j, "2026-11-20", 7), Err("There's no update to make.".into()));
+        let _ = fs::remove_dir_all(&d);
+    }
+
+    #[test]
     fn the_view_opens_on_what_is_saved() {
         let d = tdir("view");
         let mut j = Journal::open(d.clone());
@@ -2075,8 +2214,8 @@ mod tests {
         let mut dr = draft();
         dr.templates = vec![Template { id: 1, name: "Training".into(), kcal_offset: 300, macros: MacroSpec::default() }];
         dr.week = [Some(1), None, None, None, None, None, None]; // Monday
-        save(&mut j, &dr, "2026-11-10", 1).unwrap();
-        save(&mut j, &dr, TODAY, 2).unwrap();
+        save(&mut j, &dr, "2026-11-10", 1, false).unwrap();
+        save(&mut j, &dr, TODAY, 2, false).unwrap();
         let v = targets_view(&mut j, TODAY);
         assert!(v.has_target);
         assert_eq!(v.in_use_text.as_deref(), Some("In use from today."));

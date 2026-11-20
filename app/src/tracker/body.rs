@@ -3,6 +3,7 @@
 
 use crate::tracker::day::Day;
 use crate::tracker::diary;
+use crate::tracker::goals;
 use crate::tracker::journal::{BodyEntry, Journal};
 use serde::{Deserialize, Serialize};
 
@@ -135,6 +136,39 @@ pub fn weight_basis(j: &mut Journal, day: &str) -> Option<WeightBasis> {
     None
 }
 
+/// Weigh-ins in the last [`TREND_WINDOW_DAYS`] days it takes before the formula uses the trend (D-06).
+pub const TREND_MIN_WEIGH_INS: usize = 5;
+/// The window those weigh-ins must fall in, ending on the day judged.
+pub const TREND_WINDOW_DAYS: i32 = 28;
+
+/// Every live weigh-in on or before `upto`: (day number, kg), ascending, one per day.
+pub fn weight_points(_j: &mut Journal, _upto: &str) -> Vec<(i32, f64)> {
+    vec![]
+}
+
+/// The smoothed weight at each point.
+pub fn trend(_points: &[(i32, f64)]) -> Vec<(i32, f64)> {
+    vec![]
+}
+
+/// What the body log says about a typed weight.
+#[derive(Clone, Debug, PartialEq)]
+pub enum WeightCheck {
+    Ok,
+    /// Far from the last weigh-in: ask once, with this sentence.
+    Confirm(String),
+    Refused(String),
+}
+
+pub fn check_weight(_previous_kg: Option<f64>, _new_kg: f64, _unit: goals::MassUnit) -> WeightCheck {
+    WeightCheck::Ok
+}
+
+/// The latest live weigh-in before `day`.
+pub fn previous_weight(_j: &mut Journal, _day: &str) -> Option<f64> {
+    None
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -201,6 +235,83 @@ mod tests {
         assert_eq!(put(TODAY, "body_fat", 99.9), Ok(()));
         assert_eq!(put(TODAY, "nope", 1.0), Err(NO_MEASURE.into()));
         assert!(put("2026-02-30", "weight", 80.0).unwrap_err().contains("isn't a valid date"));
+        let _ = fs::remove_dir_all(&d);
+    }
+
+    fn near(a: f64, b: f64) -> bool {
+        (a - b).abs() < 1e-9
+    }
+
+    #[test]
+    fn trend_ewma() {
+        assert_eq!(trend(&[(0, 80.0)]), vec![(0, 80.0)]);
+        assert_eq!(trend(&[]), vec![]);
+        let t = trend(&[(0, 80.0), (1, 81.0)]);
+        assert!(near(t[1].1, 80.1), "{t:?}");
+        // a gap of three days weighs the new reading by 1 - 0.9^3 = 0.271
+        let t = trend(&[(0, 80.0), (3, 81.0)]);
+        assert!(near(t[1].1, 80.271), "{t:?}");
+        assert_eq!(t.iter().map(|p| p.0).collect::<Vec<_>>(), [0, 3]);
+    }
+
+    #[test]
+    fn weight_basis_uses_trend_once_there_are_enough() {
+        let d = tdir("trend");
+        let mut j = Journal::open(d.clone());
+        // logged out of order, across the 4th and the 1st
+        for (day, kg) in [("2026-11-03", 81.0), ("2026-11-01", 80.0), ("2026-11-04", 81.5), ("2026-11-02", 80.5)] {
+            set_value(&mut j, day, "2026-11-30", "weight", kg, 1).unwrap();
+        }
+        assert_eq!(weight_points(&mut j, "2026-11-30").iter().map(|p| p.1).collect::<Vec<_>>(), [80.0, 80.5, 81.0, 81.5], "ascending, one per day");
+        let b = weight_basis(&mut j, "2026-11-30").unwrap();
+        assert_eq!((b.kg, b.trend, b.day.as_str()), (81.5, false, "2026-11-04"), "four weigh-ins: the latest one");
+        set_value(&mut j, "2026-11-05", "2026-11-30", "weight", 82.0, 1).unwrap();
+        let b = weight_basis(&mut j, "2026-11-30").unwrap();
+        assert!(b.trend && near(b.kg, 80.45245), "{b:?}");
+        assert_eq!(b.day, "2026-11-05");
+        // weigh-ins after the day are ignored: on the 4th there were only four
+        let b = weight_basis(&mut j, "2026-11-04").unwrap();
+        assert_eq!((b.kg, b.trend), (81.5, false));
+        // five weigh-ins spread over more than 28 days are not a trend
+        let far = tdir("trend-far");
+        let mut k = Journal::open(far.clone());
+        for (day, kg) in [("2026-09-01", 90.0), ("2026-09-20", 89.0), ("2026-10-10", 88.0), ("2026-10-30", 87.0), ("2026-11-17", 86.0)] {
+            set_value(&mut k, day, "2026-11-30", "weight", kg, 1).unwrap();
+        }
+        let b = weight_basis(&mut k, "2026-11-17").unwrap();
+        assert_eq!((b.kg, b.trend), (86.0, false));
+        let _ = fs::remove_dir_all(&d);
+        let _ = fs::remove_dir_all(&far);
+    }
+
+    #[test]
+    fn check_weight_asks_once() {
+        use goals::MassUnit::{Kg, Lb};
+        let ask = |prev: Option<f64>, new: f64| check_weight(prev, new, Kg);
+        assert_eq!(ask(Some(80.0), 84.1), WeightCheck::Confirm("That's 4.1 kg more than your last weigh-in. Save anyway?".into()));
+        assert_eq!(ask(Some(80.0), 84.0), WeightCheck::Ok, "exactly at max(2 kg, 5%) does not ask");
+        assert_eq!(ask(Some(80.0), 75.9), WeightCheck::Confirm("That's 4.1 kg less than your last weigh-in. Save anyway?".into()));
+        assert_eq!(ask(Some(80.0), 82.0), WeightCheck::Ok);
+        assert_eq!(ask(Some(150.0), 157.0), WeightCheck::Ok, "5% of 150 is 7.5");
+        assert_eq!(ask(Some(150.0), 157.6), WeightCheck::Confirm("That's 7.6 kg more than your last weigh-in. Save anyway?".into()));
+        assert_eq!(ask(None, 70.0), WeightCheck::Ok);
+        for bad in [0.0, -3.0, 500.1, f64::NAN, f64::INFINITY] {
+            assert_eq!(ask(Some(80.0), bad), WeightCheck::Refused(BAD_MASS.into()), "{bad}");
+        }
+        assert_eq!(ask(None, 500.0), WeightCheck::Ok);
+        // the sentence is in the person's unit
+        assert_eq!(check_weight(Some(80.0), 90.0, Lb), WeightCheck::Confirm("That's 22 lb more than your last weigh-in. Save anyway?".into()));
+    }
+
+    #[test]
+    fn the_previous_weigh_in_is_the_one_before_the_day() {
+        let d = tdir("previous");
+        let mut j = Journal::open(d.clone());
+        assert_eq!(previous_weight(&mut j, TODAY), None);
+        set_value(&mut j, "2026-11-10", TODAY, "weight", 80.0, 1).unwrap();
+        set_value(&mut j, TODAY, TODAY, "weight", 79.0, 2).unwrap();
+        assert_eq!(previous_weight(&mut j, TODAY), Some(80.0), "the entry on the day itself is the one being replaced");
+        assert_eq!(previous_weight(&mut j, "2026-11-10"), None);
         let _ = fs::remove_dir_all(&d);
     }
 
