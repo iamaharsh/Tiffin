@@ -221,7 +221,7 @@ pub const SWINGS_NOTE: &str = "Daily swings of a kilo or two are normal. The tre
 const FEW_FOR_RATE: &str = "Log a few more to see a rate.";
 
 /// The unit a typed number is in. It must fit the measure's kind: kg or lb for a mass, cm or in for a length, none for the rest.
-#[derive(Clone, Copy, Deserialize, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Serialize, Deserialize, Debug, PartialEq, Eq)]
 #[serde(rename_all = "snake_case")]
 pub enum UnitIn {
     Kg,
@@ -506,12 +506,31 @@ pub struct Column {
     pub unit_text: &'static str,
 }
 
-/// One day of the measurement table: a cell per column, None for a measure not logged that day.
+/// A stored value as a number in the person's unit at full precision, for a dialog to prefill from. The cell text is rounded to 0.1;
+/// editing from that text would round what was logged, so edits start from this number and its unit instead.
+#[derive(Clone, Serialize, Debug, PartialEq)]
+pub struct CellValue {
+    pub value: f64,
+    pub unit: UnitIn,
+}
+
+/// One day of the measurement table: a cell per column, None for a measure not logged that day. `values` lines up with `cells`.
 #[derive(Clone, Serialize, Debug, PartialEq)]
 pub struct Row {
     pub day: String,
     pub date_text: String,
     pub cells: Vec<Option<String>>,
+    pub values: Vec<Option<CellValue>>,
+}
+
+/// A stored value in the person's unit, with the `UnitIn` that sends it back unchanged.
+fn cell_value(kind: MeasureKind, v: f64, u: &UnitChoice) -> CellValue {
+    match kind {
+        MeasureKind::Mass => CellValue { value: goals::in_unit(v, u.weight), unit: if u.weight == MassUnit::Lb { UnitIn::Lb } else { UnitIn::Kg } },
+        MeasureKind::Length if u.height == HeightUnit::FtIn => CellValue { value: v / goals::CM_PER_IN, unit: UnitIn::In },
+        MeasureKind::Length => CellValue { value: v, unit: UnitIn::Cm },
+        MeasureKind::Percent | MeasureKind::Number => CellValue { value: v, unit: UnitIn::None },
+    }
 }
 
 /// One weigh-in day on the chart, in the person's unit. Days without a weigh-in have no point (nothing is interpolated).
@@ -809,7 +828,8 @@ pub fn body_view(j: &mut Journal, range: BodyRange, today: &str) -> Result<BodyV
         .rev()
         .filter_map(|(n, vals)| {
             let cells: Vec<Option<String>> = shown.iter().map(|m| vals.get(m.id.as_str()).map(|(_, v)| value_text(m.kind, *v, &units))).collect();
-            cells.iter().any(Option::is_some).then(|| Row { day: day_key(*n), date_text: date_long(*n, this_year), cells })
+            let values = shown.iter().map(|m| vals.get(m.id.as_str()).map(|(_, v)| cell_value(m.kind, *v, &units))).collect();
+            cells.iter().any(Option::is_some).then(|| Row { day: day_key(*n), date_text: date_long(*n, this_year), cells, values })
         })
         .collect();
 
@@ -1070,6 +1090,34 @@ mod tests {
         assert_eq!((v.rows[0].cells[1].as_deref(), v.rows[1].cells[1].clone()), (Some("84.0 cm"), None));
         // a range that ends before the older weigh-in leaves it out
         assert_eq!(body_view(&mut j, BodyRange::W2, "2026-12-30").unwrap().rows.len(), 0);
+        let _ = fs::remove_dir_all(&d);
+    }
+
+    #[test]
+    fn row_values_carry_the_stored_number_so_an_edit_never_rounds_it() {
+        let d = tdir("row-values");
+        let mut j = Journal::open(d.clone());
+        j.profile_mut().unwrap().units.weight = MassUnit::Lb;
+        // 174.04 lb reads "174.0 lb" in the cell, but the number the dialog prefills from keeps its precision
+        log(&mut j, TODAY, TODAY, "weight", 174.04, UnitIn::Lb, true, 1).unwrap();
+        log(&mut j, TODAY, TODAY, "waist", 84.37, UnitIn::Cm, false, 2).unwrap();
+        let v = body_view(&mut j, BodyRange::M3, TODAY).unwrap();
+        let row = &v.rows[0];
+        assert_eq!((row.cells[0].as_deref(), row.cells[1].as_deref()), (Some("174.0 lb"), Some("84.4 cm")));
+        assert_eq!(row.values.len(), row.cells.len());
+        let (w, c) = (row.values[0].as_ref().unwrap(), row.values[1].as_ref().unwrap());
+        assert_eq!((w.unit, c.unit), (UnitIn::Lb, UnitIn::Cm));
+        assert!((w.value - 174.04).abs() < 1e-9 && (c.value - 84.37).abs() < 1e-9, "{} {}", w.value, c.value);
+        // saving the prefilled numbers back leaves the stored values where they were
+        let stored = |j: &mut Journal, m: &str| j.month("2026-11").unwrap().body.iter().find(|e| e.measure == m && e.deleted_at.is_none()).unwrap().value;
+        let (kg0, cm0) = (stored(&mut j, "weight"), stored(&mut j, "waist"));
+        let set = [DayValue { measure: "weight".into(), value: Some(w.value), unit: w.unit }, DayValue { measure: "waist".into(), value: Some(c.value), unit: c.unit }];
+        set_day(&mut j, TODAY, TODAY, &set, true, 3).unwrap();
+        assert!((stored(&mut j, "weight") - kg0).abs() < 1e-9 && (stored(&mut j, "waist") - cm0).abs() < 1e-9);
+        // a day without the measure has no number either
+        log(&mut j, "2026-11-10", TODAY, "weight", 180.0, UnitIn::Lb, true, 4).unwrap();
+        let v = body_view(&mut j, BodyRange::M3, TODAY).unwrap();
+        assert!(v.rows[1].cells[1].is_none() && v.rows[1].values[1].is_none());
         let _ = fs::remove_dir_all(&d);
     }
 
