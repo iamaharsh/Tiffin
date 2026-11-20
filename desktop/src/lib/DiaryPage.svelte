@@ -8,8 +8,9 @@
   import Menu, { type MenuItem } from './Menu.svelte';
   import Meter from './Meter.svelte';
   import AddExerciseDialog from './AddExerciseDialog.svelte';
+  import EditExerciseDialog from './EditExerciseDialog.svelte';
   import * as api from './api';
-  import type { DayView, EntryView, MacroGoal, MealType, Section, Totals } from './api';
+  import type { DayView, EntryView, ExerciseView, MacroGoal, MealType, Section, Totals } from './api';
 
   // One scrolling day: four meals, a summary bar that stays in view. The page does no nutrition
   // maths; every figure is printed as the crate returned it.
@@ -251,6 +252,14 @@
   }
   /** the button that opened Add Exercise, to give focus back to */
   let addingExercise: { opener: HTMLElement } | null = $state(null);
+  /** the workout whose Edit Exercise dialog is open, and the row to give focus back to */
+  let editingExercise: { entry: ExerciseView } | null = $state(null);
+  function closeEditExercise() {
+    const g = editingExercise;
+    editingExercise = null;
+    // a deleted workout's row is gone: fall back to the Add Exercise button
+    queueMicrotask(() => (document.querySelector<HTMLElement>(`[data-uid="${CSS.escape(g?.entry.uid ?? '')}"]`) ?? document.querySelector<HTMLElement>('[data-add="exercise"]'))?.focus());
+  }
   function closeAddExercise() {
     const back = addingExercise?.opener;
     addingExercise = null;
@@ -416,7 +425,7 @@
             <ul class="entries">
               {#each ex.entries as x (x.uid)}
                 <li>
-                  <button type="button" class="entry" data-uid={x.uid} onkeydown={(k) => { if (k.key === 'Delete') { k.preventDefault(); removeExercise(x.uid); } }}>
+                  <button type="button" class="entry" data-uid={x.uid} onclick={() => (editingExercise = { entry: x })} onkeydown={(k) => { if (k.key === 'Delete') { k.preventDefault(); removeExercise(x.uid); } }}>
                     <span class="l1">
                       <span class="name" title={x.name}>{x.name}</span>
                       <SourceTag tag={x.tag} />
@@ -467,6 +476,18 @@
       offer(`Logged ${n === 1 ? '1 planned meal' : `${n} planned meals`}`);
     }}
     {onerror}
+  />
+{/if}
+
+{#if editingExercise && view}
+  <EditExerciseDialog
+    {day}
+    {today}
+    entry={editingExercise.entry}
+    onclose={closeEditExercise}
+    onsaved={(v, message) => { show(v); offer(message); closeEditExercise(); }}
+    ondeleted={(v, name) => { show(v); offer(`Deleted ${name}`); closeEditExercise(); }}
+    onfailed={load}
   />
 {/if}
 

@@ -3,8 +3,9 @@
   import Dialog from './Dialog.svelte';
   import Icon from './Icon.svelte';
   import SourceTag from './SourceTag.svelte';
+  import NewActivityDialog from './NewActivityDialog.svelte';
   import * as api from './api';
-  import type { Activities, ActivityRef, ActivityRow, DayView, Estimate } from './api';
+  import type { Activities, ActivityRef, ActivityRow, CustomActivity, DayView, Estimate } from './api';
 
   // Add Exercise: search the activities (the table is compiled in, so there is nothing to wait for), pick one, give the minutes.
   // The crate returns every figure and sentence; this dialog prints them. The dialog stays open, so several workouts go in during one visit.
@@ -37,6 +38,8 @@
   let list: HTMLElement | undefined = $state();
   let bodyEl: HTMLElement | undefined = $state();
   let bodyW = $state(0);
+  /** the New Activity / Edit Activity dialog, nested over this one */
+  let editingActivity: { activity: CustomActivity | null } | null = $state(null);
   let busy = false;
   let seq = 0;
   let eseq = 0;
@@ -196,7 +199,7 @@
 </script>
 
 {#snippet rowItem(r: ActivityRow)}
-  <li>
+  <li class="ri">
     <button type="button" class="row" data-key={kid(r.key)} aria-current={open && kid(open.key) === kid(r.key) ? 'true' : undefined} onclick={() => choose(r)} onkeydown={rowKeys}>
       <span class="l1">
         <span class="title" title={r.text}>{r.text}</span>
@@ -204,6 +207,10 @@
       </span>
       <span class="l2 fine"><span>{r.heading}</span><span class="num">{r.met_text}</span></span>
     </button>
+    {#if r.custom && r.basis && 'custom' in r.key}
+      {@const uid = r.key.custom}
+      <button type="button" class="pencil" aria-label="Edit {r.text}" title="Edit {r.text}" onclick={() => { if (r.basis) editingActivity = { activity: { uid, name: r.text, basis: r.basis } }; }}><Icon name="pencil" size={16} /></button>
+    {/if}
   </li>
 {/snippet}
 
@@ -295,10 +302,26 @@
     <p class="notice" role="alert"><Icon name="warn" size={16} />{failure}</p>
   {/if}
   {#snippet actions()}
+    <button type="button" class="btn newact" onclick={() => (editingActivity = { activity: null })}>New Activity…</button>
     <button type="button" class="btn" onclick={onclose}>Done Adding</button>
     <button type="button" class="btn primary" aria-disabled={ready ? undefined : 'true'} onclick={add}>Add Exercise</button>
   {/snippet}
 </Dialog>
+
+{#if editingActivity}
+  <NewActivityDialog
+    activity={editingActivity.activity}
+    onclose={() => { editingActivity = null; queueMicrotask(() => box?.focus()); }}
+    onsaved={(uid) => { editingActivity = null; refresh({ custom: uid }); }}
+    ondeleted={async () => {
+      const gone = editingActivity?.activity?.uid;
+      editingActivity = null;
+      if (open && 'custom' in open.key && open.key.custom === gone) open = null;
+      await refresh();
+      box?.focus();
+    }}
+  />
+{/if}
 
 <style>
   .search { display: flex; flex-direction: column; flex: 1 1 480px; min-height: 480px; font-size: 14.5px; line-height: 1.45; color: var(--ink); }
@@ -325,9 +348,13 @@
   .sub { margin: 8px 0 4px; padding: 0 16px; font-size: 13px; color: var(--ink-3); }
   .none { margin: 8px 16px; }
   .rows { list-style: none; margin: 0; padding: 0; }
-  .row { display: flex; flex-direction: column; justify-content: center; gap: 4px; width: 100%; min-height: 56px; padding: 8px 16px; border-bottom: 1px solid var(--rule); text-align: left; }
-  .row:hover { background: var(--well); }
-  .row[aria-current='true'] { background: var(--accent-wash); }
+  .ri { display: flex; align-items: center; border-bottom: 1px solid var(--rule); }
+  .ri:hover { background: var(--well); }
+  .pencil { display: grid; place-items: center; flex: none; width: 32px; height: 32px; margin-right: 8px; border-radius: 9px; color: var(--accent-text); }
+  .pencil:hover { background: var(--accent-wash); }
+  .newact { margin-right: auto; }
+  .row { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 4px; width: 100%; min-height: 56px; padding: 8px 16px; text-align: left; }
+  .ri:has(.row[aria-current='true']) { background: var(--accent-wash); }
   .l1 { display: flex; align-items: center; gap: 8px; min-width: 0; }
   .title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
   .l2 { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
