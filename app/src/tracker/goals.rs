@@ -1,10 +1,13 @@
 //! The daily calorie target and macro goals, worked out from the profile and the body log. Every clamp lives
 //! here in the crate, never in a UI, so a later web or mobile build shows the same numbers and sentences.
 
+use crate::model;
 use crate::tracker::body;
 use crate::tracker::day::Day;
+use crate::tracker::diary;
 use crate::tracker::journal::Profile;
 use serde::{Deserialize, Serialize};
+use std::collections::BTreeSet;
 
 /// Sex for the resting-energy formula (the offset) and the lowest target.
 #[derive(Clone, Copy, Serialize, Deserialize, Debug, PartialEq, Eq)]
@@ -609,28 +612,156 @@ pub struct WeekRow {
     pub note: Option<String>,
 }
 
+const MACRO_NAMES: [&str; 3] = ["Protein", "Carbs", "Fat"];
+const KCAL_PER_G: [f64; 3] = [KCAL_PER_G_PROTEIN, KCAL_PER_G_CARBS, KCAL_PER_G_FAT];
+
+/// Turn a macro plan into grams, percent and kcal together at a day's calories (D-08, D-09). Grams stay put as
+/// the calories change; Percent follows them; Grams per kg (protein only) is worked out from `basis_kg`; Rest
+/// (carbs or fat, one of them) takes what the other two leave. Without a Rest the three shares must add up to
+/// 100 within 0.5. Every problem is tied to the macro it belongs to, and nothing missing or not a number is
+/// ever read as 0.
 pub fn resolve_macros(spec: &MacroSpec, kcal: i32, basis_kg: Option<f64>) -> MacroResult {
-    todo!("{spec:?} {kcal} {basis_kg:?}")
+    let modes = [spec.protein, spec.carbs, spec.fat];
+    let total = kcal.max(0) as f64;
+    let lower = |i: usize| MACRO_NAMES[i].to_lowercase();
+    let mut grams = [0.0f64; 3];
+    let mut bad: [Option<String>; 3] = [None, None, None];
+
+    for i in 0..3 {
+        let (value, allowed) = match modes[i] {
+            MacroMode::Grams(v) | MacroMode::Percent(v) => (Some(v), true),
+            MacroMode::PerKg(v) => (Some(v), i == 0),
+            MacroMode::Rest => (None, i != 0),
+        };
+        if !allowed {
+            bad[i] = Some(if i == 0 { "Protein can't fill the rest. Choose carbs or fat for that.".into() } else { "Grams per kg is only for protein.".to_string() });
+        } else if value.is_some_and(|v| !v.is_finite() || v < 0.0) {
+            bad[i] = Some(format!("Enter a number of 0 or more for {}.", lower(i)));
+        } else {
+            match modes[i] {
+                MacroMode::Grams(v) => grams[i] = v,
+                MacroMode::Percent(v) => grams[i] = total * v / 100.0 / KCAL_PER_G[i],
+                MacroMode::PerKg(per_kg) => match basis_kg.filter(|w| w.is_finite() && *w > 0.0) {
+                    Some(w) => grams[i] = per_kg * w,
+                    None => bad[i] = Some(BAD_WEIGHT_PER_KG.into()),
+                },
+                MacroMode::Rest => {}
+            }
+        }
+    }
+
+    let rests: Vec<usize> = (1..3).filter(|&i| modes[i] == MacroMode::Rest).collect();
+    if rests.len() == 2 {
+        for i in rests {
+            bad[i] = Some("Only one of carbs and fat can fill the rest.".into());
+        }
+    } else if let [r] = rests[..] {
+        let used: f64 = (0..3).filter(|&i| i != r).map(|i| grams[i] * KCAL_PER_G[i]).sum();
+        let left = total - used;
+        if left < -1e-9 {
+            let others: Vec<usize> = (0..3).filter(|&i| i != r).collect();
+            bad[r] = Some(format!("{} and {} already use more than {} kcal.", MACRO_NAMES[others[0]], lower(others[1]), kcal_text(kcal)));
+        } else {
+            grams[r] = left.max(0.0) / KCAL_PER_G[r];
+        }
+    }
+
+    let kcals: [f64; 3] = std::array::from_fn(|i| grams[i] * KCAL_PER_G[i]);
+    let pcts: [f64; 3] = std::array::from_fn(|i| if total > 0.0 { kcals[i] / total * 100.0 } else { 0.0 });
+    if total > 0.0 && bad.iter().all(Option::is_none) {
+        let sum: f64 = pcts.iter().sum();
+        if (sum - 100.0).abs() > 0.5 + 1e-9 {
+            let text = format!("Percentages add up to {}%. They need to add up to 100%.", trimmed(sum, 1));
+            bad[1] = Some(text.clone());
+            bad[2] = Some(text);
+        } else if pcts[2] < 20.0 - 1e-9 {
+            bad[2] = Some(FAT_UNDER_20.into());
+        }
+    }
+
+    let problems = (0..3).filter_map(|i| bad[i].clone().map(|text| Problem { field: lower(i), text })).collect();
+    let rows = std::array::from_fn(|i| MacroRow {
+        name: MACRO_NAMES[i],
+        grams: grams[i],
+        pct: pcts[i],
+        kcal: kcals[i],
+        readout: format!("{} g · {:.0}% · {} kcal", grams[i].round(), pcts[i], kcal_text(kcals[i].round() as i32)),
+        said: format!("{} g {}", grams[i].round(), lower(i)),
+        problem: bad[i].clone(),
+    });
+    MacroResult { rows, total_text: format!("Total {} kcal · {:.0}%", kcal_text(kcals.iter().sum::<f64>().round() as i32), pcts.iter().sum::<f64>()), problems }
+}
+
+/// One weekday of a record: its template (if the id still exists), the offset, and the day's number raised to the
+/// floor with the number before the raise.
+fn weekday_plan(set: &TargetSet, wd: usize) -> (Option<&Template>, i32, i32, Option<i32>) {
+    let t = set.week[wd].and_then(|id| set.templates.iter().find(|t| t.id == id));
+    let offset = t.map_or(0, |t| t.kcal_offset);
+    let raw = set.kcal + offset;
+    if raw < set.floor_kcal {
+        (t, set.floor_kcal, offset, Some(raw))
+    } else {
+        (t, raw, offset, None)
+    }
+}
+
+fn floor_note(kcal: i32) -> String {
+    FLOOR_DAY.replace("{floor}", &kcal_text(kcal))
 }
 
 /// The target for one day, read only from the dated record and the weight passed in, never from the journal,
 /// the live profile or today's weight (GOAL-06): `weight_kg` is the weight as of `day`.
 pub fn day_target(set: &TargetSet, day: &str, weight_kg: Option<f64>) -> Result<DayTarget, String> {
-    todo!("{set:?} {day} {weight_kg:?}")
+    let wd = model::weekday(diary::day_number(day)?) as usize;
+    let (t, kcal, offset, raised_from) = weekday_plan(set, wd);
+    let spec = t.map_or(set.macros, |t| t.macros);
+    Ok(DayTarget {
+        kcal,
+        template: t.map(|t| (t.id, t.name.clone())),
+        offset,
+        raised_from,
+        note: raised_from.map(|_| floor_note(kcal)),
+        macros: resolve_macros(&spec, kcal, weight_kg.or(set.basis_weight_kg)),
+    })
 }
 
-/// Monday first through Sunday.
+const WEEK_LABELS: [&str; 7] = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
+
+/// Monday first through Sunday, so the page does no index maths (`TargetSet.week` starts on Sunday).
 pub fn week_rows(set: &TargetSet) -> Vec<WeekRow> {
-    todo!("{set:?}")
+    (0..7)
+        .map(|i| {
+            let (t, kcal, _, raised_from) = weekday_plan(set, (i + 1) % 7);
+            WeekRow { label: WEEK_LABELS[i], template: t.map(|t| t.id), template_name: t.map(|t| t.name.clone()), kcal_text: format!("{} kcal", kcal_text(kcal)), note: raised_from.map(|_| floor_note(kcal)) }
+        })
+        .collect()
 }
 
 pub fn check_templates(t: &[Template]) -> Vec<Problem> {
-    todo!("{t:?}")
+    let mut out = vec![];
+    if t.len() > MAX_TEMPLATES {
+        out.push(problem("templates", format!("Tiffin keeps up to {MAX_TEMPLATES} templates.")));
+    }
+    let mut seen = BTreeSet::new();
+    for x in t {
+        if x.name.trim().is_empty() {
+            out.push(problem(&format!("template {} name", x.id), "Give the template a name.".into()));
+        }
+        if !(-MAX_OFFSET_KCAL..=MAX_OFFSET_KCAL).contains(&x.kcal_offset) {
+            out.push(problem(&format!("template {} offset", x.id), "Enter a change from -2,000 to 2,000 kcal.".into()));
+        }
+        if !seen.insert(x.id) {
+            out.push(problem("templates", format!("Two templates share the number {}.", x.id)));
+        }
+    }
+    out
 }
 
 /// Trim every name and cut it to the longest kept; run before a record is saved.
 pub fn clean_templates(t: &mut [Template]) {
-    todo!("{t:?}")
+    for x in t {
+        x.name = x.name.trim().chars().take(MAX_TEMPLATE_NAME).collect::<String>().trim_end().to_string();
+    }
 }
 
 /// The record in force on `day`: the one with the greatest `effective_from` on or before it. Dates compare as
