@@ -65,6 +65,11 @@
   --tile-meals: #8e5bd9;
   --tile-menus: #d6336c;
   --tile-diary: #0F9AB8;
+  --tile-targets: #4F5FD8;
+  --tile-body: #139585;
+  /* page-title inks for Targets and Body: the tile pulled toward the text colour, so the mix follows the theme */
+  --targets-ink: color-mix(in srgb, var(--tile-targets), var(--ink) 35%);
+  --body-ink: color-mix(in srgb, var(--tile-body), var(--ink) 35%);
 
   /* macros */
   --protein: #2f7de1;
