@@ -116,7 +116,7 @@ pub struct MacroSpec {
 
 impl Default for MacroSpec {
     fn default() -> Self {
-        MacroSpec { protein: MacroMode::Percent(20.0), carbs: MacroMode::Percent(50.0), fat: MacroMode::Percent(30.0) }
+        PRESETS[0].1
     }
 }
 
@@ -536,6 +536,103 @@ pub fn compute(p: &Profile, weight_kg: Option<f64>, today: &str) -> Result<Break
     })
 }
 
+pub const KCAL_PER_G_PROTEIN: f64 = 4.0;
+pub const KCAL_PER_G_CARBS: f64 = 4.0;
+pub const KCAL_PER_G_FAT: f64 = 9.0;
+
+/// Shown on a weekday whose number was raised to the floor.
+pub const FLOOR_DAY: &str = "Raised to {floor}, the lowest Tiffin sets.";
+pub const BAD_WEIGHT_PER_KG: &str = "Add a weight to set protein per kg.";
+pub const FAT_UNDER_20: &str = "Fat is under 20% of your calories. Set at least 20%.";
+/// The most templates a record holds, and the longest a template name is kept.
+pub const MAX_TEMPLATES: usize = 20;
+pub const MAX_TEMPLATE_NAME: usize = 40;
+/// The furthest a template can move a day from the base target, in kcal either way.
+pub const MAX_OFFSET_KCAL: i32 = 2000;
+
+const fn percent_plan(protein: f64, carbs: f64, fat: f64) -> MacroSpec {
+    MacroSpec { protein: MacroMode::Percent(protein), carbs: MacroMode::Percent(carbs), fat: MacroMode::Percent(fat) }
+}
+
+/// Starting points that fill the three macros as percent and lock nothing (D-10).
+pub const PRESETS: [(&str, MacroSpec); 4] = [
+    ("Balanced", percent_plan(20.0, 50.0, 30.0)),
+    ("High Protein", percent_plan(30.0, 40.0, 30.0)),
+    ("Low Carb", percent_plan(30.0, 20.0, 50.0)),
+    ("Keto", percent_plan(20.0, 5.0, 75.0)),
+];
+
+/// One macro, resolved to grams, percent and kcal together. The numbers are unrounded; the text is rounded once.
+#[derive(Clone, Serialize, Debug, PartialEq)]
+pub struct MacroRow {
+    pub name: &'static str,
+    pub grams: f64,
+    pub pct: f64,
+    pub kcal: f64,
+    /// "100 g · 20% · 400 kcal"
+    pub readout: String,
+    /// The screen-reader text, "100 g protein".
+    pub said: String,
+    pub problem: Option<String>,
+}
+
+/// The three macros for a day's calories: always Protein, Carbs, Fat.
+#[derive(Clone, Serialize, Debug, PartialEq)]
+pub struct MacroResult {
+    pub rows: [MacroRow; 3],
+    /// "Total 2,000 kcal · 100%"
+    pub total_text: String,
+    pub problems: Vec<Problem>,
+}
+
+/// What one day is judged against.
+#[derive(Clone, Serialize, Debug, PartialEq)]
+pub struct DayTarget {
+    pub kcal: i32,
+    /// The template in force that weekday: its id and name.
+    pub template: Option<(u32, String)>,
+    pub offset: i32,
+    /// The number before it was raised to the floor.
+    pub raised_from: Option<i32>,
+    pub note: Option<String>,
+    pub macros: MacroResult,
+}
+
+/// One weekday of the plan.
+#[derive(Clone, Serialize, Debug, PartialEq)]
+pub struct WeekRow {
+    pub label: &'static str,
+    pub template: Option<u32>,
+    pub template_name: Option<String>,
+    /// "2,400 kcal"
+    pub kcal_text: String,
+    pub note: Option<String>,
+}
+
+pub fn resolve_macros(spec: &MacroSpec, kcal: i32, basis_kg: Option<f64>) -> MacroResult {
+    todo!("{spec:?} {kcal} {basis_kg:?}")
+}
+
+/// The target for one day, read only from the dated record and the weight passed in, never from the journal,
+/// the live profile or today's weight (GOAL-06): `weight_kg` is the weight as of `day`.
+pub fn day_target(set: &TargetSet, day: &str, weight_kg: Option<f64>) -> Result<DayTarget, String> {
+    todo!("{set:?} {day} {weight_kg:?}")
+}
+
+/// Monday first through Sunday.
+pub fn week_rows(set: &TargetSet) -> Vec<WeekRow> {
+    todo!("{set:?}")
+}
+
+pub fn check_templates(t: &[Template]) -> Vec<Problem> {
+    todo!("{t:?}")
+}
+
+/// Trim every name and cut it to the longest kept; run before a record is saved.
+pub fn clean_templates(t: &mut [Template]) {
+    todo!("{t:?}")
+}
+
 /// The record in force on `day`: the one with the greatest `effective_from` on or before it. Dates compare as
 /// text (`YYYY-MM-DD`). A record whose date fails `Day::parse` (a hand-edited or restored file) is skipped, never fatal.
 pub fn target_for_day<'a>(targets: &'a [TargetSet], day: &str) -> Option<&'a TargetSet> {
@@ -837,6 +934,185 @@ mod tests {
             assert_eq!(v[2] + v[3], v[4], "maintenance + goal = target: {:?}", b.lines);
             assert_eq!((v[2], v[4]), (b.maintenance, b.kcal));
         }
+    }
+
+    fn plan(protein: MacroMode, carbs: MacroMode, fat: MacroMode) -> MacroSpec {
+        MacroSpec { protein, carbs, fat }
+    }
+
+    fn readouts(r: &MacroResult) -> Vec<&str> {
+        r.rows.iter().map(|x| x.readout.as_str()).collect()
+    }
+
+    #[test]
+    fn macros() {
+        let r = resolve_macros(&MacroSpec::default(), 2000, None);
+        assert_eq!(r.rows.iter().map(|x| x.name).collect::<Vec<_>>(), ["Protein", "Carbs", "Fat"]);
+        assert_eq!(readouts(&r), ["100 g · 20% · 400 kcal", "250 g · 50% · 1,000 kcal", "67 g · 30% · 600 kcal"]);
+        assert_eq!((r.total_text.as_str(), r.rows[0].said.as_str(), r.problems.len()), ("Total 2,000 kcal · 100%", "100 g protein", 0));
+        assert_eq!(TargetSet::default().macros, PRESETS[0].1, "a new plan starts from Balanced");
+        // percentages: 99.5 and 100.5 pass, 99.4 and 100.6 and 95 fail with the sum named
+        let split = |f: f64| resolve_macros(&plan(MacroMode::Percent(30.0), MacroMode::Percent(40.0), MacroMode::Percent(f)), 2000, None);
+        assert!(split(29.5).problems.is_empty() && split(30.5).problems.is_empty());
+        for (f, n) in [(25.0, "95"), (29.4, "99.4"), (30.6, "100.6")] {
+            let r = split(f);
+            let text = format!("Percentages add up to {n}%. They need to add up to 100%.");
+            assert_eq!(r.problems.iter().map(|p| (p.field.as_str(), p.text.as_str())).collect::<Vec<_>>(), [("carbs", text.as_str()), ("fat", text.as_str())], "{f}");
+            assert_eq!((r.rows[1].problem.as_deref(), r.rows[2].problem.as_deref(), r.rows[0].problem.as_deref()), (Some(text.as_str()), Some(text.as_str()), None));
+        }
+        // a missing or non-finite number is a problem naming the macro, never a silent 0
+        let r = resolve_macros(&plan(MacroMode::Grams(f64::NAN), MacroMode::Percent(50.0), MacroMode::Percent(30.0)), 2000, None);
+        assert_eq!((r.problems[0].field.as_str(), r.problems[0].text.as_str()), ("protein", "Enter a number of 0 or more for protein."));
+        let r = resolve_macros(&plan(MacroMode::Percent(20.0), MacroMode::Percent(f64::INFINITY), MacroMode::Percent(30.0)), 2000, None);
+        assert_eq!(r.problems[0].field, "carbs");
+        let r = resolve_macros(&plan(MacroMode::Percent(20.0), MacroMode::Percent(50.0), MacroMode::Percent(-30.0)), 2000, None);
+        assert_eq!(r.problems[0].field, "fat");
+    }
+
+    #[test]
+    fn presets_fill_and_resolve() {
+        assert_eq!(PRESETS.iter().map(|p| p.0).collect::<Vec<_>>(), ["Balanced", "High Protein", "Low Carb", "Keto"]);
+        for (name, spec) in PRESETS {
+            for kcal in [1200, 4000] {
+                let r = resolve_macros(&spec, kcal, None);
+                assert!(r.problems.is_empty(), "{name} at {kcal}: {:?}", r.problems);
+                assert!(r.rows.iter().all(|x| x.grams >= 0.0));
+            }
+        }
+        let keto = resolve_macros(&PRESETS[3].1, 2000, None);
+        assert_eq!((keto.rows[1].pct.round(), keto.rows[1].grams.round()), (5.0, 25.0));
+    }
+
+    #[test]
+    fn macro_modes_follow_the_right_thing() {
+        // protein per kg, carbs the rest, fat a share
+        let spec = plan(MacroMode::PerKg(2.0), MacroMode::Rest, MacroMode::Percent(30.0));
+        let r = resolve_macros(&spec, 2000, Some(80.0));
+        assert_eq!(readouts(&r), ["160 g · 32% · 640 kcal", "190 g · 38% · 760 kcal", "67 g · 30% · 600 kcal"]);
+        assert!(r.problems.is_empty());
+        let r = resolve_macros(&spec, 2000, None);
+        assert_eq!((r.problems[0].field.as_str(), r.problems[0].text.as_str()), ("protein", BAD_WEIGHT_PER_KG));
+        // what is left can't be negative, and exactly nothing left is fine
+        let over = plan(MacroMode::Grams(250.0), MacroMode::Rest, MacroMode::Grams(120.0));
+        let r = resolve_macros(&over, 1500, None);
+        assert_eq!(r.problems.len(), 1);
+        assert_eq!(r.problems[0].field, "carbs");
+        assert!(r.problems[0].text.contains("already use more than 1,500 kcal"), "{}", r.problems[0].text);
+        let none_left = plan(MacroMode::Grams(100.0), MacroMode::Rest, MacroMode::Grams(100.0));
+        let r = resolve_macros(&none_left, 1300, None);
+        assert_eq!((r.rows[1].grams, r.problems.len()), (0.0, 0));
+        // fat floor
+        let r = resolve_macros(&plan(MacroMode::Percent(30.0), MacroMode::Percent(55.0), MacroMode::Percent(15.0)), 2000, None);
+        assert_eq!((r.problems[0].field.as_str(), r.problems[0].text.as_str()), ("fat", FAT_UNDER_20));
+        // modes a macro does not allow
+        let r = resolve_macros(&plan(MacroMode::Percent(20.0), MacroMode::Rest, MacroMode::Rest), 2000, None);
+        assert_eq!(r.problems.iter().map(|p| p.field.as_str()).collect::<Vec<_>>(), ["carbs", "fat"]);
+        let r = resolve_macros(&plan(MacroMode::Rest, MacroMode::Percent(50.0), MacroMode::Percent(30.0)), 2000, None);
+        assert_eq!(r.problems[0].field, "protein");
+        let r = resolve_macros(&plan(MacroMode::Percent(20.0), MacroMode::PerKg(2.0), MacroMode::Percent(30.0)), 2000, Some(80.0));
+        assert_eq!(r.problems[0].field, "carbs");
+        // grams stay put as calories change; percent follows (D-09)
+        let fixed = plan(MacroMode::Grams(150.0), MacroMode::Rest, MacroMode::Percent(30.0));
+        let (low, high) = (resolve_macros(&fixed, 1800, None), resolve_macros(&fixed, 2400, None));
+        assert_eq!((low.rows[0].grams, high.rows[0].grams), (150.0, 150.0));
+        assert_eq!((low.rows[0].pct.round(), high.rows[0].pct.round()), (33.0, 25.0));
+        let (b_low, b_high) = (resolve_macros(&MacroSpec::default(), 1800, None), resolve_macros(&MacroSpec::default(), 2400, None));
+        assert_eq!((b_low.rows[0].grams, b_high.rows[0].grams), (90.0, 120.0), "percent-mode grams rescale with the calories");
+    }
+
+    fn week_set() -> TargetSet {
+        let training = Template { id: 1, name: "Training".into(), kcal_offset: 300, macros: PRESETS[1].1 };
+        let rest = Template { id: 2, name: "Rest".into(), kcal_offset: -700, macros: PRESETS[0].1 };
+        let mut week = [None; 7];
+        week[1] = Some(1); // Monday
+        week[0] = Some(2); // Sunday
+        TargetSet { effective_from: "2026-11-01".into(), kcal: 2100, floor_kcal: 1500, templates: vec![training, rest], week, ..Default::default() }
+    }
+
+    #[test]
+    fn weekday_templates() {
+        let set = week_set();
+        let mon = day_target(&set, "2026-11-16", None).unwrap();
+        assert_eq!((mon.kcal, mon.template.clone(), mon.offset, mon.raised_from), (2400, Some((1, "Training".into())), 300, None));
+        assert_eq!(mon.macros.rows[0].pct.round(), 30.0, "the template's own macros");
+        let sun = day_target(&set, "2026-11-15", None).unwrap();
+        assert_eq!((sun.kcal, sun.raised_from, sun.note.as_deref()), (1500, Some(1400), Some("Raised to 1,500, the lowest Tiffin sets.")));
+        let tue = day_target(&set, "2026-11-17", None).unwrap();
+        assert_eq!((tue.kcal, tue.template, tue.offset, tue.note), (2100, None, 0, None));
+        // a template id that no longer exists falls back to the default plan
+        let mut gone = set.clone();
+        gone.week[2] = Some(99);
+        assert_eq!(day_target(&gone, "2026-11-17", None).unwrap().template, None);
+        // exactly at the floor is unchanged, 1 kcal below is raised
+        let mut edge = set.clone();
+        edge.templates[1].kcal_offset = -600;
+        assert_eq!(day_target(&edge, "2026-11-15", None).unwrap().raised_from, None);
+        edge.templates[1].kcal_offset = -601;
+        assert_eq!(day_target(&edge, "2026-11-15", None).unwrap().raised_from, Some(1499));
+        assert!(day_target(&set, "2026-02-30", None).is_err());
+        // week rows: Monday first, two weekdays can share a template, a missing one is the default plan
+        let mut shared = set.clone();
+        shared.week[3] = Some(1); // Wednesday
+        shared.week[5] = Some(99); // Friday: no such template
+        let rows = week_rows(&shared);
+        assert_eq!(rows.iter().map(|r| r.label).collect::<Vec<_>>(), ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]);
+        assert_eq!((rows[0].template, rows[0].kcal_text.as_str()), (Some(1), "2,400 kcal"));
+        assert_eq!((rows[2].template, rows[2].template_name.as_deref()), (Some(1), Some("Training")));
+        assert_eq!((rows[4].template, rows[4].kcal_text.as_str()), (None, "2,100 kcal"));
+        assert_eq!((rows[6].kcal_text.as_str(), rows[6].note.as_deref()), ("1,500 kcal", Some("Raised to 1,500, the lowest Tiffin sets.")));
+        assert_eq!(rows[1].template, None);
+        // with no templates every weekday is the default plan
+        let plain = TargetSet { kcal: 2000, floor_kcal: 1500, ..Default::default() };
+        assert!(week_rows(&plain).iter().all(|r| r.template.is_none() && r.kcal_text == "2,000 kcal"));
+    }
+
+    #[test]
+    fn per_kg_follows_the_days_weight() {
+        let set = TargetSet {
+            effective_from: "2026-11-01".into(),
+            kcal: 2000,
+            floor_kcal: 1500,
+            basis_weight_kg: Some(80.0),
+            macros: plan(MacroMode::PerKg(2.0), MacroMode::Rest, MacroMode::Percent(30.0)),
+            ..Default::default()
+        };
+        let grams = |w: Option<f64>| {
+            let m = day_target(&set, "2026-11-17", w).unwrap().macros;
+            (m.rows[0].grams.round(), m.rows[1].grams.round())
+        };
+        assert_eq!((grams(Some(81.0)), grams(Some(80.0)), grams(None)), ((162.0, 188.0), (160.0, 190.0), (160.0, 190.0)), "the record's basis is the fallback");
+        let fixed = TargetSet { macros: plan(MacroMode::Grams(150.0), MacroMode::Rest, MacroMode::Percent(30.0)), ..set.clone() };
+        assert_eq!(day_target(&fixed, "2026-11-17", Some(90.0)).unwrap().macros.rows[0].grams, 150.0);
+        let bare = TargetSet { basis_weight_kg: None, ..set.clone() };
+        assert_eq!(day_target(&bare, "2026-11-17", None).unwrap().macros.problems[0].text, BAD_WEIGHT_PER_KG);
+        // through the body log: a later weigh-in moves later days and never an earlier one (GOAL-06)
+        let d = tdir("perkg");
+        let mut j = Journal::open(d.clone());
+        body::set_value(&mut j, "2026-11-10", "2026-11-25", "weight", 80.0, 1).unwrap();
+        body::set_value(&mut j, "2026-11-20", "2026-11-25", "weight", 81.0, 2).unwrap();
+        let mut protein = |day: &str| {
+            let w = body::weight_basis(&mut j, day).map(|b| b.kg);
+            day_target(&set, day, w).unwrap().macros.rows[0].grams.round()
+        };
+        assert_eq!((protein("2026-11-15"), protein("2026-11-19"), protein("2026-11-20"), protein("2026-11-25")), (160.0, 160.0, 162.0, 162.0));
+        let _ = fs::remove_dir_all(&d);
+    }
+
+    #[test]
+    fn template_checks() {
+        let t = |id: u32, name: &str, off: i32| Template { id, name: name.into(), kcal_offset: off, macros: MacroSpec::default() };
+        assert!(check_templates(&[t(1, "Training", 300), t(2, "Rest", -2000), t(3, "Big", 2000)]).is_empty());
+        let e = check_templates(&[t(1, "   ", 0)]);
+        assert_eq!(e.iter().map(|p| p.text.as_str()).collect::<Vec<_>>(), ["Give the template a name."]);
+        assert_eq!(check_templates(&[t(1, "A", 2001)]).len(), 1);
+        assert_eq!(check_templates(&[t(1, "A", -2001)]).len(), 1);
+        assert_eq!(check_templates(&[t(1, "A", 0), t(1, "B", 0)]).len(), 1, "ids are unique");
+        let many: Vec<Template> = (0..21).map(|i| t(i, "T", 0)).collect();
+        assert_eq!(check_templates(&many).len(), 1);
+        assert!(check_templates(&many[..20]).is_empty());
+        let mut long = vec![t(1, &format!("  {}  ", "x".repeat(60)), 0)];
+        clean_templates(&mut long);
+        assert_eq!(long[0].name, "x".repeat(40));
     }
 
     #[test]
