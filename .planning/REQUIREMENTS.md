@@ -64,7 +64,7 @@ Milestone 1: cleanup and hardening, then the desktop health tracker.
 - [x] **GOAL-02**: User can set a goal (lose, maintain or gain at a chosen rate) and the app computes a daily calorie target with Mifflin-St Jeor and shows how it got there
 - [x] **GOAL-03**: Calorie targets are kept above safe minimums and loss rates are capped; when the app adjusts a request it shows the original request and the reason
 - [x] **GOAL-04**: User can set macro goals as grams or percentages, or start from presets (balanced, high-protein, low-carb, keto)
-- [ ] **GOAL-05**: The diary shows remaining calories as target + exercise − food, and each macro against its goal, without alarming red styling
+- [x] **GOAL-05**: The diary shows remaining calories as target + exercise − food, and each macro against its goal, without alarming red styling
 - [x] **GOAL-06**: Target changes are dated, so past days are judged against the target in force on that day
 - [x] **GOAL-07**: User can set different targets for each weekday (for example training vs rest days)
 
@@ -192,7 +192,7 @@ Which phases cover which requirements. Updated during roadmap creation.
 | GOAL-02 | Phase 4 | Complete |
 | GOAL-03 | Phase 4 | Complete |
 | GOAL-04 | Phase 4 | Complete |
-| GOAL-05 | Phase 4 | Pending |
+| GOAL-05 | Phase 4 | Complete |
 | GOAL-06 | Phase 4 | Complete |
 | GOAL-07 | Phase 4 | Complete |
 | EXER-01 | Phase 4 | Complete |

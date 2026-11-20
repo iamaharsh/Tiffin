@@ -4,16 +4,16 @@ milestone: v0.2.0
 current_phase: 04
 current_phase_name: Targets, Exercise and Body
 status: executing
-stopped_at: Completed 04-04-PLAN.md
-last_updated: "2026-11-20T09:33:39.508Z"
+stopped_at: Completed 04-05-PLAN.md
+last_updated: "2026-11-20T09:54:27.786Z"
 last_activity: 2026-11-19
 last_activity_desc: Phase 04 execution started
-state_head: 239373b8086c4ea2a8bbae527388ecb2860508b3
+state_head: b974bf31be1a59f7a841b4027568a3b3a96b70af
 progress:
   total_phases: 6
   completed_phases: 3
   total_plans: 48
-  completed_plans: 44
+  completed_plans: 45
 ---
 
 # Project State
@@ -28,7 +28,7 @@ See: .planning/PROJECT.md (updated 2026-11-17)
 ## Current Position
 
 Phase: 04 (Targets, Exercise and Body) — EXECUTING
-Plan: 7 of 10
+Plan: 8 of 10
 Status: Ready to execute
 Last activity: 2026-11-19 — Phase 04 execution started
 
@@ -101,6 +101,7 @@ Progress: [█████░░░░░] 50%
 | Phase 04 P02 | 70 min | 3 tasks | 8 files |
 | Phase 04 P03 | 25 min | 3 tasks | 9 files |
 | Phase 04 P04 | 35min | 3 tasks | 8 files |
+| Phase 04 P05 | 45min | 3 tasks | 10 files |
 
 ## Accumulated Context
 
@@ -184,6 +185,8 @@ Recent decisions affecting current work:
 - [Phase 04]: A MET entry logged with no weight stays unknown when edited; the person's own number sticks until Use estimate
 - [Phase 04]: Whole-day Copy Yesterday copies live workouts; one undo covers food, exercise and body lists
 - [Phase 04]: Crate and tests accept the header-only mets.tsv stand-in (zero Compendium rows, custom activities still work)
+- [Phase 04]: Diary over-budget and over-goal states are amber words with no sign or red; --heart stays on delete actions
+- [Phase 04]: Edit Exercise: an own number is sent only when present; clearing it sends use_estimate, an untouched estimate stays an estimate
 
 ### Pending Todos
 
@@ -226,6 +229,6 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-11-20T09:33:38.563Z
-Stopped at: Completed 04-04-PLAN.md
+Last session: 2026-11-20T09:54:26.820Z
+Stopped at: Completed 04-05-PLAN.md
 Resume file: None
