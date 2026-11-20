@@ -3,17 +3,17 @@ gsd_state_version: "1.0"
 milestone: v0.2.0
 current_phase: 04
 current_phase_name: Targets, Exercise and Body
-status: executing
-stopped_at: Completed 04-07-PLAN.md
-last_updated: "2026-11-20T10:50:29.722Z"
+status: verifying
+stopped_at: Completed 04-08-PLAN.md
+last_updated: "2026-11-20T11:01:07.514Z"
 last_activity: 2026-11-19
 last_activity_desc: Phase 04 execution started
-state_head: ce0281856830210657dd3b14e3dd6255ddaffc88
+state_head: 78ab2de6eb71c5b830e87837d17576d6920c37bd
 progress:
   total_phases: 6
   completed_phases: 3
   total_plans: 48
-  completed_plans: 47
+  completed_plans: 48
 ---
 
 # Project State
@@ -29,7 +29,7 @@ See: .planning/PROJECT.md (updated 2026-11-17)
 
 Phase: 04 (Targets, Exercise and Body) — EXECUTING
 Plan: 10 of 10
-Status: Ready to execute
+Status: Phase complete — ready for verification
 Last activity: 2026-11-19 — Phase 04 execution started
 
 Progress: [█████░░░░░] 50%
@@ -104,6 +104,7 @@ Progress: [█████░░░░░] 50%
 | Phase 04 P05 | 45min | 3 tasks | 10 files |
 | Phase 04 P06 | 50min | 3 tasks | 4 files |
 | Phase 04 P07 | 75 min | 3 tasks | 10 files |
+| Phase 04 P08 | 90min | 3 tasks | 6 files |
 
 ## Accumulated Context
 
@@ -194,6 +195,7 @@ Recent decisions affecting current work:
 - [Phase 04]: 04-06: custom measure names are unique across archived ones too, so Restore Measure never makes two of a name
 - [Phase 04]: Body rows carry exact numbers (Row.values) so Edit Measurements prefills from numbers, never from rounded cell text
 - [Phase 04]: d3-scale 4.0.3 and @types/d3-scale 4.0.9 installed at exact versions after owner approval; LineChart imports only scaleLinear
+- [Phase 04]: 04-08: Edit Measurements prefills from BodyRow.values and sends only changed boxes; Update Target is the only caller of accept_target_update
 
 ### Pending Todos
 
@@ -236,6 +238,6 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-11-20T10:50:28.943Z
-Stopped at: Completed 04-07-PLAN.md
+Last session: 2026-11-20T11:01:06.722Z
+Stopped at: Completed 04-08-PLAN.md
 Resume file: None
