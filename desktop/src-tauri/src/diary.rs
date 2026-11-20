@@ -22,7 +22,7 @@ pub(crate) struct Changed {
     pub(crate) name: String,
 }
 
-const NO_UNDO: &str = "Undo isn't available after another change.";
+pub(crate) const NO_UNDO: &str = "Undo isn't available after another change.";
 
 /// The day after an undo: `day` is the day the undone change was made on (the page says "Put back on {date}"); `view` is the day being viewed.
 #[derive(Serialize)]

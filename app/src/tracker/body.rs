@@ -1,10 +1,11 @@
 //! Body measurements kept in the journal month files: one live value per day and measure, stored canonically
 //! (kg, cm, percent or a plain number) and converted only at the edge.
 
+use crate::model::{civil_from_days, weekday};
 use crate::tracker::day::Day;
 use crate::tracker::diary;
-use crate::tracker::goals;
-use crate::tracker::journal::{BodyEntry, Journal};
+use crate::tracker::goals::{self, HeightUnit, MassUnit, UnitChoice};
+use crate::tracker::journal::{BodyEntry, DiaryUndo, Journal};
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 
@@ -89,15 +90,8 @@ pub struct SetBody {
 /// Log one measurement for a day. The same day and measure replace the live entry in place (same uid), so
 /// there is never two for one day. A future day, an unknown measure and an impossible value are refused.
 pub fn set_value(j: &mut Journal, day: &str, today: &str, measure: &str, value: f64, now: u64) -> Result<SetBody, String> {
-    let d = Day::parse(day)?;
-    let t = Day::parse(today)?;
-    if d.as_str() > t.as_str() {
-        return Err(FUTURE_DAY.into());
-    }
-    let kind = match BUILT_IN.iter().find(|(id, _, _)| *id == measure) {
-        Some((_, _, k)) => *k,
-        None => j.profile()?.measures.iter().find(|m| m.uid == measure && !m.archived).map(|m| m.kind).ok_or(NO_MEASURE)?,
-    };
+    let d = check_day(day, today)?;
+    let kind = measure_kind(j, measure, false)?;
     check_value(kind, value)?;
     let body = &mut j.month_mut(d.month())?.body;
     if let Some(e) = body.iter_mut().find(|e| e.deleted_at.is_none() && e.day == day && e.measure == measure) {
@@ -217,6 +211,330 @@ pub fn check_weight(previous_kg: Option<f64>, new_kg: f64, unit: goals::MassUnit
 pub fn previous_weight(j: &mut Journal, day: &str) -> Option<f64> {
     let n = diary::day_number(day).ok()?;
     live_weights(j, day).into_iter().rev().find(|p| p.0 < n).map(|p| p.1)
+}
+
+// ---------- logging: units in, one undo, ask once (BODY-01, D-20, D-21) ----------
+
+pub const BAD_UNIT: &str = "That unit doesn't fit this measure.";
+/// Said under the Body headline whatever the numbers do (D-24).
+pub const SWINGS_NOTE: &str = "Daily swings of a kilo or two are normal. The trend smooths them out.";
+const FEW_FOR_RATE: &str = "Log a few more to see a rate.";
+
+/// The unit a typed number is in. It must fit the measure's kind: kg or lb for a mass, cm or in for a length, none for the rest.
+#[derive(Clone, Copy, Deserialize, Debug, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+pub enum UnitIn {
+    Kg,
+    Lb,
+    Cm,
+    In,
+    None,
+}
+
+/// A typed number as the canonical value (kg, cm, percent or a plain number).
+fn canonical(kind: MeasureKind, value: f64, unit: UnitIn) -> Result<f64, String> {
+    match (kind, unit) {
+        (MeasureKind::Mass, UnitIn::Kg) | (MeasureKind::Length, UnitIn::Cm) | (MeasureKind::Percent | MeasureKind::Number, UnitIn::None) => Ok(value),
+        (MeasureKind::Mass, UnitIn::Lb) => Ok(goals::kg_from(value, MassUnit::Lb)),
+        (MeasureKind::Length, UnitIn::In) => Ok(value * goals::CM_PER_IN),
+        _ => Err(BAD_UNIT.into()),
+    }
+}
+
+/// A valid `day` that is not after `today`.
+fn check_day(day: &str, today: &str) -> Result<Day, String> {
+    let d = Day::parse(day)?;
+    if d.as_str() > Day::parse(today)?.as_str() {
+        return Err(FUTURE_DAY.into());
+    }
+    Ok(d)
+}
+
+/// What a measure id means: a built-in, or a custom measure (archived ones only when `allow_archived`).
+fn measure_kind(j: &mut Journal, id: &str, allow_archived: bool) -> Result<MeasureKind, String> {
+    if let Some((_, _, k)) = BUILT_IN.iter().find(|(b, _, _)| *b == id) {
+        return Ok(*k);
+    }
+    j.profile()?.measures.iter().find(|m| m.uid == id && (allow_archived || !m.archived)).map(|m| m.kind).ok_or_else(|| NO_MEASURE.to_string())
+}
+
+fn units_of(j: &mut Journal) -> UnitChoice {
+    j.profile().map(|p| p.units).unwrap_or_default()
+}
+
+fn mass_word(u: MassUnit) -> &'static str {
+    match u {
+        MassUnit::Kg => "kg",
+        MassUnit::Lb => "lb",
+    }
+}
+
+fn unit_text(kind: MeasureKind, u: &UnitChoice) -> &'static str {
+    match kind {
+        MeasureKind::Mass => mass_word(u.weight),
+        MeasureKind::Length if u.height == HeightUnit::FtIn => "in",
+        MeasureKind::Length => "cm",
+        MeasureKind::Percent => "%",
+        MeasureKind::Number => "",
+    }
+}
+
+/// One decimal, no trailing zero: "8000", "2.5".
+fn trimmed1(v: f64) -> String {
+    format!("{v:.1}").trim_end_matches('0').trim_end_matches('.').to_string()
+}
+
+/// A stored value as the person reads it: rounded to 0.1 in their unit, with the unit ("78.9 kg", "84.0 cm", "22.5%").
+fn value_text(kind: MeasureKind, v: f64, u: &UnitChoice) -> String {
+    match kind {
+        MeasureKind::Mass => goals::mass_text(v, u.weight),
+        MeasureKind::Length if u.height == HeightUnit::FtIn => format!("{:.1} in", v / goals::CM_PER_IN),
+        MeasureKind::Length => format!("{v:.1} cm"),
+        MeasureKind::Percent => format!("{v:.1}%"),
+        MeasureKind::Number => trimmed1(v),
+    }
+}
+
+/// What a log or an edit did. `confirm` is the question to ask when a weight looks wrong (nothing was written);
+/// `text` is what was saved, for the toast; `undo` puts it back.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Logged {
+    pub confirm: Option<String>,
+    pub text: String,
+    pub undo: Option<DiaryUndo>,
+}
+
+fn undo_of(day: &str, set: SetBody) -> DiaryUndo {
+    let added_body = if set.before.is_none() { vec![set.uid] } else { vec![] };
+    DiaryUndo { day: day.into(), before_body: set.before.into_iter().collect(), added_body, ..Default::default() }
+}
+
+/// The ask-once check for a typed weight. Err is a refusal; Some is the question to ask (when not yet `confirmed`).
+fn weight_gate(j: &mut Journal, day: &str, kg: f64, confirmed: bool) -> Result<Option<String>, String> {
+    let unit = units_of(j).weight;
+    match check_weight(previous_weight(j, day), kg, unit) {
+        WeightCheck::Ok => Ok(None),
+        WeightCheck::Refused(s) => Err(s),
+        WeightCheck::Confirm(s) => Ok((!confirmed).then_some(s)),
+    }
+}
+
+/// Log one measurement typed in `unit` (D-20, D-21). The same day and measure replace in place. A weight far from the last
+/// weigh-in comes back as `confirm` with nothing written; the same call with `confirmed` saves it. Zero, negative, above
+/// the limit, not a number, a future day and a unit that doesn't fit are refused.
+#[allow(clippy::too_many_arguments)]
+pub fn log(j: &mut Journal, day: &str, today: &str, measure: &str, value: f64, unit: UnitIn, confirmed: bool, now: u64) -> Result<Logged, String> {
+    check_day(day, today)?;
+    let kind = measure_kind(j, measure, false)?;
+    let v = canonical(kind, value, unit)?;
+    if measure == "weight" {
+        if let Some(ask) = weight_gate(j, day, v, confirmed)? {
+            return Ok(Logged { confirm: Some(ask), text: String::new(), undo: None });
+        }
+    }
+    let set = set_value(j, day, today, measure, v, now)?;
+    let text = value_text(kind, v, &units_of(j));
+    Ok(Logged { confirm: None, text, undo: Some(undo_of(day, set)) })
+}
+
+// ---------- the Body view ----------
+
+/// How far back the chart and table reach, ending today (both ends included).
+#[derive(Clone, Copy, Deserialize, Debug, PartialEq, Eq)]
+pub enum BodyRange {
+    #[serde(rename = "2w")]
+    W2,
+    #[serde(rename = "1m")]
+    M1,
+    #[serde(rename = "3m")]
+    M3,
+    #[serde(rename = "6m")]
+    M6,
+    #[serde(rename = "1y")]
+    Y1,
+    #[serde(rename = "all")]
+    All,
+}
+
+impl BodyRange {
+    /// Days in the range; None for All (from the first record).
+    fn days(self) -> Option<i32> {
+        match self {
+            BodyRange::W2 => Some(14),
+            BodyRange::M1 => Some(30),
+            BodyRange::M3 => Some(91),
+            BodyRange::M6 => Some(182),
+            BodyRange::Y1 => Some(365),
+            BodyRange::All => None,
+        }
+    }
+}
+
+/// A measure the person can log: built-in or their own.
+#[derive(Clone, Serialize, Debug, PartialEq)]
+pub struct MeasureOption {
+    pub id: String,
+    pub name: String,
+    pub kind: MeasureKind,
+    pub unit_text: &'static str,
+}
+
+#[derive(Clone, Serialize, Debug, PartialEq)]
+pub struct Column {
+    pub id: String,
+    pub name: String,
+    pub unit_text: &'static str,
+}
+
+/// One day of the measurement table: a cell per column, None for a measure not logged that day.
+#[derive(Clone, Serialize, Debug, PartialEq)]
+pub struct Row {
+    pub day: String,
+    pub date_text: String,
+    pub cells: Vec<Option<String>>,
+}
+
+/// One weigh-in day on the chart, in the person's unit. Days without a weigh-in have no point (nothing is interpolated).
+#[derive(Clone, Serialize, Debug, PartialEq)]
+pub struct Point {
+    pub day: i32,
+    pub raw: Option<f64>,
+    pub trend: Option<f64>,
+}
+
+/// The chart's Show as Table row.
+#[derive(Clone, Serialize, Debug, PartialEq)]
+pub struct ChartRow {
+    pub date_text: String,
+    pub raw_text: String,
+    pub trend_text: String,
+}
+
+/// Everything the weight chart draws: numbers in the person's unit and the sentences around them. The page does no maths beyond mapping these to pixels.
+#[derive(Clone, Serialize, Debug, PartialEq)]
+pub struct Chart {
+    pub points: Vec<Point>,
+    pub x_min: i32,
+    pub x_max: i32,
+    pub y_min: f64,
+    pub y_max: f64,
+    pub goal: Option<f64>,
+    pub goal_text: Option<String>,
+    pub unit_text: &'static str,
+    pub label: String,
+    pub empty_text: Option<&'static str>,
+    pub table: Vec<ChartRow>,
+}
+
+/// What the Body page opens with. Trend first (D-24): the headline is the smoothed weight, never the day's scale number.
+#[derive(Clone, Serialize, Debug, PartialEq)]
+pub struct BodyView {
+    /// No weigh-in or measurement logged at all.
+    pub empty: bool,
+    pub headline: Option<String>,
+    pub trend_text: Option<String>,
+    pub rate_text: Option<String>,
+    pub note: &'static str,
+    pub forecast: Option<String>,
+    pub columns: Vec<Column>,
+    pub rows: Vec<Row>,
+    pub measures: Vec<MeasureOption>,
+    pub archived: Vec<MeasureOption>,
+    pub chart: Option<Chart>,
+    /// The refusal sentence when the profile or this month can't be changed (damaged or from a newer build).
+    pub read_only: Option<String>,
+}
+
+const WEEKDAYS: [&str; 7] = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+
+fn day_key(n: i32) -> String {
+    let (y, m, d) = civil_from_days(n);
+    format!("{y:04}-{m:02}-{d:02}")
+}
+
+/// "Tue, Nov 17", with the year when it isn't `this_year`, built from the day's parts.
+fn date_long(n: i32, this_year: i32) -> String {
+    let base = format!("{}, {}", WEEKDAYS[weekday(n) as usize], goals::date_text(&day_key(n)));
+    let y = civil_from_days(n).0;
+    if y == this_year {
+        base
+    } else {
+        format!("{base}, {y}")
+    }
+}
+
+/// Every live record in every month, in no particular order. A month that won't open is skipped.
+fn live_entries(j: &mut Journal) -> Vec<BodyEntry> {
+    let mut out = vec![];
+    for m in j.months_with_data() {
+        if let Ok(month) = j.month(&m) {
+            out.extend(month.body.iter().filter(|e| e.deleted_at.is_none()).cloned());
+        }
+    }
+    out
+}
+
+fn range_start(range: BodyRange, live: &[BodyEntry], today_n: i32) -> i32 {
+    match range.days() {
+        Some(n) => today_n - (n - 1),
+        None => live.iter().filter_map(|e| diary::day_number(&e.day).ok()).min().unwrap_or(today_n),
+    }
+}
+
+/// The trend as of the latest weigh-in, as text, and the weekly rate once there are enough weigh-ins (D-24).
+fn headline_parts(j: &mut Journal, today: &str, unit: MassUnit) -> Option<(String, Option<String>)> {
+    let series = trend(&weight_points(j, today));
+    let latest = series.last()?.1;
+    Some((goals::mass_text(latest, unit), None))
+}
+
+/// The Body page: the headline, the measurement table for `range`, and the lists of measures. Reads only.
+pub fn body_view(j: &mut Journal, range: BodyRange, today: &str) -> Result<BodyView, String> {
+    let t = Day::parse(today)?;
+    let today_n = diary::day_number(t.as_str())?;
+    let read_only = j.profile().err().or_else(|| j.month(t.month()).err());
+    let profile = j.profile().map(|p| p.clone()).unwrap_or_default();
+    let units = profile.units;
+    let live: Vec<BodyEntry> = live_entries(j).into_iter().filter(|e| e.day.as_str() <= today).collect();
+
+    let option = |id: &str, name: &str, kind: MeasureKind| MeasureOption { id: id.into(), name: name.into(), kind, unit_text: unit_text(kind, &units) };
+    let mut measures: Vec<MeasureOption> = BUILT_IN.iter().map(|(id, name, kind)| option(id, name, *kind)).collect();
+    measures.extend(profile.measures.iter().filter(|m| !m.archived).map(|m| option(&m.uid, &m.name, m.kind)));
+    let archived: Vec<MeasureOption> = profile.measures.iter().filter(|m| m.archived).map(|m| option(&m.uid, &m.name, m.kind)).collect();
+
+    // Weight always, then every other measure that has a live value
+    let shown: Vec<&MeasureOption> = measures.iter().filter(|m| m.id == "weight" || live.iter().any(|e| e.measure == m.id)).collect();
+    let columns = shown.iter().map(|m| Column { id: m.id.clone(), name: m.name.clone(), unit_text: m.unit_text }).collect();
+
+    let start = range_start(range, &live, today_n);
+    let mut by_day: BTreeMap<i32, BTreeMap<&str, (u64, f64)>> = BTreeMap::new();
+    for e in &live {
+        let Ok(n) = diary::day_number(&e.day) else { continue };
+        if n < start || n > today_n {
+            continue;
+        }
+        let slot = by_day.entry(n).or_default().entry(e.measure.as_str()).or_insert((e.logged_at, e.value));
+        if e.logged_at > slot.0 {
+            *slot = (e.logged_at, e.value); // a merged file may hold two for a day: the later logged wins
+        }
+    }
+    let this_year = civil_from_days(today_n).0;
+    let rows = by_day
+        .iter()
+        .rev()
+        .filter_map(|(n, vals)| {
+            let cells: Vec<Option<String>> = shown.iter().map(|m| vals.get(m.id.as_str()).map(|(_, v)| value_text(m.kind, *v, &units))).collect();
+            cells.iter().any(Option::is_some).then(|| Row { day: day_key(*n), date_text: date_long(*n, this_year), cells })
+        })
+        .collect();
+
+    let parts = headline_parts(j, today, units.weight);
+    let (trend_text, rate_text) = match parts {
+        Some((t, r)) => (Some(t), Some(r.unwrap_or_else(|| FEW_FOR_RATE.to_string()))),
+        None => (None, None),
+    };
+    let headline = trend_text.as_ref().map(|t| format!("Trend {t}"));
+    Ok(BodyView { empty: live.is_empty(), headline, trend_text, rate_text, note: SWINGS_NOTE, forecast: None, columns, rows, measures, archived, chart: None, read_only })
 }
 
 #[cfg(test)]
@@ -362,6 +680,106 @@ mod tests {
         set_value(&mut j, TODAY, TODAY, "weight", 79.0, 2).unwrap();
         assert_eq!(previous_weight(&mut j, TODAY), Some(80.0), "the entry on the day itself is the one being replaced");
         assert_eq!(previous_weight(&mut j, "2026-11-10"), None);
+        let _ = fs::remove_dir_all(&d);
+    }
+
+    fn put(j: &mut Journal, day: &str, kg: f64) {
+        log(j, day, TODAY, "weight", kg, UnitIn::Kg, true, 1).unwrap();
+    }
+
+    #[test]
+    fn log_converts_and_replaces() {
+        let d = tdir("log");
+        let mut j = Journal::open(d.clone());
+        let a = log(&mut j, TODAY, TODAY, "weight", 78.9, UnitIn::Kg, false, 10).unwrap();
+        assert_eq!((a.text.as_str(), a.confirm.clone()), ("78.9 kg", None));
+        let au = a.undo.clone().unwrap();
+        assert_eq!((au.day.as_str(), au.before_body.len(), au.added_body.len()), (TODAY, 0, 1));
+        // a pound value is stored as kg and reads back as the pound value typed
+        j.profile_mut().unwrap().units.weight = MassUnit::Lb;
+        let b = log(&mut j, TODAY, TODAY, "weight", 174.0, UnitIn::Lb, false, 20).unwrap();
+        assert_eq!(b.text, "174.0 lb");
+        let bu = b.undo.clone().unwrap();
+        assert_eq!((bu.before_body.len(), bu.added_body.len()), (1, 0), "a replace adds nothing new");
+        assert_eq!(bu.before_body[0].uid, au.added_body[0], "same uid");
+        assert_eq!(bu.before_body[0].value, 78.9);
+        let m = j.month("2026-11").unwrap();
+        assert_eq!(m.body.len(), 1);
+        assert!((m.body[0].value - 78.92507238).abs() < 1e-6, "{}", m.body[0].value);
+        assert_eq!(m.body[0].modified, 20);
+        // the undo puts the first value back
+        diary::undo(&mut j, &bu, 30).unwrap();
+        assert_eq!(j.month("2026-11").unwrap().body[0].value, 78.9);
+        // the wrong unit for a measure is refused; inches are converted
+        assert_eq!(log(&mut j, TODAY, TODAY, "weight", 1.0, UnitIn::Cm, false, 1).unwrap_err(), BAD_UNIT);
+        assert_eq!(log(&mut j, TODAY, TODAY, "body_fat", 20.0, UnitIn::Kg, false, 1).unwrap_err(), BAD_UNIT);
+        let w = log(&mut j, TODAY, TODAY, "waist", 33.0, UnitIn::In, false, 1).unwrap();
+        assert_eq!(w.text, "83.8 cm");
+        assert_eq!(log(&mut j, TODAY, TODAY, "body_fat", 22.5, UnitIn::None, false, 1).unwrap().text, "22.5%");
+        // the same value twice leaves one entry with the same uid
+        let (x, y) = (log(&mut j, TODAY, TODAY, "waist", 80.0, UnitIn::Cm, false, 2).unwrap(), log(&mut j, TODAY, TODAY, "waist", 80.0, UnitIn::Cm, false, 3).unwrap());
+        assert_eq!(y.undo.unwrap().before_body[0].uid, x.undo.unwrap().before_body[0].uid);
+        assert_eq!(j.month("2026-11").unwrap().body.iter().filter(|e| e.measure == "waist").count(), 1);
+        let _ = fs::remove_dir_all(&d);
+    }
+
+    #[test]
+    fn log_asks_once_for_weight() {
+        let d = tdir("ask");
+        let mut j = Journal::open(d.clone());
+        put(&mut j, "2026-11-10", 148.9);
+        let ask = log(&mut j, TODAY, TODAY, "weight", 78.9, UnitIn::Kg, false, 5).unwrap();
+        assert_eq!(ask.confirm.as_deref(), Some("That's 70 kg less than your last weigh-in. Save anyway?"));
+        assert!(ask.undo.is_none() && ask.text.is_empty());
+        assert_eq!(j.month("2026-11").unwrap().body.len(), 1, "nothing was written");
+        let yes = log(&mut j, TODAY, TODAY, "weight", 78.9, UnitIn::Kg, true, 6).unwrap();
+        assert_eq!((yes.confirm, yes.text.as_str()), (None, "78.9 kg"));
+        assert_eq!(j.month("2026-11").unwrap().body.len(), 2);
+        let _ = fs::remove_dir_all(&d);
+    }
+
+    #[test]
+    fn log_refuses_impossible_and_future() {
+        let d = tdir("refuse-log");
+        let mut j = Journal::open(d.clone());
+        for bad in [0.0, -1.0, 500.1, f64::NAN, f64::INFINITY] {
+            assert_eq!(log(&mut j, TODAY, TODAY, "weight", bad, UnitIn::Kg, true, 1).unwrap_err(), BAD_MASS, "{bad}");
+        }
+        assert_eq!(log(&mut j, "2026-11-18", TODAY, "weight", 80.0, UnitIn::Kg, true, 1).unwrap_err(), FUTURE_DAY);
+        assert_eq!(log(&mut j, TODAY, TODAY, "nope", 80.0, UnitIn::Kg, true, 1).unwrap_err(), NO_MEASURE);
+        assert_eq!(log(&mut j, TODAY, TODAY, "waist", 0.0, UnitIn::Cm, true, 1).unwrap_err(), BAD_LENGTH);
+        assert!(log(&mut j, "2026-02-30", TODAY, "weight", 80.0, UnitIn::Kg, true, 1).unwrap_err().contains("isn't a valid date"));
+        assert!(j.month("2026-11").unwrap().body.is_empty(), "every refusal wrote nothing");
+        let _ = fs::remove_dir_all(&d);
+    }
+
+    #[test]
+    fn body_view_headline_is_the_trend() {
+        let d = tdir("view");
+        let mut j = Journal::open(d.clone());
+        let v = body_view(&mut j, BodyRange::M3, TODAY).unwrap();
+        assert!(v.empty && v.headline.is_none() && v.rows.is_empty() && v.read_only.is_none());
+        assert_eq!((v.columns.len(), v.measures.len(), v.archived.len()), (1, 8, 0), "Weight is always a column");
+        put(&mut j, TODAY, 78.9);
+        let v = body_view(&mut j, BodyRange::M3, TODAY).unwrap();
+        assert!(!v.empty);
+        assert_eq!(v.headline.as_deref(), Some("Trend 78.9 kg"));
+        assert_eq!(v.rate_text.as_deref(), Some("Log a few more to see a rate."));
+        assert_eq!(v.note, "Daily swings of a kilo or two are normal. The trend smooths them out.");
+        assert_eq!(v.rows.len(), 1);
+        assert_eq!((v.rows[0].date_text.as_str(), v.rows[0].cells[0].as_deref()), ("Tue, Nov 17", Some("78.9 kg")));
+        // the headline is the smoothed trend, not the day's scale number
+        put(&mut j, "2026-11-10", 80.0);
+        let v = body_view(&mut j, BodyRange::M3, TODAY).unwrap();
+        assert_eq!(v.headline.as_deref(), Some("Trend 79.4 kg"));
+        assert_eq!(v.rows.iter().map(|r| r.day.as_str()).collect::<Vec<_>>(), ["2026-11-17", "2026-11-10"], "newest first");
+        // a measure with a value gets a column, and a day without it shows no cell
+        log(&mut j, TODAY, TODAY, "waist", 84.0, UnitIn::Cm, false, 2).unwrap();
+        let v = body_view(&mut j, BodyRange::M3, TODAY).unwrap();
+        assert_eq!(v.columns.iter().map(|c| (c.name.as_str(), c.unit_text)).collect::<Vec<_>>(), [("Weight", "kg"), ("Waist", "cm")]);
+        assert_eq!((v.rows[0].cells[1].as_deref(), v.rows[1].cells[1].clone()), (Some("84.0 cm"), None));
+        // a range that ends before the older weigh-in leaves it out
+        assert_eq!(body_view(&mut j, BodyRange::W2, "2026-12-30").unwrap().rows.len(), 0);
         let _ = fs::remove_dir_all(&d);
     }
 

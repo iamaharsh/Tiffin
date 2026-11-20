@@ -2,6 +2,7 @@
 //! from the `recipe_box` crate through the commands below.
 
 mod foods;
+mod body;
 mod diary;
 mod exercise;
 mod goals;
@@ -910,6 +911,9 @@ pub fn run() {
             goals::targets_preview,
             goals::save_targets,
             goals::accept_target_update,
+            body::body_view,
+            body::log_measure,
+            body::undo_body,
         ])
         .run(tauri::generate_context!())
         .expect("Tiffin couldn't start");
