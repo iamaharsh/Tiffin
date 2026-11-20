@@ -1,6 +1,7 @@
 <script lang="ts">
   import Dialog from './Dialog.svelte';
   import Icon from './Icon.svelte';
+  import { tick } from 'svelte';
   import * as api from './api';
   import type { BodyRange, BodyView, MeasureKind, MeasureOption } from './api';
 
@@ -33,6 +34,14 @@
   let problem = $state('');
   let failure = $state('');
   let busy = false;
+  let nameBox: HTMLInputElement | undefined = $state();
+  let root: HTMLDivElement | undefined = $state();
+
+  // the button that was pressed leaves the list, so focus would fall to nowhere: it moves to the next button in that list, or to the Name box
+  async function stay(within: string) {
+    await tick();
+    (root?.querySelector<HTMLElement>(`${within} .btn.ghost`) ?? nameBox)?.focus();
+  }
 
   async function add() {
     if (busy) return;
@@ -54,6 +63,7 @@
     failure = '';
     try {
       onarchived(await api.archiveMeasure(m.id, true, range, today), m);
+      stay('.own');
     } catch (e) {
       failure = `Couldn't save that change: ${api.reason(e)}. Your measures are unchanged, so try again.`;
     } finally {
@@ -67,6 +77,7 @@
     failure = '';
     try {
       onview(await api.archiveMeasure(m.id, false, range, today));
+      stay('details');
     } catch (e) {
       failure = `Couldn't save that change: ${api.reason(e)}. Your measures are unchanged, so try again.`;
     } finally {
@@ -76,6 +87,7 @@
 </script>
 
 <Dialog title="Manage Measures" wide {onclose}>
+  <div bind:this={root} class="manage">
   <section>
     <h3 class="caps">Built in</h3>
     <ul>
@@ -85,7 +97,7 @@
     </ul>
   </section>
 
-  <section>
+  <section class="own">
     <h3 class="caps">Your measures</h3>
     {#if own.length}
       <ul>
@@ -106,7 +118,7 @@
     <form onsubmit={(e) => { e.preventDefault(); add(); }}>
       <label class="f">
         <span>Name</span>
-        <input bind:value={name} maxlength="40" autocomplete="off" aria-invalid={problem ? 'true' : undefined} aria-describedby={problem ? 'measure-problem' : undefined} oninput={() => (problem = '')} />
+        <input bind:this={nameBox} bind:value={name} maxlength="40" autocomplete="off" aria-invalid={problem ? 'true' : undefined} aria-describedby={problem ? 'measure-problem' : undefined} oninput={() => (problem = '')} />
       </label>
       <label class="f">
         <span>Kind</span>
@@ -136,12 +148,14 @@
   {#if failure}
     <p class="notice" role="alert"><Icon name="warn" size={16} />{failure}</p>
   {/if}
+  </div>
   {#snippet actions()}
     <button type="button" class="btn" onclick={onclose}>Done Managing Measures</button>
   {/snippet}
 </Dialog>
 
 <style>
+  .manage { display: flex; flex-direction: column; gap: 12px; }
   section { display: flex; flex-direction: column; gap: 8px; }
   h3 { margin: 0; font-size: 13px; color: var(--ink-2); }
   p { margin: 0; }

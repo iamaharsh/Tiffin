@@ -30,6 +30,7 @@
   let saved: { text: string; drift: Drift } | null = $state(null);
   let busy = false;
   let box: HTMLInputElement | undefined = $state();
+  let notNowBtn: HTMLButtonElement | undefined = $state();
 
   // the person's own unit and the day's existing weight (exact, never the rounded table text), read once on open
   $effect(() => {
@@ -47,6 +48,8 @@
     }).catch((e) => { failure = `Couldn't read your weight log: ${api.reason(e)}.`; });
   });
   $effect(() => { box?.focus(); });
+  // the form is replaced by the result step, so focus would fall to nowhere: it lands on Not Now (the safe choice), which reads the result out
+  $effect(() => { if (saved) notNowBtn?.focus(); });
 
   function edited() {
     confirm = '';
@@ -114,8 +117,8 @@
 <!-- Esc and a click outside are Not Now once the weight is saved: the Undo for the weigh-in is still owed -->
 <Dialog title="Log Weight" onclose={saved ? notNow : onclose}>
   {#if saved}
-    <p class="saved"><span class="ok"><Icon name="check" size={16} /></span>Saved {saved.text} for {day === today ? 'today' : dateText}.</p>
-    <p class="drift">{saved.drift.text}</p>
+    <p id="lw-saved" class="saved"><span class="ok"><Icon name="check" size={16} /></span>Saved {saved.text} for {day === today ? 'today' : dateText}.</p>
+    <p id="lw-drift" class="drift">{saved.drift.text}</p>
   {:else}
     <form id="log-weight-form" onsubmit={(e) => { e.preventDefault(); save(); }}>
       <p class="fine">For {day === today ? 'today' : dateText}</p>
@@ -152,7 +155,7 @@
   {/if}
   {#snippet actions()}
     {#if saved}
-      <button type="button" class="btn" onclick={notNow}>Not Now</button>
+      <button type="button" class="btn" bind:this={notNowBtn} aria-describedby="lw-saved lw-drift" onclick={notNow}>Not Now</button>
       <button type="button" class="btn primary" onclick={updateTarget}>Update Target</button>
     {:else}
       <button type="button" class="btn" onclick={onclose}>Close Without Saving</button>
