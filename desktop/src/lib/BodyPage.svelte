@@ -1,7 +1,9 @@
 <script lang="ts">
-  import { untrack } from 'svelte';
+  import { tick, untrack } from 'svelte';
   import Icon from './Icon.svelte';
+  import LineChart from './LineChart.svelte';
   import LogMeasurementDialog from './LogMeasurementDialog.svelte';
+  import Segmented from './Segmented.svelte';
   import * as api from './api';
   import type { BodyLogged, BodyRange, BodyView, MeasureOption } from './api';
 
@@ -15,6 +17,11 @@
   // the page opens on today every time the section opens: a stale day is how a value lands on the wrong date
   const today = api.localDay();
   let range: BodyRange = $state('3m');
+  const ranges: BodyRange[] = ['2w', '1m', '3m', '6m', '1y', 'all'];
+  const rangeShort: Record<BodyRange, string> = { '2w': '2W', '1m': '1M', '3m': '3M', '6m': '6M', '1y': '1Y', all: 'All' };
+  const rangeName: Record<BodyRange, string> = { '2w': '2 weeks', '1m': '1 month', '3m': '3 months', '6m': '6 months', '1y': '1 year', all: 'All time' };
+  let asTable = $state(false);
+  let panel: HTMLElement | undefined = $state();
   let view: BodyView | null = $state(null);
   let busy = $state(false);
   let loadError = $state('');
@@ -70,6 +77,13 @@
     onnote(`Logged ${m.name.toLowerCase()} ${r.text} for ${dateOf(day)}`, { label: 'Undo', run: undo });
   }
 
+  /** swap the chart and its table; focus moves to the swapped-in content so a keyboard user lands on it */
+  async function toggleTable() {
+    asTable = !asTable;
+    await tick();
+    panel?.focus();
+  }
+
   function openLog(e: MouseEvent) {
     if (view?.read_only) return;
     opener = e.currentTarget as HTMLElement;
@@ -116,6 +130,34 @@
           <span class="sr">{view.headline}</span>
           {#if view.forecast}<p class="fine">{view.forecast}</p>{/if}
           <p class="fine quiet">{view.note}</p>
+        </section>
+      {/if}
+
+      {#if view.chart}
+        {@const c = view.chart}
+        <section aria-label="Weight chart">
+          <div class="controls">
+            <Segmented options={ranges} value={range} onchange={(r) => (range = r)} label="Chart range" title="Chart range">
+              {#snippet item(r)}<span aria-hidden="true" title={rangeName[r]}>{rangeShort[r]}</span><span class="sr">{rangeName[r]}</span>{/snippet}
+            </Segmented>
+            <button type="button" class="btn ghost" onclick={toggleTable}>{asTable ? 'Show Chart' : 'Show as Table'}</button>
+          </div>
+          <div class="panel" bind:this={panel} tabindex="-1">
+            <LineChart
+              points={c.points}
+              xMin={c.x_min}
+              xMax={c.x_max}
+              yMin={c.y_min}
+              yMax={c.y_max}
+              goal={c.goal}
+              goalText={c.goal_text}
+              label={c.label}
+              unitText={c.unit_text}
+              emptyText={c.empty_text}
+              table={c.table}
+              {asTable}
+            />
+          </div>
         </section>
       {/if}
 
@@ -177,6 +219,9 @@
   .figure { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px; }
   .trend { font-size: 26px; line-height: 1.1; color: var(--body-ink); }
 
+  .controls { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 16px; }
+  .panel { padding: 16px; border-radius: 14px; background: var(--card); box-shadow: inset 0 0 0 1px var(--rule); outline: none; }
+  .panel:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
   .scroll { overflow-x: auto; border-top: 1px solid var(--rule); }
   table { width: 100%; border-collapse: separate; border-spacing: 0; }
   th, td { min-width: 88px; height: 48px; padding: 8px 16px; text-align: right; white-space: nowrap; border-bottom: 1px solid var(--rule); }
