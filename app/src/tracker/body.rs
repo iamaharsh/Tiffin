@@ -783,6 +783,185 @@ mod tests {
         let _ = fs::remove_dir_all(&d);
     }
 
+    /// A journal holding daily weigh-ins `kg(i)` for the `n` days ending TODAY (i counts from 0 on the first day).
+    fn daily(name: &str, n: i32, kg: impl Fn(i32) -> f64) -> (Journal, std::path::PathBuf) {
+        let d = tdir(name);
+        let mut j = Journal::open(d.clone());
+        let end = diary::day_number(TODAY).unwrap();
+        for i in 0..n {
+            set_value(&mut j, &day_key(end - (n - 1) + i), TODAY, "weight", kg(i), 1).unwrap();
+        }
+        (j, d)
+    }
+
+    #[test]
+    fn slope_least_squares() {
+        let falling: Vec<(i32, f64)> = (0..5).map(|i| (i * 7, 80.0 - 0.3 * i as f64)).collect();
+        assert!((slope(&falling).unwrap() * 7.0 + 0.3).abs() < 0.01, "{:?}", slope(&falling));
+        assert!(slope(&[(3, 80.0)]).is_none() && slope(&[]).is_none());
+        assert!(slope(&[(3, 80.0), (3, 81.0)]).is_none(), "no spread in time");
+    }
+
+    #[test]
+    fn headline_rate() {
+        // 20 daily weigh-ins falling 0.07 kg a day: the smoothed trend follows at about 0.3 kg a week
+        let (mut j, d) = daily("rate", 20, |i| 80.0 - 0.07 * i as f64);
+        let v = body_view(&mut j, BodyRange::M3, TODAY).unwrap();
+        let h = v.headline.unwrap();
+        assert!(h.starts_with("Trend 79.") && h.ends_with(", \u{2212}0.3 kg/week"), "{h}");
+        assert_eq!(v.rate_text.as_deref(), Some("\u{2212}0.3 kg/week"));
+        // the same in pounds
+        j.profile_mut().unwrap().units.weight = MassUnit::Lb;
+        let h = body_view(&mut j, BodyRange::M3, TODAY).unwrap().headline.unwrap();
+        assert!(h.starts_with("Trend 17") && h.ends_with(" lb, \u{2212}0.7 lb/week"), "{h}");
+        let _ = fs::remove_dir_all(&d);
+        // flat: a rate under 0.05 prints 0.0
+        let (mut j, d) = daily("rate-flat", 20, |i| 80.0 + 0.0001 * i as f64);
+        assert_eq!(body_view(&mut j, BodyRange::M3, TODAY).unwrap().rate_text.as_deref(), Some("0.0 kg/week"));
+        // too few: four weigh-ins, or five that don't span 14 days
+        let (mut four, d4) = daily("rate-few", 4, |i| 80.0 - i as f64);
+        assert_eq!(body_view(&mut four, BodyRange::M3, TODAY).unwrap().rate_text.as_deref(), Some("Log a few more to see a rate."));
+        let (mut ten, d10) = daily("rate-short", 10, |i| 80.0 - i as f64);
+        assert_eq!(body_view(&mut ten, BodyRange::M3, TODAY).unwrap().rate_text.as_deref(), Some("Log a few more to see a rate."));
+        for p in [d, d4, d10] {
+            let _ = fs::remove_dir_all(&p);
+        }
+    }
+
+    #[test]
+    fn chart_points_and_gaps() {
+        let d = tdir("chart-gaps");
+        let mut j = Journal::open(d.clone());
+        // M3 is 91 days: 2026-08-19 to 2026-11-17, both included
+        for (day, kg) in [("2026-08-18", 85.0), ("2026-08-19", 81.0), ("2026-08-20", 80.5), ("2026-08-28", 80.0), (TODAY, 79.0)] {
+            set_value(&mut j, day, TODAY, "weight", kg, 1).unwrap();
+        }
+        let c = weight_chart(&mut j, BodyRange::M3, TODAY);
+        let n = |s: &str| diary::day_number(s).unwrap();
+        assert_eq!((c.x_min, c.x_max), (n("2026-08-19"), n(TODAY)));
+        assert_eq!(c.points.iter().map(|p| p.day).collect::<Vec<_>>(), [n("2026-08-19"), n("2026-08-20"), n("2026-08-28"), n(TODAY)], "ascending, none for the days between, the day before the range left out");
+        assert!(c.points.iter().all(|p| p.raw.is_some() && p.trend.is_some()));
+        assert_eq!(c.points[0].raw, Some(81.0));
+        assert_eq!(c.table.len(), 4);
+        assert_eq!((c.table[0].date_text.as_str(), c.table[0].raw_text.as_str()), ("Wed, Aug 19", "81.0 kg"));
+        assert!(c.empty_text.is_none() && c.unit_text == "kg");
+        // 2 weeks shows only the last two weeks
+        assert_eq!(weight_chart(&mut j, BodyRange::W2, TODAY).points.len(), 1);
+        assert_eq!(weight_chart(&mut j, BodyRange::All, TODAY).points.len(), 5);
+        let _ = fs::remove_dir_all(&d);
+    }
+
+    #[test]
+    fn chart_trend_uses_all_history() {
+        let d = tdir("chart-history");
+        let mut j = Journal::open(d.clone());
+        set_value(&mut j, "2026-08-10", TODAY, "weight", 90.0, 1).unwrap();
+        set_value(&mut j, "2026-08-19", TODAY, "weight", 80.0, 1).unwrap();
+        let c = weight_chart(&mut j, BodyRange::M3, TODAY);
+        assert_eq!(c.points.len(), 1, "the first weigh-in is before the range");
+        // 90 + (1 - 0.9^9) x (80 - 90) = 83.874, not 80 as a restart would give
+        assert!((c.points[0].trend.unwrap() - 83.8739).abs() < 1e-3, "{:?}", c.points[0]);
+        assert_eq!(c.points[0].raw, Some(80.0));
+        let _ = fs::remove_dir_all(&d);
+    }
+
+    #[test]
+    fn chart_goal_and_empty_states() {
+        let d = tdir("chart-goal");
+        let mut j = Journal::open(d.clone());
+        let c = weight_chart(&mut j, BodyRange::M3, TODAY);
+        assert!(c.points.is_empty() && c.table.is_empty());
+        assert_eq!(c.empty_text, Some("No weigh-ins in this range. Try a longer range."));
+        assert_eq!((c.goal, c.label.as_str()), (None, "Weight, last 3 months: no weigh-ins."));
+        j.profile_mut().unwrap().goal_weight_kg = Some(74.0);
+        let c = weight_chart(&mut j, BodyRange::M3, TODAY);
+        assert_eq!((c.goal, c.goal_text.as_deref()), (Some(74.0), Some("Goal 74 kg")));
+        assert!(c.y_min < 74.0 && 74.0 < c.y_max, "the goal line is always on the chart");
+        // one weigh-in: one point, its trend is itself, no rate
+        set_value(&mut j, TODAY, TODAY, "weight", 78.9, 1).unwrap();
+        let c = weight_chart(&mut j, BodyRange::M3, TODAY);
+        assert_eq!(c.points, [Point { day: diary::day_number(TODAY).unwrap(), raw: Some(78.9), trend: Some(78.9) }]);
+        assert_eq!(c.label, "Weight, last 3 months: trend 78.9 kg.");
+        // the domain covers goal and value, padded by max(0.5, 5% of the span)
+        assert!((c.y_min - 73.5).abs() < 1e-9 && (c.y_max - 79.4).abs() < 1e-9, "{} {}", c.y_min, c.y_max);
+        // pounds: every number is in the person's unit
+        j.profile_mut().unwrap().units.weight = MassUnit::Lb;
+        let c = weight_chart(&mut j, BodyRange::M3, TODAY);
+        assert!((c.points[0].raw.unwrap() - 78.9 / goals::KG_PER_LB).abs() < 1e-9);
+        assert_eq!((c.unit_text, c.goal_text.as_deref()), ("lb", Some("Goal 163.1 lb")));
+        let _ = fs::remove_dir_all(&d);
+    }
+
+    #[test]
+    fn chart_label_names_the_trend_and_rate() {
+        let (mut j, d) = daily("chart-label", 20, |i| 80.0 - 0.07 * i as f64);
+        let c = weight_chart(&mut j, BodyRange::M3, TODAY);
+        assert!(c.label.starts_with("Weight, last 3 months: trend from 80.0 to 79.") && c.label.ends_with(" kg, \u{2212}0.3 kg/week."), "{}", c.label);
+        let _ = fs::remove_dir_all(&d);
+    }
+
+    fn with_goal(j: &mut Journal, goal: f64, kind: goals::GoalKind) {
+        let p = j.profile_mut().unwrap();
+        p.goal_weight_kg = Some(goal);
+        p.goal = kind;
+    }
+
+    #[test]
+    fn forecast_rules() {
+        use goals::GoalKind::{Lose, Maintain};
+        // no goal weight: no line
+        let (mut j, d) = daily("fc-none", 20, |i| 80.0 - 0.1 * i as f64);
+        assert_eq!(forecast(&mut j, TODAY), None);
+        // too few weigh-ins, or too short a span
+        with_goal(&mut j, 74.0, Lose);
+        let (mut few, d4) = daily("fc-few", 4, |i| 80.0 - i as f64);
+        with_goal(&mut few, 74.0, Lose);
+        assert_eq!(forecast(&mut few, TODAY).as_deref(), Some("Not enough data yet."));
+        let (mut short, d10) = daily("fc-short", 10, |i| 80.0 - i as f64);
+        with_goal(&mut short, 74.0, Lose);
+        assert_eq!(forecast(&mut short, TODAY).as_deref(), Some("Not enough data yet."));
+        // a date, in the same year (falling 0.1 kg a day toward 78: about three weeks), with the year when it is another
+        let (mut near, dn) = daily("fc-date", 17, |i| 80.0 - 0.1 * i as f64);
+        with_goal(&mut near, 78.0, Lose);
+        let said = forecast(&mut near, TODAY).unwrap();
+        assert!(said.starts_with("At this pace you reach 78.0 kg around Dec ") && said.ends_with('.') && !said.contains("2027"), "{said}");
+        with_goal(&mut near, 70.0, Lose);
+        let said = forecast(&mut near, TODAY).unwrap();
+        assert!(said.starts_with("At this pace you reach 70.0 kg around ") && said.ends_with(", 2027."), "{said}");
+        // flat: a slope far under 0.05 kg a week
+        let (mut flat, df) = daily("fc-flat", 17, |i| 80.0 + 0.0005 * i as f64);
+        with_goal(&mut flat, 74.0, Lose);
+        assert_eq!(forecast(&mut flat, TODAY).as_deref(), Some("Your trend is flat."));
+        // already at or past the goal in the direction wanted
+        let (mut past, dp) = daily("fc-past", 17, |_| 73.0);
+        with_goal(&mut past, 74.0, Lose);
+        assert_eq!(forecast(&mut past, TODAY).as_deref(), Some("Your trend is at your goal weight."));
+        // with no goal kind chosen, the side the trend started on decides
+        with_goal(&mut past, 74.0, Maintain);
+        assert_eq!(forecast(&mut past, TODAY).as_deref(), Some("Your trend is flat."), "1 kg below 74 and not moving, started below: not at a goal it hasn't reached");
+        // more than two years
+        let (mut slow, ds) = daily("fc-slow", 17, |i| 80.0 - 0.12 / 7.0 * i as f64);
+        with_goal(&mut slow, 60.0, Lose);
+        assert_eq!(forecast(&mut slow, TODAY).as_deref(), Some("More than 2 years at this pace."));
+        // moving away from the goal says nothing about a date
+        let (mut away, da) = daily("fc-away", 17, |i| 80.0 + 0.2 * i as f64);
+        with_goal(&mut away, 74.0, Lose);
+        assert_eq!(forecast(&mut away, TODAY).as_deref(), Some("Not enough data yet."));
+        for p in [d, d4, d10, dn, df, dp, ds, da] {
+            let _ = fs::remove_dir_all(&p);
+        }
+    }
+
+    #[test]
+    fn body_view_carries_the_forecast_and_chart() {
+        let (mut j, d) = daily("view-fc", 17, |i| 80.0 - 0.1 * i as f64);
+        with_goal(&mut j, 78.0, goals::GoalKind::Lose);
+        let v = body_view(&mut j, BodyRange::M3, TODAY).unwrap();
+        assert!(v.forecast.unwrap().starts_with("At this pace"));
+        assert_eq!(v.chart.unwrap().points.len(), 17);
+        let _ = fs::remove_dir_all(&d);
+    }
+
     #[test]
     fn a_custom_measure_works_until_it_is_archived() {
         let d = tdir("custom");

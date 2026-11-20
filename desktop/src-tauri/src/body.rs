@@ -165,6 +165,28 @@ mod tests {
     }
 
     #[test]
+    fn body_view_has_chart_and_forecast() {
+        let d = tdir("chart");
+        let shared = open(&d);
+        crate::mutate_journal(&shared, |st| {
+            for day in 1..=17 {
+                body::set_value(&mut st.journal, &format!("2026-11-{day:02}"), TODAY, "weight", 80.0 - 0.1 * f64::from(day), 1)?;
+            }
+            st.journal.profile_mut()?.goal_weight_kg = Some(78.0);
+            Ok(())
+        })
+        .unwrap();
+        let v = view_of(&shared, BodyRange::M1, TODAY).unwrap();
+        let c = v.chart.unwrap();
+        assert_eq!((c.points.len(), c.unit_text, c.goal), (17, "kg", Some(78.0)));
+        assert!(c.y_min < 78.0 && c.y_max > 79.9);
+        assert!(v.forecast.unwrap().starts_with("At this pace you reach 78.0 kg around "));
+        assert!(v.headline.unwrap().starts_with("Trend 79."));
+        assert!(v.rate_text.unwrap().ends_with(" kg/week"));
+        let _ = std::fs::remove_dir_all(&d);
+    }
+
+    #[test]
     fn weight_save_reports_drift() {
         let d = tdir("drift");
         let shared = open(&d);
