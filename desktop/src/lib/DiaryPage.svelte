@@ -7,6 +7,7 @@
   import PlannedMealsDialog from './PlannedMealsDialog.svelte';
   import Menu, { type MenuItem } from './Menu.svelte';
   import Meter from './Meter.svelte';
+  import AddExerciseDialog from './AddExerciseDialog.svelte';
   import * as api from './api';
   import type { DayView, EntryView, MacroGoal, MealType, Section, Totals } from './api';
 
@@ -73,6 +74,28 @@
       offer(`Deleted ${r.name}`);
       await tick();
       (near && document.querySelector<HTMLElement>(`[data-uid="${CSS.escape(near.uid)}"]`) || document.querySelector<HTMLElement>(`[data-add="${slot}"]`))?.focus();
+    } catch (e) {
+      writeFailed(e);
+      load();
+    } finally {
+      writing = false;
+    }
+  }
+
+  /** Delete on an exercise row: the same one undo as food */
+  async function removeExercise(uid: string) {
+    if (writing) return;
+    const list = view?.exercise.entries ?? [];
+    const i = list.findIndex((x) => x.uid === uid);
+    const near = list[i + 1] ?? list[i - 1];
+    const at = day;
+    writing = true;
+    try {
+      const r = await api.deleteExercise(at, today, uid);
+      if (day === at) show(r.view);
+      offer(`Deleted ${r.name}`);
+      await tick();
+      (near && document.querySelector<HTMLElement>(`[data-uid="${CSS.escape(near.uid)}"]`) || document.querySelector<HTMLElement>('[data-add="exercise"]'))?.focus();
     } catch (e) {
       writeFailed(e);
       load();
@@ -164,6 +187,7 @@
     return new Date(y, m - 1, d).toLocaleDateString(undefined, opts);
   }
   const dateText = $derived(dateOf(day));
+  const ex = $derived.by(() => view?.exercise ?? null);
 
   const NET_HINT = "Carbs minus fiber. A food that doesn't report fiber counts as 0 fiber here.";
   const cells: { key: keyof Totals; label: string; unit: string; nutrient: string; dot?: 'p' | 'c' | 'f'; tone?: 'protein' | 'carbs' | 'fat' }[] = [
@@ -223,6 +247,13 @@
   function closeAdd() {
     const back = adding?.opener;
     adding = null;
+    queueMicrotask(() => back?.focus());
+  }
+  /** the button that opened Add Exercise, to give focus back to */
+  let addingExercise: { opener: HTMLElement } | null = $state(null);
+  function closeAddExercise() {
+    const back = addingExercise?.opener;
+    addingExercise = null;
     queueMicrotask(() => back?.focus());
   }
 </script>
@@ -315,7 +346,7 @@
       </div>
     {/if}
     {#if view}
-      {#if view.slots.every((s) => !s.entries.length)}
+      {#if view.slots.every((s) => !s.entries.length) && !view.exercise.entries.length}
         <div class="empty">
           <p>Nothing logged for this day yet.</p>
           {#if view.previous_day_count > 0}
@@ -367,6 +398,45 @@
             {/if}
           </section>
         {/each}
+        {#if ex}
+        <section aria-labelledby="meal-exercise">
+          <div class="mhead">
+            <h2 id="meal-exercise" class="caps">Exercise</h2>
+            {#if ex.total_text}
+              <p class="sub">
+                <span class="kcal"><span class="num">{#if ex.entries.every((x) => x.kcal == null)}<span aria-hidden="true">–</span><span class="sr">no weight on record</span>{:else}{ex.total_text}{/if}</span> <span class="fine">net</span></span>
+                {#if ex.counted_text}<span class="fine">{ex.counted_text}</span>{/if}
+              </p>
+            {/if}
+            <button type="button" class="btn ghost add" data-add="exercise" onclick={(e) => (addingExercise = { opener: e.currentTarget })}>
+              <Icon name="plus" size={16} />Add Exercise
+            </button>
+          </div>
+          {#if ex.entries.length}
+            <ul class="entries">
+              {#each ex.entries as x (x.uid)}
+                <li>
+                  <button type="button" class="entry" data-uid={x.uid} onkeydown={(k) => { if (k.key === 'Delete') { k.preventDefault(); removeExercise(x.uid); } }}>
+                    <span class="l1">
+                      <span class="name" title={x.name}>{x.name}</span>
+                      <SourceTag tag={x.tag} />
+                      {#if x.edited}<SourceTag tag="edited" />{/if}
+                      <span class="kc"><span class="num">{#if x.kcal_text == null}<span aria-hidden="true">–</span><span class="sr">no weight on record</span>{:else}{x.kcal_text}{/if}</span> <span class="fine">kcal</span></span>
+                    </span>
+                    <span class="l2 fine">
+                      <span>{x.minutes_text}</span>
+                      <span>{x.basis_text}</span>
+                      {#if x.weight_text}<span>{x.weight_text}</span>{/if}
+                    </span>
+                  </button>
+                </li>
+              {/each}
+            </ul>
+          {:else}
+            <p class="none">No exercise logged yet.</p>
+          {/if}
+        </section>
+        {/if}
       </div>
     {/if}
   </div>
@@ -396,6 +466,21 @@
       if (day === today) show(v);
       offer(`Logged ${n === 1 ? '1 planned meal' : `${n} planned meals`}`);
     }}
+    {onerror}
+  />
+{/if}
+
+{#if addingExercise && view}
+  <AddExerciseDialog
+    {day}
+    {today}
+    onclose={closeAddExercise}
+    onlogged={(v, name) => {
+      show(v);
+      // the crate's log_exercise drops the journal's undo, so the page drops it too and the old Undo toast is replaced
+      if (pending) { const live = Date.now() <= pending.until; pending = null; if (live) onnote(`Added ${name}`); }
+    }}
+    onfailed={load}
     {onerror}
   />
 {/if}

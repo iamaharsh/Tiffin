@@ -254,6 +254,29 @@ export const quickAdd = (day: string, today: string, slot: MealType, label: stri
 /** A sentence when the calories look too large to be right (never blocks the add), else null. */
 export const quickAddCheck = (calories: number | null) => invoke<string | null>('quick_add_check', { calories });
 
+// ---- exercise ----
+// Hand-kept mirror of app/src/tracker/exercise.rs. `ActivityRef` is snake_case; `ExerciseBasis` is serde's default shape.
+export type ActivityRef = { compendium: string } | { custom: string };
+export type ExerciseBasis = { Met: number } | { KcalPerHour: number };
+/** The person's own activity; an empty `uid` makes a new one. */
+export type CustomActivity = { uid: string; name: string; basis: ExerciseBasis };
+export type ActivityRow = { key: ActivityRef; text: string; heading: string; met_text: string; tag: string; custom: boolean };
+export type CommonGroup = { heading: string; rows: ActivityRow[] };
+/** Blank search: `recent`, `mine` and `common`. Typed words: `rows` only. */
+export type Activities = { recent: ActivityRow[]; mine: ActivityRow[]; common: CommonGroup[]; rows: ActivityRow[] };
+/** What an activity gives for a duration, with the working shown; `kcal` is null with no weight on record. */
+export type Estimate = { kcal: number | null; kcal_text: string; working: string | null; weight_text: string | null; note: string | null };
+export const exerciseActivities = (q: string, today: string) => invoke<Activities>('exercise_activities', { q, today });
+/** Only for a positive duration: the crate refuses blank, zero and more than 1,440 minutes. */
+export const exerciseEstimate = (day: string, activity: ActivityRef, minutes: number) => invoke<Estimate>('exercise_estimate', { day, activity, minutes });
+export const logExercise = (day: string, today: string, activity: ActivityRef, minutes: number, kcal: number | null) => invoke<Logged>('log_exercise', { day, today, activity, minutes, kcal });
+/** `kcal` null keeps an own number already there; `useEstimate` drops it. */
+export const editExercise = (day: string, today: string, uid: string, minutes: number, kcal: number | null, useEstimate: boolean) => invoke<Changed>('edit_exercise', { day, today, uid, minutes, kcal, useEstimate });
+export const deleteExercise = (day: string, today: string, uid: string) => invoke<Changed>('delete_exercise', { day, today, uid });
+/** Returns the activity's uid. */
+export const saveActivity = (activity: CustomActivity) => invoke<string>('save_activity', { activity });
+export const deleteActivity = (uid: string) => invoke<string>('delete_activity', { uid });
+
 // ---- targets ----
 // Hand-kept mirror of app/src/tracker/goals.rs. The page prints these as the crate sent them and does no maths.
 export type MassUnit = 'kg' | 'lb';
