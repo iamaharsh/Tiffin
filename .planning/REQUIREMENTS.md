@@ -60,19 +60,19 @@ Milestone 1: cleanup and hardening, then the desktop health tracker.
 
 ### Targets and Profile
 
-- [ ] **GOAL-01**: User can enter sex, birth date, height, weight and activity level (everyday activity, not workouts), in metric or imperial units
-- [ ] **GOAL-02**: User can set a goal (lose, maintain or gain at a chosen rate) and the app computes a daily calorie target with Mifflin-St Jeor and shows how it got there
-- [ ] **GOAL-03**: Calorie targets are kept above safe minimums and loss rates are capped; when the app adjusts a request it shows the original request and the reason
-- [ ] **GOAL-04**: User can set macro goals as grams or percentages, or start from presets (balanced, high-protein, low-carb, keto)
+- [x] **GOAL-01**: User can enter sex, birth date, height, weight and activity level (everyday activity, not workouts), in metric or imperial units
+- [x] **GOAL-02**: User can set a goal (lose, maintain or gain at a chosen rate) and the app computes a daily calorie target with Mifflin-St Jeor and shows how it got there
+- [x] **GOAL-03**: Calorie targets are kept above safe minimums and loss rates are capped; when the app adjusts a request it shows the original request and the reason
+- [x] **GOAL-04**: User can set macro goals as grams or percentages, or start from presets (balanced, high-protein, low-carb, keto)
 - [ ] **GOAL-05**: The diary shows remaining calories as target + exercise − food, and each macro against its goal, without alarming red styling
-- [ ] **GOAL-06**: Target changes are dated, so past days are judged against the target in force on that day
-- [ ] **GOAL-07**: User can set different targets for each weekday (for example training vs rest days)
+- [x] **GOAL-06**: Target changes are dated, so past days are judged against the target in force on that day
+- [x] **GOAL-07**: User can set different targets for each weekday (for example training vs rest days)
 
 ### Exercise
 
 - [ ] **EXER-01**: User can log an activity (running, weightlifting, swimming and about 100+ others) with a duration, and the app estimates calories burned from MET values and their weight
 - [ ] **EXER-02**: User can override the estimated calories for an exercise entry
-- [ ] **EXER-03**: Logged exercise adds to the day's calorie budget, with a setting for how much is added back (default 100%), without double-counting the activity level
+- [x] **EXER-03**: Logged exercise adds to the day's calorie budget, with a setting for how much is added back (default 100%), without double-counting the activity level
 
 ### Body and Trends
 
@@ -188,16 +188,16 @@ Which phases cover which requirements. Updated during roadmap creation.
 | DIARY-08 | Phase 3 | Complete |
 | DIARY-09 | Phase 3 | Complete |
 | DIARY-10 | Phase 3 | Complete |
-| GOAL-01 | Phase 4 | Pending |
-| GOAL-02 | Phase 4 | Pending |
-| GOAL-03 | Phase 4 | Pending |
-| GOAL-04 | Phase 4 | Pending |
+| GOAL-01 | Phase 4 | Complete |
+| GOAL-02 | Phase 4 | Complete |
+| GOAL-03 | Phase 4 | Complete |
+| GOAL-04 | Phase 4 | Complete |
 | GOAL-05 | Phase 4 | Pending |
-| GOAL-06 | Phase 4 | Pending |
-| GOAL-07 | Phase 4 | Pending |
+| GOAL-06 | Phase 4 | Complete |
+| GOAL-07 | Phase 4 | Complete |
 | EXER-01 | Phase 4 | Pending |
 | EXER-02 | Phase 4 | Pending |
-| EXER-03 | Phase 4 | Pending |
+| EXER-03 | Phase 4 | Complete |
 | BODY-01 | Phase 4 | Pending |
 | BODY-02 | Phase 4 | Pending |
 | BODY-03 | Phase 4 | Pending |

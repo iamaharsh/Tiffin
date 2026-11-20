@@ -4,16 +4,16 @@ milestone: v0.2.0
 current_phase: 04
 current_phase_name: Targets, Exercise and Body
 status: executing
-stopped_at: Completed 04-02-PLAN.md
-last_updated: "2026-11-20T07:18:40.321Z"
+stopped_at: Completed 04-03-PLAN.md
+last_updated: "2026-11-20T07:43:59.645Z"
 last_activity: 2026-11-19
 last_activity_desc: Phase 04 execution started
-state_head: 503cd87ee3ff941886fcd4100172897f42a104f2
+state_head: 1a83db83d62c642a28d5571fc94cc4617f14936e
 progress:
   total_phases: 6
   completed_phases: 3
   total_plans: 48
-  completed_plans: 42
+  completed_plans: 43
 ---
 
 # Project State
@@ -28,7 +28,7 @@ See: .planning/PROJECT.md (updated 2026-11-17)
 ## Current Position
 
 Phase: 04 (Targets, Exercise and Body) — EXECUTING
-Plan: 5 of 10
+Plan: 6 of 10
 Status: Ready to execute
 Last activity: 2026-11-19 — Phase 04 execution started
 
@@ -99,6 +99,7 @@ Progress: [█████░░░░░] 50%
 | Phase 04 P09 | 25 min | 2 tasks | 2 files |
 | Phase 04 P10 | 10 min | 2 tasks | 4 files |
 | Phase 04 P02 | 70 min | 3 tasks | 8 files |
+| Phase 04 P03 | 25 min | 3 tasks | 9 files |
 
 ## Accumulated Context
 
@@ -176,6 +177,8 @@ Recent decisions affecting current work:
 - [Phase 04]: 04-10: Targets and Body tile values (#4F5FD8, #139585) passed the contrast tool unchanged; inks defined once in the light :root as color-mix(35%) and resolved by contrast-check per theme
 - [Phase 04]: 04-02: Remaining is computed from the printed whole numbers; unknown food calories make it unknown, and an exercise with no calories is left out with a note (the term reads a dash and credits nothing)
 - [Phase 04]: 04-02: a Targets-page weight is a weigh-in, so Save asks once (max of 2 kg and 5%) and writes nothing until confirmed; drift is offered only for a calculated target from a trend weight, and only accept_update writes it
+- [Phase 04]: 04-03: an emptied macro box is sent as -1 and a bad calorie change as 1,000,000 so the crate answers with its own sentence; changing a macro mode empties its box
+- [Phase 04]: 04-03: macro readouts and the day number stay hidden until a calorie target exists, since the crate computes macros against 0 kcal otherwise
 
 ### Pending Todos
 
@@ -218,6 +221,6 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-11-20T07:18:39.331Z
-Stopped at: Completed 04-02-PLAN.md
+Last session: 2026-11-20T07:43:58.700Z
+Stopped at: Completed 04-03-PLAN.md
 Resume file: None
