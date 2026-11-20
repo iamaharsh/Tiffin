@@ -17,6 +17,7 @@
 
   const sections: [Section, string, string][] = [
     ['diary', 'Diary', 'list'],
+    ['targets', 'Targets', 'target'],
     ['recipes', 'Recipes', 'book'],
     ['groceries', 'Groceries', 'cart'],
     ['pantry', 'Pantry', 'jar'],

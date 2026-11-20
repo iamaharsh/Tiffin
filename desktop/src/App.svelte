@@ -20,6 +20,8 @@
   import PantryPage from './lib/PantryPage.svelte';
   import FoodsPage from './lib/FoodsPage.svelte';
   import DiaryPage from './lib/DiaryPage.svelte';
+  import TargetsPage from './lib/TargetsPage.svelte';
+  import { targetsDirty } from './lib/targets.svelte';
   import MealsPage from './lib/MealsPage.svelte';
   import MenusPage from './lib/MenusPage.svelte';
   import SettingsPage from './lib/SettingsPage.svelte';
@@ -305,6 +307,8 @@
   });
   // An open editor, a recipe under review or imported recipes waiting hold an update install back.
   holdsUnsaved(() => editing !== null || review !== null || queue.length > 0);
+  // The Targets draft outlives its page, so an install waits for it even while the page is closed.
+  holdsUnsaved(targetsDirty);
   // Rust enforces it where the install runs; this also runs on mount, so a reload clears a stale value.
   $effect(() => {
     api.setUnsaved(update.unsaved).catch((e) => fail(String(e)));
@@ -480,6 +484,8 @@
       <FoodsPage bind:units={foodUnits} onchanged={refresh} onerror={fail} onnote={note} />
     {:else if section === 'diary'}
       <DiaryPage units={foodUnits} onerror={fail} onnote={note} />
+    {:else if section === 'targets'}
+      <TargetsPage onerror={fail} onnote={note} />
     {:else if section !== 'recipes'}
       <!-- a page whose data hasn't loaded yet shows nothing, rather than falling through to the recipe list -->
     {:else}

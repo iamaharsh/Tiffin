@@ -42,7 +42,7 @@ export type Draft = {
   difficulty: string; source: string; source_url: string; video_url: string; categories: string[];
   description: string; ingredients: string; directions: string; notes: string; photo: string; photo_seed: number;
 };
-export type Section = 'recipes' | 'browser' | 'groceries' | 'pantry' | 'foods' | 'diary' | 'meals' | 'menus' | 'settings';
+export type Section = 'recipes' | 'browser' | 'groceries' | 'pantry' | 'foods' | 'diary' | 'targets' | 'meals' | 'menus' | 'settings';
 export type Units = 'original' | 'metric' | 'us';
 
 // the local day, so the Meals planner's Today is the diary's today
@@ -234,6 +234,57 @@ export const diaryFoods = (q: string, today: string, day: string, slot: MealType
 export const quickAdd = (day: string, today: string, slot: MealType, label: string, calories: number | null, protein: number | null, carbs: number | null, fat: number | null) => invoke<Logged>('quick_add', { day, today, slot, label, calories, protein, carbs, fat });
 /** A sentence when the calories look too large to be right (never blocks the add), else null. */
 export const quickAddCheck = (calories: number | null) => invoke<string | null>('quick_add_check', { calories });
+
+// ---- targets ----
+// Hand-kept mirror of app/src/tracker/goals.rs. The page prints these as the crate sent them and does no maths.
+export type MassUnit = 'kg' | 'lb';
+export type HeightUnit = 'cm' | 'ft_in';
+export type UnitChoice = { height: HeightUnit; weight: MassUnit; rate: MassUnit; goal_weight: MassUnit };
+export type HeightInput = { unit: HeightUnit; cm: number | null; ft: number | null; inches: number | null };
+export type MassInput = { value: number | null; unit: MassUnit };
+export type Sex = 'male' | 'female' | 'other';
+export type Activity = 'sitting' | 'light' | 'on_feet' | 'physical';
+export type GoalKind = 'lose' | 'maintain' | 'gain';
+export type TargetSource = 'calculated' | 'manual';
+/** `rest` has no value; the others carry the number as typed. */
+export type MacroMode = { mode: 'grams' | 'percent' | 'per_kg'; value: number } | { mode: 'rest' };
+export type MacroSpec = { protein: MacroMode; carbs: MacroMode; fat: MacroMode };
+export type Template = { id: number; name: string; kcal_offset: number; macros: MacroSpec };
+/** Everything the Targets page can set, in the units the person chose. `week` is Monday first. */
+export type TargetsDraft = {
+  units: UnitChoice; sex: Sex | null; birth_date: string | null; height: HeightInput; weight: MassInput; weight_edited: boolean;
+  activity: Activity | null; goal: GoalKind; rate: MassInput; goal_weight: MassInput; source: TargetSource;
+  manual_kcal: number | null; addback_pct: number | null; macros: MacroSpec; per_kg_unit: MassUnit; templates: Template[]; week: (number | null)[];
+};
+export type TargetsInputs = { height: HeightInput; weight: MassInput; rate: MassInput; goal_weight: MassInput; macros: MacroSpec; templates: Template[]; per_kg_unit: MassUnit };
+export type Problem = { field: string; text: string };
+export type Line = { label: string; value: string };
+export type Adjustment = { kind: 'age' | 'bmi_guard' | 'rate_cap' | 'floor' | 'manual'; original: string; adjusted: string; reason: string };
+export type MacroRow = { name: string; grams: number; pct: number; kcal: number; readout: string; said: string; problem: string | null };
+export type MacroResult = { rows: MacroRow[]; total_text: string; problems: Problem[] };
+export type WeekRow = { label: string; template: number | null; template_name: string | null; kcal_text: string; note: string | null };
+export type TemplateRow = { id: number; name: string; offset_text: string; day_text: string; macros_text: string; macros: MacroResult };
+export type EarlierRow = { date_text: string; kcal_text: string; macros_text: string };
+export type ActivityOption = { id: Activity; name: string; description: string };
+export type PresetOption = { name: string; spec: MacroSpec };
+export type Drift = { text: string; kcal: number };
+export type TargetsResult = {
+  ready: boolean; problems: Problem[]; age_text: string | null; other_note: string | null; lines: Line[]; adjustments: Adjustment[];
+  kcal: number | null; kcal_text: string; calculated_text: string | null; macros: MacroResult; templates: TemplateRow[]; week: WeekRow[];
+  today_text: string | null; weight_basis_text: string | null; inputs: TargetsInputs; can_save: boolean;
+};
+export type TargetsView = {
+  draft: TargetsDraft; result: TargetsResult; has_target: boolean; in_use_text: string | null; earlier: EarlierRow[];
+  activities: ActivityOption[]; presets: PresetOption[]; rate_presets_kg: number[]; rate_presets_lb: number[];
+  drift: Drift | null; read_only: string | null;
+};
+/** `confirm` is the question to ask when a typed weight looks wrong: nothing was saved, and saving again with `confirmed` does it. */
+export type SavedTargets = { view: TargetsView; confirm: string | null };
+export const targetsView = (today: string) => invoke<TargetsView>('targets_view', { today });
+/** What a draft works out to, exactly as Save Targets would store it. Writes nothing. */
+export const targetsPreview = (draft: TargetsDraft, today: string) => invoke<TargetsResult>('targets_preview', { draft, today });
+export const saveTargets = (draft: TargetsDraft, today: string, confirmed: boolean) => invoke<SavedTargets>('save_targets', { draft, today, confirmed });
+export const acceptTargetUpdate = (today: string) => invoke<TargetsView>('accept_target_update', { today });
 
 // ---- menus ----
 export type MenuEntry = { day: number; kind: MealType; recipe_id: number | null; name: string };
