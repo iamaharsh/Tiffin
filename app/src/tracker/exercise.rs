@@ -206,8 +206,22 @@ struct Met {
 
 /// One table row; None for a `#` line, a blank, a short row or the column-heading line.
 fn parse_row(line: &str) -> Option<Met> {
-    let _ = line;
-    None
+    if line.starts_with('#') {
+        return None;
+    }
+    let f: Vec<&str> = line.trim_end_matches(['\r', '\n']).split('\t').collect();
+    if f.len() < 6 || f[0].trim().is_empty() {
+        return None;
+    }
+    // the column-heading line fails here: "met" is not a number
+    let met: f64 = f[3].trim().parse().ok().filter(|m: &f64| m.is_finite() && *m > 0.0)?;
+    let shown = match f[5].trim() {
+        "common" => Shown::Common,
+        "search" => Shown::Search,
+        "hidden" => Shown::Hidden,
+        _ => return None,
+    };
+    Some(Met { id: f[0].trim().into(), heading: f[2].trim().into(), met, met_text: f[3].trim().into(), description: f[4].trim().into(), shown })
 }
 
 fn parse_table(text: &str) -> Vec<Met> {
@@ -227,8 +241,8 @@ fn full_table() -> bool {
 
 /// The table row `id` names, for an activity a person may log (a hidden row is not one).
 fn compendium(table: &[Met], id: &str) -> Result<(String, ExerciseSource, ExerciseBasis), String> {
-    let _ = (table, id);
-    Err(NO_ACTIVITY.into())
+    let m = table.iter().find(|m| m.id == id && m.shown != Shown::Hidden).ok_or(NO_ACTIVITY)?;
+    Ok((m.description.clone(), ExerciseSource::Compendium(m.id.clone()), ExerciseBasis::Met(m.met)))
 }
 
 /// One activity in a picker list.
@@ -263,10 +277,94 @@ pub fn activities(j: &mut Journal, q: &str, today: &str) -> Result<Activities, S
     activities_in(table(), j, q, today)
 }
 
+/// Distinct recent activities listed before typing.
+const RECENT_ROWS: usize = 8;
+/// Rows a typed search returns, so one letter doesn't send the whole table.
+const SEARCH_ROWS: usize = 100;
+
+fn met_row(m: &Met) -> ActivityRow {
+    ActivityRow { key: ActivityRef::Compendium(m.id.clone()), text: m.description.clone(), heading: m.heading.clone(), met_text: format!("MET {}", m.met_text), tag: "Compendium", custom: false }
+}
+
+fn custom_row(a: &CustomActivity) -> ActivityRow {
+    let met_text = match a.basis {
+        ExerciseBasis::Met(m) => format!("MET {}", met_str(m)),
+        ExerciseBasis::KcalPerHour(k) => format!("{} kcal an hour", trim(k)),
+    };
+    ActivityRow { key: ActivityRef::Custom(a.uid.clone()), text: a.name.clone(), heading: "My Activities".into(), met_text, tag: "Custom", custom: true }
+}
+
+/// Every distinct activity logged in the last 60 days up to `today`, newest first, as rows. An activity that no longer resolves
+/// (a custom one deleted, a table without its row) is left out. A month that won't open is skipped.
+fn recent_rows(table: &[Met], j: &mut Journal, own: &[CustomActivity], today: &str) -> Result<Vec<ActivityRow>, String> {
+    let end = Day::parse(today)?;
+    let start = Day::parse(&diary::shift(&end, 1 - diary::HISTORY_DAYS))?;
+    let mut months: Vec<String> = vec![];
+    for i in 0..diary::HISTORY_DAYS {
+        let m = diary::shift(&start, i)[..7].to_string();
+        if !months.contains(&m) {
+            months.push(m);
+        }
+    }
+    let mut seen: Vec<(u64, usize, ActivityRef)> = vec![];
+    for m in &months {
+        let Ok(month) = j.month(m) else { continue };
+        for e in month.exercise.iter().filter(|e| e.deleted_at.is_none() && e.day.as_str() >= start.as_str() && e.day.as_str() <= end.as_str()) {
+            let key = match &e.source {
+                ExerciseSource::Compendium(id) => ActivityRef::Compendium(id.clone()),
+                ExerciseSource::Custom(uid) => ActivityRef::Custom(uid.clone()),
+                ExerciseSource::Workout(_) => continue,
+            };
+            seen.push((e.logged_at, seen.len(), key));
+        }
+    }
+    seen.sort_by(|a, b| (b.0, b.1).cmp(&(a.0, a.1)));
+    let mut out: Vec<ActivityRow> = vec![];
+    for (_, _, key) in seen {
+        if out.iter().any(|r| r.key == key) {
+            continue;
+        }
+        let row = match &key {
+            ActivityRef::Compendium(id) => table.iter().find(|m| m.id == *id && m.shown != Shown::Hidden).map(met_row),
+            ActivityRef::Custom(uid) => own.iter().find(|a| a.uid == *uid).map(custom_row),
+        };
+        out.extend(row);
+    }
+    Ok(out)
+}
+
+/// The picker's rows. With nothing typed: Recent, My Activities (alphabetical) and the common rows grouped by heading in file order.
+/// With words typed: one list of every non-hidden row and custom activity holding every word in its text or heading, a description
+/// that starts with the words first, then a recent activity, then the person's own, then table order.
 fn activities_in(table: &[Met], j: &mut Journal, q: &str, today: &str) -> Result<Activities, String> {
-    let _ = (table, j, q, today);
-    let _ = diary::HISTORY_DAYS;
-    Ok(Activities::default())
+    let own: Vec<CustomActivity> = j.profile()?.activities.clone();
+    let recent = recent_rows(table, j, &own, today)?;
+    let words: Vec<String> = q.split_whitespace().map(str::to_lowercase).collect();
+    if words.is_empty() {
+        let mut mine: Vec<&CustomActivity> = own.iter().collect();
+        mine.sort_by_key(|a| a.name.to_lowercase());
+        let mut common: Vec<CommonGroup> = vec![];
+        for m in table.iter().filter(|m| m.shown == Shown::Common) {
+            match common.iter_mut().find(|g| g.heading == m.heading) {
+                Some(g) => g.rows.push(met_row(m)),
+                None => common.push(CommonGroup { heading: m.heading.clone(), rows: vec![met_row(m)] }),
+            }
+        }
+        return Ok(Activities { recent: recent.into_iter().take(RECENT_ROWS).collect(), mine: mine.into_iter().map(custom_row).collect(), common, rows: vec![] });
+    }
+    let typed = words.join(" ");
+    // the person's own activities come ahead of the table in the base order
+    let candidates = own.iter().map(custom_row).chain(table.iter().filter(|m| m.shown != Shown::Hidden).map(met_row));
+    let mut found: Vec<(bool, usize, ActivityRow)> = vec![];
+    for row in candidates {
+        let (text, heading) = (row.text.to_lowercase(), if row.custom { String::new() } else { row.heading.to_lowercase() });
+        if words.iter().all(|w| text.contains(w.as_str()) || heading.contains(w.as_str())) {
+            let rank = recent.iter().position(|r| r.key == row.key).unwrap_or(usize::MAX);
+            found.push((!text.starts_with(&typed), rank, row));
+        }
+    }
+    found.sort_by_key(|f| (f.0, f.1)); // stable: base order breaks the rest
+    Ok(Activities { rows: found.into_iter().take(SEARCH_ROWS).map(|f| f.2).collect(), ..Default::default() })
 }
 
 #[cfg(test)]

@@ -899,6 +899,7 @@ pub fn run() {
             diary::log_planned,
             diary::delete_entry,
             diary::undo_diary,
+            exercise::exercise_activities,
             exercise::exercise_estimate,
             exercise::log_exercise,
             exercise::save_activity,

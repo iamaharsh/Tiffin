@@ -5,7 +5,7 @@
 use crate::diary::Logged;
 use crate::{mutate_journal, Shared};
 use recipe_box::model;
-use recipe_box::tracker::exercise::{self, ActivityRef, Estimate};
+use recipe_box::tracker::exercise::{self, Activities, ActivityRef, Estimate};
 use recipe_box::tracker::journal::CustomActivity;
 
 /// What an activity gives for a duration on `day`, with the working. Writes nothing.
@@ -22,9 +22,19 @@ pub(crate) fn log_in(shared: &Shared, day: &str, today: &str, activity: &Activit
     })
 }
 
+/// What the Add Exercise dialog lists: Recent, My Activities and the common rows for an empty box, ranked rows for what was typed. Writes nothing.
+pub(crate) fn activities_in(shared: &Shared, q: &str, today: &str) -> Result<Activities, String> {
+    exercise::activities(&mut shared.lock().unwrap().journal, q, today)
+}
+
 /// Save one of the person's own activities (a new one, or a known uid replaced) and return its uid.
 pub(crate) fn save_in(shared: &Shared, activity: CustomActivity) -> Result<String, String> {
     mutate_journal(shared, |st| exercise::save_activity(&mut st.journal, activity))
+}
+
+#[tauri::command]
+pub(crate) fn exercise_activities(state: tauri::State<Shared>, q: String, today: String) -> Result<Activities, String> {
+    activities_in(&state, &q, &today)
 }
 
 #[tauri::command]
@@ -111,6 +121,21 @@ mod tests {
         let r = bouldering(&shared);
         let b = log_in(&shared, "2026-11-17", "2026-11-17", &r, 45.0, None).unwrap().view.budget.unwrap();
         assert_eq!((b.target, b.remaining), (2100, Some(688)));
+        let _ = std::fs::remove_dir_all(&d);
+    }
+
+    #[test]
+    fn activity_lists_read_without_writing() {
+        let d = tdir("lists");
+        let shared = open(&d);
+        let a = activities_in(&shared, "", "2026-11-17").unwrap();
+        assert!(a.recent.is_empty() && a.mine.is_empty() && a.rows.is_empty());
+        let r = bouldering(&shared);
+        log_in(&shared, "2026-11-17", "2026-11-17", &r, 30.0, Some(120.0)).unwrap();
+        let a = activities_in(&shared, "", "2026-11-17").unwrap();
+        assert_eq!((a.recent.len(), a.mine.len()), (1, 1));
+        assert!(activities_in(&shared, "bould", "2026-11-17").unwrap().rows[0].custom, "the one logged ranks first");
+        assert!(activities_in(&shared, "", "not a day").is_err());
         let _ = std::fs::remove_dir_all(&d);
     }
 }
