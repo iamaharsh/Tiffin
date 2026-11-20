@@ -70,8 +70,8 @@ Milestone 1: cleanup and hardening, then the desktop health tracker.
 
 ### Exercise
 
-- [ ] **EXER-01**: User can log an activity (running, weightlifting, swimming and about 100+ others) with a duration, and the app estimates calories burned from MET values and their weight
-- [ ] **EXER-02**: User can override the estimated calories for an exercise entry
+- [x] **EXER-01**: User can log an activity (running, weightlifting, swimming and about 100+ others) with a duration, and the app estimates calories burned from MET values and their weight
+- [x] **EXER-02**: User can override the estimated calories for an exercise entry
 - [x] **EXER-03**: Logged exercise adds to the day's calorie budget, with a setting for how much is added back (default 100%), without double-counting the activity level
 
 ### Body and Trends
@@ -195,8 +195,8 @@ Which phases cover which requirements. Updated during roadmap creation.
 | GOAL-05 | Phase 4 | Pending |
 | GOAL-06 | Phase 4 | Complete |
 | GOAL-07 | Phase 4 | Complete |
-| EXER-01 | Phase 4 | Pending |
-| EXER-02 | Phase 4 | Pending |
+| EXER-01 | Phase 4 | Complete |
+| EXER-02 | Phase 4 | Complete |
 | EXER-03 | Phase 4 | Complete |
 | BODY-01 | Phase 4 | Pending |
 | BODY-02 | Phase 4 | Pending |

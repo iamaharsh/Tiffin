@@ -4,16 +4,16 @@ milestone: v0.2.0
 current_phase: 04
 current_phase_name: Targets, Exercise and Body
 status: executing
-stopped_at: Completed 04-03-PLAN.md
-last_updated: "2026-11-20T07:43:59.645Z"
+stopped_at: Completed 04-04-PLAN.md
+last_updated: "2026-11-20T09:33:39.508Z"
 last_activity: 2026-11-19
 last_activity_desc: Phase 04 execution started
-state_head: 1a83db83d62c642a28d5571fc94cc4617f14936e
+state_head: 239373b8086c4ea2a8bbae527388ecb2860508b3
 progress:
   total_phases: 6
   completed_phases: 3
   total_plans: 48
-  completed_plans: 43
+  completed_plans: 44
 ---
 
 # Project State
@@ -28,7 +28,7 @@ See: .planning/PROJECT.md (updated 2026-11-17)
 ## Current Position
 
 Phase: 04 (Targets, Exercise and Body) — EXECUTING
-Plan: 6 of 10
+Plan: 7 of 10
 Status: Ready to execute
 Last activity: 2026-11-19 — Phase 04 execution started
 
@@ -100,6 +100,7 @@ Progress: [█████░░░░░] 50%
 | Phase 04 P10 | 10 min | 2 tasks | 4 files |
 | Phase 04 P02 | 70 min | 3 tasks | 8 files |
 | Phase 04 P03 | 25 min | 3 tasks | 9 files |
+| Phase 04 P04 | 35min | 3 tasks | 8 files |
 
 ## Accumulated Context
 
@@ -179,6 +180,10 @@ Recent decisions affecting current work:
 - [Phase 04]: 04-02: a Targets-page weight is a weigh-in, so Save asks once (max of 2 kg and 5%) and writes nothing until confirmed; drift is offered only for a calculated target from a trend weight, and only accept_update writes it
 - [Phase 04]: 04-03: an emptied macro box is sent as -1 and a bad calorie change as 1,000,000 so the crate answers with its own sentence; changing a macro mode empties its box
 - [Phase 04]: 04-03: macro readouts and the day number stay hidden until a calorie target exists, since the crate computes macros against 0 kcal otherwise
+- [Phase 04]: Exercise estimate is net (MET - 1) x kg x hours, frozen with the weight at log time; unknown with no weight, never 0
+- [Phase 04]: A MET entry logged with no weight stays unknown when edited; the person's own number sticks until Use estimate
+- [Phase 04]: Whole-day Copy Yesterday copies live workouts; one undo covers food, exercise and body lists
+- [Phase 04]: Crate and tests accept the header-only mets.tsv stand-in (zero Compendium rows, custom activities still work)
 
 ### Pending Todos
 
@@ -221,6 +226,6 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-11-20T07:43:58.700Z
-Stopped at: Completed 04-03-PLAN.md
+Last session: 2026-11-20T09:33:38.563Z
+Stopped at: Completed 04-04-PLAN.md
 Resume file: None
