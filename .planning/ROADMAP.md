@@ -187,7 +187,7 @@ Plans:
   2. User can set macro goals in grams or percentages or start from a preset, and give each weekday its own targets. Changing targets later leaves past days judged against the target in force on that day.
   3. User can log one of about 100+ activities with a duration, see the estimated calories burned for their weight, and override that number. The diary shows remaining calories as target + exercise − food, using the add-back percentage (default 100%), and each macro against its goal, with no alarming red styling.
   4. User can log weight, body fat and measurements (one value per day per measure, editable and deletable). They see a weight chart with raw weigh-ins and a smoothed trend over a chosen range, and a forecast date for their goal weight once there is enough data.
-**Plans**: 3/10 plans executed
+**Plans**: 4/10 plans executed
 **UI hint**: yes
 **Research**: Needed. Exact calorie floors (1200 / 1500 kcal or 0.8 × BMR, medium confidence), wording for the loss-rate cap, the 2024 Adult Compendium edition, its redistribution terms (MET values must not be altered; email the maintainers before a public release) and whether its PDF values transcribe cleanly.
 **Order inside phase**: targets (04-01 to 04-03) before the exercise budget (04-04, 04-05), then body (04-06 to 04-08). Exercise uses net `(MET − 1) × kg × hours`, labelled in the app, so the activity level is not counted twice.
@@ -200,7 +200,7 @@ Plans:
 - [x] 04-10-PLAN.md (wave 1, beside 04-01): Targets and Body section look: tile tokens, title inks, contrast-check pairs, target and trend icons, DESIGN.md entries
 
 **Wave 2** *(blocked on 04-01)*
-- [ ] 04-02-PLAN.md (wave 2): Targets commands, the diary budget (Remaining, formula line, macro goals, template) and the trend-weight, ask-once and drift rules; backups carry the new records (TRK-05 carry-over)
+- [x] 04-02-PLAN.md (wave 2): Targets commands, the diary budget (Remaining, formula line, macro goals, template) and the trend-weight, ask-once and drift rules; backups carry the new records (TRK-05 carry-over)
 
 **Wave 3** *(blocked on 04-02; 04-03 also on 04-10, 04-04 also on 04-09)*
 - [ ] 04-03-PLAN.md (wave 3): Targets page: About You with per-field units, the target with how it was worked out, My Own Number, add-back, drift note, macro editor, weekday plan and template dialog, draft and Save Targets
@@ -245,7 +245,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5
 | 1. Cleanup, Data Safety and Security | 8/8 | Complete    | 2026-11-14 |
 | 2. Tracker Data and Food Database | 8/8 | Complete    | 2026-11-17 |
 | 3. Food Diary | 5/5 | Complete    | 2026-11-17 |
-| 4. Targets, Exercise and Body | 3/10 | In Progress | - |
+| 4. Targets, Exercise and Body | 4/10 | In Progress | - |
 | 5. Scanning, Insights and Release | 0/3 | Not started | - |
 
 **Coverage:** 60/60 v1 requirements mapped (see REQUIREMENTS.md, Traceability).

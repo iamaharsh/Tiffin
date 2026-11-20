@@ -4,16 +4,16 @@ milestone: v0.2.0
 current_phase: 04
 current_phase_name: Targets, Exercise and Body
 status: executing
-stopped_at: Completed 04-10-PLAN.md
-last_updated: "2026-11-20T06:05:46.182Z"
+stopped_at: Completed 04-02-PLAN.md
+last_updated: "2026-11-20T07:18:40.321Z"
 last_activity: 2026-11-19
 last_activity_desc: Phase 04 execution started
-state_head: 32d344df5d1e519932b0993a8ed5b55131170713
+state_head: 503cd87ee3ff941886fcd4100172897f42a104f2
 progress:
   total_phases: 6
   completed_phases: 3
   total_plans: 48
-  completed_plans: 41
+  completed_plans: 42
 ---
 
 # Project State
@@ -28,7 +28,7 @@ See: .planning/PROJECT.md (updated 2026-11-17)
 ## Current Position
 
 Phase: 04 (Targets, Exercise and Body) — EXECUTING
-Plan: 4 of 10
+Plan: 5 of 10
 Status: Ready to execute
 Last activity: 2026-11-19 — Phase 04 execution started
 
@@ -98,6 +98,7 @@ Progress: [█████░░░░░] 50%
 | Phase 04 P01 | 35 min | 3 tasks | 4 files |
 | Phase 04 P09 | 25 min | 2 tasks | 2 files |
 | Phase 04 P10 | 10 min | 2 tasks | 4 files |
+| Phase 04 P02 | 70 min | 3 tasks | 8 files |
 
 ## Accumulated Context
 
@@ -173,6 +174,8 @@ Recent decisions affecting current work:
 - [Phase 04]: 04-09: mets.tsv holds 1,111 of 1,114 stated Compendium rows (130 common, 17 hidden); five codes repeat in the PDF and get -2 ids — The PDF text yields no other code and MET pair; a short table is recorded in the header, never padded
 - [Phase 04]: 04-09: mets.tsv is committed locally only; public release snapshots ship the header-only stand-in from build_mets.py --stand-in — The maintainers' reply on embedding is still pending; the crate must accept an empty table (04-04)
 - [Phase 04]: 04-10: Targets and Body tile values (#4F5FD8, #139585) passed the contrast tool unchanged; inks defined once in the light :root as color-mix(35%) and resolved by contrast-check per theme
+- [Phase 04]: 04-02: Remaining is computed from the printed whole numbers; unknown food calories make it unknown, and an exercise with no calories is left out with a note (the term reads a dash and credits nothing)
+- [Phase 04]: 04-02: a Targets-page weight is a weigh-in, so Save asks once (max of 2 kg and 5%) and writes nothing until confirmed; drift is offered only for a calculated target from a trend weight, and only accept_update writes it
 
 ### Pending Todos
 
@@ -215,6 +218,6 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-11-20T06:05:44.342Z
-Stopped at: Completed 04-10-PLAN.md
+Last session: 2026-11-20T07:18:39.331Z
+Stopped at: Completed 04-02-PLAN.md
 Resume file: None
