@@ -6,13 +6,16 @@
   import EditEntryDialog from './EditEntryDialog.svelte';
   import PlannedMealsDialog from './PlannedMealsDialog.svelte';
   import Menu, { type MenuItem } from './Menu.svelte';
+  import Meter from './Meter.svelte';
   import * as api from './api';
-  import type { DayView, EntryView, MealType, Totals } from './api';
+  import type { DayView, EntryView, MacroGoal, MealType, Section, Totals } from './api';
 
   // One scrolling day: four meals, a summary bar that stays in view. The page does no nutrition
   // maths; every figure is printed as the crate returned it.
-  let { units, onerror, onnote }: {
+  let { units, onerror, onnote, ongoto }: {
     units: 'metric' | 'us';
+    /** Set Your Targets opens the Targets page */
+    ongoto: (s: Section) => void;
     onerror: (m: string) => void;
     onnote: (m: string, action?: { label: string; run: () => void } | null) => void;
   } = $props();
@@ -163,14 +166,22 @@
   const dateText = $derived(dateOf(day));
 
   const NET_HINT = "Carbs minus fiber. A food that doesn't report fiber counts as 0 fiber here.";
-  const cells: { key: keyof Totals; label: string; unit: string; nutrient: string; dot?: 'p' | 'c' | 'f' }[] = [
+  const cells: { key: keyof Totals; label: string; unit: string; nutrient: string; dot?: 'p' | 'c' | 'f'; tone?: 'protein' | 'carbs' | 'fat' }[] = [
     { key: 'calories', label: 'Calories', unit: 'kcal', nutrient: 'calories' },
-    { key: 'protein', label: 'Protein', unit: 'g', nutrient: 'protein', dot: 'p' },
+    { key: 'protein', label: 'Protein', unit: 'g', nutrient: 'protein', dot: 'p', tone: 'protein' },
     { key: 'carbs', label: 'Carbs', unit: 'g', nutrient: 'carbs', dot: 'c' },
-    { key: 'fat', label: 'Fat', unit: 'g', nutrient: 'fat', dot: 'f' },
+    { key: 'fat', label: 'Fat', unit: 'g', nutrient: 'fat', dot: 'f', tone: 'fat' },
     { key: 'fiber', label: 'Fiber', unit: 'g', nutrient: 'fiber' },
-    { key: 'net_carbs', label: 'Net Carbs', unit: 'g', nutrient: 'carbs' },
+    { key: 'net_carbs', label: 'Net Carbs', unit: 'g', nutrient: 'carbs', tone: 'carbs' },
   ];
+  /** the crate's goal for a cell that has one: protein, net carbs and fat (total carbs and fiber have none) */
+  function goalOf(key: keyof Totals): MacroGoal | null {
+    const b = view?.budget;
+    return !b ? null : key === 'protein' ? b.protein : key === 'net_carbs' ? b.carbs : key === 'fat' ? b.fat : null;
+  }
+  // Sentences for the states the crate reports with a case but no text of its own
+  const NO_TARGET_YET = "Set a daily calorie target to see what's left each day.";
+  const NO_BUDGET = "Your targets can't be read right now, so the daily budget isn't shown.";
 
   // shortcut: native date picker; swap for a small month picker if WebView2 anchors the popup badly, when a user reports it
   function choose() {
@@ -247,16 +258,49 @@
     </header>
 
     {#if view}
+      {@const b = view.budget}
       <div class="bar" role="group" aria-label="Day totals">
-        {#each cells as c (c.key)}
-          {@const v = view.totals[c.key]}
-          <div class="cell" class:cal={c.key === 'calories'} title={v == null ? `At least one food here doesn't report ${c.nutrient}.` : undefined}>
-            <span class="lab caps" title={c.key === 'net_carbs' ? NET_HINT : undefined} aria-describedby={c.key === 'net_carbs' ? 'net-hint' : undefined}>
-              {#if c.dot}<i class="dot {c.dot}" aria-hidden="true"></i>{/if}{c.label}
-            </span>
-            <span class="fig"><span class="num">{@render val(v, 'not reported for some foods')}</span>{#if v != null}<span class="unit"> {c.unit}</span>{/if}</span>
-          </div>
-        {/each}
+        <div class="cells">
+          {#if b}
+            <!-- the crate's label, figure and sentence; over is amber words, never a sign or red -->
+            <div class="cell rem" class:over={b.over} title={b.remaining == null ? b.said : undefined}>
+              <span class="lab caps" aria-hidden="true">{b.label}{#if b.template}<SourceTag tag={b.template} title={b.template_title ?? undefined} />{/if}</span>
+              <span class="fig" aria-hidden="true">
+                <span class="num">{#if b.figure == null}–{:else}{b.figure}{/if}</span>{#if b.figure != null}<span class="unit"> kcal</span>{/if}
+              </span>
+              <span class="sr">{b.said}</span>
+            </div>
+          {/if}
+          {#each cells as c (c.key)}
+            {@const v = view.totals[c.key]}
+            {@const g = goalOf(c.key)}
+            <div class="cell" class:cal={c.key === 'calories'} class:over={g?.over} title={v == null ? `At least one food here doesn't report ${c.nutrient}.` : undefined}>
+              <span class="lab caps" title={c.key === 'net_carbs' ? NET_HINT : undefined} aria-describedby={c.key === 'net_carbs' ? 'net-hint' : undefined}>
+                {#if c.dot}<i class="dot {c.dot}" aria-hidden="true"></i>{/if}{c.label}
+              </span>
+              <span class="fig" class:goal={g}>
+                <span class="num">{@render val(v, 'not reported for some foods')}</span>{#if g}<span class="unit"> {g.unit_text}</span>{:else if v != null}<span class="unit"> {c.unit}</span>{/if}
+              </span>
+              {#if g && c.tone}<Meter value={g.eaten} goal={g.goal} label={c.label} tone={c.tone} said={g.said} over={g.over} />{/if}
+            </div>
+          {/each}
+        </div>
+        {#if b}
+          <p class="formula fine">
+            <span>{b.formula}</span>
+            {#if b.raised_note}<span class="warn">{b.raised_note}</span>{/if}
+            {#if b.exercise_note}<span>{b.exercise_note}</span>{/if}
+          </p>
+        {:else if view.budget_state === 'never'}
+          <p class="formula fine">
+            <span>{NO_TARGET_YET}</span>
+            <button type="button" class="btn ghost" onclick={() => ongoto('targets')}>Set Your Targets</button>
+          </p>
+        {:else if view.budget_state === 'before'}
+          <p class="formula fine">{view.budget_note ?? 'No target was set for this day.'}</p>
+        {:else if view.budget_state === 'unavailable'}
+          <p class="formula fine">{NO_BUDGET}</p>
+        {/if}
         <span id="net-hint" class="sr">{NET_HINT}</span>
       </div>
     {/if}
@@ -406,9 +450,19 @@
   .chip { height: 28px; padding: 0 16px; border-radius: 14px; font-size: 13px; font-weight: 600; color: var(--diary-ink); background: color-mix(in srgb, var(--tile-diary) 12%, transparent); }
   .chip:hover { background: color-mix(in srgb, var(--tile-diary) 20%, transparent); }
 
-  .bar { display: flex; gap: 16px; padding: 16px 24px; border-radius: 14px; background: var(--card); box-shadow: var(--shadow-card), inset 0 0 0 1px var(--rule); }
+  .bar { padding: 16px 24px; border-radius: 14px; background: var(--card); box-shadow: var(--shadow-card), inset 0 0 0 1px var(--rule); }
+  .cells { display: flex; gap: 16px; }
   .cell { flex: 1 1 88px; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
   .cell.cal { flex: 1.4 1 128px; }
+  .cell.rem { flex: 1.6 1 160px; }
+  .rem .fig { font-size: 26px; line-height: 1.1; }
+  /* over a budget or a goal: amber words (--warn), never red */
+  .cell.over .fig, .cell.over .unit, .rem.over .lab { color: var(--warn); }
+  .rem .lab { gap: 8px; }
+  .fig.goal { white-space: normal; }
+  .formula { display: flex; flex-wrap: wrap; align-items: center; gap: 0 16px; margin: 8px 0 0; }
+  .formula .warn { color: var(--warn); }
+  .formula .btn { height: auto; padding: 0; min-height: 0; }
   .lab { display: flex; align-items: center; gap: 4px; font-size: 13px; line-height: 1.4; color: var(--ink-2); white-space: nowrap; }
   .fig { display: block; font-size: 21px; line-height: 1.2; white-space: nowrap; }
   .cal .fig { font-size: 26px; line-height: 1.1; }
@@ -445,7 +499,9 @@
   /* under 640 px of column the date and arrows scroll away and only the totals stay, as 3 x 2 */
   @container (max-width: 639px) {
     .head { display: contents; }
-    .bar { position: sticky; top: 0; z-index: 4; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .bar { position: sticky; top: 0; z-index: 4; }
+    .cells { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .cell.rem { grid-column: 1 / -1; }
     .macros { display: none; }
   }
 </style>

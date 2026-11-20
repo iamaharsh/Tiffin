@@ -483,7 +483,7 @@
     {:else if section === 'foods'}
       <FoodsPage bind:units={foodUnits} onchanged={refresh} onerror={fail} onnote={note} />
     {:else if section === 'diary'}
-      <DiaryPage units={foodUnits} onerror={fail} onnote={note} />
+      <DiaryPage units={foodUnits} onerror={fail} onnote={note} ongoto={(s) => { if (!busyEditing()) { parkReview(); planFor = null; section = s; scroller.scrollTop = 0; } }} />
     {:else if section === 'targets'}
       <TargetsPage onerror={fail} onnote={note} />
     {:else if section !== 'recipes'}

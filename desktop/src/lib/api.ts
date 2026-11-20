@@ -206,7 +206,26 @@ export const offSearch = (q: string) => invoke<OnlineResult>('off_search', { q }
 export type Totals = { calories: number | null; protein: number | null; carbs: number | null; fat: number | null; fiber: number | null; net_carbs: number | null };
 export type EntryView = { uid: string; name: string; tag: FoodTag; amount_text: string; calories: number | null; protein: number | null; carbs: number | null; fat: number | null };
 export type SlotView = { slot: MealType; label: string; totals: Totals; entries: EntryView[] };
-export type DayView = { day: string; prev: string; next: string; is_today: boolean; totals: Totals; slots: SlotView[]; complete: boolean; previous_day_count: number; planned_count: number };
+/** Which of the budget's cases a day is in: a target is in force, none was ever saved, the day is before the first one, or the profile can't be read. */
+export type BudgetState = 'set' | 'never' | 'before' | 'unavailable';
+/** One macro goal against what was eaten; `unit_text` is "/ 150 g" or "over by 12 g", `said` the screen-reader text. */
+export type MacroGoal = { goal: number; eaten: number | null; unit_text: string; over: boolean; said: string };
+/** The day's calorie budget as the crate worked it. `figure` is never negative; over is words ("Over by"), never a sign. */
+export type Budget = {
+  target: number; remaining: number | null; over: boolean; label: string; figure: number | null; said: string; formula: string;
+  raised_note: string | null; exercise_raw: number | null; exercise_counted: number | null; exercise_note: string | null;
+  template: string | null; template_title: string | null; protein: MacroGoal; carbs: MacroGoal; fat: MacroGoal;
+};
+/** One logged workout; `kcal` and `kcal_text` are null when no weight was on record. `tag` is Compendium, Custom or Workout. */
+export type ExerciseView = { uid: string; name: string; tag: string; edited: boolean; minutes_text: string; basis_text: string; weight_text: string | null; kcal: number | null; kcal_text: string | null };
+export type ExerciseSection = { entries: ExerciseView[]; total_text: string | null; counted_text: string | null };
+export type DayView = {
+  day: string; prev: string; next: string; is_today: boolean; totals: Totals; slots: SlotView[]; exercise: ExerciseSection; complete: boolean;
+  previous_day_count: number; planned_count: number;
+  budget: Budget | null;
+  budget_state: BudgetState;
+  budget_note: string | null;
+};
 export type Logged = { view: DayView; name: string };
 export type Changed = { view: DayView; name: string };
 /** `day` is the day the undone change was made on; `view` is the day being viewed. */
