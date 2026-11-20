@@ -882,6 +882,62 @@ mod tests {
     }
 
     #[test]
+    fn bundle_carries_exercise_body_and_targets() {
+        let (a, b) = (tdir("bundle-src"), tdir("bundle-dst"));
+        let mut j = Journal::open(a.clone());
+        let m = j.month_mut("2026-11").unwrap();
+        m.entries.push(entry("Soup"));
+        m.exercise.push(ExerciseEntry { uid: "x1".into(), day: "2026-11-13".into(), name: "Walk".into(), minutes: 30.0, est_kcal: Some(90.0), ..Default::default() });
+        m.body.push(BodyEntry { uid: "b1".into(), day: "2026-11-13".into(), measure: "weight".into(), value: 80.25, ..Default::default() });
+        let target = goals::TargetSet { effective_from: "2026-11-13".into(), kcal: 2100, templates: vec![goals::Template { id: 1, name: "Training".into(), kcal_offset: 300, ..Default::default() }], week: [None, Some(1), None, None, None, None, None], ..Default::default() };
+        let p = j.profile_mut().unwrap();
+        p.height_cm = Some(180.34);
+        p.targets.push(target);
+        j.save_dirty().unwrap();
+
+        let (bundle, left_out) = bundle_from_disk(&a);
+        let bundle = bundle.unwrap();
+        assert!(left_out.is_empty());
+        let text = serde_json::to_string(&bundle).unwrap();
+        assert!(text.contains("Walk") && text.contains("80.25") && text.contains("Training") && text.contains("180.34"), "{text}");
+        restore_bundle(&b, &bundle).unwrap();
+        let (mut from, mut to) = (Journal::open(a.clone()), Journal::open(b.clone()));
+        assert_eq!(to.month("2026-11").unwrap(), from.month("2026-11").unwrap());
+        assert_eq!(to.profile().unwrap(), from.profile().unwrap());
+        assert_eq!((to.month("2026-11").unwrap().exercise.len(), to.month("2026-11").unwrap().body.len(), to.profile().unwrap().targets.len()), (1, 1, 1));
+        for x in [&a, &b] {
+            let _ = fs::remove_dir_all(x);
+        }
+    }
+
+    #[test]
+    fn old_backup_formats_restore_and_upgrade() {
+        let d = tdir("oldbackup");
+        let mut bundle = JournalBundle::default();
+        bundle.months.insert("2026-11".into(), serde_json::from_str(FORMAT_2).unwrap());
+        bundle.profile = Some(serde_json::from_str(r#"{"format": 1}"#).unwrap());
+        assert_eq!((bundle.months["2026-11"].format, bundle.profile.as_ref().unwrap().format), (2, 1), "the old formats are kept as they were read");
+        check_bundle(&bundle).unwrap();
+        restore_bundle(&d, &bundle).unwrap();
+        let (old_month, old_profile) = (fs::read(d.join("2026-11.json")).unwrap(), fs::read(d.join("profile.json")).unwrap());
+        assert!(String::from_utf8_lossy(&old_month).contains("\"format\": 2") && String::from_utf8_lossy(&old_profile).contains("\"format\": 1"));
+
+        // the first change after the restore copies both old files and writes the new formats
+        let mut j = Journal::open(d.clone());
+        j.last_snapshot.insert("2026-11".into(), now_secs()); // inside the 6 h window: the copy is still made
+        j.last_snapshot.insert("profile".into(), now_secs());
+        j.month_mut("2026-11").unwrap().body.push(BodyEntry { uid: "b1".into(), day: "2026-11-13".into(), measure: "weight".into(), value: 80.0, ..Default::default() });
+        j.profile_mut().unwrap().height_cm = Some(180.0);
+        j.save_dirty().unwrap();
+        let kept: Vec<Vec<u8>> = history_files(&d).iter().map(|p| fs::read(p).unwrap()).collect();
+        assert_eq!(kept.len(), 2);
+        assert!(kept.contains(&old_month) && kept.contains(&old_profile), "both old files copied byte for byte");
+        assert!(fs::read_to_string(d.join("2026-11.json")).unwrap().contains("\"format\": 3"));
+        assert!(fs::read_to_string(d.join("profile.json")).unwrap().contains("\"format\": 2"));
+        let _ = fs::remove_dir_all(&d);
+    }
+
+    #[test]
     fn months_with_data_counts_unsaved_months() {
         let d = tdir("withdata");
         let mut j = Journal::open(d.clone());
