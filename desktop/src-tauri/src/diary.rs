@@ -27,15 +27,15 @@ const NO_UNDO: &str = "Undo isn't available after another change.";
 /// The day after an undo: `day` is the day the undone change was made on (the page says "Put back on {date}"); `view` is the day being viewed.
 #[derive(Serialize)]
 pub(crate) struct Undone {
-    day: String,
-    view: DayView,
+    pub(crate) day: String,
+    pub(crate) view: DayView,
 }
 
 /// After a copy or a planned-meal log: the viewed day, and how many entries were added.
 #[derive(Serialize)]
 pub(crate) struct Copied {
-    view: DayView,
-    count: usize,
+    pub(crate) view: DayView,
+    pub(crate) count: usize,
 }
 
 /// One planned meal the person ticked in Log Planned Meals, and the servings they ate.

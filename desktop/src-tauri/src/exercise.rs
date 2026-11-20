@@ -2,7 +2,7 @@
 //! write goes through `mutate_journal`, so library.json is never touched; the rules live in
 //! `recipe_box::tracker::exercise`. Each write answers with `crate::diary::view`, so the page gets the whole day back.
 
-use crate::diary::Logged;
+use crate::diary::{Changed, Logged};
 use crate::{mutate_journal, Shared};
 use recipe_box::model;
 use recipe_box::tracker::exercise::{self, Activities, ActivityRef, Estimate};
@@ -30,6 +30,24 @@ pub(crate) fn activities_in(shared: &Shared, q: &str, today: &str) -> Result<Act
 /// Save one of the person's own activities (a new one, or a known uid replaced) and return its uid.
 pub(crate) fn save_in(shared: &Shared, activity: CustomActivity) -> Result<String, String> {
     mutate_journal(shared, |st| exercise::save_activity(&mut st.journal, activity))
+}
+
+/// Change a workout's duration and calories against its frozen basis, and keep the undo.
+pub(crate) fn edit_in(shared: &Shared, day: &str, today: &str, uid: &str, minutes: f64, kcal: Option<f64>, use_estimate: bool) -> Result<Changed, String> {
+    let _ = (shared, day, today, uid, minutes, kcal, use_estimate);
+    Err("todo".into())
+}
+
+/// Delete a workout (it stays in the month file) and keep the undo.
+pub(crate) fn delete_in(shared: &Shared, day: &str, today: &str, uid: &str) -> Result<Changed, String> {
+    let _ = (shared, day, today, uid);
+    Err("todo".into())
+}
+
+/// Remove one of the person's own activities. What was logged with it stays as logged.
+pub(crate) fn delete_activity_in(shared: &Shared, uid: &str) -> Result<String, String> {
+    let _ = (shared, uid);
+    Err("todo".into())
 }
 
 #[tauri::command]
@@ -136,6 +154,87 @@ mod tests {
         assert_eq!((a.recent.len(), a.mine.len()), (1, 1));
         assert!(activities_in(&shared, "bould", "2026-11-17").unwrap().rows[0].custom, "the one logged ranks first");
         assert!(activities_in(&shared, "", "not a day").is_err());
+        let _ = std::fs::remove_dir_all(&d);
+    }
+
+    const DAY: &str = "2026-11-17";
+
+    /// Weighs 80 kg on `day` and logs 45 minutes of a custom MET 7.5 activity: an estimate of 390.
+    fn walked(shared: &Shared, day: &str) -> (ActivityRef, String) {
+        body::set_value(&mut shared.lock().unwrap().journal, day, day, "weight", 80.0, 1).unwrap();
+        let r = ActivityRef::Custom(save_in(shared, CustomActivity { uid: String::new(), name: "Hill walk".into(), basis: ExerciseBasis::Met(7.5) }).unwrap());
+        let uid = log_in(shared, day, day, &r, 45.0, None).unwrap().view.exercise.entries[0].uid.clone();
+        (r, uid)
+    }
+
+    #[test]
+    fn edit_then_undo_keeps_the_override_rules() {
+        let d = tdir("edit");
+        let shared = open(&d);
+        let (_, uid) = walked(&shared, DAY);
+        let c = edit_in(&shared, DAY, DAY, &uid, 45.0, Some(400.0), false).unwrap();
+        assert_eq!(c.name, "Hill walk");
+        let x = &c.view.exercise.entries[0];
+        assert_eq!((x.kcal, x.edited, x.kcal_text.as_deref()), (Some(400), true, Some("\u{2212}400")));
+        // a new duration keeps the person's number; Use estimate clears it
+        let c = edit_in(&shared, DAY, DAY, &uid, 30.0, None, false).unwrap();
+        assert_eq!((c.view.exercise.entries[0].kcal, c.view.exercise.entries[0].minutes_text.as_str()), (Some(400), "30 min"));
+        let c = edit_in(&shared, DAY, DAY, &uid, 30.0, None, true).unwrap();
+        assert_eq!((c.view.exercise.entries[0].kcal, c.view.exercise.entries[0].edited), (Some(260), false));
+        // the undo puts back the step just before it
+        let u = crate::diary::undo_last(&shared, DAY, DAY).unwrap();
+        assert_eq!(u.day, DAY);
+        let x = &u.view.exercise.entries[0];
+        assert_eq!((x.kcal, x.edited, x.minutes_text.as_str()), (Some(400), true, "30 min"));
+        assert_eq!(crate::diary::undo_last(&shared, DAY, DAY).err().as_deref(), Some("Undo isn't available after another change."));
+        assert!(edit_in(&shared, DAY, DAY, &uid, 0.0, None, false).is_err());
+        assert!(edit_in(&shared, DAY, DAY, "nope", 30.0, None, false).is_err());
+        let _ = std::fs::remove_dir_all(&d);
+    }
+
+    #[test]
+    fn delete_exercise_then_undo_puts_it_back() {
+        let d = tdir("delete");
+        let shared = open(&d);
+        let (_, uid) = walked(&shared, DAY);
+        let c = delete_in(&shared, DAY, DAY, &uid).unwrap();
+        assert_eq!((c.name.as_str(), c.view.exercise.entries.len(), c.view.exercise.total_text.clone()), ("Hill walk", 0, None));
+        let u = crate::diary::undo_last(&shared, DAY, DAY).unwrap();
+        let x = &u.view.exercise.entries[0];
+        assert_eq!((x.uid.as_str(), x.kcal), (uid.as_str(), Some(390)), "the same entry comes back");
+        // a custom activity can be deleted without touching what was logged
+        let act = match &walked_activity(&shared) {
+            ActivityRef::Custom(a) => a.clone(),
+            _ => unreachable!(),
+        };
+        assert_eq!(delete_activity_in(&shared, &act).unwrap(), "Hill walk");
+        assert_eq!(crate::diary::view(&mut shared.lock().unwrap(), DAY, DAY).unwrap().exercise.entries.len(), 1);
+        let _ = std::fs::remove_dir_all(&d);
+    }
+
+    fn walked_activity(shared: &Shared) -> ActivityRef {
+        let mut st = shared.lock().unwrap();
+        let uid = st.journal.profile().unwrap().activities[0].uid.clone();
+        ActivityRef::Custom(uid)
+    }
+
+    #[test]
+    fn copy_yesterday_copies_exercise_and_undoes_with_food() {
+        let d = tdir("copy");
+        let shared = open(&d);
+        let (yesterday, today) = ("2026-11-16", "2026-11-17");
+        walked(&shared, yesterday);
+        crate::diary::quick(&shared, yesterday, today, MealType::Lunch, "Lunch", Some(500.0), None, None, None).unwrap();
+        let v = crate::diary::view(&mut shared.lock().unwrap(), today, today).unwrap();
+        assert_eq!(v.previous_day_count, 2, "the food and the workout");
+        let c = crate::diary::copy_in(&shared, yesterday, today, today, None).unwrap();
+        assert_eq!(c.count, 2);
+        let foods = |v: &recipe_box::tracker::diary::DayView| v.slots.iter().map(|s| s.entries.len()).sum::<usize>();
+        assert_eq!((foods(&c.view), c.view.exercise.entries.len(), c.view.exercise.entries[0].kcal), (1, 1, Some(390)));
+        let u = crate::diary::undo_last(&shared, today, today).unwrap();
+        assert_eq!((foods(&u.view), u.view.exercise.entries.len()), (0, 0), "one undo takes both copies away");
+        let y = crate::diary::view(&mut shared.lock().unwrap(), yesterday, today).unwrap();
+        assert_eq!((foods(&y), y.exercise.entries.len()), (1, 1), "yesterday is untouched");
         let _ = std::fs::remove_dir_all(&d);
     }
 }

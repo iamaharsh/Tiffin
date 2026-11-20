@@ -159,12 +159,17 @@ pub struct CustomActivity {
 }
 
 /// What one diary change replaced, so it can be put back. `before` holds the entries as they were and
-/// `added` the uids the change created.
+/// `added` the uids the change created. The exercise and body lists do the same for those records: one undo covers
+/// food, exercise and body together, so Copy Yesterday is one step back (D-17c).
 #[derive(Clone, Debug, PartialEq, Default)]
 pub struct DiaryUndo {
     pub day: String,
     pub before: Vec<DiaryEntry>,
     pub added: Vec<String>,
+    pub before_exercise: Vec<ExerciseEntry>,
+    pub added_exercise: Vec<String>,
+    pub before_body: Vec<BodyEntry>,
+    pub added_body: Vec<String>,
 }
 
 /// One month: the diary, the workouts and the body measurements logged in it (exercise and body are format 3).

@@ -3,9 +3,9 @@
 
 use crate::tracker::body;
 use crate::tracker::day::Day;
-use crate::tracker::diary::{self, new_uid};
+use crate::tracker::diary::{self, new_uid, NOT_THERE};
 use crate::tracker::goals::{self, kcal_text};
-use crate::tracker::journal::{CustomActivity, ExerciseBasis, ExerciseEntry, ExerciseSource, Journal};
+use crate::tracker::journal::{CustomActivity, DiaryUndo, ExerciseBasis, ExerciseEntry, ExerciseSource, Journal};
 use serde::{Deserialize, Serialize};
 use std::sync::OnceLock;
 
@@ -175,12 +175,33 @@ pub fn save_activity(j: &mut Journal, mut a: CustomActivity) -> Result<String, S
     Ok(uid)
 }
 
+/// Change a workout's duration and calories. The estimate is worked again from the entry's own frozen MET and weight, never from today's
+/// weight; the person's own number (`kcal`) sticks until `use_estimate` clears it (D-17a, D-17b). Returns the name and the undo.
+pub fn edit(j: &mut Journal, day: &str, uid: &str, minutes: f64, kcal: Option<f64>, use_estimate: bool, now: u64) -> Result<(String, DiaryUndo), String> {
+    let _ = (j, day, uid, minutes, kcal, use_estimate, now);
+    Err("todo".into())
+}
+
+/// Delete a workout the soft way: it stays in the month file with `deleted_at` set. Returns its name and the undo.
+pub fn delete(j: &mut Journal, day: &str, uid: &str, now: u64) -> Result<(String, DiaryUndo), String> {
+    let _ = (j, day, uid, now);
+    Err("todo".into())
+}
+
+/// Remove one of the person's own activities. Workouts already logged with it are not touched. Returns its name.
+pub fn delete_activity(j: &mut Journal, uid: &str) -> Result<String, String> {
+    let _ = (j, uid);
+    Err("todo".into())
+}
+
 // ---- the compiled-in activity table ----
 
 /// The 2024 Adult Compendium table 04-09 builds (`app/tools/build_mets.py`).
 const MET_TABLE: &str = include_str!("../../data/mets.tsv");
 /// The first words of the line a header-only stand-in carries. The public release snapshot compiles the stand-in until the
 /// maintainers allow the rows to ship (RESEARCH Open Question 1), so an empty table is a normal case, not an error.
+/// Only the tests need to tell the two apart.
+#[cfg(test)]
 const STAND_IN: &str = "# Stand-in:";
 
 #[derive(Clone, Copy, PartialEq, Debug)]
@@ -672,6 +693,125 @@ mod tests {
         } else {
             assert_eq!(log(&mut j, "2026-11-17", &r, 30.0, None, 9).unwrap_err(), NO_ACTIVITY);
         }
+        let _ = fs::remove_dir_all(&d);
+    }
+
+    // ---- edit, delete and custom activities ----
+
+    /// A logged 45-minute "Hill walk" (MET 7.5) at 80 kg on 2026-11-17: an estimate of 6.5 x 80 x 0.75 = 390.
+    fn hill_walk(j: &mut Journal) -> (ActivityRef, String) {
+        let r = mine(j, "Hill walk", ExerciseBasis::Met(7.5));
+        weigh(j, "2026-11-17", 80.0);
+        log(j, "2026-11-17", &r, 45.0, None, 100).unwrap();
+        let uid = entries(j, "2026-11")[0].uid.clone();
+        (r, uid)
+    }
+
+    fn the(j: &mut Journal, uid: &str) -> ExerciseEntry {
+        entries(j, "2026-11").into_iter().find(|e| e.uid == uid).unwrap()
+    }
+
+    fn est(e: &ExerciseEntry) -> f64 {
+        e.est_kcal.unwrap()
+    }
+
+    #[test]
+    fn override_sticks_and_use_estimate_clears() {
+        let d = tdir("override");
+        let mut j = Journal::open(d.clone());
+        let (_, uid) = hill_walk(&mut j);
+        assert!((est(&the(&mut j, &uid)) - 390.0).abs() < 0.001);
+
+        let (name, u) = edit(&mut j, "2026-11-17", &uid, 45.0, Some(400.0), false, 200).unwrap();
+        assert_eq!(name, "Hill walk");
+        let e = the(&mut j, &uid);
+        assert_eq!((e.kcal_override, e.modified), (Some(400.0), 200));
+        assert!((est(&e) - 390.0).abs() < 0.001, "the estimate is still the estimate");
+        assert_eq!((u.before_exercise.len(), u.before_exercise[0].kcal_override), (1, None));
+        // a new duration changes only the estimate; the person's number stays
+        edit(&mut j, "2026-11-17", &uid, 30.0, None, false, 300).unwrap();
+        let e = the(&mut j, &uid);
+        assert_eq!((e.minutes, e.kcal_override), (30.0, Some(400.0)));
+        assert!((est(&e) - 260.0).abs() < 0.001, "{:?}", e.est_kcal);
+        // Use estimate clears it
+        edit(&mut j, "2026-11-17", &uid, 30.0, Some(999.0), true, 400).unwrap();
+        assert_eq!(the(&mut j, &uid).kcal_override, None);
+        // one undo puts back the old minutes and the old override
+        let (_, u) = edit(&mut j, "2026-11-17", &uid, 20.0, Some(50.0), false, 500).unwrap();
+        diary::undo(&mut j, &u, 600).unwrap();
+        let e = the(&mut j, &uid);
+        assert_eq!((e.minutes, e.kcal_override, e.modified), (30.0, None, 600));
+
+        for bad in [0.0, -1.0, f64::NAN, 1441.0] {
+            assert!(edit(&mut j, "2026-11-17", &uid, bad, None, false, 1).is_err(), "{bad} minutes");
+        }
+        for bad in [-1.0, f64::NAN, 10_001.0] {
+            assert!(edit(&mut j, "2026-11-17", &uid, 30.0, Some(bad), false, 1).is_err(), "{bad} kcal");
+        }
+        assert_eq!(edit(&mut j, "2026-11-17", "nope", 30.0, None, false, 1).unwrap_err(), "That entry isn't in the diary any more.");
+        assert_eq!(edit(&mut j, "2026-11-18", &uid, 30.0, None, false, 1).unwrap_err(), "That entry isn't in the diary any more.", "the day has to match");
+        assert_eq!(the(&mut j, &uid).minutes, 30.0, "a refused edit changed nothing");
+        let _ = fs::remove_dir_all(&d);
+    }
+
+    #[test]
+    fn edit_uses_the_frozen_weight() {
+        let d = tdir("frozen-edit");
+        let mut j = Journal::open(d.clone());
+        let (r, uid) = hill_walk(&mut j);
+        // the weight on the day changes afterwards
+        body::set_value(&mut j, "2026-11-17", "2026-11-17", "weight", 70.0, 5).unwrap();
+        weigh(&mut j, "2026-11-18", 60.0);
+        edit(&mut j, "2026-11-17", &uid, 60.0, None, false, 9).unwrap();
+        let e = the(&mut j, &uid);
+        assert_eq!(e.weight_kg, Some(80.0));
+        assert!((est(&e) - 520.0).abs() < 0.001, "6.5 x 80 x 1 h, not today's weight: {:?}", e.est_kcal);
+        // an entry logged with no weight stays unknown when it is edited after a weigh-in
+        log(&mut j, "2026-11-10", &r, 30.0, None, 50).unwrap();
+        let early = entries(&mut j, "2026-11").into_iter().find(|e| e.day == "2026-11-10").unwrap();
+        edit(&mut j, "2026-11-10", &early.uid, 40.0, None, false, 60).unwrap();
+        let e = the(&mut j, &early.uid);
+        assert_eq!((e.weight_kg, e.est_kcal), (None, None));
+        // a kcal-per-hour entry follows its minutes
+        let rate = mine(&mut j, "Rowing", ExerciseBasis::KcalPerHour(600.0));
+        log(&mut j, "2026-11-17", &rate, 30.0, None, 70).unwrap();
+        let rowing = entries(&mut j, "2026-11").into_iter().find(|e| e.name == "Rowing").unwrap();
+        edit(&mut j, "2026-11-17", &rowing.uid, 45.0, None, false, 80).unwrap();
+        assert_eq!(the(&mut j, &rowing.uid).est_kcal, Some(450.0));
+        let _ = fs::remove_dir_all(&d);
+    }
+
+    #[test]
+    fn exercise_delete_and_undo() {
+        let d = tdir("delete");
+        let mut j = Journal::open(d.clone());
+        let (_, uid) = hill_walk(&mut j);
+        let before = the(&mut j, &uid);
+        let (name, u) = delete(&mut j, "2026-11-17", &uid, 300).unwrap();
+        assert_eq!(name, "Hill walk");
+        let gone = the(&mut j, &uid);
+        assert_eq!((gone.deleted_at, gone.modified), (Some(300), 300), "soft delete: still in the file");
+        assert_eq!(delete(&mut j, "2026-11-17", &uid, 301).unwrap_err(), "That entry isn't in the diary any more.");
+        assert_eq!(delete(&mut j, "2026-11-17", "nope", 301).unwrap_err(), "That entry isn't in the diary any more.");
+        diary::undo(&mut j, &u, 400).unwrap();
+        let back = the(&mut j, &uid);
+        assert_eq!(back, ExerciseEntry { modified: 400, ..before });
+        assert_eq!(entries(&mut j, "2026-11").len(), 1, "the same entry, not a copy");
+        let _ = fs::remove_dir_all(&d);
+    }
+
+    #[test]
+    fn delete_activity_keeps_logged_entries() {
+        let d = tdir("delete-activity");
+        let mut j = Journal::open(d.clone());
+        let (r, uid) = hill_walk(&mut j);
+        let ActivityRef::Custom(act) = &r else { unreachable!() };
+        let before = the(&mut j, &uid);
+        assert_eq!(delete_activity(&mut j, act).unwrap(), "Hill walk");
+        assert!(j.profile().unwrap().activities.is_empty());
+        assert_eq!(the(&mut j, &uid), before, "what was logged keeps its name, MET and calories");
+        assert_eq!(delete_activity(&mut j, act).unwrap_err(), NO_CUSTOM);
+        assert_eq!(log(&mut j, "2026-11-17", &r, 30.0, None, 1).unwrap_err(), NO_CUSTOM, "it can't be logged again");
         let _ = fs::remove_dir_all(&d);
     }
 }

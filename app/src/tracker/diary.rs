@@ -106,7 +106,7 @@ pub fn add_all(j: &mut Journal, day: &str, items: Vec<(MealType, NewEntry)>, now
     for (i, (slot, e)) in items.into_iter().enumerate() {
         added.push(put(j, &d, slot, e, now + i as u64)?);
     }
-    Ok(DiaryUndo { day: d.as_str().into(), before: vec![], added })
+    Ok(DiaryUndo { day: d.as_str().into(), added, ..Default::default() })
 }
 
 /// Copy the live entries of `from` (only meal `slot` when given) into the same meals of `to`, as new entries with the same frozen values.
@@ -123,7 +123,7 @@ pub fn copy(j: &mut Journal, from: &str, to: &str, slot: Option<MealType>, now: 
     let copies: Vec<DiaryEntry> = source.into_iter().map(|e| DiaryEntry { uid: new_uid(), day: t.as_str().into(), logged_at: now, modified: now, deleted_at: None, ..e }).collect();
     let added: Vec<String> = copies.iter().map(|e| e.uid.clone()).collect();
     j.month_mut(t.month())?.entries.extend(copies);
-    Ok((added.len(), DiaryUndo { day: t.as_str().into(), before: vec![], added }))
+    Ok((added.len(), DiaryUndo { day: t.as_str().into(), added, ..Default::default() }))
 }
 
 /// Mark a day complete or not. The day stays editable. A toggle has no undo.
@@ -257,7 +257,7 @@ pub fn delete(j: &mut Journal, day: &str, uid: &str, now: u64) -> Result<(String
     let before = e.clone();
     e.deleted_at = Some(now);
     e.modified = now;
-    Ok((before.name.clone(), DiaryUndo { day: d.as_str().into(), before: vec![before], added: vec![] }))
+    Ok((before.name.clone(), DiaryUndo { day: d.as_str().into(), before: vec![before], ..Default::default() }))
 }
 
 /// Put back what `u` replaced and remove what it added. A restored entry gets a new `modified`, so a later sync merge sees it as the newest.
@@ -310,7 +310,7 @@ pub fn edit(j: &mut Journal, day: &str, uid: &str, amount: f32, unit: &str, slot
     }
     e.slot = slot;
     e.modified = now;
-    Ok((before.name.clone(), DiaryUndo { day: d.as_str().into(), before: vec![before], added: vec![] }))
+    Ok((before.name.clone(), DiaryUndo { day: d.as_str().into(), before: vec![before], ..Default::default() }))
 }
 
 /// What the entry holds, from its frozen basis only. Unknown stays unknown.
@@ -735,6 +735,7 @@ fn resolve(source: &FoodRef, mine: &[MyFood], online: &[OnlineFood], recipes: &[
 mod tests {
     use super::*;
     use crate::model::MyFood;
+    use crate::tracker::journal::BodyEntry;
     use std::fs;
     use std::path::PathBuf;
 
@@ -1048,7 +1049,7 @@ mod tests {
         let keep = log(&mut j, "2026-03-10", MealType::Lunch, &f, 100.0, "g");
         let a = log(&mut j, "2026-03-10", MealType::Lunch, &f, 100.0, "g");
         let b = log(&mut j, "2026-03-10", MealType::Dinner, &f, 100.0, "g");
-        undo(&mut j, &DiaryUndo { day: "2026-03-10".into(), before: vec![], added: vec![a, b] }, 9).unwrap();
+        undo(&mut j, &DiaryUndo { day: "2026-03-10".into(), added: vec![a, b], ..Default::default() }, 9).unwrap();
         let left: Vec<&str> = j.month("2026-03").unwrap().entries.iter().map(|e| e.uid.as_str()).collect();
         assert_eq!(left, [keep.as_str()]);
         let _ = fs::remove_dir_all(&d);
@@ -1544,6 +1545,104 @@ mod tests {
         exercise::log(&mut j, "2026-11-10", &boulder, 30.0, None, 30).unwrap();
         let v = view_of(&mut j, "2026-11-10");
         assert_eq!((v.exercise.entries[0].kcal, v.exercise.entries[0].kcal_text.clone(), v.exercise.total_text.as_deref(), v.exercise.counted_text.clone()), (None, None, Some("–"), None));
+        let _ = fs::remove_dir_all(&d);
+    }
+
+    // ---- exercise and body in copy, undo and the previous-day count ----
+
+    fn seed_exercise(j: &mut Journal, uid: &str, day: &str, deleted: bool) {
+        let e = ExerciseEntry {
+            uid: uid.into(),
+            day: day.into(),
+            logged_at: 5,
+            modified: 5,
+            deleted_at: deleted.then_some(6),
+            name: "Hill walk".into(),
+            source: ExerciseSource::Custom("a1".into()),
+            basis: ExerciseBasis::Met(7.5),
+            minutes: 45.0,
+            weight_kg: Some(80.0),
+            est_kcal: Some(390.0),
+            kcal_override: Some(400.0),
+        };
+        j.month_mut(&day[..7]).unwrap().exercise.push(e);
+    }
+
+    fn live_exercise(j: &mut Journal, day: &str) -> Vec<ExerciseEntry> {
+        j.month(&day[..7]).unwrap().exercise.iter().filter(|e| e.day == day && e.deleted_at.is_none()).cloned().collect()
+    }
+
+    #[test]
+    fn copy_includes_exercise() {
+        let d = tdir("copy-exercise");
+        let mut j = Journal::open(d.clone());
+        two_days(&mut j); // the 14th: 2 live foods and a deleted one; the 15th: 1 food
+        seed_exercise(&mut j, "x1", "2026-11-14", false);
+        seed_exercise(&mut j, "x2", "2026-11-14", true);
+        let (count, u) = copy(&mut j, "2026-11-14", "2026-11-16", None, 77).unwrap();
+        assert_eq!(count, 3, "two foods and the one live workout");
+        assert_eq!((u.added.len(), u.added_exercise.len()), (2, 1));
+        let copy_of = live_exercise(&mut j, "2026-11-16").remove(0);
+        let first = live_exercise(&mut j, "2026-11-14").remove(0);
+        assert_ne!(copy_of.uid, first.uid);
+        assert_eq!(u.added_exercise, [copy_of.uid.clone()]);
+        assert_eq!(ExerciseEntry { uid: first.uid.clone(), day: "2026-11-14".into(), logged_at: 5, modified: 5, ..copy_of.clone() }, first, "the frozen values travel with it");
+        assert_eq!((copy_of.logged_at, copy_of.modified, copy_of.kcal_override, copy_of.weight_kg), (77, 77, Some(400.0), Some(80.0)));
+        assert_eq!(day_view(&mut j, "2026-11-16", "2026-11-16").unwrap().exercise.entries.len(), 1, "the copy counts in the day");
+        // one undo takes the foods and the workout away together, and nothing else
+        undo(&mut j, &u, 88).unwrap();
+        assert!(live_exercise(&mut j, "2026-11-16").is_empty());
+        assert!(live(&mut j, "2026-11-16").is_empty());
+        assert_eq!((live(&mut j, "2026-11-14").len(), live_exercise(&mut j, "2026-11-14").len()), (2, 1));
+
+        // one meal copies no workout
+        let (count, _) = copy(&mut j, "2026-11-14", "2026-11-16", Some(MealType::Lunch), 90).unwrap();
+        assert_eq!((count, live_exercise(&mut j, "2026-11-16").len()), (1, 0));
+        // a day that only had a workout can be copied, and an empty day still can't
+        seed_exercise(&mut j, "x3", "2026-11-20", false);
+        assert_eq!(copy(&mut j, "2026-11-20", "2026-11-21", None, 91).unwrap().0, 1);
+        assert_eq!(copy(&mut j, "2026-11-19", "2026-11-22", None, 92).unwrap_err(), "There's nothing to copy from that day.");
+        let _ = fs::remove_dir_all(&d);
+    }
+
+    #[test]
+    fn previous_day_count_counts_exercise() {
+        let d = tdir("prevcount-exercise");
+        let mut j = Journal::open(d.clone());
+        seed_exercise(&mut j, "x1", "2026-11-20", false);
+        seed_exercise(&mut j, "x2", "2026-11-20", true);
+        assert_eq!(day_view(&mut j, "2026-11-21", "2026-11-21").unwrap().previous_day_count, 1, "Copy Yesterday is offered for a day that only had a workout");
+        log(&mut j, "2026-11-20", MealType::Lunch, &per100(1, n(1.0, None, None)), 10.0, "g");
+        assert_eq!(day_view(&mut j, "2026-11-21", "2026-11-21").unwrap().previous_day_count, 2);
+        // across a month end
+        seed_exercise(&mut j, "x4", "2026-10-31", false);
+        assert_eq!(day_view(&mut j, "2026-11-01", "2026-11-21").unwrap().previous_day_count, 1);
+        let _ = fs::remove_dir_all(&d);
+    }
+
+    #[test]
+    fn undo_restores_body_lists() {
+        let d = tdir("undo-body");
+        let mut j = Journal::open(d.clone());
+        let body_entry = |uid: &str, value: f64| BodyEntry { uid: uid.into(), day: "2026-11-15".into(), logged_at: 1, modified: 1, measure: "weight".into(), value, ..Default::default() };
+        // the change: b1 moved from 79 to 80, b2 was added, a workout was edited and one added
+        j.month_mut("2026-11").unwrap().body.extend([body_entry("b1", 80.0), body_entry("b2", 81.0)]);
+        seed_exercise(&mut j, "x1", "2026-11-15", false);
+        seed_exercise(&mut j, "x2", "2026-11-15", false);
+        let old_x1 = ExerciseEntry { minutes: 20.0, ..live_exercise(&mut j, "2026-11-15")[0].clone() };
+        let u = DiaryUndo {
+            day: "2026-11-15".into(),
+            before_body: vec![body_entry("b1", 79.0), body_entry("b3", 82.0)],
+            added_body: vec!["b2".into()],
+            before_exercise: vec![old_x1.clone()],
+            added_exercise: vec!["x2".into()],
+            ..Default::default()
+        };
+        undo(&mut j, &u, 55).unwrap();
+        let body: Vec<(String, f64, u64)> = j.month("2026-11").unwrap().body.iter().map(|b| (b.uid.clone(), b.value, b.modified)).collect();
+        assert_eq!(body, [("b1".to_string(), 79.0, 55), ("b3".to_string(), 82.0, 55)], "b1 put back, b3 put back (it had been deleted away), b2 removed");
+        let ex = live_exercise(&mut j, "2026-11-15");
+        assert_eq!((ex.len(), ex[0].uid.as_str(), ex[0].minutes, ex[0].modified), (1, "x1", 20.0, 55));
         let _ = fs::remove_dir_all(&d);
     }
 }
