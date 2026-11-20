@@ -5,7 +5,7 @@ use crate::model;
 use crate::tracker::body;
 use crate::tracker::day::Day;
 use crate::tracker::diary;
-use crate::tracker::journal::Profile;
+use crate::tracker::journal::{Journal, Profile};
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeSet;
 
@@ -382,7 +382,7 @@ pub fn kcal_text(kcal: i32) -> String {
 }
 
 /// A signed change, "+550" or "-550".
-fn signed_kcal_text(kcal: i32) -> String {
+pub fn signed_kcal_text(kcal: i32) -> String {
     if kcal >= 0 {
         format!("+{}", kcal_text(kcal))
     } else {
@@ -777,6 +777,584 @@ pub fn put_target(p: &mut Profile, t: TargetSet) {
         Some(i) => p.targets.insert(i, t),
         None => p.targets.push(t),
     }
+}
+
+/// A test fixture: save a record into a journal's profile.
+#[cfg(test)]
+pub(crate) fn put_target_in(j: &mut Journal, t: TargetSet) {
+    put_target(j.profile_mut().unwrap(), t);
+}
+
+// ---- The Targets page: what the person typed (a draft), what it works out to (a preview), and the save. ----
+
+/// Height as typed: centimetres, or feet and inches, in the unit named.
+#[derive(Clone, Serialize, Deserialize, Debug, PartialEq, Default)]
+#[serde(default)]
+pub struct HeightInput {
+    pub unit: HeightUnit,
+    pub cm: Option<f64>,
+    pub ft: Option<f64>,
+    pub inches: Option<f64>,
+}
+
+/// A mass or a weekly rate as typed, in the unit named.
+#[derive(Clone, Serialize, Deserialize, Debug, PartialEq, Default)]
+#[serde(default)]
+pub struct MassInput {
+    pub value: Option<f64>,
+    pub unit: MassUnit,
+}
+
+/// Where the calorie number comes from: the calculation, or the person's own number (D-05).
+#[derive(Clone, Copy, Serialize, Deserialize, Debug, PartialEq, Eq, Default)]
+#[serde(rename_all = "snake_case")]
+pub enum TargetSource {
+    #[default]
+    Calculated,
+    Manual,
+}
+
+/// Everything the Targets page can set, in the units the person chose (D-02). `units` is the display unit per
+/// field; each input's own `unit` (and `per_kg_unit` for every Grams per kg value in `macros` and in the
+/// templates) is the unit its number is written in. `week` is Monday first, as the page shows it.
+#[derive(Clone, Serialize, Deserialize, Debug, PartialEq)]
+#[serde(default)]
+pub struct TargetsDraft {
+    pub units: UnitChoice,
+    pub sex: Option<Sex>,
+    pub birth_date: Option<String>,
+    pub height: HeightInput,
+    pub weight: MassInput,
+    /// True only when the person typed a weight; Save then writes it as today's weigh-in (D-06).
+    pub weight_edited: bool,
+    pub activity: Option<Activity>,
+    pub goal: GoalKind,
+    pub rate: MassInput,
+    pub goal_weight: MassInput,
+    pub source: TargetSource,
+    pub manual_kcal: Option<f64>,
+    pub addback_pct: Option<f64>,
+    pub macros: MacroSpec,
+    pub per_kg_unit: MassUnit,
+    pub templates: Vec<Template>,
+    pub week: [Option<u32>; 7],
+}
+
+impl Default for TargetsDraft {
+    fn default() -> Self {
+        TargetsDraft {
+            units: UnitChoice::default(),
+            sex: None,
+            birth_date: None,
+            height: HeightInput::default(),
+            weight: MassInput::default(),
+            weight_edited: false,
+            activity: None,
+            goal: GoalKind::default(),
+            rate: MassInput { value: Some(0.5), unit: MassUnit::Kg },
+            goal_weight: MassInput::default(),
+            source: TargetSource::default(),
+            manual_kcal: None,
+            addback_pct: Some(100.0),
+            macros: MacroSpec::default(),
+            per_kg_unit: MassUnit::Kg,
+            templates: vec![],
+            week: [None; 7],
+        }
+    }
+}
+
+/// The draft's numbers written in the units the person chose, so a unit picker change shows converted figures
+/// without the page doing any maths. Mass, height and g per kg are rounded to 0.1 (rates to 0.01, as they read).
+#[derive(Clone, Serialize, Debug, PartialEq)]
+pub struct TargetsInputs {
+    pub height: HeightInput,
+    pub weight: MassInput,
+    pub rate: MassInput,
+    pub goal_weight: MassInput,
+    pub macros: MacroSpec,
+    pub templates: Vec<Template>,
+    pub per_kg_unit: MassUnit,
+}
+
+/// One weekday template as the page lists it.
+#[derive(Clone, Serialize, Debug, PartialEq)]
+pub struct TemplateRow {
+    pub id: u32,
+    pub name: String,
+    /// "+300 kcal"
+    pub offset_text: String,
+    /// "= 2,400 kcal"
+    pub day_text: String,
+    /// "Protein 150 g · Carbs 250 g · Fat 67 g"
+    pub macros_text: String,
+}
+
+/// What a draft works out to. Nothing here has been written.
+#[derive(Clone, Serialize, Debug, PartialEq)]
+pub struct TargetsResult {
+    /// A calorie number could be worked out.
+    pub ready: bool,
+    pub problems: Vec<Problem>,
+    /// "Age 34"
+    pub age_text: Option<String>,
+    pub other_note: Option<&'static str>,
+    pub lines: Vec<Line>,
+    pub adjustments: Vec<Adjustment>,
+    pub kcal: Option<i32>,
+    pub kcal_text: String,
+    /// The calculated figure, kept for reference while the person's own number is in use.
+    pub calculated_text: Option<String>,
+    /// The default plan at the base calories.
+    pub macros: MacroResult,
+    pub templates: Vec<TemplateRow>,
+    pub week: Vec<WeekRow>,
+    /// "Today, Tuesday: Training, 2,400 kcal."
+    pub today_text: Option<String>,
+    /// "This target uses 78.4 kg (trend weight)."
+    pub weight_basis_text: Option<String>,
+    pub inputs: TargetsInputs,
+    pub can_save: bool,
+}
+
+#[derive(Clone, Serialize, Debug, PartialEq)]
+pub struct EarlierRow {
+    pub date_text: String,
+    pub kcal_text: String,
+    pub macros_text: String,
+}
+
+#[derive(Clone, Serialize, Debug, PartialEq)]
+pub struct ActivityOption {
+    pub id: Activity,
+    pub name: &'static str,
+    pub description: &'static str,
+}
+
+#[derive(Clone, Serialize, Debug, PartialEq)]
+pub struct PresetOption {
+    pub name: &'static str,
+    pub spec: MacroSpec,
+}
+
+/// A recomputed target offered because the trend weight has moved (D-07). Nothing changes until it is accepted.
+#[derive(Clone, Serialize, Debug, PartialEq)]
+pub struct Drift {
+    pub text: String,
+    pub kcal: i32,
+}
+
+/// What the Targets page opens with: what is saved, what it works out to, and the lists the page offers.
+#[derive(Clone, Serialize, Debug, PartialEq)]
+pub struct TargetsView {
+    pub draft: TargetsDraft,
+    pub result: TargetsResult,
+    pub has_target: bool,
+    pub in_use_text: Option<String>,
+    pub earlier: Vec<EarlierRow>,
+    pub activities: Vec<ActivityOption>,
+    pub presets: Vec<PresetOption>,
+    pub rate_presets_kg: [f64; 4],
+    pub rate_presets_lb: [f64; 4],
+    pub drift: Option<Drift>,
+    /// The profile's refusal sentence when it can't be changed (damaged or from a newer build).
+    pub read_only: Option<String>,
+}
+
+pub const ADDBACK_BAD: &str = "Enter an add-back between 0 and 100%.";
+pub const NEED_MANUAL: &str = "Enter your own number of calories.";
+const NO_DRAFT_DAY: &str = "Today's date isn't valid.";
+
+fn round_to(v: f64, decimals: i32) -> f64 {
+    let f = 10f64.powi(decimals);
+    (v * f).round() / f
+}
+
+fn height_cm_of(h: &HeightInput) -> Option<f64> {
+    match h.unit {
+        HeightUnit::Cm => h.cm,
+        HeightUnit::FtIn => h.ft.map(|ft| cm_from_ft_in(ft, h.inches.unwrap_or(0.0))),
+    }
+}
+
+fn height_input(cm: f64, unit: HeightUnit) -> HeightInput {
+    match unit {
+        HeightUnit::Cm => HeightInput { unit, cm: Some(round_to(cm, 1)), ft: None, inches: None },
+        HeightUnit::FtIn => {
+            let (ft, inches) = ft_in_parts(cm);
+            HeightInput { unit, cm: None, ft: Some(ft as f64), inches: Some(inches) }
+        }
+    }
+}
+
+/// A height the draft shows unchanged keeps the stored unrounded value, so saving never drifts it (PITFALLS 9).
+fn height_value(stored: Option<f64>, h: &HeightInput) -> Option<f64> {
+    let same = |s: f64| match h.unit {
+        HeightUnit::Cm => h.cm == Some(round_to(s, 1)),
+        HeightUnit::FtIn => {
+            let (ft, inches) = ft_in_parts(s);
+            h.ft == Some(ft as f64) && h.inches.unwrap_or(0.0) == inches
+        }
+    };
+    match stored {
+        Some(s) if same(s) => Some(s),
+        _ => height_cm_of(h),
+    }
+}
+
+/// A mass in kg: the stored value when the draft shows it unchanged (at `decimals`), else what was typed.
+fn kg_value(stored_kg: Option<f64>, m: &MassInput, decimals: i32) -> Option<f64> {
+    let v = m.value?;
+    match stored_kg {
+        Some(s) if v == round_to(in_unit(s, m.unit), decimals) => Some(s),
+        _ => Some(kg_from(v, m.unit)),
+    }
+}
+
+fn mass_input(kg: Option<f64>, unit: MassUnit, decimals: i32) -> MassInput {
+    MassInput { value: kg.map(|k| round_to(in_unit(k, unit), decimals)), unit }
+}
+
+/// Grams per kg to grams per lb and back: a pound is lighter, so the per-pound figure is smaller.
+fn per_kg_in(v: f64, unit: MassUnit) -> f64 {
+    match unit {
+        MassUnit::Kg => v,
+        MassUnit::Lb => v * KG_PER_LB,
+    }
+}
+
+fn per_kg_to_kg(v: f64, unit: MassUnit, stored: Option<f64>) -> f64 {
+    match (stored, unit) {
+        (Some(s), _) if v == round_to(per_kg_in(s, unit), 1) => s,
+        (_, MassUnit::Kg) => v,
+        (_, MassUnit::Lb) => v / KG_PER_LB,
+    }
+}
+
+fn spec_to_kg(spec: &MacroSpec, unit: MassUnit, stored: Option<&MacroSpec>) -> MacroSpec {
+    let one = |m: MacroMode, s: Option<MacroMode>| match m {
+        MacroMode::PerKg(v) => MacroMode::PerKg(per_kg_to_kg(v, unit, if let Some(MacroMode::PerKg(x)) = s { Some(x) } else { None })),
+        other => other,
+    };
+    MacroSpec { protein: one(spec.protein, stored.map(|s| s.protein)), carbs: one(spec.carbs, stored.map(|s| s.carbs)), fat: one(spec.fat, stored.map(|s| s.fat)) }
+}
+
+fn spec_in_unit(spec: &MacroSpec, unit: MassUnit) -> MacroSpec {
+    let one = |m: MacroMode| match m {
+        MacroMode::PerKg(v) => MacroMode::PerKg(round_to(per_kg_in(v, unit), 1)),
+        other => other,
+    };
+    MacroSpec { protein: one(spec.protein), carbs: one(spec.carbs), fat: one(spec.fat) }
+}
+
+/// Template macros to kg, each judged against the same template in the record in force.
+fn templates_to_kg(t: &[Template], unit: MassUnit, stored: Option<&TargetSet>) -> Vec<Template> {
+    t.iter()
+        .map(|x| {
+            let old = stored.and_then(|s| s.templates.iter().find(|o| o.id == x.id)).map(|o| &o.macros);
+            Template { macros: spec_to_kg(&x.macros, unit, old), ..x.clone() }
+        })
+        .collect()
+}
+
+/// Monday-first (the page) to Sunday-first (the record).
+fn sunday_first(w: [Option<u32>; 7]) -> [Option<u32>; 7] {
+    std::array::from_fn(|i| w[(i + 6) % 7])
+}
+
+/// Sunday-first (the record) to Monday-first (the page).
+fn monday_first(w: [Option<u32>; 7]) -> [Option<u32>; 7] {
+    std::array::from_fn(|i| w[(i + 1) % 7])
+}
+
+fn macros_line(m: &MacroResult) -> String {
+    m.rows.iter().map(|r| format!("{} {} g", r.name, r.grams.round() as i32)).collect::<Vec<_>>().join(" · ")
+}
+
+const MONTHS: [&str; 12] = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+/// "Nov 17", built from the parts of a day key (never a parsed date string).
+fn date_text(day: &str) -> String {
+    let m: Option<usize> = day.get(5..7).and_then(|s| s.parse().ok());
+    let d: Option<u32> = day.get(8..).and_then(|s| s.parse().ok());
+    match (m.filter(|m| (1..=12).contains(m)), d) {
+        (Some(m), Some(d)) => format!("{} {d}", MONTHS[m - 1]),
+        _ => day.to_string(),
+    }
+}
+
+/// What one draft works out to, and the record Save would write for it. Reads only.
+struct Work {
+    result: TargetsResult,
+    set: Option<TargetSet>,
+    profile: Profile,
+    weight_kg: Option<f64>,
+}
+
+fn work(j: &mut Journal, d: &TargetsDraft, today: &str) -> Work {
+    let stored = j.profile().cloned().unwrap_or_default();
+    let in_force = target_for_day(&stored.targets, today).cloned();
+    let mut problems: Vec<Problem> = vec![];
+    let mut profile = stored.clone();
+    profile.units = d.units;
+    profile.sex = d.sex;
+    profile.birth_date = d.birth_date.clone().filter(|s| !s.trim().is_empty());
+    profile.height_cm = height_value(stored.height_cm, &d.height);
+    profile.activity = d.activity;
+    profile.goal = d.goal;
+    profile.rate_kg_week = kg_value(Some(stored.rate_kg_week), &d.rate, 2).unwrap_or(stored.rate_kg_week);
+    profile.goal_weight_kg = kg_value(stored.goal_weight_kg, &d.goal_weight, 1);
+    if d.goal == GoalKind::Maintain && !(profile.rate_kg_week.is_finite() && (0.0..=2.0).contains(&profile.rate_kg_week)) {
+        problems.push(problem("rate", "That weekly rate isn't possible. Enter a number from 0 to 2 kg a week.".into()));
+    }
+    if let Some(g) = profile.goal_weight_kg {
+        if let Err(e) = body::check_value(body::MeasureKind::Mass, g) {
+            problems.push(problem("goal weight", e.into()));
+        }
+    }
+    if Day::parse(today).is_err() {
+        problems.push(problem("today", NO_DRAFT_DAY.into()));
+    }
+
+    let basis = if d.weight_edited { None } else { body::weight_basis(j, today) };
+    let weight_kg = if d.weight_edited { d.weight.value.map(|v| kg_from(v, d.weight.unit)) } else { basis.as_ref().map(|b| b.kg) };
+    let age = profile.birth_date.as_deref().and_then(|b| age_on(b, today).ok());
+    let breakdown = if problems.iter().any(|p| p.field == "today") { Err(vec![]) } else { compute(&profile, weight_kg, today) };
+
+    let (mut kcal, mut calculated, mut manual, mut floor) = (None, None, None, 0);
+    let (mut lines, mut adjustments, mut calculated_text) = (vec![], vec![], None);
+    match d.source {
+        TargetSource::Calculated => match &breakdown {
+            Ok(b) => {
+                (kcal, calculated, floor) = (Some(b.kcal), Some(b.kcal), b.floor_kcal);
+                (lines, adjustments) = (b.lines.clone(), b.adjustments.clone());
+            }
+            Err(ps) => problems.extend(ps.iter().cloned()),
+        },
+        TargetSource::Manual => {
+            // The calculation is for reference only: a missing body detail never blocks the person's own number,
+            // but a detail that was typed must still make sense.
+            if let Some(b) = profile.birth_date.as_deref() {
+                match age_on(b, today) {
+                    Err(e) => problems.push(problem("birth date", e)),
+                    Ok(_) if b < "1900-01-01" => problems.push(problem("birth date", "The birth date isn't possible. Enter a date from 1900 on.".into())),
+                    Ok(_) => {}
+                }
+            }
+            if let Some(cm) = profile.height_cm {
+                if let Err(e) = check_height_cm(cm) {
+                    problems.push(problem("height", e));
+                }
+            }
+            if let Some(kg) = weight_kg {
+                if let Err(e) = body::check_value(body::MeasureKind::Mass, kg) {
+                    problems.push(problem("weight", e.into()));
+                }
+            }
+            match d.manual_kcal {
+                None => problems.push(problem("calories", NEED_MANUAL.into())),
+                Some(k) => {
+                    let resting = match (profile.sex, age, profile.height_cm, weight_kg) {
+                        (Some(s), Some(a), Some(cm), Some(kg)) if check_height_cm(cm).is_ok() && kg.is_finite() && kg > 0.0 => bmr(kg, cm, a, s),
+                        _ => 0.0,
+                    };
+                    // sex unknown: the higher floor, as for Other
+                    let sex = profile.sex.unwrap_or(Sex::Other);
+                    match manual_target(k, sex, resting, age) {
+                        Ok((used, adj)) => {
+                            (kcal, manual, floor, adjustments) = (Some(used), Some(k.round() as i32), floor_kcal(sex, resting), adj);
+                            calculated = breakdown.as_ref().ok().map(|b| b.kcal);
+                            calculated_text = calculated.map(|c| format!("Calculated for you: {} kcal", kcal_text(c)));
+                        }
+                        Err(e) => problems.push(problem("calories", e)),
+                    }
+                }
+            }
+        }
+    }
+
+    let addback = match d.addback_pct {
+        Some(v) if v.is_finite() && (0.0..=100.0).contains(&v) && v.fract() == 0.0 => v as u8,
+        _ => {
+            problems.push(problem("add-back", ADDBACK_BAD.into()));
+            100
+        }
+    };
+    let spec = spec_to_kg(&d.macros, d.per_kg_unit, in_force.as_ref().map(|s| &s.macros));
+    let mut templates = templates_to_kg(&d.templates, d.per_kg_unit, in_force.as_ref());
+    clean_templates(&mut templates);
+    problems.extend(check_templates(&templates));
+    let week = sunday_first(d.week);
+    if week.iter().flatten().any(|id| !templates.iter().any(|t| t.id == *id)) {
+        problems.push(problem("week", "A weekday uses a template that isn't in the list.".into()));
+    }
+
+    let macros = resolve_macros(&spec, kcal.unwrap_or(0), weight_kg);
+    if kcal.is_some() {
+        problems.extend(macros.problems.iter().cloned());
+    }
+    let set = kcal.map(|k| TargetSet {
+        effective_from: today.into(),
+        kcal: k,
+        calculated_kcal: calculated,
+        manual_kcal: manual,
+        floor_kcal: floor,
+        basis_weight_kg: weight_kg,
+        macros: spec,
+        templates: templates.clone(),
+        week,
+        addback_pct: addback,
+    });
+
+    let mut template_rows = vec![];
+    let (mut week_rows_out, mut today_text) = (vec![], None);
+    if let (Some(set), Some(base)) = (&set, kcal) {
+        for t in &templates {
+            let day_kcal = (base + t.kcal_offset).max(set.floor_kcal);
+            let m = resolve_macros(&t.macros, day_kcal, weight_kg);
+            problems.extend(m.problems.iter().map(|p| problem(&format!("template {} {}", t.id, p.field), p.text.clone())));
+            template_rows.push(TemplateRow { id: t.id, name: t.name.clone(), offset_text: format!("{} kcal", signed_kcal_text(t.kcal_offset)), day_text: format!("= {} kcal", kcal_text(day_kcal)), macros_text: macros_line(&m) });
+        }
+        week_rows_out = week_rows(set);
+        if let Ok(dt) = day_target(set, today, weight_kg) {
+            let name = diary::day_number(today).map(|n| WEEK_LABELS[(model::weekday(n) as usize + 6) % 7]).unwrap_or("");
+            today_text = Some(match &dt.template {
+                Some((_, t)) => format!("Today, {name}: {t}, {} kcal.", kcal_text(dt.kcal)),
+                None => format!("Today, {name}: {} kcal.", kcal_text(dt.kcal)),
+            });
+        }
+    }
+
+    let weight_basis_text = if d.weight_edited {
+        weight_kg.map(|k| format!("This target uses {} (the weight you typed).", mass_text(k, d.units.weight)))
+    } else {
+        basis.as_ref().map(|b| format!("This target uses {} ({}).", mass_text(b.kg, d.units.weight), if b.trend { "trend weight" } else { "latest weigh-in" }))
+    };
+    let inputs = TargetsInputs {
+        height: profile.height_cm.map_or(HeightInput { unit: d.units.height, ..Default::default() }, |cm| height_input(cm, d.units.height)),
+        weight: mass_input(d.weight.value.map(|v| kg_from(v, d.weight.unit)), d.units.weight, 1),
+        rate: mass_input(Some(profile.rate_kg_week), d.units.rate, 2),
+        goal_weight: mass_input(profile.goal_weight_kg, d.units.goal_weight, 1),
+        macros: spec_in_unit(&spec, d.units.weight),
+        templates: templates.iter().map(|t| Template { macros: spec_in_unit(&t.macros, d.units.weight), ..t.clone() }).collect(),
+        per_kg_unit: d.units.weight,
+    };
+    let can_save = kcal.is_some() && problems.is_empty();
+    let result = TargetsResult {
+        ready: kcal.is_some(),
+        problems,
+        age_text: age.map(|a| format!("Age {a}")),
+        other_note: profile.sex.and_then(other_note),
+        lines,
+        adjustments,
+        kcal,
+        kcal_text: kcal.map_or("–".to_string(), kcal_text),
+        calculated_text,
+        macros,
+        templates: template_rows,
+        week: week_rows_out,
+        today_text,
+        weight_basis_text,
+        inputs,
+        can_save,
+    };
+    Work { result, set, profile, weight_kg }
+}
+
+/// What a draft works out to, exactly as [`save`] would store it. Writes nothing.
+pub fn preview(j: &mut Journal, d: &TargetsDraft, today: &str) -> TargetsResult {
+    work(j, d, today).result
+}
+
+/// The draft that shows what is saved, in the chosen units. A field shown unchanged is saved back as its stored
+/// unrounded value, so opening and saving the page never drifts a number.
+fn draft_from(p: &Profile, set: Option<&TargetSet>, weight_kg: Option<f64>) -> TargetsDraft {
+    let u = p.units;
+    let mut d = TargetsDraft {
+        units: u,
+        sex: p.sex,
+        birth_date: p.birth_date.clone(),
+        height: p.height_cm.map_or(HeightInput { unit: u.height, ..Default::default() }, |cm| height_input(cm, u.height)),
+        weight: mass_input(weight_kg, u.weight, 1),
+        activity: p.activity,
+        goal: p.goal,
+        rate: mass_input(Some(p.rate_kg_week), u.rate, 2),
+        goal_weight: mass_input(p.goal_weight_kg, u.goal_weight, 1),
+        per_kg_unit: u.weight,
+        ..Default::default()
+    };
+    if let Some(s) = set {
+        d.source = if s.manual_kcal.is_some() { TargetSource::Manual } else { TargetSource::Calculated };
+        d.manual_kcal = s.manual_kcal.map(f64::from);
+        d.addback_pct = Some(f64::from(s.addback_pct));
+        d.macros = spec_in_unit(&s.macros, u.weight);
+        d.templates = s.templates.iter().map(|t| Template { macros: spec_in_unit(&t.macros, u.weight), ..t.clone() }).collect();
+        d.week = monday_first(s.week);
+    }
+    d
+}
+
+pub fn targets_view(j: &mut Journal, today: &str) -> TargetsView {
+    let (profile, read_only) = match j.profile() {
+        Ok(p) => (p.clone(), None),
+        Err(e) => (Profile::default(), Some(e)),
+    };
+    let in_force = target_for_day(&profile.targets, today).cloned();
+    let weight = body::weight_basis(j, today).map(|b| b.kg);
+    let draft = draft_from(&profile, in_force.as_ref(), weight);
+    let result = preview(j, &draft, today);
+    let in_use_text = in_force.as_ref().map(|s| {
+        if s.effective_from == today {
+            "In use from today.".to_string()
+        } else {
+            format!("In use from {}. Earlier days keep the target they had.", date_text(&s.effective_from))
+        }
+    });
+    let mut earlier = vec![];
+    for s in profile.targets.iter().rev().filter(|s| Some(&s.effective_from) != in_force.as_ref().map(|f| &f.effective_from)) {
+        let w = body::weight_basis(j, &s.effective_from).map(|b| b.kg);
+        let macros_text = day_target(s, &s.effective_from, w).map(|t| macros_line(&t.macros)).unwrap_or_default();
+        earlier.push(EarlierRow { date_text: date_text(&s.effective_from), kcal_text: format!("{} kcal", kcal_text(s.kcal)), macros_text });
+    }
+    let activities = [Activity::Sitting, Activity::Light, Activity::OnFeet, Activity::Physical].map(|a| ActivityOption { id: a, name: a.name(), description: a.description() }).to_vec();
+    TargetsView {
+        draft,
+        result,
+        has_target: in_force.is_some(),
+        in_use_text,
+        earlier,
+        activities,
+        presets: PRESETS.iter().map(|(name, spec)| PresetOption { name: *name, spec: *spec }).collect(),
+        rate_presets_kg: [0.25, 0.5, 0.75, 1.0],
+        rate_presets_lb: [0.5, 1.0, 1.5, 2.0],
+        drift: None,
+        read_only,
+    }
+}
+
+/// Save a draft: the body details and unit choices, one target effective `today` (a second save the same day
+/// replaces that day's record, earlier records are untouched), and, when a weight was typed, today's weigh-in.
+/// Nothing is written when anything is wrong; the first problem's sentence comes back.
+pub fn save(j: &mut Journal, d: &TargetsDraft, today: &str, now: u64) -> Result<(), String> {
+    let w = work(j, d, today);
+    let Some(set) = w.set.filter(|_| w.result.can_save) else {
+        return Err(w.result.problems.first().map_or_else(|| "Nothing to save yet.".to_string(), |p| p.text.clone()));
+    };
+    let p = j.profile_mut()?;
+    p.sex = w.profile.sex;
+    p.birth_date = w.profile.birth_date;
+    p.height_cm = w.profile.height_cm;
+    p.activity = w.profile.activity;
+    p.goal = w.profile.goal;
+    p.rate_kg_week = w.profile.rate_kg_week;
+    p.goal_weight_kg = w.profile.goal_weight_kg;
+    p.units = w.profile.units;
+    put_target(p, set);
+    if d.weight_edited {
+        let kg = w.weight_kg.ok_or("Enter your weight.")?;
+        body::set_value(j, today, today, "weight", kg, now)?;
+    }
+    Ok(())
 }
 
 #[cfg(test)]
@@ -1252,5 +1830,263 @@ mod tests {
         let e = compute(&p, None, "2026-11-17").unwrap_err();
         assert_eq!(e.iter().map(|x| x.field.as_str()).collect::<Vec<_>>(), ["sex", "birth date", "activity level", "weight"]);
         assert_eq!(e[0].text, "Enter your sex.");
+    }
+
+    // ---- the Targets page: draft, preview, save ----
+
+    /// Every file under `dir` with its bytes, so a test can say nothing was written.
+    fn bytes_of(dir: &std::path::Path) -> std::collections::BTreeMap<String, Vec<u8>> {
+        fn walk(dir: &std::path::Path, base: &std::path::Path, out: &mut std::collections::BTreeMap<String, Vec<u8>>) {
+            let Ok(rd) = fs::read_dir(dir) else { return };
+            for e in rd.flatten() {
+                let p = e.path();
+                if p.is_dir() {
+                    walk(&p, base, out);
+                } else {
+                    out.insert(p.strip_prefix(base).unwrap().display().to_string(), fs::read(&p).unwrap());
+                }
+            }
+        }
+        let mut out = Default::default();
+        walk(dir, dir, &mut out);
+        out
+    }
+
+    /// Male, born 2000-05-01, 180 cm, 80 kg typed, light movement, keep weight, Balanced, add-back 100.
+    fn draft() -> TargetsDraft {
+        TargetsDraft {
+            sex: Some(Sex::Male),
+            birth_date: Some("2000-05-01".into()),
+            height: HeightInput { unit: HeightUnit::Cm, cm: Some(180.0), ft: None, inches: None },
+            weight: MassInput { value: Some(80.0), unit: MassUnit::Kg },
+            weight_edited: true,
+            activity: Some(Activity::Light),
+            ..Default::default()
+        }
+    }
+
+    fn weights(j: &mut Journal) -> Vec<(String, f64)> {
+        j.month("2026-11").unwrap().body.iter().filter(|e| e.measure == "weight").map(|e| (e.day.clone(), e.value)).collect()
+    }
+
+    #[test]
+    fn preview_works_out_the_draft_and_writes_nothing() {
+        let d = tdir("preview");
+        let mut j = Journal::open(d.clone());
+        let r = preview(&mut j, &draft(), TODAY);
+        assert!(r.ready && r.can_save && r.problems.is_empty(), "{:?}", r.problems);
+        assert_eq!((r.kcal, r.kcal_text.as_str(), r.age_text.as_deref()), (Some(2475), "2,475", Some("Age 26")));
+        assert_eq!(r.lines.len(), 5);
+        assert_eq!(r.macros.rows.iter().map(|m| m.name).collect::<Vec<_>>(), ["Protein", "Carbs", "Fat"]);
+        assert_eq!((r.week.len(), r.week[0].label, r.week[6].label), (7, "Monday", "Sunday"));
+        assert_eq!(r.today_text.as_deref(), Some("Today, Tuesday: 2,475 kcal."));
+        assert_eq!(r.weight_basis_text.as_deref(), Some("This target uses 80.0 kg (the weight you typed)."));
+        assert!(j.month("2026-11").unwrap().body.is_empty(), "a preview logs no weigh-in");
+        assert!(bytes_of(&d).is_empty(), "nothing on disk after a preview of a fresh journal");
+
+        // and over saved files: every byte stays
+        save(&mut j, &draft(), TODAY, 10).unwrap();
+        j.save_dirty().unwrap();
+        let before = bytes_of(&d);
+        let mut other = draft();
+        other.goal = GoalKind::Lose;
+        other.source = TargetSource::Manual;
+        other.manual_kcal = Some(1800.0);
+        let mut fresh = Journal::open(d.clone());
+        let r = preview(&mut fresh, &other, TODAY);
+        assert_eq!(r.kcal, Some(1800));
+        fresh.save_dirty().unwrap();
+        assert_eq!(bytes_of(&d), before);
+        let _ = fs::remove_dir_all(&d);
+    }
+
+    #[test]
+    fn save_writes_the_details_one_dated_target_and_todays_weigh_in() {
+        let d = tdir("save");
+        let mut j = Journal::open(d.clone());
+        save(&mut j, &draft(), TODAY, 10).unwrap();
+        j.save_dirty().unwrap();
+        let mut fresh = Journal::open(d.clone());
+        let p = fresh.profile().unwrap().clone();
+        assert_eq!(p.format, 2);
+        assert_eq!((p.sex, p.birth_date.as_deref(), p.height_cm, p.activity), (Some(Sex::Male), Some("2000-05-01"), Some(180.0), Some(Activity::Light)));
+        assert_eq!(p.targets.len(), 1);
+        let t = &p.targets[0];
+        assert_eq!((t.effective_from.as_str(), t.kcal, t.addback_pct, t.basis_weight_kg, t.manual_kcal, t.calculated_kcal), (TODAY, 2475, 100, Some(80.0), None, Some(2475)));
+        assert_eq!(weights(&mut fresh), [(TODAY.to_string(), 80.0)]);
+
+        // the same day again replaces that day's record; an earlier record stays
+        let mut earlier = Journal::open(tdir("save-earlier"));
+        put_target(earlier.profile_mut().unwrap(), set("2026-11-01", 2000));
+        let mut lose = draft();
+        lose.goal = GoalKind::Lose;
+        lose.rate = MassInput { value: Some(0.5), unit: MassUnit::Kg };
+        save(&mut earlier, &lose, TODAY, 11).unwrap();
+        save(&mut earlier, &lose, TODAY, 12).unwrap();
+        let t = &earlier.profile().unwrap().targets;
+        assert_eq!(t.iter().map(|x| (x.effective_from.as_str(), x.kcal)).collect::<Vec<_>>(), [("2026-11-01", 2000), (TODAY, 1925)]);
+        assert_eq!(weights(&mut earlier).len(), 1, "the same day's weigh-in is replaced, not added");
+
+        // a missing field: its sentence, nothing written
+        let d2 = tdir("save-missing");
+        let mut j2 = Journal::open(d2.clone());
+        let mut no_sex = draft();
+        no_sex.sex = None;
+        assert_eq!(save(&mut j2, &no_sex, TODAY, 1), Err("Enter your sex.".into()));
+        j2.save_dirty().unwrap();
+        assert!(bytes_of(&d2).is_empty());
+        for x in [&d, &d2] {
+            let _ = fs::remove_dir_all(x);
+        }
+        let _ = fs::remove_dir_all(std::env::temp_dir().join(format!("rb-goals-save-earlier-{}", std::process::id())));
+    }
+
+    #[test]
+    fn an_unchanged_field_keeps_its_stored_value() {
+        let d = tdir("keeps");
+        let mut j = Journal::open(d.clone());
+        {
+            let p = j.profile_mut().unwrap();
+            p.height_cm = Some(180.34);
+            p.rate_kg_week = 0.5;
+            p.units.rate = MassUnit::Lb;
+        }
+        let mut dr = draft();
+        dr.height.cm = Some(180.3);
+        dr.rate = MassInput { value: Some(1.1), unit: MassUnit::Lb };
+        save(&mut j, &dr, TODAY, 1).unwrap();
+        let p = j.profile().unwrap();
+        assert_eq!((p.height_cm, p.rate_kg_week), (Some(180.34), 0.5), "shown rounded, saved unrounded");
+        dr.height.cm = Some(181.0);
+        dr.rate.value = Some(1.5);
+        save(&mut j, &dr, TODAY, 2).unwrap();
+        let p = j.profile().unwrap();
+        assert_eq!(p.height_cm, Some(181.0));
+        assert!((p.rate_kg_week - 1.5 * KG_PER_LB).abs() < 1e-12);
+        // a protein figure shown in g per lb and left alone stays its g per kg
+        let mut with_per_kg = draft();
+        with_per_kg.macros = MacroSpec { protein: MacroMode::PerKg(2.0), carbs: MacroMode::Rest, fat: MacroMode::Percent(30.0) };
+        save(&mut j, &with_per_kg, TODAY, 3).unwrap();
+        let mut again = draft();
+        again.weight_edited = false;
+        again.macros = MacroSpec { protein: MacroMode::PerKg(0.9), carbs: MacroMode::Rest, fat: MacroMode::Percent(30.0) };
+        again.per_kg_unit = MassUnit::Lb;
+        save(&mut j, &again, TODAY, 4).unwrap();
+        assert_eq!(j.profile().unwrap().targets[0].macros.protein, MacroMode::PerKg(2.0));
+        let _ = fs::remove_dir_all(&d);
+    }
+
+    #[test]
+    fn a_weight_that_was_not_typed_writes_no_weigh_in() {
+        let d = tdir("noweigh");
+        let mut j = Journal::open(d.clone());
+        body::set_value(&mut j, "2026-11-10", TODAY, "weight", 79.0, 1).unwrap();
+        let mut dr = draft();
+        dr.weight_edited = false;
+        dr.weight.value = None;
+        let r = preview(&mut j, &dr, TODAY);
+        assert_eq!(r.weight_basis_text.as_deref(), Some("This target uses 79.0 kg (latest weigh-in)."));
+        save(&mut j, &dr, TODAY, 2).unwrap();
+        assert_eq!(weights(&mut j), [("2026-11-10".to_string(), 79.0)]);
+        assert_eq!(j.profile().unwrap().targets[0].basis_weight_kg, Some(79.0));
+        let _ = fs::remove_dir_all(&d);
+    }
+
+    #[test]
+    fn a_manual_number_is_raised_to_the_floor_and_needs_no_body_details() {
+        let d = tdir("manual");
+        let mut j = Journal::open(d.clone());
+        let mut dr = draft();
+        dr.sex = Some(Sex::Female);
+        dr.source = TargetSource::Manual;
+        dr.manual_kcal = Some(1000.0);
+        let r = preview(&mut j, &dr, TODAY);
+        assert_eq!(r.kcal, Some(1307), "0.8 x resting energy (1,634) is above the 1,200 floor for this body");
+        assert_eq!(r.adjustments.len(), 1);
+        assert!(r.calculated_text.as_deref().is_some_and(|t| t.starts_with("Calculated for you: ")));
+        save(&mut j, &dr, TODAY, 1).unwrap();
+        let t = j.profile().unwrap().targets[0].clone();
+        assert_eq!((t.kcal, t.manual_kcal), (1307, Some(1000)));
+        assert!(t.calculated_kcal.is_some(), "the calculated number is kept for reference");
+
+        // sex unknown and no other detail: the higher floor
+        let mut bare = TargetsDraft { source: TargetSource::Manual, manual_kcal: Some(1000.0), ..Default::default() };
+        bare.addback_pct = Some(100.0);
+        let r = preview(&mut j, &bare, "2026-11-18");
+        assert_eq!((r.kcal, r.can_save), (Some(1500), true), "{:?}", r.problems);
+        bare.manual_kcal = None;
+        assert_eq!(preview(&mut j, &bare, TODAY).problems[0].text, NEED_MANUAL);
+        let _ = fs::remove_dir_all(&d);
+    }
+
+    #[test]
+    fn manual_under_18_saves_with_the_floor() {
+        let d = tdir("under18");
+        let mut j = Journal::open(d.clone());
+        let mut dr = TargetsDraft {
+            sex: Some(Sex::Female),
+            birth_date: Some("2010-03-01".into()),
+            height: HeightInput { unit: HeightUnit::Cm, cm: Some(160.0), ..Default::default() },
+            weight: MassInput { value: Some(50.0), unit: MassUnit::Kg },
+            weight_edited: true,
+            activity: Some(Activity::Light),
+            ..Default::default()
+        };
+        let r = preview(&mut j, &dr, TODAY);
+        assert!(!r.can_save);
+        assert!(r.problems.iter().any(|p| p.text == UNDER_18), "{:?}", r.problems);
+        assert_eq!(save(&mut j, &dr, TODAY, 1), Err(UNDER_18.into()));
+        assert!(j.profile().unwrap().targets.is_empty());
+
+        dr.source = TargetSource::Manual;
+        dr.manual_kcal = Some(1000.0);
+        let r = preview(&mut j, &dr, TODAY);
+        assert!(r.can_save, "{:?}", r.problems);
+        assert_eq!(r.adjustments.iter().map(|a| (a.kind, a.reason.as_str())).next(), Some((AdjustKind::Age, UNDER_18)));
+        assert_eq!(r.adjustments.iter().map(|a| a.kind).collect::<Vec<_>>(), [AdjustKind::Age, AdjustKind::Manual]);
+        save(&mut j, &dr, TODAY, 2).unwrap();
+        let t = &j.profile().unwrap().targets[0];
+        assert_eq!((t.kcal, t.manual_kcal), (1200, Some(1000)));
+        let _ = fs::remove_dir_all(&d);
+    }
+
+    #[test]
+    fn unit_flip_converts_in_the_crate() {
+        let d = tdir("flip");
+        let mut j = Journal::open(d.clone());
+        let mut dr = draft();
+        dr.units = UnitChoice { height: HeightUnit::FtIn, weight: MassUnit::Lb, rate: MassUnit::Lb, goal_weight: MassUnit::Lb };
+        dr.macros = MacroSpec { protein: MacroMode::PerKg(2.0), carbs: MacroMode::Rest, fat: MacroMode::Percent(30.0) };
+        let i = preview(&mut j, &dr, TODAY).inputs;
+        assert_eq!((i.height.unit, i.height.ft, i.height.inches), (HeightUnit::FtIn, Some(5.0), Some(10.9)));
+        assert_eq!((i.weight.value, i.weight.unit), (Some(176.4), MassUnit::Lb));
+        assert_eq!(i.rate.value, Some(1.1));
+        assert_eq!((i.per_kg_unit, i.macros.protein), (MassUnit::Lb, MacroMode::PerKg(0.9)));
+        let _ = fs::remove_dir_all(&d);
+    }
+
+    #[test]
+    fn the_view_opens_on_what_is_saved() {
+        let d = tdir("view");
+        let mut j = Journal::open(d.clone());
+        let v = targets_view(&mut j, TODAY);
+        assert!(!v.has_target && v.read_only.is_none() && v.in_use_text.is_none() && v.earlier.is_empty());
+        assert_eq!((v.activities.len(), v.presets.len(), v.presets[0].name), (4, 4, "Balanced"));
+        let mut dr = draft();
+        dr.templates = vec![Template { id: 1, name: "Training".into(), kcal_offset: 300, macros: MacroSpec::default() }];
+        dr.week = [Some(1), None, None, None, None, None, None]; // Monday
+        save(&mut j, &dr, "2026-11-10", 1).unwrap();
+        save(&mut j, &dr, TODAY, 2).unwrap();
+        let v = targets_view(&mut j, TODAY);
+        assert!(v.has_target);
+        assert_eq!(v.in_use_text.as_deref(), Some("In use from today."));
+        assert_eq!(v.earlier.iter().map(|e| (e.date_text.as_str(), e.kcal_text.as_str())).collect::<Vec<_>>(), [("Nov 10", "2,475 kcal")]);
+        assert_eq!(v.draft.week, [Some(1), None, None, None, None, None, None], "Monday first on the way out");
+        assert_eq!(v.result.templates[0].offset_text, "+300 kcal");
+        assert_eq!(v.result.templates[0].day_text, "= 2,775 kcal");
+        assert_eq!(v.result.week[0].template_name.as_deref(), Some("Training"));
+        let v = targets_view(&mut j, "2026-11-20");
+        assert_eq!(v.in_use_text.as_deref(), Some("In use from Nov 17. Earlier days keep the target they had."));
+        let _ = fs::remove_dir_all(&d);
     }
 }

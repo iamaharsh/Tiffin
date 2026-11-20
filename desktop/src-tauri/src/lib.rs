@@ -3,6 +3,7 @@
 
 mod foods;
 mod diary;
+mod goals;
 mod grocery;
 mod importing;
 mod meals;
@@ -897,6 +898,9 @@ pub fn run() {
             diary::log_planned,
             diary::delete_entry,
             diary::undo_diary,
+            goals::targets_view,
+            goals::targets_preview,
+            goals::save_targets,
         ])
         .run(tauri::generate_context!())
         .expect("Tiffin couldn't start");

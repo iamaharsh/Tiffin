@@ -5,7 +5,8 @@
 use crate::foods::{self, FoodRow, OnlineFood, RecipeFood};
 use crate::model::{civil_from_days, days_from_civil, Meal, MealType, MyFood, Nutrients};
 use crate::tracker::day::Day;
-use crate::tracker::journal::{DiaryEntry, DiaryUndo, FoodRef, Journal};
+use crate::tracker::journal::{DiaryEntry, DiaryUndo, ExerciseEntry, FoodRef, Journal};
+use crate::tracker::{body, goals};
 use serde::Serialize;
 use std::collections::hash_map::RandomState;
 use std::collections::HashMap;
@@ -402,6 +403,129 @@ pub struct SlotView {
     pub entries: Vec<EntryView>,
 }
 
+/// Which of the budget's cases the day is in. Anything but `Set` leaves the day's foods working with no budget.
+#[derive(Serialize, Clone, Copy, Debug, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+pub enum BudgetState {
+    /// A target is in force on the day.
+    Set,
+    /// No target has ever been saved.
+    Never,
+    /// Targets exist but the first one starts after this day.
+    Before,
+    /// profile.json is damaged or from a newer build.
+    Unavailable,
+}
+
+pub const NO_TARGET_DAY: &str = "No target was set for this day.";
+pub const FOOD_UNKNOWN: &str = "not known: a food has no calories";
+pub const EXERCISE_NO_WEIGHT: &str = "Add a weight to estimate exercise calories.";
+
+/// One macro goal against what was eaten. `unit_text` is "/ 150 g", or "over by 12 g" once the goal is passed.
+#[derive(Serialize, Clone, Debug, PartialEq)]
+pub struct MacroGoal {
+    pub goal: i32,
+    pub eaten: Option<f32>,
+    pub unit_text: String,
+    pub over: bool,
+    /// The screen-reader text, "96 of 150 g protein".
+    pub said: String,
+}
+
+/// The day's calorie budget: `remaining = target + exercise credited - food`, worked from the whole numbers
+/// that are printed, so the formula line always adds up. Unknown food calories make Remaining unknown (never 0).
+#[derive(Serialize, Clone, Debug, PartialEq)]
+pub struct Budget {
+    pub target: i32,
+    pub remaining: Option<i32>,
+    pub over: bool,
+    /// "Remaining", or "Over by" with `figure` positive (never a minus sign).
+    pub label: &'static str,
+    pub figure: Option<i32>,
+    pub said: String,
+    /// "Target 2,100 + Exercise 240 − Food 1,700"
+    pub formula: String,
+    /// Shown when the weekday's number was raised to the floor.
+    pub raised_note: Option<String>,
+    pub exercise_raw: Option<i32>,
+    pub exercise_counted: Option<i32>,
+    pub exercise_note: Option<&'static str>,
+    pub template: Option<String>,
+    /// "Training: +300 kcal from your base target"
+    pub template_title: Option<String>,
+    pub protein: MacroGoal,
+    pub carbs: MacroGoal,
+    pub fat: MacroGoal,
+}
+
+fn macro_goal(row: &goals::MacroRow, eaten: Option<f32>, name: &str) -> MacroGoal {
+    let goal = row.grams.round() as i32;
+    let over = eaten.is_some_and(|e| e > goal as f32);
+    let by = eaten.map_or(0, |e| ((e - goal as f32).round() as i32).max(1));
+    let (unit_text, said) = match eaten {
+        Some(e) if over => (format!("over by {by} g"), format!("{} of {goal} g {name}, over by {by} g", foods::num1(e))),
+        Some(e) => (format!("/ {goal} g"), format!("{} of {goal} g {name}", foods::num1(e))),
+        None => (format!("/ {goal} g"), format!("{goal} g {name} goal, amount eaten not known")),
+    };
+    MacroGoal { goal, eaten, unit_text, over, said }
+}
+
+/// The budget for `day` from the record in force that day. The day's weight is the latest weigh-in on or before
+/// it, so a Grams per kg protein goal follows the weight logged since and a later weigh-in never changes an
+/// earlier day. The profile is only read here, never marked changed.
+fn budget(j: &mut Journal, day: &str, exercise: &[ExerciseEntry], t: &Totals) -> (Option<Budget>, BudgetState, Option<String>) {
+    let (set, any) = match j.profile() {
+        Ok(p) => (goals::target_for_day(&p.targets, day).cloned(), p.targets.iter().any(|s| Day::parse(&s.effective_from).is_ok())),
+        Err(_) => return (None, BudgetState::Unavailable, None),
+    };
+    let Some(set) = set else {
+        return if any { (None, BudgetState::Before, Some(NO_TARGET_DAY.into())) } else { (None, BudgetState::Never, None) };
+    };
+    let Ok(dt) = goals::day_target(&set, day, body::weight_basis(j, day).map(|w| w.kg)) else { return (None, BudgetState::Unavailable, None) };
+    let kt = goals::kcal_text;
+
+    // an entry with no calories is left out and said so; with no entries the credit is a known 0
+    let known: Vec<f64> = exercise.iter().filter_map(|e| e.kcal_override.or(e.est_kcal)).collect();
+    let unknown = known.len() < exercise.len();
+    let raw = if !exercise.is_empty() && known.is_empty() { None } else { Some(known.iter().sum::<f64>().round() as i32) };
+    let pct = i32::from(set.addback_pct);
+    let counted = raw.map(|r| (f64::from(r) * f64::from(pct) / 100.0).round() as i32);
+    let food = t.calories.map(|c| c.round() as i32);
+    let remaining = food.map(|f| dt.kcal + counted.unwrap_or(0) - f);
+    let over = remaining.is_some_and(|r| r < 0);
+    let said = match remaining {
+        None => FOOD_UNKNOWN.to_string(),
+        Some(r) if r < 0 => format!("Over by {} kcal", kt(-r)),
+        Some(r) => format!("Remaining {} kcal", kt(r)),
+    };
+    let exercise_term = match (raw, counted) {
+        (Some(r), Some(c)) if pct < 100 && r > 0 => format!("Exercise {} ({pct}% of {})", kt(c), kt(r)),
+        (_, Some(c)) => format!("Exercise {}", kt(c)),
+        _ => "Exercise –".to_string(),
+    };
+    let food_term = food.map_or("Food –".to_string(), |f| format!("Food {}", kt(f)));
+    let rows = &dt.macros.rows;
+    let b = Budget {
+        target: dt.kcal,
+        remaining,
+        over,
+        label: if over { "Over by" } else { "Remaining" },
+        figure: remaining.map(i32::abs),
+        said,
+        formula: format!("Target {} + {exercise_term} \u{2212} {food_term}", kt(dt.kcal)),
+        raised_note: dt.note.clone(),
+        exercise_raw: raw,
+        exercise_counted: counted,
+        exercise_note: unknown.then_some(EXERCISE_NO_WEIGHT),
+        template_title: dt.template.as_ref().map(|(_, n)| format!("{n}: {} kcal from your base target", goals::signed_kcal_text(dt.offset))),
+        template: dt.template.map(|(_, n)| n),
+        protein: macro_goal(&rows[0], t.protein, "protein"),
+        carbs: macro_goal(&rows[1], t.net_carbs, "net carbs"),
+        fat: macro_goal(&rows[2], t.fat, "fat"),
+    };
+    (Some(b), BudgetState::Set, None)
+}
+
 /// A day as the diary page shows it. `prev` and `next` are the neighbouring days, across month and year ends.
 #[derive(Serialize, Clone, Debug, PartialEq)]
 pub struct DayView {
@@ -417,6 +541,10 @@ pub struct DayView {
     pub previous_day_count: usize,
     /// Meals planned for today; 0 here, the shell fills it for today.
     pub planned_count: usize,
+    pub budget: Option<Budget>,
+    pub budget_state: BudgetState,
+    /// "No target was set for this day." when the day is before the first target.
+    pub budget_note: Option<String>,
 }
 
 fn shift(d: &Day, n: i32) -> String {
@@ -433,6 +561,7 @@ pub fn day_view(j: &mut Journal, day: &str, today: &str) -> Result<DayView, Stri
     let month = j.month(d.month())?;
     let complete = month.complete.contains(d.as_str());
     let live: Vec<DiaryEntry> = month.entries.iter().filter(|e| e.deleted_at.is_none() && e.day == d.as_str()).cloned().collect();
+    let workouts: Vec<ExerciseEntry> = month.exercise.iter().filter(|e| e.deleted_at.is_none() && e.day == d.as_str()).cloned().collect();
     let prev = shift(&d, -1);
     let previous_day_count = j.month(&prev[..7]).map_or(0, |m| m.entries.iter().filter(|e| e.deleted_at.is_none() && e.day == prev).count());
     let slots = MealType::ALL
@@ -444,7 +573,9 @@ pub fn day_view(j: &mut Journal, day: &str, today: &str) -> Result<DayView, Stri
         })
         .collect();
     let all: Vec<&DiaryEntry> = live.iter().collect();
-    Ok(DayView { day: d.as_str().into(), prev, next: shift(&d, 1), is_today: d == t, totals: totals(&all), slots, complete, previous_day_count, planned_count: 0 })
+    let day_totals = totals(&all);
+    let (budget, budget_state, budget_note) = budget(j, d.as_str(), &workouts, &day_totals);
+    Ok(DayView { day: d.as_str().into(), prev, next: shift(&d, 1), is_today: d == t, totals: day_totals, slots, complete, previous_day_count, planned_count: 0, budget, budget_state, budget_note })
 }
 
 /// The foods the add dialog offers before anything is typed.
@@ -1086,6 +1217,202 @@ mod tests {
         assert!(lib.my_foods[0].aliases.contains("Zxq whey"));
         let h = history(&mut j, "2026-11-15", &lib.my_foods, &[], &[]).unwrap();
         assert_eq!(h.recent.iter().map(|r| (r.key.clone(), r.name.clone())).collect::<Vec<_>>(), [(format!("my:{id}"), "Zxq vanilla whey".to_string())]);
+        let _ = fs::remove_dir_all(&d);
+    }
+
+    // ---- the day's budget ----
+
+    fn set_target(j: &mut Journal, from: &str, kcal: i32, f: impl FnOnce(&mut goals::TargetSet)) {
+        let mut t = goals::TargetSet { effective_from: from.into(), kcal, floor_kcal: 1200, ..Default::default() };
+        f(&mut t);
+        goals::put_target_in(j, t);
+    }
+
+    fn workout(j: &mut Journal, day: &str, est: Option<f64>, over: Option<f64>) {
+        let e = ExerciseEntry { uid: new_uid(), day: day.into(), name: "Walk".into(), est_kcal: est, kcal_override: over, ..Default::default() };
+        j.month_mut(&day[..7]).unwrap().exercise.push(e);
+    }
+
+    fn lunch(j: &mut Journal, day: &str, id: u64, n: Nutrients) {
+        log(j, day, MealType::Lunch, &per100(id, n), 100.0, "g");
+    }
+
+    fn view_of(j: &mut Journal, day: &str) -> DayView {
+        day_view(j, day, "2026-11-30").unwrap()
+    }
+
+    #[test]
+    fn budget_remaining_adds_up() {
+        let d = tdir("budget-adds");
+        let mut j = Journal::open(d.clone());
+        set_target(&mut j, "2026-11-01", 2100, |_| {});
+        lunch(&mut j, "2026-11-10", 1, n(1700.0, None, None));
+        workout(&mut j, "2026-11-10", Some(240.0), None);
+        let v = view_of(&mut j, "2026-11-10");
+        let b = v.budget.unwrap();
+        assert_eq!(v.budget_state, BudgetState::Set);
+        assert_eq!((b.remaining, b.label, b.figure, b.over), (Some(640), "Remaining", Some(640), false));
+        assert_eq!(b.formula, "Target 2,100 + Exercise 240 \u{2212} Food 1,700");
+        assert_eq!((b.exercise_raw, b.exercise_counted, b.exercise_note), (Some(240), Some(240), None));
+        assert_eq!(b.said, "Remaining 640 kcal");
+        // half of the workout counts: the term says so and the sum uses the printed 120
+        set_target(&mut j, "2026-11-05", 2100, |t| t.addback_pct = 50);
+        let b = view_of(&mut j, "2026-11-10").budget.unwrap();
+        assert_eq!((b.exercise_counted, b.remaining), (Some(120), Some(520)));
+        assert_eq!(b.formula, "Target 2,100 + Exercise 120 (50% of 240) \u{2212} Food 1,700");
+        // an override replaces the estimate
+        workout(&mut j, "2026-11-11", Some(300.0), Some(100.0));
+        assert_eq!(view_of(&mut j, "2026-11-11").budget.unwrap().exercise_raw, Some(100));
+        let _ = fs::remove_dir_all(&d);
+    }
+
+    #[test]
+    fn budget_edges() {
+        let d = tdir("budget-edges");
+        let mut j = Journal::open(d.clone());
+        set_target(&mut j, "2026-11-01", 2100, |_| {});
+        // over: positive figure, no minus sign
+        lunch(&mut j, "2026-11-02", 1, n(2220.0, None, None));
+        let b = view_of(&mut j, "2026-11-02").budget.unwrap();
+        assert_eq!((b.label, b.figure, b.over, b.remaining), ("Over by", Some(120), true, Some(-120)));
+        assert_eq!(b.said, "Over by 120 kcal");
+        // food exactly at the target is Remaining 0, not over
+        lunch(&mut j, "2026-11-03", 2, n(2100.0, None, None));
+        let b = view_of(&mut j, "2026-11-03").budget.unwrap();
+        assert_eq!((b.remaining, b.over, b.label), (Some(0), false, "Remaining"));
+        // food plus credited exercise exactly the target
+        lunch(&mut j, "2026-11-04", 3, n(2340.0, None, None));
+        workout(&mut j, "2026-11-04", Some(240.0), None);
+        let b = view_of(&mut j, "2026-11-04").budget.unwrap();
+        assert_eq!((b.remaining, b.over), (Some(0), false));
+        // a day with no food shows the target plus credit; no exercise reads Exercise 0
+        workout(&mut j, "2026-11-05", Some(240.0), None);
+        assert_eq!(view_of(&mut j, "2026-11-05").budget.unwrap().remaining, Some(2340));
+        let b = view_of(&mut j, "2026-11-06").budget.unwrap();
+        assert_eq!((b.remaining, b.formula.as_str()), (Some(2100), "Target 2,100 + Exercise 0 \u{2212} Food 0"));
+        // the order the workouts were logged in makes no difference to the sum
+        workout(&mut j, "2026-11-07", Some(100.0), None);
+        workout(&mut j, "2026-11-07", Some(50.0), None);
+        workout(&mut j, "2026-11-08", Some(50.0), None);
+        workout(&mut j, "2026-11-08", Some(100.0), None);
+        assert_eq!(view_of(&mut j, "2026-11-07").budget.unwrap().exercise_counted, Some(150));
+        assert_eq!(view_of(&mut j, "2026-11-08").budget.unwrap().exercise_counted, Some(150));
+        // a food with no calories: Remaining is unknown, never 0
+        lunch(&mut j, "2026-11-09", 4, Nutrients::default());
+        let b = view_of(&mut j, "2026-11-09").budget.unwrap();
+        assert_eq!((b.remaining, b.figure, b.over), (None, None, false));
+        assert_eq!(b.said, "not known: a food has no calories");
+        assert_eq!(b.formula, "Target 2,100 + Exercise 0 \u{2212} Food \u{2013}");
+        // an exercise with no calories is left out, with a note; alone it makes the term unknown
+        workout(&mut j, "2026-11-12", None, None);
+        let b = view_of(&mut j, "2026-11-12").budget.unwrap();
+        assert_eq!((b.exercise_raw, b.exercise_note), (None, Some("Add a weight to estimate exercise calories.")));
+        assert!(b.formula.contains("Exercise \u{2013}"), "{}", b.formula);
+        assert_eq!(b.remaining, Some(2100), "an unknown credit adds nothing");
+        workout(&mut j, "2026-11-13", None, None);
+        workout(&mut j, "2026-11-13", Some(200.0), None);
+        let b = view_of(&mut j, "2026-11-13").budget.unwrap();
+        assert_eq!((b.exercise_raw, b.exercise_note.is_some()), (Some(200), true));
+        let _ = fs::remove_dir_all(&d);
+    }
+
+    #[test]
+    fn budget_states() {
+        let d = tdir("budget-states");
+        let mut j = Journal::open(d.clone());
+        lunch(&mut j, "2026-11-10", 1, n(500.0, None, None));
+        let v = view_of(&mut j, "2026-11-10");
+        assert_eq!((v.budget_state, v.budget.is_none(), v.budget_note), (BudgetState::Never, true, None));
+        set_target(&mut j, "2026-11-05", 2000, |_| {});
+        let v = view_of(&mut j, "2026-11-04");
+        assert_eq!((v.budget_state, v.budget.is_none()), (BudgetState::Before, true));
+        assert_eq!(v.budget_note.as_deref(), Some("No target was set for this day."));
+        assert_eq!(view_of(&mut j, "2026-11-05").budget_state, BudgetState::Set);
+        j.save_dirty().unwrap();
+        // a profile from a newer build: no budget, the day still works
+        fs::write(d.join("profile.json"), "{\"format\": 3}").unwrap();
+        let mut fresh = Journal::open(d.clone());
+        let v = view_of(&mut fresh, "2026-11-10");
+        assert_eq!((v.budget_state, v.budget.is_none()), (BudgetState::Unavailable, true));
+        assert_eq!(v.slots[1].entries.len(), 1, "the day's foods still list");
+        assert_eq!(v.totals.calories, Some(500.0));
+        // a damaged one the same
+        fs::write(d.join("profile.json"), "{not json").unwrap();
+        let mut broken = Journal::open(d.clone());
+        assert_eq!(view_of(&mut broken, "2026-11-10").budget_state, BudgetState::Unavailable);
+        let _ = fs::remove_dir_all(&d);
+    }
+
+    #[test]
+    fn budget_macros_use_net_carbs() {
+        let d = tdir("budget-macros");
+        let mut j = Journal::open(d.clone());
+        // goals set in grams so the numbers are plain: 150 g protein, 85 g net carbs, 67 g fat
+        set_target(&mut j, "2026-11-01", 2100, |t| t.macros = goals::MacroSpec { protein: goals::MacroMode::Grams(150.0), carbs: goals::MacroMode::Grams(85.0), fat: goals::MacroMode::Grams(67.0) });
+        let food = Nutrients { calories: Some(100.0), protein_g: Some(96.0), carbs_g: Some(100.0), fiber_g: Some(20.0), fat_g: Some(79.0), ..Default::default() };
+        lunch(&mut j, "2026-11-10", 1, food);
+        let b = view_of(&mut j, "2026-11-10").budget.unwrap();
+        assert_eq!((b.protein.goal, b.protein.unit_text.as_str(), b.protein.said.as_str(), b.protein.over), (150, "/ 150 g", "96 of 150 g protein", false));
+        // 100 g carbs less 20 g fibre is 80 net, under the 85 goal; gross would have been over
+        assert_eq!((b.carbs.eaten, b.carbs.over, b.carbs.unit_text.as_str()), (Some(80.0), false, "/ 85 g"));
+        assert_eq!((b.fat.over, b.fat.unit_text.as_str(), b.fat.said.as_str()), (true, "over by 12 g", "79 of 67 g fat, over by 12 g"));
+        // exactly at a goal is not over
+        lunch(&mut j, "2026-11-11", 2, Nutrients { calories: Some(10.0), protein_g: Some(150.0), carbs_g: Some(85.0), fat_g: Some(67.0), ..Default::default() });
+        let b = view_of(&mut j, "2026-11-11").budget.unwrap();
+        assert_eq!((b.protein.over, b.carbs.over, b.fat.over), (false, false, false));
+        // a macro some food doesn't report: not over, and it says so
+        lunch(&mut j, "2026-11-12", 3, n(10.0, None, None));
+        let b = view_of(&mut j, "2026-11-12").budget.unwrap();
+        assert_eq!((b.protein.eaten, b.protein.over), (None, false));
+        assert!(b.protein.said.contains("not known"), "{}", b.protein.said);
+        let _ = fs::remove_dir_all(&d);
+    }
+
+    #[test]
+    fn budget_names_the_template() {
+        let d = tdir("budget-template");
+        let mut j = Journal::open(d.clone());
+        set_target(&mut j, "2026-11-01", 2100, |t| {
+            t.templates = vec![goals::Template { id: 1, name: "Training".into(), kcal_offset: 300, ..Default::default() }, goals::Template { id: 2, name: "Fast".into(), kcal_offset: -1000, ..Default::default() }];
+            t.floor_kcal = 1500;
+            t.week[1] = Some(1); // Monday, Sunday first
+            t.week[2] = Some(2); // Tuesday
+        });
+        let b = view_of(&mut j, "2026-11-16").budget.unwrap(); // a Monday
+        assert_eq!((b.target, b.template.as_deref(), b.template_title.as_deref()), (2400, Some("Training"), Some("Training: +300 kcal from your base target")));
+        assert_eq!(b.raised_note, None);
+        // Tuesday would be 1,100: raised to the floor, and the note says so
+        let b = view_of(&mut j, "2026-11-17").budget.unwrap();
+        assert_eq!((b.target, b.template.as_deref()), (1500, Some("Fast")));
+        assert_eq!(b.raised_note.as_deref(), Some("Raised to 1,500, the lowest Tiffin sets."));
+        // a day with no template
+        let b = view_of(&mut j, "2026-11-18").budget.unwrap();
+        assert_eq!((b.target, b.template, b.template_title), (2100, None, None));
+        let _ = fs::remove_dir_all(&d);
+    }
+
+    #[test]
+    fn budget_per_kg_protein_follows_the_weight() {
+        let d = tdir("budget-perkg");
+        let mut j = Journal::open(d.clone());
+        let weigh = |j: &mut Journal, day: &str, kg: f64| {
+            body::set_value(j, day, "2026-11-30", "weight", kg, 1).unwrap();
+        };
+        weigh(&mut j, "2026-11-01", 80.0);
+        set_target(&mut j, "2026-11-01", 2000, |t| {
+            t.basis_weight_kg = Some(80.0);
+            t.macros = goals::MacroSpec { protein: goals::MacroMode::PerKg(2.0), carbs: goals::MacroMode::Rest, fat: goals::MacroMode::Percent(30.0) };
+        });
+        j.save_dirty().unwrap();
+        let profile_bytes = fs::read(d.join("profile.json")).unwrap();
+        let protein = |j: &mut Journal, day: &str| view_of(j, day).budget.unwrap().protein.goal;
+        assert_eq!(protein(&mut j, "2026-11-05"), 160);
+        weigh(&mut j, "2026-11-10", 81.0);
+        assert_eq!((protein(&mut j, "2026-11-05"), protein(&mut j, "2026-11-10"), protein(&mut j, "2026-11-30")), (160, 162, 162), "the goal follows the weigh-in, no save in between");
+        weigh(&mut j, "2026-11-20", 82.0);
+        assert_eq!((protein(&mut j, "2026-11-05"), protein(&mut j, "2026-11-10"), protein(&mut j, "2026-11-20")), (160, 162, 164), "a later weigh-in never reaches an earlier day");
+        j.save_dirty().unwrap();
+        assert_eq!(fs::read(d.join("profile.json")).unwrap(), profile_bytes, "reading the budget never rewrites the profile");
         let _ = fs::remove_dir_all(&d);
     }
 }

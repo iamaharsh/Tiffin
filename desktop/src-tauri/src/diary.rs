@@ -45,7 +45,7 @@ pub(crate) struct Pick {
     servings: f32,
 }
 
-fn view(st: &mut AppState, day: &str, today: &str) -> Result<DayView, String> {
+pub(crate) fn view(st: &mut AppState, day: &str, today: &str) -> Result<DayView, String> {
     let mut v = diary::day_view(&mut st.journal, day, today)?;
     if v.is_today {
         let n = diary::day_number(today)?;
