@@ -21,6 +21,7 @@
   import FoodsPage from './lib/FoodsPage.svelte';
   import DiaryPage from './lib/DiaryPage.svelte';
   import HomePage from './lib/HomePage.svelte';
+  import ReportsPage from './lib/ReportsPage.svelte';
   import TargetsPage from './lib/TargetsPage.svelte';
   import BodyPage from './lib/BodyPage.svelte';
   import { targetsDirty } from './lib/targets.svelte';
@@ -494,6 +495,8 @@
       <FoodsPage bind:units={foodUnits} onchanged={refresh} onerror={fail} onnote={note} />
     {:else if section === 'home'}
       <HomePage onerror={fail} ongoto={(s) => { if (!busyEditing()) { parkReview(); planFor = null; section = s; scroller.scrollTop = 0; } }} />
+    {:else if section === 'reports'}
+      <ReportsPage onerror={fail} ongoto={(s) => { if (!busyEditing()) { parkReview(); planFor = null; section = s; scroller.scrollTop = 0; } }} />
     {:else if section === 'diary'}
       <DiaryPage units={foodUnits} onerror={fail} onnote={note} ongoto={(s) => { if (!busyEditing()) { parkReview(); planFor = null; section = s; scroller.scrollTop = 0; } }} />
     {:else if section === 'targets'}

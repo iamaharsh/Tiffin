@@ -7,7 +7,7 @@
 use crate::model::Settings;
 
 /// Every sidebar tab in its default order. Settings is not a tab: it stays at the foot.
-pub const TABS: [&str; 11] = ["home", "diary", "targets", "body", "recipes", "groceries", "pantry", "foods", "meals", "menus", "browser"];
+pub const TABS: [&str; 12] = ["home", "reports", "diary", "targets", "body", "recipes", "groceries", "pantry", "foods", "meals", "menus", "browser"];
 /// The tab Tiffin opens on until the person picks another (owner, 2026-11-21).
 pub const DEFAULT_LAUNCH: &str = "home";
 
@@ -85,9 +85,9 @@ mod tests {
         assert!(o.iter().position(|t| *t == "recipes") < o.iter().position(|t| *t == "home"), "stored ids keep their order");
         assert_eq!(o.len(), TABS.len());
         assert!(TABS.iter().all(|t| o.contains(t)));
-        // a tab missing from an older stored order (here "diary") comes back right after the tab it follows by default
+        // tabs missing from an older stored order (here "reports" and "diary") come back right after the tab each follows by default
         let older = with(&["browser", "home", "targets", "body", "recipes", "groceries", "pantry", "foods", "meals", "menus"], "");
-        assert_eq!(&order(&older)[..3], ["browser", "home", "diary"]);
+        assert_eq!(&order(&older)[..4], ["browser", "home", "reports", "diary"]);
         // missing the first tab: it goes to the top
         let no_home = with(&["diary", "targets"], "");
         assert_eq!(order(&no_home)[0], "home");

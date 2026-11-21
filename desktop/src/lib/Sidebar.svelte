@@ -23,6 +23,7 @@
 
   const sections: [Section, string, string][] = [
     ['home', 'Home', 'home'],
+    ['reports', 'Reports', 'report'],
     ['diary', 'Diary', 'list'],
     ['targets', 'Targets', 'target'],
     ['body', 'Body', 'trend'],

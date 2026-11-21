@@ -45,13 +45,13 @@ export type Draft = {
   difficulty: string; source: string; source_url: string; video_url: string; categories: string[];
   description: string; ingredients: string; directions: string; notes: string; photo: string; photo_seed: number;
 };
-export type Section = 'home' | 'recipes' | 'browser' | 'groceries' | 'pantry' | 'foods' | 'diary' | 'targets' | 'body' | 'meals' | 'menus' | 'settings';
+export type Section = 'home' | 'reports' | 'recipes' | 'browser' | 'groceries' | 'pantry' | 'foods' | 'diary' | 'targets' | 'body' | 'meals' | 'menus' | 'settings';
 export type Units = 'original' | 'metric' | 'us';
 
 // the local day, so the Meals planner's Today is the diary's today
 export const overview = () => invoke<Overview>('overview', { today: localDay() });
 /** Every sidebar tab's name, in the crate's default order (app/src/sidebar.rs TABS; tools/sidebar-check.mjs keeps the two in step). */
-export const tabNames: Partial<Record<Section, string>> = { home: 'Home', diary: 'Diary', targets: 'Targets', body: 'Body', recipes: 'Recipes', groceries: 'Groceries', pantry: 'Pantry', foods: 'Foods', meals: 'Meal Plan', menus: 'Menus', browser: 'Browser' };
+export const tabNames: Partial<Record<Section, string>> = { home: 'Home', reports: 'Reports', diary: 'Diary', targets: 'Targets', body: 'Body', recipes: 'Recipes', groceries: 'Groceries', pantry: 'Pantry', foods: 'Foods', meals: 'Meal Plan', menus: 'Menus', browser: 'Browser' };
 export const setSidebarOrder = (order: Section[]) => invoke<void>('set_sidebar_order', { order });
 export const setLaunchPage = (page: Section) => invoke<void>('set_launch_page', { page });
 export const list = (view: string, search: string, sort: number) => invoke<Card[]>('list', { view, search, sort });
@@ -377,6 +377,21 @@ export type HomeView = {
   energy: EnergyChart; weight: Chart; weight_change_text: string | null;
 };
 export const homeView = (range: BodyRange, today: string) => invoke<HomeView>('home_view', { range, today });
+
+// Reports: hand-kept mirror of app/src/tracker/reports.rs. Averages over finished days with food logged.
+export type MacroTone = 'protein' | 'carbs' | 'fat';
+export type Slice = { name: string; tone: MacroTone; kcal: number; pct: number; text: string };
+export type MacroLine = { name: string; tone: MacroTone; eaten: number | null; goal: number | null; over: boolean; text: string; note: string | null };
+export type ReportRow = { label: string; value_text: string; total: boolean };
+export type NutrientLine = { name: string; value_text: string; note: string | null };
+export type Report = {
+  range_text: string; days_logged: number; days_text: string; empty_text: string | null;
+  consumed_text: string; consumed_figure: string | null; consumed_unit: string; consumed_note: string | null;
+  split: Slice[]; split_label: string; split_note: string | null;
+  burned: ReportRow[]; burned_note: string | null;
+  remaining_text: string; remaining_over: boolean; remaining_note: string | null; macros: MacroLine[]; nutrients: NutrientLine[];
+};
+export const reportView = (range: BodyRange, today: string) => invoke<Report>('report_view', { range, today });
 export const logMeasure = (day: string, today: string, measure: string, value: number, unit: UnitIn, confirmed: boolean, range: BodyRange | null) =>
   invoke<BodyLogged>('log_measure', { day, today, measure, value, unit, confirmed, range });
 export const undoBody = (range: BodyRange, today: string) => invoke<BodyView>('undo_body', { range, today });

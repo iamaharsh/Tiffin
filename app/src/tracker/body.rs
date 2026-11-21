@@ -598,7 +598,7 @@ fn day_key(n: i32) -> String {
 }
 
 /// "Nov 17", with the year when it isn't `this_year`, built from the day's parts.
-fn date_short(n: i32, this_year: i32) -> String {
+pub(crate) fn date_short(n: i32, this_year: i32) -> String {
     let base = goals::date_text(&day_key(n));
     let y = civil_from_days(n).0;
     if y == this_year {

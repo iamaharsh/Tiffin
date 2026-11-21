@@ -12,6 +12,7 @@ mod importing;
 mod meals;
 mod menus;
 mod pantry;
+mod reports;
 mod settings;
 mod update;
 
@@ -921,6 +922,7 @@ pub fn run() {
             goals::accept_target_update,
             body::body_view,
             home::home_view,
+            reports::report_view,
             body::log_measure,
             body::undo_body,
             body::edit_measurements,

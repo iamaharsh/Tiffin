@@ -1,7 +1,7 @@
 //! Trends over many days for the Home dashboard and Reports: each day's totals against the target in force that day,
 //! the share of days that met the macro goals, the logging streak and the weight change. Reads only.
 
-use crate::model::civil_from_days;
+use crate::model::{civil_from_days, Nutrients};
 use crate::tracker::diary::{self, Totals};
 use crate::tracker::journal::{DiaryEntry, Journal};
 use crate::tracker::{body, goals};
@@ -31,7 +31,11 @@ pub struct DaySummary {
     pub n: i32,
     pub logged: bool,
     pub totals: Totals,
+    /// The day's full sum before display rounding, sugar and sodium included; a field is unknown when a food didn't report it.
+    pub sum: Nutrients,
     pub goals: Option<DayGoals>,
+    /// The weight the day is worked at (the body log's basis that day), when there is one.
+    pub weight_kg: Option<f64>,
 }
 
 pub(crate) fn day_text(n: i32) -> String {
@@ -64,14 +68,12 @@ pub fn day_summaries(j: &mut Journal, from: &str, to: &str) -> Result<Vec<DaySum
     for n in f..=t {
         let day = day_text(n);
         let entries: Vec<&DiaryEntry> = by_day.get(&day).map(|v| v.iter().collect()).unwrap_or_default();
-        let goals = match goals::target_for_day(&targets, &day) {
-            Some(set) => {
-                let weight = body::basis_from(&weights, n).map(|w| w.kg);
-                goals::day_target(set, &day, weight).ok().map(|dt| DayGoals { kcal: dt.kcal, protein_g: dt.macros.rows[0].grams, net_carbs_g: dt.macros.rows[1].grams, fat_g: dt.macros.rows[2].grams })
-            }
-            None => None,
-        };
-        out.push(DaySummary { logged: !entries.is_empty(), totals: diary::totals(&entries), goals, n, day });
+        let weight = body::basis_from(&weights, n).map(|w| w.kg);
+        let goals = goals::target_for_day(&targets, &day)
+            .and_then(|set| goals::day_target(set, &day, weight).ok())
+            .map(|dt| DayGoals { kcal: dt.kcal, protein_g: dt.macros.rows[0].grams, net_carbs_g: dt.macros.rows[1].grams, fat_g: dt.macros.rows[2].grams });
+        let sum = entries.iter().fold(Nutrients::ZERO, |acc, e| acc.plus(&diary::entry_nutrients(e)));
+        out.push(DaySummary { logged: !entries.is_empty(), totals: diary::totals(&entries), sum, goals, weight_kg: weight, n, day });
     }
     Ok(out)
 }
