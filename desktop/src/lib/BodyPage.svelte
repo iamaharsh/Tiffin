@@ -229,7 +229,7 @@
               <tr>
                 <th scope="col" class="date caps">Date</th>
                 {#each view.columns as c (c.id)}
-                  <th scope="col" class="caps">{c.name}{#if c.unit_text} <span class="unit">{c.unit_text}</span>{/if}</th>
+                  <th scope="col" class="caps">{c.name}{#if c.unit_text}<span class="unit">&nbsp;{c.unit_text}</span>{/if}</th>
                 {/each}
               </tr>
             </thead>

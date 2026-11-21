@@ -66,7 +66,7 @@
     <label class="f">
       <span>Duration</span>
       <span class="dur">
-        <input class="num" bind:value={minutes} type="number" min="1" step="any" inputmode="decimal" autocomplete="off" />
+        <input class="num" bind:value={minutes} type="number" min="0.01" step="any" inputmode="decimal" autocomplete="off" />
         <span class="note">minutes</span>
       </span>
     </label>

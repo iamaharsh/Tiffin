@@ -6,7 +6,7 @@ use crate::{mutate_journal, Shared};
 use recipe_box::model;
 use recipe_box::tracker::body::{self, BodyRange, BodyView, DayValue, MeasureKind, UnitIn};
 use recipe_box::tracker::diary;
-use recipe_box::tracker::goals::{self, Drift};
+use recipe_box::tracker::targets::{self, Drift};
 use serde::Serialize;
 
 /// After a save: `confirm` is the question to ask when a weight looks wrong (nothing was saved; the same call with `confirmed` saves);
@@ -33,7 +33,7 @@ pub(crate) fn log_in(shared: &Shared, day: &str, today: &str, measure: &str, val
         if let Some(u) = logged.undo {
             st.journal.set_undo(u);
         }
-        let drift = if saved && measure == "weight" { goals::drift(&mut st.journal, today) } else { None };
+        let drift = if saved && measure == "weight" { targets::drift(&mut st.journal, today) } else { None };
         let view = match range {
             Some(r) => Some(body::body_view(&mut st.journal, r, today)?),
             None => None,
@@ -60,7 +60,7 @@ pub(crate) fn edit_in(shared: &Shared, day: &str, today: &str, values: Vec<DayVa
             st.journal.set_undo(u);
         }
         let weighed = values.iter().any(|v| v.measure == "weight" && v.value.is_some());
-        let drift = if saved && weighed { goals::drift(&mut st.journal, today) } else { None };
+        let drift = if saved && weighed { targets::drift(&mut st.journal, today) } else { None };
         let view = match range {
             Some(r) => Some(body::body_view(&mut st.journal, r, today)?),
             None => None,
@@ -119,7 +119,8 @@ pub(crate) fn archive_measure(state: tauri::State<Shared>, uid: String, archived
 #[cfg(test)]
 mod tests {
     use super::*;
-    use recipe_box::tracker::goals::{Activity, HeightInput, MassInput, Sex, TargetsDraft};
+    use recipe_box::tracker::goals::{Activity, Sex};
+    use recipe_box::tracker::targets::{HeightInput, MassInput, TargetsDraft};
     use std::collections::BTreeMap;
     use std::path::Path;
     use std::sync::Mutex;

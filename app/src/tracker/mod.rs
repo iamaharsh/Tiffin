@@ -6,3 +6,4 @@ pub mod diary;
 pub mod exercise;
 pub mod goals;
 pub mod journal;
+pub mod targets;

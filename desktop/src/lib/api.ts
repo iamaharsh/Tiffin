@@ -212,7 +212,7 @@ export type BudgetState = 'set' | 'never' | 'before' | 'unavailable';
 export type MacroGoal = { goal: number; eaten: number | null; unit_text: string; over: boolean; said: string };
 /** The day's calorie budget as the crate worked it. `figure` is never negative; over is words ("Over by"), never a sign. */
 export type Budget = {
-  target: number; remaining: number | null; over: boolean; label: string; figure: number | null; said: string; formula: string;
+  target: number; remaining: number | null; over: boolean; label: string; figure: number | null; figure_text: string | null; said: string; formula: string;
   raised_note: string | null; exercise_raw: number | null; exercise_counted: number | null; exercise_note: string | null;
   template: string | null; template_title: string | null; protein: MacroGoal; carbs: MacroGoal; fat: MacroGoal;
 };
@@ -278,7 +278,7 @@ export const saveActivity = (activity: CustomActivity) => invoke<string>('save_a
 export const deleteActivity = (uid: string) => invoke<string>('delete_activity', { uid });
 
 // ---- targets ----
-// Hand-kept mirror of app/src/tracker/goals.rs. The page prints these as the crate sent them and does no maths.
+// Hand-kept mirror of app/src/tracker/goals.rs and targets.rs. The page prints these as the crate sent them and does no maths.
 export type MassUnit = 'kg' | 'lb';
 export type HeightUnit = 'cm' | 'ft_in';
 export type UnitChoice = { height: HeightUnit; weight: MassUnit; rate: MassUnit; goal_weight: MassUnit };

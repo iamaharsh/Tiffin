@@ -1,20 +1,20 @@
 //! The Targets page commands: read the page, preview a draft, save it, and take an offered target update. Every
 //! write goes through `mutate_journal`, so library.json is never touched; the rules live in
-//! `recipe_box::tracker::goals`.
+//! `recipe_box::tracker::targets`.
 
 use crate::{mutate_journal, Shared};
 use recipe_box::model;
-use recipe_box::tracker::goals::{self, TargetsDraft, TargetsResult, TargetsView};
+use recipe_box::tracker::targets::{self, TargetsDraft, TargetsResult, TargetsView};
 use serde::Serialize;
 
 /// What the Targets page opens with. `today` is the page's local day (`YYYY-MM-DD`).
 pub(crate) fn view_of(shared: &Shared, today: &str) -> TargetsView {
-    goals::targets_view(&mut shared.lock().unwrap().journal, today)
+    targets::targets_view(&mut shared.lock().unwrap().journal, today)
 }
 
 /// What a draft works out to, exactly as Save Targets would store it. Writes nothing.
 pub(crate) fn preview_of(shared: &Shared, draft: &TargetsDraft, today: &str) -> TargetsResult {
-    goals::preview(&mut shared.lock().unwrap().journal, draft, today)
+    targets::preview(&mut shared.lock().unwrap().journal, draft, today)
 }
 
 /// The page after Save Targets. `confirm` is the sentence to ask when a typed weight is far from the last weigh-in:
@@ -28,16 +28,16 @@ pub(crate) struct SavedTargets {
 /// Save a draft as the target in force from `today`, then read the page back.
 pub(crate) fn save(shared: &Shared, draft: &TargetsDraft, today: &str, confirmed: bool) -> Result<SavedTargets, String> {
     mutate_journal(shared, |st| {
-        let saved = goals::save(&mut st.journal, draft, today, model::now_secs(), confirmed)?;
-        Ok(SavedTargets { view: goals::targets_view(&mut st.journal, today), confirm: saved.confirm })
+        let saved = targets::save(&mut st.journal, draft, today, model::now_secs(), confirmed)?;
+        Ok(SavedTargets { view: targets::targets_view(&mut st.journal, today), confirm: saved.confirm })
     })
 }
 
 /// Take the offered target update: a new target effective `today`. Nothing else changes the target when the weight drifts.
 pub(crate) fn accept(shared: &Shared, today: &str) -> Result<TargetsView, String> {
     mutate_journal(shared, |st| {
-        goals::accept_update(&mut st.journal, today, model::now_secs())?;
-        Ok(goals::targets_view(&mut st.journal, today))
+        targets::accept_update(&mut st.journal, today)?;
+        Ok(targets::targets_view(&mut st.journal, today))
     })
 }
 
@@ -66,7 +66,8 @@ mod tests {
     use super::*;
     use recipe_box::model::MealType;
     use recipe_box::tracker::diary::BudgetState;
-    use recipe_box::tracker::goals::{Activity, HeightInput, MassInput, Sex};
+    use recipe_box::tracker::goals::{Activity, Sex};
+    use recipe_box::tracker::targets::{HeightInput, MassInput};
     use std::collections::BTreeMap;
     use std::path::Path;
     use std::sync::Mutex;

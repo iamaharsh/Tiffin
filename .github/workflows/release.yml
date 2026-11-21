@@ -52,6 +52,14 @@ jobs:
         run: npm ci
         working-directory: desktop
 
+      - name: UI checks
+        run: npm run check:ui
+        working-directory: desktop
+
+      # The Compendium maintainers' permission to embed the full MET table is pending (IN-06): only the stand-in may ship.
+      - name: Only the MET stand-in ships
+        run: python -I app/tools/build_mets.py --check-release app/data/mets.tsv
+
       - name: Tests gate the release
         run: |
           cargo test --manifest-path app/Cargo.toml

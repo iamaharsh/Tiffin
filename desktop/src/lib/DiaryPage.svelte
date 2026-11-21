@@ -315,7 +315,7 @@
             <div class="cell rem" class:over={b.over} title={b.remaining == null ? b.said : undefined}>
               <span class="lab caps" aria-hidden="true">{b.label}{#if b.template}<SourceTag tag={b.template} title={b.template_title ?? undefined} />{/if}</span>
               <span class="fig" aria-hidden="true">
-                <span class="num">{#if b.figure == null}–{:else}{b.figure}{/if}</span>{#if b.figure != null}<span class="unit"> kcal</span>{/if}
+                <span class="num">{b.figure_text ?? '–'}</span>{#if b.figure != null}<span class="unit"> kcal</span>{/if}
               </span>
               <span class="sr">{b.said}</span>
             </div>

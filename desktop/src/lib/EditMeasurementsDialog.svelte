@@ -83,7 +83,7 @@
     <div class="grid">
       {#each boxes as b, i (b.id)}
         <div class="f">
-          <label for="em-{i}" title={b.name}>{b.name}{#if b.text} <span class="unit">{b.text}</span>{/if}</label>
+          <label for="em-{i}" title={b.name}>{b.name}{#if b.text}<span class="unit">&nbsp;{b.text}</span>{/if}</label>
           <input
             id="em-{i}"
             class="num"

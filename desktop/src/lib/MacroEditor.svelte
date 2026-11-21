@@ -123,7 +123,7 @@
   .presets { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
   .presets .lab { margin-right: 8px; }
   .rows { display: flex; flex-direction: column; }
-  .row { display: grid; grid-template-columns: 104px 144px auto minmax(0, 1fr); align-items: center; gap: 8px 16px; min-height: 56px; border-bottom: 1px solid var(--rule); }
+  .row { display: grid; grid-template-columns: 104px 176px auto minmax(0, 1fr); align-items: center; gap: 8px 16px; min-height: 56px; border-bottom: 1px solid var(--rule); }
   .nm { display: flex; align-items: center; gap: 8px; font-weight: 600; white-space: nowrap; }
   .dot { width: 8px; height: 8px; border-radius: 50%; flex: none; }
   .dot.p { background: var(--protein); }
@@ -147,7 +147,7 @@
     font-size: 14.5px;
     outline: none;
   }
-  .row select.mode { width: 144px; }
+  .row select.mode { width: 176px; } /* fits "Percent of calories" */
   .row .val input.v { width: 96px; }
   .row select.mode:focus, .row .val input.v:focus { box-shadow: 0 0 0 3px var(--focus), inset 0 0 0 1px var(--accent); }
   .row select.mode[aria-invalid='true'], .row .val input.v[aria-invalid='true'] { box-shadow: inset 0 0 0 1px var(--warn); }

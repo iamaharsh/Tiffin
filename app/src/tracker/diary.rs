@@ -465,6 +465,8 @@ pub struct Budget {
     /// "Remaining", or "Over by" with `figure` positive (never a minus sign).
     pub label: &'static str,
     pub figure: Option<i32>,
+    /// `figure` as printed: "1,268".
+    pub figure_text: Option<String>,
     pub said: String,
     /// "Target 2,100 + Exercise 240 − Food 1,700"
     pub formula: String,
@@ -534,6 +536,7 @@ fn budget(j: &mut Journal, day: &str, exercise: &[ExerciseEntry], t: &Totals) ->
         over,
         label: if over { "Over by" } else { "Remaining" },
         figure: remaining.map(i32::abs),
+        figure_text: remaining.map(|r| kt(r.abs())),
         said,
         formula: format!("Target {} + {exercise_term} \u{2212} {food_term}", kt(dt.kcal)),
         raised_note: dt.note.clone(),
@@ -1368,6 +1371,9 @@ mod tests {
         let b = v.budget.unwrap();
         assert_eq!(v.budget_state, BudgetState::Set);
         assert_eq!((b.remaining, b.label, b.figure, b.over), (Some(640), "Remaining", Some(640), false));
+        assert_eq!(b.figure_text.as_deref(), Some("640"));
+        lunch(&mut j, "2026-11-11", 2, n(500.0, None, None));
+        assert_eq!(view_of(&mut j, "2026-11-11").budget.unwrap().figure_text.as_deref(), Some("1,600"), "printed with the thousands separator");
         assert_eq!(b.formula, "Target 2,100 + Exercise 240 \u{2212} Food 1,700");
         assert_eq!((b.exercise_raw, b.exercise_counted, b.exercise_note), (Some(240), Some(240), None));
         assert_eq!(b.said, "Remaining 640 kcal");
@@ -1391,6 +1397,7 @@ mod tests {
         lunch(&mut j, "2026-11-02", 1, n(2220.0, None, None));
         let b = view_of(&mut j, "2026-11-02").budget.unwrap();
         assert_eq!((b.label, b.figure, b.over, b.remaining), ("Over by", Some(120), true, Some(-120)));
+        assert_eq!(b.figure_text.as_deref(), Some("120"), "never a minus sign");
         assert_eq!(b.said, "Over by 120 kcal");
         // food exactly at the target is Remaining 0, not over
         lunch(&mut j, "2026-11-03", 2, n(2100.0, None, None));

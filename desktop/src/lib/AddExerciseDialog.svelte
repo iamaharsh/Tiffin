@@ -272,7 +272,7 @@
               <label class="f">
                 <span>Duration</span>
                 <span class="dur">
-                  <input bind:this={durBox} bind:value={minutes} onkeydown={enterAdds} type="number" min="1" step="any" inputmode="decimal" autocomplete="off" />
+                  <input bind:this={durBox} bind:value={minutes} onkeydown={enterAdds} type="number" min="0.01" step="any" inputmode="decimal" autocomplete="off" />
                   <span class="fine">minutes</span>
                 </span>
               </label>

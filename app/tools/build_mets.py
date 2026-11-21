@@ -12,6 +12,7 @@ Usage:
   build:    pdftotext -raw -enc UTF-8 <pdf> <txt>
             python -I app/tools/build_mets.py <txt> <pdf> app/data/mets.tsv
   check:    python -I app/tools/build_mets.py --check <tsv>
+  release:  python -I app/tools/build_mets.py --check-release <tsv>   (fails unless <tsv> is the stand-in)
   stand-in: python -I app/tools/build_mets.py --stand-in <tsv> <out>
 
 Download the PDF into its own new empty folder outside the repository and pass paths as arguments;
@@ -296,6 +297,14 @@ def main(argv):
         fails, summary = check_file(argv[1])
         if fails:
             print("\n".join("FAIL: " + f for f in fails))
+            return 1
+        print(summary)
+        return 0
+    if len(argv) == 2 and argv[0] == "--check-release":
+        # shortcut: until the Compendium maintainers allow embedding, a public release ships only the stand-in; drop this once they do
+        fails, summary = check_file(argv[1])
+        if fails or not summary.startswith("OK: stand-in"):
+            print("\n".join("FAIL: " + f for f in fails) or "FAIL: the full Compendium table can't ship until permission to embed is settled; use --stand-in")
             return 1
         print(summary)
         return 0

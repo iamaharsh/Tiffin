@@ -640,6 +640,7 @@ const AT_GOAL_KG: f64 = 0.05;
 
 pub const NOT_ENOUGH: &str = "Not enough data yet.";
 const FLAT: &str = "Your trend is flat.";
+const AWAY: &str = "Your trend isn't heading toward your goal yet.";
 const AT_GOAL: &str = "Your trend is at your goal weight.";
 const TOO_FAR: &str = "More than 2 years at this pace.";
 const NO_POINTS: &str = "No weigh-ins in this range. Try a longer range.";
@@ -782,7 +783,7 @@ pub fn forecast(j: &mut Journal, today: &str) -> Option<String> {
         return Some(FLAT.into());
     }
     if (per_day < 0.0) != want_down {
-        return Some(NOT_ENOUGH.into()); // moving away from the goal: no date, no new wording
+        return Some(AWAY.into()); // moving away from the goal: no date, and not "not enough data" (D-23)
     }
     let days = (goal - now) / per_day;
     if days > FORECAST_MAX_DAYS {
@@ -1284,7 +1285,7 @@ mod tests {
         // moving away from the goal says nothing about a date
         let (mut away, da) = daily("fc-away", 17, |i| 80.0 + 0.2 * i as f64);
         with_goal(&mut away, 74.0, Lose);
-        assert_eq!(forecast(&mut away, TODAY).as_deref(), Some("Not enough data yet."));
+        assert_eq!(forecast(&mut away, TODAY).as_deref(), Some("Your trend isn't heading toward your goal yet."));
         for p in [d, d4, d10, dn, df, dp, ds, da] {
             let _ = fs::remove_dir_all(&p);
         }
