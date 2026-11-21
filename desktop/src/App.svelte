@@ -20,6 +20,7 @@
   import PantryPage from './lib/PantryPage.svelte';
   import FoodsPage from './lib/FoodsPage.svelte';
   import DiaryPage from './lib/DiaryPage.svelte';
+  import HomePage from './lib/HomePage.svelte';
   import TargetsPage from './lib/TargetsPage.svelte';
   import BodyPage from './lib/BodyPage.svelte';
   import { targetsDirty } from './lib/targets.svelte';
@@ -36,7 +37,7 @@
   const remember = (k: string, v: string) => { try { localStorage.setItem(k, v); } catch { /* private mode */ } };
 
   let ov: Overview | null = $state(null);
-  let section: Section = $state('recipes');
+  let section: Section = $state('home');
   /** which Settings tab opens (another page can ask for one) */
   let settingsTab: 'sync' | 'backup' | 'history' | 'trackers' | 'claude' | 'about' = $state('sync');
   let view = $state('all');
@@ -483,6 +484,8 @@
       <PantryPage onerror={fail} onnote={note} />
     {:else if section === 'foods'}
       <FoodsPage bind:units={foodUnits} onchanged={refresh} onerror={fail} onnote={note} />
+    {:else if section === 'home'}
+      <HomePage onerror={fail} ongoto={(s) => { if (!busyEditing()) { parkReview(); planFor = null; section = s; scroller.scrollTop = 0; } }} />
     {:else if section === 'diary'}
       <DiaryPage units={foodUnits} onerror={fail} onnote={note} ongoto={(s) => { if (!busyEditing()) { parkReview(); planFor = null; section = s; scroller.scrollTop = 0; } }} />
     {:else if section === 'targets'}

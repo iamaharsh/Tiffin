@@ -159,6 +159,8 @@ pub struct PlannedMeal {
     pub slot: MealType,
     pub slot_label: &'static str,
     pub kcal: Option<f32>,
+    /// "520 kcal", when known.
+    pub kcal_text: Option<String>,
     pub loggable: bool,
     pub note: Option<&'static str>,
 }
@@ -176,7 +178,7 @@ pub fn planned(meals: &[Meal], day: i32, recipe: impl Fn(u64) -> Option<(String,
                 Some(Some((name, None))) => (name, None, true, Some("No nutrition estimate yet. It will be logged with values unknown.")),
                 Some(Some((name, Some(per)))) => (name, foods::display(&per).calories, true, None),
             };
-            PlannedMeal { meal_id: m.id, name, slot: m.kind, slot_label: slot_label(m.kind), kcal, loggable, note }
+            PlannedMeal { meal_id: m.id, name, slot: m.kind, slot_label: slot_label(m.kind), kcal_text: kcal.map(|k| format!("{} kcal", goals::kcal_text(k.round() as i32))), kcal, loggable, note }
         })
         .collect()
 }
@@ -243,7 +245,7 @@ pub fn planned_rows(j: &mut Journal, day: &str, slot: MealType, meals: &[Meal], 
     Ok(rows)
 }
 
-fn slot_label(slot: MealType) -> &'static str {
+pub(crate) fn slot_label(slot: MealType) -> &'static str {
     if slot == MealType::Snack {
         "Snacks"
     } else {

@@ -7,6 +7,7 @@ mod diary;
 mod exercise;
 mod goals;
 mod grocery;
+mod home;
 mod importing;
 mod meals;
 mod menus;
@@ -912,6 +913,7 @@ pub fn run() {
             goals::save_targets,
             goals::accept_target_update,
             body::body_view,
+            home::home_view,
             body::log_measure,
             body::undo_body,
             body::edit_measurements,

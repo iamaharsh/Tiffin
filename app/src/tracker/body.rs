@@ -268,7 +268,7 @@ fn units_of(j: &mut Journal) -> UnitChoice {
     j.profile().map(|p| p.units).unwrap_or_default()
 }
 
-fn mass_word(u: MassUnit) -> &'static str {
+pub(crate) fn mass_word(u: MassUnit) -> &'static str {
     match u {
         MassUnit::Kg => "kg",
         MassUnit::Lb => "lb",
@@ -286,7 +286,7 @@ fn unit_text(kind: MeasureKind, u: &UnitChoice) -> &'static str {
 }
 
 /// One decimal, no trailing zero: "8000", "2.5".
-fn trimmed1(v: f64) -> String {
+pub(crate) fn trimmed1(v: f64) -> String {
     format!("{v:.1}").trim_end_matches('0').trim_end_matches('.').to_string()
 }
 
@@ -484,7 +484,7 @@ pub enum BodyRange {
 
 impl BodyRange {
     /// Days in the range; None for All (from the first record).
-    fn days(self) -> Option<i32> {
+    pub(crate) fn days(self) -> Option<i32> {
         match self {
             BodyRange::W2 => Some(14),
             BodyRange::M1 => Some(30),
@@ -609,7 +609,7 @@ fn date_short(n: i32, this_year: i32) -> String {
 }
 
 /// "Tue, Nov 17", with the year when it isn't `this_year`.
-fn date_long(n: i32, this_year: i32) -> String {
+pub(crate) fn date_long(n: i32, this_year: i32) -> String {
     format!("{}, {}", WEEKDAYS[weekday(n) as usize], date_short(n, this_year))
 }
 
@@ -624,7 +624,7 @@ fn live_entries(j: &mut Journal) -> Vec<BodyEntry> {
     out
 }
 
-fn range_start(j: &mut Journal, range: BodyRange, today_n: i32) -> i32 {
+pub(crate) fn range_start(j: &mut Journal, range: BodyRange, today_n: i32) -> i32 {
     match range.days() {
         Some(n) => today_n - (n - 1),
         None => live_entries(j).iter().filter_map(|e| diary::day_number(&e.day).ok()).min().unwrap_or(today_n),
@@ -701,7 +701,7 @@ fn headline_parts(j: &mut Journal, today: &str, unit: MassUnit) -> Option<(Strin
     Some((goals::mass_text(latest, unit), rate))
 }
 
-fn range_name(range: BodyRange) -> &'static str {
+pub(crate) fn range_name(range: BodyRange) -> &'static str {
     match range {
         BodyRange::W2 => "last 2 weeks",
         BodyRange::M1 => "last month",

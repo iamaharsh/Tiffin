@@ -42,7 +42,7 @@ export type Draft = {
   difficulty: string; source: string; source_url: string; video_url: string; categories: string[];
   description: string; ingredients: string; directions: string; notes: string; photo: string; photo_seed: number;
 };
-export type Section = 'recipes' | 'browser' | 'groceries' | 'pantry' | 'foods' | 'diary' | 'targets' | 'body' | 'meals' | 'menus' | 'settings';
+export type Section = 'home' | 'recipes' | 'browser' | 'groceries' | 'pantry' | 'foods' | 'diary' | 'targets' | 'body' | 'meals' | 'menus' | 'settings';
 export type Units = 'original' | 'metric' | 'us';
 
 // the local day, so the Meals planner's Today is the diary's today
@@ -234,7 +234,7 @@ export const deleteEntry = (day: string, today: string, uid: string) => invoke<C
 export const editEntry = (day: string, today: string, uid: string, amount: number, unit: string, slot: MealType) => invoke<Changed>('edit_entry', { day, today, uid, amount, unit, slot });
 /** `view` is the target day's; `count` is how many entries were added. */
 export type Copied = { view: DayView; count: number };
-export type PlannedMeal = { meal_id: number; name: string; slot: MealType; slot_label: string; kcal: number | null; loggable: boolean; note: string | null };
+export type PlannedMeal = { meal_id: number; name: string; slot: MealType; slot_label: string; kcal: number | null; kcal_text: string | null; loggable: boolean; note: string | null };
 export type PlannedPick = { meal_id: number; servings: number };
 export const copyEntries = (from: string, day: string, today: string, slot: MealType | null) => invoke<Copied>('copy_entries', { from, day, today, slot });
 export const setDayComplete = (day: string, today: string, complete: boolean) => invoke<DayView>('set_day_complete', { day, today, complete });
@@ -355,6 +355,21 @@ export type DayValue = { measure: string; value: number | null; unit: UnitIn };
 /** `confirm` is the question to ask when a weight looks wrong (nothing saved; the same call with `confirmed` saves); `text` is what was saved. */
 export type BodyLogged = { confirm: string | null; text: string; drift: Drift | null; view: BodyView | null };
 export const bodyView = (range: BodyRange, today: string) => invoke<BodyView>('body_view', { range, today });
+
+// Home dashboard: hand-kept mirror of app/src/tracker/home.rs and trends.rs. The page prints these as the crate sent them.
+/** One day's bar: kcal from protein, carbs and fat; a null split is drawn as one neutral block of `kcal`. */
+export type EnergyBar = { day: number; protein_kcal: number | null; carbs_kcal: number | null; fat_kcal: number | null; kcal: number | null; target: number | null; logged: boolean };
+export type EnergyRow = { date_text: string; kcal_text: string; macros_text: string; target_text: string };
+export type EnergyChart = { bars: EnergyBar[]; x_min: number; x_max: number; y_max: number; label: string; empty_text: string | null; table: EnergyRow[] };
+export type RecentItem = { kind: 'food' | 'exercise' | 'weight'; title: string; detail: string; when_text: string };
+/** The share of judged days that met the macro goals over one range ending yesterday. */
+export type HitRate = { id: string; label: string; hits: number; judged: number; pct: number | null; text: string };
+export type HomeView = {
+  date_text: string; budget: Budget | null; budget_state: BudgetState; budget_note: string | null; totals: Totals;
+  planned: PlannedMeal[]; recent: RecentItem[]; hit_rates: HitRate[]; rates_note: string | null; streak: number; streak_text: string;
+  energy: EnergyChart; weight: Chart; weight_change_text: string | null;
+};
+export const homeView = (range: BodyRange, today: string) => invoke<HomeView>('home_view', { range, today });
 export const logMeasure = (day: string, today: string, measure: string, value: number, unit: UnitIn, confirmed: boolean, range: BodyRange | null) =>
   invoke<BodyLogged>('log_measure', { day, today, measure, value, unit, confirmed, range });
 export const undoBody = (range: BodyRange, today: string) => invoke<BodyView>('undo_body', { range, today });

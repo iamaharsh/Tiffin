@@ -16,6 +16,7 @@
   } = $props();
 
   const sections: [Section, string, string][] = [
+    ['home', 'Home', 'home'],
     ['diary', 'Diary', 'list'],
     ['targets', 'Targets', 'target'],
     ['body', 'Body', 'trend'],

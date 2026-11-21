@@ -5,6 +5,7 @@ pub mod day;
 pub mod diary;
 pub mod exercise;
 pub mod goals;
+pub mod home;
 pub mod journal;
 pub mod targets;
 pub mod trends;

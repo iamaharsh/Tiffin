@@ -34,7 +34,7 @@ pub struct DaySummary {
     pub goals: Option<DayGoals>,
 }
 
-fn day_text(n: i32) -> String {
+pub(crate) fn day_text(n: i32) -> String {
     let (y, m, d) = civil_from_days(n);
     format!("{y:04}-{m:02}-{d:02}")
 }
@@ -112,7 +112,7 @@ pub const RANGES: [(&str, &str, Option<i32>); 6] = [("week", "Week", Some(7)), (
 
 /// The first day of the oldest month holding a live food entry, if any. Months only read (and so cached empty) by an
 /// earlier query don't count.
-fn first_day(j: &mut Journal) -> Option<i32> {
+pub(crate) fn first_day(j: &mut Journal) -> Option<i32> {
     for m in j.months_with_data() {
         if j.month(&m).is_ok_and(|month| month.entries.iter().any(|e| e.deleted_at.is_none())) {
             return diary::day_number(&format!("{m}-01")).ok();
@@ -202,10 +202,6 @@ mod tests {
 
     fn eat(j: &mut Journal, day: &str, kcal: f32, p: Option<f32>, c: Option<f32>, f: Option<f32>) {
         diary::add(j, day, MealType::Lunch, diary::quick("Meal", Some(kcal), p, c, f).unwrap(), 1).unwrap();
-    }
-
-    fn target(j: &mut Journal, from: &str, kcal: i32) {
-        goals::put_target_in(j, goals::TargetSet { effective_from: from.into(), kcal, floor_kcal: 1200, ..Default::default() });
     }
 
     /// Goals in whole grams (150 g protein, 200 g carbs, 60 g fat), so the ±20% edges fall on exact numbers.
