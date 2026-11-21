@@ -1121,15 +1121,35 @@ fn work(j: &mut Journal, d: &TargetsDraft, today: &str) -> Work {
     let basis = if d.weight_edited { None } else { body::weight_basis(j, today) };
     let weight_kg = if d.weight_edited { d.weight.value.map(|v| kg_from(v, d.weight.unit)) } else { basis.as_ref().map(|b| b.kg) };
     let age = profile.birth_date.as_deref().and_then(|b| age_on(b, today).ok());
-    let breakdown = if problems.iter().any(|p| p.field == "today") { Err(vec![]) } else { compute(&profile, weight_kg, today) };
+    // D-07: with the body details unchanged, a calculated target in force keeps its calories and basis weight;
+    // only an accepted drift offer moves them (CR-01). Per-kg macros still follow the live weight, as on the Diary.
+    // Assumes the stored body details are the ones the record was built from: only `save` and `accept_update` write them.
+    let kept = in_force.as_ref().filter(|s| {
+        !d.weight_edited
+            && d.source == TargetSource::Calculated
+            && s.manual_kcal.is_none()
+            && s.basis_weight_kg.is_some()
+            && (profile.sex, &profile.birth_date, profile.height_cm, profile.activity, profile.goal, profile.rate_kg_week)
+                == (stored.sex, &stored.birth_date, stored.height_cm, stored.activity, stored.goal, stored.rate_kg_week)
+    });
+    let calc_weight = kept.map_or(weight_kg, |s| s.basis_weight_kg);
+    let breakdown = if problems.iter().any(|p| p.field == "today") { Err(vec![]) } else { compute(&profile, calc_weight, today) };
 
     let (mut kcal, mut calculated, mut manual, mut floor) = (None, None, None, 0);
     let (mut lines, mut adjustments, mut calculated_text) = (vec![], vec![], None);
     match d.source {
         TargetSource::Calculated => match &breakdown {
             Ok(b) => {
-                (kcal, calculated, floor) = (Some(b.kcal), Some(b.kcal), b.floor_kcal);
-                (lines, adjustments) = (b.lines.clone(), b.adjustments.clone());
+                (kcal, calculated, floor) = match kept {
+                    Some(s) => (Some(s.kcal), s.calculated_kcal, s.floor_kcal),
+                    None => (Some(b.kcal), Some(b.kcal), b.floor_kcal),
+                };
+                if kcal == Some(b.kcal) {
+                    (lines, adjustments) = (b.lines.clone(), b.adjustments.clone());
+                } else {
+                    // a birthday since the target was set: today's lines wouldn't add up to the kept number
+                    calculated_text = Some(format!("With today's details: {} kcal", kcal_text(b.kcal)));
+                }
             }
             Err(ps) => problems.extend(ps.iter().cloned()),
         },
@@ -1201,7 +1221,7 @@ fn work(j: &mut Journal, d: &TargetsDraft, today: &str) -> Work {
         calculated_kcal: calculated,
         manual_kcal: manual,
         floor_kcal: floor,
-        basis_weight_kg: weight_kg,
+        basis_weight_kg: calc_weight,
         macros: spec,
         templates: templates.clone(),
         week,
@@ -1229,6 +1249,8 @@ fn work(j: &mut Journal, d: &TargetsDraft, today: &str) -> Work {
 
     let weight_basis_text = if d.weight_edited {
         weight_kg.map(|k| format!("This target uses {} (the weight you typed).", mass_text(k, d.units.weight)))
+    } else if let Some(k) = kept.and_then(|s| s.basis_weight_kg) {
+        Some(format!("This target uses {} (the weight it was set with).", mass_text(k, d.units.weight)))
     } else {
         basis.as_ref().map(|b| format!("This target uses {} ({}).", mass_text(b.kg, d.units.weight), if b.trend { "trend weight" } else { "latest weigh-in" }))
     };
@@ -2223,6 +2245,37 @@ mod tests {
         for x in [&d, &small, &few, &manual] {
             let _ = fs::remove_dir_all(x);
         }
+    }
+
+    #[test]
+    fn a_macro_save_keeps_the_target_in_force() {
+        let d = tdir("keep");
+        let mut j = drifting(&d, 81.0, 15); // the trend moves under the drift threshold: no offer
+        assert_eq!(drift(&mut j, "2026-11-15"), None);
+        let before = j.profile().unwrap().targets[0].clone();
+        let v = targets_view(&mut j, "2026-11-15");
+        assert_eq!(v.result.kcal, Some(before.kcal), "the page shows the target in force, as the Diary does");
+        assert_eq!(v.result.weight_basis_text.as_deref(), Some("This target uses 82.0 kg (the weight it was set with)."));
+        assert!(!v.result.lines.is_empty() && v.result.calculated_text.is_none());
+        let mut dr = v.draft;
+        dr.macros = PRESETS[1].1;
+        save(&mut j, &dr, "2026-11-15", 2, false).unwrap();
+        let after = target_for_day(&j.profile().unwrap().targets, "2026-11-15").unwrap().clone();
+        assert_eq!((after.kcal, after.calculated_kcal, after.floor_kcal, after.basis_weight_kg), (before.kcal, before.calculated_kcal, before.floor_kcal, before.basis_weight_kg));
+        assert_eq!(after.macros, PRESETS[1].1);
+        // a year older since the target was set (the age moves): the number is kept, today's figure is for reference only
+        j.profile_mut().unwrap().birth_date = Some("2001-11-10".into());
+        let v = targets_view(&mut j, "2026-11-15");
+        assert_eq!(v.result.kcal, Some(before.kcal));
+        assert!(v.result.lines.is_empty() && v.result.calculated_text.as_deref().is_some_and(|t| t.starts_with("With today's details: ")), "{:?}", v.result.calculated_text);
+        j.profile_mut().unwrap().birth_date = Some("2000-05-01".into());
+        // a changed body detail still recomputes, from the live weight
+        let mut dr = targets_view(&mut j, "2026-11-15").draft;
+        dr.activity = Some(Activity::Physical);
+        save(&mut j, &dr, "2026-11-15", 3, false).unwrap();
+        let moved = target_for_day(&j.profile().unwrap().targets, "2026-11-15").unwrap().clone();
+        assert!(moved.kcal > before.kcal && moved.basis_weight_kg != before.basis_weight_kg, "{moved:?}");
+        let _ = fs::remove_dir_all(&d);
     }
 
     #[test]
