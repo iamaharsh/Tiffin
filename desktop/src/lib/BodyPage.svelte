@@ -107,8 +107,13 @@
   }
 
   function more(e: MouseEvent) {
-    const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
-    menu = { x: r.right - 220, y: r.bottom + 8, items: [{ label: 'Manage Measures…', icon: 'gear', disabled: !!view?.read_only, run: () => (managing = true) }] };
+    const button = e.currentTarget as HTMLElement;
+    const r = button.getBoundingClientRect();
+    menu = { x: r.right - 220, y: r.bottom + 8, items: [{ label: 'Manage Measures…', icon: 'gear', disabled: !!view?.read_only, run: () => { opener = button; managing = true; } }] };
+  }
+  function closeManage() {
+    managing = false;
+    queueMicrotask(() => opener?.focus());
   }
 
   /** an archive has its own Undo: restore the measure (the diary's undo slot is not involved, so the weigh-in Undo stays valid) */
@@ -144,7 +149,7 @@
   }
   function closeLog() {
     logging = false;
-    opener?.focus();
+    queueMicrotask(() => opener?.focus()); // after the modal is gone: while it is open the page behind is inert
   }
 </script>
 
@@ -256,7 +261,7 @@
   <EditMeasurementsDialog {view} row={editing} dateText={editing.date_text} {today} {range} onclose={closeEdit} onsaved={edited} {onerror} />
 {/if}
 {#if managing && view}
-  <ManageMeasuresDialog {view} {range} {today} onclose={() => (managing = false)} onview={(v) => { seq++; view = v; }} onarchived={archived} />
+  <ManageMeasuresDialog {view} {range} {today} onclose={closeManage} onview={(v) => { seq++; view = v; }} onarchived={archived} />
 {/if}
 {#if menu}<Menu x={menu.x} y={menu.y} items={menu.items} onclose={() => (menu = null)} />{/if}
 

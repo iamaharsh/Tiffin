@@ -14,7 +14,7 @@
   import type { DayView, EntryView, ExerciseView, MacroGoal, MealType, Section, Totals } from './api';
 
   // One scrolling day: four meals, a summary bar that stays in view. The page does no nutrition
-  // maths; every figure is printed as the crate returned it.
+  // maths; every figure is printed as the crate returned it, only grouped "2,670" as the crate's own texts are.
   let { units, onerror, onnote, ongoto }: {
     units: 'metric' | 'us';
     /** Set Your Targets opens the Targets page */
@@ -278,7 +278,7 @@
 <svelte:window onkeydown={keys} />
 <svelte:document onvisibilitychange={visible} />
 
-{#snippet val(x: number | null, said: string)}{#if x == null}<span aria-hidden="true">–</span><span class="sr">{said}</span>{:else}{x}{/if}{/snippet}
+{#snippet val(x: number | null, said: string)}{#if x == null}<span aria-hidden="true">–</span><span class="sr">{said}</span>{:else}{x.toLocaleString('en-US', { maximumFractionDigits: 20 })}{/if}{/snippet}
 {#snippet macros(t: { protein: number | null; carbs: number | null; fat: number | null }, said: string)}
   <span class="m"><i class="dot p" aria-hidden="true"></i><span class="caps">P</span> <span class="num">{@render val(t.protein, said)}</span></span>
   <span class="m"><i class="dot c" aria-hidden="true"></i><span class="caps">C</span> <span class="num">{@render val(t.carbs, said)}</span></span>
@@ -587,6 +587,8 @@
   .cell.over .fig, .cell.over .unit, .rem.over .lab { color: var(--warn); }
   .rem .lab { gap: 8px; }
   .fig.goal { white-space: normal; }
+  .fig.goal .num { margin-right: 4px; } /* the gap ends the first line when the unit wraps, so the unit never starts indented */
+  .fig.goal .unit { display: inline-block; white-space: nowrap; } /* "over by 332 g" wraps whole, never "over / by" */
   .formula { display: flex; flex-wrap: wrap; align-items: center; gap: 0 16px; margin: 8px 0 0; }
   .formula .warn { color: var(--warn); }
   .formula .btn { height: auto; padding: 0; min-height: 0; }

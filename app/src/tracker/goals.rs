@@ -381,12 +381,12 @@ pub fn kcal_text(kcal: i32) -> String {
     }
 }
 
-/// A signed change, "+550" or "-550".
+/// A signed change, "+550" or "−550" with a true minus, as the Diary prints exercise.
 pub fn signed_kcal_text(kcal: i32) -> String {
     if kcal >= 0 {
         format!("+{}", kcal_text(kcal))
     } else {
-        kcal_text(kcal)
+        format!("\u{2212}{}", kcal_text(kcal).trim_start_matches('-'))
     }
 }
 
@@ -915,7 +915,7 @@ mod tests {
         assert_eq!((other_note(Sex::Other), other_note(Sex::Male), other_note(Sex::Female)), (Some(OTHER_NOTE), None, None));
         assert_eq!((Activity::Sitting.name(), Activity::Physical.description()), ("Mostly sitting", "Hard physical work most of the day"));
         let lose = run(&male(GoalKind::Lose, 0.5), 80.0);
-        assert_eq!((lose.lines[3].label.as_str(), lose.lines[3].value.as_str(), lose.kcal, lose.adjustments.len()), ("Goal: lose 0.5 kg a week", "-550", 1932, 0), "BMI 24.7 sets the cap to 0.5, so 0.5 is used unchanged");
+        assert_eq!((lose.lines[3].label.as_str(), lose.lines[3].value.as_str(), lose.kcal, lose.adjustments.len()), ("Goal: lose 0.5 kg a week", "\u{2212}550", 1932, 0), "BMI 24.7 sets the cap to 0.5, so 0.5 is used unchanged");
         let mut lb = male(GoalKind::Lose, 0.5);
         lb.units.rate = MassUnit::Lb;
         assert_eq!(run(&lb, 80.0).lines[3].label, "Goal: lose 1.1 lb a week");
@@ -1101,6 +1101,7 @@ mod tests {
         assert_eq!(height_text(180.34, HeightUnit::FtIn), "5 ft 11 in");
         assert_eq!((rate_text(0.75, MassUnit::Kg).as_str(), rate_text(0.5, MassUnit::Kg).as_str(), rate_text(1.0, MassUnit::Kg).as_str()), ("0.75 kg", "0.5 kg", "1 kg"));
         assert_eq!((kcal_text(2475), kcal_text(999), kcal_text(-1100), kcal_text(0), kcal_text(1_234_567)), ("2,475".to_string(), "999".to_string(), "-1,100".to_string(), "0".to_string(), "1,234,567".to_string()));
+        assert_eq!((signed_kcal_text(300), signed_kcal_text(-1300), signed_kcal_text(0)), ("+300".to_string(), "\u{2212}1,300".to_string(), "+0".to_string()), "a true minus, as the Diary prints exercise");
         for ok in [50.0, 180.34, 272.0] {
             assert_eq!(check_height_cm(ok), Ok(ok));
         }
@@ -1111,7 +1112,7 @@ mod tests {
 
     #[test]
     fn lines_add_up() {
-        let n = |s: &str| s.replace([',', '+'], "").parse::<i32>().unwrap();
+        let n = |s: &str| s.replace([',', '+'], "").replace('\u{2212}', "-").parse::<i32>().unwrap();
         let fixtures: Vec<(Profile, f64)> = vec![
             (male(GoalKind::Maintain, 0.5), 80.0),
             (male(GoalKind::Lose, 0.5), 80.0),
