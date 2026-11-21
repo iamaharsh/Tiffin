@@ -4,7 +4,7 @@
 use crate::{mutate, replace_library, replace_library_then, AppState, Shared};
 use recipe_box::model::{self, Library, MyFood};
 use recipe_box::tracker::journal;
-use recipe_box::{cooking, health, importer, inbox, labels, nutrition, selftest, storage};
+use recipe_box::{cooking, credits, health, importer, inbox, labels, nutrition, selftest, storage};
 use serde::{Deserialize, Serialize};
 use std::path::{Path, PathBuf};
 
@@ -32,6 +32,8 @@ pub(crate) struct Info {
     instructions: String,
     recipes: usize,
     favorites: usize,
+    /// the data sources credited on the About screen
+    sources: Vec<credits::Source>,
 }
 
 #[tauri::command]
@@ -62,6 +64,7 @@ pub(crate) fn settings_info(state: tauri::State<Shared>) -> Info {
         instructions: inbox::claude_instructions(),
         recipes: s.lib.recipes.iter().filter(|r| !r.in_trash).count(),
         favorites: s.lib.recipes.iter().filter(|r| r.favorite && !r.in_trash).count(),
+        sources: credits::data_sources(),
     }
 }
 

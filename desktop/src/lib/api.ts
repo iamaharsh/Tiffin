@@ -142,7 +142,10 @@ export type SettingsInfo = {
   off_email: string;
   services: string[]; service_url: string;
   inbox_dir: string; inbox_ready: boolean; instructions: string; recipes: number; favorites: number;
+  /** the data sources credited on the About screen */
+  sources: DataSource[];
 };
+export type DataSource = { name: string; used_for: string; licence: string; credit: string; link: string };
 export type SettingsChange = Partial<{ sync_folder: string; auto_sync: boolean; device_name: string; tracker_service: string; tracker_folder: string; tracker_auto_send: boolean }>;
 export type SavedVersion = { path: string; when: string; recipes: number; reason: string; favorites: number; has_diary: boolean };
 export type MyFood = { id: number; name: string; aliases: string; serving: string; serving_g: number; serving_ml: number; per_serving: Nutrients; piece: string; piece_g: number; source: string; modified: number };

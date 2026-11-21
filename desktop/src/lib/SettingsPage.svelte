@@ -300,6 +300,18 @@
               <button class="btn" disabled={update.status === 'checking'} onclick={() => checkForUpdate(true)}>Check for updates</button>
             {/if}
           </div>
+          <h2 class="sub">Data sources</h2>
+          <p class="lead">Food, nutrient and activity data in Tiffin comes from these sources, credited as each one asks.</p>
+          <ul class="sources">
+            {#each i.sources as s (s.name)}
+              <li>
+                <strong>{s.name}</strong>
+                <span class="fine">{s.used_for}</span>
+                <span class="fine">{s.licence}</span>
+                <span class="fine credit selectable">{s.credit}{#if !s.credit.includes(s.link)} <code>{s.link}</code>{/if}</span>
+              </li>
+            {/each}
+          </ul>
           <h2 class="sub">Tidy up</h2>
           <p class="lead">Find recipes saved more than once (same web address, or the same name and ingredients) and merge each into its older copy. Nothing is lost: missing details are filled in from the copy, and a snapshot goes to Version History first.</p>
           <div class="row"><button class="btn" disabled={busy === 'merge'} onclick={() => run('merge', api.mergeDuplicates, onchanged)}>{busy === 'merge' ? 'Merging…' : 'Find & Merge Duplicates'}</button></div>
@@ -394,6 +406,10 @@
   @keyframes turn { to { transform: rotate(360deg); } }
   .lead { margin: 0; color: var(--ink-2); max-width: 66ch; }
   .fine { margin: 0; font-size: 13px; color: var(--ink-2); }
+  .sources { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 14px; max-width: 66ch; }
+  .sources li { display: flex; flex-direction: column; gap: 2px; }
+  .sources strong { font-weight: 600; }
+  .credit { font-style: italic; }
   .note { display: flex; flex-direction: column; gap: 4px; padding: 16px; border-radius: 12px; background: var(--well); }
   .note p { margin: 0; color: var(--ink-2); }
   .opts { display: flex; flex-direction: column; gap: 12px; }
