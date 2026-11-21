@@ -310,6 +310,35 @@ mod tests {
     use super::*;
     use serde_json::json;
 
+    /// PRIV-02: an online search carries the typed text, the fixed search fields and the contact User-Agent, and nothing else.
+    #[test]
+    fn a_search_sends_only_the_text_and_the_contact() {
+        use std::io::{BufRead, BufReader, Write};
+        let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        let url = format!("http://{}/search", listener.local_addr().unwrap());
+        let server = std::thread::spawn(move || {
+            let (mut conn, _) = listener.accept().unwrap();
+            let mut lines = vec![];
+            let mut reader = BufReader::new(conn.try_clone().unwrap());
+            loop {
+                let mut l = String::new();
+                if reader.read_line(&mut l).unwrap() == 0 || l == "\r\n" {
+                    break;
+                }
+                lines.push(l.trim_end().to_string());
+            }
+            conn.write_all(b"HTTP/1.1 200 OK\r\nContent-Length: 11\r\n\r\n{\"hits\":[]}").unwrap();
+            lines
+        });
+        assert_eq!(search_at(&url, "oat milk", "me@example.com"), OffAnswer::Empty);
+        let lines = server.join().unwrap();
+        assert_eq!(lines[0], "GET /search?q=oat+milk&page_size=20&langs=en&fields=code%2Cproduct_name%2Cbrands%2Cserving_size%2Cserving_quantity%2Cnutriments HTTP/1.1");
+        let mut headers: Vec<String> = lines[1..].iter().map(|h| h.split(':').next().unwrap().to_ascii_lowercase()).collect();
+        headers.sort();
+        assert_eq!(headers, ["accept", "accept-encoding", "host", "user-agent"], "no cookie, referrer or other header: {lines:?}");
+        assert!(lines.contains(&format!("User-Agent: Tiffin/{} (me@example.com)", APP_VERSION)));
+    }
+
     #[test]
     fn user_agent_names_tiffin_and_the_contact() {
         assert_eq!(user_agent(" a.b@example.com ").unwrap(), format!("Tiffin/{} (a.b@example.com)", APP_VERSION));
