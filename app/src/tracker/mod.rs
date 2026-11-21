@@ -7,3 +7,4 @@ pub mod exercise;
 pub mod goals;
 pub mod journal;
 pub mod targets;
+pub mod trends;

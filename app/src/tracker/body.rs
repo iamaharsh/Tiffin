@@ -128,7 +128,7 @@ const PLAUSIBLE_SHARE: f64 = 0.05;
 /// Every live weigh-in on or before `upto` as (day number, kg, day), ascending and one per day (a second one on
 /// a day can't happen through `set_value`, but a merged or restored file might hold it: the later logged wins).
 /// A month that won't open is skipped.
-fn live_weights(j: &mut Journal, upto: &str) -> Vec<(i32, f64, String)> {
+pub(crate) fn live_weights(j: &mut Journal, upto: &str) -> Vec<(i32, f64, String)> {
     let Ok(u) = Day::parse(upto) else { return vec![] };
     let months: Vec<String> = j.months_with_data().into_iter().filter(|m| m.as_str() <= u.month()).collect();
     let mut by_day: BTreeMap<i32, (u64, f64, String)> = BTreeMap::new();
@@ -170,8 +170,14 @@ pub fn trend(points: &[(i32, f64)]) -> Vec<(i32, f64)> {
 pub fn weight_basis(j: &mut Journal, day: &str) -> Option<WeightBasis> {
     let d = Day::parse(day).ok()?;
     let points = live_weights(j, d.as_str());
+    basis_from(&points, diary::day_number(d.as_str()).ok()?)
+}
+
+/// [`weight_basis`] from weigh-ins already read (as [`live_weights`] gives them), for many days at once without
+/// reading the journal again. Points after `today` are ignored.
+pub(crate) fn basis_from(points: &[(i32, f64, String)], today: i32) -> Option<WeightBasis> {
+    let points = &points[..points.partition_point(|p| p.0 <= today)];
     let (_, latest, latest_day) = points.last()?.clone();
-    let today = diary::day_number(d.as_str()).ok()?;
     let recent = points.iter().filter(|p| p.0 > today - TREND_WINDOW_DAYS).count();
     if recent >= TREND_MIN_WEIGH_INS {
         let series: Vec<(i32, f64)> = points.iter().map(|p| (p.0, p.1)).collect();

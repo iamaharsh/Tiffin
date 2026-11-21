@@ -361,7 +361,7 @@ pub struct Totals {
     pub net_carbs: Option<f32>,
 }
 
-fn totals(entries: &[&DiaryEntry]) -> Totals {
+pub(crate) fn totals(entries: &[&DiaryEntry]) -> Totals {
     let (mut sum, mut net) = (Nutrients::ZERO, Some(0.0f32));
     for e in entries {
         let n = entry_nutrients(e);
