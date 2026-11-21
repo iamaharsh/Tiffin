@@ -18,7 +18,7 @@
   } = $props();
 
   // the page opens on today every time the section opens: a stale day is how a value lands on the wrong date
-  const today = api.localDay();
+  let today = $state(api.localDay());
   let range: BodyRange = $state('3m');
   const ranges: BodyRange[] = ['2w', '1m', '3m', '6m', '1y', 'all'];
   const rangeShort: Record<BodyRange, string> = { '2w': '2W', '1m': '1M', '3m': '3M', '6m': '6M', '1y': '1Y', all: 'All' };
@@ -52,8 +52,15 @@
   }
   $effect(() => {
     range;
+    today;
     untrack(load);
   });
+  /** back from a long absence (or past midnight): re-read today, so the chart's edge and the dialogs' day move on (WR-03) */
+  function visible() {
+    if (document.visibilityState !== 'visible') return;
+    const now = api.localDay();
+    if (now !== today) today = now;
+  }
 
   /** "Nov 15", from the day key's own parts (never parsed as a date string, that is UTC), with the year when it isn't this one */
   function dateOf(key: string) {
@@ -67,6 +74,7 @@
     if (!pending || Date.now() > pending.until) return;
     pending = null;
     try {
+      seq++; // a load started before the undo never replaces its answer
       view = await api.undoBody(range, today);
       onnote('Put back');
     } catch (e) {
@@ -111,6 +119,7 @@
       label: 'Undo',
       run: async () => {
         try {
+          seq++;
           view = await api.archiveMeasure(m.id, false, range, today);
           onnote('Put back');
         } catch (e) {
@@ -138,6 +147,8 @@
     opener?.focus();
   }
 </script>
+
+<svelte:document onvisibilitychange={visible} />
 
 <div class="body-page" aria-busy={busy}>
   <div class="title">

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { untrack } from 'svelte';
   import Dialog from './Dialog.svelte';
   import Icon from './Icon.svelte';
   import Segmented from './Segmented.svelte';
@@ -47,6 +48,15 @@
     confirm = '';
     invalid = '';
   }
+  // a new day under an open dialog: an untouched date follows it, and a question asked about the old day is dropped (WR-03)
+  let dayTouched = false;
+  $effect(() => {
+    const t = today;
+    untrack(() => {
+      if (!dayTouched) day = t;
+      edited();
+    });
+  });
 
   async function save() {
     if (busy) return;
@@ -84,11 +94,11 @@
   <form id="log-measurement-form" onsubmit={(e) => { e.preventDefault(); save(); }}>
     <label class="f">
       <span>Date</span>
-      <input type="date" bind:value={day} max={today} min="1900-01-01" required />
+      <input type="date" bind:value={day} oninput={() => { dayTouched = true; edited(); }} max={today} min="1900-01-01" required />
     </label>
     <label class="f">
       <span>Measure</span>
-      <select bind:value={measureId}>
+      <select bind:value={measureId} onchange={edited}>
         {#each view.measures as m (m.id)}<option value={m.id}>{m.name}</option>{/each}
       </select>
     </label>
