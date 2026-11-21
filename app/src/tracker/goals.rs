@@ -511,7 +511,8 @@ pub fn compute(p: &Profile, weight_kg: Option<f64>, today: &str) -> Result<Break
             (requested, guard)
         }
     } else {
-        (requested, floor)
+        // the same guard, so a no-template day is never lifted above a Maintain or Gain target (WR-01)
+        (requested, floor.min(maintenance))
     };
 
     let resting_printed = resting.round() as i32;
@@ -698,8 +699,10 @@ fn weekday_plan(set: &TargetSet, wd: usize) -> (Option<&Template>, i32, i32, Opt
     let t = set.week[wd].and_then(|id| set.templates.iter().find(|t| t.id == id));
     let offset = t.map_or(0, |t| t.kcal_offset);
     let raw = set.kcal + offset;
-    if raw < set.floor_kcal {
-        (t, set.floor_kcal, offset, Some(raw))
+    // never above the target itself: a record saved before WR-01 may hold a floor over its Maintain/Gain kcal
+    let floor = set.floor_kcal.min(set.kcal);
+    if raw < floor {
+        (t, floor, offset, Some(raw))
     } else {
         (t, raw, offset, None)
     }
@@ -1106,6 +1109,9 @@ fn work(j: &mut Journal, d: &TargetsDraft, today: &str) -> Work {
     profile.goal = d.goal;
     profile.rate_kg_week = kg_value(Some(stored.rate_kg_week), &d.rate, 2).unwrap_or(stored.rate_kg_week);
     profile.goal_weight_kg = kg_value(stored.goal_weight_kg, &d.goal_weight, 1);
+    if d.source == TargetSource::Calculated && d.goal != GoalKind::Maintain && d.rate.value.is_none() {
+        problems.push(problem("rate", "Enter how much you want to change each week.".into()));
+    }
     if d.goal == GoalKind::Maintain && !(profile.rate_kg_week.is_finite() && (0.0..=2.0).contains(&profile.rate_kg_week)) {
         problems.push(problem("rate", "That weekly rate isn't possible. Enter a number from 0 to 2 kg a week.".into()));
     }
@@ -1141,7 +1147,7 @@ fn work(j: &mut Journal, d: &TargetsDraft, today: &str) -> Work {
         TargetSource::Calculated => match &breakdown {
             Ok(b) => {
                 (kcal, calculated, floor) = match kept {
-                    Some(s) => (Some(s.kcal), s.calculated_kcal, s.floor_kcal),
+                    Some(s) => (Some(s.kcal), s.calculated_kcal, s.floor_kcal.min(s.kcal)),
                     None => (Some(b.kcal), Some(b.kcal), b.floor_kcal),
                 };
                 if kcal == Some(b.kcal) {
@@ -1257,7 +1263,8 @@ fn work(j: &mut Journal, d: &TargetsDraft, today: &str) -> Work {
     let inputs = TargetsInputs {
         height: profile.height_cm.map_or(HeightInput { unit: d.units.height, ..Default::default() }, |cm| height_input(cm, d.units.height)),
         weight: mass_input(d.weight.value.map(|v| kg_from(v, d.weight.unit)), d.units.weight, 1),
-        rate: mass_input(Some(profile.rate_kg_week), d.units.rate, 2),
+        // an emptied box stays empty through a unit change (WR-04)
+        rate: mass_input(d.rate.value.map(|_| profile.rate_kg_week), d.units.rate, 2),
         goal_weight: mass_input(profile.goal_weight_kg, d.units.goal_weight, 1),
         macros: spec_in_unit(&spec, d.units.weight),
         templates: templates.iter().map(|t| Template { macros: spec_in_unit(&t.macros, d.units.weight), ..t.clone() }).collect(),
@@ -1622,8 +1629,47 @@ mod tests {
         assert_eq!(f.adjusted, "1,052 kcal", "the floor adjustment names maintenance as the result");
         assert!(f.reason.contains("Your maintenance is 1,052 kcal"), "{}", f.reason);
         // maintain is never floored
-        let keep = run(&Profile { goal: GoalKind::Maintain, ..small }, 45.0);
-        assert_eq!((keep.kcal, keep.adjustments.len()), (1052, 0));
+        let keep = run(&Profile { goal: GoalKind::Maintain, ..small.clone() }, 45.0);
+        assert_eq!((keep.kcal, keep.adjustments.len(), keep.floor_kcal), (1052, 0, 1052));
+        // and the Diary day uses the same number, not raised to 1,200 (WR-01)
+        let rec = TargetSet { effective_from: TODAY.into(), kcal: keep.kcal, floor_kcal: keep.floor_kcal, ..Default::default() };
+        let dt = day_target(&rec, TODAY, Some(45.0)).unwrap();
+        assert_eq!((dt.kcal, dt.raised_from), (1052, None));
+        // a record saved before the fix (floor 1,200 over kcal 1,052) is read the same way
+        let old = TargetSet { floor_kcal: 1200, ..rec.clone() };
+        assert_eq!(day_target(&old, TODAY, Some(45.0)).unwrap().kcal, 1052);
+        // a template day below the floor is still lifted, to the target
+        let rest = Template { id: 1, name: "Rest".into(), kcal_offset: -200, macros: MacroSpec::default() };
+        let wd = model::weekday(diary::day_number(TODAY).unwrap()) as usize;
+        let mut week = [None; 7];
+        week[wd] = Some(1);
+        let with_rest = TargetSet { templates: vec![rest], week, ..old };
+        let dt = day_target(&with_rest, TODAY, Some(45.0)).unwrap();
+        assert_eq!((dt.kcal, dt.raised_from), (1052, Some(852)));
+        let gain = run(&Profile { goal: GoalKind::Gain, rate_kg_week: 0.1, ..small }, 45.0);
+        assert!(gain.kcal > gain.floor_kcal && gain.floor_kcal == 1052, "{gain:?}");
+    }
+
+    #[test]
+    fn an_empty_rate_box_is_a_problem() {
+        let d = tdir("rate-empty");
+        let mut j = Journal::open(d.clone());
+        let mut dr = draft();
+        dr.goal = GoalKind::Lose;
+        dr.rate.value = None;
+        let r = preview(&mut j, &dr, TODAY);
+        assert!(!r.can_save && r.problems.iter().any(|p| p.field == "rate" && p.text == "Enter how much you want to change each week."), "{:?}", r.problems);
+        assert!(save(&mut j, &dr, TODAY, 1, false).is_err());
+        assert_eq!(r.inputs.rate.value, None, "a unit change keeps the box empty");
+        dr.goal = GoalKind::Gain;
+        assert!(!preview(&mut j, &dr, TODAY).can_save);
+        let mut own = dr.clone();
+        own.source = TargetSource::Manual;
+        own.manual_kcal = Some(2000.0);
+        assert!(preview(&mut j, &own, TODAY).can_save, "a number the person chose never needs a rate");
+        dr.goal = GoalKind::Maintain;
+        assert!(preview(&mut j, &dr, TODAY).can_save, "Maintain has no rate to enter");
+        let _ = fs::remove_dir_all(&d);
     }
 
     #[test]
