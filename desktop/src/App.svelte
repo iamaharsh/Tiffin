@@ -93,9 +93,15 @@
   }
   const note = (msg: string, action: { label: string; run: () => void } | null = null) => fail(msg, true, action);
 
+  /** the tab Tiffin opens on is applied once, at start, and only while nothing has moved the window off the first page yet */
+  let launched = false;
   async function refresh() {
     try {
       ov = await api.overview();
+      if (!launched) {
+        launched = true;
+        if (section === 'home' && api.tabNames[ov.launch]) section = ov.launch;
+      }
       if (sort < 0) sort = ov.sort;
       await load();
       // assign only: reading `notice` here would make the effect that calls refresh() depend on it
@@ -422,6 +428,8 @@
     onsection={(s) => { if (!busyEditing()) { parkReview(); planFor = null; section = s; scroller.scrollTop = 0; } }}
     onview={chooseView}
     onpinned={openById}
+    onorder={async (order) => { try { await api.setSidebarOrder(order); ov = await api.overview(); } catch (e) { fail(String(e)); } }}
+    onlaunch={async (tab) => { try { await api.setLaunchPage(tab); ov = await api.overview(); note(`Tiffin will open on ${api.tabNames[tab]}.`); } catch (e) { fail(String(e)); } }}
   />
 
   <main bind:this={scroller} onscroll={() => (scrolled = scroller.scrollTop > 4)}>

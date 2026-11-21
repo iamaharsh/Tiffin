@@ -460,6 +460,10 @@ pub struct Settings {
     pub grocery_by_recipe: bool,
     /// The person's contact email for Open Food Facts requests; empty until they give one. Sent only to Open Food Facts.
     pub off_email: String,
+    /// The sidebar's tab order as the person arranged it; empty is the default order. Read it through `sidebar::order`.
+    pub sidebar_order: Vec<String>,
+    /// The tab Tiffin opens on; empty is Home. Read it through `sidebar::launch_page`.
+    pub launch_page: String,
 }
 
 impl Default for Settings {
@@ -481,6 +485,8 @@ impl Default for Settings {
             pantry_sort: 0,
             grocery_by_recipe: false,
             off_email: String::new(),
+            sidebar_order: vec![],
+            launch_page: String::new(),
         }
     }
 }

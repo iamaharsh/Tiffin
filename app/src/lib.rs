@@ -12,5 +12,6 @@ pub mod nutrition;
 pub mod rules;
 pub mod selftest;
 pub mod shortcut;
+pub mod sidebar;
 pub mod storage;
 pub mod tracker;

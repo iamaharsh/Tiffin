@@ -59,6 +59,9 @@ struct Overview {
     today: i32,
     /// why the library can't be changed right now (damaged file); shown as a permanent banner
     locked: Option<String>,
+    /// the sidebar's tabs in the person's order, and the tab Tiffin opens on (see `recipe_box::sidebar`)
+    sidebar: Vec<&'static str>,
+    launch: &'static str,
 }
 
 /// A one-time or standing message about the library file. `kept` is the verified copy's path, or ""
@@ -270,6 +273,8 @@ fn overview_of(s: &AppState, today: &str) -> Result<Overview, String> {
         lists: s.lib.grocery_lists.iter().map(|l| l.name.clone()).collect(),
         today: tracker::diary::day_number(today)?,
         locked: s.store.problem.as_ref().map(|p| p.banner()),
+        sidebar: recipe_box::sidebar::order(&s.lib.settings),
+        launch: recipe_box::sidebar::launch_page(&s.lib.settings),
     })
 }
 
@@ -850,6 +855,8 @@ pub fn run() {
             pantry::remove_out_of_stock,
             pantry::pantry_to_list,
             pantry::set_pantry_sort,
+            settings::set_sidebar_order,
+            settings::set_launch_page,
             meals::meals,
             meals::update_meal,
             meals::remove_meals,

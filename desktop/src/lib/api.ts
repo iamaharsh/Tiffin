@@ -6,6 +6,9 @@ export type Overview = {
   pinned: { id: number; name: string }[]; lists: string[]; today: number;
   /** why the library can't be changed (damaged file); null when it can */
   locked: string | null;
+  /** the sidebar's tabs in the person's order, and the tab Tiffin opens on */
+  sidebar: Section[];
+  launch: Section;
 };
 /**
  * Something to tell about the library file. `kept` is the safety copy's path; it is empty when
@@ -47,6 +50,10 @@ export type Units = 'original' | 'metric' | 'us';
 
 // the local day, so the Meals planner's Today is the diary's today
 export const overview = () => invoke<Overview>('overview', { today: localDay() });
+/** Every sidebar tab's name, in the crate's default order (app/src/sidebar.rs TABS; tools/sidebar-check.mjs keeps the two in step). */
+export const tabNames: Partial<Record<Section, string>> = { home: 'Home', diary: 'Diary', targets: 'Targets', body: 'Body', recipes: 'Recipes', groceries: 'Groceries', pantry: 'Pantry', foods: 'Foods', meals: 'Meal Plan', menus: 'Menus', browser: 'Browser' };
+export const setSidebarOrder = (order: Section[]) => invoke<void>('set_sidebar_order', { order });
+export const setLaunchPage = (page: Section) => invoke<void>('set_launch_page', { page });
 export const list = (view: string, search: string, sort: number) => invoke<Card[]>('list', { view, search, sort });
 export const recipe = (id: number, scale: number, units: Units) => invoke<Detail>('recipe', { id, scale, units });
 export const setFavorite = (id: number, on: boolean) => invoke<void>('set_favorite', { id, on });

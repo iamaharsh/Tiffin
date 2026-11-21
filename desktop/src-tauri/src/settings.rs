@@ -77,6 +77,18 @@ pub(crate) struct Change {
     tracker_auto_send: Option<bool>,
 }
 
+/// Store the sidebar's tab order; an id that isn't a tab refuses the whole change.
+#[tauri::command]
+pub(crate) fn set_sidebar_order(state: tauri::State<Shared>, order: Vec<String>) -> Result<(), String> {
+    mutate(&state, |st| recipe_box::sidebar::set_order(&mut st.lib.settings, &order))
+}
+
+/// Make a tab the one Tiffin opens on.
+#[tauri::command]
+pub(crate) fn set_launch_page(state: tauri::State<Shared>, page: String) -> Result<(), String> {
+    mutate(&state, |st| recipe_box::sidebar::set_launch_page(&mut st.lib.settings, &page))
+}
+
 #[tauri::command]
 pub(crate) fn set_settings(state: tauri::State<Shared>, change: Change) -> Result<(), String> {
     mutate(&state, |st| {
