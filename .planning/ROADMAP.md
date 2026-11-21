@@ -235,7 +235,13 @@ Plans:
 - [ ] 05-02: Home dashboard (macro hit rate by range, logging streak, stacked energy chart, weight-change chart with goal line) and Reports tab (calorie donut, BMR + exercise burned, remaining calories, macros vs targets, full nutrient summary over complete days), remaining-macro suggestions from the database and the user's recipes
 - [ ] 05-03: Privacy and release review: About/data-sources screen, delete all health data with snapshot pruning, audit of logs and outgoing requests
 
-**Owner request (added 2026-11-20), to plan with this phase:** the user can long-press a sidebar tab and move it anywhere in the sidebar order. Today the order is the fixed `sections` list in `desktop/src/lib/Sidebar.svelte` (Diary, Targets, Body, Recipes, Groceries, Pantry, Foods, Meal Plan, Menus, Browser). Decide when planning:
+**Owner request (added 2026-11-20), to plan with this phase:** the user can long-press a sidebar tab and move it anywhere in the sidebar order. Today the order is the fixed `sections` list in `desktop/src/lib/Sidebar.svelte` (Diary, Targets, Body, Recipes, Groceries, Pantry, Foods, Meal Plan, Menus, Browser), and the app always opens on Recipes (`section = $state('recipes')` in `desktop/src/App.svelte`).
+
+Also decided by the owner:
+- The new Home dashboard tab (05-02) is the first tab in the sidebar by default, until the user moves it.
+- Each sidebar tab has a ⋯ button; it, and right-clicking the tab, opens a small menu with **Make Launch Page**, which sets the tab Tiffin opens on at start. This choice lives in the sidebar, not on the Settings page. Assumed default until the user picks one: Home (confirm when planning). The same menu is the natural place for the keyboard way to reorder (Move Up / Move Down) and Reset Order.
+
+Decide when planning:
 - Scope: only that section list, or also the Library views and categories below it; Settings stays pinned at the bottom.
 - Where the order is saved: a per-device preference (like other view choices in `localStorage`), or `Settings` in the library so it follows the user to other devices (PRODUCT.md wants one layout everywhere; a new `Settings` field needs a serde default, not a format bump).
 - A keyboard way to do the same move (for example a "Move Up / Move Down" menu or Alt+Arrow on a focused tab), since a long-press drag alone is mouse- and touch-only; plus a way back to the default order.
