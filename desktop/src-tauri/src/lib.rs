@@ -874,6 +874,7 @@ pub fn run() {
             settings::auto_sync,
             settings::backup_now,
             settings::backups,
+            settings::delete_health_data,
             settings::snapshots,
             settings::take_snapshot,
             settings::restore_backup,

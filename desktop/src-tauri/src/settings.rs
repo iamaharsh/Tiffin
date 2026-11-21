@@ -148,6 +148,24 @@ pub(crate) async fn backup_now(state: tauri::State<'_, Shared>) -> Result<String
     tauri::async_runtime::spawn_blocking(move || backup_into(&lib, &photos, &jdir, &storage::backups_dir())).await.map_err(|e| e.to_string())?
 }
 
+/// Delete all health data: the journal folder and the diary in every backup. The lock is held throughout, so no
+/// diary change can write a cached month back; it runs off the main thread because large backups take a while.
+#[tauri::command]
+pub(crate) async fn delete_health_data(app: tauri::AppHandle) -> Result<String, String> {
+    tauri::async_runtime::spawn_blocking(move || {
+        use tauri::Manager;
+        let state = app.state::<Shared>();
+        let mut st = state.lock().unwrap();
+        let dir = journal::journal_dir(&st.store.dir);
+        let out = journal::delete_all(&dir, &storage::backup_dirs(&sync_dirs(&st.lib)));
+        // a fresh journal either way: it reads what is left on disk and drops the undo
+        st.journal = journal::Journal::open(dir);
+        out
+    })
+    .await
+    .map_err(|e| e.to_string())?
+}
+
 /// What a backup is made from: the library, the photos folder and the journal folder. Refuses while
 /// the library is locked, so a backup of the empty placeholder of a damaged library can never become
 /// the newest backup.

@@ -155,6 +155,8 @@ export const syncNow = () => invoke<string>('sync_now');
 /** Returns null when sync isn't set up or the library can't be changed. */
 export const autoSync = () => invoke<string | null>('auto_sync');
 export const backupNow = () => invoke<string>('backup_now');
+/** Deletes the journal folder and the diary in every backup; returns the sentence to show. */
+export const deleteHealthData = () => invoke<string>('delete_health_data');
 export const backups = () => invoke<SavedVersion[]>('backups');
 /** The same command, asked about one chosen file (its text): one row, with has_diary decided by the crate. */
 export const pickedBackup = (text: string) => invoke<SavedVersion[]>('backups', { picked: text });

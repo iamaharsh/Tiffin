@@ -45,6 +45,7 @@
   let scope: 'recipes' | 'everything' = $state('recipes');
   let backupFile: HTMLInputElement | undefined = $state();
   let checks: api.Check[] | null = $state(null);
+  let askErase = $state(false);
 
   async function load() {
     try {
@@ -182,6 +183,10 @@
             <input bind:this={backupFile} type="file" accept=".recipebox" hidden onchange={chooseBackup} />
           </div>
           {@render versions('backup')}
+          <!-- disabled while any job runs: a backup already under way read the diary before the delete and would write it back -->
+          <h2 class="sub">Delete your health data</h2>
+          <p class="lead">Removes your food diary, exercise, body measurements and profile from this PC, with their snapshots, and takes them out of your backups. Recipes, photos, My Foods and settings stay.</p>
+          <div class="row"><button class="btn danger" disabled={busy !== ''} onclick={() => (askErase = true)}>{busy === 'erase' ? 'Deleting…' : 'Delete All Health Data…'}</button></div>
         {:else if tab === 'history'}
           <h2>Roll back to an earlier version</h2>
           <p class="lead">Snapshots are kept automatically: every 10 minutes of changes, and before imports, merges, syncs, restores, updates and deletions. Rolling back saves the current version first.</p>
@@ -380,6 +385,17 @@
   </Dialog>
 {/if}
 
+{#if askErase}
+  <Dialog title="Delete All Health Data?" onclose={() => (askErase = false)}>
+    <p style="margin:0;color:var(--ink)">Your food diary, exercise, body measurements and profile are deleted from this PC, with their snapshots, and taken out of every backup in <code>{info?.backups_dir}</code>.</p>
+    <p class="fine">This can’t be undone. Recipes, photos, My Foods and settings stay, in the library and in the backups.</p>
+    {#snippet actions()}
+      <button class="btn" onclick={() => (askErase = false)}>Cancel</button>
+      <button class="btn danger" onclick={() => { askErase = false; run('erase', api.deleteHealthData, () => { onchanged(); api.backups().then((l) => (list = l), (e) => onerror(String(e))); }); }}>Delete Health Data</button>
+    {/snippet}
+  </Dialog>
+{/if}
+
 <style>
   .settings { display: flex; min-height: 100%; }
   .tabs { position: sticky; top: 0; align-self: flex-start; width: 230px; flex: none; height: 100vh; padding: 22px 10px; border-right: 1px solid var(--rule); display: flex; flex-direction: column; gap: 2px; }
@@ -442,6 +458,8 @@
   .btn:disabled { opacity: 0.55; }
   .btn.primary { color: #fff; background: var(--accent); box-shadow: inset 0 -1px 0 rgba(0, 0, 0, 0.15); }
   .btn.primary:hover:not(:disabled) { background: var(--accent-press); }
+  .btn.danger { color: var(--on-accent); background: var(--heart); box-shadow: none; }
+  .btn.danger:hover:not(:disabled) { background: var(--heart); filter: brightness(0.94); }
   .btn.ghost { background: none; box-shadow: none; color: var(--accent-text); }
   .btn.small { height: 28px; padding: 0 12px; font-size: 13px; }
   .table { border-radius: 12px; overflow: hidden; box-shadow: inset 0 0 0 1px var(--rule); }

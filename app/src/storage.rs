@@ -831,30 +831,59 @@ pub fn parse_backup(t: &str) -> Result<BackupFile, String> {
     Ok(b)
 }
 
-/// Every backup in the backups folder and the extra folders: path, created, recipe count, and whether it has a diary.
-pub fn list_backups(extra: &[PathBuf]) -> Vec<(PathBuf, u64, usize, bool)> {
-    let mut out = vec![];
+/// The backups folder under both names (backups made before the rename still count while the old folder exists), then the extra folders.
+pub fn backup_dirs(extra: &[PathBuf]) -> Vec<PathBuf> {
     let docs = documents_dir();
-    // both names, so backups made before the rename still list while the old folder exists
     let mut dirs = vec![docs.join(MOVED_FOLDERS[0].2), docs.join(MOVED_FOLDERS[0].1)];
     for d in extra {
         if !dirs.contains(d) {
             dirs.push(d.clone());
         }
     }
-    for d in dirs {
-        let Ok(rd) = fs::read_dir(&d) else { continue };
-        for e in rd.flatten() {
-            let p = e.path();
-            if p.extension().map(|x| x == BACKUP_EXT).unwrap_or(false) {
-                if let Ok(b) = read_backup(&p) {
-                    out.push((p, b.created, b.library.recipes.len(), b.journal.is_some()));
-                }
-            }
+    dirs
+}
+
+/// The backup files (by extension) in `dirs`, unread.
+fn backup_files(dirs: &[PathBuf]) -> Vec<PathBuf> {
+    dirs.iter().filter_map(|d| fs::read_dir(d).ok()).flat_map(|rd| rd.flatten().map(|e| e.path())).filter(|p| p.extension().is_some_and(|x| x == BACKUP_EXT)).collect()
+}
+
+/// Every backup in the backups folder and the extra folders: path, created, recipe count, and whether it has a diary.
+pub fn list_backups(extra: &[PathBuf]) -> Vec<(PathBuf, u64, usize, bool)> {
+    let mut out = vec![];
+    for p in backup_files(&backup_dirs(extra)) {
+        if let Ok(b) = read_backup(&p) {
+            out.push((p, b.created, b.library.recipes.len(), b.journal.is_some()));
         }
     }
     out.sort_by(|a, b| b.1.cmp(&a.1));
     out
+}
+
+/// Take the diary section out of every backup in `dirs` that has one. Only the `journal` key goes: the rest is
+/// kept as JSON values (never through `BackupFile`, so keys a newer build wrote survive), and each file is
+/// replaced atomically. A file that isn't a Tiffin backup is left alone. Returns how many changed and the
+/// files that couldn't be read or changed (one that doesn't parse may still hold a diary, so it is named too).
+pub fn strip_diary(dirs: &[PathBuf]) -> (usize, Vec<PathBuf>) {
+    let (mut changed, mut failed) = (0, vec![]);
+    for p in backup_files(dirs) {
+        let Ok(text) = fs::read_to_string(&p) else {
+            failed.push(p);
+            continue;
+        };
+        let Ok(serde_json::Value::Object(mut b)) = serde_json::from_str::<serde_json::Value>(&text) else {
+            failed.push(p);
+            continue;
+        };
+        if b.get("kind").and_then(|k| k.as_str()) != Some("recipe-box-backup") || b.remove("journal").is_none() {
+            continue;
+        }
+        match serde_json::to_string(&b).map_err(|e| e.to_string()).and_then(|t| write_atomic(&p, t.as_bytes(), false)) {
+            Ok(()) => changed += 1,
+            Err(_) => failed.push(p),
+        }
+    }
+    (changed, failed)
 }
 
 // ---------------- sync (through a shared folder such as OneDrive or Dropbox) ----------------
