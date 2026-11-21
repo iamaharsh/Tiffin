@@ -371,9 +371,12 @@ export type EnergyChart = { bars: EnergyBar[]; x_min: number; x_max: number; y_m
 export type RecentItem = { kind: 'food' | 'exercise' | 'weight'; title: string; detail: string; when_text: string };
 /** The share of judged days that met the macro goals over one range ending yesterday. */
 export type HitRate = { id: string; label: string; hits: number; judged: number; pct: number | null; text: string };
+/** A food or recipe at the amount that fits what's left today (mirror of app/src/tracker/fit.rs). */
+export type Fit = { key: string; name: string; tag: string; amount_text: string; macros_text: string };
+export type Fits = { foods: Fit[]; recipes: Fit[]; note: string | null };
 export type HomeView = {
   date_text: string; budget: Budget | null; budget_state: BudgetState; budget_note: string | null; totals: Totals;
-  planned: PlannedMeal[]; recent: RecentItem[]; hit_rates: HitRate[]; rates_note: string | null; streak: number; streak_text: string;
+  planned: PlannedMeal[]; fits: Fits; recent: RecentItem[]; hit_rates: HitRate[]; rates_note: string | null; streak: number; streak_text: string;
   energy: EnergyChart; weight: Chart; weight_change_text: string | null;
 };
 export const homeView = (range: BodyRange, today: string) => invoke<HomeView>('home_view', { range, today });

@@ -8,7 +8,9 @@ use recipe_box::tracker::home::{self, HomeView};
 /// `today` is the page's local day (`YYYY-MM-DD`); `range` sets how far back both charts reach.
 pub(crate) fn view_of(shared: &Shared, range: BodyRange, today: &str) -> Result<HomeView, String> {
     let planned = crate::diary::planned_for(shared, today)?;
-    home::home_view(&mut shared.lock().unwrap().journal, today, range, planned)
+    let st = &mut *shared.lock().unwrap();
+    let recipes = crate::foods::recipe_foods(&st.lib);
+    home::home_view(&mut st.journal, today, range, planned, &st.lib.my_foods, &recipes)
 }
 
 #[tauri::command]

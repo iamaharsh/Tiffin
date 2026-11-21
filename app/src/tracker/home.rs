@@ -3,7 +3,10 @@
 
 use crate::model::civil_from_days;
 use crate::tracker::body::{self, BodyRange, Chart, ChartRow, Point};
+use crate::foods::RecipeFood;
+use crate::model::MyFood;
 use crate::tracker::diary::{self, Budget, BudgetState, PlannedMeal, Totals};
+use crate::tracker::fit::{self, Fits};
 use crate::tracker::goals::{self, MassUnit};
 use crate::tracker::journal::Journal;
 use crate::tracker::trends::{self, HitRate};
@@ -65,6 +68,8 @@ pub struct HomeView {
     pub budget_note: Option<String>,
     pub totals: Totals,
     pub planned: Vec<PlannedMeal>,
+    /// Foods and recipes that fit the protein, net carbs and fat left today.
+    pub fits: Fits,
     pub recent: Vec<RecentItem>,
     pub hit_rates: Vec<HitRate>,
     /// Said instead of the rates when the targets can't be read.
@@ -212,8 +217,9 @@ fn recent(j: &mut Journal, today_n: i32, this_year: i32) -> Vec<RecentItem> {
     items.into_iter().take(RECENT_MAX).map(|(_, i)| i).collect()
 }
 
-/// Everything Home shows for `today`. `planned` is today's meal plan, built by the shell from the library.
-pub fn home_view(j: &mut Journal, today: &str, range: BodyRange, planned: Vec<PlannedMeal>) -> Result<HomeView, String> {
+/// Everything Home shows for `today`. `planned` is today's meal plan, and `mine` and `recipes` the foods the suggestions
+/// draw on, all built by the shell from the library.
+pub fn home_view(j: &mut Journal, today: &str, range: BodyRange, planned: Vec<PlannedMeal>, mine: &[MyFood], recipes: &[RecipeFood]) -> Result<HomeView, String> {
     let today_n = diary::day_number(today)?;
     let this_year = civil_from_days(today_n).0;
     let day = diary::day_view(j, today, today)?;
@@ -234,6 +240,7 @@ pub fn home_view(j: &mut Journal, today: &str, range: BodyRange, planned: Vec<Pl
         EnergyChart { bars: vec![], x_min: start, x_max: today_n, y_max: 500.0, label: said.clone(), empty_text: Some(said), table: vec![] }
     });
     let (weight, weight_change_text) = weight_chart(j, start, range, today, today_n, this_year)?;
+    let fits = fit::fits(day.budget.as_ref(), mine, recipes);
     Ok(HomeView {
         date_text: body::date_long(today_n, this_year),
         budget: day.budget,
@@ -241,6 +248,7 @@ pub fn home_view(j: &mut Journal, today: &str, range: BodyRange, planned: Vec<Pl
         budget_note: day.budget_note,
         totals: day.totals,
         planned,
+        fits,
         recent: recent(j, today_n, this_year),
         hit_rates,
         rates_note,
@@ -274,7 +282,7 @@ mod tests {
     fn an_empty_journal_opens_calmly() {
         let d = tdir("empty");
         let mut j = Journal::open(d.clone());
-        let v = home_view(&mut j, "2026-11-20", BodyRange::W2, vec![]).unwrap();
+        let v = home_view(&mut j, "2026-11-20", BodyRange::W2, vec![], &[], &[]).unwrap();
         assert_eq!((v.date_text.as_str(), v.streak, v.streak_text.as_str()), ("Fri, Nov 20", 0, "Log a meal to start a streak."));
         assert_eq!((v.budget_state, v.recent.len(), v.hit_rates.len(), v.rates_note.as_deref()), (BudgetState::Never, 0, 6, None));
         assert_eq!((v.energy.bars.len(), v.energy.empty_text.as_deref(), v.energy.y_max), (14, Some(NO_FOOD), 500.0));
@@ -288,7 +296,7 @@ mod tests {
         let mut j = Journal::open(d.clone());
         eat(&mut j, "2026-11-19", 1000.0, Some(50.0), Some(100.0), Some(40.0), 1);
         eat(&mut j, "2026-11-20", 600.0, None, Some(60.0), Some(20.0), 2);
-        let v = home_view(&mut j, "2026-11-20", BodyRange::W2, vec![]).unwrap();
+        let v = home_view(&mut j, "2026-11-20", BodyRange::W2, vec![], &[], &[]).unwrap();
         let b = &v.energy.bars;
         assert_eq!((b.len(), b[0].day + 13, b[13].day), (14, b[13].day, diary::day_number("2026-11-20").unwrap()), "two weeks ending today");
         assert_eq!((b[12].protein_kcal, b[12].carbs_kcal, b[12].fat_kcal, b[12].kcal), (Some(200.0), Some(400.0), Some(360.0), Some(1000.0)));
@@ -309,7 +317,7 @@ mod tests {
         for (day, kg) in [("2026-11-10", 80.0), ("2026-11-15", 79.0), ("2026-11-20", 78.0)] {
             body::set_value(&mut j, day, "2026-11-20", "weight", kg, 1).unwrap();
         }
-        let v = home_view(&mut j, "2026-11-20", BodyRange::M1, vec![]).unwrap();
+        let v = home_view(&mut j, "2026-11-20", BodyRange::M1, vec![], &[], &[]).unwrap();
         let change = v.weight_change_text.clone().unwrap();
         assert!(change.starts_with('\u{2212}') && change.ends_with(" kg"), "{change}");
         assert_eq!(v.weight.points.len(), 3);
@@ -330,7 +338,7 @@ mod tests {
         }
         let e = ExerciseEntry { uid: diary::new_uid(), day: "2026-11-20".into(), name: "Walk".into(), minutes: 30.0, est_kcal: Some(120.0), logged_at: 99, ..Default::default() };
         j.month_mut("2026-11").unwrap().exercise.push(e);
-        let v = home_view(&mut j, "2026-11-20", BodyRange::W2, vec![]).unwrap();
+        let v = home_view(&mut j, "2026-11-20", BodyRange::W2, vec![], &[], &[]).unwrap();
         assert_eq!(v.recent.len(), RECENT_MAX);
         assert_eq!((v.recent[0].kind, v.recent[0].detail.as_str(), v.recent[0].when_text.as_str()), ("exercise", "\u{2212}120 kcal · 30 min", "Today"), "logged last, shown first");
         assert_eq!(v.recent.iter().map(|r| r.detail.as_str()).collect::<Vec<_>>()[1..], ["304 kcal · Dinner", "303 kcal · Dinner", "302 kcal · Dinner", "301 kcal · Dinner", "300 kcal · Dinner"]);
@@ -339,7 +347,7 @@ mod tests {
         let mut k = Journal::open(few.clone());
         eat(&mut k, "2026-11-13", 100.0, None, None, None, 1);
         eat(&mut k, "2026-11-14", 200.0, None, None, None, 2);
-        let v = home_view(&mut k, "2026-11-20", BodyRange::W2, vec![]).unwrap();
+        let v = home_view(&mut k, "2026-11-20", BodyRange::W2, vec![], &[], &[]).unwrap();
         assert_eq!(v.recent.iter().map(|r| r.detail.as_str()).collect::<Vec<_>>(), ["200 kcal · Dinner"]);
         for x in [&d, &few] {
             let _ = fs::remove_dir_all(x);
@@ -352,7 +360,7 @@ mod tests {
         let mut j = Journal::open(d.clone());
         goals::put_target_in(&mut j, goals::TargetSet { effective_from: "2026-11-01".into(), kcal: 2400, floor_kcal: 1200, ..Default::default() });
         eat(&mut j, "2026-11-20", 600.0, Some(30.0), Some(60.0), Some(20.0), 1);
-        let v = home_view(&mut j, "2026-11-20", BodyRange::W2, vec![]).unwrap();
+        let v = home_view(&mut j, "2026-11-20", BodyRange::W2, vec![], &[], &[]).unwrap();
         assert!((v.energy.y_max - 2640.0).abs() < 1e-9, "{}", v.energy.y_max);
         assert!(v.energy.bars.iter().all(|b| b.target == Some(2400)));
         let _ = fs::remove_dir_all(&d);
@@ -364,7 +372,7 @@ mod tests {
         fs::write(d.join("profile.json"), "{ not json").unwrap();
         let mut j = Journal::open(d.clone());
         eat(&mut j, "2026-11-19", 600.0, None, None, None, 1);
-        let v = home_view(&mut j, "2026-11-20", BodyRange::W2, vec![]).unwrap();
+        let v = home_view(&mut j, "2026-11-20", BodyRange::W2, vec![], &[], &[]).unwrap();
         assert!(v.hit_rates.is_empty() && v.rates_note.as_deref().is_some_and(|n| n.starts_with("Macro goals can't be checked right now")), "{:?}", v.rates_note);
         assert!(v.energy.empty_text.as_deref().is_some_and(|t| t.starts_with("Calories can't be shown right now")), "never 'no food logged': {:?}", v.energy.empty_text);
         assert_eq!(v.streak, 1, "the streak needs no profile");

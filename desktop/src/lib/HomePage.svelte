@@ -112,6 +112,36 @@
       </div>
     </section>
 
+    {#if b}
+      <section aria-labelledby="fits-h">
+        <h2 class="caps" id="fits-h">Fits What's Left</h2>
+        {#if view.fits.note}
+          <p class="fine">{view.fits.note}</p>
+        {:else}
+          <div class="cols">
+            {#each [['Foods', view.fits.foods], ['Your Recipes', view.fits.recipes]] as const as [heading, items] (heading)}
+              <div>
+                <h3 class="caps lab sub">{heading}</h3>
+                {#if items.length}
+                  <ul class="list">
+                    {#each items as f (f.key)}
+                      <li>
+                        <span class="name" title={f.name}>{f.name}</span>
+                        <span class="fine"><span class="num">{f.amount_text}</span> · {f.macros_text}{heading === 'Foods' ? ` · ${f.tag}` : ''}</span>
+                      </li>
+                    {/each}
+                  </ul>
+                {:else}
+                  <p class="fine">{heading === 'Foods' ? "No food fits what's left." : "No recipe with a nutrition estimate fits what's left."}</p>
+                {/if}
+              </div>
+            {/each}
+          </div>
+          <p class="fine quiet fits-note">One ordinary portion at most, keeping protein, net carbs and fat within what's left today. Add one from the Diary.</p>
+        {/if}
+      </section>
+    {/if}
+
     <div class="cols">
       <section aria-labelledby="planned-h">
         <h2 class="caps" id="planned-h">Planned Today</h2>
@@ -198,7 +228,8 @@
   .home-page { container-type: inline-size; max-width: 904px; margin: 0 auto; padding: 0 32px 64px; font-size: 14.5px; line-height: 1.45; }
   .fine { margin: 0; font-size: 13px; line-height: 1.4; color: var(--ink-2); }
   .quiet { color: var(--ink-3); }
-  .rates + .quiet { margin-top: 16px; }
+  .rates + .quiet, .fits-note { margin-top: 16px; }
+  .sub { margin: 0 0 8px; font-weight: 600; }
   .title { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; min-height: 64px; padding-top: 16px; }
   h1 { margin: 0 8px 0 4px; font: 700 24px var(--font-display); letter-spacing: -0.018em; color: var(--home-ink); }
   section { margin-top: 32px; }
@@ -224,6 +255,7 @@
   .inline { margin-top: 8px; }
 
   .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 0 32px; }
+  .cols > div { min-width: 0; } /* a long food name ellipsizes instead of widening its column */
   .list { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--rule); }
   .list li { display: flex; flex-direction: column; gap: 2px; padding: 8px 0; border-bottom: 1px solid var(--rule); min-width: 0; }
   .name { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
