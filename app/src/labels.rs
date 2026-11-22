@@ -7,6 +7,7 @@
 //!     then the same label-text reader.
 //! Whatever is found fills the form; the person checks it against the label before saving.
 
+use crate::foods::off::gtin_ok;
 use crate::model::{MyFood, Nutrients};
 
 #[derive(Clone, Debug, Default)]
@@ -505,17 +506,6 @@ fn decode_retail(img: &image::DynamicImage) -> Option<String> {
     gtin_ok(&code).then_some(code)
 }
 
-/// GS1 check digit (EAN-8, UPC-A, EAN-13): weights 3, 1, 3… from the right, the check digit left out.
-fn gtin_ok(code: &str) -> bool {
-    if !matches!(code.len(), 8 | 12 | 13) || !code.bytes().all(|b| b.is_ascii_digit()) {
-        return false;
-    }
-    let d: Vec<u32> = code.bytes().map(|b| (b - b'0') as u32).collect();
-    let (body, check) = d.split_at(d.len() - 1);
-    let sum: u32 = body.iter().rev().enumerate().map(|(i, &x)| if i % 2 == 0 { x * 3 } else { x }).sum();
-    (10 - sum % 10) % 10 == check[0]
-}
-
 /// UPC-E (8 digits with zeros squeezed out) → the 12-digit UPC-A it stands for.
 fn upc_e_to_a(e: &str) -> Option<String> {
     if e.len() != 8 || !e.bytes().all(|b| b.is_ascii_digit()) || !matches!(&e[0..1], "0" | "1") {
@@ -704,13 +694,7 @@ Protein 25g";
     }
 
     #[test]
-    fn check_digits() {
-        for good in ["815074022915", "196633823717", "4006381333931", "96385074", "042100005264"] {
-            assert!(gtin_ok(good), "{good}");
-        }
-        for bad in ["815074022914", "4006381333930", "12345", "", "81507402291x", "123456789012345"] {
-            assert!(!gtin_ok(bad), "{bad}");
-        }
+    fn upc_e_expands_to_upc_a() {
         assert_eq!(upc_e_to_a("04252614").as_deref(), Some("042100005264"));
         assert_eq!(upc_e_to_a("01234565").as_deref(), Some("012345000065"));
         assert_eq!(upc_e_to_a("01234531").as_deref(), Some("012300000451"));

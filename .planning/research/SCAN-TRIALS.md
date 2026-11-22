@@ -27,7 +27,8 @@ None shows kJ; test the kJ conversion from typed text.
 ## 05-01 slices
 
 1. Label photo upright + 180° retry (done).
-2. Barcode from photo: rxing with retail formats and multi-size agreement, OCR-digits fallback, check digit always verified; tests on these photos kept out of the repo (owner's photos), plus synthetic tests.
-3. Open Food Facts v3 lookup with a GTIN cache (works offline for scanned-before products) and a validation pass that flags impossible values.
+2. Barcode from photo: rxing with retail formats and multi-size agreement, OCR-digits fallback, check digit always verified; tests on these photos kept out of the repo (owner's photos), plus synthetic tests (done).
+3. Open Food Facts product lookup (`off::product`) with the existing product cache (`OffCache::get`, works offline for scanned-before products) and the existing `suspect` check for impossible values (done). Uses the **v2** endpoint, not v3: the v3 docs (2026-11) call it "under development, expect changes" and leave the read response shape unclear; both share the documented 100 product reads a minute. The app's own 8-a-minute limiter is far below that.
+3b. Later: point the My Foods "barcode or link" box (`labels::lookup`, its own older v2 call) at `off::product`, so typed codes get the check digit too and there is one request path.
 4. Label draft: per serving vs per 100 g, kJ to kcal, mL servings, obvious-error flags, nothing saved without review.
 5. UI: pick or drop a photo in the diary's add-food dialog; the not-found chain (database, barcode, label photo, manual).
