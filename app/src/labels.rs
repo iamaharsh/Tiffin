@@ -17,7 +17,12 @@ pub struct LabelGuess {
     pub source: String,
     /// Label lines that weren't found (so the person knows what to type in).
     pub missing: Vec<&'static str>,
+    /// Things to check against the pack before saving: a value that looks misread, a weight that was worked out.
+    pub check: Vec<&'static str>,
 }
+
+pub const LOOKS_WRONG: &str = "Some numbers look wrong for this serving: the calories don't fit the protein, carbs and fat, or a value is too high. Check them against the label.";
+pub const GRAMS_FROM_ML: &str = "The label gives the serving in millilitres, so its weight is counted as 1 g per ml. Change it if the pack gives grams.";
 
 // ---------------------------------------------------------------------------------------------
 // Label text ("Serving size 1 scoop (31g) Calories 120 Total Fat 1.5g …")
@@ -138,6 +143,8 @@ pub fn parse_label_text(text: &str) -> Option<LabelGuess> {
         Some(v) if t.contains(" kj") && !t.contains("kcal") && !t.contains("calories") => Some(v / 4.184),
         other => other,
     };
+    // "energy 1590 kj" or "1590kj" (the unit right after the number), when no kcal figure was found: convert
+    let kcal = kcal.or_else(|| amount_of(&t, &["energy", "énergie"], &[], &["kj"]).map(|kj| kj / 4.184));
     take(kcal, &mut n.calories, "Calories", &mut missing);
     take(amount_of(&t, &["total fat", "fat", "lipides", "lipids"], &["saturated", "trans", "sat.", "sat", "poly", "mono", "polyunsaturated", "monounsaturated", "from"], g), &mut n.fat_g, "Fat", &mut missing);
     take(amount_of(&t, &["total carbohydrate", "carbohydrate", "carbohydrates", "total carbs", "carbs", "glucides"], &[], g), &mut n.carbs_g, "Carbohydrates", &mut missing);
@@ -155,10 +162,20 @@ pub fn parse_label_text(text: &str) -> Option<LabelGuess> {
         return None;
     }
     let (serving, serving_g, serving_ml) = serving_of(&t);
+    let mut check = vec![];
+    // the same rule as online products, on 100 g; without a serving weight there's nothing to scale by
+    // shortcut: servings under 20 g aren't checked (a 1 g sweetener packet's rounding scales to a false alarm); a rounding-aware rule would cover them.
+    if serving_g >= 20.0 && crate::foods::off::is_suspect(&n.scaled(100.0 / serving_g)) {
+        check.push(LOOKS_WRONG);
+    }
+    if serving_ml > 0.0 {
+        check.push(GRAMS_FROM_ML);
+    }
     Some(LabelGuess {
         food: MyFood { serving, serving_g, serving_ml, per_serving: n, ..Default::default() },
         source: String::new(),
         missing,
+        check,
     })
 }
 
@@ -295,6 +312,7 @@ fn off_product(p: &serde_json::Value, code: &str) -> Option<LabelGuess> {
         food: MyFood { name, serving, serving_g: grams, per_serving, ..Default::default() },
         source: format!("Open Food Facts, barcode {}", code),
         missing,
+        check: vec![],
     })
 }
 
@@ -611,6 +629,41 @@ Protein 25g";
         assert_eq!((n.calories, n.fat_g, n.sugar_g), (Some(380.0), Some(6.5), Some(1.1)));
         assert!((n.sodium_mg.unwrap() - 8.0).abs() < 0.01);
         assert_eq!(g.food.serving_g, 100.0);
+    }
+
+    #[test]
+    fn energy_given_only_in_kilojoules() {
+        for t in ["Per 100 g: Energy 1590kJ, Fat 6.5g, Carbohydrate 60g, Protein 13g", "Per 100 g: Energy 1590 kJ Fat 6.5 g Carbohydrate 60 g Protein 13 g"] {
+            let kcal = parse_label_text(t).unwrap().food.per_serving.calories.unwrap();
+            assert!((kcal - 380.0).abs() < 0.1, "{t}: {kcal}");
+        }
+        // the unit before the number still converts once, and kcal stays as printed
+        let kcal = parse_label_text("Per 100 g Energy kJ 1590 Fat 6.5 g Carbohydrate 60 g Protein 13 g").unwrap().food.per_serving.calories.unwrap();
+        assert!((kcal - 380.0).abs() < 0.1, "{kcal}");
+        assert_eq!(parse_label_text("Per 100 g Energy 1590 kJ / 380 kcal Fat 6.5 g Carbohydrate 60 g Protein 13 g").unwrap().food.per_serving.calories, Some(380.0));
+        // a Calories line wins over a kJ figure elsewhere
+        assert_eq!(parse_label_text("Per 100 g Calories 380 Fat 6.5 g Carbohydrate 60 g Protein 13 g Energy 1590 kJ").unwrap().food.per_serving.calories, Some(380.0));
+    }
+
+    #[test]
+    fn misread_or_worked_out_values_are_marked_for_checking() {
+        // as Windows text recognition read the owner's three labels: nothing to flag but the soy milk's millilitres
+        let soy = "Per 1 cup (250 mL)\r\npour 1 tasse (250 mL)\r\nCalories 100\r\nFat / Lipides 4 g\r\nSaturated / satur\u{e9}s 0.5 g\r\nCarbohydrate / Glucides 8 g\r\nFibre / Fibres 2 g\r\nSugars / Sucres 5 g\r\nProtein / Prot\u{e9}ines 7 g\r\nSodium 115 mg\r\n";
+        let bar = "Per 1 bar (60 g)\r\npour 1 barre (60 g)\r\nCalories 240\r\nFat / Lipides 9 g\r\nSaturated / satur\u{e9}s 5 g\r\nCarbohydrate / Glucides 22 g\r\nFibre / Fibres 2 g\r\nSugars / Sucres 1 g\r\nPolyols 9 g\r\nProtein / Prot\u{e9}ines 21 g\r\nSodium 135 mg\r\n";
+        let egg = "per 1/3 cup (100 g)\r\npour 1/3 tasse (100 g)\r\nCalories 45\r\nFat / Lipides 0 g\r\nCarbohydrate / Glucides 1 g\r\nFibre / Fibres 0 g\r\nSugars / Sucres 0 g\r\nProtein / Prot\u{e9}ines 10 g\r\nSodium 160 mg\r\n";
+        assert_eq!(parse_label_text(soy).unwrap().check, vec![GRAMS_FROM_ML]);
+        assert!(parse_label_text(bar).unwrap().check.is_empty());
+        assert!(parse_label_text(egg).unwrap().check.is_empty());
+        // "21 g" read as "219": far more protein than the bar weighs
+        let misread = bar.replace("21 g", "219");
+        assert_eq!(parse_label_text(&misread).unwrap().check, vec![LOOKS_WRONG]);
+        // no serving weight: nothing to scale by, so no guess either way
+        assert!(parse_label_text("Calories 240 Fat 9 g Carbohydrate 22 g Protein 219 g").unwrap().check.is_empty());
+        // a tiny serving's rounding isn't a misread: a 1 g sweetener packet at 0 calories, 1 g carbs
+        assert!(parse_label_text("Serving size 1 packet (1 g) Calories 0 Fat 0 g Carbohydrate 1 g Protein 0 g").unwrap().check.is_empty());
+        // a millilitre serving that also looks wrong gets both, the misread first
+        let both = soy.replace("Protein / Prot\u{e9}ines 7 g", "Protein / Prot\u{e9}ines 79 g");
+        assert_eq!(parse_label_text(&both).unwrap().check, vec![LOOKS_WRONG, GRAMS_FROM_ML]);
     }
 
     #[test]

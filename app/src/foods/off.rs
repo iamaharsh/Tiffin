@@ -226,7 +226,7 @@ pub fn parse_hits(v: &Value) -> Vec<OnlineFood> {
 
 /// Calories far from 4P + 4C + 9F (more than 25% and more than 10 kcal off), a macro above 100 g in 100 g,
 /// more than 900 kcal in 100 g (pure fat is about 884), or sodium above 40,000 mg in 100 g (salt is about 39,000).
-fn is_suspect(n: &Nutrients) -> bool {
+pub(crate) fn is_suspect(n: &Nutrients) -> bool {
     let macros = [n.protein_g, n.carbs_g, n.fat_g, n.fiber_g, n.sugar_g];
     if macros.iter().flatten().any(|m| *m > 100.0) || n.calories.is_some_and(|k| k > 900.0) || n.sodium_mg.is_some_and(|m| m > 40000.0) {
         return true;
