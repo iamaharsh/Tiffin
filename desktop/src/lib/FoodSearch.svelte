@@ -110,6 +110,47 @@
     untrack(() => search(''));
   });
 
+  let barcodeFile: HTMLInputElement | undefined = $state();
+  let scanning = $state(false);
+  /** A photo of a barcode, read on this PC: the digits go in the box to check against the pack, and a product kept before shows at once. */
+  async function scanPhoto(file: File) {
+    if (scanning) return;
+    scanning = true;
+    status = { text: 'Reading the barcode…', warn: false };
+    const before = q; // reading can take seconds: typing in the meantime wins
+    try {
+      const code = await api.barcodePhoto(file);
+      if (q !== before) return;
+      if (code) {
+        q = code;
+        await search(code);
+        if (q === code) status = { text: `Read barcode ${code}. Pick it below if it’s listed, or press Search Online to look it up.`, warn: false };
+      } else {
+        status = { text: 'No barcode found in that photo. Type the number printed under the bars, or add the food from a photo of its label.', warn: true };
+      }
+    } catch (e) {
+      status = { text: String(e), warn: true };
+    } finally {
+      scanning = false;
+    }
+  }
+  function pickedBarcode(e: Event & { currentTarget: HTMLInputElement }) {
+    const file = e.currentTarget.files?.[0];
+    e.currentTarget.value = '';
+    if (file) scanPhoto(file);
+  }
+  /** A picture dropped on the search is read as a barcode photo. Any dropped file is taken here, so the window never opens it;
+   *  not while a food's sheet covers the list (that drop was meant for the sheet). */
+  function dropped(e: DragEvent) {
+    const files = [...(e.dataTransfer?.files ?? [])];
+    if (!files.length) return;
+    e.preventDefault();
+    if (open && !split) return;
+    const file = files.find((f) => f.type.startsWith('image/'));
+    if (file) scanPhoto(file);
+    else status = { text: 'That isn’t a picture. Drop a photo of the barcode (JPEG, PNG, WebP, GIF or BMP).', warn: true };
+  }
+
   const canOnline = $derived(onlineReady && !searching && cooldown <= 0);
   const cooling = $derived(cooldown > 0);
   $effect(() => {
@@ -125,6 +166,8 @@
       case 'offline': return { text: "Online results unavailable: this PC can't reach Open Food Facts. Search on this PC still works.", warn: true };
       case 'slow': return { text: "Open Food Facts didn't answer. Try again in a moment. Search on this PC still works.", warn: true };
       case 'limited': return { text: `Open Food Facts asked us to slow down. Online search will be ready in ${r.retry_in} s.`, warn: true };
+      case 'bad_barcode': return { text: `The barcode ${text.trim()} doesn’t add up, so nothing was sent. Check the digits against the pack.`, warn: true };
+      case 'no_product': return { text: `Open Food Facts doesn’t list barcode ${text.trim()}. Add the food from a photo of its label.`, warn: true };
       default: return null;
     }
   }
@@ -315,7 +358,7 @@
   {/if}
 {/snippet}
 
-<div class="search" class:dlg={dialog}>
+<div class="search" class:dlg={dialog} role="group" aria-label="Food search" ondragover={(e) => { if (e.dataTransfer?.types.includes('Files')) e.preventDefault(); }} ondrop={dropped}>
   <div class="bar">
     <Icon name="search" size={18} />
     <input
@@ -329,6 +372,18 @@
       autocomplete="off"
       spellcheck="false"
     />
+    <button
+      type="button"
+      class="online scan"
+      aria-busy={scanning}
+      aria-disabled={scanning}
+      title="Read the barcode from a photo of the pack, on this PC. You can also drop the photo here."
+      onclick={() => { if (!scanning) barcodeFile?.click(); }}
+    >
+      <Icon name="photo" size={16} />
+      {scanning ? 'Reading…' : 'Scan Barcode…'}
+    </button>
+    <input bind:this={barcodeFile} type="file" accept="image/*" hidden onchange={pickedBarcode} />
     <button
       type="button"
       class="online"
@@ -446,6 +501,8 @@
   .online[aria-disabled='true'] { opacity: 0.55; cursor: default; }
   .online[aria-disabled='true']:hover { background: var(--well); }
   .online.retry { min-width: 0; }
+  /* wide enough for "Reading…" and "Scan Barcode…", so the bar never shifts */
+  .online.scan { min-width: 148px; }
 
   .status { display: flex; align-items: flex-start; gap: 6px; min-height: 20px; margin: 8px 0 12px; padding: 0 4px; }
   .status.warn { color: var(--warn); }

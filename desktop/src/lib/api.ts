@@ -193,7 +193,8 @@ export const mergeDuplicates = () => invoke<string>('merge_duplicates');
 export type Nutrients = Partial<Record<'calories' | 'protein_g' | 'fat_g' | 'carbs_g' | 'fiber_g' | 'sugar_g' | 'sodium_mg', number | null>>;
 export type FoodTag = 'My Food' | 'USDA' | 'Canada' | 'Open Food Facts' | 'Recipe' | 'Quick Add';
 export type FoodRow = { key: string; name: string; brand: string; tag: FoodTag; kcal: number | null; protein: number | null; carbs: number | null; fat: number | null; basis: string };
-export type OnlineStatus = 'ok' | 'empty' | 'offline' | 'slow' | 'limited' | 'wait' | 'needs_email';
+/** `bad_barcode`: the digits don't add up, nothing was sent. `no_product`: Open Food Facts doesn't list that barcode. */
+export type OnlineStatus = 'ok' | 'empty' | 'offline' | 'slow' | 'limited' | 'wait' | 'needs_email' | 'bad_barcode' | 'no_product';
 export type OnlineResult = { status: OnlineStatus; retry_in: number; added: number; rows: FoodRow[] };
 export type Unit = { id: string; label: string; grams: number };
 export type FoodDetail = { key: string; name: string; brand: string; tag: FoodTag; online: boolean; suspect: boolean; units: Unit[]; unit: string; amount: number; warning: string | null; note: string | null };
@@ -212,6 +213,8 @@ export const offOpen = (code: string) => invoke<void>('off_open', { code });
 export const onlineFoodDraft = (code: string) => invoke<{ food: MyFood; ready: boolean }>('online_food_draft', { code });
 /** Online search: only when the person presses Search Online, never while typing. */
 export const offSearch = (q: string) => invoke<OnlineResult>('off_search', { q });
+/** The code read from a photo of a barcode, or null when none could be read. Offline. */
+export const barcodePhoto = async (file: File) => invoke<string | null>('barcode_photo', new Uint8Array(await file.arrayBuffer()));
 
 // ---- diary ----
 /** Sums for a meal or a day; null is "not reported for some food", never a partial sum. */

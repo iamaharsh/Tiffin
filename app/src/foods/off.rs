@@ -280,6 +280,40 @@ pub fn cache_path(data_dir: &std::path::Path) -> PathBuf {
     data_dir.join("cache").join("off-products.json")
 }
 
+/// UPC-E (8 digits with zeros squeezed out) → the 12-digit UPC-A it stands for.
+pub(crate) fn upc_e_to_a(e: &str) -> Option<String> {
+    if e.len() != 8 || !e.bytes().all(|b| b.is_ascii_digit()) || !matches!(&e[0..1], "0" | "1") {
+        return None;
+    }
+    let d = &e[1..7];
+    let mid = match d.as_bytes()[5] {
+        b'0'..=b'2' => format!("{}{}0000{}", &d[0..2], &d[5..6], &d[2..5]),
+        b'3' => format!("{}00000{}", &d[0..3], &d[3..5]),
+        b'4' => format!("{}00000{}", &d[0..4], &d[4..5]),
+        _ => format!("{}0000{}", &d[0..5], &d[5..6]),
+    };
+    Some(format!("{}{}{}", &e[0..1], mid, &e[7..8]))
+}
+
+/// What a search box query says as a barcode: `None` when it isn't one (not 8, 12 or 13 digits), else the code to look up
+/// (a typed UPC-E becomes its UPC-A) or [`BAD_BARCODE`] when the digits don't add up. Nothing is sent for a bad one.
+pub fn barcode_in(q: &str) -> Option<Result<String, &'static str>> {
+    let q = q.trim();
+    if !matches!(q.len(), 8 | 12 | 13) || !q.bytes().all(|b| b.is_ascii_digit()) {
+        return None;
+    }
+    // shortcut: 8 digits that are valid both as EAN-8 and as a UPC-E (about 1 in 10 UPC-Es) are taken as EAN-8; a scan knows its format, typing doesn't. Look up both if it matters.
+    if gtin_ok(q) {
+        return Some(Ok(q.to_string()));
+    }
+    Some(upc_e_to_a(q).filter(|a| gtin_ok(a)).ok_or(BAD_BARCODE))
+}
+
+/// One product however its code is written: a UPC-A and the same code as EAN-13 ("0" in front) match.
+pub(crate) fn same_code(a: &str, b: &str) -> bool {
+    !code_key(a).is_empty() && code_key(a) == code_key(b)
+}
+
 #[derive(Serialize, Deserialize, Default)]
 #[serde(default)]
 struct CacheFile {
@@ -324,8 +358,7 @@ impl OffCache {
     /// The kept product with this barcode, so a product scanned before is found offline. Leading zeros don't matter:
     /// a UPC-A and the same code as EAN-13 ("0" in front) are one product.
     pub fn get(&self, code: &str) -> Option<&OnlineFood> {
-        let key = code_key(code);
-        self.items.iter().find(|f| !key.is_empty() && code_key(&f.code) == key)
+        self.items.iter().find(|f| same_code(code, &f.code))
     }
 
     /// Keep `food` (a product seen again replaces its entry and keeps its first `fetched` time), drop the least recently used past the cap, and save.
@@ -491,6 +524,24 @@ mod tests {
         }
         for bad in ["815074022914", "4006381333930", "12345", "", "81507402291x", "12345678901231"] {
             assert!(!gtin_ok(bad), "{bad}");
+        }
+    }
+
+    #[test]
+    fn a_query_that_is_a_barcode() {
+        assert_eq!(barcode_in(" 196633823717 "), Some(Ok("196633823717".into())));
+        assert_eq!(barcode_in("96385074"), Some(Ok("96385074".into())));
+        // a typed UPC-E (not a valid EAN-8) is looked up as its UPC-A
+        assert_eq!(barcode_in("04252614"), Some(Ok("042100005264".into())));
+        assert_eq!(barcode_in("196633823718"), Some(Err(BAD_BARCODE)));
+        // valid both as EAN-8 and as UPC-E (012345000065): EAN-8 wins
+        assert!(gtin_ok("01234565") && upc_e_to_a("01234565").is_some_and(|a| gtin_ok(&a)));
+        assert_eq!(barcode_in("01234565"), Some(Ok("01234565".into())));
+        // a date that happens to add up is looked up as a barcode, never text-searched
+        assert_eq!(barcode_in("20261122"), Some(Ok("20261122".into())));
+        assert_eq!(barcode_in("20261123"), Some(Err(BAD_BARCODE)));
+        for text in ["greek yogurt", "1966338237", "19663382371x", "", "1 cup"] {
+            assert_eq!(barcode_in(text), None, "{text}");
         }
     }
 

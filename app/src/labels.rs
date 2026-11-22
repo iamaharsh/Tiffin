@@ -7,7 +7,7 @@
 //!     then the same label-text reader.
 //! Whatever is found fills the form; the person checks it against the label before saving.
 
-use crate::foods::off::gtin_ok;
+use crate::foods::off::{gtin_ok, upc_e_to_a};
 use crate::model::{MyFood, Nutrients};
 
 #[derive(Clone, Debug, Default)]
@@ -522,21 +522,6 @@ fn decode_retail(img: &image::DynamicImage) -> Option<String> {
     let found = rxing::helpers::detect_in_luma_with_hints(luma.into_raw(), w, h, None, &mut hints).ok()?;
     let code = if *found.getBarcodeFormat() == F::UPC_E { upc_e_to_a(found.getText())? } else { found.getText().to_string() };
     gtin_ok(&code).then_some(code)
-}
-
-/// UPC-E (8 digits with zeros squeezed out) → the 12-digit UPC-A it stands for.
-fn upc_e_to_a(e: &str) -> Option<String> {
-    if e.len() != 8 || !e.bytes().all(|b| b.is_ascii_digit()) || !matches!(&e[0..1], "0" | "1") {
-        return None;
-    }
-    let d = &e[1..7];
-    let mid = match d.as_bytes()[5] {
-        b'0'..=b'2' => format!("{}{}0000{}", &d[0..2], &d[5..6], &d[2..5]),
-        b'3' => format!("{}00000{}", &d[0..3], &d[3..5]),
-        b'4' => format!("{}00000{}", &d[0..4], &d[4..5]),
-        _ => format!("{}0000{}", &d[0..5], &d[5..6]),
-    };
-    Some(format!("{}{}{}", &e[0..1], mid, &e[7..8]))
 }
 
 /// The number printed under a barcode, from text recognition: "8 / 15074 02291 / 5" (UPC-A), "4 006381 333931"

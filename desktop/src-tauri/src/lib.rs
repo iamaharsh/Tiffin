@@ -891,6 +891,7 @@ pub fn run() {
             settings::self_tests,
             settings::merge_duplicates,
             foods::off_search,
+            foods::barcode_photo,
             foods::set_off_email,
             foods::search_foods,
             foods::food_detail,
