@@ -367,14 +367,32 @@ fn find_nutrition(v: &serde_json::Value) -> Option<LabelGuess> {
 
 /// Read the text in a photo with Windows' own text recognition (offline).
 pub fn read_photo(path: &std::path::Path) -> Result<String, String> {
-    // Windows reads pictures up to about 2600 px; phone photos are bigger, so shrink a copy.
+    ocr_image(&open_upright(path)?)
+}
+
+/// The picture turned the way the camera held it: phones save the pixels sideways plus an EXIF
+/// orientation tag, and text recognition reads sideways text as nonsense.
+fn open_upright(path: &std::path::Path) -> Result<image::DynamicImage, String> {
+    use image::ImageDecoder;
+    let bad = |e: image::ImageError| format!("Couldn't open the picture: {}", e);
     // by content, not file extension (pictures can arrive as extensionless temp files)
-    let img = image::ImageReader::open(path)
+    let mut decoder = image::ImageReader::open(path)
         .and_then(|r| r.with_guessed_format())
         .map_err(|e| format!("Couldn't open the picture: {}", e))?
-        .decode()
-        .map_err(|e| format!("Couldn't open the picture: {}", e))?;
-    let img = if img.width().max(img.height()) > 2400 { img.resize(2400, 2400, image::imageops::FilterType::Lanczos3) } else { img };
+        .into_decoder()
+        .map_err(bad)?;
+    let orientation = decoder.orientation().unwrap_or(image::metadata::Orientation::NoTransforms);
+    // the memory cap decode() applied for us: a hostile picture can't claim gigabytes
+    image::Limits::default().reserve(decoder.total_bytes()).map_err(bad)?;
+    let mut img = image::DynamicImage::from_decoder(decoder).map_err(bad)?;
+    img.apply_orientation(orientation);
+    Ok(img)
+}
+
+fn ocr_image(img: &image::DynamicImage) -> Result<String, String> {
+    // Windows reads pictures up to about 2600 px; phone photos are bigger, so shrink a copy.
+    let small;
+    let img = if img.width().max(img.height()) > 2400 { small = img.resize(2400, 2400, image::imageops::FilterType::Lanczos3); &small } else { img };
     let tmp = std::env::temp_dir().join(format!("recipebox-label-{}.png", crate::importer::unique_stamp()));
     let saved = img.save(&tmp).map_err(|e| e.to_string());
     let text = saved.and_then(|_| ocr_png(&tmp));
@@ -432,12 +450,20 @@ fn ocr_png(png: &std::path::Path) -> Result<String, String> {
 
 /// Photo of a nutrition label → numbers.
 pub fn from_photo(path: &std::path::Path) -> Result<LabelGuess, String> {
-    let text = read_photo(path)?;
-    let mut g = parse_label_text(&text).ok_or_else(|| {
+    let mut g = read_either_way_up(&open_upright(path)?, ocr_image)?.ok_or_else(|| {
         "Couldn't find the nutrition numbers in that photo. Try a sharper, straight-on photo of just the Nutrition Facts panel.".to_string()
     })?;
     g.source = format!("Photo of the label ({})", path.file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_default());
     Ok(g)
+}
+
+/// A box photographed upside down has no orientation tag to fix it, so try it turned round once.
+/// Only the first reading's failure is an error; a failed second try just means "not found".
+fn read_either_way_up(img: &image::DynamicImage, ocr: impl Fn(&image::DynamicImage) -> Result<String, String>) -> Result<Option<LabelGuess>, String> {
+    if let Some(g) = parse_label_text(&ocr(img)?) {
+        return Ok(Some(g));
+    }
+    Ok(ocr(&img.rotate180()).ok().and_then(|t| parse_label_text(&t)))
 }
 
 #[cfg(test)]
@@ -551,6 +577,40 @@ Protein 25g";
         assert!(script.contains("$env:RECIPEBOX_OCR_IMAGE") && !script.contains("label.png"));
         assert_eq!(args[..3], ["-NoProfile", "-NonInteractive", "-EncodedCommand"]); // no script file, no policy override
         assert_eq!(args.len(), 4);
+    }
+
+    #[test]
+    fn a_phone_photo_is_turned_the_way_it_was_taken() {
+        let mut jpeg = Vec::new();
+        image::RgbImage::from_pixel(40, 20, image::Rgb([200, 200, 200])).write_to(&mut std::io::Cursor::new(&mut jpeg), image::ImageFormat::Jpeg).unwrap();
+        // EXIF segment right after the JPEG start: big-endian TIFF, one IFD entry, Orientation (0x0112) = 6 (turn 90° clockwise)
+        let exif: &[u8] = &[0xFF, 0xE1, 0x00, 0x22, b'E', b'x', b'i', b'f', 0, 0, b'M', b'M', 0, 0x2A, 0, 0, 0, 8, 0, 1, 0x01, 0x12, 0, 3, 0, 0, 0, 1, 0, 6, 0, 0, 0, 0, 0, 0];
+        jpeg.splice(2..2, exif.iter().copied());
+        let path = std::env::temp_dir().join(format!("rb-orient-{}", crate::importer::unique_stamp()));
+        std::fs::write(&path, &jpeg).unwrap();
+        let img = open_upright(&path);
+        let _ = std::fs::remove_file(&path);
+        let img = img.unwrap();
+        assert_eq!((img.width(), img.height()), (20, 40));
+    }
+
+    #[test]
+    fn an_upside_down_label_is_read_on_the_second_try() {
+        let label = "Nutrition Facts Per 1 bar (60 g) Calories 240 Fat 9 g Carbohydrate 22 g Protein 21 g";
+        let img = image::DynamicImage::new_luma8(4, 2);
+        let tries = std::cell::Cell::new(0);
+        // the fake OCR finds nothing the right way up, the label once turned round
+        let g = read_either_way_up(&img, |_| { tries.set(tries.get() + 1); Ok(if tries.get() == 1 { "SPORT".into() } else { label.into() }) });
+        assert_eq!(g.unwrap().unwrap().food.per_serving.calories, Some(240.0));
+        assert_eq!(tries.get(), 2);
+        // a broken first reading is an error and isn't retried
+        tries.set(0);
+        let e = read_either_way_up(&img, |_| { tries.set(tries.get() + 1); Err("no OCR".into()) });
+        assert_eq!((e.unwrap_err(), tries.get()), ("no OCR".to_string(), 1));
+        // a broken second reading is just "not found"
+        tries.set(0);
+        let n = read_either_way_up(&img, |_| { tries.set(tries.get() + 1); if tries.get() == 1 { Ok(String::new()) } else { Err("no OCR".into()) } });
+        assert!(n.unwrap().is_none());
     }
 
     #[cfg(windows)]
