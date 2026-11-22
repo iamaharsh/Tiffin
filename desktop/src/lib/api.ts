@@ -175,7 +175,7 @@ export const myFoods = () => invoke<MyFood[]>('my_foods');
 export const saveMyFood = (food: MyFood) => invoke<void>('save_my_food', { food });
 export const deleteMyFood = (id: number) => invoke<void>('delete_my_food', { id });
 /** What a product link, barcode or label photo filled in. */
-export type LabelGuess = { food: MyFood; source: string; missing: string[] };
+export type LabelGuess = { food: MyFood; source: string; missing: string[]; check: string[] };
 export const labelLookup = (input: string) => invoke<LabelGuess>('label_lookup', { input });
 /** The error a barcode lookup rejects with when no contact email is saved (mirrors `foods::off::NEEDS_EMAIL`). */
 export const NEEDS_EMAIL = 'needs_email';

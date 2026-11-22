@@ -464,11 +464,13 @@ pub(crate) struct Guess {
     food: MyFood,
     source: String,
     missing: Vec<&'static str>,
+    /// Sentences to check against the pack before saving (a misread-looking value, a weight worked out from ml).
+    check: Vec<&'static str>,
 }
 
 impl From<labels::LabelGuess> for Guess {
     fn from(g: labels::LabelGuess) -> Self {
-        Guess { food: g.food, source: g.source, missing: g.missing }
+        Guess { food: g.food, source: g.source, missing: g.missing, check: g.check }
     }
 }
 

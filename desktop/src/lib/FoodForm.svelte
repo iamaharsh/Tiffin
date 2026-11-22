@@ -120,7 +120,8 @@
       let text = `Filled in from ${g.source}. Check the numbers against the label, then Save Food.`;
       if (g.missing.length) text += ` Not found: ${g.missing.join(', ')} (left blank).`;
       if (g.food.serving_g <= 0) text += ' Type in the serving’s weight in grams.';
-      labelNote = { text, warn: g.missing.length > 0 || g.food.serving_g <= 0 };
+      for (const c of g.check) text += ` ${c}`;
+      labelNote = { text, warn: g.missing.length > 0 || g.food.serving_g <= 0 || g.check.length > 0 };
     } catch (e) {
       if (String(e) === api.NEEDS_EMAIL) {
         labelNote = null; // nothing was sent
