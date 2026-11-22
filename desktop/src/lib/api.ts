@@ -201,7 +201,8 @@ export type FoodDetail = { key: string; name: string; brand: string; tag: FoodTa
 export type Amount = { amount: number | null; grams: number | null; nutrients: Nutrients };
 export type FoodPreview = { per100: Nutrients | null; heavy: boolean; dense: boolean; problem: { field: string; message: string } | null };
 /** `online_ready` is the crate's rule for when Search Online may be pressed. */
-export type FoodResults = { rows: FoodRow[]; online_ready: boolean };
+/** `barcode`: the query is a barcode's digits. */
+export type FoodResults = { rows: FoodRow[]; online_ready: boolean; barcode: boolean };
 /** Local search on every keystroke; never reaches the network. */
 export const searchFoods = (q: string) => invoke<FoodResults>('search_foods', { q });
 export const foodDetail = (key: string, us: boolean) => invoke<FoodDetail>('food_detail', { key, us });
@@ -262,7 +263,7 @@ export const diaryDay = (day: string, today: string) => invoke<DayView>('diary_d
 /** A crate message ready to sit inside a sentence: its final period dropped so the line never ends a clause with "..". */
 export const reason = (e: unknown) => String(e).replace(/\.+$/, '');
 export const logFood = (day: string, today: string, slot: MealType, key: string, amount: number, unit: string) => invoke<Logged>('log_food', { day, today, slot, key, amount, unit });
-export type DiaryFoods = { planned: FoodRow[]; recent: FoodRow[]; frequent: FoodRow[]; rows: FoodRow[]; online_ready: boolean };
+export type DiaryFoods = { planned: FoodRow[]; recent: FoodRow[]; frequent: FoodRow[]; rows: FoodRow[]; online_ready: boolean; barcode: boolean };
 /** The Add Food dialog's search: planned (the day's meal plan, `slot` first), recent and frequent foods when `q` is empty, else one ranked list (local only). */
 export const diaryFoods = (q: string, today: string, day: string, slot: MealType) => invoke<DiaryFoods>('diary_foods', { q, today, day, slot });
 export const quickAdd = (day: string, today: string, slot: MealType, label: string, calories: number | null, protein: number | null, carbs: number | null, fat: number | null) => invoke<Logged>('quick_add', { day, today, slot, label, calories, protein, carbs, fat });

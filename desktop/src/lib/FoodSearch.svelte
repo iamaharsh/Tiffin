@@ -32,6 +32,8 @@
   let rows: FoodRow[] = $state([]);
   let loaded = $state(false);
   let onlineReady = $state(false);
+  /** the query is a barcode's digits (the crate says so): an empty answer offers the label photo, not a spelling hint */
+  let barcode = $state(false);
   let failure = $state('');
   let preparing = $state(false);
   let searching = $state(false);
@@ -77,7 +79,7 @@
     const mine = ++seq; // a slower older answer never replaces a newer one
     const timer = setTimeout(() => { if (mine === seq) preparing = true; }, 300);
     try {
-      let got: { rows: FoodRow[]; online_ready: boolean };
+      let got: { rows: FoodRow[]; online_ready: boolean; barcode: boolean };
       if (dialog) {
         const d = await api.diaryFoods(text, today, day, mealSlot);
         if (mine === seq && !history && !text.trim()) { planned = d.planned; recent = d.recent; frequent = d.frequent; history = true; }
@@ -85,7 +87,7 @@
       } else {
         got = await api.searchFoods(text);
       }
-      if (mine === seq) { rows = got.rows; onlineReady = got.online_ready; failure = ''; loaded = true; }
+      if (mine === seq) { rows = got.rows; onlineReady = got.online_ready; barcode = got.barcode; failure = ''; loaded = true; }
     } catch (e) {
       if (mine === seq) failure = String(e);
       onerror(String(e));
@@ -213,6 +215,17 @@
     await tick();
     box?.focus();
   }
+  /** Put `text` in the box and search it, saying `note` (after a food is saved from here, so it can be picked at once). */
+  export async function show(text: string, note: string) {
+    q = text;
+    open = null;
+    await search(text);
+    // typing in the meantime, or a failed search, wins over the note
+    if (q === text && !failure) status = { text: note, warn: false, ok: true };
+    // the button that opened the form is gone with the empty state, so the cursor goes back to the box
+    await tick();
+    box?.focus();
+  }
   /** Say something in the status line, with a check, until the next keystroke. */
   export function confirm(text: string) {
     status = { text, warn: false, ok: true };
@@ -332,7 +345,13 @@
     {/if}
   {:else}
     {#if loaded && !rows.length}
-      {#if trimmed}
+      {#if trimmed && barcode}
+        <div class="empty">
+          <h2>No saved product with barcode {trimmed}</h2>
+          <p>Press Search Online to look it up on Open Food Facts, or add the food from a photo of its label.</p>
+          {#if onadd}<button type="button" class="add ghost" onclick={() => onadd()}>Add a Food from Its Label</button>{/if}
+        </div>
+      {:else if trimmed}
         <div class="empty">
           <h2>No foods match “{trimmed}”</h2>
           <p>Check the spelling, try a shorter word, or press Search Online for packaged foods. You can also add it yourself.</p>
