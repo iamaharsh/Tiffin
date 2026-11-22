@@ -466,6 +466,96 @@ fn read_either_way_up(img: &image::DynamicImage, ocr: impl Fn(&image::DynamicIma
     Ok(ocr(&img.rotate180()).ok().and_then(|t| parse_label_text(&t)))
 }
 
+// ---------------------------------------------------------------------------------------------
+// Barcode photos
+
+/// Photo of a barcode → the product number, or None when no barcode can be read.
+/// First the barcode reader at three sizes: a code counts only when two sizes agree, because on label photos it
+/// otherwise "finds" codes that aren't there. Then the digits printed under the bars, read as text, which rescue a
+/// slightly blurry photo. Every code passes its check digit; UPC-E comes back as the UPC-A it stands for.
+pub fn barcode_from_photo(path: &std::path::Path) -> Result<Option<String>, String> {
+    let img = open_upright(path)?;
+    Ok(agreed(&img, decode_retail).or_else(|| ocr_image(&img).ok().and_then(|t| code_from_digits(&t))))
+}
+
+/// The first code read at two different sizes.
+// shortcut: a picture under 1500 px is enlarged, so its sizes aren't independent readings; phone photos are bigger, revisit for webcam stills.
+fn agreed(img: &image::DynamicImage, decode: impl Fn(&image::DynamicImage) -> Option<String>) -> Option<String> {
+    let mut seen: Vec<String> = Vec::new();
+    for size in [1500, 1000, 700] {
+        if let Some(code) = decode(&img.resize(size, size, image::imageops::FilterType::Triangle)) {
+            if seen.contains(&code) {
+                return Some(code);
+            }
+            seen.push(code);
+        }
+    }
+    None
+}
+
+/// Grocery barcodes only (EAN-13, UPC-A, EAN-8, UPC-E). Trying harder also tries the picture turned a quarter.
+fn decode_retail(img: &image::DynamicImage) -> Option<String> {
+    use rxing::BarcodeFormat as F;
+    let formats = [F::EAN_13, F::UPC_A, F::EAN_8, F::UPC_E].into_iter().collect();
+    let mut hints = rxing::DecodeHints::default().with(rxing::DecodeHintValue::TryHarder(true)).with(rxing::DecodeHintValue::PossibleFormats(formats));
+    let luma = img.to_luma8();
+    let (w, h) = luma.dimensions();
+    let found = rxing::helpers::detect_in_luma_with_hints(luma.into_raw(), w, h, None, &mut hints).ok()?;
+    let code = if *found.getBarcodeFormat() == F::UPC_E { upc_e_to_a(found.getText())? } else { found.getText().to_string() };
+    gtin_ok(&code).then_some(code)
+}
+
+/// GS1 check digit (EAN-8, UPC-A, EAN-13): weights 3, 1, 3… from the right, the check digit left out.
+fn gtin_ok(code: &str) -> bool {
+    if !matches!(code.len(), 8 | 12 | 13) || !code.bytes().all(|b| b.is_ascii_digit()) {
+        return false;
+    }
+    let d: Vec<u32> = code.bytes().map(|b| (b - b'0') as u32).collect();
+    let (body, check) = d.split_at(d.len() - 1);
+    let sum: u32 = body.iter().rev().enumerate().map(|(i, &x)| if i % 2 == 0 { x * 3 } else { x }).sum();
+    (10 - sum % 10) % 10 == check[0]
+}
+
+/// UPC-E (8 digits with zeros squeezed out) → the 12-digit UPC-A it stands for.
+fn upc_e_to_a(e: &str) -> Option<String> {
+    if e.len() != 8 || !e.bytes().all(|b| b.is_ascii_digit()) || !matches!(&e[0..1], "0" | "1") {
+        return None;
+    }
+    let d = &e[1..7];
+    let mid = match d.as_bytes()[5] {
+        b'0'..=b'2' => format!("{}{}0000{}", &d[0..2], &d[5..6], &d[2..5]),
+        b'3' => format!("{}00000{}", &d[0..3], &d[3..5]),
+        b'4' => format!("{}00000{}", &d[0..4], &d[4..5]),
+        _ => format!("{}0000{}", &d[0..5], &d[5..6]),
+    };
+    Some(format!("{}{}{}", &e[0..1], mid, &e[7..8]))
+}
+
+/// The number printed under a barcode, from text recognition: "8 / 15074 02291 / 5" (UPC-A), "4 006381 333931"
+/// (EAN-13) or "1234 5670" (EAN-8): always in groups, never one long run, which is what dates and lot codes look like.
+/// Other numbers on the pack can sit in between, so the lone first or last digit is looked for up to two runs away.
+/// Only a single valid code counts; two is a guess.
+fn code_from_digits(text: &str) -> Option<String> {
+    let runs: Vec<&str> = text.split(|c: char| !c.is_ascii_digit()).filter(|r| !r.is_empty()).collect();
+    let lone = |ks: &mut dyn Iterator<Item = usize>| ks.take(2).map(|k| runs[k]).find(|r| r.len() == 1);
+    let mut found: Vec<String> = Vec::new();
+    for (i, run) in runs.iter().enumerate() {
+        let Some(next) = runs.get(i + 1).filter(|n| n.len() == run.len() && (4..=6).contains(&run.len())) else { continue };
+        let mid = format!("{run}{next}");
+        let (before, after) = (lone(&mut (0..i).rev()), lone(&mut (i + 2..runs.len())));
+        let code = match (run.len(), before, after) {
+            (4, _, _) => mid,
+            (5, Some(b), Some(a)) => format!("{b}{mid}{a}"),
+            (6, Some(b), _) => format!("{b}{mid}"),
+            _ => continue,
+        };
+        if gtin_ok(&code) && !found.contains(&code) {
+            found.push(code);
+        }
+    }
+    if found.len() == 1 { found.pop() } else { None }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -611,6 +701,63 @@ Protein 25g";
         tries.set(0);
         let n = read_either_way_up(&img, |_| { tries.set(tries.get() + 1); if tries.get() == 1 { Ok(String::new()) } else { Err("no OCR".into()) } });
         assert!(n.unwrap().is_none());
+    }
+
+    #[test]
+    fn check_digits() {
+        for good in ["815074022915", "196633823717", "4006381333931", "96385074", "042100005264"] {
+            assert!(gtin_ok(good), "{good}");
+        }
+        for bad in ["815074022914", "4006381333930", "12345", "", "81507402291x", "123456789012345"] {
+            assert!(!gtin_ok(bad), "{bad}");
+        }
+        assert_eq!(upc_e_to_a("04252614").as_deref(), Some("042100005264"));
+        assert_eq!(upc_e_to_a("01234565").as_deref(), Some("012345000065"));
+        assert_eq!(upc_e_to_a("01234531").as_deref(), Some("012300000451"));
+        assert_eq!(upc_e_to_a("01234147").as_deref(), Some("012340000017"));
+        assert_eq!(upc_e_to_a("21234565"), None);
+    }
+
+    #[test]
+    fn a_barcode_counts_only_when_two_sizes_agree() {
+        let img = image::DynamicImage::new_luma8(2000, 1000);
+        let answers = |list: [Option<&'static str>; 3]| {
+            let n = std::cell::Cell::new(0);
+            agreed(&img, |_| { n.set(n.get() + 1); list[n.get() - 1].map(String::from) })
+        };
+        assert_eq!(answers([Some("A"), Some("B"), Some("C")]), None);
+        assert_eq!(answers([Some("A"), None, None]), None);
+        assert_eq!(answers([Some("A"), Some("B"), Some("A")]).as_deref(), Some("A"));
+        assert_eq!(answers([None, Some("B"), Some("B")]).as_deref(), Some("B"));
+    }
+
+    #[test]
+    fn barcode_digits_read_as_text() {
+        // as Windows text recognition returned them for the owner's photos of a spray can and a tofu box
+        let can = "CHAUDE DU BARBECUE. NE PAS R\u{e9}FRJG\u{e9}RER\r\n8\r\n/ ART. '392843\r\n15074 02291\r\n5\r\n";
+        assert_eq!(code_from_digits(can).as_deref(), Some("815074022915"));
+        let tofu = "ITM. / ART. 9877788\r\n1\r\n96633 82371 7\r\n";
+        assert_eq!(code_from_digits(tofu).as_deref(), Some("196633823717"));
+        assert_eq!(code_from_digits("4 006381 333931").as_deref(), Some("4006381333931"));
+        assert_eq!(code_from_digits("9638 5074").as_deref(), Some("96385074"));
+        // a label's numbers, a wrong check digit, and two different codes are all "not found"
+        let label = "per 1/3 cup (100 g)\r\nCalories 45\r\nSodium 160 mg\r\nPotassium 125 mg\r\n70/0\r\n0 0/0\r\n3\r\ni\r\n11\r\n";
+        assert_eq!(code_from_digits(label), None);
+        assert_eq!(code_from_digits("1 96633 82371 8"), None);
+        assert_eq!(code_from_digits("1 96633 82371 7 / 4 006381 333931"), None);
+        // a date or lot code is one run, even when its check digit happens to fit
+        assert_eq!(code_from_digits("Best before 20261122\r\nLOT 815074022915"), None);
+    }
+
+    #[test]
+    fn a_printed_barcode_is_read_from_a_picture() {
+        use rxing::Writer;
+        let bars = rxing::MultiFormatWriter.encode("4006381333931", &rxing::BarcodeFormat::EAN_13, 600, 200).unwrap();
+        let path = std::env::temp_dir().join(format!("rb-barcode-{}.png", crate::importer::unique_stamp()));
+        image::DynamicImage::from(&bars).to_luma8().save(&path).unwrap();
+        let found = barcode_from_photo(&path);
+        let _ = std::fs::remove_file(&path);
+        assert_eq!(found.unwrap().as_deref(), Some("4006381333931"));
     }
 
     #[cfg(windows)]
