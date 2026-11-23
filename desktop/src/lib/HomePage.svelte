@@ -186,7 +186,8 @@
             {#each view.hit_rates as r (r.id)}
               <li>
                 <span class="caps lab">{r.label}</span>
-                <span class="pct num">{r.pct == null ? '–' : `${r.pct}%`}</span>
+                <!-- no rate yet: the dash is for the eye; the text beside it says why ("No days to judge yet") -->
+                <span class="pct num" aria-hidden={r.pct == null ? 'true' : undefined}>{r.pct == null ? '–' : `${r.pct}%`}</span>
                 <span class="fine">{r.text}</span>
               </li>
             {/each}
