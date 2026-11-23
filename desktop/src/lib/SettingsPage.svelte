@@ -458,7 +458,7 @@
   .btn:disabled { opacity: 0.55; }
   .btn.primary { color: #fff; background: var(--accent); box-shadow: inset 0 -1px 0 rgba(0, 0, 0, 0.15); }
   .btn.primary:hover:not(:disabled) { background: var(--accent-press); }
-  .btn.danger { color: var(--on-accent); background: var(--heart); box-shadow: none; }
+  .btn.danger { color: var(--on-heart); background: var(--heart); box-shadow: none; }
   .btn.danger:hover:not(:disabled) { background: var(--heart); filter: brightness(0.94); }
   .btn.ghost { background: none; box-shadow: none; color: var(--accent-text); }
   .btn.small { height: 28px; padding: 0 12px; font-size: 13px; }
