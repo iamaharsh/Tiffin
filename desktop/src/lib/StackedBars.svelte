@@ -41,7 +41,7 @@
   const scale = (b: EnergyBar) => (b.kcal != null ? b.kcal / macroSum(b) : 1);
 
   let active: number | null = $state(null); // index into logged
-  let keyboard = false;
+  let keyboard = $state(false); // the status line speaks only for the arrow keys, never for every mouse move
   const at = $derived(active != null ? logged[active] : null);
   const row = $derived(active != null ? rowOf(active) : null);
   const said = $derived(row ? `${row.date_text}, ${row.kcal_text}, ${row.macros_text}, target ${row.target_text}` : '');
@@ -54,6 +54,7 @@
     return best;
   }
   function move(e: PointerEvent) {
+    keyboard = false; // the mouse took over: the status line goes quiet until an arrow key
     if (!logged.length) return;
     const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
     active = nearest(x.invert(e.clientX - r.left + LEFT));
@@ -64,6 +65,7 @@
     const next = e.key === 'ArrowLeft' ? Math.max(0, (active ?? last) - 1) : e.key === 'ArrowRight' ? Math.min(last, (active ?? last) + 1) : e.key === 'Home' ? 0 : e.key === 'End' ? last : null;
     if (next == null) return;
     e.preventDefault();
+    keyboard = true; // arrow keys after a click still speak
     active = next;
   }
 </script>
@@ -134,11 +136,11 @@
       style:bottom="{BOTTOM}px"
       onpointermove={move}
       onpointerleave={() => { if (!keyboard) active = null; }}
-      onfocus={() => { keyboard = true; active ??= logged.length - 1; }}
+      onfocus={(e) => { keyboard = e.currentTarget.matches(':focus-visible'); active ??= logged.length - 1; }}
       onblur={() => { keyboard = false; active = null; }}
       onkeydown={keys}
     ></div>
-    <span class="sr" role="status">{said}</span>
+    <span class="sr" role="status">{keyboard ? said : ''}</span>
     {#if at && row}
       {@const py = Math.min(Math.max(y(top(at)), 56), height - BOTTOM - 56)}
       <div class="tip fine" style:top="{py}px" style:left={side === 'right' ? `${x(at.day) + 16}px` : undefined} style:right={side === 'left' ? `${width - x(at.day) + 16}px` : undefined}>

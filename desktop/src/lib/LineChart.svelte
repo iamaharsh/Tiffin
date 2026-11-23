@@ -44,7 +44,7 @@
   const trendPath = $derived(trendPoints.length > 1 ? trendPoints.map((p, i) => `${i ? 'L' : 'M'}${x(p.day)},${y(p.trend as number)}`).join(' ') : '');
 
   let active: number | null = $state(null); // index into points
-  let keyboard = false;
+  let keyboard = $state(false); // the status line speaks only for the arrow keys, never for every mouse move
   const at = $derived(active != null ? points[active] : null);
   const said = $derived(active != null && table[active] ? [table[active].date_text, rawHeading == null ? null : table[active].raw_text, `${trendHeading.toLowerCase()} ${table[active].trend_text}`].filter((s) => s != null).join(', ') : '');
   const side = $derived(at != null && x(at.day) > width / 2 ? 'left' : 'right');
@@ -55,6 +55,7 @@
     return best;
   }
   function move(e: PointerEvent) {
+    keyboard = false; // the mouse took over: the status line goes quiet until an arrow key
     if (!points.length) return;
     const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
     active = nearest(x.invert(e.clientX - r.left + LEFT)); // the hit area starts at LEFT, the scale at 0
@@ -65,6 +66,7 @@
     const next = e.key === 'ArrowLeft' ? Math.max(0, (active ?? last) - 1) : e.key === 'ArrowRight' ? Math.min(last, (active ?? last) + 1) : e.key === 'Home' ? 0 : e.key === 'End' ? last : null;
     if (next == null) return;
     e.preventDefault();
+    keyboard = true; // arrow keys after a click still speak
     active = next;
   }
 </script>
@@ -118,11 +120,11 @@
       style:bottom="{BOTTOM}px"
       onpointermove={move}
       onpointerleave={() => { if (!keyboard) active = null; }}
-      onfocus={() => { keyboard = true; active ??= points.length - 1; }}
+      onfocus={(e) => { keyboard = e.currentTarget.matches(':focus-visible'); active ??= points.length - 1; }}
       onblur={() => { keyboard = false; active = null; }}
       onkeydown={keys}
     ></div>
-    <span class="sr" role="status">{said}</span>
+    <span class="sr" role="status">{keyboard ? said : ''}</span>
     {#if at && table[active as number]}
       {@const row = table[active as number]}
       {@const py = Math.min(Math.max(y(at.raw ?? at.trend ?? yMin), 48), height - BOTTOM - 48)}
