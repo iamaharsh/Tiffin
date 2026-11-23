@@ -91,22 +91,27 @@
           {#if r.split_note}<p class="fine quiet">{r.split_note}</p>{/if}
         </section>
 
-        <section aria-labelledby="burned-h">
-          <h2 class="caps" id="burned-h">Calories Burned</h2>
-          {#if r.burned.length}
-            <dl class="sum">
-              {#each r.burned as row (row.label)}
-                <div class:total={row.total}><dt>{row.label}</dt><dd class="num">{row.value_text}</dd></div>
-              {/each}
-            </dl>
-          {/if}
-          {#if r.burned_note}<p class="fine quiet">{r.burned_note}</p>{/if}
+        <!-- one column, two sections: Remaining is its own region, not a heading inside Burned -->
+        <div>
+          <section aria-labelledby="burned-h">
+            <h2 class="caps" id="burned-h">Calories Burned</h2>
+            {#if r.burned.length}
+              <dl class="sum">
+                {#each r.burned as row (row.label)}
+                  <div class:total={row.total}><dt>{row.label}</dt><dd class="num">{row.value_text}</dd></div>
+                {/each}
+              </dl>
+            {/if}
+            {#if r.burned_note}<p class="fine quiet">{r.burned_note}</p>{/if}
+          </section>
 
-          <h2 class="caps" id="left-h">Remaining</h2>
-          <p class="left" class:over={r.remaining_over}>{r.remaining_text}</p>
-          {#if r.remaining_note}<p class="fine quiet">{r.remaining_note}</p>{/if}
-          {#if !r.remaining_known}<button type="button" class="btn ghost inline" onclick={() => ongoto('targets')}>Set Your Targets</button>{/if}
-        </section>
+          <section aria-labelledby="left-h">
+            <h2 class="caps" id="left-h">Remaining</h2>
+            <p class="left" class:over={r.remaining_over}>{r.remaining_text}</p>
+            {#if r.remaining_note}<p class="fine quiet">{r.remaining_note}</p>{/if}
+            {#if !r.remaining_known}<button type="button" class="btn ghost inline" onclick={() => ongoto('targets')}>Set Your Targets</button>{/if}
+          </section>
+        </div>
       </div>
 
       <section aria-labelledby="macros-h">
@@ -150,7 +155,6 @@
   h1 { margin: 0 8px 0 4px; font: 700 24px var(--font-display); letter-spacing: -0.018em; color: var(--reports-ink); }
   section { margin-top: 32px; }
   h2.caps { margin: 0 0 16px; font-size: 14.5px; color: var(--ink); }
-  h2.caps:not(:first-child) { margin-top: 32px; }
   p { margin: 0; }
   .lab { font-size: 13px; color: var(--ink-2); }
 
