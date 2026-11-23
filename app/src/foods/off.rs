@@ -392,7 +392,7 @@ pub fn as_my_food(f: &OnlineFood) -> (MyFood, bool) {
     } else {
         ("100 g".to_string(), 100.0)
     };
-    let food = MyFood { name, serving, serving_g, per_serving: f.per100.scaled(serving_g / 100.0), source: format!("Open Food Facts, product {}", f.code), ..Default::default() };
+    let food = MyFood { name, serving, serving_g, per_serving: f.per100.scaled(serving_g / 100.0), source: format!("Open Food Facts, product {}", f.code), barcode: if gtin_ok(f.code.trim()) { f.code.trim().to_string() } else { String::new() }, ..Default::default() };
     (food, f.per100.calories.is_some() && !f.suspect)
 }
 
@@ -717,6 +717,9 @@ mod tests {
         let mut no_kcal = product("1", "Mystery");
         no_kcal.per100.calories = None;
         assert!(!as_my_food(&no_kcal).1);
+        // the product's barcode goes with it, so scanning it again finds the saved food; a code that isn't one is left out
+        assert_eq!(as_my_food(&product("196633823717", "Tofu")).0.barcode, "196633823717");
+        assert_eq!(as_my_food(&product("0123", "Greek Yogurt")).0.barcode, "");
         let mut odd = product("2", "Odd");
         odd.suspect = true;
         assert!(!as_my_food(&odd).1);

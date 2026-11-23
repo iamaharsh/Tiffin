@@ -1544,6 +1544,23 @@ mod tests {
     }
 
     #[test]
+    fn a_format_2_library_upgrades_to_3_with_its_foods_unchanged() {
+        let d = tdir("f2to3");
+        // this build's own version: only the format can trigger the upgrade
+        let f2 = format!(r#"{{"format": {}, "app_version": "{}", "my_foods": [{{"id": 4, "name": "Soy milk", "serving": "1 cup", "serving_g": 250, "serving_ml": 250, "per_serving": {{"calories": 100, "protein_g": 7}}, "source": "Photo of the label"}}]}}"#, LIBRARY_FORMAT - 1, APP_VERSION);
+        fs::write(main_of(&d), f2).unwrap();
+        let mut st = Store::new(d.clone(), false);
+        let LoadOutcome::Loaded { lib } = st.load() else { panic!("expected Loaded") };
+        assert_eq!(lib.format, LIBRARY_FORMAT);
+        assert!(st.snapshots().iter().any(|s| s.reason.starts_with("before update from")), "the older-format file is kept first");
+        let on_disk: Library = serde_json::from_str(&fs::read_to_string(main_of(&d)).unwrap()).unwrap();
+        let f = &on_disk.my_foods[0];
+        assert_eq!((on_disk.format, f.id, f.name.as_str(), f.serving_g, f.serving_ml, f.barcode.as_str()), (LIBRARY_FORMAT, 4, "Soy milk", 250.0, 250.0, ""));
+        assert_eq!((f.per_serving.calories, f.per_serving.protein_g, f.per_serving.fat_g), (Some(100.0), Some(7.0), None));
+        let _ = fs::remove_dir_all(&d);
+    }
+
+    #[test]
     fn update_snapshot_is_taken_once() {
         let d = tdir("once");
         fs::write(main_of(&d), FORMAT1).unwrap();

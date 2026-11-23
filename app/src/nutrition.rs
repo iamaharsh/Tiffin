@@ -1053,9 +1053,18 @@ fn my_food_slot(lib: &Library, f: &MyFood) -> Option<usize> {
 /// Renaming keeps the old name in the aliases, so diary history (`FoodRef::MyFood` holds the name) and recipes written with it still find the food.
 pub fn save_my_food(lib: &mut Library, mut f: MyFood) {
     f.modified = now_secs();
+    // only a code a scan can find again is kept (the form can't show a barcode problem, so a bad one is dropped, not refused)
+    f.barcode = f.barcode.trim().to_string();
+    if !crate::foods::off::gtin_ok(&f.barcode) {
+        f.barcode.clear();
+    }
     match my_food_slot(lib, &f) {
         Some(i) => {
             f.id = lib.my_foods[i].id;
+            // a replacement that brings no barcode (an inbox file, say) keeps the one the food had
+            if f.barcode.is_empty() {
+                f.barcode = lib.my_foods[i].barcode.clone();
+            }
             let old = lib.my_foods[i].name.trim();
             if !old.is_empty() && !old.eq_ignore_ascii_case(f.name.trim()) && !f.aliases.split(',').any(|a| a.trim().eq_ignore_ascii_case(old)) {
                 let kept = f.aliases.trim().trim_end_matches(',');
@@ -1380,6 +1389,22 @@ salt and pepper to taste", false)).is_some(), "a small amount is not a skipped l
         assert_eq!(recipe_grams(&r("200 g chicken breast
 3 widgets", false)), None, "a skipped line");
         assert_eq!(recipe_grams(&r("3 widgets", false)), None, "nothing counted");
+    }
+
+    #[test]
+    fn a_saved_food_keeps_only_a_real_barcode() {
+        // odd names: save_my_food sets the estimator's global My Foods, which other tests share
+        let mut lib = Library::default();
+        save_my_food(&mut lib, MyFood { name: "Zqx tofu".into(), serving_g: 85.0, barcode: " 196633823717 ".into(), ..Default::default() });
+        assert_eq!(lib.my_foods[0].barcode, "196633823717");
+        // a replacement by name with no barcode (an inbox file) keeps it
+        save_my_food(&mut lib, MyFood { name: "zqx TOFU".into(), serving_g: 90.0, ..Default::default() });
+        assert_eq!((lib.my_foods.len(), lib.my_foods[0].serving_g, lib.my_foods[0].barcode.as_str()), (1, 90.0, "196633823717"));
+        // digits that don't add up, or a UPC-E nobody expanded, are dropped rather than blocking the save
+        for bad in ["196633823718", "04252614", "tofu"] {
+            save_my_food(&mut lib, MyFood { name: "Zqx bar".into(), serving_g: 60.0, barcode: bad.into(), ..Default::default() });
+            assert_eq!(lib.my_foods.iter().find(|f| f.name == "Zqx bar").unwrap().barcode, "", "{bad}");
+        }
     }
 
     #[test]
