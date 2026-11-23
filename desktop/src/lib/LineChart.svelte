@@ -96,7 +96,8 @@
       {/each}
       {#if goal != null}
         <line class="goal" x1={LEFT} x2={width - RIGHT} y1={y(goal)} y2={y(goal)} stroke-dasharray="4 4" />
-        {#if goalText}<text class="tick num" x={width - RIGHT} y={y(goal) - 8} text-anchor="end">{goalText}</text>{/if}
+        <!-- a goal line at the very top keeps its label under it, inside the chart -->
+        {#if goalText}<text class="tick num" x={width - RIGHT} y={y(goal) - TOP < 16 ? y(goal) + 16 : y(goal) - 8} text-anchor="end">{goalText}</text>{/if}
       {/if}
       {#if trendPath}<path class="trend" d={trendPath} fill="none" />{/if}
       {#each dots as p (p.day)}

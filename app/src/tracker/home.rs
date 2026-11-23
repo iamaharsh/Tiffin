@@ -161,9 +161,18 @@ fn weight_chart(j: &mut Journal, start: i32, range: BodyRange, today: &str, toda
     let conv = |kg: f64| goals::in_unit(kg, unit);
     let points: Vec<Point> = w.points.iter().map(|&(day, ch)| Point { day, raw: None, trend: Some(conv(ch)) }).collect();
     let goal = w.goal_change.map(conv);
-    let shown: Vec<f64> = points.iter().filter_map(|p| p.trend).chain(goal).chain([0.0]).collect();
-    let (lo, hi) = shown.iter().fold((f64::INFINITY, f64::NEG_INFINITY), |(lo, hi), v| (lo.min(*v), hi.max(*v)));
+    let span = |vs: &[f64]| vs.iter().fold((f64::INFINITY, f64::NEG_INFINITY), |(lo, hi), v| (lo.min(*v), hi.max(*v)));
+    let data: Vec<f64> = points.iter().filter_map(|p| p.trend).chain([0.0]).collect();
+    let (dlo, dhi) = span(&data);
+    // a far goal would squash the weigh-ins into a flat line: it stays in the scale only while they fill a fifth of the height
+    let far = goal.filter(|g| (dhi.max(*g) - dlo.min(*g)) > 5.0 * (dhi - dlo).max(1.0));
+    let (lo, hi) = if far.is_some() { (dlo, dhi) } else { span(&data.iter().copied().chain(goal).collect::<Vec<_>>()) };
     let pad = 0.5_f64.max(0.05 * (hi - lo));
+    // off the scale, the goal line sits on the edge it lies beyond (clear of the 0 line and the weigh-ins), and its label points the way
+    let gap = pad.max(0.15 * (hi - lo));
+    let goal = goal.map(|g| if far.is_some() { if g < lo { lo - gap } else { hi + gap } } else { g });
+    let (y_min, y_max) = (goal.map_or(lo - pad, |g| g.min(lo - pad)), goal.map_or(hi + pad, |g| g.max(hi + pad)));
+    let arrow = far.map_or("", |g| if g < dlo { " \u{2193}" } else { " \u{2191}" });
     let word = body::mass_word(unit);
     let name = body::range_name(range);
     let change = w.change_kg.map(|c| change_text(c, unit));
@@ -178,10 +187,10 @@ fn weight_chart(j: &mut Journal, start: i32, range: BodyRange, today: &str, toda
         points,
         x_min: start,
         x_max: today_n,
-        y_min: lo - pad,
-        y_max: hi + pad,
+        y_min,
+        y_max,
         goal,
-        goal_text: w.goal_change.map(|g| format!("Goal {}", change_text(g, unit))),
+        goal_text: w.goal_change.map(|g| format!("Goal {}{arrow}", change_text(g, unit))),
         unit_text: word,
         label,
         table,
@@ -325,6 +334,30 @@ mod tests {
         assert!(v.weight.goal.unwrap() < v.weight.points[2].trend.unwrap() && v.weight.y_min < v.weight.goal.unwrap() && v.weight.y_max >= 0.0, "the goal line and 0 are inside the y range");
         assert_eq!(v.weight.goal_text.as_deref(), Some("Goal \u{2212}5 kg"));
         assert_eq!(v.recent[0].kind, "weight");
+        let _ = fs::remove_dir_all(&d);
+    }
+
+    #[test]
+    fn a_far_goal_sits_on_the_edge_instead_of_flattening_the_line() {
+        let d = tdir("fargoal");
+        let mut j = Journal::open(d.clone());
+        j.profile_mut().unwrap().goal_weight_kg = Some(60.0);
+        for (day, kg) in [("2026-11-10", 80.0), ("2026-11-15", 80.2), ("2026-11-20", 80.4)] {
+            body::set_value(&mut j, day, "2026-11-20", "weight", kg, 1).unwrap();
+        }
+        let v = home_view(&mut j, "2026-11-20", BodyRange::M1, vec![], &[], &[]).unwrap();
+        let w = &v.weight;
+        assert!(w.y_min > -3.0, "the scale fits the weigh-ins, not the -20 kg goal: {}", w.y_min);
+        assert_eq!(w.goal, Some(w.y_min), "the goal line sits on the bottom edge");
+        assert_eq!(w.goal_text.as_deref(), Some("Goal \u{2212}20 kg \u{2193}"));
+        let data: Vec<f64> = w.points.iter().filter_map(|p| p.trend).chain([0.0]).collect();
+        let span = data.iter().cloned().fold(f64::NEG_INFINITY, f64::max) - data.iter().cloned().fold(f64::INFINITY, f64::min);
+        assert!(data.iter().all(|t| t - w.goal.unwrap() >= 0.15 * span - 1e-9), "clear of the weigh-ins and the 0 line");
+        // a far goal above (gaining) goes on the top edge, pointing up
+        j.profile_mut().unwrap().goal_weight_kg = Some(100.0);
+        let w = home_view(&mut j, "2026-11-20", BodyRange::M1, vec![], &[], &[]).unwrap().weight;
+        assert_eq!(w.goal, Some(w.y_max));
+        assert!(w.goal_text.as_deref().is_some_and(|t| t.ends_with(" \u{2191}")), "{:?}", w.goal_text);
         let _ = fs::remove_dir_all(&d);
     }
 
