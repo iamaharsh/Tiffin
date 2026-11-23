@@ -113,17 +113,23 @@
 
   // Long-press to drag: a press held 500 ms without moving lifts the tab, and it follows the pointer until let go. A press
   // that moves first, or is let go sooner, is an ordinary click. Esc puts everything back.
-  const HOLD_MS = 500, SLOP = 6;
+  // a hand on a mouse drifts a few pixels in half a second; a press that wanders under SLOP is still a hold (and still a click)
+  const HOLD_MS = 500, SLOP = 10;
   let press: { id: Section; x: number; y: number; timer: number } | null = null;
   let dragging: Section | null = $state(null);
+  /** the tab being held, before it lifts: it darkens over HOLD_MS, so the hold shows that something is coming */
+  let holding: Section | null = $state(null);
   let swallowClick = false;
   function down(id: Section, e: PointerEvent) {
     if (e.button !== 0) return;
     swallowClick = false;
     const el = e.currentTarget as HTMLElement;
     const pointer = e.pointerId;
+    holding = id;
+    if (press) clearTimeout(press.timer); // a second press never leaves the first one's timer running
     press = { id, x: e.clientX, y: e.clientY, timer: window.setTimeout(() => {
       if (!press) return;
+      holding = null;
       dragging = press.id;
       preview = [...order];
       el.setPointerCapture(pointer);
@@ -153,6 +159,7 @@
       const next = preview, id = dragging;
       if (press) clearTimeout(press.timer);
       press = null;
+      holding = null;
       dragging = null;
       // the click that may follow this release isn't a choice; released over another row, no click comes, so don't wait for one
       swallowClick = true;
@@ -166,6 +173,7 @@
   function cancelPress() {
     if (press) clearTimeout(press.timer);
     press = null;
+    holding = null;
     dragging = null;
     preview = null;
   }
@@ -191,7 +199,7 @@
     {#each shown as id (id)}
       {@const m = meta.get(id)}
       {#if m}
-        <li data-tab={id} class:lifted={dragging === id} class:menu-open={tabMenu?.id === id}>
+        <li data-tab={id} class:lifted={dragging === id} class:holding={holding === id} class:menu-open={tabMenu?.id === id}>
           <button
             class="row"
             class:sel={section === id}
@@ -348,7 +356,11 @@
   .dots:hover { background: var(--rule-strong); color: var(--ink); }
   .dots :global(svg) { stroke-width: 2.4; }
   .sections.dragging .row { cursor: grabbing; }
-  .sections li.lifted .row { background: var(--card); box-shadow: var(--shadow-float); }
+  /* held: the row darkens over the hold time (its edges stay put, so a press near the side is never lost); lifted: bigger,
+     outlined and floating, so it never looks like the selected tab */
+  .sections li.holding .row { background: var(--rule-strong); transition: background-color 500ms linear; }
+  .sections li.lifted { z-index: 1; }
+  .sections li.lifted .row { background: var(--card); box-shadow: var(--shadow-float), 0 0 0 2px var(--accent); transform: scale(1.04); transition: transform 140ms var(--ease-out); }
   .sections.dragging .dots { opacity: 0; }
   /* no hover on a touch screen: the button is always there to find */
   @media (hover: none) { .dots { opacity: 1; } }
