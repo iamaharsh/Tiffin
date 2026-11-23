@@ -270,5 +270,5 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5
 **Source phase:** 02.1
 **Deferred at:** 2026-11-17 during /gsd-verify-work 02.1 session completion
 **Follow-ups:**
-- [ ] Rust unit test for the `BAD_SIGNATURE` refusal mapping in `desktop/src-tauri/src/update.rs` (none exists today)
+- [x] Rust unit test for the `BAD_SIGNATURE` refusal mapping in `desktop/src-tauri/src/update.rs` (runs in the release workflow on MSVC; the local windows-gnu toolchain cannot load it)
 - [ ] Test 3: real wrong-key refusal run with a throw-away-key build (deferred 2026-11-17)
