@@ -372,7 +372,7 @@
       {:else if trimmed}
         <div class="empty">
           <h2>No foods match “{trimmed}”</h2>
-          <p>Check the spelling, try a shorter word, or press Search Online for packaged foods. You can also add it yourself.</p>
+          <p>Check the spelling, try a shorter word, or press Search Online for packaged foods. Still nothing? Scan its barcode, or add it yourself from its label or by hand.</p>
           {#if onadd}<button type="button" class="add ghost" onclick={() => onadd(trimmed)}>Add “{trimmed}” as a Food</button>{/if}
         </div>
       {:else}
