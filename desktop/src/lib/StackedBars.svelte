@@ -170,7 +170,7 @@
   .unknown { fill: var(--rule-strong); }
   .dim { opacity: 0.45; }
   .target { stroke: var(--ink-2); stroke-width: 2; stroke-dasharray: 3 2; }
-  .hit { position: absolute; border-radius: 4px; touch-action: none; }
+  .hit { position: absolute; border-radius: 4px; touch-action: pan-y; } /* a vertical swipe scrolls the page; a sideways one picks a day */
   .tip {
     position: absolute;
     display: flex;

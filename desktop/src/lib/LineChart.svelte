@@ -145,7 +145,7 @@
   .trend { stroke: var(--body-ink); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
   .dot { fill: var(--ink-3); }
   .tick { fill: var(--ink-3); font-size: 13px; }
-  .hit { position: absolute; border-radius: 4px; touch-action: none; }
+  .hit { position: absolute; border-radius: 4px; touch-action: pan-y; } /* a vertical swipe scrolls the page; a sideways one picks a day */
   .tip {
     position: absolute;
     display: flex;
