@@ -124,13 +124,17 @@
     status = { text: 'Reading the barcode…', warn: false };
     const before = q; // reading can take seconds: typing in the meantime wins
     try {
-      const code = await api.barcodePhoto(file);
+      const read = await api.barcodePhoto(file);
       if (q !== before) return;
-      if (code) {
-        q = code;
-        await search(code);
+      if (read) {
+        q = read;
+        await search(read);
         // what to do next is the list's or the empty state's to say; the line only says what was read
-        if (q === code && !failure) status = { text: rows.length ? `Read barcode ${code}. Pick it below to add it.` : `Read barcode ${code}.`, warn: false };
+        if (q === read && !failure) status = { text: rows.length ? `Read barcode ${read}. Pick it below to add it.` : `Read barcode ${read}.`, warn: false };
+        // not saved here and the digits add up (the crate's `code`): look it up online at once, as pressing Search Online
+        // would; no contact email yet opens the email prompt, which carries on with the lookup once saved
+        // the scan button stays busy until the lookup ends, so a second scan never starts one that can't run
+        if (q === read && !failure && !rows.length && barcode && code) await searchOnline();
       } else {
         // an earlier barcode and its "no saved product" answer would contradict this, so they go; words typed by hand stay
         if (barcode) {
@@ -185,7 +189,7 @@
       default: return null;
     }
   }
-  /** The only place that talks to Open Food Facts: the button and Ctrl+Enter, never typing. */
+  /** The only place that talks to Open Food Facts: the button, Ctrl+Enter and a scanned barcode not saved here, never typing. */
   async function searchOnline() {
     // the crate says when a query is long enough to send; the page counts no letters
     if (!canOnline) return;
