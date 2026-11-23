@@ -70,7 +70,12 @@ pub fn pick_folder(docs: &Path, old: &str, new: &str) -> PathBuf {
     }
 }
 
-pub fn backups_dir() -> PathBuf {
+/// Where backups go for the library in `data`. A test copy (`--data-dir`) keeps its own inside its data folder, so it
+/// never writes, restores from or strips the diary out of the owner's backups in Documents.
+pub fn backups_dir(data: &Path) -> PathBuf {
+    if data != data_dir() {
+        return data.join("Backups");
+    }
     pick_folder(&documents_dir(), MOVED_FOLDERS[0].1, MOVED_FOLDERS[0].2)
 }
 
@@ -832,9 +837,9 @@ pub fn parse_backup(t: &str) -> Result<BackupFile, String> {
 }
 
 /// The backups folder under both names (backups made before the rename still count while the old folder exists), then the extra folders.
-pub fn backup_dirs(extra: &[PathBuf]) -> Vec<PathBuf> {
+pub fn backup_dirs(data: &Path, extra: &[PathBuf]) -> Vec<PathBuf> {
     let docs = documents_dir();
-    let mut dirs = vec![docs.join(MOVED_FOLDERS[0].2), docs.join(MOVED_FOLDERS[0].1)];
+    let mut dirs = if data != data_dir() { vec![backups_dir(data)] } else { vec![docs.join(MOVED_FOLDERS[0].2), docs.join(MOVED_FOLDERS[0].1)] };
     for d in extra {
         if !dirs.contains(d) {
             dirs.push(d.clone());
@@ -849,9 +854,9 @@ fn backup_files(dirs: &[PathBuf]) -> Vec<PathBuf> {
 }
 
 /// Every backup in the backups folder and the extra folders: path, created, recipe count, and whether it has a diary.
-pub fn list_backups(extra: &[PathBuf]) -> Vec<(PathBuf, u64, usize, bool)> {
+pub fn list_backups(data: &Path, extra: &[PathBuf]) -> Vec<(PathBuf, u64, usize, bool)> {
     let mut out = vec![];
-    for p in backup_files(&backup_dirs(extra)) {
+    for p in backup_files(&backup_dirs(data, extra)) {
         if let Ok(b) = read_backup(&p) {
             out.push((p, b.created, b.library.recipes.len(), b.journal.is_some()));
         }
@@ -1065,7 +1070,7 @@ mod tests {
         assert_ne!(a, b);
         assert_eq!(read_backup(&a).unwrap().library.recipes.len(), 1);
         assert_eq!(read_backup(&b).unwrap().library.recipes.len(), 2);
-        assert!(!list_backups(&[dir.clone()]).is_empty());
+        assert!(!list_backups(&data_dir(), &[dir.clone()]).is_empty());
         assert!(parse_backup("{}").is_err() && parse_backup(&fs::read_to_string(&a).unwrap()).unwrap().journal.is_none());
         let _ = fs::remove_dir_all(&dir);
     }
@@ -1147,8 +1152,22 @@ mod tests {
         assert!(p.file_name().unwrap().to_string_lossy().starts_with("Tiffin backup "));
         let old = d.join("Recipe Box backup 2026-01-01-10-00.recipebox");
         fs::rename(&p, &old).unwrap();
-        assert!(list_backups(&[d.clone()]).iter().any(|b| b.0 == old));
+        assert!(list_backups(&data_dir(), &[d.clone()]).iter().any(|b| b.0 == old));
         assert_eq!(read_backup(&old).unwrap().library.recipes.len(), 1);
+        let _ = fs::remove_dir_all(&d);
+    }
+
+    #[test]
+    fn a_test_copy_keeps_its_backups_out_of_documents() {
+        let d = tdir("ownbk");
+        let docs = documents_dir();
+        assert_eq!(backups_dir(&d), d.join("Backups"));
+        let sync = d.join("sync");
+        let dirs = backup_dirs(&d, &[sync.clone()]);
+        assert_eq!(dirs, vec![d.join("Backups"), sync]);
+        assert!(dirs.iter().all(|x| !x.starts_with(&docs)));
+        // the real data folder still uses Documents
+        assert!(backups_dir(&data_dir()).starts_with(&docs));
         let _ = fs::remove_dir_all(&d);
     }
 
