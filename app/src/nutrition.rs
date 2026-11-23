@@ -1061,10 +1061,6 @@ pub fn save_my_food(lib: &mut Library, mut f: MyFood) {
     match my_food_slot(lib, &f) {
         Some(i) => {
             f.id = lib.my_foods[i].id;
-            // a replacement that brings no barcode (an inbox file, say) keeps the one the food had
-            if f.barcode.is_empty() {
-                f.barcode = lib.my_foods[i].barcode.clone();
-            }
             let old = lib.my_foods[i].name.trim();
             if !old.is_empty() && !old.eq_ignore_ascii_case(f.name.trim()) && !f.aliases.split(',').any(|a| a.trim().eq_ignore_ascii_case(old)) {
                 let kept = f.aliases.trim().trim_end_matches(',');
@@ -1079,6 +1075,24 @@ pub fn save_my_food(lib: &mut Library, mut f: MyFood) {
     }
     lib.my_foods.sort_by_key(|x| x.name.to_lowercase());
     refresh_estimates(lib);
+}
+
+/// A food from a file (the inbox): saved like the form saves it, except that a file bringing no barcode keeps the one
+/// the food had (the form sends an empty barcode to remove it; a file just doesn't know).
+pub fn save_my_food_from_file(lib: &mut Library, mut f: MyFood) {
+    if f.barcode.trim().is_empty() {
+        if let Some(i) = my_food_slot(lib, &f) {
+            f.barcode = lib.my_foods[i].barcode.clone();
+        }
+    }
+    save_my_food(lib, f);
+}
+
+/// Tests that set the estimator's global My Foods (directly or through `save_my_food`) take turns, or one reads another's list.
+#[cfg(test)]
+pub(crate) fn my_foods_test_lock() -> std::sync::MutexGuard<'static, ()> {
+    static LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());
+    LOCK.lock().unwrap_or_else(|e| e.into_inner())
 }
 
 #[cfg(test)]
@@ -1255,6 +1269,7 @@ mod tests {
 
     #[test]
     fn my_foods_come_first() {
+        let _turn = my_foods_test_lock();
         let mine = MyFood {
             name: "Gold Standard Whey".into(),
             aliases: "test whey blend".into(),
@@ -1393,13 +1408,18 @@ salt and pepper to taste", false)).is_some(), "a small amount is not a skipped l
 
     #[test]
     fn a_saved_food_keeps_only_a_real_barcode() {
+        let _turn = my_foods_test_lock();
         // odd names: save_my_food sets the estimator's global My Foods, which other tests share
         let mut lib = Library::default();
         save_my_food(&mut lib, MyFood { name: "Zqx tofu".into(), serving_g: 85.0, barcode: " 196633823717 ".into(), ..Default::default() });
         assert_eq!(lib.my_foods[0].barcode, "196633823717");
-        // a replacement by name with no barcode (an inbox file) keeps it
-        save_my_food(&mut lib, MyFood { name: "zqx TOFU".into(), serving_g: 90.0, ..Default::default() });
+        // a replacement by name from a file with no barcode keeps it
+        save_my_food_from_file(&mut lib, MyFood { name: "zqx TOFU".into(), serving_g: 90.0, ..Default::default() });
         assert_eq!((lib.my_foods.len(), lib.my_foods[0].serving_g, lib.my_foods[0].barcode.as_str()), (1, 90.0, "196633823717"));
+        // the form saving it with an empty barcode removes it
+        let id = lib.my_foods[0].id;
+        save_my_food(&mut lib, MyFood { id, name: "Zqx tofu".into(), serving_g: 90.0, ..Default::default() });
+        assert_eq!(lib.my_foods[0].barcode, "");
         // digits that don't add up, or a UPC-E nobody expanded, are dropped rather than blocking the save
         for bad in ["196633823718", "04252614", "tofu"] {
             save_my_food(&mut lib, MyFood { name: "Zqx bar".into(), serving_g: 60.0, barcode: bad.into(), ..Default::default() });
@@ -1409,6 +1429,7 @@ salt and pepper to taste", false)).is_some(), "a small amount is not a skipped l
 
     #[test]
     fn renaming_a_my_food_keeps_the_old_name_as_an_alias() {
+        let _turn = my_foods_test_lock();
         // odd names: save_my_food sets the estimator's global My Foods, which other tests share
         let mut lib = Library::default();
         save_my_food(&mut lib, MyFood { name: "Zxq whey".into(), serving_g: 31.0, ..Default::default() });

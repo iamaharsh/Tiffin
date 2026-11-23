@@ -148,7 +148,7 @@ export type SettingsInfo = {
 export type DataSource = { name: string; used_for: string; licence: string; credit: string; link: string };
 export type SettingsChange = Partial<{ sync_folder: string; auto_sync: boolean; device_name: string; tracker_service: string; tracker_folder: string; tracker_auto_send: boolean }>;
 export type SavedVersion = { path: string; when: string; recipes: number; reason: string; favorites: number; has_diary: boolean };
-export type MyFood = { id: number; name: string; aliases: string; serving: string; serving_g: number; serving_ml: number; per_serving: Nutrients; piece: string; piece_g: number; source: string; modified: number };
+export type MyFood = { id: number; name: string; aliases: string; serving: string; serving_g: number; serving_ml: number; per_serving: Nutrients; piece: string; piece_g: number; source: string; barcode: string; modified: number };
 export const settingsInfo = () => invoke<SettingsInfo>('settings_info');
 export const setSettings = (change: SettingsChange) => invoke<void>('set_settings', { change });
 export const syncNow = () => invoke<string>('sync_now');
@@ -170,7 +170,7 @@ export const sendAllToTracker = () => invoke<string>('send_all_to_tracker');
 export const setupInbox = () => invoke<string>('setup_inbox');
 export const openFolder = (which: 'inbox' | 'backups' | 'tracker') => invoke<void>('open_folder', { which });
 /** A new, empty food: numbers are 0 only because the type needs a number; the form shows them as blank boxes. */
-export const blankFood = (name = ''): MyFood => ({ id: 0, name, aliases: '', serving: '', serving_g: 0, serving_ml: 0, per_serving: {}, piece: '', piece_g: 0, source: '', modified: 0 });
+export const blankFood = (name = ''): MyFood => ({ id: 0, name, aliases: '', serving: '', serving_g: 0, serving_ml: 0, per_serving: {}, piece: '', piece_g: 0, source: '', barcode: '', modified: 0 });
 export const myFoods = () => invoke<MyFood[]>('my_foods');
 export const saveMyFood = (food: MyFood) => invoke<void>('save_my_food', { food });
 export const deleteMyFood = (id: number) => invoke<void>('delete_my_food', { id });
@@ -201,8 +201,8 @@ export type FoodDetail = { key: string; name: string; brand: string; tag: FoodTa
 export type Amount = { amount: number | null; grams: number | null; nutrients: Nutrients };
 export type FoodPreview = { per100: Nutrients | null; heavy: boolean; dense: boolean; problem: { field: string; message: string } | null };
 /** `online_ready` is the crate's rule for when Search Online may be pressed. */
-/** `barcode`: the query is a barcode's digits. */
-export type FoodResults = { rows: FoodRow[]; online_ready: boolean; barcode: boolean };
+/** `barcode`: the query is a barcode's digits; `code`: the barcode to look up or keep (a UPC-E as its UPC-A), null when they don't add up. */
+export type FoodResults = { rows: FoodRow[]; online_ready: boolean; barcode: boolean; code: string | null };
 /** Local search on every keystroke; never reaches the network. */
 export const searchFoods = (q: string) => invoke<FoodResults>('search_foods', { q });
 export const foodDetail = (key: string, us: boolean) => invoke<FoodDetail>('food_detail', { key, us });
@@ -263,7 +263,7 @@ export const diaryDay = (day: string, today: string) => invoke<DayView>('diary_d
 /** A crate message ready to sit inside a sentence: its final period dropped so the line never ends a clause with "..". */
 export const reason = (e: unknown) => String(e).replace(/\.+$/, '');
 export const logFood = (day: string, today: string, slot: MealType, key: string, amount: number, unit: string) => invoke<Logged>('log_food', { day, today, slot, key, amount, unit });
-export type DiaryFoods = { planned: FoodRow[]; recent: FoodRow[]; frequent: FoodRow[]; rows: FoodRow[]; online_ready: boolean; barcode: boolean };
+export type DiaryFoods = { planned: FoodRow[]; recent: FoodRow[]; frequent: FoodRow[]; rows: FoodRow[]; online_ready: boolean; barcode: boolean; code: string | null };
 /** The Add Food dialog's search: planned (the day's meal plan, `slot` first), recent and frequent foods when `q` is empty, else one ranked list (local only). */
 export const diaryFoods = (q: string, today: string, day: string, slot: MealType) => invoke<DiaryFoods>('diary_foods', { q, today, day, slot });
 export const quickAdd = (day: string, today: string, slot: MealType, label: string, calories: number | null, protein: number | null, carbs: number | null, fat: number | null) => invoke<Logged>('quick_add', { day, today, slot, label, calories, protein, carbs, fat });

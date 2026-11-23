@@ -14,7 +14,8 @@
   let { us, onerror, onadd, actions: extra, onenter, layout = 'page', today = '', day = '', mealSlot = 'Breakfast' }: {
     us: boolean;
     onerror: (m: string) => void;
-    onadd?: (name?: string) => void;
+    /** add a food: a typed name, or the barcode of a query that is one (so scanning it again finds the food) */
+    onadd?: (name?: string, barcode?: string) => void;
     actions?: Snippet<[Info]>;
     /** Enter in the Amount box: the host does what its primary button does */
     onenter?: (d: Info) => void;
@@ -34,6 +35,8 @@
   let onlineReady = $state(false);
   /** the query is a barcode's digits (the crate says so): an empty answer offers the label photo, not a spelling hint */
   let barcode = $state(false);
+  /** the code to keep with a food added from here: the crate's cleaned-up barcode, or null when the digits don't add up */
+  let code: string | null = $state(null);
   let failure = $state('');
   let preparing = $state(false);
   let searching = $state(false);
@@ -79,7 +82,7 @@
     const mine = ++seq; // a slower older answer never replaces a newer one
     const timer = setTimeout(() => { if (mine === seq) preparing = true; }, 300);
     try {
-      let got: { rows: FoodRow[]; online_ready: boolean; barcode: boolean };
+      let got: { rows: FoodRow[]; online_ready: boolean; barcode: boolean; code: string | null };
       if (dialog) {
         const d = await api.diaryFoods(text, today, day, mealSlot);
         if (mine === seq && !history && !text.trim()) { planned = d.planned; recent = d.recent; frequent = d.frequent; history = true; }
@@ -87,7 +90,7 @@
       } else {
         got = await api.searchFoods(text);
       }
-      if (mine === seq) { rows = got.rows; onlineReady = got.online_ready; barcode = got.barcode; failure = ''; loaded = true; }
+      if (mine === seq) { rows = got.rows; onlineReady = got.online_ready; barcode = got.barcode; code = got.code; failure = ''; loaded = true; }
     } catch (e) {
       if (mine === seq) failure = String(e);
       onerror(String(e));
@@ -349,7 +352,7 @@
         <div class="empty">
           <h2>No saved product with barcode {trimmed}</h2>
           <p>Press Search Online to look it up on Open Food Facts, or add the food from a photo of its label.</p>
-          {#if onadd}<button type="button" class="add ghost" onclick={() => onadd()}>Add a Food from Its Label</button>{/if}
+          {#if onadd}<button type="button" class="add ghost" onclick={() => onadd(undefined, code ?? undefined)}>Add a Food from Its Label</button>{/if}
         </div>
       {:else if trimmed}
         <div class="empty">

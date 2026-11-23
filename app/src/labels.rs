@@ -309,7 +309,7 @@ fn off_product(p: &serde_json::Value, code: &str) -> Option<LabelGuess> {
         .collect::<Vec<_>>()
         .join(" ");
     Some(LabelGuess {
-        food: MyFood { name, serving, serving_g: grams, per_serving, ..Default::default() },
+        food: MyFood { name, serving, serving_g: grams, per_serving, barcode: if gtin_ok(code) { code.to_string() } else { String::new() }, ..Default::default() },
         source: format!("Open Food Facts, barcode {}", code),
         missing,
         check: vec![],
@@ -668,6 +668,9 @@ Protein 25g";
         assert_eq!(g.food.name, "Bob's Red Mill Vital Wheat Gluten");
         assert!((g.food.per_serving.calories.unwrap() - 120.0).abs() < 0.1);
         assert!((g.food.per_serving.sodium_mg.unwrap() - 39.9).abs() < 0.1);
+        // the numbers belong to this barcode, so the food keeps it (a code that isn't one stays out)
+        assert_eq!(g.food.barcode, "039978003850");
+        assert_eq!(off_product(&v, "12345").unwrap().food.barcode, "");
         assert!(is_barcode("039978003850"));
         assert_eq!(off_barcode_from_url("https://world.openfoodfacts.org/product/3017620422003/nutella").as_deref(), Some("3017620422003"));
     }

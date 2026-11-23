@@ -1328,6 +1328,7 @@ mod tests {
     fn renamed_my_food_keeps_its_history() {
         let d = tdir("renamed");
         let mut j = Journal::open(d.clone());
+        let _turn = crate::nutrition::my_foods_test_lock();
         // odd names: save_my_food sets the estimator's global My Foods, which other tests share
         let mut lib = Default::default(); // inferred from save_my_food: the tracker never names the library type
         crate::nutrition::save_my_food(&mut lib, MyFood { name: "Zxq whey".into(), serving_g: 31.0, ..Default::default() });

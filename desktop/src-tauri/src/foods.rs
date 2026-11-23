@@ -137,13 +137,15 @@ pub(crate) struct FoodResults {
     online_ready: bool,
     /// the query is a barcode's digits, so an empty answer offers the label photo, not a spelling hint
     barcode: bool,
+    /// the barcode itself, cleaned up (a typed UPC-E as its UPC-A), or None when the digits don't add up
+    code: Option<String>,
 }
 
 /// Local search on every keystroke: the bundled foods, My Foods and the cached online products. No network.
 #[tauri::command]
 pub(crate) fn search_foods(state: tauri::State<Shared>, off: tauri::State<OffState>, q: String) -> Result<FoodResults, String> {
     // the hits of the last online search show only in its own result, so they go when the query changes
-    Ok(FoodResults { rows: rows(&state, &off, &q, false), online_ready: off::query_ready(&q), barcode: off::barcode_in(&q).is_some() })
+    Ok(FoodResults { rows: rows(&state, &off, &q, false), online_ready: off::query_ready(&q), barcode: off::barcode_in(&q).is_some(), code: off::barcode_in(&q).and_then(Result::ok) })
 }
 
 /// Open a food (a row's key) with its units. Looks in the last online hits too, so an opened online row resolves.
