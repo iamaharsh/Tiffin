@@ -1,7 +1,8 @@
 ---
 phase: 04-targets-exercise-and-body
 verified: 2026-11-20T12:00:00Z
-status: gaps_found
+status: gaps_closed
+closed_by: "2fe3e88 (CR-01), 5e3f2e2 (WR-01, WR-04), b575fff (WR-02, WR-03), f9ec866 (IN-01..IN-09), f24fcd2 (live-check findings), all 2026-11-20"
 score: 3/4 must-haves verified
 covered_files:
   - ".planning/phases/04-targets-exercise-and-body/04-01-PLAN.md"
