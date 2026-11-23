@@ -129,9 +129,18 @@
       if (code) {
         q = code;
         await search(code);
-        if (q === code) status = { text: `Read barcode ${code}. Pick it below if it’s listed, or press Search Online to look it up.`, warn: false };
+        // what to do next is the list's or the empty state's to say; the line only says what was read
+        if (q === code && !failure) status = { text: rows.length ? `Read barcode ${code}. Pick it below to add it.` : `Read barcode ${code}.`, warn: false };
       } else {
+        // an earlier barcode and its "no saved product" answer would contradict this, so they go; words typed by hand stay
+        if (barcode) {
+          q = '';
+          await search('');
+        }
         status = { text: 'No barcode found in that photo. Type the number printed under the bars, or add the food from a photo of its label.', warn: true };
+        await tick();
+        // reading can take seconds: someone already typing an amount in the food's panel keeps their place
+        if (!panel?.contains(document.activeElement)) box?.focus();
       }
     } catch (e) {
       status = { text: String(e), warn: true };
@@ -348,7 +357,13 @@
     {/if}
   {:else}
     {#if loaded && !rows.length}
-      {#if trimmed && barcode}
+      {#if trimmed && barcode && !code}
+        <div class="empty">
+          <h2>Barcode {trimmed} doesn’t add up</h2>
+          <p>Check the digits against the pack, or add the food from a photo of its label.</p>
+          {#if onadd}<button type="button" class="add ghost" onclick={() => onadd()}>Add a Food from Its Label</button>{/if}
+        </div>
+      {:else if trimmed && barcode}
         <div class="empty">
           <h2>No saved product with barcode {trimmed}</h2>
           <p>Press Search Online to look it up on Open Food Facts, or add the food from a photo of its label.</p>
