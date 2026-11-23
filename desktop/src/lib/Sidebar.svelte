@@ -215,9 +215,6 @@
     {/each}
   </ul>
   <span class="sr" role="status">{said}</span>
-  {#if tabMenu}
-    <Menu x={tabMenu.x} y={tabMenu.y} items={tabMenu.items} onclose={() => (tabMenu = null)} />
-  {/if}
 
   {#if section === 'recipes' && ov}
     <div class="scroll">
@@ -302,6 +299,10 @@
     <p class="note" role="status"><Icon name="warn" size={15} /> {ov.locked}</p>
   {/if}
 </nav>
+<!-- outside the nav: the sidebar is its own layer (view-transition-name), so a menu inside it would sit under the page -->
+{#if tabMenu}
+  <Menu x={tabMenu.x} y={tabMenu.y} items={tabMenu.items} onclose={() => (tabMenu = null)} />
+{/if}
 
 <style>
   .sidebar {
