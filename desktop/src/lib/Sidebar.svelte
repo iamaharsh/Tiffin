@@ -111,10 +111,11 @@
     } else openTabMenu(id, e.clientX, e.clientY);
   }
 
-  // Long-press to drag: a press held 500 ms without moving lifts the tab, and it follows the pointer until let go. A press
-  // that moves first, or is let go sooner, is an ordinary click. Esc puts everything back.
-  // a hand on a mouse drifts a few pixels in half a second; a press that wanders under SLOP is still a hold (and still a click)
-  const HOLD_MS = 500, SLOP = 10;
+  // Long-press to drag: a press held 350 ms without moving lifts the tab, and it follows the pointer until let go. A press
+  // that moves first, or is let go sooner, is an ordinary click. Esc puts everything back. Once lifted, the window follows
+  // the pointer (no pointer capture: reordering moves the row's element, which would drop a capture and end the drag).
+  // a hand on a mouse or trackpad drifts a few pixels during the hold; a press that wanders under SLOP is still a hold (and still a click)
+  const HOLD_MS = 350, SLOP = 10;
   let press: { id: Section; x: number; y: number; timer: number } | null = null;
   let dragging: Section | null = $state(null);
   /** the tab being held, before it lifts: it darkens over HOLD_MS, so the hold shows that something is coming */
@@ -123,8 +124,6 @@
   function down(id: Section, e: PointerEvent) {
     if (e.button !== 0) return;
     swallowClick = false;
-    const el = e.currentTarget as HTMLElement;
-    const pointer = e.pointerId;
     holding = id;
     if (press) clearTimeout(press.timer); // a second press never leaves the first one's timer running
     press = { id, x: e.clientX, y: e.clientY, timer: window.setTimeout(() => {
@@ -132,7 +131,6 @@
       holding = null;
       dragging = press.id;
       preview = [...order];
-      el.setPointerCapture(pointer);
     }, HOLD_MS) };
   }
   function moveTo(e: PointerEvent) {
@@ -192,7 +190,13 @@
   const children = (path: string) => ov?.categories.filter((c) => c.depth === 1 && c.path.startsWith(path + '/')) ?? [];
 </script>
 
-<svelte:window onpointerup={released} onkeydown={(e) => { if (e.key === 'Escape' && dragging) { e.preventDefault(); cancelPress(); } }} />
+<!-- a lifted drag ends on any release; one let go outside the window shows up as a move with no button held -->
+<svelte:window
+  onpointermove={(e) => { if (!dragging) return; if (e.buttons === 0) up(); else moveTo(e); }}
+  onpointerup={() => { if (dragging) up(); else released(); }}
+  onpointercancel={() => { if (dragging) cancelPress(); }}
+  onblur={() => { if (dragging) cancelPress(); }}
+  onkeydown={(e) => { if (e.key === 'Escape' && dragging) { e.preventDefault(); cancelPress(); } }} />
 
 <nav class="sidebar" aria-label="Main">
   <ul class="sections" class:dragging={dragging != null} bind:this={list}>
@@ -207,11 +211,9 @@
             onclick={() => choose(id)}
             oncontextmenu={(e) => fromContext(id, e)}
             onpointerdown={(e) => down(id, e)}
-            onpointermove={moveTo}
-            onpointerup={up}
+            onpointermove={(e) => { if (!dragging) moveTo(e); }}
             onpointercancel={cancelPress}
             onpointerleave={released}
-            onlostpointercapture={() => { if (dragging) cancelPress(); }}
           >
             <span class="tile" style:background="var(--tile-{id})"><Icon name={m.icon} size={15} /></span>
             <span class="name">{m.name}</span>
@@ -358,7 +360,7 @@
   .sections.dragging .row { cursor: grabbing; }
   /* held: the row darkens over the hold time (its edges stay put, so a press near the side is never lost); lifted: bigger,
      outlined and floating, so it never looks like the selected tab */
-  .sections li.holding .row { background: var(--rule-strong); transition: background-color 500ms linear; }
+  .sections li.holding .row { background: var(--rule-strong); transition: background-color 350ms linear; /* HOLD_MS */ }
   .sections li.lifted { z-index: 1; }
   .sections li.lifted .row { background: var(--card); box-shadow: var(--shadow-float), 0 0 0 2px var(--accent); transform: scale(1.04); transition: transform 140ms var(--ease-out); }
   .sections.dragging .dots { opacity: 0; }
