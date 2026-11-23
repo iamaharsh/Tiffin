@@ -75,6 +75,8 @@ pub struct Report {
     pub burned: Vec<Row>,
     pub burned_note: Option<String>,
     pub remaining_text: String,
+    /// false when no day had both a target and calories, so the page offers Set Your Targets
+    pub remaining_known: bool,
     pub remaining_over: bool,
     pub remaining_note: Option<String>,
     pub macros: Vec<MacroLine>,
@@ -155,6 +157,7 @@ pub fn report(j: &mut Journal, range: BodyRange, today: &str) -> Result<Report, 
         burned: vec![],
         burned_note: None,
         remaining_text: "–".into(),
+        remaining_known: false,
         remaining_over: false,
         remaining_note: None,
         macros: vec![],
@@ -305,6 +308,7 @@ pub fn report(j: &mut Journal, range: BodyRange, today: &str) -> Result<Report, 
         burned,
         burned_note,
         remaining_text,
+        remaining_known: left.is_some(),
         remaining_over,
         remaining_note,
         macros,
@@ -378,7 +382,7 @@ mod tests {
         assert_eq!(r.burned.iter().map(|b| b.value_text.as_str()).collect::<Vec<_>>(), ["1,800 kcal", "200 kcal", "2,000 kcal"]);
         assert_eq!(r.burned_note, None);
         // remaining: (2000 - 1800) and (2000 + 400 * 50% - 2200) average to 100
-        assert_eq!((r.remaining_text.as_str(), r.remaining_over), ("100 kcal left a day on average", false));
+        assert_eq!((r.remaining_text.as_str(), r.remaining_over, r.remaining_known), ("100 kcal left a day on average", false, true));
         let sugar = r.nutrients.iter().find(|n| n.name == "Sugar").unwrap();
         assert_eq!((sugar.value_text.as_str(), sugar.note.as_deref()), ("20 g", Some("From 1 of 2 days; some foods didn't report it.")));
         assert_eq!(r.nutrients.iter().find(|n| n.name == "Net carbs").unwrap().value_text, "217.5 g", "(195 + 240) / 2 from the raw sum, unreported fiber as 0");
@@ -399,6 +403,7 @@ mod tests {
         let r = report(&mut j, BodyRange::W2, "2026-11-21").unwrap();
         assert_eq!(r.burned.iter().map(|b| b.value_text.as_str()).collect::<Vec<_>>(), ["1,800 kcal", "0 kcal", "1,800 kcal"], "only Nov 19 is known");
         assert_eq!(r.burned_note.as_deref(), Some("From 1 of 2 days; the others are missing a weigh-in or body detail, or an activity had no calories."));
+        assert!(!r.remaining_known && r.remaining_text == "–", "no target was in force");
         let _ = fs::remove_dir_all(&d);
     }
 

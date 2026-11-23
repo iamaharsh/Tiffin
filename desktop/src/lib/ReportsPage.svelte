@@ -105,7 +105,7 @@
           <h2 class="caps" id="left-h">Remaining</h2>
           <p class="left" class:over={r.remaining_over}>{r.remaining_text}</p>
           {#if r.remaining_note}<p class="fine quiet">{r.remaining_note}</p>{/if}
-          {#if r.remaining_text === '–'}<button type="button" class="btn ghost inline" onclick={() => ongoto('targets')}>Set Your Targets</button>{/if}
+          {#if !r.remaining_known}<button type="button" class="btn ghost inline" onclick={() => ongoto('targets')}>Set Your Targets</button>{/if}
         </section>
       </div>
 

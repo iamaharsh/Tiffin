@@ -401,7 +401,7 @@ export type Report = {
   consumed_text: string; consumed_figure: string | null; consumed_unit: string; consumed_note: string | null;
   split: Slice[]; split_label: string; split_note: string | null;
   burned: ReportRow[]; burned_note: string | null;
-  remaining_text: string; remaining_over: boolean; remaining_note: string | null; macros: MacroLine[]; nutrients: NutrientLine[];
+  remaining_text: string; remaining_known: boolean; remaining_over: boolean; remaining_note: string | null; macros: MacroLine[]; nutrients: NutrientLine[];
 };
 export const reportView = (range: BodyRange, today: string) => invoke<Report>('report_view', { range, today });
 export const logMeasure = (day: string, today: string, measure: string, value: number, unit: UnitIn, confirmed: boolean, range: BodyRange | null) =>
