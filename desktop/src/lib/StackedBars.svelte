@@ -34,7 +34,11 @@
   const logged = $derived(bars.filter((b) => b.logged));
   /** the table is newest first, the bars oldest first */
   const rowOf = (k: number) => table[logged.length - 1 - k];
-  const split = (b: EnergyBar) => b.protein_kcal != null && b.carbs_kcal != null && b.fat_kcal != null;
+  const macroSum = (b: EnergyBar) => (b.protein_kcal ?? 0) + (b.carbs_kcal ?? 0) + (b.fat_kcal ?? 0);
+  const split = (b: EnergyBar) => b.protein_kcal != null && b.carbs_kcal != null && b.fat_kcal != null && macroSum(b) > 0;
+  // the bar is as tall as the calories eaten; the macros (4/4/9 kcal per g) only set the shares, since labels rarely add up exactly
+  // shortcut: alcohol's calories are spread over the three shares, until the crate reports alcohol as its own part
+  const scale = (b: EnergyBar) => (b.kcal != null ? b.kcal / macroSum(b) : 1);
 
   let active: number | null = $state(null); // index into logged
   let keyboard = false;
@@ -42,7 +46,7 @@
   const row = $derived(active != null ? rowOf(active) : null);
   const said = $derived(row ? `${row.date_text}, ${row.kcal_text}, ${row.macros_text}, target ${row.target_text}` : '');
   const side = $derived(at != null && x(at.day) > width / 2 ? 'left' : 'right');
-  const top = (b: EnergyBar) => (split(b) ? (b.protein_kcal ?? 0) + (b.carbs_kcal ?? 0) + (b.fat_kcal ?? 0) : (b.kcal ?? 0));
+  const top = (b: EnergyBar) => b.kcal ?? (split(b) ? macroSum(b) : 0);
 
   function nearest(day: number) {
     let best = 0;
@@ -99,9 +103,10 @@
         {@const cx = x(b.day)}
         <g class:dim={active != null && active !== i}>
           {#if split(b)}
-            {@const p = b.protein_kcal ?? 0}
-            {@const c = b.carbs_kcal ?? 0}
-            {@const f = b.fat_kcal ?? 0}
+            {@const k = scale(b)}
+            {@const p = (b.protein_kcal ?? 0) * k}
+            {@const c = (b.carbs_kcal ?? 0) * k}
+            {@const f = (b.fat_kcal ?? 0) * k}
             <rect class="protein" x={cx - barW / 2} width={barW} y={y(p)} height={y(0) - y(p)} />
             <rect class="carbs" x={cx - barW / 2} width={barW} y={y(p + c)} height={y(p) - y(p + c)} />
             <rect class="fat" x={cx - barW / 2} width={barW} y={y(p + c + f)} height={y(p + c) - y(p + c + f)} />
