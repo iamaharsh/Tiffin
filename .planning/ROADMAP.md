@@ -17,7 +17,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 - [x] **Phase 02.1: Tiffin rebrand, updater and sort control** (INSERTED) - The app is called Tiffin with the leaf logo and brand palette, updates itself from GitHub Releases, has a modern sort control, and closes the two Phase 2 UAT gaps (completed 2026-11-17)
 - [x] **Phase 3: Food Diary** - Daily diary with meals, logging from foods, My Foods and recipes, frozen history, and speed features (completed 2026-11-17)
 - [ ] **Phase 4: Targets, Exercise and Body** - Safe calorie target and macro goals, exercise budget, body measurements and weight trend
-- [ ] **Phase 5: Scanning, Insights and Release** - Barcode and label photos, dashboard, charts, reports and suggestions, and privacy review
+- [x] **Phase 5: Scanning, Insights and Release** - Barcode and label photos, dashboard, charts, reports and suggestions, and privacy review
 
 ## Phase Details
 
@@ -258,7 +258,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5
 | 2. Tracker Data and Food Database | 8/8 | Complete    | 2026-11-17 |
 | 3. Food Diary | 5/5 | Complete    | 2026-11-17 |
 | 4. Targets, Exercise and Body | 10/10 | In Progress | - |
-| 5. Scanning, Insights and Release | 3/3 | Built; owner scan check pending | - |
+| 5. Scanning, Insights and Release | 3/3 | Complete    | 2026-11-23 |
 
 **Coverage:** 60/60 v1 requirements mapped (see REQUIREMENTS.md, Traceability).
 

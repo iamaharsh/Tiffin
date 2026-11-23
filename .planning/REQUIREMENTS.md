@@ -205,12 +205,12 @@ Which phases cover which requirements. Updated during roadmap creation.
 | BODY-05 | Phase 5 | Complete |
 | BODY-06 | Phase 5 | Complete |
 | BODY-07 | Phase 5 | Complete |
-| SCAN-01 | Phase 5 | Complete (owner's real-photo check pending) |
-| SCAN-02 | Phase 5 | Complete (owner's real-photo check pending) |
-| SCAN-03 | Phase 5 | Complete (owner's real-photo check pending) |
-| SCAN-04 | Phase 5 | Complete (owner's real-photo check pending) |
-| SCAN-05 | Phase 5 | Complete (owner's real-photo check pending) |
-| SCAN-06 | Phase 5 | Complete (owner's real-photo check pending) |
+| SCAN-01 | Phase 5 | Complete |
+| SCAN-02 | Phase 5 | Complete |
+| SCAN-03 | Phase 5 | Complete |
+| SCAN-04 | Phase 5 | Complete |
+| SCAN-05 | Phase 5 | Complete |
+| SCAN-06 | Phase 5 | Complete |
 | PRIV-01 | Phase 2 | Complete |
 | PRIV-02 | Phase 5 | Complete |
 | PRIV-03 | Phase 5 | Complete |
