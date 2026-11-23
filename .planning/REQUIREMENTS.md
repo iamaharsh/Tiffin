@@ -79,26 +79,26 @@ Milestone 1: cleanup and hardening, then the desktop health tracker.
 - [x] **BODY-01**: User can log body weight, body-fat percentage and body measurements (waist, hips, chest, etc.), one value per day per measure, and edit or delete them
 - [x] **BODY-02**: User sees a weight chart with raw weigh-ins and a smoothed trend line over a selectable range
 - [x] **BODY-03**: User sees a forecast date for reaching their goal weight once there is enough data
-- [ ] **BODY-04**: User sees charts of daily calories and macros over time
-- [ ] **BODY-05**: User sees a Home dashboard with today's calories, macros and planned meals, recent activity, macro-target hit rate over week / month / 3 months / 6 months / year / all time, a logging streak, a daily energy chart stacked by macro, and a weight-change chart with a goal line
-- [ ] **BODY-06**: User can view a Reports tab over a chosen date range (complete days only): calories consumed as a donut, calories burned as BMR + logged exercise, remaining calories, macros vs targets, and a complete nutrient summary
-- [ ] **BODY-07**: User sees suggestions of foods and their own recipes that fit the protein, carbs and fat remaining today
+- [x] **BODY-04**: User sees charts of daily calories and macros over time
+- [x] **BODY-05**: User sees a Home dashboard with today's calories, macros and planned meals, recent activity, macro-target hit rate over week / month / 3 months / 6 months / year / all time, a logging streak, a daily energy chart stacked by macro, and a weight-change chart with a goal line
+- [x] **BODY-06**: User can view a Reports tab over a chosen date range (complete days only): calories consumed as a donut, calories burned as BMR + logged exercise, remaining calories, macros vs targets, and a complete nutrient summary
+- [x] **BODY-07**: User sees suggestions of foods and their own recipes that fit the protein, carbs and fat remaining today
 
 ### Scanning (desktop: from images)
 
-- [ ] **SCAN-01**: User can pick or drop a photo of a product barcode (UPC/EAN); the app reads it and looks the product up
-- [ ] **SCAN-02**: After a barcode lookup, user can choose how much was eaten and add it to a meal in the diary
-- [ ] **SCAN-03**: Barcode lookups are cached, so a product scanned before works offline
-- [ ] **SCAN-04**: User can pick or drop a photo of a nutrition label and get an editable draft custom food (per-serving and per-100 g handled, kJ converted)
-- [ ] **SCAN-05**: Online and OCR values are checked for obvious errors and always shown for review before saving
-- [ ] **SCAN-06**: When a food isn't found, the app offers the next option: database → barcode → label photo → manual entry
+- [x] **SCAN-01**: User can pick or drop a photo of a product barcode (UPC/EAN); the app reads it and looks the product up
+- [x] **SCAN-02**: After a barcode lookup, user can choose how much was eaten and add it to a meal in the diary
+- [x] **SCAN-03**: Barcode lookups are cached, so a product scanned before works offline
+- [x] **SCAN-04**: User can pick or drop a photo of a nutrition label and get an editable draft custom food (per-serving and per-100 g handled, kJ converted)
+- [x] **SCAN-05**: Online and OCR values are checked for obvious errors and always shown for review before saving
+- [x] **SCAN-06**: When a food isn't found, the app offers the next option: database → barcode → label photo → manual entry
 
 ### Privacy and Release
 
 - [x] **PRIV-01**: Diary and body data stay on this PC (not in folder sync) this milestone, and the app says so
-- [ ] **PRIV-02**: Health data never appears in logs, and online lookups send only the barcode or search text
-- [ ] **PRIV-03**: An About/data-sources screen credits USDA, Health Canada, Open Food Facts and the Compendium of Physical Activities
-- [ ] **PRIV-04**: User can delete all their health data in one action, including its snapshots
+- [x] **PRIV-02**: Health data never appears in logs, and online lookups send only the barcode or search text
+- [x] **PRIV-03**: An About/data-sources screen credits USDA, Health Canada, Open Food Facts and the Compendium of Physical Activities
+- [x] **PRIV-04**: User can delete all their health data in one action, including its snapshots
 
 ### Tiffin Rebrand and Updates (Phase 02.1)
 
@@ -201,20 +201,20 @@ Which phases cover which requirements. Updated during roadmap creation.
 | BODY-01 | Phase 4 | Complete |
 | BODY-02 | Phase 4 | Complete |
 | BODY-03 | Phase 4 | Complete |
-| BODY-04 | Phase 5 | Pending |
-| BODY-05 | Phase 5 | Pending |
-| BODY-06 | Phase 5 | Pending |
-| BODY-07 | Phase 5 | Pending |
-| SCAN-01 | Phase 5 | Pending |
-| SCAN-02 | Phase 5 | Pending |
-| SCAN-03 | Phase 5 | Pending |
-| SCAN-04 | Phase 5 | Pending |
-| SCAN-05 | Phase 5 | Pending |
-| SCAN-06 | Phase 5 | Pending |
+| BODY-04 | Phase 5 | Complete |
+| BODY-05 | Phase 5 | Complete |
+| BODY-06 | Phase 5 | Complete |
+| BODY-07 | Phase 5 | Complete |
+| SCAN-01 | Phase 5 | Complete (owner's real-photo check pending) |
+| SCAN-02 | Phase 5 | Complete (owner's real-photo check pending) |
+| SCAN-03 | Phase 5 | Complete (owner's real-photo check pending) |
+| SCAN-04 | Phase 5 | Complete (owner's real-photo check pending) |
+| SCAN-05 | Phase 5 | Complete (owner's real-photo check pending) |
+| SCAN-06 | Phase 5 | Complete (owner's real-photo check pending) |
 | PRIV-01 | Phase 2 | Complete |
-| PRIV-02 | Phase 5 | Pending |
-| PRIV-03 | Phase 5 | Pending |
-| PRIV-04 | Phase 5 | Pending |
+| PRIV-02 | Phase 5 | Complete |
+| PRIV-03 | Phase 5 | Complete |
+| PRIV-04 | Phase 5 | Complete |
 | BRAND-01 | Phase 02.1 | Complete |
 | BRAND-02 | Phase 02.1 | Complete |
 | BRAND-03 | Phase 02.1 | Complete |

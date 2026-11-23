@@ -231,9 +231,9 @@ Plans:
 **Research**: Needed. Test `rxing` on real phone photos (it has only been tested on generated images; collect 3-5 photos from the user). Recheck the Open Food Facts v3 product rate limit (design for 12 per minute). Run a timeboxed OCR bake-off of `ocrs` vs Windows OCR on 10-20 real labels. Confirm the USDA and CNF licence wording before release.
 
 Plans:
-- [ ] 05-01: Barcode and label capture: `rxing` decode with multi-scale and rotation retry, check digit verified before any lookup, Open Food Facts v3 with a GTIN cache and a validation pass, label photo to draft custom food, the not-found chain
-- [ ] 05-02: Home dashboard (macro hit rate by range, logging streak, stacked energy chart, weight-change chart with goal line) and Reports tab (calorie donut, BMR + exercise burned, remaining calories, macros vs targets, full nutrient summary over complete days), remaining-macro suggestions from the database and the user's recipes
-- [ ] 05-03: Privacy and release review: About/data-sources screen, delete all health data with snapshot pruning, audit of logs and outgoing requests
+- [x] 05-01: Barcode and label capture: `rxing` decode with multi-scale and rotation retry, check digit verified before any lookup, Open Food Facts v3 with a GTIN cache and a validation pass, label photo to draft custom food, the not-found chain
+- [x] 05-02: Home dashboard (macro hit rate by range, logging streak, stacked energy chart, weight-change chart with goal line) and Reports tab (calorie donut, BMR + exercise burned, remaining calories, macros vs targets, full nutrient summary over complete days), remaining-macro suggestions from the database and the user's recipes
+- [x] 05-03: Privacy and release review: About/data-sources screen, delete all health data with snapshot pruning, audit of logs and outgoing requests
 
 **Owner request (added 2026-11-20), to plan with this phase:** the user can long-press a sidebar tab and move it anywhere in the sidebar order. Today the order is the fixed `sections` list in `desktop/src/lib/Sidebar.svelte` (Diary, Targets, Body, Recipes, Groceries, Pantry, Foods, Meal Plan, Menus, Browser), and the app always opens on Recipes (`section = $state('recipes')` in `desktop/src/App.svelte`).
 
@@ -258,7 +258,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5
 | 2. Tracker Data and Food Database | 8/8 | Complete    | 2026-11-17 |
 | 3. Food Diary | 5/5 | Complete    | 2026-11-17 |
 | 4. Targets, Exercise and Body | 10/10 | In Progress | - |
-| 5. Scanning, Insights and Release | 0/3 | Not started | - |
+| 5. Scanning, Insights and Release | 3/3 | Built; owner scan check pending | - |
 
 **Coverage:** 60/60 v1 requirements mapped (see REQUIREMENTS.md, Traceability).
 
