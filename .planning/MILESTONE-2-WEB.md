@@ -1,6 +1,6 @@
 # Milestone 2: Tiffin on the web (tiffin.fyi)
 
-Status: Phase 1 done 2026-11-23 (uncommitted): `native` feature, crate tests pass natively, without `native`, and as wasm32-wasip1 under wasmtime; the release workflow runs all three. Next: Phase 2, tiffin-helper.
+Status: Phases 1 and 2 done 2026-11-23 (Phase 2 uncommitted): portable crate on wasm32-wasip1; tiffin-helper with /page, /photo, /off search, per-client limits, Dockerfile and self-host README. Next: Phase 3, web shell.
 
 ## Decisions (owner, 2026-11-23)
 
@@ -26,7 +26,11 @@ Browser (tiffin.fyi, static files)
         ▼
 tiffin-helper (one Rust binary, stateless, no storage, no logs of content)
  ├─ GET /page   fetch a recipe page or photo through importer's validated download rules
- └─ GET /off    Open Food Facts search or product, with the person's contact in the User-Agent
+ └─ GET /off    Open Food Facts name search only, with the person's contact in the User-Agent
+
+Barcode lookups skip the helper: OFF's product API allows any origin and an X-User-Agent header,
+so the browser asks it directly (owner's choice 2026-11-23). OFF's search service has no CORS for
+tiffin.fyi, so search goes through the helper, whose one address shares OFF's per-address limits.
 ```
 
 ## Phases (coarse, layer by layer, like milestone 1)

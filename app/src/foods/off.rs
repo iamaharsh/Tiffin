@@ -44,8 +44,10 @@ pub fn query_ready(q: &str) -> bool {
     q.trim().chars().count() >= OFF_MIN_LETTERS
 }
 
-/// What came back from one online search.
-#[derive(Debug, Clone, PartialEq)]
+/// What came back from one online search. Serialized, it is also what tiffin-helper's /off sends
+/// the web app: `{"answer":"found","value":[…]}`, `{"answer":"limited","value":60}`, `{"answer":"slow"}`.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(tag = "answer", content = "value", rename_all = "snake_case")]
 pub enum OffAnswer {
     Found(Vec<OnlineFood>),
     Empty,
@@ -519,6 +521,18 @@ mod tests {
         assert_eq!(product_at("http://127.0.0.1:9/p", "../../search?q=x", "me@example.com"), Err(BAD_BARCODE.to_string()));
         assert_eq!(product_at("http://127.0.0.1:9/p", "4006381333931", ""), Ok(OffAnswer::NeedsEmail));
         assert_eq!(product_at("http://127.0.0.1:9/p", "4006381333931", "me@example.com"), Ok(OffAnswer::Offline));
+    }
+
+    #[test]
+    fn an_answer_crosses_the_wire_unchanged() {
+        let food = OnlineFood { code: "3017620422003".into(), name: "Nutella".into(), ..Default::default() };
+        for a in [OffAnswer::Found(vec![food]), OffAnswer::Empty, OffAnswer::Offline, OffAnswer::Slow, OffAnswer::Limited(60), OffAnswer::NeedsEmail] {
+            let wire = serde_json::to_string(&a).unwrap();
+            assert_eq!(serde_json::from_str::<OffAnswer>(&wire).unwrap(), a, "{wire}");
+        }
+        // the shape the web app reads
+        assert_eq!(serde_json::to_string(&OffAnswer::Limited(60)).unwrap(), r#"{"answer":"limited","value":60}"#);
+        assert_eq!(serde_json::to_string(&OffAnswer::NeedsEmail).unwrap(), r#"{"answer":"needs_email"}"#);
     }
 
     #[test]

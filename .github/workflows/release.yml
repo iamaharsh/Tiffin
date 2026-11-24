@@ -7,6 +7,18 @@ on:
 
 # Actions are pinned to full commit SHAs (the trailing comment is the version). Let Dependabot or Renovate bump them.
 jobs:
+  # The web version's helper image. It only builds here (nothing is pushed); a failure never holds back the desktop release.
+  helper-image:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - name: Only the MET stand-in ships
+        run: python3 -I app/tools/build_mets.py --check-release app/data/mets.tsv
+      - name: Helper image builds
+        run: docker build -f helper/Dockerfile -t tiffin-helper .
+
   release:
     runs-on: windows-latest
     permissions:
@@ -64,6 +76,7 @@ jobs:
         run: |
           cargo test --manifest-path app/Cargo.toml
           cargo test --manifest-path desktop/src-tauri/Cargo.toml
+          cargo test --manifest-path helper/Cargo.toml
 
       # The web version (Milestone 2) runs the same crate as WebAssembly, without the desktop-only parts.
       # It targets WASI, so the tests run unchanged under wasmtime with a real folder as /tmp.
