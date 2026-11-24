@@ -557,38 +557,9 @@ fn safe_photo_name(name: &str) -> bool {
 }
 
 fn load_state(data_dir: PathBuf) -> AppState {
-    let journal = tracker::journal::Journal::open(tracker::journal::journal_dir(&data_dir));
-    let mut store = storage::Store::new(data_dir, false);
-    // Samples only for a true first run. A damaged file gives an empty placeholder in memory and no save at all.
-    let (mut lib, first_run) = match store.load() {
-        storage::LoadOutcome::Loaded { lib } => (lib, false),
-        storage::LoadOutcome::Missing => (model::sample_library(model::today()), true),
-        storage::LoadOutcome::Damaged => (Library::default(), false),
-        // A newer library stays in memory so browsing, cook mode and timers work; the store refuses every save.
-        storage::LoadOutcome::TooNew { lib } => (lib, false),
-    };
-    let cuisines = lib.ensure_cuisines();
-    let labels = model::assign_label_colors(&mut lib);
-    nutrition::set_my_foods(&lib.my_foods);
-    // Newer nutrition estimator: redo the saved estimates once (never ones typed in by hand), with a
-    // snapshot first so the old numbers can be brought back. `modified` stays as it is, so this device
-    // does not win every later sync conflict.
-    let mut estimates = false;
-    if store.problem.is_none() && lib.nutrition_estimator < nutrition::ESTIMATOR_VERSION {
-        // no snapshot, no rewrite: the old estimates stay and the next start tries again
-        if first_run || store.snapshot(&lib, "before updating nutrition estimates").is_ok() {
-            for r in lib.recipes.iter_mut().filter(|r| !r.nutrition_edited) {
-                r.nutrition = Some(nutrition::calculate(r).total);
-            }
-            lib.nutrition_estimator = nutrition::ESTIMATOR_VERSION;
-            estimates = true;
-        }
-    }
-    if (first_run || cuisines || labels || estimates) && store.problem.is_none() {
-        let _ = store.save(&lib);
-    }
+    let state = tiffin_commands::load_state(data_dir);
     remove_instance_file();
-    AppState { lib, store, undo: None, journal, unsaved: false }
+    state
 }
 
 /// The classic window kept a `instance-<user>.txt` (port and token of its listener) in the data

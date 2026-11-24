@@ -9,7 +9,8 @@ pub mod pantry;
 pub mod reports;
 
 use recipe_box::model::{self, GroceryList, Library, MealType, PantryItem};
-use recipe_box::{storage, tracker};
+use recipe_box::{nutrition, storage, tracker};
+use std::path::PathBuf;
 use std::sync::Mutex;
 
 /// Everything the commands work on: the library, its store, and the diary.
@@ -27,6 +28,43 @@ pub struct AppState {
 pub type Shared = Mutex<AppState>;
 
 pub const GONE: &str = "That recipe isn't in the library any more.";
+
+/// Open the library and the diary in `data_dir`: a first run gets the sample library, older
+/// libraries get cuisines, label colours and newer nutrition estimates, and a damaged or newer
+/// library stays as it is on disk.
+pub fn load_state(data_dir: PathBuf) -> AppState {
+    let journal = tracker::journal::Journal::open(tracker::journal::journal_dir(&data_dir));
+    let mut store = storage::Store::new(data_dir, false);
+    // Samples only for a true first run. A damaged file gives an empty placeholder in memory and no save at all.
+    let (mut lib, first_run) = match store.load() {
+        storage::LoadOutcome::Loaded { lib } => (lib, false),
+        storage::LoadOutcome::Missing => (model::sample_library(model::today()), true),
+        storage::LoadOutcome::Damaged => (Library::default(), false),
+        // A newer library stays in memory so browsing, cook mode and timers work; the store refuses every save.
+        storage::LoadOutcome::TooNew { lib } => (lib, false),
+    };
+    let cuisines = lib.ensure_cuisines();
+    let labels = model::assign_label_colors(&mut lib);
+    nutrition::set_my_foods(&lib.my_foods);
+    // Newer nutrition estimator: redo the saved estimates once (never ones typed in by hand), with a
+    // snapshot first so the old numbers can be brought back. `modified` stays as it is, so this device
+    // does not win every later sync conflict.
+    let mut estimates = false;
+    if store.problem.is_none() && lib.nutrition_estimator < nutrition::ESTIMATOR_VERSION {
+        // no snapshot, no rewrite: the old estimates stay and the next start tries again
+        if first_run || store.snapshot(&lib, "before updating nutrition estimates").is_ok() {
+            for r in lib.recipes.iter_mut().filter(|r| !r.nutrition_edited) {
+                r.nutrition = Some(nutrition::calculate(r).total);
+            }
+            lib.nutrition_estimator = nutrition::ESTIMATOR_VERSION;
+            estimates = true;
+        }
+    }
+    if (first_run || cuisines || labels || estimates) && store.problem.is_none() {
+        let _ = store.save(&lib);
+    }
+    AppState { lib, store, undo: None, journal, unsaved: false }
+}
 
 /// Change the library and save. This app is the only writer; a change is refused only while the
 /// library is damaged (DAMAGED) or from a newer version (READ_ONLY).
@@ -243,6 +281,23 @@ mod tests {
         call("update_meal", json!({ "id": 7, "day": 12 })).unwrap();
         assert_eq!(app.state::<Shared>().lock().unwrap().lib.meals[0].day, 12);
         assert!(call("update_meal", json!({ "id": 99 })).is_err());
+    }
+
+    #[test]
+    fn a_first_run_opens_the_samples_and_saves_them() {
+        let dir = std::env::temp_dir().join(format!("tiffin-commands-first-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        let mut st = load_state(dir.clone());
+        assert!(!st.lib.recipes.is_empty(), "the sample library");
+        assert!(dir.join("library.json").exists(), "saved on the first run");
+        // change what is on disk: the second start must open that, not fresh samples
+        st.lib.recipes[0].name = "Only on disk".into();
+        st.lib.recipes.truncate(1);
+        st.store.save(&st.lib).unwrap();
+        let again = load_state(dir.clone());
+        assert_eq!(again.lib.recipes.len(), 1, "the second start opens what was saved");
+        assert_eq!(again.lib.recipes[0].name, "Only on disk");
+        let _ = std::fs::remove_dir_all(&dir);
     }
 
     #[test]
