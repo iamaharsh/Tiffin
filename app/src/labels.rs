@@ -254,8 +254,7 @@ fn open_food_facts(code: &str, email: &str) -> Result<LabelGuess, String> {
         "https://world.openfoodfacts.org/api/v2/product/{}.json?fields=product_name,brands,serving_size,serving_quantity,nutriments",
         code
     );
-    let tls = native_tls::TlsConnector::new().map_err(|e| e.to_string())?;
-    let agent = ureq::AgentBuilder::new().tls_connector(std::sync::Arc::new(tls)).timeout(std::time::Duration::from_secs(20)).build();
+    let agent = crate::importer::secure_agent()?.timeout(std::time::Duration::from_secs(20)).build();
     let text = agent
         .get(&url)
         // Open Food Facts asks apps to name themselves
@@ -408,6 +407,7 @@ fn open_upright(path: &std::path::Path) -> Result<image::DynamicImage, String> {
     Ok(img)
 }
 
+#[cfg(feature = "native")]
 fn ocr_image(img: &image::DynamicImage) -> Result<String, String> {
     // Windows reads pictures up to about 2600 px; phone photos are bigger, so shrink a copy.
     let small;
@@ -419,8 +419,15 @@ fn ocr_image(img: &image::DynamicImage) -> Result<String, String> {
     text
 }
 
+/// The browser build has no Windows text recognition (yet), so a label photo is typed in by hand.
+#[cfg(not(feature = "native"))]
+fn ocr_image(_img: &image::DynamicImage) -> Result<String, String> {
+    Err("Reading a label photo isn't available here yet. Type the numbers from the label instead.".into())
+}
+
 /// Windows text recognition. The picture's path travels in an environment variable, so no file or
 /// folder name can ever become PowerShell script text.
+#[cfg(feature = "native")]
 const OCR_SCRIPT: &str = r#"
 $path = $env:RECIPEBOX_OCR_IMAGE
 $ErrorActionPreference = 'Stop'
@@ -443,6 +450,7 @@ foreach ($l in $result.Lines) { [Console]::Out.WriteLine($l.Text) }
 } catch { [Console]::Error.WriteLine($_.Exception.GetBaseException().Message); exit 1 }
 "#;
 
+#[cfg(feature = "native")]
 fn ocr_command(png: &std::path::Path) -> std::process::Command {
     use base64::Engine;
     // -EncodedCommand takes the script as base64 of UTF-16LE: no script file, no execution-policy override.
@@ -459,6 +467,7 @@ fn ocr_command(png: &std::path::Path) -> std::process::Command {
     cmd
 }
 
+#[cfg(feature = "native")]
 fn ocr_png(png: &std::path::Path) -> Result<String, String> {
     let out = ocr_command(png).output().map_err(|e| format!("Couldn't start Windows text recognition: {}", e))?;
     if !out.status.success() {
@@ -682,6 +691,7 @@ Protein 25g";
     }
 
     #[test]
+    #[cfg(feature = "native")]
     fn ocr_path_never_enters_the_script() {
         use base64::Engine;
         let path = std::path::Path::new("C:\\Users\\a b\\it's \u{2019}x\\label.png");
@@ -707,7 +717,7 @@ Protein 25g";
         // EXIF segment right after the JPEG start: big-endian TIFF, one IFD entry, Orientation (0x0112) = 6 (turn 90° clockwise)
         let exif: &[u8] = &[0xFF, 0xE1, 0x00, 0x22, b'E', b'x', b'i', b'f', 0, 0, b'M', b'M', 0, 0x2A, 0, 0, 0, 8, 0, 1, 0x01, 0x12, 0, 3, 0, 0, 0, 1, 0, 6, 0, 0, 0, 0, 0, 0];
         jpeg.splice(2..2, exif.iter().copied());
-        let path = std::env::temp_dir().join(format!("rb-orient-{}", crate::importer::unique_stamp()));
+        let path = crate::scratch_dir().join(format!("rb-orient-{}", crate::importer::unique_stamp()));
         std::fs::write(&path, &jpeg).unwrap();
         let img = open_upright(&path);
         let _ = std::fs::remove_file(&path);
@@ -778,17 +788,27 @@ Protein 25g";
     fn a_printed_barcode_is_read_from_a_picture() {
         use rxing::Writer;
         let bars = rxing::MultiFormatWriter.encode("4006381333931", &rxing::BarcodeFormat::EAN_13, 600, 200).unwrap();
-        let path = std::env::temp_dir().join(format!("rb-barcode-{}.png", crate::importer::unique_stamp()));
+        let path = crate::scratch_dir().join(format!("rb-barcode-{}.png", crate::importer::unique_stamp()));
         image::DynamicImage::from(&bars).to_luma8().save(&path).unwrap();
         let found = barcode_from_photo(&path);
         let _ = std::fs::remove_file(&path);
         assert_eq!(found.unwrap().as_deref(), Some("4006381333931"));
     }
 
-    #[cfg(windows)]
+    #[cfg(not(feature = "native"))]
+    #[test]
+    fn without_text_recognition_a_label_photo_asks_for_typing() {
+        let png = crate::scratch_dir().join(format!("rb-noocr-{}.png", crate::importer::unique_stamp()));
+        image::RgbImage::from_pixel(40, 20, image::Rgb([255, 255, 255])).save(&png).unwrap();
+        let read = read_photo(&png);
+        let _ = std::fs::remove_file(&png);
+        assert!(read.unwrap_err().starts_with("Reading a label photo isn't available here yet."));
+    }
+
+    #[cfg(all(windows, feature = "native"))]
     #[test]
     fn ocr_reads_a_picture_whose_path_has_spaces_and_quotes() {
-        let dir = std::env::temp_dir().join(format!("rb ocr it's \u{2019}[x] {}", crate::importer::unique_stamp()));
+        let dir = crate::scratch_dir().join(format!("rb ocr it's \u{2019}[x] {}", crate::importer::unique_stamp()));
         std::fs::create_dir_all(&dir).unwrap();
         let png = dir.join("label one.png");
         image::RgbImage::from_pixel(200, 100, image::Rgb([255, 255, 255])).save(&png).unwrap();

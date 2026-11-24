@@ -1,6 +1,6 @@
 # Milestone 2: Tiffin on the web (tiffin.fyi)
 
-Status: planned 2026-11-23, not started.
+Status: Phase 1 done 2026-11-23 (uncommitted): `native` feature, crate tests pass natively, without `native`, and as wasm32-wasip1 under wasmtime; the release workflow runs all three. Next: Phase 2, tiffin-helper.
 
 ## Decisions (owner, 2026-11-23)
 
@@ -31,7 +31,7 @@ tiffin-helper (one Rust binary, stateless, no storage, no logs of content)
 
 ## Phases (coarse, layer by layer, like milestone 1)
 
-1. **Crate splits native from portable.** A `native` feature holds `ureq`/`native-tls`, PowerShell OCR, the inbox, shortcuts and the Windows file paths. Storage and journal I/O goes behind a small backend trait: file system on desktop, OPFS on web. `recipe_box` builds for `wasm32-unknown-unknown`, and the crate tests run natively and under wasm. Desktop behaviour doesn't change, and the full desktop suite and self-test stay green.
+1. **Crate splits native from portable.** A `native` feature holds `ureq`/`native-tls`, PowerShell OCR, the inbox, shortcuts and the Windows file paths. Storage and journal I/O stays plain `std::fs`: the crate builds for `wasm32-wasip1`, and in the browser a small WASI layer maps the file system onto OPFS (owner's choice 2026-11-23, over a backend trait that would rewrite ~275 file calls in the data-safety core). The crate tests run natively and under `wasmtime`. OPFS has no atomic rename everywhere, so Phase 3 must prove the shim keeps `write_atomic`'s guarantee. Desktop behaviour doesn't change, and the full desktop suite and self-test stay green.
 2. **tiffin-helper.** A stateless Rust binary with `/page` and `/off`. It reuses `importer`'s download rules (http/https only, no local network on any redirect, size and redirect limits), with a per-client rate limit and CORS limited to tiffin.fyi. It ships with a Dockerfile and a one-page "run it on your own server" note. Tests cover every refusal case (SEC-01..03 carried over).
 3. **Web shell.** A second Vite entry that builds the same Svelte app with an `api.ts` transport to WebAssembly. Library and journal live in OPFS with the same atomic save, snapshot and damaged-file rules (SAFE-01..05), and photos are OPFS files too. Backup export and restore work as a file download and upload, compatible with desktop backups both ways. The app asks for persistent storage (`navigator.storage.persist`) and nudges toward a backup, since browsers may clear site data.
 4. **Web-only gaps.** Barcode reading from a photo or the camera in the browser (`rxing` in WebAssembly); label OCR without Windows OCR (evaluate Tesseract in WebAssembly, or fall back to the manual form); cooking timers without OS notifications; installable PWA with offline cache; Windows-only items hidden (shortcut, inbox, tracker exports folder).

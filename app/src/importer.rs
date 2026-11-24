@@ -13,6 +13,7 @@ use crate::rules::{self, SiteRule};
 use scraper::{ElementRef, Html, Selector};
 use serde_json::Value;
 use std::net::{IpAddr, SocketAddr, ToSocketAddrs};
+#[cfg(any(feature = "native", test))]
 use std::path::Path;
 
 #[derive(Clone, Debug, Default)]
@@ -181,9 +182,15 @@ fn too_big(page: bool) -> &'static str {
 }
 
 /// A name part that two calls never share (process id plus a nanosecond stamp).
+#[cfg(any(feature = "native", test))]
 pub(crate) fn unique_stamp() -> String {
     let nanos = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_nanos()).unwrap_or(0);
-    format!("{}-{}", std::process::id(), nanos)
+    // WASI has no process ids (std panics); there the nanosecond stamp alone tells calls apart.
+    #[cfg(target_os = "wasi")]
+    let pid = 0;
+    #[cfg(not(target_os = "wasi"))]
+    let pid = std::process::id();
+    format!("{}-{}", pid, nanos)
 }
 
 /// The only download path (pages and pictures): checks the link, then follows redirects one hop
@@ -214,12 +221,21 @@ fn host_port(url: &str) -> Result<(String, u16), String> {
     Ok((u.host_str().unwrap_or_default().to_string(), u.port_or_known_default().unwrap_or(80)))
 }
 
+/// A client that can open https links: the system TLS stack on desktop. The browser build has
+/// none, so there it fails and the web shell fetches through its helper instead.
+pub(crate) fn secure_agent() -> Result<ureq::AgentBuilder, String> {
+    #[cfg(feature = "native")]
+    return native_tls::TlsConnector::new().map(|tls| ureq::AgentBuilder::new().tls_connector(std::sync::Arc::new(tls))).map_err(|e| e.to_string());
+    #[cfg(not(feature = "native"))]
+    Err("This build can't open secure connections.".into())
+}
+
 fn ureq_hop(url: &str, max: usize, page: bool, addr: SocketAddr) -> Result<Hop, String> {
     use std::io::Read;
-    let tls = native_tls::TlsConnector::new().map_err(|e| format!("Secure connection unavailable: {}", e))?;
+    let builder = secure_agent().map_err(|e| format!("Secure connection unavailable: {}", e))?;
     // redirects(0): a 3xx comes back as an answer, and download() checks where it leads.
     // The resolver hands back only the address vet_host checked, so ureq never looks the name up again.
-    let agent = ureq::AgentBuilder::new().tls_connector(std::sync::Arc::new(tls)).timeout(std::time::Duration::from_secs(25)).redirects(0).resolver(move |_: &str| Ok(vec![addr])).build();
+    let agent = builder.timeout(std::time::Duration::from_secs(25)).redirects(0).resolver(move |_: &str| Ok(vec![addr])).build();
     // A standard browser identity: several big recipe sites refuse requests that name an app.
     let mut req = agent.get(url).set("User-Agent", BROWSER_UA);
     if page {
@@ -249,6 +265,7 @@ fn ureq_hop(url: &str, max: usize, page: bool, addr: SocketAddr) -> Result<Hop, 
 /// Arguments for one curl hop. The link comes last, after "--", so it can never be read as an
 /// option; "-q" first ignores the user's curlrc; only http(s), and curl never follows a redirect
 /// itself (download() does, and checks each one).
+#[cfg(any(feature = "native", test))]
 fn curl_args(url: &str, max: usize, page: bool, out: &Path, host: &str, port: u16, ip: IpAddr) -> Vec<String> {
     let mut a: Vec<String> = ["-q", "-sS", "--proto", "=http,https", "--proto-redir", "=http,https", "--max-redirs", "0", "--max-time", "25", "--max-filesize"]
         .iter()
@@ -268,6 +285,13 @@ fn curl_args(url: &str, max: usize, page: bool, out: &Path, host: &str, port: u1
     a
 }
 
+/// The browser build can't start programs, so there is no second try: the first error stands.
+#[cfg(not(feature = "native"))]
+fn curl_hop(_url: &str, _max: usize, _page: bool, _host: &str, _port: u16, _ip: IpAddr) -> Result<Hop, String> {
+    Err("No curl in this build.".into())
+}
+
+#[cfg(feature = "native")]
 fn curl_hop(url: &str, max: usize, page: bool, host: &str, port: u16, ip: IpAddr) -> Result<Hop, String> {
     let out = std::env::temp_dir().join(format!("recipebox-download-{}.tmp", unique_stamp()));
     let res = run_curl(url, max, page, &out, host, port, ip);
@@ -275,6 +299,7 @@ fn curl_hop(url: &str, max: usize, page: bool, host: &str, port: u16, ip: IpAddr
     res
 }
 
+#[cfg(feature = "native")]
 fn run_curl(url: &str, max: usize, page: bool, out: &Path, host: &str, port: u16, ip: IpAddr) -> Result<Hop, String> {
     // Windows ships curl in System32; prefer it over whatever else is on the PATH.
     let system = std::env::var_os("SystemRoot").map(|r| Path::new(&r).join("System32").join("curl.exe")).filter(|p| p.is_file());
@@ -1501,6 +1526,9 @@ and bake.".into(), ..Default::default() };
         }
         // refused before any connection, by literal address, by name, in both entry points
         for link in ["http://localhost/", "http://127.0.0.1:1/", "http://[::1]/", "http://2130706433/"] {
+            if cfg!(target_os = "wasi") && link.contains("localhost") {
+                continue; // WASI has no name lookup: "localhost" fails closed as a site not found
+            }
             assert_eq!(fetch(link), Err(NOT_LOCAL.to_string()), "{link}");
         }
         assert_eq!(fetch_bytes("http://192.168.1.1/a.jpg"), Err(NOT_LOCAL.to_string()));

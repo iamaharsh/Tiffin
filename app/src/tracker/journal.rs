@@ -700,7 +700,7 @@ mod tests {
     use super::*;
 
     fn tdir(name: &str) -> PathBuf {
-        let d = std::env::temp_dir().join(format!("rb-journal-{}-{}", name, std::process::id()));
+        let d = crate::scratch_dir().join(format!("rb-journal-{}-{}", name, crate::test_pid()));
         let _ = fs::remove_dir_all(&d);
         fs::create_dir_all(&d).unwrap();
         d

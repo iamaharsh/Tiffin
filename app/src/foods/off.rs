@@ -121,8 +121,7 @@ fn found_or_empty(hits: Vec<OnlineFood>) -> OffAnswer {
 /// Every way it can go wrong is an answer: not there (404), offline, slow, or told to wait.
 fn get_json(url: &str, email: &str, query: &[(&str, &str)]) -> Result<Value, OffAnswer> {
     let agent_name = user_agent(email).ok_or(OffAnswer::NeedsEmail)?;
-    let tls = native_tls::TlsConnector::new().map_err(|_| OffAnswer::Slow)?;
-    let agent = ureq::AgentBuilder::new().tls_connector(std::sync::Arc::new(tls)).timeout(Duration::from_secs(8)).redirects(0).build();
+    let agent = crate::importer::secure_agent().map_err(|_| OffAnswer::Slow)?.timeout(Duration::from_secs(8)).redirects(0).build();
     let mut req = agent.get(url).set("User-Agent", &agent_name);
     for (k, v) in query {
         req = req.query(k, v);
@@ -403,6 +402,7 @@ mod tests {
 
     /// PRIV-02: an online search carries the typed text, the fixed search fields and the contact User-Agent, and nothing else.
     #[test]
+    #[cfg(feature = "native")] // talks to a local server through the real client
     fn a_search_sends_only_the_text_and_the_contact() {
         use std::io::{BufRead, BufReader, Write};
         let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
@@ -431,6 +431,7 @@ mod tests {
     }
 
     /// A one-request HTTP server on this machine: answers `reply` and hands back the request lines it received.
+    #[cfg(feature = "native")]
     fn serve(reply: String) -> (String, std::thread::JoinHandle<Vec<String>>) {
         use std::io::{BufRead, BufReader, Write};
         let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
@@ -452,12 +453,14 @@ mod tests {
         (base, server)
     }
 
+    #[cfg(feature = "native")]
     fn http(status: &str, body: &str) -> String {
         format!("HTTP/1.1 {status}\r\nContent-Length: {}\r\n\r\n{body}", body.len())
     }
 
     /// PRIV-02: a barcode lookup carries the code, the fixed fields and the contact User-Agent, and nothing else.
     #[test]
+    #[cfg(feature = "native")] // talks to a local server through the real client
     fn a_barcode_lookup_sends_only_the_code_and_the_contact() {
         let body = json!({"status": 1, "product": {"product_name": "Extra Firm Tofu", "brands": "Sunrise", "serving_size": "85 g", "serving_quantity": 85,
             "nutriments": {"energy-kcal_100g": 141, "proteins_100g": 15.3, "fat_100g": 8.2, "carbohydrates_100g": 2.4, "sodium_100g": 0.012}}}).to_string();
@@ -477,6 +480,7 @@ mod tests {
     }
 
     #[test]
+    #[cfg(feature = "native")] // talks to a local server through the real client
     fn barcode_answers_for_every_outcome() {
         // impossible values come back flagged, and a nameless product still comes back for its barcode
         let body = json!({"status": 1, "product": {"nutriments": {"energy-kcal_100g": 50, "proteins_100g": 130}}}).to_string();
@@ -635,6 +639,7 @@ mod tests {
     }
 
     #[test]
+    #[cfg(feature = "native")] // talks to a local server through the real client
     fn unreachable_service_reads_as_offline() {
         // nothing listens on port 9 of this machine: no real network is touched
         assert_eq!(search_at("http://127.0.0.1:9/search", "yogurt", "me@example.com"), OffAnswer::Offline);
@@ -666,7 +671,7 @@ mod tests {
     }
 
     fn tmp(name: &str) -> PathBuf {
-        let d = std::env::temp_dir().join(format!("rb-off-{}-{}", name, std::process::id()));
+        let d = crate::scratch_dir().join(format!("rb-off-{}-{}", name, crate::test_pid()));
         let _ = std::fs::remove_dir_all(&d);
         d.join("cache").join("off-products.json")
     }
