@@ -6,492 +6,17 @@ mod importing;
 mod settings;
 mod update;
 
-use recipe_box::model::{self, Library, MealType, Nutrients, Recipe};
-use recipe_box::{cooking, health, importer, inbox, ingredients, nutrition, selftest, shortcut, storage, tracker};
+use recipe_box::model;
+use recipe_box::{cooking, inbox, ingredients, selftest, shortcut, storage};
 use tauri::Manager;
-use serde::{Deserialize, Serialize};
 use std::path::PathBuf;
 use std::sync::Mutex;
 
 // The state, its save rules and the shared commands live in tiffin-commands (also built for the web).
 pub(crate) use tiffin_commands::{mutate, replace_library, replace_library_then, AppState, Shared, GONE};
+pub(crate) use tiffin_commands::recipes::touched;
 #[cfg(test)] // only the tests change the diary directly now; its commands are shared
 pub(crate) use tiffin_commands::mutate_journal;
-
-#[derive(Serialize)]
-struct Category {
-    path: String,
-    name: String,
-    depth: usize,
-    label: Option<usize>,
-    count: usize,
-}
-
-#[derive(Serialize)]
-struct Overview {
-    sort: u8,
-    categories: Vec<Category>,
-    /// all, recent, top, favorites, uncategorized, trash
-    counts: [usize; 6],
-    pinned: Vec<Pinned>,
-    /// grocery list names, for "Add to Grocery List"
-    lists: Vec<String>,
-    /// the viewer's local calendar day as days since 1970-01-01, the number the diary compares Meal.day with (never `model::today()`, the UTC day)
-    today: i32,
-    /// why the library can't be changed right now (damaged file); shown as a permanent banner
-    locked: Option<String>,
-    /// the sidebar's tabs in the person's order, and the tab Tiffin opens on (see `recipe_box::sidebar`)
-    sidebar: Vec<&'static str>,
-    launch: &'static str,
-}
-
-/// A one-time or standing message about the library file. `kept` is the verified copy's path, or ""
-/// when the library file was missing (recovered) or no copy could be made yet (damaged).
-#[derive(Serialize)]
-pub(crate) struct NoticeView {
-    /// recovered | replaced | damaged
-    kind: &'static str,
-    file: String,
-    kept: String,
-}
-
-#[derive(Serialize)]
-struct Pinned {
-    id: u64,
-    name: String,
-}
-
-#[derive(Serialize)]
-struct Card {
-    id: u64,
-    name: String,
-    rating: u8,
-    favorite: bool,
-    label: String,
-    label_index: Option<usize>,
-    photo: String,
-    seed: u32,
-    total_time: String,
-    flags: usize,
-    pinned: bool,
-    in_trash: bool,
-}
-
-#[derive(Serialize)]
-struct Row {
-    amount: Option<String>,
-    text: String,
-    heading: bool,
-}
-
-/// A piece of a step: plain text, or a time phrase ("10 minutes") that can start a timer.
-#[derive(Serialize)]
-struct Piece {
-    text: String,
-    seconds: Option<u32>,
-}
-
-fn step_pieces(t: &str) -> Vec<Piece> {
-    let mut out = vec![];
-    let mut at = 0;
-    for s in ingredients::find_times(t) {
-        if s.start > at {
-            out.push(Piece { text: t[at..s.start].to_string(), seconds: None });
-        }
-        out.push(Piece { text: t[s.start..s.end].to_string(), seconds: Some(s.seconds) });
-        at = s.end;
-    }
-    if at < t.len() {
-        out.push(Piece { text: t[at..].to_string(), seconds: None });
-    }
-    out
-}
-
-/// The fields the edit page changes. Everything else on the recipe (nutrition edits, trash,
-/// pins, ids) is left as it is on disk.
-#[derive(Serialize, Deserialize, Default)]
-struct Draft {
-    name: String,
-    rating: u8,
-    servings: String,
-    prep_time: String,
-    cook_time: String,
-    total_time: String,
-    difficulty: String,
-    source: String,
-    source_url: String,
-    video_url: String,
-    categories: Vec<String>,
-    description: String,
-    ingredients: String,
-    directions: String,
-    notes: String,
-    photo: String,
-    /// read only: picks the painted placeholder when there's no photo
-    photo_seed: u32,
-}
-
-impl Draft {
-    fn of(r: &Recipe) -> Draft {
-        Draft {
-            name: r.name.clone(),
-            rating: r.rating,
-            servings: r.servings.clone(),
-            prep_time: r.prep_time.clone(),
-            cook_time: r.cook_time.clone(),
-            total_time: r.total_time.clone(),
-            difficulty: r.difficulty.clone(),
-            source: r.source.clone(),
-            source_url: r.source_url.clone(),
-            video_url: r.video_url.clone(),
-            categories: r.categories.clone(),
-            description: r.description.clone(),
-            ingredients: r.ingredients.clone(),
-            directions: r.directions.clone(),
-            notes: r.notes.clone(),
-            photo: r.photo.clone(),
-            photo_seed: r.photo_seed,
-        }
-    }
-    fn apply(&self, r: &mut Recipe) {
-        let d = self;
-        r.name = d.name.clone();
-        r.rating = d.rating.min(5);
-        r.servings = d.servings.clone();
-        r.prep_time = d.prep_time.clone();
-        r.cook_time = d.cook_time.clone();
-        r.total_time = d.total_time.clone();
-        r.difficulty = d.difficulty.clone();
-        r.source = d.source.clone();
-        r.source_url = d.source_url.clone();
-        r.video_url = d.video_url.clone();
-        r.categories = d.categories.clone();
-        r.description = d.description.clone();
-        r.ingredients = d.ingredients.clone();
-        r.directions = d.directions.clone();
-        r.notes = d.notes.clone();
-        r.photo = d.photo.clone();
-    }
-}
-
-#[derive(Serialize)]
-struct Detail {
-    card: Card,
-    description: String,
-    notes: String,
-    source: String,
-    source_url: String,
-    prep_time: String,
-    cook_time: String,
-    servings: String,
-    difficulty: String,
-    rows: Vec<Row>,
-    steps: Vec<Vec<Piece>>,
-    /// where the video button goes (starts at 0:00), if the recipe has a video link
-    video: Option<String>,
-    per_serving: Nutrients,
-    nutrition_edited: bool,
-    nutrition_counted: usize,
-    nutrition_skipped: usize,
-    flags: Vec<String>,
-}
-
-fn in_category(r: &Recipe, cat: &str) -> bool {
-    r.categories.iter().any(|x| x == cat || x.strip_prefix(cat).is_some_and(|rest| rest.starts_with('/')))
-}
-
-fn card(lib: &Library, r: &Recipe) -> Card {
-    let (label, label_index) = model::recipe_label(&lib.label_colors, &r.categories);
-    let total_time = if r.total_time.trim().is_empty() { ingredients::sum_times(&r.prep_time, &r.cook_time) } else { r.total_time.clone() };
-    Card {
-        id: r.id,
-        name: r.name.clone(),
-        rating: r.rating,
-        favorite: r.favorite,
-        label,
-        label_index,
-        photo: r.photo.clone(),
-        seed: r.photo_seed,
-        total_time,
-        flags: r.review_flags.len(),
-        pinned: r.pinned,
-        in_trash: r.in_trash,
-    }
-}
-
-#[tauri::command]
-fn overview(state: tauri::State<Shared>, today: String) -> Result<Overview, String> {
-    overview_of(&state.lock().unwrap(), &today)
-}
-
-fn overview_of(s: &AppState, today: &str) -> Result<Overview, String> {
-    let live: Vec<&Recipe> = s.lib.recipes.iter().filter(|r| !r.in_trash).collect();
-    let mut paths = s.lib.categories.clone();
-    paths.sort_by_key(|p| p.to_lowercase());
-    let categories = paths
-        .iter()
-        .map(|p| Category {
-            name: p.rsplit('/').next().unwrap_or(p).to_string(),
-            depth: p.matches('/').count(),
-            label: model::label_index(&s.lib.label_colors, p),
-            count: live.iter().filter(|r| in_category(r, p)).count(),
-            path: p.clone(),
-        })
-        .collect();
-    let n = |f: &dyn Fn(&Recipe) -> bool| live.iter().filter(|r| f(r)).count();
-    Ok(Overview {
-        sort: s.lib.settings.recipe_sort,
-        categories,
-        counts: [
-            live.len(),
-            live.len(),
-            n(&|r| r.rating >= 4),
-            n(&|r| r.favorite),
-            n(&|r| r.categories.is_empty()),
-            s.lib.recipes.len() - live.len(),
-        ],
-        pinned: live.iter().filter(|r| r.pinned).map(|r| Pinned { id: r.id, name: r.name.clone() }).collect(),
-        lists: s.lib.grocery_lists.iter().map(|l| l.name.clone()).collect(),
-        today: tracker::diary::day_number(today)?,
-        locked: s.store.problem.as_ref().map(|p| p.banner()),
-        sidebar: recipe_box::sidebar::order(&s.lib.settings),
-        launch: recipe_box::sidebar::launch_page(&s.lib.settings),
-    })
-}
-
-/// `view`: all | recent | top | favorites | uncategorized | trash | cat:<path>.
-/// `sort`: 0 name, 1 rating, 2 most recent (the classic app's settings values).
-#[tauri::command]
-fn list(state: tauri::State<Shared>, view: String, search: String, sort: u8) -> Vec<Card> {
-    let s = state.lock().unwrap();
-    let words = model::search_words(&search);
-    let mut v: Vec<&Recipe> = s
-        .lib
-        .recipes
-        .iter()
-        .filter(|r| r.in_trash == (view == "trash"))
-        .filter(|r| match view.as_str() {
-            "top" => r.rating >= 4,
-            "favorites" => r.favorite,
-            "uncategorized" => r.categories.is_empty(),
-            v => v.strip_prefix("cat:").map_or(true, |c| in_category(r, c)),
-        })
-        .filter(|r| model::recipe_matches(r, &words))
-        .collect();
-    let sort = match view.as_str() {
-        "recent" => 2,
-        "top" => 1,
-        _ => sort,
-    };
-    match sort {
-        1 => v.sort_by(|a, b| b.rating.cmp(&a.rating).then(a.name.to_lowercase().cmp(&b.name.to_lowercase()))),
-        2 => v.sort_by(|a, b| b.created.cmp(&a.created)),
-        _ => v.sort_by_key(|r| r.name.to_lowercase()),
-    }
-    v.iter().map(|r| card(&s.lib, r)).collect()
-}
-
-/// `units`: original | metric | us.
-#[tauri::command]
-fn recipe(state: tauri::State<Shared>, id: u64, scale: f64, units: String) -> Result<Detail, String> {
-    let s = state.lock().unwrap();
-    let r = s.lib.recipe(id).ok_or(GONE)?;
-    let rows = r
-        .ingredient_lines()
-        .iter()
-        .map(|l| {
-            let (amount, text, heading) = ingredients::display_row(l, scale, units == "metric", units == "us");
-            Row { amount, text, heading }
-        })
-        .collect();
-    let calc = nutrition::calculate(r);
-    let total = r.nutrition.unwrap_or(calc.total);
-    Ok(Detail {
-        card: card(&s.lib, r),
-        description: r.description.clone(),
-        notes: r.notes.clone(),
-        source: r.source.clone(),
-        source_url: r.source_url.clone(),
-        prep_time: r.prep_time.clone(),
-        cook_time: r.cook_time.clone(),
-        servings: r.servings.clone(),
-        difficulty: r.difficulty.clone(),
-        rows,
-        steps: r.steps().iter().map(|t| step_pieces(&ingredients::strip_step_number(t))).collect(),
-        video: cooking::video_play_url(&r.video_url, 0),
-        per_serving: total.scaled(1.0 / r.servings_count()),
-        nutrition_edited: r.nutrition_edited,
-        nutrition_counted: calc.counted,
-        nutrition_skipped: calc.skipped,
-        flags: r.review_flags.clone(),
-    })
-}
-
-/// What every recipe change ends with (the classic save_recipe_changes): a new modified time,
-/// and the tracker file refreshed when auto-send is on.
-pub(crate) fn touched(r: &mut Recipe, set: &model::Settings) {
-    r.modified = model::now_secs();
-    if set.tracker_auto_send && r.nutrition.is_some() && health::export(r, &set.tracker_service, &set.tracker_folder).is_ok() {
-        r.sent_to_tracker = Some(model::now_secs());
-    }
-}
-
-/// Change one recipe and save.
-fn change(state: &Shared, id: u64, f: impl FnOnce(&mut Recipe)) -> Result<(), String> {
-    mutate(state, |st| {
-        let set = st.lib.settings.clone();
-        let r = st.lib.recipe_mut(id).ok_or(GONE)?;
-        f(r);
-        touched(r, &set);
-        Ok(())
-    })
-}
-
-#[tauri::command]
-fn set_favorite(state: tauri::State<Shared>, id: u64, on: bool) -> Result<(), String> {
-    change(&state, id, |r| r.favorite = on)
-}
-
-#[tauri::command]
-fn set_rating(state: tauri::State<Shared>, id: u64, rating: u8) -> Result<(), String> {
-    change(&state, id, |r| r.rating = rating.min(5))
-}
-
-#[tauri::command]
-fn draft(state: tauri::State<Shared>, id: u64) -> Result<Draft, String> {
-    if id == 0 {
-        return Ok(Draft::default());
-    }
-    let s = state.lock().unwrap();
-    s.lib.recipe(id).map(Draft::of).ok_or_else(|| GONE.into())
-}
-
-/// Fix amounts, units, numbering and capitals (the classic "Tidy formatting"); nothing is saved.
-#[tauri::command]
-fn tidy(state: tauri::State<Shared>, draft: Draft) -> (Draft, Vec<String>) {
-    let short = state.lock().unwrap().lib.settings.unit_style_short;
-    let mut r = Recipe::default();
-    draft.apply(&mut r);
-    let changes = importer::tidy_recipe(&mut r, short);
-    (Draft { photo_seed: draft.photo_seed, ..Draft::of(&r) }, changes)
-}
-
-/// Save the edit page (id 0 = a new recipe) and return the recipe's id. Same steps as the
-/// classic app: blank name becomes "Untitled Recipe", nutrition is recalculated unless typed in
-/// by hand, import warnings are re-checked if there were any, and the tracker file is refreshed
-/// when auto-send is on.
-#[tauri::command]
-fn save_recipe(state: tauri::State<Shared>, id: u64, draft: Draft) -> Result<u64, String> {
-    mutate(&state, |st| {
-        let mut r = if id == 0 { Recipe::default() } else { st.lib.recipe(id).cloned().ok_or(GONE)? };
-        draft.apply(&mut r);
-        if r.name.trim().is_empty() {
-            r.name = "Untitled Recipe".into();
-        }
-        if !r.nutrition_edited {
-            r.nutrition = Some(nutrition::calculate(&r).total);
-        }
-        if !r.review_flags.is_empty() {
-            r.review_flags = importer::review_summary(&r);
-        }
-        touched(&mut r, &st.lib.settings);
-        Ok(if id == 0 {
-            st.lib.add_recipe(r)
-        } else {
-            *st.lib.recipe_mut(id).ok_or(GONE)? = r;
-            id
-        })
-    })
-}
-
-#[tauri::command]
-fn set_pinned(state: tauri::State<Shared>, id: u64, on: bool) -> Result<(), String> {
-    change(&state, id, |r| r.pinned = on)
-}
-
-/// Move to Trash, or back out of it.
-#[tauri::command]
-fn set_trashed(state: tauri::State<Shared>, ids: Vec<u64>, on: bool) -> Result<(), String> {
-    mutate(&state, |st| {
-        let t = model::now_secs();
-        for r in st.lib.recipes.iter_mut().filter(|r| ids.contains(&r.id)) {
-            r.in_trash = on;
-            r.modified = t;
-        }
-        Ok(())
-    })
-}
-
-/// Remove for good. Like the classic app: only recipes already in Trash go, a Version History
-/// snapshot is taken first, and a tombstone stops sync bringing them back.
-#[tauri::command]
-fn delete_forever(state: tauri::State<Shared>, ids: Vec<u64>) -> Result<usize, String> {
-    mutate(&state, |st| {
-        let ids: Vec<u64> = ids.into_iter().filter(|id| st.lib.recipe(*id).is_some_and(|r| r.in_trash)).collect();
-        if ids.is_empty() {
-            return Ok(0);
-        }
-        st.store.snapshot(&st.lib, "before deleting recipes")?;
-        let t = model::now_secs();
-        let gone: Vec<(String, u64)> = st.lib.recipes.iter().filter(|r| ids.contains(&r.id)).map(|r| (r.uid.clone(), t)).collect();
-        st.lib.tombstones.extend(gone);
-        st.lib.recipes.retain(|r| !ids.contains(&r.id));
-        Ok(ids.len())
-    })
-}
-
-#[tauri::command]
-fn duplicate(state: tauri::State<Shared>, id: u64) -> Result<u64, String> {
-    mutate(&state, |st| {
-        let mut copy = st.lib.recipe(id).cloned().ok_or(GONE)?;
-        copy.uid = String::new();
-        copy.name = format!("{} (copy)", copy.name);
-        copy.pinned = false;
-        copy.created = model::now_secs();
-        touched(&mut copy, &st.lib.settings);
-        Ok(st.lib.add_recipe(copy))
-    })
-}
-
-/// Nutrition typed in by hand (per serving), or `None` to go back to the calculated estimate.
-#[tauri::command]
-fn set_nutrition(state: tauri::State<Shared>, id: u64, per_serving: Option<Nutrients>) -> Result<(), String> {
-    change(&state, id, |r| match per_serving {
-        Some(n) => {
-            r.nutrition = Some(nutrition::hand_typed(&n, r.servings_count()));
-            r.nutrition_edited = true;
-        }
-        None => {
-            r.nutrition_edited = false;
-            r.nutrition = Some(nutrition::calculate(r).total);
-        }
-    })
-}
-
-#[tauri::command]
-fn add_meal(state: tauri::State<Shared>, recipe_id: u64, day: i32, kind: Option<MealType>) -> Result<(), String> {
-    mutate(&state, |st| {
-        let name = st.lib.recipe(recipe_id).ok_or(GONE)?.name.clone();
-        let kind = kind.unwrap_or_else(|| tiffin_commands::meals::free_kind(&st.lib.meals, day));
-        let id = st.lib.new_id();
-        st.lib.meals.push(model::Meal { id, day, kind, recipe_id: Some(recipe_id), name, modified: model::now_secs() });
-        Ok(())
-    })
-}
-
-/// What the page should tell the user about the library file, if anything. Recovered and replaced
-/// come once; damaged keeps coming until the user picks a way to recover.
-#[tauri::command]
-fn pending_notice(state: tauri::State<Shared>) -> Result<Option<NoticeView>, String> {
-    let mut s = state.lock().unwrap();
-    let main = storage::library_path(&s.store.dir).display().to_string();
-    let path = |p: Option<PathBuf>| p.map(|p| p.display().to_string()).unwrap_or_default();
-    Ok(s.store.take_notice().map(|n| match n {
-        storage::Notice::Recovered { kept } => NoticeView { kind: "recovered", file: main, kept: path(kept) },
-        storage::Notice::Replaced { kept } => NoticeView { kind: "replaced", file: main, kept: path(Some(kept)) },
-        storage::Notice::Damaged { file, kept } => NoticeView { kind: "damaged", file: path(Some(file)), kept: path(kept) },
-    }))
-}
 
 /// The picture's bytes arrive as the raw request body (not a JSON number array); the `stem`
 /// header names the file. Returns the new file name in the photos folder.
@@ -697,26 +222,11 @@ pub fn run() {
             let local = typed(tauri::generate_handler![
             foods_online::off_search,
             foods_online::barcode_photo,
-            overview,
-            list,
-            recipe,
-            set_favorite,
-            set_rating,
-            draft,
-            tidy,
-            save_recipe,
             add_photo,
-            pending_notice,
             open_link,
             mica,
             launch_notes,
             show_window,
-            set_pinned,
-            set_trashed,
-            delete_forever,
-            duplicate,
-            set_nutrition,
-            add_meal,
             update::check_update,
             update::install_update,
             update::set_unsaved,
@@ -765,6 +275,9 @@ pub fn run() {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use tiffin_commands::recipes::{in_category, overview_of, step_pieces};
+    use recipe_box::model::{Library, MealType, Nutrients};
+    use recipe_box::{nutrition, tracker};
     use tiffin_commands::diary::{log_planned_in, planned_for, Pick};
     use recipe_box::tracker::diary;
 
@@ -856,7 +369,10 @@ mod tests {
         let start = me.find("let local = typed(tauri::generate_handler![").unwrap();
         let block = &me[start..start + me[start..].find("]);").unwrap()];
         let local: Vec<&str> = block.lines().skip(1).map(|l| l.trim().trim_end_matches(',')).filter(|l| !l.is_empty() && !l.starts_with("//")).map(|l| l.rsplit("::").next().unwrap()).collect();
-        assert!(local.len() > 50, "the shell's list was read: {local:?}");
+        // read for real, to its end: show_window needs the desktop window, so it never leaves the shell's
+        // list, and right after the list's close comes the routing closure, so the read didn't stop early
+        assert!(local.contains(&"show_window") && local.contains(&"add_photo"), "the shell's list was read: {local:?}");
+        assert!(me[start + block.len()..].trim_start_matches("]);").trim_start().starts_with("move |invoke"), "the shell's list was read to its end");
         for n in &local {
             assert!(!tiffin_commands::NAMES.contains(n), "{n} is in both handlers");
         }
@@ -1131,7 +647,7 @@ mod tests {
 
     #[test]
     fn step_pieces_mark_times_and_keep_all_text() {
-        let p = super::step_pieces("Simmer for 10 minutes, then rest 1 hour.");
+        let p = step_pieces("Simmer for 10 minutes, then rest 1 hour.");
         let joined: String = p.iter().map(|x| x.text.as_str()).collect();
         assert_eq!(joined, "Simmer for 10 minutes, then rest 1 hour.");
         let t: Vec<_> = p.iter().filter_map(|x| x.seconds.map(|s| (x.text.as_str(), s))).collect();
@@ -1149,8 +665,8 @@ mod tests {
     #[test]
     fn category_match_takes_children_not_lookalikes() {
         let r = recipe_box::model::Recipe { categories: vec!["Desserts/Cakes".into()], ..Default::default() };
-        assert!(super::in_category(&r, "Desserts"));
-        assert!(super::in_category(&r, "Desserts/Cakes"));
-        assert!(!super::in_category(&r, "Dessert"));
+        assert!(in_category(&r, "Desserts"));
+        assert!(in_category(&r, "Desserts/Cakes"));
+        assert!(!in_category(&r, "Dessert"));
     }
 }

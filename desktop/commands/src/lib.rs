@@ -12,6 +12,7 @@ pub mod home;
 pub mod meals;
 pub mod menus;
 pub mod pantry;
+pub mod recipes;
 pub mod reports;
 
 use recipe_box::model::{self, GroceryList, Library, MealType, PantryItem};
@@ -301,6 +302,21 @@ commands! {
         exercise::delete_activity(uid: String) -> String;
         exercise::save_activity(activity: tracker::journal::CustomActivity) -> String;
         home::home_view(range: tracker::body::BodyRange, today: String) -> tracker::home::HomeView;
+        recipes::overview(today: String) -> recipes::Overview;
+        recipes::list(view: String, search: String, sort: u8) -> Vec<recipes::Card>;
+        recipes::recipe(id: u64, scale: f64, units: String) -> recipes::Detail;
+        recipes::set_favorite(id: u64, on: bool) -> ();
+        recipes::set_rating(id: u64, rating: u8) -> ();
+        recipes::draft(id: u64) -> recipes::Draft;
+        recipes::tidy(draft: recipes::Draft) -> (recipes::Draft, Vec<String>);
+        recipes::save_recipe(id: u64, draft: recipes::Draft) -> u64;
+        recipes::set_pinned(id: u64, on: bool) -> ();
+        recipes::set_trashed(ids: Vec<u64>, on: bool) -> ();
+        recipes::delete_forever(ids: Vec<u64>) -> usize;
+        recipes::duplicate(id: u64) -> u64;
+        recipes::set_nutrition(id: u64, per_serving: Option<model::Nutrients>) -> ();
+        recipes::add_meal(recipe_id: u64, day: i32, kind: Option<MealType>) -> ();
+        recipes::pending_notice() -> Option<recipes::NoticeView>;
     }
     off {
         foods::off_open(code: String) -> ();
