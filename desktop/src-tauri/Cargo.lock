@@ -4653,7 +4653,18 @@ dependencies = [
  "tauri-build",
  "tauri-plugin-single-instance",
  "tauri-plugin-updater",
+ "tiffin-commands",
  "window-vibrancy",
+]
+
+[[package]]
+name = "tiffin-commands"
+version = "0.1.0"
+dependencies = [
+ "recipe_box",
+ "serde",
+ "serde_json",
+ "tauri",
 ]
 
 [[package]]

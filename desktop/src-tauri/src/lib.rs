@@ -9,34 +9,21 @@ mod goals;
 mod grocery;
 mod home;
 mod importing;
-mod meals;
 mod menus;
 mod pantry;
 mod reports;
 mod settings;
 mod update;
 
-use recipe_box::model::{self, GroceryList, Library, MealType, Nutrients, PantryItem, Recipe};
+use recipe_box::model::{self, Library, MealType, Nutrients, Recipe};
 use recipe_box::{cooking, health, importer, inbox, ingredients, nutrition, selftest, shortcut, storage, tracker};
 use tauri::Manager;
 use serde::{Deserialize, Serialize};
 use std::path::PathBuf;
 use std::sync::Mutex;
 
-pub(crate) struct AppState {
-    pub(crate) lib: Library,
-    pub(crate) store: storage::Store,
-    /// Grocery lists and pantry as they were before the last removal, for Undo.
-    pub(crate) undo: Option<(Vec<GroceryList>, Vec<PantryItem>)>,
-    /// Diary month files and the profile, in the journal folder beside library.json.
-    pub(crate) journal: tracker::journal::Journal,
-    /// A page holds typed input that is not saved yet (set by the page through set_unsaved); an update install waits for it.
-    pub(crate) unsaved: bool,
-}
-
-pub(crate) type Shared = Mutex<AppState>;
-
-pub(crate) const GONE: &str = "That recipe isn't in the library any more.";
+// The state, its save rules and the shared commands live in tiffin-commands (also built for the web).
+pub(crate) use tiffin_commands::{mutate, mutate_journal, mutate_keeping_undo, replace_library, replace_library_then, AppState, Shared, GONE};
 
 #[derive(Serialize)]
 struct Category {
@@ -347,68 +334,6 @@ fn recipe(state: tauri::State<Shared>, id: u64, scale: f64, units: String) -> Re
     })
 }
 
-/// Change the library and save. This app is the only writer; a change is refused only while the
-/// library is damaged (DAMAGED) or from a newer version (READ_ONLY).
-pub(crate) fn mutate<T>(state: &Shared, f: impl FnOnce(&mut AppState) -> Result<T, String>) -> Result<T, String> {
-    // Any other change ends the grocery/pantry Undo, so Undo can't throw that change away.
-    mutate_keeping_undo(state, |st| {
-        let out = f(st)?;
-        st.undo = None;
-        Ok(out)
-    })
-}
-
-/// Swap the whole library (restore a backup or a saved version, start empty). The only way out of
-/// the damaged state: it refuses unless the damaged file has a verified copy, runs `f` while the
-/// store is still read-only (so no "before restore" snapshot of the empty placeholder is taken),
-/// then unlocks and saves. The damaged file is overwritten only because its copy exists, and it
-/// never reaches `.bak` (the save gate sees the copied stamp).
-pub(crate) fn replace_library<T>(state: &Shared, f: impl FnOnce(&mut AppState) -> Result<T, String>) -> Result<T, String> {
-    replace_library_then(state, f, |_| Ok(()))
-}
-
-/// [`replace_library`] plus a step that runs only after the library file was saved, under the same lock
-/// (a restore replaces the diary here, so a failed library save can't leave the diary replaced and the library not).
-pub(crate) fn replace_library_then<T>(state: &Shared, f: impl FnOnce(&mut AppState) -> Result<T, String>, after: impl FnOnce(&mut AppState) -> Result<(), String>) -> Result<T, String> {
-    // Not through mutate on purpose: mutate refuses while the library is damaged and this is the
-    // only way out of that state. It keeps mutate's single lock and gated save.
-    let mut guard = state.lock().unwrap();
-    let st = &mut *guard;
-    st.store.can_replace()?;
-    let out = f(st)?;
-    st.lib.format = model::LIBRARY_FORMAT; // a restored or rolled-back older library is saved in this build's format, so an older build opens it read-only (newer ones were refused by ensure_not_newer)
-    st.store.clear_damage();
-    st.undo = None;
-    st.store.save(&st.lib)?;
-    after(st)?;
-    Ok(out)
-}
-
-/// [`mutate`] for the removals that set up Undo, and for Undo itself.
-pub(crate) fn mutate_keeping_undo<T>(state: &Shared, f: impl FnOnce(&mut AppState) -> Result<T, String>) -> Result<T, String> {
-    let mut guard = state.lock().unwrap();
-    let st = &mut *guard;
-    st.store.check_unlocked()?;
-    let out = f(st)?;
-    st.store.save(&st.lib)?;
-    Ok(out)
-}
-
-/// Change the diary or profile and save the journal files that changed. It never touches
-/// library.json (no save, no library snapshot), and it doesn't check the library's lock: a damaged
-/// or newer library must not block the diary. Each journal file guards itself. When `f` or the save
-/// fails, the unsaved change is dropped from memory too (and the pending undo goes back), so what the
-/// next read shows is what is on disk.
-pub(crate) fn mutate_journal<T>(state: &Shared, f: impl FnOnce(&mut AppState) -> Result<T, String>) -> Result<T, String> {
-    let mut guard = state.lock().unwrap();
-    let st = &mut *guard;
-    let out = f(st).and_then(|v| st.journal.save_dirty().map(|_| v));
-    if out.is_err() {
-        st.journal.discard_unsaved();
-    }
-    out
-}
-
 /// What every recipe change ends with (the classic save_recipe_changes): a new modified time,
 /// and the tracker file refreshed when auto-send is on.
 pub(crate) fn touched(r: &mut Recipe, set: &model::Settings) {
@@ -554,7 +479,7 @@ fn set_nutrition(state: tauri::State<Shared>, id: u64, per_serving: Option<Nutri
 fn add_meal(state: tauri::State<Shared>, recipe_id: u64, day: i32, kind: Option<MealType>) -> Result<(), String> {
     mutate(&state, |st| {
         let name = st.lib.recipe(recipe_id).ok_or(GONE)?.name.clone();
-        let kind = kind.unwrap_or_else(|| meals::free_kind(&st.lib.meals, day));
+        let kind = kind.unwrap_or_else(|| tiffin_commands::meals::free_kind(&st.lib.meals, day));
         let id = st.lib.new_id();
         st.lib.meals.push(model::Meal { id, day, kind, recipe_id: Some(recipe_id), name, modified: model::now_secs() });
         Ok(())
@@ -797,7 +722,15 @@ pub fn run() {
             }
             Ok(())
         })
-        .invoke_handler(tauri::generate_handler![
+        .invoke_handler({
+            // one handler: the shared commands by name, everything else from this shell
+            type Invoke = tauri::ipc::Invoke<tauri::Wry>;
+            // gives the generated handler its argument type, which a plain `let` can't infer
+            fn typed(f: impl Fn(Invoke) -> bool + Send + Sync + 'static) -> impl Fn(Invoke) -> bool + Send + Sync + 'static {
+                f
+            }
+            let shared = tiffin_commands::tauri_handler::<tauri::Wry>();
+            let local = typed(tauri::generate_handler![
             overview,
             list,
             recipe,
@@ -858,10 +791,6 @@ pub fn run() {
             pantry::set_pantry_sort,
             settings::set_sidebar_order,
             settings::set_launch_page,
-            meals::meals,
-            meals::update_meal,
-            meals::remove_meals,
-            meals::restore_meals,
             menus::menus,
             menus::new_menu,
             menus::save_menu,
@@ -930,7 +859,9 @@ pub fn run() {
             body::edit_measurements,
             body::save_measure,
             body::archive_measure,
-        ])
+            ]);
+            move |invoke: Invoke| if tiffin_commands::NAMES.contains(&invoke.message.command()) { shared(invoke) } else { local(invoke) }
+        })
         .run(tauri::generate_context!())
         .expect("Tiffin couldn't start");
 }
@@ -938,6 +869,36 @@ pub fn run() {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// Command names `invoke` calls in a screen file: `invoke('name'` or `invoke<Type>('name'`.
+    fn invoked(src: &str) -> Vec<String> {
+        src.split("invoke").skip(1).filter_map(|rest| {
+            let at = rest.find("('")?;
+            let between = &rest[..at];
+            let typed = between.is_empty() || (between.starts_with('<') && between.ends_with('>') && !between.contains('\n'));
+            typed.then(|| rest[at + 2..].split('\'').next().unwrap_or_default().to_string())
+        }).collect()
+    }
+
+    /// Every command the window calls is answered by exactly one handler: the shared list
+    /// (tiffin-commands) or this shell's own. A command moved out of one and not into the other
+    /// would only show up as "not found" in the window.
+    #[test]
+    fn every_command_the_window_calls_has_one_handler() {
+        let me = include_str!("lib.rs");
+        let start = me.find("let local = typed(tauri::generate_handler![").unwrap();
+        let block = &me[start..start + me[start..].find("]);").unwrap()];
+        let local: Vec<&str> = block.lines().skip(1).map(|l| l.trim().trim_end_matches(',')).filter(|l| !l.is_empty() && !l.starts_with("//")).map(|l| l.rsplit("::").next().unwrap()).collect();
+        assert!(local.len() > 50, "the shell's list was read: {local:?}");
+        for n in &local {
+            assert!(!tiffin_commands::NAMES.contains(n), "{n} is in both handlers");
+        }
+        let called: Vec<String> = [include_str!("../../src/lib/api.ts"), include_str!("../../src/main.ts")].iter().flat_map(|f| invoked(f)).collect();
+        assert!(called.len() > 100, "the screens' calls were read: {}", called.len());
+        for c in &called {
+            assert!(local.contains(&c.as_str()) || tiffin_commands::NAMES.contains(&c.as_str()), "the window calls {c}, which no handler answers");
+        }
+    }
 
     /// A fresh temp folder of its own for one test.
     fn tdir(name: &str) -> PathBuf {

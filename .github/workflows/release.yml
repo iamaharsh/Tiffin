@@ -77,6 +77,7 @@ jobs:
           cargo test --manifest-path app/Cargo.toml
           cargo test --manifest-path desktop/src-tauri/Cargo.toml
           cargo test --manifest-path helper/Cargo.toml
+          cargo test --manifest-path desktop/commands/Cargo.toml --features tauri
 
       # The web version (Milestone 2) runs the same crate as WebAssembly, without the desktop-only parts.
       # It targets WASI, so the tests run unchanged under wasmtime with a real folder as /tmp.
