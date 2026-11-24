@@ -2,7 +2,11 @@
 //! the web version (WebAssembly, through [`dispatch`]). Each command is a plain function taking the
 //! shared state; the [`commands!`] list at the bottom names each one once for both.
 
+pub mod grocery;
 pub mod meals;
+pub mod menus;
+pub mod pantry;
+pub mod reports;
 
 use recipe_box::model::{self, GroceryList, Library, MealType, PantryItem};
 use recipe_box::{storage, tracker};
@@ -138,6 +142,37 @@ commands! {
     meals::update_meal(id: u64, day: Option<i32>, kind: Option<MealType>) -> ();
     meals::remove_meals(ids: Vec<u64>, from: Option<i32>, to: Option<i32>) -> Vec<model::Meal>;
     meals::restore_meals(meals: Vec<model::Meal>) -> ();
+    menus::menus() -> Vec<menus::MenuOut>;
+    menus::new_menu() -> u64;
+    menus::save_menu(id: u64, name: String, days: u32, entries: Vec<model::MenuEntry>) -> ();
+    menus::delete_menu(id: u64) -> model::Menu;
+    menus::restore_menu(menu: model::Menu) -> ();
+    menus::apply_menu(id: u64, start: i32) -> usize;
+    reports::report_view(range: tracker::body::BodyRange, today: String) -> tracker::reports::Report;
+    grocery::groceries(list: u64) -> grocery::Groceries;
+    grocery::grocery_preview(id: u64, times: u32, skip: bool) -> grocery::Preview;
+    grocery::add_recipe_to_list(id: u64, list: u64, times: u32, skip: bool) -> String;
+    grocery::plan_preview(from: i32, to: i32, skip: bool) -> grocery::Preview;
+    grocery::add_plan_to_list(list: u64, from: i32, to: i32, skip: bool) -> String;
+    grocery::add_item(list: u64, text: String) -> ();
+    grocery::update_item(list: u64, id: u64, change: grocery::ItemChange) -> ();
+    grocery::remove_item(list: u64, id: u64) -> Option<String>;
+    grocery::new_list(name: String) -> u64;
+    grocery::rename_list(list: u64, name: String) -> ();
+    grocery::delete_list(list: u64) -> Option<String>;
+    grocery::clear_items(list: u64, all_lists: bool, pantry: bool, which: u8) -> Option<String>;
+    grocery::remove_pantry_items(list: u64) -> Option<String>;
+    grocery::move_bought_to_pantry(list: u64) -> Option<String>;
+    grocery::undo_groceries() -> ();
+    grocery::set_grocery_by_recipe(on: bool) -> ();
+    pantry::pantry() -> pantry::Pantry;
+    pantry::add_pantry(text: String) -> ();
+    pantry::update_pantry(item: pantry::PantryEdit) -> ();
+    pantry::delete_pantry(id: u64) -> Option<String>;
+    pantry::remove_expired() -> Option<String>;
+    pantry::remove_out_of_stock() -> Option<String>;
+    pantry::pantry_to_list(ids: Vec<u64>, list: u64) -> String;
+    pantry::set_pantry_sort(sort: u8) -> ();
 }
 
 #[cfg(test)]

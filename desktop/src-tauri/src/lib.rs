@@ -6,12 +6,8 @@ mod body;
 mod diary;
 mod exercise;
 mod goals;
-mod grocery;
 mod home;
 mod importing;
-mod menus;
-mod pantry;
-mod reports;
 mod settings;
 mod update;
 
@@ -23,7 +19,7 @@ use std::path::PathBuf;
 use std::sync::Mutex;
 
 // The state, its save rules and the shared commands live in tiffin-commands (also built for the web).
-pub(crate) use tiffin_commands::{mutate, mutate_journal, mutate_keeping_undo, replace_library, replace_library_then, AppState, Shared, GONE};
+pub(crate) use tiffin_commands::{mutate, mutate_journal, replace_library, replace_library_then, AppState, Shared, GONE};
 
 #[derive(Serialize)]
 struct Category {
@@ -765,38 +761,8 @@ pub fn run() {
             importing::load_rules,
             importing::use_builtin_rules,
             importing::rules_from_sync,
-            grocery::groceries,
-            grocery::grocery_preview,
-            grocery::add_recipe_to_list,
-            grocery::plan_preview,
-            grocery::add_plan_to_list,
-            grocery::add_item,
-            grocery::update_item,
-            grocery::remove_item,
-            grocery::new_list,
-            grocery::rename_list,
-            grocery::delete_list,
-            grocery::clear_items,
-            grocery::remove_pantry_items,
-            grocery::move_bought_to_pantry,
-            grocery::undo_groceries,
-            grocery::set_grocery_by_recipe,
-            pantry::pantry,
-            pantry::add_pantry,
-            pantry::update_pantry,
-            pantry::delete_pantry,
-            pantry::remove_expired,
-            pantry::remove_out_of_stock,
-            pantry::pantry_to_list,
-            pantry::set_pantry_sort,
             settings::set_sidebar_order,
             settings::set_launch_page,
-            menus::menus,
-            menus::new_menu,
-            menus::save_menu,
-            menus::delete_menu,
-            menus::restore_menu,
-            menus::apply_menu,
             settings::settings_info,
             settings::set_settings,
             settings::sync_now,
@@ -853,7 +819,6 @@ pub fn run() {
             goals::accept_target_update,
             body::body_view,
             home::home_view,
-            reports::report_view,
             body::log_measure,
             body::undo_body,
             body::edit_measurements,
