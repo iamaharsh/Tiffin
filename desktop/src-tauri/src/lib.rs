@@ -1,12 +1,7 @@
 //! Tiffin with a web interface. The window is Svelte (../src); everything it shows comes
 //! from the `recipe_box` crate through the commands below.
 
-mod foods;
-mod body;
-mod diary;
-mod exercise;
-mod goals;
-mod home;
+mod foods_online;
 mod importing;
 mod settings;
 mod update;
@@ -19,7 +14,9 @@ use std::path::PathBuf;
 use std::sync::Mutex;
 
 // The state, its save rules and the shared commands live in tiffin-commands (also built for the web).
-pub(crate) use tiffin_commands::{mutate, mutate_journal, replace_library, replace_library_then, AppState, Shared, GONE};
+pub(crate) use tiffin_commands::{mutate, replace_library, replace_library_then, AppState, Shared, GONE};
+#[cfg(test)] // only the tests change the diary directly now; its commands are shared
+pub(crate) use tiffin_commands::mutate_journal;
 
 #[derive(Serialize)]
 struct Category {
@@ -659,7 +656,7 @@ pub fn run() {
         }))
         .plugin(tauri_plugin_updater::Builder::new().build())
         .manage(LaunchNotes(notes))
-        .manage(foods::OffState::new(&data_dir))
+        .manage(tiffin_commands::foods::OffState::new(&data_dir))
         .manage(Mutex::new(load_state(data_dir)))
         // photo://<file name> serves pictures from the library's photos folder, and nothing else.
         .register_uri_scheme_protocol("photo", move |_ctx, req| {
@@ -698,6 +695,8 @@ pub fn run() {
             }
             let shared = tiffin_commands::tauri_handler::<tauri::Wry>();
             let local = typed(tauri::generate_handler![
+            foods_online::off_search,
+            foods_online::barcode_photo,
             overview,
             list,
             recipe,
@@ -756,45 +755,6 @@ pub fn run() {
             settings::label_photo,
             settings::self_tests,
             settings::merge_duplicates,
-            foods::off_search,
-            foods::barcode_photo,
-            foods::set_off_email,
-            foods::search_foods,
-            foods::food_detail,
-            foods::food_amount,
-            foods::food_preview,
-            foods::off_open,
-            foods::online_food_draft,
-            diary::diary_day,
-            diary::log_food,
-            diary::quick_add,
-            diary::quick_add_check,
-            diary::diary_foods,
-            diary::edit_entry,
-            diary::copy_entries,
-            diary::set_day_complete,
-            diary::planned_meals,
-            diary::log_planned,
-            diary::delete_entry,
-            diary::undo_diary,
-            exercise::exercise_activities,
-            exercise::exercise_estimate,
-            exercise::log_exercise,
-            exercise::save_activity,
-            exercise::edit_exercise,
-            exercise::delete_exercise,
-            exercise::delete_activity,
-            goals::targets_view,
-            goals::targets_preview,
-            goals::save_targets,
-            goals::accept_target_update,
-            body::body_view,
-            home::home_view,
-            body::log_measure,
-            body::undo_body,
-            body::edit_measurements,
-            body::save_measure,
-            body::archive_measure,
             ]);
             move |invoke: Invoke| if tiffin_commands::NAMES.contains(&invoke.message.command()) { shared(invoke) } else { local(invoke) }
         })
@@ -805,6 +765,77 @@ pub fn run() {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use tiffin_commands::diary::{log_planned_in, planned_for, Pick};
+    use recipe_box::tracker::diary;
+
+    fn with_my_food(d: &std::path::Path) -> Shared {
+        let shared = Mutex::new(load_state(d.to_path_buf()));
+        shared.lock().unwrap().lib.my_foods.push(model::MyFood { id: 7, name: "Vanilla whey".into(), serving: "1 scoop".into(), serving_g: 31.0, per_serving: Nutrients { calories: Some(120.0), ..Default::default() }, ..Default::default() });
+        shared
+    }
+
+    fn lib_bytes(d: &std::path::Path) -> Vec<u8> {
+        std::fs::read(d.join("library.json")).unwrap()
+    }
+
+    /// The planner's Today (what MealDialog stores as Meal.day) is the diary's local day, not the UTC day (CR-01).
+    #[test]
+    fn planner_today_is_the_diary_local_day() {
+        // (label, UTC y-m-d, hour, minute, offset minutes, local day, month file)
+        let cases = [
+            ("behind", (2026, 11, 14), 4, 30, -300, "2026-11-13", "2026-11"),
+            ("ahead", (2026, 11, 13), 20, 0, 330, "2026-11-14", "2026-11"),
+            ("year-end", (2027, 1, 1), 3, 0, -300, "2026-12-31", "2026-12"),
+        ];
+        for (label, (y, m, dd), h, min, offset, want_day, want_month) in cases {
+            let d = tdir(&format!("planner-day-{label}"));
+            let shared = with_my_food(&d);
+            let utc = model::days_from_civil(y, m, dd) as i64 * 86400 + h * 3600 + min * 60;
+            let local = recipe_box::tracker::day::local_day(utc, offset);
+            assert_eq!(local.as_str(), want_day, "{label}: local day");
+            let planner = overview_of(&shared.lock().unwrap(), local.as_str()).unwrap().today;
+            assert_eq!(planner, diary::day_number(want_day).unwrap(), "{label}: planner Today is the diary's day number");
+            assert_ne!(planner, utc.div_euclid(86400) as i32, "{label}: the UTC day differs from the local day");
+            {
+                let mut st = shared.lock().unwrap();
+                let a = st.lib.recipes.iter().find(|r| r.nutrition.is_some_and(|n| n.calories.is_some()) && !r.uid.is_empty()).cloned().unwrap();
+                st.lib.meals = vec![model::Meal { id: 201, day: planner, kind: MealType::Lunch, recipe_id: Some(a.id), ..Default::default() }];
+            }
+            let listed = planned_for(&shared, local.as_str()).unwrap();
+            assert_eq!(listed.iter().map(|p| (p.meal_id, p.loggable)).collect::<Vec<_>>(), [(201, true)], "{label}: listed");
+            let r = log_planned_in(&shared, local.as_str(), &[Pick { meal_id: 201, servings: 1.0 }]).unwrap();
+            assert_eq!((r.count, r.view.day.as_str(), r.view.slots[1].entries.len()), (1, want_day, 1), "{label}: logged into the local day");
+            assert_eq!(shared.lock().unwrap().journal.month(want_month).unwrap().entries.len(), 1, "{label}: month {want_month}");
+            if label == "year-end" {
+                assert!(!d.join("journal").join("2027-01.json").exists(), "year-end: no 2027-01 month file");
+            }
+            let _ = std::fs::remove_dir_all(&d);
+        }
+        let d = tdir("planner-day-invalid");
+        let shared = with_my_food(&d);
+        let err = overview_of(&shared.lock().unwrap(), "2026-02-30").err().unwrap();
+        assert!(err.contains("isn't a valid date"), "an invalid day is refused, never the UTC day: {err}");
+        let _ = std::fs::remove_dir_all(&d);
+    }
+
+    /// A Meal.day saved before the fix keeps its number and its calendar date: nothing migrates it (data safety).
+    #[test]
+    fn stored_meal_days_keep_their_calendar_date() {
+        let d = tdir("planner-stored");
+        let shared = with_my_food(&d);
+        let lib_before = lib_bytes(&d);
+        let utc = model::days_from_civil(2026, 11, 14) as i64 * 86400 + 4 * 3600 + 30 * 60;
+        let old_today = utc.div_euclid(86400) as i32; // what the UTC "Today" stored at local 2026-11-13 23:30
+        shared.lock().unwrap().lib.meals = vec![model::Meal { id: 301, day: old_today, kind: MealType::Lunch, name: "Soup".into(), ..Default::default() }];
+        let planner = overview_of(&shared.lock().unwrap(), "2026-11-13").unwrap().today;
+        assert_ne!(planner, old_today);
+        assert_eq!(shared.lock().unwrap().lib.meals[0].day, old_today, "the stored day is untouched");
+        assert!(planned_for(&shared, "2026-11-13").unwrap().is_empty());
+        assert_eq!(planned_for(&shared, "2026-11-14").unwrap().iter().map(|p| p.meal_id).collect::<Vec<_>>(), [301]);
+        assert_eq!(lib_bytes(&d), lib_before, "reading the planner and the diary writes nothing");
+        let _ = std::fs::remove_dir_all(&d);
+    }
+
 
     /// Command names `invoke` calls in a screen file: `invoke('name'` or `invoke<Type>('name'`.
     fn invoked(src: &str) -> Vec<String> {

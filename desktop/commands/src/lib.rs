@@ -2,7 +2,13 @@
 //! the web version (WebAssembly, through [`dispatch`]). Each command is a plain function taking the
 //! shared state; the [`commands!`] list at the bottom names each one once for both.
 
+pub mod body;
+pub mod diary;
+pub mod exercise;
+pub mod foods;
+pub mod goals;
 pub mod grocery;
+pub mod home;
 pub mod meals;
 pub mod menus;
 pub mod pantry;
@@ -26,6 +32,13 @@ pub struct AppState {
 }
 
 pub type Shared = Mutex<AppState>;
+
+/// What the web version's dispatcher runs commands against: the state, and the Open Food Facts
+/// search memory (kept apart from the library lock, as on desktop).
+pub struct Services {
+    pub state: Shared,
+    pub off: foods::OffState,
+}
 
 pub const GONE: &str = "That recipe isn't in the library any more.";
 
@@ -128,26 +141,55 @@ pub fn mutate_journal<T>(state: &Shared, f: impl FnOnce(&mut AppState) -> Result
     out
 }
 
-/// Names each command once: `module::name(arg: Type, …) -> Ok;` for a function
-/// `module::name(&Shared, arg, …) -> Result<Ok, String>`. Gives [`NAMES`], the web's [`dispatch`]
-/// (arguments by their camelCase names, as Tauri sends them), and with the `tauri` feature the
-/// desktop's Tauri commands and [`tauri_handler`].
+/// Names each command once, by what it works on: `state { module::name(arg: Type, …) -> Ok; }` for
+/// `module::name(&Shared, arg, …) -> Result<Ok, String>`, `off` for `(&OffState, …)`, `state_off` for
+/// `(&Shared, &OffState, …)` and `pure` for `(…)`. Gives [`NAMES`], the web's [`dispatch`] (arguments
+/// by their camelCase names, as Tauri sends them), and with the `tauri` feature the desktop's Tauri
+/// commands and [`tauri_handler`].
 macro_rules! commands {
-    ($( $module:ident :: $name:ident ( $( $arg:ident : $ty:ty ),* $(,)? ) -> $ok:ty ; )*) => {
+    (
+        state { $( $sm:ident :: $sn:ident ( $( $sa:ident : $st:ty ),* $(,)? ) -> $so:ty ; )* }
+        off { $( $om:ident :: $on:ident ( $( $oa:ident : $ot:ty ),* $(,)? ) -> $oo:ty ; )* }
+        state_off { $( $bm:ident :: $bn:ident ( $( $ba:ident : $bt:ty ),* $(,)? ) -> $bo:ty ; )* }
+        pure { $( $pm:ident :: $pn:ident ( $( $pa:ident : $pt:ty ),* $(,)? ) -> $po:ty ; )* }
+    ) => {
         /// Every command in the shared list, by the name the screens call it.
-        pub const NAMES: &[&str] = &[$( stringify!($name) ),*];
+        pub const NAMES: &[&str] = &[$( stringify!($sn), )* $( stringify!($on), )* $( stringify!($bn), )* $( stringify!($pn), )*];
 
         /// Run one command by name with its arguments as JSON, and answer as JSON: the web
         /// version's stand-in for Tauri's invoke.
-        pub fn dispatch(state: &Shared, name: &str, args: serde_json::Value) -> Result<serde_json::Value, String> {
+        pub fn dispatch(app: &Services, name: &str, args: serde_json::Value) -> Result<serde_json::Value, String> {
             let args = if args.is_null() { serde_json::json!({}) } else { args };
+            let bad = |e: serde_json::Error| format!("Bad arguments for {name}: {e}");
+            let reply = |v: Result<serde_json::Value, serde_json::Error>| v.map_err(|e| e.to_string());
             match name {
-                $( stringify!($name) => {
+                $( stringify!($sn) => {
                     #[derive(serde::Deserialize)]
                     #[serde(rename_all = "camelCase")]
-                    struct Args { $( $arg: $ty ),* }
-                    let Args { $( $arg ),* } = serde_json::from_value(args).map_err(|e| format!("Bad arguments for {name}: {e}"))?;
-                    serde_json::to_value($module::$name(state, $( $arg ),*)?).map_err(|e| e.to_string())
+                    struct Args { $( $sa: $st ),* }
+                    let Args { $( $sa ),* } = serde_json::from_value(args).map_err(bad)?;
+                    reply(serde_json::to_value($sm::$sn(&app.state, $( $sa ),*)?))
+                } )*
+                $( stringify!($on) => {
+                    #[derive(serde::Deserialize)]
+                    #[serde(rename_all = "camelCase")]
+                    struct Args { $( $oa: $ot ),* }
+                    let Args { $( $oa ),* } = serde_json::from_value(args).map_err(bad)?;
+                    reply(serde_json::to_value($om::$on(&app.off, $( $oa ),*)?))
+                } )*
+                $( stringify!($bn) => {
+                    #[derive(serde::Deserialize)]
+                    #[serde(rename_all = "camelCase")]
+                    struct Args { $( $ba: $bt ),* }
+                    let Args { $( $ba ),* } = serde_json::from_value(args).map_err(bad)?;
+                    reply(serde_json::to_value($bm::$bn(&app.state, &app.off, $( $ba ),*)?))
+                } )*
+                $( stringify!($pn) => {
+                    #[derive(serde::Deserialize)]
+                    #[serde(rename_all = "camelCase")]
+                    struct Args { $( $pa: $pt ),* }
+                    let Args { $( $pa ),* } = serde_json::from_value(args).map_err(bad)?;
+                    reply(serde_json::to_value($pm::$pn($( $pa ),*)?))
                 } )*
                 _ => Err(format!("Unknown command {name}")),
             }
@@ -159,13 +201,31 @@ macro_rules! commands {
             // private on purpose: a public #[tauri::command] exports its helper macros at the crate root
             $(
                 #[tauri::command]
-                fn $name(state: tauri::State<'_, Shared>, $( $arg: $ty ),*) -> Result<$ok, String> {
-                    $module::$name(&state, $( $arg ),*)
+                fn $sn(state: tauri::State<'_, Shared>, $( $sa: $st ),*) -> Result<$so, String> {
+                    $sm::$sn(&state, $( $sa ),*)
+                }
+            )*
+            $(
+                #[tauri::command]
+                fn $on(off: tauri::State<'_, foods::OffState>, $( $oa: $ot ),*) -> Result<$oo, String> {
+                    $om::$on(&off, $( $oa ),*)
+                }
+            )*
+            $(
+                #[tauri::command]
+                fn $bn(state: tauri::State<'_, Shared>, off: tauri::State<'_, foods::OffState>, $( $ba: $bt ),*) -> Result<$bo, String> {
+                    $bm::$bn(&state, &off, $( $ba ),*)
+                }
+            )*
+            $(
+                #[tauri::command]
+                fn $pn($( $pa: $pt ),*) -> Result<$po, String> {
+                    $pm::$pn($( $pa ),*)
                 }
             )*
 
             pub fn handler<R: tauri::Runtime>() -> impl Fn(tauri::ipc::Invoke<R>) -> bool + Send + Sync + 'static {
-                tauri::generate_handler![$( $name ),*]
+                tauri::generate_handler![$( $sn, )* $( $on, )* $( $bn, )* $( $pn, )*]
             }
         }
 
@@ -176,41 +236,105 @@ macro_rules! commands {
 }
 
 commands! {
-    meals::meals(from: i32, to: i32) -> Vec<meals::MealOut>;
-    meals::update_meal(id: u64, day: Option<i32>, kind: Option<MealType>) -> ();
-    meals::remove_meals(ids: Vec<u64>, from: Option<i32>, to: Option<i32>) -> Vec<model::Meal>;
-    meals::restore_meals(meals: Vec<model::Meal>) -> ();
-    menus::menus() -> Vec<menus::MenuOut>;
-    menus::new_menu() -> u64;
-    menus::save_menu(id: u64, name: String, days: u32, entries: Vec<model::MenuEntry>) -> ();
-    menus::delete_menu(id: u64) -> model::Menu;
-    menus::restore_menu(menu: model::Menu) -> ();
-    menus::apply_menu(id: u64, start: i32) -> usize;
-    reports::report_view(range: tracker::body::BodyRange, today: String) -> tracker::reports::Report;
-    grocery::groceries(list: u64) -> grocery::Groceries;
-    grocery::grocery_preview(id: u64, times: u32, skip: bool) -> grocery::Preview;
-    grocery::add_recipe_to_list(id: u64, list: u64, times: u32, skip: bool) -> String;
-    grocery::plan_preview(from: i32, to: i32, skip: bool) -> grocery::Preview;
-    grocery::add_plan_to_list(list: u64, from: i32, to: i32, skip: bool) -> String;
-    grocery::add_item(list: u64, text: String) -> ();
-    grocery::update_item(list: u64, id: u64, change: grocery::ItemChange) -> ();
-    grocery::remove_item(list: u64, id: u64) -> Option<String>;
-    grocery::new_list(name: String) -> u64;
-    grocery::rename_list(list: u64, name: String) -> ();
-    grocery::delete_list(list: u64) -> Option<String>;
-    grocery::clear_items(list: u64, all_lists: bool, pantry: bool, which: u8) -> Option<String>;
-    grocery::remove_pantry_items(list: u64) -> Option<String>;
-    grocery::move_bought_to_pantry(list: u64) -> Option<String>;
-    grocery::undo_groceries() -> ();
-    grocery::set_grocery_by_recipe(on: bool) -> ();
-    pantry::pantry() -> pantry::Pantry;
-    pantry::add_pantry(text: String) -> ();
-    pantry::update_pantry(item: pantry::PantryEdit) -> ();
-    pantry::delete_pantry(id: u64) -> Option<String>;
-    pantry::remove_expired() -> Option<String>;
-    pantry::remove_out_of_stock() -> Option<String>;
-    pantry::pantry_to_list(ids: Vec<u64>, list: u64) -> String;
-    pantry::set_pantry_sort(sort: u8) -> ();
+    state {
+        meals::meals(from: i32, to: i32) -> Vec<meals::MealOut>;
+        meals::update_meal(id: u64, day: Option<i32>, kind: Option<MealType>) -> ();
+        meals::remove_meals(ids: Vec<u64>, from: Option<i32>, to: Option<i32>) -> Vec<model::Meal>;
+        meals::restore_meals(meals: Vec<model::Meal>) -> ();
+        menus::menus() -> Vec<menus::MenuOut>;
+        menus::new_menu() -> u64;
+        menus::save_menu(id: u64, name: String, days: u32, entries: Vec<model::MenuEntry>) -> ();
+        menus::delete_menu(id: u64) -> model::Menu;
+        menus::restore_menu(menu: model::Menu) -> ();
+        menus::apply_menu(id: u64, start: i32) -> usize;
+        reports::report_view(range: tracker::body::BodyRange, today: String) -> tracker::reports::Report;
+        grocery::groceries(list: u64) -> grocery::Groceries;
+        grocery::grocery_preview(id: u64, times: u32, skip: bool) -> grocery::Preview;
+        grocery::add_recipe_to_list(id: u64, list: u64, times: u32, skip: bool) -> String;
+        grocery::plan_preview(from: i32, to: i32, skip: bool) -> grocery::Preview;
+        grocery::add_plan_to_list(list: u64, from: i32, to: i32, skip: bool) -> String;
+        grocery::add_item(list: u64, text: String) -> ();
+        grocery::update_item(list: u64, id: u64, change: grocery::ItemChange) -> ();
+        grocery::remove_item(list: u64, id: u64) -> Option<String>;
+        grocery::new_list(name: String) -> u64;
+        grocery::rename_list(list: u64, name: String) -> ();
+        grocery::delete_list(list: u64) -> Option<String>;
+        grocery::clear_items(list: u64, all_lists: bool, pantry: bool, which: u8) -> Option<String>;
+        grocery::remove_pantry_items(list: u64) -> Option<String>;
+        grocery::move_bought_to_pantry(list: u64) -> Option<String>;
+        grocery::undo_groceries() -> ();
+        grocery::set_grocery_by_recipe(on: bool) -> ();
+        pantry::pantry() -> pantry::Pantry;
+        pantry::add_pantry(text: String) -> ();
+        pantry::update_pantry(item: pantry::PantryEdit) -> ();
+        pantry::delete_pantry(id: u64) -> Option<String>;
+        pantry::remove_expired() -> Option<String>;
+        pantry::remove_out_of_stock() -> Option<String>;
+        pantry::pantry_to_list(ids: Vec<u64>, list: u64) -> String;
+        pantry::set_pantry_sort(sort: u8) -> ();
+        diary::diary_day(day: String, today: String) -> tracker::diary::DayView;
+        diary::quick_add(day: String, today: String, slot: MealType, label: String, calories: Option<f32>, protein: Option<f32>, carbs: Option<f32>, fat: Option<f32>) -> diary::Logged;
+        diary::copy_entries(from: String, day: String, today: String, slot: Option<MealType>) -> diary::Copied;
+        diary::set_day_complete(day: String, today: String, complete: bool) -> tracker::diary::DayView;
+        diary::planned_meals(today: String) -> Vec<tracker::diary::PlannedMeal>;
+        diary::log_planned(today: String, picks: Vec<diary::Pick>) -> diary::Copied;
+        diary::edit_entry(day: String, today: String, uid: String, amount: f32, unit: String, slot: MealType) -> diary::Changed;
+        diary::delete_entry(day: String, today: String, uid: String) -> diary::Changed;
+        diary::undo_diary(day: String, today: String) -> diary::Undone;
+        foods::food_preview(food: model::MyFood) -> recipe_box::foods::Preview;
+        foods::set_off_email(email: String) -> ();
+        goals::targets_view(today: String) -> tracker::targets::TargetsView;
+        goals::targets_preview(draft: tracker::targets::TargetsDraft, today: String) -> tracker::targets::TargetsResult;
+        goals::save_targets(draft: tracker::targets::TargetsDraft, today: String, confirmed: bool) -> goals::SavedTargets;
+        goals::accept_target_update(today: String) -> tracker::targets::TargetsView;
+        body::body_view(range: tracker::body::BodyRange, today: String) -> tracker::body::BodyView;
+        body::undo_body(range: tracker::body::BodyRange, today: String) -> tracker::body::BodyView;
+        body::edit_measurements(day: String, today: String, values: Vec<tracker::body::DayValue>, confirmed: bool, range: Option<tracker::body::BodyRange>) -> body::BodyLogged;
+        body::log_measure(day: String, today: String, measure: String, value: f64, unit: tracker::body::UnitIn, confirmed: bool, range: Option<tracker::body::BodyRange>) -> body::BodyLogged;
+        body::save_measure(name: String, kind: tracker::body::MeasureKind, range: tracker::body::BodyRange, today: String) -> tracker::body::BodyView;
+        body::archive_measure(uid: String, archived: bool, range: tracker::body::BodyRange, today: String) -> tracker::body::BodyView;
+        exercise::exercise_activities(q: String, today: String) -> tracker::exercise::Activities;
+        exercise::exercise_estimate(day: String, activity: tracker::exercise::ActivityRef, minutes: f64) -> tracker::exercise::Estimate;
+        exercise::log_exercise(day: String, today: String, activity: tracker::exercise::ActivityRef, minutes: f64, kcal: Option<f64>) -> diary::Logged;
+        exercise::edit_exercise(day: String, today: String, uid: String, minutes: f64, kcal: Option<f64>, use_estimate: bool) -> diary::Changed;
+        exercise::delete_exercise(day: String, today: String, uid: String) -> diary::Changed;
+        exercise::delete_activity(uid: String) -> String;
+        exercise::save_activity(activity: tracker::journal::CustomActivity) -> String;
+        home::home_view(range: tracker::body::BodyRange, today: String) -> tracker::home::HomeView;
+    }
+    off {
+        foods::off_open(code: String) -> ();
+        foods::online_food_draft(code: String) -> foods::OnlineDraft;
+    }
+    state_off {
+        diary::log_food(day: String, today: String, slot: MealType, key: String, amount: f32, unit: String) -> diary::Logged;
+        diary::diary_foods(q: String, today: String, day: String, slot: MealType) -> diary::DiaryFoods;
+        foods::search_foods(q: String) -> foods::FoodResults;
+        foods::food_detail(key: String, us: bool) -> recipe_box::foods::FoodDetail;
+        foods::food_amount(key: String, amount: Option<f32>, unit: String, from: Option<String>) -> recipe_box::foods::Amount;
+    }
+    pure {
+        diary::quick_add_check(calories: Option<f32>) -> Option<String>;
+    }
+}
+
+/// A folder tests may write in: the system temp folder, or `/tmp` under WASI, where
+/// `std::env::temp_dir()` panics (the test runner maps a real folder there).
+#[cfg(test)]
+pub(crate) fn scratch_dir() -> PathBuf {
+    #[cfg(target_os = "wasi")]
+    return PathBuf::from("/tmp");
+    #[cfg(not(target_os = "wasi"))]
+    std::env::temp_dir()
+}
+
+/// The test process's id, for folder names; 0 under WASI, which has none (one process runs there).
+#[cfg(test)]
+pub(crate) fn test_pid() -> u32 {
+    #[cfg(target_os = "wasi")]
+    return 0;
+    #[cfg(not(target_os = "wasi"))]
+    std::process::id()
 }
 
 #[cfg(test)]
@@ -219,7 +343,7 @@ mod tests {
     use serde_json::json;
 
     fn state(name: &str) -> Shared {
-        let dir = std::env::temp_dir().join(format!("tiffin-commands-{name}-{}", std::process::id()));
+        let dir = crate::scratch_dir().join(format!("tiffin-commands-{name}-{}", crate::test_pid()));
         let _ = std::fs::remove_dir_all(&dir);
         let journal = tracker::journal::Journal::open(tracker::journal::journal_dir(&dir));
         let mut lib = Library::default();
@@ -228,18 +352,25 @@ mod tests {
         Mutex::new(AppState { lib, store: storage::Store::new(dir, false), undo: None, journal, unsaved: false })
     }
 
+    fn services(name: &str) -> Services {
+        let state = state(name);
+        let off = foods::OffState::new(&state.lock().unwrap().store.dir);
+        Services { state, off }
+    }
+
     #[test]
     fn the_web_calls_commands_by_name_with_json() {
-        let s = state("dispatch");
+        let app = services("dispatch");
+        let s = &app.state;
         s.lock().unwrap().lib.meals.push(model::Meal { id: 7, day: 10, recipe_id: Some(1), kind: MealType::Lunch, ..Default::default() });
-        let got = dispatch(&s, "meals", json!({ "from": 9, "to": 11 })).unwrap();
+        let got = dispatch(&app, "meals", json!({ "from": 9, "to": 11 })).unwrap();
         assert_eq!(got[0]["id"], 7);
         // camelCase keys like Tauri's, Option arguments may be left out
-        dispatch(&s, "update_meal", json!({ "id": 7, "day": 12 })).unwrap();
+        dispatch(&app, "update_meal", json!({ "id": 7, "day": 12 })).unwrap();
         assert_eq!(s.lock().unwrap().lib.meals[0].day, 12);
-        let removed = dispatch(&s, "remove_meals", json!({ "ids": [7] })).unwrap();
+        let removed = dispatch(&app, "remove_meals", json!({ "ids": [7] })).unwrap();
         assert!(s.lock().unwrap().lib.meals.is_empty());
-        dispatch(&s, "restore_meals", json!({ "meals": removed })).unwrap();
+        dispatch(&app, "restore_meals", json!({ "meals": removed })).unwrap();
         assert_eq!(s.lock().unwrap().lib.meals.len(), 1);
         // the change was saved, as through Tauri
         assert!(s.lock().unwrap().store.dir.join("library.json").exists());
@@ -247,13 +378,13 @@ mod tests {
 
     #[test]
     fn a_wrong_call_is_an_error_not_a_panic() {
-        let s = state("wrong");
-        assert_eq!(dispatch(&s, "no_such_thing", json!({})).unwrap_err(), "Unknown command no_such_thing");
-        assert!(dispatch(&s, "meals", json!({ "from": "monday" })).unwrap_err().starts_with("Bad arguments for meals"));
-        assert!(dispatch(&s, "update_meal", json!({ "id": 99 })).is_err(), "a missing meal is the command's own error");
+        let app = services("wrong");
+        assert_eq!(dispatch(&app, "no_such_thing", json!({})).unwrap_err(), "Unknown command no_such_thing");
+        assert!(dispatch(&app, "meals", json!({ "from": "monday" })).unwrap_err().starts_with("Bad arguments for meals"));
+        assert!(dispatch(&app, "update_meal", json!({ "id": 99 })).is_err(), "a missing meal is the command's own error");
         // like Tauri: no arguments may come as null, and keys a command doesn't take are ignored
-        assert_eq!(dispatch(&s, "meals", json!({ "from": 0, "to": 1, "extra": true })).unwrap(), json!([]));
-        assert!(dispatch(&s, "meals", serde_json::Value::Null).unwrap_err().starts_with("Bad arguments for meals"), "null is no arguments, and meals needs two");
+        assert_eq!(dispatch(&app, "meals", json!({ "from": 0, "to": 1, "extra": true })).unwrap(), json!([]));
+        assert!(dispatch(&app, "meals", serde_json::Value::Null).unwrap_err().starts_with("Bad arguments for meals"), "null is no arguments, and meals needs two");
     }
 
     /// Through Tauri's own IPC (mock runtime): the names and camelCase arguments the screens send.
@@ -285,7 +416,7 @@ mod tests {
 
     #[test]
     fn a_first_run_opens_the_samples_and_saves_them() {
-        let dir = std::env::temp_dir().join(format!("tiffin-commands-first-{}", std::process::id()));
+        let dir = crate::scratch_dir().join(format!("tiffin-commands-first-{}", crate::test_pid()));
         let _ = std::fs::remove_dir_all(&dir);
         let mut st = load_state(dir.clone());
         assert!(!st.lib.recipes.is_empty(), "the sample library");

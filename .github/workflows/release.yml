@@ -95,6 +95,7 @@ jobs:
           cd "$GITHUB_WORKSPACE"
           cargo test --manifest-path app/Cargo.toml --lib --no-default-features
           cargo test --manifest-path app/Cargo.toml --lib --no-default-features --target wasm32-wasip1
+          cargo test --manifest-path desktop/commands/Cargo.toml --lib --target wasm32-wasip1
 
       - uses: tauri-apps/tauri-action@1deb371b0cd8bd54025b384f1cd735e725c4060f # v1
         env:
