@@ -229,31 +229,58 @@ fn off_barcode_from_url(url: &str) -> Option<String> {
     if is_barcode(&code) { Some(code) } else { None }
 }
 
-/// Look up a link or a barcode number. Runs on a background thread (network). A barcode (or Open Food Facts link) needs the
-/// person's contact `email`; without a valid one nothing is sent and the error is `foods::off::NEEDS_EMAIL`.
-pub fn lookup(input: &str, email: &str) -> Result<LabelGuess, String> {
+/// What a typed value in the My Food lookup box resolves to before any network call.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum LookupTarget {
+    Barcode(String),
+    Url(String),
+}
+
+pub const OFF_LABEL_FIELDS: &str = "product_name,brands,serving_size,serving_quantity,nutriments";
+pub const BARCODE_NOT_FOUND: &str = "That barcode isn't in Open Food Facts. Try a photo of the label.";
+pub const NO_NUTRITION_ON_PAGE: &str = "No nutrition facts found on that page. Try a photo of the label, or the barcode number.";
+
+/// Classify what was typed in the My Food lookup box: a barcode (or Open Food Facts product link)
+/// or a validated web product link.
+pub fn classify_lookup(input: &str) -> Result<LookupTarget, String> {
     let s = input.trim();
     if s.is_empty() {
         return Err("Paste a product link or type the barcode number.".into());
     }
     if let Some(code) = if is_barcode(s) { Some(s.to_string()) } else { off_barcode_from_url(s) } {
-        return open_food_facts(&code, email);
+        return Ok(LookupTarget::Barcode(code));
     }
     if !(s.starts_with("http://") || s.starts_with("https://") || s.contains('.')) {
         return Err("That doesn't look like a link or a barcode (8–14 digits).".into());
     }
-    let html = crate::importer::fetch(s)?;
-    from_html(&html, s).ok_or_else(|| {
-        "No nutrition facts found on that page. Try a photo of the label, or the barcode number.".to_string()
-    })
+    let url = crate::importer::check_web_url(s)?;
+    Ok(LookupTarget::Url(url))
+}
+
+/// Look up a link or a barcode number. Runs on a background thread (network). A barcode (or Open Food Facts link) needs the
+/// person's contact `email`; without a valid one nothing is sent and the error is `foods::off::NEEDS_EMAIL`.
+pub fn lookup(input: &str, email: &str) -> Result<LabelGuess, String> {
+    match classify_lookup(input)? {
+        LookupTarget::Barcode(code) => open_food_facts(&code, email),
+        LookupTarget::Url(url) => {
+            let html = crate::importer::fetch(&url)?;
+            from_html(&html, &url).ok_or_else(|| NO_NUTRITION_ON_PAGE.to_string())
+        }
+    }
+}
+
+/// Parse the JSON body of an Open Food Facts v2 product lookup into a [`LabelGuess`].
+pub fn parse_off_product_response(body: &str, code: &str) -> Result<LabelGuess, String> {
+    let v: serde_json::Value = serde_json::from_str(body).map_err(|e| e.to_string())?;
+    if v.get("status").and_then(|s| s.as_i64()) == Some(0) {
+        return Err(BARCODE_NOT_FOUND.into());
+    }
+    off_product(&v["product"], code).ok_or_else(|| "Open Food Facts has this product but no nutrition facts for it. Try a photo of the label.".into())
 }
 
 fn open_food_facts(code: &str, email: &str) -> Result<LabelGuess, String> {
     let agent_name = crate::foods::off::user_agent(email).ok_or_else(|| crate::foods::off::NEEDS_EMAIL.to_string())?;
-    let url = format!(
-        "https://world.openfoodfacts.org/api/v2/product/{}.json?fields=product_name,brands,serving_size,serving_quantity,nutriments",
-        code
-    );
+    let url = format!("{}/{}.json?fields={}", crate::foods::off::OFF_PRODUCT_URL, code, OFF_LABEL_FIELDS);
     let agent = crate::importer::secure_agent()?.timeout(std::time::Duration::from_secs(20)).build();
     let text = agent
         .get(&url)
@@ -261,16 +288,12 @@ fn open_food_facts(code: &str, email: &str) -> Result<LabelGuess, String> {
         .set("User-Agent", &agent_name)
         .call()
         .map_err(|e| match e {
-            ureq::Error::Status(404, _) => "That barcode isn't in Open Food Facts. Try a photo of the label.".to_string(),
+            ureq::Error::Status(404, _) => BARCODE_NOT_FOUND.to_string(),
             other => format!("Couldn't reach Open Food Facts: {}", other),
         })?
         .into_string()
         .map_err(|e| e.to_string())?;
-    let v: serde_json::Value = serde_json::from_str(&text).map_err(|e| e.to_string())?;
-    if v.get("status").and_then(|s| s.as_i64()) == Some(0) {
-        return Err("That barcode isn't in Open Food Facts. Try a photo of the label.".into());
-    }
-    off_product(&v["product"], code).ok_or_else(|| "Open Food Facts has this product but no nutrition facts for it. Try a photo of the label.".into())
+    parse_off_product_response(&text, code)
 }
 
 fn off_product(p: &serde_json::Value, code: &str) -> Option<LabelGuess> {
@@ -817,5 +840,39 @@ Protein 25g";
         let _ = std::fs::remove_dir_all(&dir);
         assert!(direct.is_ok(), "{direct:?}");
         assert!(full.is_ok(), "{full:?}");
+    }
+
+    #[test]
+    fn classify_lookup_splits_barcodes_off_links_and_product_urls() {
+        assert!(classify_lookup("   ").unwrap_err().contains("Paste a product link"));
+        assert!(classify_lookup("bananas").unwrap_err().contains("8–14 digits"));
+        assert_eq!(classify_lookup("4006381333931").unwrap(), LookupTarget::Barcode("4006381333931".into()));
+        assert_eq!(
+            classify_lookup("https://world.openfoodfacts.org/product/4006381333931/something").unwrap(),
+            LookupTarget::Barcode("4006381333931".into())
+        );
+        assert_eq!(
+            classify_lookup("example.com/item").unwrap(),
+            LookupTarget::Url("https://example.com/item".into())
+        );
+        assert!(classify_lookup("ftp://example.com/item").unwrap_err().starts_with(crate::importer::ONLY_WEB));
+        assert!(classify_lookup("https://u:p@example.com/item").unwrap_err().starts_with(crate::importer::USER_IN_LINK));
+    }
+
+    #[test]
+    fn parse_off_product_response_handles_missing_empty_and_valid() {
+        assert_eq!(parse_off_product_response(r#"{"status":0}"#, "4006381333931").unwrap_err(), BARCODE_NOT_FOUND);
+        assert!(parse_off_product_response(r#"{"status":1,"product":{"product_name":"Water"}}"#, "4006381333931").unwrap_err().contains("no nutrition facts"));
+        let g = parse_off_product_response(
+            r#"{"status":1,"product":{"brands":"Fage, Other","product_name":"Greek Yogurt","serving_size":"170g","serving_quantity":170,"nutriments":{"energy-kcal_100g":59,"proteins_100g":10}}}"#,
+            "4006381333931",
+        )
+        .unwrap();
+        assert_eq!(g.food.name, "Fage Greek Yogurt");
+        assert_eq!(g.food.serving_g, 170.0);
+        assert_eq!(g.food.barcode, "4006381333931");
+        assert_eq!(g.source, "Open Food Facts, barcode 4006381333931");
+        assert!((g.food.per_serving.calories.unwrap() - 100.3).abs() < 0.01);
+        assert!((g.food.per_serving.protein_g.unwrap() - 17.0).abs() < 0.01);
     }
 }

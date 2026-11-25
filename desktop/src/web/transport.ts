@@ -4,6 +4,7 @@
 // (including rejecting invoke promises with plain string messages, matching Tauri's Result<T, String>).
 
 import { DATA_BYTES } from './opfs-protocol';
+import { fetchPhotoBytes, importUrlWeb, labelLookupWeb, offSearchWeb } from './network';
 
 export const isWeb = true;
 
@@ -11,15 +12,18 @@ type Pending = { ok: (value: unknown) => void; err: (reason: string) => void };
 type Session = { io: Worker; wasm: Worker | null; dead: boolean; pending: Map<number, Pending> };
 
 const DESKTOP_ONLY = new Set(['sync_now', 'send_all_to_tracker', 'setup_inbox', 'open_folder', 'rules_from_sync', 'install_update']);
-const COMING_NEXT = new Set(['import_url', 'off_search', 'label_lookup', 'barcode_photo', 'label_photo']);
+const COMING_NEXT = new Set(['barcode_photo', 'label_photo']);
 
 let activeSession: Session | null = null;
 let bootPromise: Promise<Session> | null = null;
 let nextId = 1;
+let photoGen = 0;
 const photoCache = new Map<string, string>();
 const photoInFlight = new Map<string, Promise<string>>();
+const photoPending = new Map<string, Promise<void>>();
 
 function clearPhotoCache() {
+  photoGen++;
   for (const url of photoCache.values()) URL.revokeObjectURL(url);
   photoCache.clear();
 }
@@ -183,10 +187,50 @@ export async function invoke<T>(cmd: string, args?: Record<string, unknown> | Ui
     throw 'This feature is only available in the Tiffin desktop app.';
   }
   if (COMING_NEXT.has(cmd)) {
-    throw 'Online lookups and scanning are not enabled in this web preview yet.';
+    throw 'Photo scanning is not enabled in this web preview yet.';
   }
 
   const session = await boot();
+  const call = <R>(c: string, a: unknown) => callWorker<R>(session, c, a);
+
+  if (cmd === 'import_url') {
+    const rawUrl = args != null && typeof args === 'object' && !(args instanceof Uint8Array) ? String(args.url ?? '') : '';
+    return await importUrlWeb<T>(call, rawUrl);
+  }
+
+  if (cmd === 'off_search') {
+    const q = args != null && typeof args === 'object' && !(args instanceof Uint8Array) ? String(args.q ?? '') : '';
+    return await offSearchWeb<T>(call, q);
+  }
+
+  if (cmd === 'label_lookup') {
+    const input = args != null && typeof args === 'object' && !(args instanceof Uint8Array) ? String(args.input ?? '') : '';
+    return await labelLookupWeb<T>(call, input);
+  }
+
+  if (cmd === 'save_review') {
+    const res = await callWorker<{ saved: T; photo: { url: string; file: string } | null }>(session, 'web_save_review', args ?? null);
+    if (res.photo) {
+      const { url, file } = res.photo;
+      const gen = photoGen;
+      const pending = fetchPhotoBytes(url)
+        .then(async (bytes) => {
+          if (!bytes || session.dead || gen !== photoGen) return;
+          await callWorkerBytes(session, 'write_photo', file, bytes, false);
+          const old = photoCache.get(file);
+          if (old) {
+            URL.revokeObjectURL(old);
+            photoCache.delete(file);
+          }
+        })
+        .catch(() => {})
+        .finally(() => {
+          if (photoPending.get(file) === pending) photoPending.delete(file);
+        });
+      photoPending.set(file, pending);
+    }
+    return res.saved;
+  }
 
   if (cmd === 'add_photo') {
     if (!(args instanceof Uint8Array)) throw 'No picture was sent.';
@@ -219,14 +263,24 @@ export async function loadPhotoUrl(name: string): Promise<string> {
   const existing = photoInFlight.get(name);
   if (existing) return existing;
   const job = (async () => {
+    const pending = photoPending.get(name);
+    if (pending) await pending;
+    const afterPending = photoCache.get(name);
+    if (afterPending) return afterPending;
+    const gen = photoGen;
     const session = await boot();
     const bytes = await callWorkerBytes<Uint8Array>(session, 'read_photo', name, new Uint8Array(), true);
     const type = name.endsWith('.png') ? 'image/png' : 'image/jpeg';
     const url = URL.createObjectURL(new Blob([bytes as Uint8Array<ArrayBuffer>], { type }));
-    photoCache.set(name, url);
+    if (gen === photoGen) {
+      photoCache.set(name, url);
+    } else {
+      URL.revokeObjectURL(url);
+      throw 'Photo cache cleared.';
+    }
     return url;
   })().finally(() => {
-    photoInFlight.delete(name);
+    if (photoInFlight.get(name) === job) photoInFlight.delete(name);
   });
   photoInFlight.set(name, job);
   return job;

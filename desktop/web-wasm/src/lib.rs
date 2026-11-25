@@ -5,15 +5,17 @@
 //! invoke commands via `call` (JSON) or `call_bytes` (raw binary payloads for photos) and read the
 //! reply bytes from `reply_ptr()` / `reply_len()` / `reply_is_err()`.
 
+use recipe_box::foods::off;
+use recipe_box::model;
 use recipe_box::tracker::journal;
-use recipe_box::{foods, storage};
+use recipe_box::{foods, labels, storage};
 use serde::Serialize;
 use serde_json::{json, Value};
 use std::alloc::{self, Layout};
 use std::path::PathBuf;
 use std::ptr::NonNull;
 use std::sync::{Mutex, OnceLock};
-use tiffin_commands::foods::OffState;
+use tiffin_commands::foods::{self as foods_cmd, OffState, OnlineResult};
 use tiffin_commands::{importing, recipes, settings, Services};
 
 static APP: OnceLock<Services> = OnceLock::new();
@@ -56,10 +58,27 @@ fn backup_export_in(state: &tiffin_commands::Shared) -> Result<BackupExport, Str
     Ok(BackupExport { filename, text, message })
 }
 
+#[derive(Serialize)]
+struct Guess {
+    food: model::MyFood,
+    source: String,
+    missing: Vec<&'static str>,
+    check: Vec<&'static str>,
+}
+
+impl From<labels::LabelGuess> for Guess {
+    fn from(g: labels::LabelGuess) -> Self {
+        Guess { food: g.food, source: g.source, missing: g.missing, check: g.check }
+    }
+}
+
 /// Dispatch one JSON command by name: the 106 shared commands in `tiffin_commands::dispatch`, the
 /// offline cores (`settings_info`, `rules_overview`, `delete_health_data`, `self_tests`,
-/// `save_review`/`web_save_review`, `backup_now`/`web_backup_export`), `warm_foods`, and
-/// desktop-only startup no-ops so the Svelte UI runs unchanged on the web.
+/// `save_review`/`web_save_review`, `backup_now`/`web_backup_export`), the web network bridge
+/// step commands (`web_prepare_import_url`, `web_finish_import_url`, `web_off_prepare`,
+/// `web_off_finish`, `web_off_finish_product`, `web_label_prepare`, `web_label_finish_off`,
+/// `web_label_finish_html`), `warm_foods`, and desktop-only startup no-ops so the Svelte UI runs
+/// unchanged on the web.
 pub fn handle_json(app: &Services, name: &str, args: Value) -> Result<Value, String> {
     if tiffin_commands::NAMES.contains(&name) {
         return tiffin_commands::dispatch(app, name, args);
@@ -99,6 +118,127 @@ pub fn handle_json(app: &Services, name: &str, args: Value) -> Result<Value, Str
                 "saved": saved,
                 "photo": photo.map(|p| json!({ "url": p.url, "file": p.file })),
             }))
+        }
+        "web_prepare_import_url" => {
+            #[derive(serde::Deserialize)]
+            struct Args {
+                url: String,
+            }
+            let Args { url } = serde_json::from_value(args).map_err(bad)?;
+            reply(serde_json::to_value(importing::web_url(&url)?))
+        }
+        "web_finish_import_url" => {
+            #[derive(serde::Deserialize)]
+            struct Args {
+                html: String,
+                url: String,
+            }
+            let Args { html, url } = serde_json::from_value(args).map_err(bad)?;
+            reply(serde_json::to_value(importing::from_html(&app.state, &html, &url, "Web page")))
+        }
+        "web_off_prepare" => {
+            #[derive(serde::Deserialize)]
+            struct Args {
+                q: String,
+            }
+            let Args { q } = serde_json::from_value(args).map_err(bad)?;
+            if !off::query_ready(&q) {
+                return Err("Type at least two letters to search online.".into());
+            }
+            let barcode = match off::barcode_in(&q) {
+                Some(Err(_)) => {
+                    let result = OnlineResult { status: "bad_barcode", retry_in: 0, added: 0, rows: foods_cmd::rows(&app.state, &app.off, &q, false) };
+                    return Ok(json!({ "kind": "done", "result": result }));
+                }
+                Some(Ok(code)) => Some(code),
+                None => None,
+            };
+            let email = app.state.lock().unwrap().lib.settings.off_email.clone();
+            let Some(ua) = off::user_agent(&email) else {
+                let result = foods_cmd::finish(&app.state, &app.off, &q, off::OffAnswer::NeedsEmail, model::now_secs());
+                return Ok(json!({ "kind": "done", "result": result }));
+            };
+            if let Some(wait) = foods_cmd::begin(&app.off, model::now_secs()) {
+                let result = OnlineResult { status: "wait", retry_in: wait, added: 0, rows: foods_cmd::rows(&app.state, &app.off, &q, true) };
+                return Ok(json!({ "kind": "done", "result": result }));
+            }
+            match barcode {
+                Some(code) => Ok(json!({
+                    "kind": "product",
+                    "code": code,
+                    "url": format!("{}/{code}.json?fields={}", off::OFF_PRODUCT_URL, off::OFF_PRODUCT_FIELDS),
+                    "user_agent": ua,
+                })),
+                None => Ok(json!({
+                    "kind": "search",
+                    "text": q.trim(),
+                    "email": email.trim(),
+                })),
+            }
+        }
+        "web_off_finish" => {
+            #[derive(serde::Deserialize)]
+            struct Args {
+                q: String,
+                barcode: bool,
+                answer: Value,
+            }
+            let Args { q, barcode, answer } = serde_json::from_value(args).map_err(bad)?;
+            let answer = serde_json::from_value::<off::OffAnswer>(answer).unwrap_or(off::OffAnswer::Slow);
+            let res = foods_cmd::named(foods_cmd::finish(&app.state, &app.off, &q, answer, model::now_secs()), barcode);
+            reply(serde_json::to_value(res))
+        }
+        "web_off_finish_product" => {
+            #[derive(serde::Deserialize)]
+            struct Args {
+                q: String,
+                code: String,
+                body: String,
+            }
+            let Args { q, code, body } = serde_json::from_value(args).map_err(bad)?;
+            let answer = serde_json::from_str::<Value>(&body).map(|v| off::parse_product(&code, v)).unwrap_or(off::OffAnswer::Slow);
+            let res = foods_cmd::named(foods_cmd::finish(&app.state, &app.off, &q, answer, model::now_secs()), true);
+            reply(serde_json::to_value(res))
+        }
+        "web_label_prepare" => {
+            #[derive(serde::Deserialize)]
+            struct Args {
+                input: String,
+            }
+            let Args { input } = serde_json::from_value(args).map_err(bad)?;
+            match labels::classify_lookup(&input)? {
+                labels::LookupTarget::Barcode(code) => {
+                    let email = app.state.lock().unwrap().lib.settings.off_email.clone();
+                    let ua = off::user_agent(&email).ok_or_else(|| off::NEEDS_EMAIL.to_string())?;
+                    Ok(json!({
+                        "kind": "barcode",
+                        "code": code,
+                        "url": format!("{}/{code}.json?fields={}", off::OFF_PRODUCT_URL, labels::OFF_LABEL_FIELDS),
+                        "user_agent": ua,
+                    }))
+                }
+                labels::LookupTarget::Url(url) => Ok(json!({ "kind": "url", "url": url })),
+            }
+        }
+        "web_label_finish_off" => {
+            #[derive(serde::Deserialize)]
+            struct Args {
+                code: String,
+                body: String,
+            }
+            let Args { code, body } = serde_json::from_value(args).map_err(bad)?;
+            let guess = Guess::from(labels::parse_off_product_response(&body, &code)?);
+            reply(serde_json::to_value(guess))
+        }
+        "web_label_finish_html" => {
+            #[derive(serde::Deserialize)]
+            struct Args {
+                html: String,
+                url: String,
+            }
+            let Args { html, url } = serde_json::from_value(args).map_err(bad)?;
+            let guess = Guess::from(labels::from_html(&html, &url).ok_or_else(|| labels::NO_NUTRITION_ON_PAGE.to_string())?);
+            reply(serde_json::to_value(guess))
         }
         "web_backup_export" => reply(serde_json::to_value(backup_export_in(&app.state)?)),
         "backup_now" => reply(serde_json::to_value(backup_export_in(&app.state)?.message)),
@@ -605,5 +745,110 @@ mod tests {
 
         let _ = std::fs::remove_dir_all(&dir);
         let _ = std::fs::remove_dir_all(&dir2);
+    }
+
+    #[test]
+    fn web_network_bridge_step_commands_match_desktop_rules() {
+        let (dir, app) = fresh_app("net");
+
+        // import_url prepare & finish
+        assert_eq!(handle_json(&app, "web_prepare_import_url", json!({ "url": "example.com/soup" })).unwrap(), json!("https://example.com/soup"));
+        assert!(handle_json(&app, "web_prepare_import_url", json!({ "url": "ftp://example.com/soup" })).unwrap_err().starts_with(recipe_box::importer::ONLY_WEB));
+        assert!(handle_json(&app, "web_prepare_import_url", json!({ "url": "not a url" })).is_err());
+
+        let html = r#"<html><head><script type="application/ld+json">{"@type":"Recipe","name":"Mint Tea","recipeIngredient":["1 cup water","5 mint leaves"],"recipeInstructions":["Boil water and steep mint."],"image":"https://example.com/mint.jpg"}</script></head><body></body></html>"#;
+        let rv = handle_json(&app, "web_finish_import_url", json!({ "html": html, "url": "https://example.com/mint" })).unwrap();
+        assert_eq!(rv["recipe"]["name"], "Mint Tea");
+        assert_eq!(rv["origin"], "Web page");
+        assert_eq!(rv["image_url"], "https://example.com/mint.jpg");
+
+        // off_search prepare: short query, bad barcode, needs_email
+        assert!(handle_json(&app, "web_off_prepare", json!({ "q": "a" })).unwrap_err().contains("two letters"));
+        let bad_bc = handle_json(&app, "web_off_prepare", json!({ "q": "4006381333932" })).unwrap();
+        assert_eq!(bad_bc["kind"], "done");
+        assert_eq!(bad_bc["result"]["status"], "bad_barcode");
+        let need_email = handle_json(&app, "web_off_prepare", json!({ "q": "yogurt" })).unwrap();
+        assert_eq!(need_email["kind"], "done");
+        assert_eq!(need_email["result"]["status"], "needs_email");
+
+        // save contact email, then prepare barcode (direct product, including UPC-E expansion) and text search (helper)
+        handle_json(&app, "set_off_email", json!({ "email": "cook@example.com" })).unwrap();
+        let prod = handle_json(&app, "web_off_prepare", json!({ "q": "4006381333931" })).unwrap();
+        assert_eq!(prod["kind"], "product");
+        assert_eq!(prod["code"], "4006381333931");
+        assert!(prod["url"].as_str().unwrap().starts_with("https://world.openfoodfacts.org/api/v2/product/4006381333931.json?fields="));
+        assert!(prod["user_agent"].as_str().unwrap().contains("cook@example.com"));
+        let upce = handle_json(&app, "web_off_prepare", json!({ "q": "04252614" })).unwrap();
+        assert_eq!(upce["kind"], "product");
+        assert_eq!(upce["code"], "042100005264");
+
+        // finish product: valid, missing (no_product), invalid JSON (slow), and web_off_finish barcode empty / malformed answer
+        let ok_prod = handle_json(
+            &app,
+            "web_off_finish_product",
+            json!({ "q": "4006381333931", "code": "4006381333931", "body": r#"{"status":1,"product":{"product_name":"Pretzel","brands":"Test","nutriments":{"energy-kcal_100g":380}}}"# }),
+        )
+        .unwrap();
+        assert_eq!(ok_prod["status"], "ok");
+        assert_eq!(ok_prod["added"], 1);
+        let no_prod = handle_json(&app, "web_off_finish_product", json!({ "q": "4006381333931", "code": "4006381333931", "body": r#"{"status":0}"# })).unwrap();
+        assert_eq!(no_prod["status"], "no_product");
+        let bad_json = handle_json(&app, "web_off_finish_product", json!({ "q": "4006381333931", "code": "4006381333931", "body": "not json" })).unwrap();
+        assert_eq!(bad_json["status"], "slow");
+        let empty_bc = handle_json(&app, "web_off_finish", json!({ "q": "4006381333931", "barcode": true, "answer": { "answer": "empty" } })).unwrap();
+        assert_eq!(empty_bc["status"], "no_product");
+        let bad_ans = handle_json(&app, "web_off_finish", json!({ "q": "oats", "barcode": false, "answer": { "answer": "bogus", "value": -1 } })).unwrap();
+        assert_eq!(bad_ans["status"], "slow");
+
+        // text search prepare + finish (including Limited blocking the next prepare)
+        let srch = handle_json(&app, "web_off_prepare", json!({ "q": "  oats " })).unwrap();
+        assert_eq!(srch["kind"], "search");
+        assert_eq!(srch["text"], "oats");
+        assert_eq!(srch["email"], "cook@example.com");
+        let lim = handle_json(&app, "web_off_finish", json!({ "q": "oats", "barcode": false, "answer": { "answer": "limited", "value": 45 } })).unwrap();
+        assert_eq!(lim["status"], "limited");
+        assert_eq!(lim["retry_in"], 45);
+        let wait = handle_json(&app, "web_off_prepare", json!({ "q": "oats" })).unwrap();
+        assert_eq!(wait["kind"], "done");
+        assert_eq!(wait["result"]["status"], "wait");
+        assert!(wait["result"]["retry_in"].as_u64().unwrap() > 0);
+
+        // label_lookup prepare & finish (barcode + OFF link + product URL + NEEDS_EMAIL)
+        let lp_bc = handle_json(&app, "web_label_prepare", json!({ "input": "4006381333931" })).unwrap();
+        assert_eq!(lp_bc["kind"], "barcode");
+        assert_eq!(lp_bc["code"], "4006381333931");
+        let lp_off_link = handle_json(&app, "web_label_prepare", json!({ "input": "https://world.openfoodfacts.org/product/4006381333931/pretzel" })).unwrap();
+        assert_eq!(lp_off_link["kind"], "barcode");
+        assert_eq!(lp_off_link["code"], "4006381333931");
+        let lp_url = handle_json(&app, "web_label_prepare", json!({ "input": "example.com/granola" })).unwrap();
+        assert_eq!(lp_url["kind"], "url");
+        assert_eq!(lp_url["url"], "https://example.com/granola");
+
+        let g_off = handle_json(
+            &app,
+            "web_label_finish_off",
+            json!({ "code": "4006381333931", "body": r#"{"status":1,"product":{"brands":"Fage","product_name":"Yogurt","serving_size":"170g","serving_quantity":170,"nutriments":{"energy-kcal_100g":59,"proteins_100g":10}}}"# }),
+        )
+        .unwrap();
+        assert_eq!(g_off["food"]["name"], "Fage Yogurt");
+        assert_eq!(g_off["food"]["barcode"], "4006381333931");
+        assert_eq!(handle_json(&app, "web_label_finish_off", json!({ "code": "4006381333931", "body": r#"{"status":0}"# })).unwrap_err(), labels::BARCODE_NOT_FOUND);
+        assert!(handle_json(&app, "web_label_finish_off", json!({ "code": "4006381333931", "body": "not json" })).is_err());
+
+        let label_html = r#"<html><head><title>Granola - Store</title></head><body><div>Nutrition Facts Serving size 1 cup (50g) Calories 200 Total Fat 6g Total Carbohydrate 30g Dietary Fiber 4g Total Sugars 8g Protein 6g Sodium 90mg</div></body></html>"#;
+        let g_html = handle_json(&app, "web_label_finish_html", json!({ "html": label_html, "url": "https://example.com/granola" })).unwrap();
+        assert_eq!(g_html["food"]["name"], "Granola");
+        assert_eq!(g_html["food"]["serving_g"], 50.0);
+        assert_eq!(g_html["source"], "Product page (example.com)");
+        assert_eq!(
+            handle_json(&app, "web_label_finish_html", json!({ "html": "<html><body>nothing here</body></html>", "url": "https://example.com/x" })).unwrap_err(),
+            labels::NO_NUTRITION_ON_PAGE
+        );
+
+        // clearing email makes barcode label_lookup return NEEDS_EMAIL
+        handle_json(&app, "set_off_email", json!({ "email": "" })).unwrap();
+        assert_eq!(handle_json(&app, "web_label_prepare", json!({ "input": "4006381333931" })).unwrap_err(), off::NEEDS_EMAIL);
+
+        let _ = std::fs::remove_dir_all(&dir);
     }
 }

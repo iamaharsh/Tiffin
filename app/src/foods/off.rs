@@ -78,6 +78,7 @@ fn search_at(url: &str, text: &str, email: &str) -> OffAnswer {
 }
 
 const FIELDS: &str = "code,product_name,brands,serving_size,serving_quantity,nutriments";
+pub const OFF_PRODUCT_FIELDS: &str = FIELDS;
 pub const OFF_PRODUCT_URL: &str = "https://world.openfoodfacts.org/api/v2/product";
 
 /// What the lookup says about a barcode whose check digit doesn't fit (so nothing was sent).
@@ -90,17 +91,11 @@ pub fn product(code: &str, email: &str) -> Result<OffAnswer, String> {
     product_at(OFF_PRODUCT_URL, code, email)
 }
 
-fn product_at(base: &str, code: &str, email: &str) -> Result<OffAnswer, String> {
+/// Turn one Open Food Facts v2 product JSON response into an [`OffAnswer`]. Shared by desktop `product()` and the web shell.
+pub fn parse_product(code: &str, mut v: Value) -> OffAnswer {
     let code = code.trim();
-    if !gtin_ok(code) {
-        return Err(BAD_BARCODE.into());
-    }
-    let mut v = match get_json(&format!("{base}/{code}.json"), email, &[("fields", FIELDS)]) {
-        Ok(v) => v,
-        Err(answer) => return Ok(answer),
-    };
     if v.get("status").and_then(Value::as_i64) == Some(0) || !v["product"].is_object() {
-        return Ok(OffAnswer::Empty);
+        return OffAnswer::Empty;
     }
     let p = &mut v["product"];
     p["code"] = Value::from(code);
@@ -108,7 +103,19 @@ fn product_at(base: &str, code: &str, email: &str) -> Result<OffAnswer, String> 
     if p.get("product_name").and_then(Value::as_str).is_none_or(|n| n.trim().is_empty()) {
         p["product_name"] = Value::from(format!("Barcode {code}"));
     }
-    Ok(found_or_empty(parse_hits(&serde_json::json!({ "hits": [p.take()] }))))
+    found_or_empty(parse_hits(&serde_json::json!({ "hits": [p.take()] })))
+}
+
+fn product_at(base: &str, code: &str, email: &str) -> Result<OffAnswer, String> {
+    let code = code.trim();
+    if !gtin_ok(code) {
+        return Err(BAD_BARCODE.into());
+    }
+    let v = match get_json(&format!("{base}/{code}.json"), email, &[("fields", FIELDS)]) {
+        Ok(v) => v,
+        Err(answer) => return Ok(answer),
+    };
+    Ok(parse_product(code, v))
 }
 
 fn found_or_empty(hits: Vec<OnlineFood>) -> OffAnswer {
@@ -742,5 +749,26 @@ mod tests {
         let mut odd = product("2", "Odd");
         odd.suspect = true;
         assert!(!as_my_food(&odd).1);
+    }
+
+    #[test]
+    fn parse_product_handles_missing_unnamed_and_valid_responses() {
+        assert_eq!(parse_product("4006381333931", json!({ "status": 0 })), OffAnswer::Empty);
+        assert_eq!(parse_product("4006381333931", json!({ "status": 1 })), OffAnswer::Empty);
+        let OffAnswer::Found(unnamed) = parse_product("4006381333931", json!({ "status": 1, "product": { "product_name": "  " } })) else {
+            panic!("expected Found for unnamed product");
+        };
+        assert_eq!(unnamed.len(), 1);
+        assert_eq!(unnamed[0].code, "4006381333931");
+        assert_eq!(unnamed[0].name, "Barcode 4006381333931");
+        let OffAnswer::Found(named) = parse_product(
+            " 4006381333931 ",
+            json!({ "status": 1, "product": { "product_name": "Oat Milk", "brands": "Oatly", "nutriments": { "energy-kcal_100g": 45 } } }),
+        ) else {
+            panic!("expected Found for named product");
+        };
+        assert_eq!(named[0].name, "Oat Milk");
+        assert_eq!(named[0].brands, "Oatly");
+        assert_eq!(named[0].per100.calories, Some(45.0));
     }
 }
