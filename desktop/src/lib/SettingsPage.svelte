@@ -366,6 +366,9 @@
           <h2 class="about-h">Tiffin {i.version}</h2>
           {#if api.isWeb}
             <p class="lead">Your library and food diary live in this browser’s private storage on your device — never on a Tiffin server. Snapshots are kept automatically, and you can download a full backup file anytime.</p>
+            <div class="row">
+              <a class="btn" href="/privacy/" target="_blank" rel="noopener">Read Privacy Policy <Icon name="out" size={13} /></a>
+            </div>
             {#if canInstall || installingApp || installNote}
               <h2 class="sub">Install app</h2>
               <div class="stack">
@@ -380,8 +383,19 @@
                 <p class="fine" role="status">{installNote}</p>
               </div>
             {/if}
+            <h2 class="sub">Desktop app</h2>
+            <p class="lead">Prefer a native Windows app with folder sync, label OCR, and a Claude inbox? Move your library between desktop and web anytime with a <code>.recipebox</code> backup file.</p>
+            <div class="row">
+              <a class="btn" href="https://github.com/iamaharsh/Tiffin/releases/latest" target="_blank" rel="noopener noreferrer">Download for Windows <Icon name="out" size={13} /></a>
+            </div>
           {:else}
             <p class="lead">Your library lives outside the program folder, and a snapshot is taken whenever a new version first opens it, so updates and reinstalls can’t remove your recipes, favorites or collections.</p>
+            <h2 class="sub">Tiffin on the web</h2>
+            <p class="lead">Use Tiffin in any modern browser at <code>tiffin.fyi</code> — same offline rules, kept privately in browser storage, and compatible with your <code>.recipebox</code> backups.</p>
+            <div class="row">
+              <button type="button" class="btn" onclick={() => api.openLink('https://tiffin.fyi').catch((e) => onerror(String(e)))}>Open tiffin.fyi <Icon name="out" size={13} /></button>
+              <button type="button" class="btn ghost" onclick={() => api.openLink('https://tiffin.fyi/privacy/').catch((e) => onerror(String(e)))}>Privacy policy <Icon name="out" size={13} /></button>
+            </div>
             <h2 class="sub">Updates</h2>
             <div class="upd" role="status">
               {#if update.status === 'checking'}
@@ -574,7 +588,7 @@
   .chip:hover { filter: brightness(0.97); }
   .check { display: flex; align-items: flex-start; gap: 9px; font-size: 14px; }
   .check input { accent-color: var(--accent); width: 16px; height: 16px; margin: 2px 0 0; flex: none; }
-  .btn { display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 16px; border-radius: 9px; font-size: 14px; font-weight: 500; background: var(--well); box-shadow: inset 0 0 0 1px var(--rule); transition: background-color 120ms ease-out, transform 100ms ease-out; }
+  .btn { display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 16px; border-radius: 9px; font-size: 14px; font-weight: 500; color: var(--ink); text-decoration: none; background: var(--well); box-shadow: inset 0 0 0 1px var(--rule); transition: background-color 120ms ease-out, transform 100ms ease-out; }
   .btn:hover:not(:disabled):not([aria-disabled='true']) { background: var(--rule); }
   .btn:active:not(:disabled):not([aria-disabled='true']) { transform: scale(0.97); }
   .btn:disabled { opacity: 0.55; }

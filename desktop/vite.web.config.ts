@@ -21,6 +21,12 @@ const pwaIcons: Record<string, string> = {
   'icons/icon-192.png': path.resolve(here, 'src-tauri/icons/android/mipmap-xxxhdpi/ic_launcher.png'),
   'icons/icon-512.png': path.resolve(here, 'src-tauri/icons/icon.png'),
   'icons/apple-touch-icon.png': path.resolve(here, 'src-tauri/icons/ios/AppIcon-60x60@3x.png'),
+  'icons/tiffin-lockup.png': path.resolve(here, 'src/assets/tiffin-lockup.png'),
+}
+
+const staticWebPages: Record<string, { file: string; contentType: string }> = {
+  'privacy/index.html': { file: path.resolve(here, 'src/web/privacy.html'), contentType: 'text/html; charset=utf-8' },
+  'privacy.css': { file: path.resolve(here, 'src/web/privacy.css'), contentType: 'text/css; charset=utf-8' },
 }
 
 const publicStatic = ['favicon.ico', 'favicon.svg']
@@ -103,9 +109,17 @@ self.addEventListener('fetch', (event) => {
   if (url.origin !== self.location.origin) return;
 
   if (req.mode === 'navigate') {
-    const shell = shellHref();
+    const privacyUrl = new URL('./privacy/', self.registration.scope);
+    const privacyNoSlash = privacyUrl.pathname.replace(/\/$/, '');
+    const privacyHtmlPath = privacyNoSlash + '.html';
+    const isPrivacy =
+      url.pathname === privacyUrl.pathname ||
+      url.pathname === privacyNoSlash ||
+      url.pathname === privacyHtmlPath ||
+      url.pathname === privacyUrl.pathname + 'index.html';
+    const target = isPrivacy ? privacyUrl.href : shellHref();
     event.respondWith(
-      caches.match(shell, { cacheName: CACHE, ignoreVary: true })
+      caches.match(target, { cacheName: CACHE, ignoreVary: true })
         .then((hit) => hit || fetch(req).catch(() => Response.error())),
     );
     return;
@@ -158,6 +172,29 @@ function webTransportPlugin(): Plugin {
           res.setHeader('Cross-Origin-Resource-Policy', 'same-origin')
           res.setHeader('Cache-Control', 'no-cache')
           res.end(req.method === 'HEAD' ? undefined : body)
+          return
+        }
+        const pageKey = pathname === '/privacy' || pathname === '/privacy/' || pathname === '/privacy.html'
+          ? 'privacy/index.html'
+          : pathname.startsWith('/') ? pathname.slice(1) : pathname
+        if (Object.hasOwn(staticWebPages, pageKey)) {
+          if (req.method !== 'GET' && req.method !== 'HEAD') {
+            res.statusCode = 405
+            res.setHeader('Allow', 'GET, HEAD')
+            res.end()
+            return
+          }
+          try {
+            const { file, contentType } = staticWebPages[pageKey]
+            const data = fs.readFileSync(file)
+            res.setHeader('Content-Type', contentType)
+            res.setHeader('Content-Length', String(data.length))
+            res.setHeader('Cross-Origin-Resource-Policy', 'same-origin')
+            res.setHeader('Cache-Control', 'no-cache')
+            res.end(req.method === 'HEAD' ? undefined : data)
+          } catch (e) {
+            next(e)
+          }
           return
         }
         const iconKey = pathname.startsWith('/') ? pathname.slice(1) : pathname
@@ -227,6 +264,9 @@ function webPwaBundlePlugin(): Plugin {
       for (const [fileName, srcPath] of Object.entries(pwaIcons)) {
         addAsset(fileName, fs.readFileSync(srcPath))
       }
+      for (const [fileName, { file }] of Object.entries(staticWebPages)) {
+        addAsset(fileName, fs.readFileSync(file))
+      }
 
       for (const f of publicStatic) {
         const full = path.resolve(here, 'public', f)
@@ -243,7 +283,13 @@ function webPwaBundlePlugin(): Plugin {
       for (const fileName of [...files.keys()].sort()) {
         hash.update(fileName)
         hash.update(files.get(fileName)!)
-        if (fileName !== 'index.html') precache.push(`./${fileName}`)
+        if (fileName === 'index.html') continue
+        // Precache directory index pages as canonical "./dir/" so Pretty-URL hosts return 200 without redirecting.
+        if (fileName.endsWith('/index.html')) {
+          precache.push(`./${fileName.slice(0, -'index.html'.length)}`)
+        } else {
+          precache.push(`./${fileName}`)
+        }
       }
 
       const version = hash.digest('hex').slice(0, 12)

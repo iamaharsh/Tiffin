@@ -80,7 +80,7 @@ self.onmessage = async (ev: MessageEvent<WorkerMsg>) => {
         ConsoleStdout.lineBuffered((line) => console.error('[tiffin-wasm]', line)),
         new OpfsDir(bridge, '/data', [], '/data'),
       ];
-      const w = new WASI(['tiffin.wasm'], [], fds);
+      const w = new WASI(['tiffin.wasm'], [], fds, { debug: false });
       useAtomicRename(w);
       const instance = await instantiate(m.wasmUrl, { wasi_snapshot_preview1: w.wasiImport });
       w.initialize(instance as unknown as { exports: { memory: WebAssembly.Memory; _initialize?: () => unknown } });
