@@ -15,6 +15,7 @@ pub mod menus;
 pub mod pantry;
 pub mod recipes;
 pub mod reports;
+pub mod settings;
 
 use recipe_box::model::{self, GroceryList, Library, MealType, PantryItem};
 use recipe_box::{nutrition, storage, tracker};
@@ -327,6 +328,18 @@ commands! {
         importing::review_existing(id: u64) -> importing::Review;
         importing::load_rules(text: String) -> String;
         importing::use_builtin_rules() -> ();
+        settings::set_sidebar_order(order: Vec<String>) -> ();
+        settings::set_launch_page(page: String) -> ();
+        settings::set_settings(change: settings::Change) -> ();
+        settings::backups(picked: Option<String>) -> Vec<settings::Saved>;
+        settings::snapshots() -> Vec<settings::Saved>;
+        settings::take_snapshot() -> ();
+        settings::rollback(path: String) -> String;
+        settings::start_empty() -> String;
+        settings::my_foods() -> Vec<model::MyFood>;
+        settings::save_my_food(food: model::MyFood) -> ();
+        settings::delete_my_food(id: u64) -> ();
+        settings::merge_duplicates() -> String;
     }
     off {
         foods::off_open(code: String) -> ();

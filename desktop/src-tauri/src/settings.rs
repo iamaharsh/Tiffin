@@ -1,12 +1,14 @@
-//! Settings: sync, backup and restore, Version History, My Foods, health trackers, the Claude
-//! inbox and app info. Same rules as the classic Settings window.
+//! Settings commands that need the desktop (app/folder info, sync folders, native backups and
+//! restore, tracker exports, the Claude inbox, Explorer, online label lookup/OCR, self-tests).
+//! Everything else about settings is shared, in tiffin_commands::settings.
 
-use crate::{mutate, replace_library, replace_library_then, AppState, Shared};
+use crate::{mutate, replace_library_then, AppState, Shared};
 use recipe_box::model::{self, Library, MyFood};
 use recipe_box::tracker::journal;
-use recipe_box::{cooking, credits, health, importer, inbox, labels, nutrition, selftest, storage};
-use serde::{Deserialize, Serialize};
+use recipe_box::{cooking, credits, health, inbox, labels, nutrition, selftest, storage};
+use serde::Serialize;
 use std::path::{Path, PathBuf};
+use tiffin_commands::settings::{settle, sync_dirs};
 
 #[derive(Serialize)]
 pub(crate) struct Info {
@@ -66,56 +68,6 @@ pub(crate) fn settings_info(state: tauri::State<Shared>) -> Info {
         favorites: s.lib.recipes.iter().filter(|r| r.favorite && !r.in_trash).count(),
         sources: credits::data_sources(),
     }
-}
-
-/// One settings change; only the fields sent are touched.
-#[derive(Deserialize, Default)]
-#[serde(default)]
-pub(crate) struct Change {
-    sync_folder: Option<String>,
-    auto_sync: Option<bool>,
-    device_name: Option<String>,
-    tracker_service: Option<String>,
-    tracker_folder: Option<String>,
-    tracker_auto_send: Option<bool>,
-}
-
-/// Store the sidebar's tab order; an id that isn't a tab refuses the whole change.
-#[tauri::command]
-pub(crate) fn set_sidebar_order(state: tauri::State<Shared>, order: Vec<String>) -> Result<(), String> {
-    mutate(&state, |st| recipe_box::sidebar::set_order(&mut st.lib.settings, &order))
-}
-
-/// Make a tab the one Tiffin opens on.
-#[tauri::command]
-pub(crate) fn set_launch_page(state: tauri::State<Shared>, page: String) -> Result<(), String> {
-    mutate(&state, |st| recipe_box::sidebar::set_launch_page(&mut st.lib.settings, &page))
-}
-
-#[tauri::command]
-pub(crate) fn set_settings(state: tauri::State<Shared>, change: Change) -> Result<(), String> {
-    mutate(&state, |st| {
-        let set = &mut st.lib.settings;
-        if let Some(v) = change.sync_folder {
-            set.sync_folder = v.trim().to_string();
-        }
-        if let Some(v) = change.auto_sync {
-            set.auto_sync = v;
-        }
-        if let Some(v) = change.device_name.filter(|v| !v.trim().is_empty()) {
-            set.device_name = v.trim().to_string();
-        }
-        if let Some(v) = change.tracker_service.filter(|v| health::SERVICES.contains(&v.as_str())) {
-            set.tracker_service = v;
-        }
-        if let Some(v) = change.tracker_folder {
-            set.tracker_folder = v.trim().to_string();
-        }
-        if let Some(v) = change.tracker_auto_send {
-            set.tracker_auto_send = v;
-        }
-        Ok(())
-    })
 }
 
 /// Sync with the shared folder now (a snapshot is taken first, inside storage::sync_folder).
@@ -191,69 +143,6 @@ fn backup_into(lib: &Library, photos: &Path, journal_dir: &Path, backups: &Path)
     Ok(msg)
 }
 
-#[derive(Serialize)]
-pub(crate) struct Saved {
-    path: String,
-    when: String,
-    recipes: usize,
-    /// snapshots only
-    reason: String,
-    favorites: usize,
-    /// backups only: the file has a food diary section
-    has_diary: bool,
-}
-
-fn sync_dirs(lib: &Library) -> Vec<PathBuf> {
-    Some(&lib.settings.sync_folder).filter(|s| !s.is_empty()).map(PathBuf::from).into_iter().collect()
-}
-
-/// The backup list, or with `picked` (the text of a file the person chose) the one row for that file.
-/// Whether a backup has a diary is decided here, so the page never reads backup files itself.
-#[tauri::command]
-pub(crate) fn backups(state: tauri::State<Shared>, picked: Option<String>) -> Result<Vec<Saved>, String> {
-    if let Some(text) = picked {
-        return picked_backup(&text).map(|r| vec![r]);
-    }
-    let (data, extra) = { let s = state.lock().unwrap(); (s.store.dir.clone(), sync_dirs(&s.lib)) };
-    Ok(storage::list_backups(&data, &extra)
-        .into_iter()
-        .take(15)
-        .map(|(p, created, n, has_diary)| Saved { path: p.display().to_string(), when: storage::fmt_stamp(created), recipes: n, reason: String::new(), favorites: 0, has_diary })
-        .collect())
-}
-
-/// The row for a backup file the person picked (its text). The path is empty: it is restored from the text.
-fn picked_backup(text: &str) -> Result<Saved, String> {
-    let b = storage::parse_backup(text)?;
-    Ok(Saved { path: String::new(), when: storage::fmt_stamp(b.created), recipes: b.library.recipes.len(), reason: String::new(), favorites: 0, has_diary: b.journal.is_some() })
-}
-
-#[tauri::command]
-pub(crate) fn snapshots(state: tauri::State<Shared>) -> Result<Vec<Saved>, String> {
-    let s = state.lock().unwrap();
-    Ok(s.store
-        .snapshots()
-        .into_iter()
-        .take(40)
-        .map(|x| Saved { path: x.path.display().to_string(), when: storage::fmt_stamp(x.taken), recipes: x.recipes, reason: x.reason, favorites: x.favorites, has_diary: false })
-        .collect())
-}
-
-#[tauri::command]
-pub(crate) fn take_snapshot(state: tauri::State<Shared>) -> Result<(), String> {
-    let mut g = state.lock().unwrap();
-    let st = &mut *g;
-    st.store.check_unlocked()?;
-    st.store.snapshot(&st.lib, "taken by you")
-}
-
-/// Things every whole-library swap needs afterwards.
-fn settle(st: &mut AppState) {
-    st.lib.ensure_cuisines();
-    model::assign_label_colors(&mut st.lib);
-    nutrition::set_my_foods(&st.lib.my_foods);
-}
-
 /// "recipes" (or nothing) is recipes only, "everything" includes the diary; anything else is refused.
 fn restore_scope(scope: Option<&str>) -> Result<bool, String> {
     match scope {
@@ -327,50 +216,6 @@ fn restore_file(state: &Shared, file: &Path, everything: bool, backups: &Path) -
     })
 }
 
-/// Roll back to a Version History snapshot; the current version is saved first and settings stay.
-#[tauri::command]
-pub(crate) fn rollback(state: tauri::State<Shared>, path: String) -> Result<String, String> {
-    rollback_to(&state, &PathBuf::from(&path))
-}
-
-/// The rollback itself, split from the command so a test can drive it.
-fn rollback_to(state: &Shared, p: &Path) -> Result<String, String> {
-    let known = state.lock().unwrap().store.snapshots().into_iter().any(|s| s.path == p);
-    if !known {
-        return Err("That version isn't in Version History any more.".into());
-    }
-    let mut old = storage::load_snapshot(p)?;
-    storage::ensure_not_newer(&old)?;
-    replace_library(state, |st| {
-        st.store.snapshot(&st.lib, "before rollback")?;
-        // While recovering from damage the in-memory settings are defaults, so the snapshot keeps its own.
-        if !matches!(st.store.problem, Some(storage::Problem::Damaged { .. })) {
-            old.settings = st.lib.settings.clone();
-        }
-        st.lib = old;
-        settle(st);
-        Ok("Rolled back".into())
-    })
-}
-
-/// Start with an empty library (never the samples), after the damaged file has been kept. Refused unless the library is damaged.
-#[tauri::command]
-pub(crate) fn start_empty(state: tauri::State<Shared>) -> Result<String, String> {
-    empty_library(&state)
-}
-
-fn empty_library(state: &Shared) -> Result<String, String> {
-    replace_library(state, |st| {
-        // Checked under the same lock as the swap, so nothing can unlock in between.
-        if !matches!(st.store.problem, Some(storage::Problem::Damaged { .. })) {
-            return Err("Start an Empty Library is only for a library file that couldn't be read. Nothing was changed.".into());
-        }
-        st.lib = Library::default();
-        settle(st);
-        Ok("Started an empty library".into())
-    })
-}
-
 /// Write a tracker file for every recipe (estimating nutrition where there is none yet).
 #[tauri::command]
 pub(crate) async fn send_all_to_tracker(state: tauri::State<'_, Shared>) -> Result<String, String> {
@@ -432,33 +277,7 @@ pub(crate) fn open_folder(state: tauri::State<Shared>, which: String) -> Result<
     cooking::open_external(&dir.display().to_string()).then_some(()).ok_or_else(|| "Couldn't open the folder.".into())
 }
 
-// ---- My Foods ----
-
-#[tauri::command]
-pub(crate) fn my_foods(state: tauri::State<Shared>) -> Vec<MyFood> {
-    state.lock().unwrap().lib.my_foods.clone()
-}
-
-/// Add a food or save an edit (a name another food has is refused), then re-estimate every recipe not typed in by hand.
-#[tauri::command]
-pub(crate) fn save_my_food(state: tauri::State<Shared>, food: MyFood) -> Result<(), String> {
-    // the crate decides what blocks a save (the form shows the same answer), so a page can't slip an invalid food in
-    recipe_box::foods::check_food(&food).map_err(|p| p.message.to_string())?;
-    mutate(&state, |st| {
-        nutrition::check_my_food_name(&st.lib, &food)?; // checked inside mutate, after the reload, so it sees the current list
-        nutrition::save_my_food(&mut st.lib, MyFood { name: food.name.trim().to_string(), ..food });
-        Ok(())
-    })
-}
-
-#[tauri::command]
-pub(crate) fn delete_my_food(state: tauri::State<Shared>, id: u64) -> Result<(), String> {
-    mutate(&state, |st| {
-        st.lib.my_foods.retain(|f| f.id != id);
-        nutrition::refresh_estimates(&mut st.lib);
-        Ok(())
-    })
-}
+// ---- My Foods (online lookup & Windows label OCR) ----
 
 /// What a product link, barcode or label photo filled in; the page merges it into the open form.
 #[derive(Serialize)]
@@ -524,22 +343,10 @@ pub(crate) async fn self_tests(state: tauri::State<'_, Shared>) -> Result<Vec<Ch
         .map_err(|e| e.to_string())
 }
 
-/// Merge every duplicate recipe into its older copy (a Version History snapshot first).
-#[tauri::command]
-pub(crate) fn merge_duplicates(state: tauri::State<Shared>) -> Result<String, String> {
-    mutate(&state, |st| {
-        st.store.snapshot(&st.lib, "before merging duplicates")?;
-        Ok(match importer::merge_all_duplicates(&mut st.lib) {
-            0 => "No duplicates found".into(),
-            1 => "Merged 1 duplicate recipe".into(),
-            n => format!("Merged {n} duplicate recipes"),
-        })
-    })
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
+    use tiffin_commands::settings::rollback_to;
 
     #[test]
     fn damaged_library_is_never_backed_up() {
@@ -596,37 +403,6 @@ mod tests {
         let ok = storage::backup_to(&model::sample_library(model::today()), &d.join("current")).unwrap();
         assert!(restore_file(&shared, &ok, false, &d.join("backups")).unwrap().starts_with("Restored"));
         let _ = std::fs::remove_dir_all(&d);
-    }
-
-    #[test]
-    fn start_empty_only_unlocks_a_damaged_library() {
-        let d = std::env::temp_dir().join(format!("rb-desktop-empty-ok-{}", std::process::id()));
-        let _ = std::fs::remove_dir_all(&d);
-        std::fs::create_dir_all(&d).unwrap();
-        drop(crate::load_state(d.clone()));
-        let shared = std::sync::Mutex::new(crate::load_state(d.clone()));
-        let main = std::fs::read(d.join("library.json")).unwrap();
-        let recipes = shared.lock().unwrap().lib.recipes.len();
-        assert!(recipes > 0);
-        let err = empty_library(&shared).unwrap_err();
-        assert!(err.contains("only for a library file that couldn't be read"), "{err}");
-        assert_eq!(std::fs::read(d.join("library.json")).unwrap(), main);
-        assert_eq!(shared.lock().unwrap().lib.recipes.len(), recipes);
-
-        let d2 = std::env::temp_dir().join(format!("rb-desktop-empty-bad-{}", std::process::id()));
-        let _ = std::fs::remove_dir_all(&d2);
-        std::fs::create_dir_all(&d2).unwrap();
-        std::fs::write(d2.join("library.json"), "{\"recipes\": [").unwrap();
-        let shared2 = std::sync::Mutex::new(crate::load_state(d2.clone()));
-        assert_eq!(empty_library(&shared2), Ok("Started an empty library".to_string()));
-        {
-            let g = shared2.lock().unwrap();
-            assert!(g.store.problem.is_none());
-            assert!(g.lib.recipes.is_empty());
-        }
-        assert!(matches!(storage::Store::new(d2.clone(), true).load(), storage::LoadOutcome::Loaded { .. }));
-        let _ = std::fs::remove_dir_all(&d);
-        let _ = std::fs::remove_dir_all(&d2);
     }
 
     /// Every backup file in a folder, newest name last, read back.
@@ -857,37 +633,6 @@ mod tests {
         assert_eq!(std::fs::read(d.join("library.json")).unwrap(), lib_before);
         assert_eq!(journal_files(&d), journal_before);
         assert!(!d.join("backups").exists() && restore_copies(&d).is_empty() && !d.join("x.json").exists());
-        let _ = std::fs::remove_dir_all(&d);
-    }
-
-    #[test]
-    fn rollback_never_touches_the_diary() {
-        let (d, shared) = state_in("rollback-diary");
-        log(&shared, "2026-11", "Soup");
-        let before = journal_files(&d);
-        let snap = {
-            let mut g = shared.lock().unwrap();
-            let st = &mut *g;
-            st.store.snapshot(&st.lib, "test").unwrap();
-            st.store.snapshots().into_iter().next().unwrap().path
-        };
-        assert_eq!(rollback_to(&shared, &snap), Ok("Rolled back".to_string()));
-        assert_eq!(journal_files(&d), before);
-        let _ = std::fs::remove_dir_all(&d);
-    }
-
-    #[test]
-    fn picked_backup_reports_its_diary() {
-        let d = std::env::temp_dir().join(format!("rb-desktop-picked-{}", std::process::id()));
-        let _ = std::fs::remove_dir_all(&d);
-        let lib = model::sample_library(model::today());
-        let with = storage::backup_with_photos(&lib, &d.join("with"), None, Some(&bundle(&[("2026-11", "C")]))).unwrap();
-        let without = storage::backup_to(&lib, &d.join("without")).unwrap();
-        let row = picked_backup(&std::fs::read_to_string(&with).unwrap()).unwrap();
-        assert!(row.has_diary && row.recipes == lib.recipes.len() && row.path.is_empty());
-        assert!(!picked_backup(&std::fs::read_to_string(&without).unwrap()).unwrap().has_diary);
-        assert_eq!(picked_backup("{}").err(), Some("This file isn't a Tiffin backup.".to_string()));
-        assert!(!d.join("backups").exists());
         let _ = std::fs::remove_dir_all(&d);
     }
 }
