@@ -5,8 +5,12 @@
 
 import { DATA_BYTES } from './opfs-protocol';
 import { fetchPhotoBytes, importUrlWeb, labelLookupWeb, offSearchWeb } from './network';
+import { initPwa, subscribeInstall, triggerInstall, type InstallOutcome } from './pwa';
+
+initPwa();
 
 export const isWeb = true;
+export { subscribeInstall, triggerInstall, type InstallOutcome };
 
 export type StorageStatus = { persisted: boolean | null; lastBackupAt: number | null };
 

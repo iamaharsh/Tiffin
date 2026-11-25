@@ -1,6 +1,6 @@
 # Milestone 2: Tiffin on the web (tiffin.fyi)
 
-Status: Phases 1, 2 and 3 done 2026-11-25: portable crate on wasm32-wasip1; tiffin-helper with /page, /photo, /off search, per-client limits, Dockerfile and self-host README; web shell with sync OPFS bridge, shared command crate, WASI reactor worker, network bridge, persistent-storage/backup nudges, and desktop-only UI hidden. Next: Phase 4, web-only gaps.
+Status: Phases 1–4 done 2026-11-25: portable crate on wasm32-wasip1; tiffin-helper with /page, /photo, /off search, per-client limits, Dockerfile and self-host README; web shell with sync OPFS bridge, shared command crate, WASI reactor worker, network bridge, persistent-storage/backup nudges, desktop-only UI hidden; offline browser barcode scanning (photo + camera via rxing in WASM), web label manual fallback, browser cooking timers with tab-title countdown & AudioContext unlock, installable offline PWA, and release WASM size-optimized. Next: Phase 5, deploy and release.
 
 ## Decisions (owner, 2026-11-23)
 

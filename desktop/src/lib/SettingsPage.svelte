@@ -36,6 +36,9 @@
   let look: Theme = $state(savedTheme());
   const looks: Record<Theme, string> = { system: api.isWeb ? 'Follow System' : 'Follow Windows', light: 'Light', dark: 'Dark' };
   let storage: api.StorageStatus | null = $state(null);
+  let canInstall = $state(false);
+  let installingApp = $state(false);
+  let installNote = $state('');
   let info: SettingsInfo | null = $state(null);
   let folder = $state('');
   // A typed or chip-picked sync folder is lost unless Save & Sync Now is pressed; the other fields here save on blur or change.
@@ -87,6 +90,31 @@
     if (api.isWeb && DESKTOP_ONLY_TABS.has(tab)) tab = 'backup';
   });
   $effect(() => { untrack(load); });
+  $effect(() => {
+    if (!api.isWeb) return;
+    return api.subscribeInstall((ok) => {
+      canInstall = ok;
+    });
+  });
+
+  async function installWebApp() {
+    if (installingApp) return;
+    installingApp = true;
+    installNote = '';
+    try {
+      const outcome = await api.triggerInstall();
+      if (outcome === 'installed') {
+        installNote = 'Tiffin was installed or opened as an app.';
+      } else if (outcome === 'cancelled') {
+        installNote = 'Installation was canceled.';
+      } else if (outcome === 'error') {
+        installNote = 'Installation could not start in this browser.';
+      }
+    } finally {
+      installingApp = false;
+    }
+  }
+
   $effect(() => {
     if (!api.isWeb) return;
     const onChange = () => {
@@ -338,6 +366,20 @@
           <h2 class="about-h">Tiffin {i.version}</h2>
           {#if api.isWeb}
             <p class="lead">Your library and food diary live in this browser’s private storage on your device — never on a Tiffin server. Snapshots are kept automatically, and you can download a full backup file anytime.</p>
+            {#if canInstall || installingApp || installNote}
+              <h2 class="sub">Install app</h2>
+              <div class="stack">
+                {#if canInstall || installingApp}
+                  <p class="lead">Install Tiffin on this device for offline access and its own app window.</p>
+                  <div class="row">
+                    <button type="button" class="btn primary" aria-busy={installingApp} aria-disabled={installingApp} onclick={installWebApp}>
+                      {installingApp ? 'Installing…' : 'Install Tiffin'}
+                    </button>
+                  </div>
+                {/if}
+                <p class="fine" role="status">{installNote}</p>
+              </div>
+            {/if}
           {:else}
             <p class="lead">Your library lives outside the program folder, and a snapshot is taken whenever a new version first opens it, so updates and reinstalls can’t remove your recipes, favorites or collections.</p>
             <h2 class="sub">Updates</h2>
@@ -533,11 +575,11 @@
   .check { display: flex; align-items: flex-start; gap: 9px; font-size: 14px; }
   .check input { accent-color: var(--accent); width: 16px; height: 16px; margin: 2px 0 0; flex: none; }
   .btn { display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 16px; border-radius: 9px; font-size: 14px; font-weight: 500; background: var(--well); box-shadow: inset 0 0 0 1px var(--rule); transition: background-color 120ms ease-out, transform 100ms ease-out; }
-  .btn:hover:not(:disabled) { background: var(--rule); }
-  .btn:active:not(:disabled) { transform: scale(0.97); }
+  .btn:hover:not(:disabled):not([aria-disabled='true']) { background: var(--rule); }
+  .btn:active:not(:disabled):not([aria-disabled='true']) { transform: scale(0.97); }
   .btn:disabled { opacity: 0.55; }
   .btn.primary { color: #fff; background: var(--accent); box-shadow: inset 0 -1px 0 rgba(0, 0, 0, 0.15); }
-  .btn.primary:hover:not(:disabled) { background: var(--accent-press); }
+  .btn.primary:hover:not(:disabled):not([aria-disabled='true']) { background: var(--accent-press); }
   .btn.danger { color: var(--on-heart); background: var(--heart); box-shadow: none; }
   .btn.danger:hover:not(:disabled) { background: var(--heart); filter: brightness(0.94); }
   .btn.ghost { background: none; box-shadow: none; color: var(--accent-text); }
