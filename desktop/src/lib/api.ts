@@ -1,4 +1,4 @@
-import { invoke, convertFileSrc } from '@tauri-apps/api/core';
+import { invoke, photoUrl, loadPhotoUrl } from './transport';
 
 export type Category = { path: string; name: string; depth: number; label: number | null; count: number };
 export type Overview = {
@@ -449,7 +449,7 @@ export const isoToDay = (iso: string) => (iso ? Math.round(Date.parse(iso + 'T00
 export const dayLabel = (day: number, opts: Intl.DateTimeFormatOptions = { weekday: 'short', month: 'short', day: 'numeric' }) =>
   new Date(day * 86400000).toLocaleDateString(undefined, { ...opts, timeZone: 'UTC' });
 
-export const photoUrl = (name: string) => convertFileSrc(name, 'photo');
+export { photoUrl, loadPhotoUrl };
 
 /** CSS colour for a label index (null = unlabelled). */
 export const labelVar = (i: number | null) => (i == null ? 'var(--l-none)' : `var(--l${i})`);
