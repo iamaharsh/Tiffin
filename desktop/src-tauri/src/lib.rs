@@ -13,7 +13,7 @@ use std::path::PathBuf;
 use std::sync::Mutex;
 
 // The state, its save rules and the shared commands live in tiffin-commands (also built for the web).
-pub(crate) use tiffin_commands::{mutate, replace_library, replace_library_then, AppState, Shared, GONE};
+pub(crate) use tiffin_commands::{mutate, replace_library, replace_library_then, web_address, AppState, Shared, GONE};
 pub(crate) use tiffin_commands::recipes::touched;
 #[cfg(test)] // only the tests change the diary directly now; its commands are shared
 pub(crate) use tiffin_commands::mutate_journal;
@@ -67,10 +67,6 @@ fn open_link(url: String) -> Result<(), String> {
         return Err("That isn't a web address.".into());
     }
     cooking::open_external(u).then_some(()).ok_or_else(|| "Couldn't open the browser.".into())
-}
-
-pub(crate) fn web_address(u: &str) -> bool {
-    (u.starts_with("https://") || u.starts_with("http://")) && !u.chars().any(|c| c.is_whitespace() || c.is_control() || c == '"')
 }
 
 /// Photo file names are made by storage::photo_name: letters, digits, '-' and one ".jpg".
@@ -231,15 +227,9 @@ pub fn run() {
             update::install_update,
             update::set_unsaved,
             importing::import_url,
-            importing::import_text,
-            importing::check_lines,
-            importing::review_tidy,
-            importing::review_existing,
             importing::save_review,
             importing::take_inbox,
             importing::rules_overview,
-            importing::load_rules,
-            importing::use_builtin_rules,
             importing::rules_from_sync,
             settings::set_sidebar_order,
             settings::set_launch_page,

@@ -9,6 +9,7 @@ pub mod foods;
 pub mod goals;
 pub mod grocery;
 pub mod home;
+pub mod importing;
 pub mod meals;
 pub mod menus;
 pub mod pantry;
@@ -42,6 +43,10 @@ pub struct Services {
 }
 
 pub const GONE: &str = "That recipe isn't in the library any more.";
+
+pub fn web_address(u: &str) -> bool {
+    (u.starts_with("https://") || u.starts_with("http://")) && !u.chars().any(|c| c.is_whitespace() || c.is_control() || c == '"')
+}
 
 /// Open the library and the diary in `data_dir`: a first run gets the sample library, older
 /// libraries get cuisines, label colours and newer nutrition estimates, and a damaged or newer
@@ -317,6 +322,11 @@ commands! {
         recipes::set_nutrition(id: u64, per_serving: Option<model::Nutrients>) -> ();
         recipes::add_meal(recipe_id: u64, day: i32, kind: Option<MealType>) -> ();
         recipes::pending_notice() -> Option<recipes::NoticeView>;
+        importing::import_text(text: String) -> importing::Review;
+        importing::review_tidy(review: importing::Review) -> importing::Review;
+        importing::review_existing(id: u64) -> importing::Review;
+        importing::load_rules(text: String) -> String;
+        importing::use_builtin_rules() -> ();
     }
     off {
         foods::off_open(code: String) -> ();
@@ -331,6 +341,7 @@ commands! {
     }
     pure {
         diary::quick_add_check(calories: Option<f32>) -> Option<String>;
+        importing::check_lines(ing: Vec<String>, steps: Vec<String>) -> importing::Checks;
     }
 }
 
