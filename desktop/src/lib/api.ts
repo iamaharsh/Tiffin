@@ -217,6 +217,8 @@ export const onlineFoodDraft = (code: string) => invoke<{ food: MyFood; ready: b
 export const offSearch = (q: string) => invoke<OnlineResult>('off_search', { q });
 /** The code read from a photo of a barcode, or null when none could be read. Offline. */
 export const barcodePhoto = async (file: File) => invoke<string | null>('barcode_photo', new Uint8Array(await file.arrayBuffer()));
+/** The code read from raw image bytes (for example a camera frame), or null when none could be read. Offline. */
+export const barcodeBytes = (bytes: Uint8Array) => invoke<string | null>('barcode_photo', bytes);
 
 // ---- diary ----
 /** Sums for a meal or a day; null is "not reported for some food", never a partial sum. */

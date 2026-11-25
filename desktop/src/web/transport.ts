@@ -62,7 +62,6 @@ type Pending = { ok: (value: unknown) => void; err: (reason: string) => void };
 type Session = { io: Worker; wasm: Worker | null; dead: boolean; pending: Map<number, Pending> };
 
 const DESKTOP_ONLY = new Set(['sync_now', 'send_all_to_tracker', 'setup_inbox', 'open_folder', 'rules_from_sync', 'install_update']);
-const COMING_NEXT = new Set(['barcode_photo', 'label_photo']);
 
 let activeSession: Session | null = null;
 let bootPromise: Promise<Session> | null = null;
@@ -240,12 +239,22 @@ export async function invoke<T>(cmd: string, args?: Record<string, unknown> | Ui
   if (DESKTOP_ONLY.has(cmd)) {
     throw 'This feature is only available in the Tiffin desktop app.';
   }
-  if (COMING_NEXT.has(cmd)) {
-    throw 'Photo scanning is not enabled in this web preview yet.';
-  }
 
   const session = await boot();
   const call = <R>(c: string, a: unknown) => callWorker<R>(session, c, a);
+
+  if (cmd === 'barcode_photo') {
+    if (!(args instanceof Uint8Array)) throw 'No picture was sent.';
+    const code = await callWorkerBytes<string>(session, 'barcode_photo', '', args, false);
+    return (code || null) as T;
+  }
+
+  if (cmd === 'label_photo') {
+    if (!(args instanceof Uint8Array)) throw 'No picture was sent.';
+    const name = options?.headers?.name ?? 'label';
+    const json = await callWorkerBytes<string>(session, 'label_photo', name, args, false);
+    return JSON.parse(json) as T;
+  }
 
   if (cmd === 'import_url') {
     const rawUrl = args != null && typeof args === 'object' && !(args instanceof Uint8Array) ? String(args.url ?? '') : '';

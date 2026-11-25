@@ -414,11 +414,20 @@ pub fn read_photo(path: &std::path::Path) -> Result<String, String> {
 /// The picture turned the way the camera held it: phones save the pixels sideways plus an EXIF
 /// orientation tag, and text recognition reads sideways text as nonsense.
 fn open_upright(path: &std::path::Path) -> Result<image::DynamicImage, String> {
+    let f = std::fs::File::open(path).map_err(|e| format!("Couldn't open the picture: {}", e))?;
+    open_upright_from_reader(std::io::BufReader::new(f))
+}
+
+fn open_upright_bytes(bytes: &[u8]) -> Result<image::DynamicImage, String> {
+    open_upright_from_reader(std::io::Cursor::new(bytes))
+}
+
+fn open_upright_from_reader<R: std::io::BufRead + std::io::Seek>(reader: R) -> Result<image::DynamicImage, String> {
     use image::ImageDecoder;
     let bad = |e: image::ImageError| format!("Couldn't open the picture: {}", e);
-    // by content, not file extension (pictures can arrive as extensionless temp files)
-    let mut decoder = image::ImageReader::open(path)
-        .and_then(|r| r.with_guessed_format())
+    // by content, not file extension (pictures can arrive as extensionless temp files or raw uploads)
+    let mut decoder = image::ImageReader::new(reader)
+        .with_guessed_format()
         .map_err(|e| format!("Couldn't open the picture: {}", e))?
         .into_decoder()
         .map_err(bad)?;
@@ -501,10 +510,20 @@ fn ocr_png(png: &std::path::Path) -> Result<String, String> {
 
 /// Photo of a nutrition label → numbers.
 pub fn from_photo(path: &std::path::Path) -> Result<LabelGuess, String> {
-    let mut g = read_either_way_up(&open_upright(path)?, ocr_image)?.ok_or_else(|| {
+    let name = path.file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_default();
+    from_photo_image(&open_upright(path)?, &name)
+}
+
+/// Raw picture bytes of a nutrition label → numbers (no temp file; used by the web shell).
+pub fn from_photo_bytes(bytes: &[u8], name: &str) -> Result<LabelGuess, String> {
+    from_photo_image(&open_upright_bytes(bytes)?, name)
+}
+
+fn from_photo_image(img: &image::DynamicImage, name: &str) -> Result<LabelGuess, String> {
+    let mut g = read_either_way_up(img, ocr_image)?.ok_or_else(|| {
         "Couldn't find the nutrition numbers in that photo. Try a sharper, straight-on photo of just the Nutrition Facts panel.".to_string()
     })?;
-    g.source = format!("Photo of the label ({})", path.file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_default());
+    g.source = format!("Photo of the label ({})", name);
     Ok(g)
 }
 
@@ -526,7 +545,17 @@ fn read_either_way_up(img: &image::DynamicImage, ocr: impl Fn(&image::DynamicIma
 /// slightly blurry photo. Every code passes its check digit; UPC-E comes back as the UPC-A it stands for.
 pub fn barcode_from_photo(path: &std::path::Path) -> Result<Option<String>, String> {
     let img = open_upright(path)?;
-    Ok(agreed(&img, decode_retail).or_else(|| ocr_image(&img).ok().and_then(|t| code_from_digits(&t))))
+    Ok(barcode_from_image(&img))
+}
+
+/// Raw picture bytes of a barcode → the product number, or `None` when none can be read (no temp file; used by the web shell).
+pub fn barcode_from_bytes(bytes: &[u8]) -> Result<Option<String>, String> {
+    let img = open_upright_bytes(bytes)?;
+    Ok(barcode_from_image(&img))
+}
+
+fn barcode_from_image(img: &image::DynamicImage) -> Option<String> {
+    agreed(img, decode_retail).or_else(|| ocr_image(img).ok().and_then(|t| code_from_digits(&t)))
 }
 
 /// The first code read at two different sizes.
@@ -811,21 +840,41 @@ Protein 25g";
     fn a_printed_barcode_is_read_from_a_picture() {
         use rxing::Writer;
         let bars = rxing::MultiFormatWriter.encode("4006381333931", &rxing::BarcodeFormat::EAN_13, 600, 200).unwrap();
+        let luma = image::DynamicImage::from(&bars).to_luma8();
         let path = crate::scratch_dir().join(format!("rb-barcode-{}.png", crate::importer::unique_stamp()));
-        image::DynamicImage::from(&bars).to_luma8().save(&path).unwrap();
+        luma.save(&path).unwrap();
         let found = barcode_from_photo(&path);
         let _ = std::fs::remove_file(&path);
         assert_eq!(found.unwrap().as_deref(), Some("4006381333931"));
+
+        // Same picture decoded straight from bytes (web path, no temp file)
+        let mut png = std::io::Cursor::new(Vec::new());
+        image::DynamicImage::ImageLuma8(luma).write_to(&mut png, image::ImageFormat::Png).unwrap();
+        assert_eq!(barcode_from_bytes(&png.into_inner()).unwrap().as_deref(), Some("4006381333931"));
+
+        // Blank image returns None; corrupt bytes return an error
+        let mut blank = std::io::Cursor::new(Vec::new());
+        image::DynamicImage::ImageRgb8(image::RgbImage::from_pixel(40, 20, image::Rgb([255, 255, 255])))
+            .write_to(&mut blank, image::ImageFormat::Png)
+            .unwrap();
+        assert_eq!(barcode_from_bytes(&blank.into_inner()).unwrap(), None);
+        assert!(barcode_from_bytes(b"not an image").is_err());
     }
 
     #[cfg(not(feature = "native"))]
     #[test]
     fn without_text_recognition_a_label_photo_asks_for_typing() {
-        let png = crate::scratch_dir().join(format!("rb-noocr-{}.png", crate::importer::unique_stamp()));
-        image::RgbImage::from_pixel(40, 20, image::Rgb([255, 255, 255])).save(&png).unwrap();
-        let read = read_photo(&png);
-        let _ = std::fs::remove_file(&png);
+        let mut png = std::io::Cursor::new(Vec::new());
+        image::DynamicImage::ImageRgb8(image::RgbImage::from_pixel(40, 20, image::Rgb([255, 255, 255])))
+            .write_to(&mut png, image::ImageFormat::Png)
+            .unwrap();
+        let bytes = png.into_inner();
+        let path = crate::scratch_dir().join(format!("rb-noocr-{}.png", crate::importer::unique_stamp()));
+        std::fs::write(&path, &bytes).unwrap();
+        let read = read_photo(&path);
+        let _ = std::fs::remove_file(&path);
         assert!(read.unwrap_err().starts_with("Reading a label photo isn't available here yet."));
+        assert!(from_photo_bytes(&bytes, "label.png").unwrap_err().starts_with("Reading a label photo isn't available here yet."));
     }
 
     #[cfg(all(windows, feature = "native"))]

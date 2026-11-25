@@ -256,7 +256,9 @@ pub fn handle_json(app: &Services, name: &str, args: Value) -> Result<Value, Str
 }
 
 /// Dispatch one binary command: `add_photo` (raw image bytes -> UTF-8 filename), `write_photo`
-/// (raw image bytes -> saves under a reserved filename), or `read_photo` (filename -> raw bytes).
+/// (raw image bytes -> saves under a reserved filename), `read_photo` (filename -> raw bytes),
+/// `barcode_photo` (raw image bytes -> UTF-8 barcode digits or empty when none found), or
+/// `label_photo` (raw image bytes -> JSON `Guess`, or non-native manual-entry message).
 pub fn handle_bytes(app: &Services, name: &str, arg: &str, bytes: &[u8]) -> Result<Vec<u8>, String> {
     match name {
         "add_photo" => {
@@ -284,6 +286,12 @@ pub fn handle_bytes(app: &Services, name: &str, arg: &str, bytes: &[u8]) -> Resu
                 storage::photos_dir(&s.store.dir).join(arg)
             };
             std::fs::read(&path).map_err(|_| "Photo not found.".to_string())
+        }
+        "barcode_photo" => Ok(labels::barcode_from_bytes(bytes)?.map(String::into_bytes).unwrap_or_default()),
+        "label_photo" => {
+            let clean: String = arg.chars().filter(|c| c.is_alphanumeric() || " .-_".contains(*c)).take(60).collect();
+            let guess = Guess::from(labels::from_photo_bytes(bytes, if clean.is_empty() { "label" } else { &clean })?);
+            serde_json::to_vec(&guess).map_err(|e| e.to_string())
         }
         _ => Err(format!("Unknown binary command {name}")),
     }
@@ -392,8 +400,9 @@ pub unsafe extern "C" fn call(name_ptr: *const u8, name_len: usize, args_ptr: *c
     set_reply(res)
 }
 
-/// Run one binary command (`add_photo`, `write_photo`, `read_photo`). Stores the reply bytes (or
-/// UTF-8 error text when `reply_is_err() == 1`) in the reply buffer and returns its byte length.
+/// Run one binary command (`add_photo`, `write_photo`, `read_photo`, `barcode_photo`, `label_photo`).
+/// Stores the reply bytes (or UTF-8 error text when `reply_is_err() == 1`) in the reply buffer and
+/// returns its byte length.
 ///
 /// # Safety
 /// `name_ptr`/`name_len`, `arg_ptr`/`arg_len`, and `bin_ptr`/`bin_len` must be valid readable byte
@@ -848,6 +857,88 @@ mod tests {
         // clearing email makes barcode label_lookup return NEEDS_EMAIL
         handle_json(&app, "set_off_email", json!({ "email": "" })).unwrap();
         assert_eq!(handle_json(&app, "web_label_prepare", json!({ "input": "4006381333931" })).unwrap_err(), off::NEEDS_EMAIL);
+
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    /// Build a crisp uncompressed 24-bit BMP of EAN-13 `4006381333931` (115 modules × 4 px = 460 × 160).
+    fn ean13_4006381333931_bmp() -> Vec<u8> {
+        // First digit 4 -> parity LGLLGG for digits 0,0,6,3,8,1; right side R for 3,3,3,9,3,1.
+        let bits = concat!(
+            "0000000000", // left quiet zone
+            "101",        // start guard
+            "0001101",    // 0 (L)
+            "0100111",    // 0 (G)
+            "0101111",    // 6 (L)
+            "0111101",    // 3 (L)
+            "0001001",    // 8 (G)
+            "0110011",    // 1 (G)
+            "01010",      // center guard
+            "1000010",    // 3 (R)
+            "1000010",    // 3 (R)
+            "1000010",    // 3 (R)
+            "1110100",    // 9 (R)
+            "1000010",    // 3 (R)
+            "1100110",    // 1 (R)
+            "101",        // end guard
+            "0000000000"  // right quiet zone
+        );
+        let scale = 4u32;
+        let w = (bits.len() as u32) * scale; // 115 * 4 = 460 (460*3 = 1380, divisible by 4)
+        let h = 160u32;
+        let row_bytes = w * 3;
+        let pixel_bytes = row_bytes * h;
+        let file_size = 54 + pixel_bytes;
+        let mut out = Vec::with_capacity(file_size as usize);
+        out.extend_from_slice(b"BM");
+        out.extend_from_slice(&file_size.to_le_bytes());
+        out.extend_from_slice(&0u32.to_le_bytes());
+        out.extend_from_slice(&54u32.to_le_bytes());
+        out.extend_from_slice(&40u32.to_le_bytes());
+        out.extend_from_slice(&w.to_le_bytes());
+        out.extend_from_slice(&h.to_le_bytes());
+        out.extend_from_slice(&1u16.to_le_bytes());
+        out.extend_from_slice(&24u16.to_le_bytes());
+        out.extend_from_slice(&0u32.to_le_bytes());
+        out.extend_from_slice(&pixel_bytes.to_le_bytes());
+        out.extend_from_slice(&0u32.to_le_bytes());
+        out.extend_from_slice(&0u32.to_le_bytes());
+        out.extend_from_slice(&0u32.to_le_bytes());
+        out.extend_from_slice(&0u32.to_le_bytes());
+        let mut bar_row = Vec::with_capacity(row_bytes as usize);
+        for b in bits.bytes() {
+            let px = if b == b'1' { [0u8, 0, 0] } else { [255u8, 255, 255] };
+            for _ in 0..scale {
+                bar_row.extend_from_slice(&px);
+            }
+        }
+        let white_row = vec![255u8; row_bytes as usize];
+        for y in 0..h {
+            if (20..h - 20).contains(&y) {
+                out.extend_from_slice(&bar_row);
+            } else {
+                out.extend_from_slice(&white_row);
+            }
+        }
+        out
+    }
+
+    #[test]
+    fn barcode_and_label_photo_binary_commands() {
+        let (dir, app) = fresh_app("scan");
+
+        // Real EAN-13 barcode decoded offline inside WASM
+        let bmp = ean13_4006381333931_bmp();
+        let code = handle_bytes(&app, "barcode_photo", "", &bmp).unwrap();
+        assert_eq!(String::from_utf8(code).unwrap(), "4006381333931");
+
+        // Blank 1x1 image has no barcode -> empty bytes; corrupt bytes -> error
+        assert!(handle_bytes(&app, "barcode_photo", "", &ONE_PX_BMP).unwrap().is_empty());
+        assert!(handle_bytes(&app, "barcode_photo", "", b"not an image").is_err());
+
+        // label_photo returns the crate's non-native fallback message without Windows OCR
+        let err = handle_bytes(&app, "label_photo", "pack.jpg", &ONE_PX_BMP).unwrap_err();
+        assert!(err.starts_with("Reading a label photo isn't available here yet."), "{err}");
 
         let _ = std::fs::remove_dir_all(&dir);
     }
