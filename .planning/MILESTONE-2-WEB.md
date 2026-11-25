@@ -1,12 +1,16 @@
 # Milestone 2: Tiffin on the web (tiffin.fyi)
 
-Status: Phases 1–4 done 2026-11-25: portable crate on wasm32-wasip1; tiffin-helper with /page, /photo, /off search, per-client limits, Dockerfile and self-host README; web shell with sync OPFS bridge, shared command crate, WASI reactor worker, network bridge, persistent-storage/backup nudges, desktop-only UI hidden; offline browser barcode scanning (photo + camera via rxing in WASM), web label manual fallback, browser cooking timers with tab-title countdown & AudioContext unlock, installable offline PWA, and release WASM size-optimized. Next: Phase 5, deploy and release.
+Status: Phases 1–5 complete 2026-11-25 (pre-launch security & privacy review: GO, zero blockers). Ready for code-only snapshot publish and deployment (see `deploy/README.md`).
 
-## Decisions (owner, 2026-11-23)
+## Decisions (owner, 2026-11-23 / 2026-11-25)
 
 - **Data lives in the person's browser.** No accounts, no recipes or health data on any server. The same `recipe_box` Rust logic runs in the browser as WebAssembly, with data stored on the device. It works offline once loaded.
 - **The owner will host it on their own server later.** Everything server-side is one small, self-contained program from this repo, so it can move from any first host to the owner's server without rework. No vendor-specific services.
 - **Moving data between desktop and web** uses the existing one-file backup (export on one, restore on the other) until a later sync milestone. Sync, which mobile needs too, is out of scope here (SYNC-01, MOB-01).
+- **Phase 5 choices (owner, 2026-11-25):**
+  - **Hosting:** Self-hosted server bundle (`deploy/Caddyfile`, `deploy/docker-compose.yml`, `deploy/README.md`) plus portable `dist-web/_headers` for Cloudflare Pages as a first host (custom HTTP headers required for COOP/COEP and strict CSP, ruling out plain GitHub Pages).
+  - **Cross-links:** Linked both ways in **Settings → About** (web → Windows desktop releases; desktop → `https://tiffin.fyi` and `https://tiffin.fyi/privacy/`).
+  - **Privacy page:** Standalone zero-JS `/privacy/` page (`desktop/src/web/privacy.html` + `privacy.css`), dark-mode native, cached offline by the service worker without Pretty-URL redirects, and linked from Settings → About.
 
 ## Starting point (checked 2026-11-23)
 
@@ -49,7 +53,8 @@ tiffin.fyi, so search goes through the helper, whose one address shares OFF's pe
 - **The helper is the only server.** It must never become a way to probe private networks (the importer rules carry over) or a log of what people search.
 - **The local toolchain is windows-gnu,** and some test exes fail to load there (see `update.rs`). Plan the wasm test runner early.
 
-## Open questions for the owner (not blocking Phase 1)
+## Phase 5 launch checklist (manual owner steps)
 
-- First host for the static site and helper before the owner's server is ready, or wait for the server.
-- Should the web version show a "desktop app available" link, and the desktop app a "use it on the web" link?
+1. Publish a code-only release snapshot (same exclusions as desktop releases + MET stand-in verified by `python3 -I app/tools/build_mets.py --check-release app/data/mets.tsv`) and rebuild release WASM + `VITE_HELPER_URL=https://helper.tiffin.fyi npm run build:web` from that snapshot. Do not deploy a dev build (which embeds the unreleased MET table).
+2. Deploy `desktop/dist-web` to Cloudflare Pages (first host, `_headers` auto-applied) + `tiffin-helper` container with access/error query logging disabled, **or** self-host both on your server with `docker compose -f deploy/docker-compose.yml up -d --build`.
+3. Run the live verification steps in `deploy/README.md` (headers on `/` and `/privacy/`, `crossOriginIsolated === true`, offline reload, helper origin enforcement), then raise HSTS `max-age` from `300` to `31536000`.
