@@ -334,6 +334,7 @@ commands! {
         settings::backups(picked: Option<String>) -> Vec<settings::Saved>;
         settings::snapshots() -> Vec<settings::Saved>;
         settings::take_snapshot() -> ();
+        settings::restore_backup(path: Option<String>, text: Option<String>, scope: Option<String>) -> String;
         settings::rollback(path: String) -> String;
         settings::start_empty() -> String;
         settings::my_foods() -> Vec<model::MyFood>;

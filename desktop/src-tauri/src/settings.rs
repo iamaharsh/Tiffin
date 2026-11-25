@@ -1,14 +1,15 @@
-//! Settings commands that need the desktop (app/folder info, sync folders, native backups and
-//! restore, tracker exports, the Claude inbox, Explorer, online label lookup/OCR, self-tests).
+//! Settings commands that need the desktop (app/folder info, sync folders, native backups,
+//! tracker exports, the Claude inbox, Explorer, online label lookup/OCR, self-tests).
 //! Everything else about settings is shared, in tiffin_commands::settings.
 
-use crate::{mutate, replace_library_then, AppState, Shared};
+use crate::{mutate, Shared};
 use recipe_box::model::{self, Library, MyFood};
 use recipe_box::tracker::journal;
 use recipe_box::{cooking, credits, health, inbox, labels, nutrition, selftest, storage};
 use serde::Serialize;
-use std::path::{Path, PathBuf};
-use tiffin_commands::settings::{settle, sync_dirs};
+use std::path::Path;
+pub(crate) use tiffin_commands::settings::backup_parts;
+use tiffin_commands::settings::sync_dirs;
 
 #[derive(Serialize)]
 pub(crate) struct Info {
@@ -119,14 +120,6 @@ pub(crate) async fn delete_health_data(app: tauri::AppHandle) -> Result<String, 
     .map_err(|e| e.to_string())?
 }
 
-/// What a backup is made from: the library, the photos folder and the journal folder. Refuses while
-/// the library is locked, so a backup of the empty placeholder of a damaged library can never become
-/// the newest backup.
-pub(crate) fn backup_parts(st: &AppState) -> Result<(Library, PathBuf, PathBuf), String> {
-    st.store.check_unlocked()?;
-    Ok((st.lib.clone(), storage::photos_dir(&st.store.dir), journal::journal_dir(&st.store.dir)))
-}
-
 /// Write the full backup (library, photos, diary and profile) into `backups`, and the library-only
 /// copy into the sync folder when one is set. A diary month that can't be read is left out and named.
 fn backup_into(lib: &Library, photos: &Path, journal_dir: &Path, backups: &Path) -> Result<String, String> {
@@ -141,79 +134,6 @@ fn backup_into(lib: &Library, photos: &Path, journal_dir: &Path, backups: &Path)
         msg.push_str(&format!(" These diary months couldn't be read and were left out: {}.", left_out.join(", ")));
     }
     Ok(msg)
-}
-
-/// "recipes" (or nothing) is recipes only, "everything" includes the diary; anything else is refused.
-fn restore_scope(scope: Option<&str>) -> Result<bool, String> {
-    match scope {
-        None | Some("recipes") => Ok(false),
-        Some("everything") => Ok(true),
-        _ => Err("Unknown restore choice.".into()),
-    }
-}
-
-/// Restore a backup file: from the list above, or a file the person picked (its text).
-/// The current library goes to Version History first; this device keeps its name. `scope` is
-/// "recipes" (the default) or "everything" (also the diary and profile, when the backup has them).
-#[tauri::command]
-pub(crate) fn restore_backup(state: tauri::State<Shared>, path: Option<String>, text: Option<String>, scope: Option<String>) -> Result<String, String> {
-    let everything = restore_scope(scope.as_deref())?;
-    let file = match (path, text) {
-        (Some(p), _) => {
-            let p = PathBuf::from(p);
-            let known = { let s = state.lock().unwrap(); storage::list_backups(&s.store.dir, &sync_dirs(&s.lib)) }.into_iter().any(|(b, _, _, _)| b == p);
-            if !known {
-                return Err("That backup isn't in the list any more.".into());
-            }
-            p
-        }
-        (None, Some(t)) => {
-            let p = std::env::temp_dir().join(format!("recipe-box-restore.{}", storage::BACKUP_EXT));
-            std::fs::write(&p, t).map_err(|e| e.to_string())?;
-            p
-        }
-        _ => return Err("Choose a backup first.".into()),
-    };
-    let backups = storage::backups_dir(&state.lock().unwrap().store.dir);
-    restore_file(&state, &file, everything, &backups)
-}
-
-/// The restore itself, split from the command so a test can drive it. A library or diary from a newer
-/// build, or a diary month with a bad name, is refused before anything changes. With `everything` and a
-/// diary in the backup, the current diary is first backed up into `backups` and copied inside the journal
-/// folder; a backup without a diary is recipes only, whatever was asked.
-fn restore_file(state: &Shared, file: &Path, everything: bool, backups: &Path) -> Result<String, String> {
-    let b = storage::read_backup(file)?;
-    storage::ensure_not_newer(&b.library)?;
-    let diary = if everything { b.journal.as_ref() } else { None };
-    if let Some(j) = diary {
-        journal::check_bundle(j)?;
-        // While the library is damaged there is nothing to back up; the verified file copy in restore_bundle is the safety net.
-        let parts = backup_parts(&state.lock().unwrap());
-        if let Ok((lib, photos, jdir)) = parts {
-            storage::backup_with_photos(&lib, backups, Some(&photos), journal::bundle_from_disk(&jdir).0.as_ref())
-                .map_err(|e| format!("Couldn't back up your current library and diary first, so nothing was restored: {e}"))?;
-        }
-    }
-    replace_library_then(state, |st| {
-        st.store.snapshot(&st.lib, "before restore")?;
-        let device = st.lib.settings.device_name.clone();
-        storage::restore_photos(&b, &storage::photos_dir(&st.store.dir));
-        st.lib = b.library.clone();
-        st.lib.settings.device_name = device;
-        st.lib.app_version = model::APP_VERSION.into();
-        settle(st);
-        let n = st.lib.recipes.len();
-        Ok(if diary.is_some() { format!("Restored {n} recipes and your food diary. A backup of how things were before is in the list.") } else { format!("Restored {n} recipes") })
-    }, |st| {
-        // after the library is saved: if the library can't be saved the diary is still untouched
-        if let Some(j) = diary {
-            let dir = journal::journal_dir(&st.store.dir);
-            journal::restore_bundle(&dir, j).map_err(|e| format!("Your recipes were restored, but the diary was not. {e}"))?;
-            st.journal = journal::Journal::open(dir);
-        }
-        Ok(())
-    })
 }
 
 /// Write a tracker file for every recipe (estimating nutrition where there is none yet).
@@ -346,64 +266,7 @@ pub(crate) async fn self_tests(state: tauri::State<'_, Shared>) -> Result<Vec<Ch
 #[cfg(test)]
 mod tests {
     use super::*;
-    use tiffin_commands::settings::rollback_to;
-
-    #[test]
-    fn damaged_library_is_never_backed_up() {
-        let d = std::env::temp_dir().join(format!("rb-desktop-backup-{}", std::process::id()));
-        let _ = std::fs::remove_dir_all(&d);
-        std::fs::create_dir_all(&d).unwrap();
-        std::fs::write(d.join("library.json"), "{\"recipes\": [").unwrap();
-        let mut store = storage::Store::new(d.clone(), false);
-        assert!(matches!(store.load(), storage::LoadOutcome::Damaged));
-        let st = AppState { lib: Library::default(), store, undo: None, journal: recipe_box::tracker::journal::Journal::open(d.join("journal")), unsaved: false };
-        assert_eq!(backup_parts(&st).err(), Some(storage::DAMAGED.to_string()));
-        let ok = AppState { lib: Library::default(), store: storage::Store::new(d.clone(), false), undo: None, journal: recipe_box::tracker::journal::Journal::open(d.join("journal")), unsaved: false };
-        assert!(backup_parts(&ok).is_ok());
-        let _ = std::fs::remove_dir_all(&d);
-    }
-
-    #[test]
-    fn newer_backup_or_snapshot_is_refused_and_nothing_changes() {
-        let d = std::env::temp_dir().join(format!("rb-desktop-newer-restore-{}", std::process::id()));
-        let _ = std::fs::remove_dir_all(&d);
-        std::fs::create_dir_all(&d).unwrap();
-        drop(crate::load_state(d.clone())); // first run writes the sample library
-        std::fs::copy(d.join("library.json"), d.join("library.json.bak")).unwrap();
-        let shared = std::sync::Mutex::new(crate::load_state(d.clone()));
-        let (main, bak) = (std::fs::read(d.join("library.json")).unwrap(), std::fs::read(d.join("library.json.bak")).unwrap());
-        let (snaps, recipes) = {
-            let g = shared.lock().unwrap();
-            (g.store.snapshots().len(), g.lib.recipes.len())
-        };
-
-        let mut newer = model::sample_library(model::today());
-        newer.format = model::LIBRARY_FORMAT + 1;
-        let p = storage::backup_to(&newer, &d.join("newer")).unwrap();
-        assert!(storage::read_backup(&p).is_ok()); // still opens, so it stays in the list
-        for _ in 0..2 {
-            assert_eq!(restore_file(&shared, &p, false, &d.join("backups")), Err(storage::NEWER_BACKUP.to_string()));
-        }
-        let snap = d.join("history").join("snapshot-1.json");
-        std::fs::create_dir_all(snap.parent().unwrap()).unwrap();
-        std::fs::write(&snap, format!("{{\"taken\": 1, \"reason\": \"from a newer build\", \"library\": {{\"format\": {}}}}}", model::LIBRARY_FORMAT + 1)).unwrap();
-        for _ in 0..2 {
-            assert_eq!(rollback_to(&shared, &snap), Err(storage::NEWER_BACKUP.to_string()));
-        }
-
-        assert_eq!(std::fs::read(d.join("library.json")).unwrap(), main);
-        assert_eq!(std::fs::read(d.join("library.json.bak")).unwrap(), bak);
-        let g = shared.lock().unwrap();
-        assert_eq!(g.store.snapshots().len(), snaps + 1); // only the planted file
-        assert!(g.store.snapshots().iter().all(|s| s.reason != "before restore" && s.reason != "before rollback"));
-        assert_eq!(g.lib.recipes.len(), recipes);
-        assert!(g.store.problem.is_none());
-        drop(g);
-
-        let ok = storage::backup_to(&model::sample_library(model::today()), &d.join("current")).unwrap();
-        assert!(restore_file(&shared, &ok, false, &d.join("backups")).unwrap().starts_with("Restored"));
-        let _ = std::fs::remove_dir_all(&d);
-    }
+    use std::path::PathBuf;
 
     /// Every backup file in a folder, newest name last, read back.
     fn backups_in(dir: &Path) -> Vec<storage::BackupFile> {
@@ -464,175 +327,6 @@ mod tests {
         let msg = backup_into(&lib, &photos, &e.join("journal"), &e.join("backups")).unwrap();
         assert!(!msg.contains("left out"));
         assert!(backups_in(&e.join("backups"))[0].journal.is_none());
-        let _ = std::fs::remove_dir_all(&d);
-    }
-
-    fn state_in(name: &str) -> (PathBuf, std::sync::Mutex<AppState>) {
-        let d = std::env::temp_dir().join(format!("rb-desktop-{name}-{}", std::process::id()));
-        let _ = std::fs::remove_dir_all(&d);
-        std::fs::create_dir_all(&d).unwrap();
-        drop(crate::load_state(d.clone())); // first run writes the sample library
-        let shared = std::sync::Mutex::new(crate::load_state(d.clone()));
-        (d, shared)
-    }
-
-    fn log(shared: &Shared, month: &str, food: &str) {
-        let e = journal::DiaryEntry { day: format!("{month}-13"), name: food.into(), ..Default::default() };
-        crate::mutate_journal(shared, |st| {
-            st.journal.month_mut(month)?.entries.push(e);
-            Ok(())
-        })
-        .unwrap();
-    }
-
-    fn bundle(months: &[(&str, &str)]) -> journal::JournalBundle {
-        let mut b = journal::JournalBundle::default();
-        for (m, food) in months {
-            let e = journal::DiaryEntry { day: format!("{m}-13"), name: (*food).into(), ..Default::default() };
-            b.months.insert((*m).into(), journal::JournalMonth { month: (*m).into(), entries: vec![e], ..Default::default() });
-        }
-        b
-    }
-
-    /// Every file in the journal folder (not the history folder) with its bytes.
-    fn journal_files(d: &Path) -> Vec<(String, Vec<u8>)> {
-        let mut v: Vec<_> = std::fs::read_dir(d.join("journal"))
-            .into_iter()
-            .flatten()
-            .flatten()
-            .filter(|e| e.path().is_file())
-            .map(|e| (e.file_name().to_string_lossy().to_string(), std::fs::read(e.path()).unwrap()))
-            .collect();
-        v.sort();
-        v
-    }
-
-    fn restore_copies(d: &Path) -> Vec<PathBuf> {
-        std::fs::read_dir(d.join("journal").join("history")).into_iter().flatten().flatten().map(|e| e.path()).filter(|p| p.file_name().unwrap().to_string_lossy().starts_with("restore-")).collect()
-    }
-
-    #[test]
-    fn old_backup_without_journal_restores_and_leaves_diary() {
-        let (d, shared) = state_in("restore-old");
-        log(&shared, "2026-11", "Soup");
-        let before = journal_files(&d);
-        let p = storage::backup_to(&model::sample_library(model::today()), &d.join("old")).unwrap();
-        assert!(storage::read_backup(&p).unwrap().journal.is_none());
-        let msg = restore_file(&shared, &p, true, &d.join("backups")).unwrap();
-        assert!(msg.starts_with("Restored") && !msg.contains("diary"), "{msg}");
-        assert_eq!(journal_files(&d), before);
-        assert!(!d.join("backups").exists() && restore_copies(&d).is_empty());
-        assert_eq!(restore_scope(None), Ok(false));
-        assert_eq!(restore_scope(Some("everything")), Ok(true));
-        assert_eq!(restore_scope(Some("all")), Err("Unknown restore choice.".to_string()));
-        let _ = std::fs::remove_dir_all(&d);
-    }
-
-    #[test]
-    fn old_named_backup_restores() {
-        let (d, shared) = state_in("restore-old-name");
-        let p = storage::backup_to(&model::sample_library(model::today()), &d.join("old")).unwrap();
-        let old = p.with_file_name("Recipe Box backup 2026-01-01-10-00.recipebox");
-        std::fs::rename(&p, &old).unwrap();
-        let msg = restore_file(&shared, &old, false, &d.join("backups")).unwrap();
-        assert!(msg.starts_with("Restored"), "{msg}");
-        let _ = std::fs::remove_dir_all(&d);
-    }
-
-    #[test]
-    fn restore_recipes_only_leaves_the_diary() {
-        let (d, shared) = state_in("restore-recipes");
-        log(&shared, "2026-11", "Soup");
-        let before = journal_files(&d);
-        let p = storage::backup_with_photos(&model::sample_library(model::today()), &d.join("src"), None, Some(&bundle(&[("2026-11", "Cake")]))).unwrap();
-        assert!(restore_file(&shared, &p, false, &d.join("backups")).unwrap().starts_with("Restored"));
-        assert_eq!(journal_files(&d), before);
-        assert!(!d.join("backups").exists() && restore_copies(&d).is_empty());
-        let _ = std::fs::remove_dir_all(&d);
-    }
-
-    #[test]
-    fn restore_everything_copies_journal_first() {
-        let (d, shared) = state_in("restore-all");
-        log(&shared, "2026-10", "A");
-        log(&shared, "2026-11", "B");
-        std::fs::write(d.join("journal").join("2026-09.json"), "{\"entries\": [").unwrap();
-        // the current profile, so the copy folder has an old profile.json to keep
-        crate::mutate_journal(&shared, |st| {
-            st.journal.profile_mut()?.height_cm = Some(170.0);
-            Ok(())
-        })
-        .unwrap();
-        let before: std::collections::BTreeMap<_, _> = journal_files(&d).into_iter().collect();
-        assert!(before.contains_key("profile.json"));
-        // the backup's month also holds a workout and a measurement, and its profile one target
-        let mut restored = bundle(&[("2026-11", "C")]);
-        let month = restored.months.get_mut("2026-11").unwrap();
-        month.exercise.push(journal::ExerciseEntry { uid: "x1".into(), day: "2026-11-13".into(), name: "Walk".into(), minutes: 30.0, est_kcal: Some(90.0), ..Default::default() });
-        month.body.push(journal::BodyEntry { uid: "b1".into(), day: "2026-11-13".into(), measure: "weight".into(), value: 80.0, ..Default::default() });
-        restored.profile = Some(journal::Profile { targets: vec![recipe_box::tracker::goals::TargetSet { effective_from: "2026-11-13".into(), kcal: 1900, ..Default::default() }], ..Default::default() });
-        let p = storage::backup_with_photos(&model::sample_library(model::today()), &d.join("src"), None, Some(&restored)).unwrap();
-        let msg = restore_file(&shared, &p, true, &d.join("backups")).unwrap();
-        assert!(msg.contains("food diary"), "{msg}");
-        // the backup's month replaced the current one; the months it lacks were moved, not deleted
-        let now: Vec<String> = journal_files(&d).into_iter().map(|(n, _)| n).filter(|n| n.ends_with(".json")).collect();
-        assert_eq!(now, vec!["2026-11.json".to_string(), "profile.json".to_string()]);
-        let copy = restore_copies(&d);
-        assert_eq!(copy.len(), 1);
-        for (name, bytes) in &before {
-            assert_eq!(&std::fs::read(copy[0].join(name)).unwrap(), bytes, "{name} kept byte for byte");
-        }
-        // a full backup of the old state is in the list: A and B, and not the unreadable month
-        let saved: Vec<_> = std::fs::read_dir(d.join("backups")).unwrap().flatten().map(|e| storage::read_backup(&e.path()).unwrap()).collect();
-        assert_eq!(saved.len(), 1);
-        assert_eq!(saved[0].journal.as_ref().unwrap().months.keys().collect::<Vec<_>>(), vec!["2026-10", "2026-11"]);
-        assert_eq!(saved[0].journal.as_ref().unwrap().profile.as_ref().and_then(|p| p.height_cm), Some(170.0), "the old profile is in that backup too");
-        // the open diary reads the restored month, with its workout, measurement and target
-        let mut g = shared.lock().unwrap();
-        let m = g.journal.month("2026-11").unwrap().clone();
-        assert_eq!((m.entries[0].name.as_str(), m.exercise.len(), m.body.len()), ("C", 1, 1));
-        assert_eq!((m.exercise[0].name.as_str(), m.body[0].value), ("Walk", 80.0));
-        let targets = g.journal.profile().unwrap().targets.clone();
-        assert_eq!(targets.iter().map(|t| t.kcal).collect::<Vec<_>>(), [1900]);
-        assert_eq!(g.journal.profile().unwrap().height_cm, None, "the backup's profile replaced the current one");
-        drop(g);
-        let _ = std::fs::remove_dir_all(&d);
-    }
-
-    #[test]
-    fn a_failed_library_save_leaves_the_diary_alone() {
-        let (d, shared) = state_in("restore-save-fails");
-        log(&shared, "2026-11", "B");
-        let before = journal_files(&d);
-        let p = storage::backup_with_photos(&model::sample_library(model::today()), &d.join("src"), None, Some(&bundle(&[("2026-11", "C")]))).unwrap();
-        std::fs::create_dir_all(d.join("library.tmp")).unwrap(); // the library's temp file can't be created
-        assert!(restore_file(&shared, &p, true, &d.join("backups")).is_err());
-        assert_eq!(journal_files(&d), before, "the diary was not replaced");
-        assert!(restore_copies(&d).is_empty());
-        let _ = std::fs::remove_dir_all(&d);
-    }
-
-    #[test]
-    fn bad_diary_in_backup_changes_nothing() {
-        let (d, shared) = state_in("restore-bad");
-        log(&shared, "2026-11", "B");
-        let (lib_before, journal_before) = (std::fs::read(d.join("library.json")).unwrap(), journal_files(&d));
-        let mut evil = bundle(&[("2026-11", "C")]);
-        evil.months.insert("../../x".into(), journal::JournalMonth::default());
-        let mut newer = bundle(&[("2026-11", "C")]);
-        newer.months.get_mut("2026-11").unwrap().format = journal::JOURNAL_FORMAT + 1;
-        let mut newer_profile = bundle(&[("2026-11", "C")]);
-        newer_profile.profile = Some(journal::Profile { format: journal::PROFILE_FORMAT + 1, ..Default::default() });
-        let lib = model::sample_library(model::today());
-        let p = storage::backup_with_photos(&lib, &d.join("evil"), None, Some(&evil)).unwrap();
-        assert!(restore_file(&shared, &p, true, &d.join("backups")).unwrap_err().contains("bad name"));
-        let q = storage::backup_with_photos(&lib, &d.join("newer"), None, Some(&newer)).unwrap();
-        assert_eq!(restore_file(&shared, &q, true, &d.join("backups")), Err(storage::NEWER_BACKUP.to_string()));
-        let r = storage::backup_with_photos(&lib, &d.join("newer-profile"), None, Some(&newer_profile)).unwrap();
-        assert_eq!(restore_file(&shared, &r, true, &d.join("backups")), Err(storage::NEWER_BACKUP.to_string()), "a newer profile is refused too");
-        assert_eq!(std::fs::read(d.join("library.json")).unwrap(), lib_before);
-        assert_eq!(journal_files(&d), journal_before);
-        assert!(!d.join("backups").exists() && restore_copies(&d).is_empty() && !d.join("x.json").exists());
         let _ = std::fs::remove_dir_all(&d);
     }
 }

@@ -13,7 +13,9 @@ use std::path::PathBuf;
 use std::sync::Mutex;
 
 // The state, its save rules and the shared commands live in tiffin-commands (also built for the web).
-pub(crate) use tiffin_commands::{mutate, replace_library, replace_library_then, web_address, AppState, Shared, GONE};
+pub(crate) use tiffin_commands::{mutate, web_address, AppState, Shared, GONE};
+#[cfg(test)]
+pub(crate) use tiffin_commands::replace_library;
 pub(crate) use tiffin_commands::recipes::touched;
 #[cfg(test)] // only the tests change the diary directly now; its commands are shared
 pub(crate) use tiffin_commands::mutate_journal;
@@ -236,7 +238,6 @@ pub fn run() {
             settings::auto_sync,
             settings::backup_now,
             settings::delete_health_data,
-            settings::restore_backup,
             settings::send_all_to_tracker,
             settings::setup_inbox,
             settings::open_folder,
