@@ -468,3 +468,53 @@ pub fn pending_notice(state: &Shared) -> Result<Option<NoticeView>, String> {
     }))
 }
 
+/// Save raw picture bytes into the library's photos folder after verifying the library isn't
+/// locked. Returns the saved photo file name.
+pub fn add_photo_bytes(state: &Shared, bytes: &[u8], stem: &str) -> Result<String, String> {
+    let dir = {
+        let s = state.lock().unwrap();
+        s.store.check_unlocked()?;
+        storage::photos_dir(&s.store.dir)
+    };
+    storage::save_photo_bytes(bytes, &dir, &stem.to_lowercase())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::load_state;
+    use std::sync::Mutex;
+
+    /// Valid 1×1 24-bit BMP (58 bytes), no checksums needed.
+    const ONE_PX_BMP: [u8; 58] = [
+        b'B', b'M', 58, 0, 0, 0, 0, 0, 0, 0, 54, 0, 0, 0,
+        40, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 24, 0,
+        0, 0, 0, 0, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        0x20, 0x80, 0xe0, 0x00,
+    ];
+
+    #[test]
+    fn add_photo_bytes_saves_valid_image_and_respects_lock() {
+        let dir = crate::scratch_dir().join(format!("tiffin-commands-photo-{}", crate::test_pid()));
+        let _ = std::fs::remove_dir_all(&dir);
+        let state = Mutex::new(load_state(dir.clone()));
+
+        let name = add_photo_bytes(&state, &ONE_PX_BMP, "Carrot-Cake").unwrap();
+        assert!(name.starts_with("carrot-cake-") && name.ends_with(".jpg"), "{name}");
+        assert!(storage::photos_dir(&dir).join(&name).is_file());
+        assert!(add_photo_bytes(&state, b"not an image", "bad").is_err());
+
+        // damaged library refuses before touching photos_dir
+        let bad_dir = crate::scratch_dir().join(format!("tiffin-commands-photo-bad-{}", crate::test_pid()));
+        let _ = std::fs::remove_dir_all(&bad_dir);
+        std::fs::create_dir_all(&bad_dir).unwrap();
+        std::fs::write(bad_dir.join("library.json"), "{\"recipes\": [").unwrap();
+        let bad_state = Mutex::new(load_state(bad_dir.clone()));
+        assert_eq!(add_photo_bytes(&bad_state, &ONE_PX_BMP, "locked").unwrap_err(), storage::DAMAGED);
+        assert!(!storage::photos_dir(&bad_dir).exists());
+
+        let _ = std::fs::remove_dir_all(&dir);
+        let _ = std::fs::remove_dir_all(&bad_dir);
+    }
+}
+

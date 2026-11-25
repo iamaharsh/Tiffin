@@ -5,70 +5,27 @@
 use crate::{mutate, Shared};
 use recipe_box::model::{self, Library, MyFood};
 use recipe_box::tracker::journal;
-use recipe_box::{cooking, credits, health, inbox, labels, nutrition, selftest, storage};
+use recipe_box::{cooking, health, inbox, labels, nutrition, storage};
 use serde::Serialize;
 use std::path::Path;
 pub(crate) use tiffin_commands::settings::backup_parts;
-use tiffin_commands::settings::sync_dirs;
-
-#[derive(Serialize)]
-pub(crate) struct Info {
-    version: &'static str,
-    sync_folder: String,
-    auto_sync: bool,
-    device_name: String,
-    last_sync: Option<String>,
-    /// suggested sync folders that exist on this computer
-    onedrive: Option<String>,
-    dropbox: Option<String>,
-    backups_dir: String,
-    tracker_service: String,
-    tracker_folder: String,
-    tracker_default: String,
-    tracker_auto_send: bool,
-    /// the contact email Open Food Facts is told about; empty = the next online search asks
-    off_email: String,
-    services: &'static [&'static str],
-    service_url: &'static str,
-    inbox_dir: String,
-    inbox_ready: bool,
-    instructions: String,
-    recipes: usize,
-    favorites: usize,
-    /// the data sources credited on the About screen
-    sources: Vec<credits::Source>,
-}
+use tiffin_commands::settings::{delete_health_data_in, run_self_tests, settings_info_in, Check, DesktopInfo, Info};
 
 #[tauri::command]
 pub(crate) fn settings_info(state: tauri::State<Shared>) -> Info {
-    let s = state.lock().unwrap();
-    let set = &s.lib.settings;
     let onedrive = ["OneDrive", "OneDriveConsumer"].iter().find_map(|v| std::env::var(v).ok()).map(|p| Path::new(&p).join("Tiffin").display().to_string());
     let dropbox = storage::documents_dir().parent().map(|h| h.join("Dropbox")).filter(|d| d.exists()).map(|d| d.join("Tiffin").display().to_string());
     let dir = inbox::inbox_dir();
-    Info {
-        version: model::APP_VERSION,
-        sync_folder: set.sync_folder.clone(),
-        auto_sync: set.auto_sync,
-        device_name: set.device_name.clone(),
-        last_sync: set.last_sync.map(storage::fmt_stamp),
-        onedrive,
-        dropbox,
-        backups_dir: storage::backups_dir(&s.store.dir).display().to_string(),
-        tracker_service: set.tracker_service.clone(),
-        tracker_folder: set.tracker_folder.clone(),
-        tracker_default: health::default_folder(&set.tracker_service).display().to_string(),
-        tracker_auto_send: set.tracker_auto_send,
-        off_email: set.off_email.clone(),
-        services: health::SERVICES,
-        service_url: health::service_url(&set.tracker_service),
-        inbox_ready: dir.join(inbox::README_NAME).exists(),
-        inbox_dir: dir.display().to_string(),
-        instructions: inbox::claude_instructions(),
-        recipes: s.lib.recipes.iter().filter(|r| !r.in_trash).count(),
-        favorites: s.lib.recipes.iter().filter(|r| r.favorite && !r.in_trash).count(),
-        sources: credits::data_sources(),
-    }
+    settings_info_in(
+        &state,
+        DesktopInfo {
+            onedrive,
+            dropbox,
+            inbox_ready: dir.join(inbox::README_NAME).exists(),
+            inbox_dir: dir.display().to_string(),
+            instructions: inbox::claude_instructions(),
+        },
+    )
 }
 
 /// Sync with the shared folder now (a snapshot is taken first, inside storage::sync_folder).
@@ -108,13 +65,7 @@ pub(crate) async fn backup_now(state: tauri::State<'_, Shared>) -> Result<String
 pub(crate) async fn delete_health_data(app: tauri::AppHandle) -> Result<String, String> {
     tauri::async_runtime::spawn_blocking(move || {
         use tauri::Manager;
-        let state = app.state::<Shared>();
-        let mut st = state.lock().unwrap();
-        let dir = journal::journal_dir(&st.store.dir);
-        let out = journal::delete_all(&dir, &storage::backup_dirs(&st.store.dir, &sync_dirs(&st.lib)));
-        // a fresh journal either way: it reads what is left on disk and drops the undo
-        st.journal = journal::Journal::open(dir);
-        out
+        delete_health_data_in(&app.state::<Shared>())
     })
     .await
     .map_err(|e| e.to_string())?
@@ -244,23 +195,12 @@ pub(crate) async fn label_photo(request: tauri::ipc::Request<'_>) -> Result<Gues
     Ok(g.into())
 }
 
-#[derive(Serialize)]
-pub(crate) struct Check {
-    group: &'static str,
-    name: String,
-    passed: bool,
-    detail: String,
-}
-
 /// The release checks (timers, step-by-step, video links, site rules, the ingredient reader,
 /// data safety), run against the sample library so nothing of the person's is touched.
 #[tauri::command]
 pub(crate) async fn self_tests(state: tauri::State<'_, Shared>) -> Result<Vec<Check>, String> {
-    let mut lib = model::sample_library(model::today());
-    lib.rule_overrides = state.lock().unwrap().lib.rule_overrides.clone();
-    tauri::async_runtime::spawn_blocking(move || selftest::run_all(&lib).into_iter().map(|r| Check { group: r.group, name: r.name, passed: r.passed, detail: r.detail }).collect())
-        .await
-        .map_err(|e| e.to_string())
+    let overrides = state.lock().unwrap().lib.rule_overrides.clone();
+    tauri::async_runtime::spawn_blocking(move || run_self_tests(overrides)).await.map_err(|e| e.to_string())
 }
 
 #[cfg(test)]

@@ -13,10 +13,9 @@ use std::path::PathBuf;
 use std::sync::Mutex;
 
 // The state, its save rules and the shared commands live in tiffin-commands (also built for the web).
-pub(crate) use tiffin_commands::{mutate, web_address, AppState, Shared, GONE};
+pub(crate) use tiffin_commands::{mutate, web_address, AppState, Shared};
 #[cfg(test)]
 pub(crate) use tiffin_commands::replace_library;
-pub(crate) use tiffin_commands::recipes::touched;
 #[cfg(test)] // only the tests change the diary directly now; its commands are shared
 pub(crate) use tiffin_commands::mutate_journal;
 
@@ -27,13 +26,8 @@ async fn add_photo(state: tauri::State<'_, Shared>, request: tauri::ipc::Request
     let tauri::ipc::InvokeBody::Raw(bytes) = request.body() else {
         return Err("No picture was sent.".into());
     };
-    let stem = request.headers().get("stem").and_then(|v| v.to_str().ok()).unwrap_or("photo").to_lowercase();
-    let dir = {
-        let s = state.lock().unwrap();
-        s.store.check_unlocked()?;
-        storage::photos_dir(&s.store.dir)
-    };
-    storage::save_photo_bytes(bytes, &dir, &stem)
+    let stem = request.headers().get("stem").and_then(|v| v.to_str().ok()).unwrap_or("photo");
+    tiffin_commands::recipes::add_photo_bytes(&state, bytes, stem)
 }
 
 /// Whether Mica went on behind the window in `setup` (it can't on older Windows).

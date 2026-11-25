@@ -1,18 +1,20 @@
-//! Importing recipes (pasted text, parsed HTML, line checks, review/tidy, site rules). Shared by
-//! the desktop window and the web version; commands that fetch over the network, read the desktop
-//! inbox folder, or read a sync folder stay in the desktop shell.
+//! Importing recipes (pasted text, parsed HTML, line checks, review/tidy, saving reviewed
+//! recipes, site rules). Shared by the desktop window and the web version; commands that fetch
+//! over the network, read the desktop inbox folder, or read a sync folder stay in the desktop shell.
 
+use crate::recipes::touched;
 use crate::{mutate, Shared, GONE};
 use recipe_box::importer::{self, ImportResult};
 use recipe_box::ingredients::{check_step, parse_ingredient};
 use recipe_box::model::{Library, Recipe};
-use recipe_box::rules;
+use recipe_box::{nutrition, rules, storage};
 use serde::{Deserialize, Serialize};
+use std::path::PathBuf;
 
 #[derive(Serialize, Deserialize, Clone)]
 pub struct Dup {
-    pub id: u64,
-    pub name: String,
+    id: u64,
+    name: String,
     score: f32,
     reason: String,
 }
@@ -28,14 +30,14 @@ pub struct Review {
     field_issues: Vec<String>,
     pub duplicate: Option<Dup>,
     /// with a duplicate: merge into it (true) or keep both
-    pub merge: bool,
+    merge: bool,
     changes: Vec<String>,
     rule_domain: Option<String>,
     rule_worked: Option<bool>,
     /// reviewing a recipe that's already in the library
-    pub existing_id: Option<u64>,
+    existing_id: Option<u64>,
     origin: String,
-    pub image_url: String,
+    image_url: String,
 }
 
 pub fn dup_of(lib: &Library, r: &Recipe) -> Option<Dup> {
@@ -62,7 +64,7 @@ pub fn review_of(res: ImportResult, lib: &Library, origin: &str) -> Review {
 }
 
 impl Review {
-    pub fn sync_text(&mut self) {
+    fn sync_text(&mut self) {
         let join = |v: &[String]| v.iter().map(|s| s.trim()).filter(|s| !s.is_empty()).collect::<Vec<_>>().join("\n");
         self.recipe.ingredients = join(&self.ing_lines);
         self.recipe.directions = join(&self.step_lines);
@@ -195,6 +197,115 @@ pub fn review_existing(state: &Shared, id: u64) -> Result<Review, String> {
     })
 }
 
+#[derive(Serialize)]
+pub struct Saved {
+    id: u64,
+    message: String,
+}
+
+/// A recipe page's picture that [`save_review_in`] reserved a file name for; the caller downloads
+/// `url` and writes it to `dir/file` after the save succeeds (a background thread on desktop, the
+/// helper `/photo` endpoint on the web).
+pub struct PendingPhoto {
+    pub url: String,
+    pub dir: PathBuf,
+    pub file: String,
+}
+
+pub fn save_review_in(state: &Shared, mut review: Review) -> Result<(Saved, Option<PendingPhoto>), String> {
+    review.sync_text();
+    mutate(state, |st| {
+        let mut r = review.recipe.clone();
+        r.review_flags = importer::review_summary(&r);
+        if r.name.trim().is_empty() {
+            r.name = "Untitled Recipe".into();
+        }
+        if !r.nutrition_edited {
+            r.nutrition = Some(nutrition::calculate(&r).total);
+        }
+        // The page's own picture becomes the photo; the caller downloads it after the save succeeds.
+        let mut photo = None;
+        if r.photo.is_empty() && crate::web_address(&review.image_url) {
+            let name = storage::photo_name(&r.name.to_lowercase().replace(' ', "-"));
+            photo = Some(PendingPhoto { url: review.image_url.clone(), dir: storage::photos_dir(&st.store.dir), file: name.clone() });
+            r.photo = name;
+        }
+        st.store.snapshot(&st.lib, "before import")?;
+        let set = st.lib.settings.clone();
+        if let Some(id) = review.existing_id {
+            let e = st.lib.recipe_mut(id).ok_or(GONE)?;
+            *e = r;
+            touched(e, &set);
+            return Ok((Saved { id, message: "Saved".into() }, photo));
+        }
+        if let (Some(d), true) = (&review.duplicate, review.merge) {
+            if let Some(e) = st.lib.recipe_mut(d.id) {
+                let changes = importer::merge_into(e, &r);
+                if e.review_flags.is_empty() {
+                    e.review_flags = importer::review_summary(e);
+                }
+                touched(e, &set);
+                let what = if changes.is_empty() { "nothing new to add".to_string() } else { changes.join("; ") };
+                return Ok((Saved { id: d.id, message: format!("Merged into “{}”: {}", d.name, what) }, photo));
+            }
+        }
+        touched(&mut r, &set);
+        Ok((Saved { id: st.lib.add_recipe(r), message: "Saved to your library".into() }, photo))
+    })
+}
+
+#[derive(Serialize)]
+pub struct RuleRow {
+    domain: String,
+    name: String,
+    version: u32,
+    updated: bool,
+    verified: String,
+    last_import: Option<String>,
+    needs_update: bool,
+    /// (passed, detail) when the tests were run
+    test: Option<(bool, String)>,
+}
+
+#[derive(Serialize)]
+pub struct RulesOverview {
+    rules: Vec<RuleRow>,
+    updated_any: bool,
+    inbox: String,
+}
+
+pub fn rules_overview_in(state: &Shared, test: bool, inbox: String) -> RulesOverview {
+    let s = state.lock().unwrap();
+    let lib = &s.lib;
+    let mut all: Vec<rules::SiteRule> = rules::builtin_rules()
+        .into_iter()
+        .map(|b| lib.rule_overrides.iter().find(|o| o.domain == b.domain).cloned().unwrap_or(b))
+        .collect();
+    for o in &lib.rule_overrides {
+        if !all.iter().any(|a| a.domain == o.domain) {
+            all.push(o.clone());
+        }
+    }
+    let tests = if test { rules::test_all(&lib.rule_overrides) } else { vec![] };
+    let rules = all
+        .into_iter()
+        .map(|r| {
+            let h = lib.rule_health.iter().find(|h| h.domain == r.domain);
+            RuleRow {
+                updated: lib.rule_overrides.iter().any(|o| o.domain == r.domain),
+                last_import: h.map(|h| h.last_result.clone()),
+                needs_update: h.is_some_and(|h| h.needs_update),
+                test: tests.iter().find(|t| t.domain == r.domain).map(|t| (t.passed, t.detail.clone())),
+                domain: r.domain,
+                name: r.name,
+                version: r.version,
+                verified: r.verified,
+            }
+        })
+        .collect();
+    RulesOverview { rules, updated_any: !lib.rule_overrides.is_empty(), inbox }
+}
+
 /// A rules update file's text. Only rules that pass their own test are accepted.
 pub fn load_rules(state: &Shared, text: String) -> Result<String, String> {
     let (ok, rejected) = rules::load_update(&text)?;
@@ -282,6 +393,71 @@ mod tests {
         // api.ts calls use_builtin_rules with no arguments (null payload)
         dispatch(&app, "use_builtin_rules", serde_json::Value::Null).unwrap();
         assert!(app.state.lock().unwrap().lib.rule_overrides.is_empty());
+
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn save_review_and_rules_overview_work_portably() {
+        let dir = crate::scratch_dir().join(format!("tiffin-commands-import-cores-{}", crate::test_pid()));
+        let _ = std::fs::remove_dir_all(&dir);
+        let state = Mutex::new(load_state(dir.clone()));
+
+        // new recipe with blank name gets Untitled fallback and reserves a pending photo for a web image_url
+        let mut rv = super::import_text(&state, "   \n\nIngredients\n1 cup oats\n\nDirections\n1. Cook.".into()).unwrap();
+        rv.recipe.name = "   ".into();
+        rv.image_url = "https://example.com/oats.jpg".into();
+        let (saved, photo) = super::save_review_in(&state, rv).unwrap();
+        assert_eq!(saved.message, "Saved to your library");
+        let p = photo.expect("web image_url produces a PendingPhoto");
+        assert_eq!(p.url, "https://example.com/oats.jpg");
+        assert_eq!(p.dir, recipe_box::storage::photos_dir(&dir));
+        assert!(p.file.ends_with(".jpg"));
+        {
+            let st = state.lock().unwrap();
+            let r = st.lib.recipe(saved.id).unwrap();
+            assert_eq!(r.name, "Untitled Recipe");
+            assert_eq!(r.photo, p.file);
+        }
+
+        // editing an existing recipe updates it in place; missing existing_id returns GONE
+        let mut edit = super::review_existing(&state, saved.id).unwrap();
+        edit.recipe.name = "Warm Oats".into();
+        let (saved2, photo2) = super::save_review_in(&state, edit).unwrap();
+        assert_eq!((saved2.id, saved2.message.as_str()), (saved.id, "Saved"));
+        assert!(photo2.is_none());
+        assert_eq!(state.lock().unwrap().lib.recipe(saved.id).unwrap().name, "Warm Oats");
+
+        let mut gone = super::review_existing(&state, saved.id).unwrap();
+        gone.existing_id = Some(999_999);
+        assert_eq!(super::save_review_in(&state, gone).err().as_deref(), Some(crate::GONE));
+
+        // duplicate merge merges into the existing recipe instead of adding a copy
+        let count_before = state.lock().unwrap().lib.recipes.len();
+        let mut dup = super::import_text(&state, "Warm Oats\n\nIngredients\n1 cup oats\n1 pinch salt\n\nDirections\n1. Cook.".into()).unwrap();
+        assert!(dup.duplicate.is_some());
+        dup.merge = true;
+        let (merged, _) = super::save_review_in(&state, dup).unwrap();
+        assert_eq!(merged.id, saved.id);
+        assert!(merged.message.starts_with("Merged into “Warm Oats”:"), "{}", merged.message);
+        assert_eq!(state.lock().unwrap().lib.recipes.len(), count_before);
+
+        // rules_overview_in without tests, then with tests and an override
+        let ov = serde_json::to_value(super::rules_overview_in(&state, false, String::new())).unwrap();
+        assert_eq!(ov["updated_any"], false);
+        assert_eq!(ov["inbox"], "");
+        assert!(!ov["rules"].as_array().unwrap().is_empty());
+        assert!(ov["rules"][0]["test"].is_null());
+
+        let one = recipe_box::rules::builtin_rules().into_iter().next().unwrap();
+        let domain = one.domain.clone();
+        super::load_rules(&state, serde_json::to_string(&vec![one]).unwrap()).unwrap();
+        let ov_tested = serde_json::to_value(super::rules_overview_in(&state, true, "C:/Inbox".into())).unwrap();
+        assert_eq!(ov_tested["updated_any"], true);
+        assert_eq!(ov_tested["inbox"], "C:/Inbox");
+        let row = ov_tested["rules"].as_array().unwrap().iter().find(|r| r["domain"] == domain).unwrap();
+        assert_eq!(row["updated"], true);
+        assert_eq!(row["test"][0], true);
 
         let _ = std::fs::remove_dir_all(&dir);
     }

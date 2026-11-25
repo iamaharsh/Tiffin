@@ -6,9 +6,108 @@
 use crate::{mutate, replace_library, replace_library_then, AppState, Shared};
 use recipe_box::model::{self, Library, MyFood};
 use recipe_box::tracker::journal;
-use recipe_box::{health, importer, nutrition, storage};
+use recipe_box::{credits, health, importer, nutrition, rules, selftest, storage};
 use serde::{Deserialize, Serialize};
 use std::path::{Path, PathBuf};
+
+/// Desktop-only fields of [`Info`] (cloud sync suggestions and the local Claude inbox); the web
+/// version passes `DesktopInfo::default()`.
+#[derive(Default)]
+pub struct DesktopInfo {
+    pub onedrive: Option<String>,
+    pub dropbox: Option<String>,
+    pub inbox_dir: String,
+    pub inbox_ready: bool,
+    pub instructions: String,
+}
+
+#[derive(Serialize)]
+pub struct Info {
+    version: &'static str,
+    sync_folder: String,
+    auto_sync: bool,
+    device_name: String,
+    last_sync: Option<String>,
+    /// suggested sync folders that exist on this computer
+    onedrive: Option<String>,
+    dropbox: Option<String>,
+    backups_dir: String,
+    tracker_service: String,
+    tracker_folder: String,
+    tracker_default: String,
+    tracker_auto_send: bool,
+    /// the contact email Open Food Facts is told about; empty = the next online search asks
+    off_email: String,
+    services: &'static [&'static str],
+    service_url: &'static str,
+    inbox_dir: String,
+    inbox_ready: bool,
+    instructions: String,
+    recipes: usize,
+    favorites: usize,
+    /// the data sources credited on the About screen
+    sources: Vec<credits::Source>,
+}
+
+pub fn settings_info_in(state: &Shared, desktop: DesktopInfo) -> Info {
+    let s = state.lock().unwrap();
+    let set = &s.lib.settings;
+    Info {
+        version: model::APP_VERSION,
+        sync_folder: set.sync_folder.clone(),
+        auto_sync: set.auto_sync,
+        device_name: set.device_name.clone(),
+        last_sync: set.last_sync.map(storage::fmt_stamp),
+        onedrive: desktop.onedrive,
+        dropbox: desktop.dropbox,
+        backups_dir: storage::backups_dir(&s.store.dir).display().to_string(),
+        tracker_service: set.tracker_service.clone(),
+        tracker_folder: set.tracker_folder.clone(),
+        tracker_default: health::default_folder(&set.tracker_service).display().to_string(),
+        tracker_auto_send: set.tracker_auto_send,
+        off_email: set.off_email.clone(),
+        services: health::SERVICES,
+        service_url: health::service_url(&set.tracker_service),
+        inbox_ready: desktop.inbox_ready,
+        inbox_dir: desktop.inbox_dir,
+        instructions: desktop.instructions,
+        recipes: s.lib.recipes.iter().filter(|r| !r.in_trash).count(),
+        favorites: s.lib.recipes.iter().filter(|r| r.favorite && !r.in_trash).count(),
+        sources: credits::data_sources(),
+    }
+}
+
+/// Delete all health data: the journal folder and the diary in every backup. The lock is held
+/// throughout, so no diary change can write a cached month back.
+pub fn delete_health_data_in(state: &Shared) -> Result<String, String> {
+    let mut st = state.lock().unwrap();
+    let dir = journal::journal_dir(&st.store.dir);
+    let out = journal::delete_all(&dir, &storage::backup_dirs(&st.store.dir, &sync_dirs(&st.lib)));
+    // a fresh journal either way: it reads what is left on disk and drops the undo
+    st.journal = journal::Journal::open(dir);
+    out
+}
+
+#[derive(Serialize)]
+pub struct Check {
+    group: &'static str,
+    name: String,
+    passed: bool,
+    detail: String,
+}
+
+/// The release checks (timers, step-by-step, video links, site rules, the ingredient reader,
+/// data safety), run against the sample library so nothing of the person's is touched.
+pub fn run_self_tests(rule_overrides: Vec<rules::SiteRule>) -> Vec<Check> {
+    let mut lib = model::sample_library(model::today());
+    lib.rule_overrides = rule_overrides;
+    selftest::run_all(&lib).into_iter().map(|r| Check { group: r.group, name: r.name, passed: r.passed, detail: r.detail }).collect()
+}
+
+pub fn self_tests_in(state: &Shared) -> Vec<Check> {
+    let overrides = state.lock().unwrap().lib.rule_overrides.clone();
+    run_self_tests(overrides)
+}
 
 /// One settings change; only the fields sent are touched.
 #[derive(Deserialize, Default)]
@@ -743,6 +842,52 @@ mod tests {
             assert_eq!(st.lib.recipes[0].name, "From Text");
             assert_eq!(st.journal.month("2026-11").unwrap().entries[0].name, "Restored Meal");
         }
+
+        let _ = std::fs::remove_dir_all(&d);
+    }
+
+    #[test]
+    fn settings_info_delete_health_and_self_tests_work_portably() {
+        let (d, shared) = state_in("portable-cores");
+        log(&shared, "2026-11", "Porridge");
+        let (lib, photos, jdir) = backup_parts(&shared.lock().unwrap()).unwrap();
+        let backup_path = storage::backup_with_photos(&lib, &storage::backups_dir(&d), Some(&photos), journal::bundle_from_disk(&jdir).0.as_ref()).unwrap();
+        assert!(storage::read_backup(&backup_path).unwrap().journal.is_some());
+
+        // settings_info_in with web defaults (empty DesktopInfo) and desktop overrides
+        let web_info = serde_json::to_value(settings_info_in(&shared, DesktopInfo::default())).unwrap();
+        assert_eq!(web_info["version"], model::APP_VERSION);
+        assert_eq!(web_info["onedrive"], serde_json::Value::Null);
+        assert_eq!(web_info["inbox_ready"], false);
+        assert_eq!(web_info["inbox_dir"], "");
+        assert!(web_info["recipes"].as_u64().unwrap() > 0);
+        assert!(!web_info["sources"].as_array().unwrap().is_empty());
+
+        let desk_info = serde_json::to_value(settings_info_in(
+            &shared,
+            DesktopInfo { onedrive: Some("C:/OneDrive/Tiffin".into()), inbox_dir: "C:/Inbox".into(), inbox_ready: true, instructions: "drop here".into(), dropbox: None },
+        ))
+        .unwrap();
+        assert_eq!(desk_info["onedrive"], "C:/OneDrive/Tiffin");
+        assert_eq!(desk_info["inbox_dir"], "C:/Inbox");
+        assert_eq!(desk_info["inbox_ready"], true);
+
+        // delete_health_data_in wipes the journal folder, strips diary from backups, and keeps recipes
+        let recipes_before = shared.lock().unwrap().lib.recipes.len();
+        let msg = delete_health_data_in(&shared).unwrap();
+        assert!(!msg.is_empty());
+        assert!(journal_files(&d).is_empty(), "journal folder emptied");
+        assert!(shared.lock().unwrap().journal.month("2026-11").unwrap().entries.is_empty(), "reopened journal is empty");
+        let backup_after = storage::read_backup(&backup_path).unwrap();
+        assert!(backup_after.journal.is_none(), "diary stripped from backup");
+        assert_eq!(backup_after.library.recipes.len(), recipes_before);
+
+        // self_tests_in runs every check against the sample library and passes
+        let checks = self_tests_in(&shared);
+        assert!(!checks.is_empty());
+        assert!(checks.iter().all(|c| c.passed), "all self tests pass: {:?}", checks.iter().filter(|c| !c.passed).map(|c| (&c.name, &c.detail)).collect::<Vec<_>>());
+        let first_json = serde_json::to_value(&checks[0]).unwrap();
+        assert!(first_json["group"].is_string() && first_json["name"].is_string() && first_json["passed"] == true);
 
         let _ = std::fs::remove_dir_all(&d);
     }

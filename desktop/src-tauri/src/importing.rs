@@ -1,12 +1,12 @@
 //! Importing commands that need the desktop (fetching web pages and photos, the inbox folder,
 //! site-rules sync). Everything else about importing is shared, in tiffin_commands::importing.
 
-use crate::{mutate, touched, Shared, GONE};
+use crate::{mutate, Shared};
 use recipe_box::importer;
 use recipe_box::inbox::{self, InboxItem};
-use recipe_box::{nutrition, rules, storage};
+use recipe_box::{nutrition, storage};
 use serde::Serialize;
-use tiffin_commands::importing::{dup_of, from_html, load_rules, review_of, web_url, Review};
+use tiffin_commands::importing::{dup_of, from_html, load_rules, review_of, rules_overview_in, save_review_in, web_url, Review, RulesOverview, Saved};
 
 async fn fetch(url: String) -> Result<String, String> {
     tauri::async_runtime::spawn_blocking(move || importer::fetch(&url)).await.map_err(|e| e.to_string())?
@@ -19,58 +19,17 @@ pub(crate) async fn import_url(state: tauri::State<'_, Shared>, url: String) -> 
     Ok(from_html(&state, &html, &url, "Web page"))
 }
 
-#[derive(Serialize)]
-pub(crate) struct Saved {
-    id: u64,
-    message: String,
-}
-
 #[tauri::command]
-pub(crate) fn save_review(state: tauri::State<Shared>, mut review: Review) -> Result<Saved, String> {
-    review.sync_text();
-    mutate(&state, |st| {
-        let mut r = review.recipe.clone();
-        r.review_flags = importer::review_summary(&r);
-        if r.name.trim().is_empty() {
-            r.name = "Untitled Recipe".into();
-        }
-        if !r.nutrition_edited {
-            r.nutrition = Some(nutrition::calculate(&r).total);
-        }
-        // The page's own picture becomes the photo, downloaded in the background.
-        if r.photo.is_empty() && crate::web_address(&review.image_url) {
-            let name = storage::photo_name(&r.name.to_lowercase().replace(' ', "-"));
-            let dir = storage::photos_dir(&st.store.dir);
-            let (url, file) = (review.image_url.clone(), name.clone());
-            std::thread::spawn(move || {
-                if let Ok(bytes) = importer::fetch_bytes(&url) {
-                    let _ = storage::write_photo(&bytes, &dir, &file);
-                }
-            });
-            r.photo = name;
-        }
-        st.store.snapshot(&st.lib, "before import")?;
-        let set = st.lib.settings.clone();
-        if let Some(id) = review.existing_id {
-            let e = st.lib.recipe_mut(id).ok_or(GONE)?;
-            *e = r;
-            touched(e, &set);
-            return Ok(Saved { id, message: "Saved".into() });
-        }
-        if let (Some(d), true) = (&review.duplicate, review.merge) {
-            if let Some(e) = st.lib.recipe_mut(d.id) {
-                let changes = importer::merge_into(e, &r);
-                if e.review_flags.is_empty() {
-                    e.review_flags = importer::review_summary(e);
-                }
-                touched(e, &set);
-                let what = if changes.is_empty() { "nothing new to add".to_string() } else { changes.join("; ") };
-                return Ok(Saved { id: d.id, message: format!("Merged into “{}”: {}", d.name, what) });
+pub(crate) fn save_review(state: tauri::State<Shared>, review: Review) -> Result<Saved, String> {
+    let (saved, photo) = save_review_in(&state, review)?;
+    if let Some(p) = photo {
+        std::thread::spawn(move || {
+            if let Ok(bytes) = importer::fetch_bytes(&p.url) {
+                let _ = storage::write_photo(&bytes, &p.dir, &p.file);
             }
-        }
-        touched(&mut r, &set);
-        Ok(Saved { id: st.lib.add_recipe(r), message: "Saved to your library".into() })
-    })
+        });
+    }
+    Ok(saved)
 }
 
 #[derive(Serialize, Default)]
@@ -131,57 +90,9 @@ pub(crate) async fn take_inbox(state: tauri::State<'_, Shared>) -> Result<Inbox,
     Ok(out)
 }
 
-#[derive(Serialize)]
-pub(crate) struct RuleRow {
-    domain: String,
-    name: String,
-    version: u32,
-    updated: bool,
-    verified: String,
-    last_import: Option<String>,
-    needs_update: bool,
-    /// (passed, detail) when the tests were run
-    test: Option<(bool, String)>,
-}
-
-#[derive(Serialize)]
-pub(crate) struct RulesOverview {
-    rules: Vec<RuleRow>,
-    updated_any: bool,
-    inbox: String,
-}
-
 #[tauri::command]
 pub(crate) fn rules_overview(state: tauri::State<Shared>, test: bool) -> RulesOverview {
-    let s = state.lock().unwrap();
-    let lib = &s.lib;
-    let mut all: Vec<rules::SiteRule> = rules::builtin_rules()
-        .into_iter()
-        .map(|b| lib.rule_overrides.iter().find(|o| o.domain == b.domain).cloned().unwrap_or(b))
-        .collect();
-    for o in &lib.rule_overrides {
-        if !all.iter().any(|a| a.domain == o.domain) {
-            all.push(o.clone());
-        }
-    }
-    let tests = if test { rules::test_all(&lib.rule_overrides) } else { vec![] };
-    let rules = all
-        .into_iter()
-        .map(|r| {
-            let h = lib.rule_health.iter().find(|h| h.domain == r.domain);
-            RuleRow {
-                updated: lib.rule_overrides.iter().any(|o| o.domain == r.domain),
-                last_import: h.map(|h| h.last_result.clone()),
-                needs_update: h.is_some_and(|h| h.needs_update),
-                test: tests.iter().find(|t| t.domain == r.domain).map(|t| (t.passed, t.detail.clone())),
-                domain: r.domain,
-                name: r.name,
-                version: r.version,
-                verified: r.verified,
-            }
-        })
-        .collect();
-    RulesOverview { rules, updated_any: !lib.rule_overrides.is_empty(), inbox: inbox::inbox_dir().display().to_string() }
+    rules_overview_in(&state, test, inbox::inbox_dir().display().to_string())
 }
 
 /// Load rules-update.json from the sync folder, if one is set.
