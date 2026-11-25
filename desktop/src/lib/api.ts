@@ -1,4 +1,5 @@
-import { invoke, photoUrl, loadPhotoUrl } from './transport';
+import { invoke, isWeb, photoUrl, loadPhotoUrl, storageStatus, requestPersistentStorage, type StorageStatus } from './transport';
+export { isWeb, storageStatus, requestPersistentStorage, type StorageStatus };
 
 export type Category = { path: string; name: string; depth: number; label: number | null; count: number };
 export type Overview = {

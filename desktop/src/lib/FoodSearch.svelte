@@ -181,8 +181,8 @@
     switch (r.status) {
       case 'ok': return { text: `Added ${r.added} online result${r.added === 1 ? '' : 's'} from Open Food Facts.`, warn: false };
       case 'empty': return { text: `Open Food Facts has nothing for “${text}”. Your own results are still listed.`, warn: false };
-      case 'offline': return { text: "Online results unavailable: this PC can't reach Open Food Facts. Search on this PC still works.", warn: true };
-      case 'slow': return { text: "Open Food Facts didn't answer. Try again in a moment. Search on this PC still works.", warn: true };
+      case 'offline': return { text: `Online results unavailable: ${api.isWeb ? 'this browser' : 'this PC'} can't reach Open Food Facts. Search ${api.isWeb ? 'in this browser' : 'on this PC'} still works.`, warn: true };
+      case 'slow': return { text: `Open Food Facts didn't answer. Try again in a moment. Search ${api.isWeb ? 'in this browser' : 'on this PC'} still works.`, warn: true };
       case 'limited': return { text: `Open Food Facts asked us to slow down. Online search will be ready in ${r.retry_in} s.`, warn: true };
       case 'bad_barcode': return { text: `The barcode ${text.trim()} doesn’t add up, so nothing was sent. Check the digits against the pack.`, warn: true };
       case 'no_product': return { text: `Open Food Facts doesn’t list barcode ${text.trim()}. Add the food from a photo of its label.`, warn: true };
@@ -382,7 +382,7 @@
       {:else}
         <div class="empty">
           <h2>Look up any food</h2>
-          <p>Search about 18,000 foods stored on this PC, or add one from its label. Nothing is sent anywhere until you press Search Online.</p>
+          <p>Search about 18,000 foods stored {api.isWeb ? 'in this browser' : 'on this PC'}, or add one from its label. Nothing is sent anywhere until you press Search Online.</p>
           {#if onadd}<button type="button" class="add primary" onclick={() => onadd()}>Add a Food</button>{/if}
         </div>
       {/if}
@@ -418,7 +418,7 @@
       class="online scan"
       aria-busy={scanning}
       aria-disabled={scanning}
-      title="Read the barcode from a photo of the pack, on this PC. You can also drop the photo here."
+      title="Read the barcode from a photo of the pack, {api.isWeb ? 'in this browser' : 'on this PC'}. You can also drop the photo here."
       onclick={() => { if (!scanning) barcodeFile?.click(); }}
     >
       <Icon name="photo" size={16} />

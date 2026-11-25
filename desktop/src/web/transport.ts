@@ -8,6 +8,56 @@ import { fetchPhotoBytes, importUrlWeb, labelLookupWeb, offSearchWeb } from './n
 
 export const isWeb = true;
 
+export type StorageStatus = { persisted: boolean | null; lastBackupAt: number | null };
+
+const BACKUP_TS_KEY = 'tiffin-last-backup-at';
+let memoryLastBackupAt: number | null = null;
+
+function readLastBackupAt(): number | null {
+  try {
+    const raw = localStorage.getItem(BACKUP_TS_KEY);
+    if (raw) {
+      const n = Number(raw);
+      if (Number.isFinite(n) && n > 0) return n;
+    }
+  } catch {
+    /* private mode */
+  }
+  return memoryLastBackupAt;
+}
+
+function recordLastBackupAt(ts: number) {
+  memoryLastBackupAt = ts;
+  try {
+    localStorage.setItem(BACKUP_TS_KEY, String(ts));
+  } catch {
+    /* private mode */
+  }
+}
+
+export async function storageStatus(): Promise<StorageStatus> {
+  let persisted: boolean | null = null;
+  try {
+    if (typeof navigator.storage?.persisted === 'function') {
+      persisted = await navigator.storage.persisted();
+    }
+  } catch {
+    persisted = null;
+  }
+  return { persisted, lastBackupAt: readLastBackupAt() };
+}
+
+export async function requestPersistentStorage(): Promise<boolean> {
+  try {
+    if (typeof navigator.storage?.persist === 'function') {
+      return await navigator.storage.persist();
+    }
+  } catch {
+    /* unsupported or denied */
+  }
+  return false;
+}
+
 type Pending = { ok: (value: unknown) => void; err: (reason: string) => void };
 type Session = { io: Worker; wasm: Worker | null; dead: boolean; pending: Map<number, Pending> };
 
@@ -57,7 +107,11 @@ function boot(): Promise<Session> {
       throw 'Tiffin on the web needs cross-origin isolation (COOP/COEP) so browser storage saves atomically.';
     }
     // Ask the browser to keep OPFS data across storage pressure; non-blocking if denied or unsupported.
-    navigator.storage?.persist?.().catch(() => false);
+    navigator.storage?.persist?.()
+      .then((granted) => {
+        if (granted) window.dispatchEvent(new Event('tiffin-storage-change'));
+      })
+      .catch(() => false);
 
     const ctrl = new SharedArrayBuffer(16);
     const data = new SharedArrayBuffer(DATA_BYTES);
@@ -247,6 +301,7 @@ export async function invoke<T>(cmd: string, args?: Record<string, unknown> | Ui
   if (cmd === 'backup_now') {
     const exp = await callWorker<{ filename: string; text: string; message: string }>(session, 'web_backup_export', null);
     triggerDownload(exp.filename, exp.text);
+    recordLastBackupAt(Date.now());
     return exp.message as T;
   }
 
