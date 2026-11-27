@@ -118,10 +118,20 @@ pub fn run_all(lib: &Library) -> Vec<TestResult> {
 mod tests {
     #[test]
     fn all_self_tests_pass() {
-        let _turn = crate::nutrition::my_foods_test_lock(); // the sync check merges libraries, which sets the estimator's global My Foods
+        let _turn = crate::nutrition::my_foods_test_lock(); // the nutrition check reads the estimator's global My Foods, which other tests set
         let lib = crate::model::sample_library(20000);
         for r in super::run_all(&lib) {
             assert!(r.passed, "{} / {}: {}", r.group, r.name, r.detail);
         }
+    }
+
+    #[test]
+    fn self_tests_leave_my_foods_alone() {
+        let _turn = crate::nutrition::my_foods_test_lock();
+        crate::nutrition::set_my_foods(&[crate::model::MyFood { name: "Zqx Shake".into(), aliases: "zqx shake mix".into(), serving_g: 30.0, ..Default::default() }]);
+        super::run_all(&crate::model::sample_library(20000));
+        let r = crate::nutrition::calculate(&crate::model::Recipe { ingredients: "2 scoops zqx shake mix".into(), ..Default::default() });
+        crate::nutrition::set_my_foods(&[]);
+        assert_eq!(r.lines[0].matched.as_deref(), Some("Zqx Shake"), "running the self-tests must not empty the person's My Foods");
     }
 }

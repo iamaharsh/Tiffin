@@ -974,7 +974,8 @@ fn merge_by<T: Clone, K: PartialEq>(mine: &mut Vec<T>, theirs: &[T], key: impl F
 }
 
 /// Two-way merge: newest edit of each recipe wins; favorites, ratings and collections travel with
-/// the recipe; deletions travel as tombstones so they don't come back.
+/// the recipe; deletions travel as tombstones so they don't come back. It leaves the recipe estimator's
+/// My Foods alone, so a caller that keeps the result sets them (as `sync_folder` does).
 pub fn merge_libraries(mine: &mut Library, theirs: &Library) -> SyncReport {
     let mut rep = SyncReport::default();
     // tombstones
@@ -1023,7 +1024,6 @@ pub fn merge_libraries(mine: &mut Library, theirs: &Library) -> SyncReport {
     rep.pulled += merge_by(&mut mine.meals, &theirs.meals, |m| (m.day, m.kind as u8, m.name.clone()), |m| m.modified);
     rep.pulled += merge_by(&mut mine.menus, &theirs.menus, |m| m.name.clone(), |m| m.modified);
     rep.pulled += merge_by(&mut mine.my_foods, &theirs.my_foods, |f| f.name.to_lowercase(), |f| f.modified);
-    crate::nutrition::set_my_foods(&mine.my_foods);
     rep.pushed = mine.recipes.iter().filter(|m| !theirs.recipes.iter().any(|t| t.uid == m.uid && t.modified >= m.modified)).count();
     rep
 }
@@ -1056,6 +1056,8 @@ pub fn sync_folder(lib: &mut Library, store: &mut Store) -> Result<SyncReport, S
         let settings = lib.settings.clone();
         rep = merge_libraries(lib, &theirs);
         lib.settings = settings;
+        // the merge leaves the estimator alone (the self-test runs it on throwaway libraries), so the merged My Foods are set here
+        crate::nutrition::set_my_foods(&lib.my_foods);
     } else {
         rep.pushed = lib.recipes.len();
     }
@@ -1272,7 +1274,6 @@ mod tests {
 
     #[test]
     fn favorites_survive_sync_and_newest_wins() {
-        let _turn = crate::nutrition::my_foods_test_lock(); // merge_libraries sets the estimator's global My Foods, which other tests share
         let mut a = Library::default();
         let id = a.add_recipe(Recipe { name: "Soup".into(), uid: "u1".into(), modified: 10, ..Default::default() });
         let mut b = a.clone();
@@ -1770,6 +1771,27 @@ mod tests {
         assert_eq!(fs::read(shared.join(SYNC_FILE)).unwrap(), before);
         assert!(!d.join("history").exists() && !main_of(&d).exists());
         let _ = fs::remove_dir_all(&d);
+    }
+
+    #[test]
+    fn synced_my_foods_reach_the_estimator() {
+        let _turn = crate::nutrition::my_foods_test_lock(); // sync_folder sets the estimator's global My Foods
+        let d = tdir("syncmyfoods");
+        let shared = d.join("shared");
+        fs::create_dir_all(&shared).unwrap();
+        let food = crate::model::MyFood { name: "Zqx Shake".into(), aliases: "zqx shake mix".into(), serving_g: 30.0, modified: 5, ..Default::default() };
+        fs::write(shared.join(SYNC_FILE), serde_json::to_string(&Library { my_foods: vec![food], ..good(0) }).unwrap()).unwrap();
+        let mut st = Store::new(d.clone(), false);
+        let mut lib = good(1);
+        lib.my_foods.push(crate::model::MyFood { name: "Zqx Local Bar".into(), serving_g: 40.0, modified: 5, ..Default::default() });
+        lib.settings.sync_folder = shared.to_string_lossy().to_string();
+        crate::nutrition::set_my_foods(&[]);
+        sync_folder(&mut lib, &mut st).unwrap();
+        let r = crate::nutrition::calculate(&Recipe { ingredients: "2 scoops zqx shake mix\n1 zqx local bar".into(), ..Default::default() });
+        crate::nutrition::set_my_foods(&[]);
+        let _ = fs::remove_dir_all(&d);
+        let matched: Vec<_> = r.lines.iter().map(|l| l.matched.as_deref()).collect();
+        assert_eq!(matched, [Some("Zqx Shake"), Some("Zqx Local Bar")], "the estimator holds the merged My Foods: pulled and local");
     }
 
     #[test]
