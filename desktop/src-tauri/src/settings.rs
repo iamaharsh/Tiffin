@@ -91,26 +91,9 @@ fn backup_into(lib: &Library, photos: &Path, journal_dir: &Path, backups: &Path)
 #[tauri::command]
 pub(crate) async fn send_all_to_tracker(state: tauri::State<'_, Shared>) -> Result<String, String> {
     state.lock().unwrap().store.check_unlocked()?;
-    let (recipes, svc, folder) = {
-        let s = state.lock().unwrap();
-        (s.lib.recipes.iter().filter(|r| !r.in_trash).cloned().collect::<Vec<_>>(), s.lib.settings.tracker_service.clone(), s.lib.settings.tracker_folder.clone())
-    };
+    let (recipes, mine, svc, folder) = tracker_copy(&state.lock().unwrap().lib);
     let svc2 = svc.clone();
-    let done = tauri::async_runtime::spawn_blocking(move || {
-        let mut done = vec![];
-        for mut r in recipes {
-            let calc = r.nutrition.is_none().then(|| nutrition::calculate(&r).total);
-            if calc.is_some() {
-                r.nutrition = calc.clone();
-            }
-            if health::export(&r, &svc2, &folder).is_ok() {
-                done.push((r.id, calc));
-            }
-        }
-        done
-    })
-    .await
-    .map_err(|e| e.to_string())?;
+    let done = tauri::async_runtime::spawn_blocking(move || export_each(recipes, &mine, &svc2, &folder)).await.map_err(|e| e.to_string())?;
     let n = done.len();
     let _ = mutate(&state, |st| {
         let t = model::now_secs();
@@ -125,6 +108,28 @@ pub(crate) async fn send_all_to_tracker(state: tauri::State<'_, Shared>) -> Resu
         Ok(())
     });
     Ok(format!("Prepared {n} recipe{} for {svc}", if n == 1 { "" } else { "s" }))
+}
+
+/// What a tracker export needs, copied in one lock so the My Foods it estimates with belong to the recipes it writes: the
+/// recipes not in the trash, the My Foods, and the tracker's service and folder.
+fn tracker_copy(lib: &Library) -> (Vec<model::Recipe>, Vec<MyFood>, String, String) {
+    (lib.recipes.iter().filter(|r| !r.in_trash).cloned().collect(), lib.my_foods.clone(), lib.settings.tracker_service.clone(), lib.settings.tracker_folder.clone())
+}
+
+/// Write a tracker file for each recipe, estimating the ones with no nutrition yet against `mine`, the My Foods copied with the
+/// recipes (the shared list can change while this runs). Gives each recipe written, with the estimate it got, if any.
+fn export_each(recipes: Vec<model::Recipe>, mine: &[MyFood], svc: &str, folder: &str) -> Vec<(u64, Option<model::Nutrients>)> {
+    let mut done = vec![];
+    for mut r in recipes {
+        let calc = r.nutrition.is_none().then(|| nutrition::calculate_with(mine, &r).total);
+        if calc.is_some() {
+            r.nutrition = calc.clone();
+        }
+        if health::export(&r, svc, folder).is_ok() {
+            done.push((r.id, calc));
+        }
+    }
+    done
 }
 
 #[tauri::command]
@@ -213,6 +218,40 @@ mod tests {
         let mut names: Vec<PathBuf> = std::fs::read_dir(dir).into_iter().flatten().flatten().map(|e| e.path()).filter(|p| p.extension().is_some_and(|x| x == storage::BACKUP_EXT)).collect();
         names.sort();
         names.iter().map(|p| storage::read_backup(p).unwrap()).collect()
+    }
+
+    #[test]
+    fn tracker_export_estimates_against_the_copied_my_foods() {
+        crate::test_turn(); // it sets the estimator's shared My Foods
+        let d = std::env::temp_dir().join(format!("rb-desktop-tracker-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&d);
+        let shake = |name: &str, kcal: f32| MyFood { name: name.into(), aliases: "zqx shake mix".into(), serving_g: 30.0, per_serving: model::Nutrients { calories: Some(kcal), ..Default::default() }, ..Default::default() };
+        nutrition::set_my_foods(&[shake("Zqx Shared", 50.0)]); // the shared list changed after the recipes were copied
+        let r = model::Recipe { id: 7, name: "Zqx Shake".into(), ingredients: "2 scoops zqx shake mix".into(), servings: "1".into(), ..Default::default() };
+        let kept = model::Recipe { id: 8, name: "Zqx Kept".into(), servings: "1".into(), nutrition: Some(model::Nutrients { calories: Some(300.0), ..Default::default() }), ..Default::default() };
+        let done = export_each(vec![r, kept], &[shake("Zqx Copied", 120.0)], "Cronometer", &d.display().to_string());
+        nutrition::set_my_foods(&[]);
+        let csv = |name: &str| std::fs::read_to_string(d.join(format!("{name}.csv"))).unwrap_or_default();
+        let (estimated, stored) = (csv("Zqx Shake"), csv("Zqx Kept"));
+        let _ = std::fs::remove_dir_all(&d);
+        assert_eq!(done.iter().map(|x| x.0).collect::<Vec<_>>(), vec![7, 8], "both recipes are written");
+        let kcal = done[0].1.as_ref().and_then(|n| n.calories);
+        assert!(kcal.is_some_and(|k| (k - 240.0).abs() < 0.5), "the estimate uses the My Foods copied with the recipes: {kcal:?}");
+        assert!(estimated.contains(",240,"), "the file has that estimate: {estimated}");
+        assert!(done[1].1.is_none() && stored.contains(",300,"), "a recipe that has nutrition keeps it: {stored}");
+    }
+
+    #[test]
+    fn tracker_copy_takes_the_my_foods_with_the_recipes() {
+        let mut lib = model::sample_library(model::today());
+        lib.my_foods = vec![MyFood { name: "Zqx Copied".into(), ..Default::default() }];
+        lib.recipes[0].in_trash = true;
+        lib.settings.tracker_service = "Zqx Service".into();
+        lib.settings.tracker_folder = "zqx-folder".into();
+        let (recipes, mine, svc, folder) = tracker_copy(&lib);
+        assert_eq!(mine.iter().map(|f| f.name.as_str()).collect::<Vec<_>>(), ["Zqx Copied"], "the My Foods come with the recipes");
+        assert_eq!(recipes.len(), lib.recipes.len() - 1, "a recipe in the trash isn't sent");
+        assert_eq!((svc.as_str(), folder.as_str()), ("Zqx Service", "zqx-folder"));
     }
 
     #[test]

@@ -940,9 +940,15 @@ fn small_amount(line: &str) -> bool {
     ["to taste", "garnish", "topping", "pinch", "for serving", "optional", "dash"].iter().any(|w| lc.contains(w))
 }
 
+/// The estimate against the shared My Foods (`set_my_foods`), read once.
 pub fn calculate(r: &Recipe) -> NutritionResult {
+    calculate_with(&MY_FOODS.read().map(|m| m.clone()).unwrap_or_default(), r)
+}
+
+/// The estimate against `mine` instead of the shared My Foods. Work that runs outside the state lock passes the My Foods of the
+/// library its recipes came from, since the shared list can change while it runs.
+pub fn calculate_with(mine: &[MyFood], r: &Recipe) -> NutritionResult {
     let mut res = NutritionResult { total: Nutrients::ZERO, ..Default::default() };
-    let mine = MY_FOODS.read().map(|m| m.clone()).unwrap_or_default();
     let d = db();
     for line in r.ingredient_lines() {
         let p = parse_ingredient(line);
@@ -950,7 +956,7 @@ pub fn calculate(r: &Recipe) -> NutritionResult {
             continue;
         }
         let mut lr = LineResult { line: line.to_string(), ..Default::default() };
-        let (per100, grams): (Nutrients, Option<f32>) = match match_line(&mine, &p, line) {
+        let (per100, grams): (Nutrients, Option<f32>) = match match_line(mine, &p, line) {
             Some(Matched::Mine(i)) => {
                 let f = &mine[i];
                 lr.matched = Some(f.name.clone());
@@ -1300,6 +1306,18 @@ mod tests {
         let got = match_line(&[food("Zqx Bar", ""), food("Zqx Mine", "zqx shake mix")], &parse_ingredient(line), line);
         set_my_foods(&[]);
         assert!(matches!(got, Some(Matched::Mine(1))), "the index must point into the list searched, not the shared one: {got:?}");
+    }
+
+    #[test]
+    fn an_estimate_against_its_own_list_never_reads_the_shared_one() {
+        let _turn = my_foods_test_lock();
+        let food = |name: &str| MyFood { name: name.into(), aliases: "zqx shake mix".into(), serving_g: 30.0, ..Default::default() };
+        set_my_foods(&[food("Zqx Shared")]);
+        let r = Recipe { ingredients: "2 scoops zqx shake mix".into(), ..Default::default() };
+        let (none, own) = (calculate_with(&[], &r).lines[0].matched.clone(), calculate_with(&[food("Zqx Own")], &r).lines[0].matched.clone());
+        set_my_foods(&[]);
+        assert_ne!(none.as_deref(), Some("Zqx Shared"), "an empty list of its own is no reason to read the shared one");
+        assert_eq!(own.as_deref(), Some("Zqx Own"));
     }
 
     #[test]
