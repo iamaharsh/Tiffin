@@ -697,8 +697,7 @@ fn search(name_key: &str, line_key: &[String], state: State) -> Option<usize> {
     best.filter(|(s, i)| *s > 0.5 && d.foods[*i].tokens.contains(&headword)).map(|b| b.1)
 }
 
-fn my_food_match(line_key: &str) -> Option<usize> {
-    let mine = MY_FOODS.read().ok()?;
+fn my_food_match(mine: &[MyFood], line_key: &str) -> Option<usize> {
     let padded = format!(" {} ", line_key);
     let mut best: Option<(usize, usize)> = None;
     for (i, f) in mine.iter().enumerate() {
@@ -712,10 +711,11 @@ fn my_food_match(line_key: &str) -> Option<usize> {
     best.map(|b| b.0)
 }
 
-/// Pick the food for an ingredient line.
-pub fn match_line(p: &ParsedIngredient, line: &str) -> Option<Matched> {
+/// Pick the food for an ingredient line. A `Matched::Mine` index points into `mine`, the My Foods list searched, so the
+/// caller passes the copy it will index (the shared list can change between two reads of it).
+pub fn match_line(mine: &[MyFood], p: &ParsedIngredient, line: &str) -> Option<Matched> {
     let line_key = ingredients::match_key(line);
-    if let Some(i) = my_food_match(&line_key) {
+    if let Some(i) = my_food_match(mine, &line_key) {
         return Some(Matched::Mine(i));
     }
     let state = line_state(line);
@@ -950,7 +950,7 @@ pub fn calculate(r: &Recipe) -> NutritionResult {
             continue;
         }
         let mut lr = LineResult { line: line.to_string(), ..Default::default() };
-        let (per100, grams): (Nutrients, Option<f32>) = match match_line(&p, line) {
+        let (per100, grams): (Nutrients, Option<f32>) = match match_line(&mine, &p, line) {
             Some(Matched::Mine(i)) => {
                 let f = &mine[i];
                 lr.matched = Some(f.name.clone());
@@ -1289,6 +1289,17 @@ mod tests {
         assert!((k - 180.0).abs() < 0.5, "{}", k);
         assert!((p - 36.0).abs() < 0.5, "{}", p);
         assert_eq!(t.fiber_g, None, "a value the label did not give stays unknown");
+    }
+
+    #[test]
+    fn a_my_food_match_points_into_the_list_searched() {
+        let _turn = my_foods_test_lock();
+        let food = |name: &str, aliases: &str| MyFood { name: name.into(), aliases: aliases.into(), serving_g: 30.0, ..Default::default() };
+        set_my_foods(&[food("Zqx Shared", "zqx shake mix")]); // the shared list can change while a recipe is estimated
+        let line = "2 scoops zqx shake mix";
+        let got = match_line(&[food("Zqx Bar", ""), food("Zqx Mine", "zqx shake mix")], &parse_ingredient(line), line);
+        set_my_foods(&[]);
+        assert!(matches!(got, Some(Matched::Mine(1))), "the index must point into the list searched, not the shared one: {got:?}");
     }
 
     #[test]
