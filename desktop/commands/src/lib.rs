@@ -53,6 +53,8 @@ pub fn web_address(u: &str) -> bool {
 /// libraries get cuisines, label colours and newer nutrition estimates, and a damaged or newer
 /// library stays as it is on disk.
 pub fn load_state(data_dir: PathBuf) -> AppState {
+    #[cfg(test)]
+    test_turn();
     let journal = tracker::journal::Journal::open(tracker::journal::journal_dir(&data_dir));
     let mut store = storage::Store::new(data_dir, false);
     // Samples only for a true first run. A damaged file gives an empty placeholder in memory and no save at all.
@@ -378,12 +380,55 @@ pub(crate) fn test_pid() -> u32 {
     std::process::id()
 }
 
+/// Tests share the recipe estimator's process-wide My Foods (`load_state`, My Food saves and restores set it), so a test
+/// takes this turn when it builds its state (or reads estimates without one) and keeps it until its thread ends.
+/// A second call on that thread doesn't wait.
+#[cfg(test)]
+pub(crate) fn test_turn() {
+    use std::sync::{Mutex, MutexGuard};
+    static LOCK: Mutex<()> = Mutex::new(());
+    thread_local!(static TURN: std::cell::RefCell<Option<MutexGuard<'static, ()>>> = const { std::cell::RefCell::new(None) });
+    TURN.with(|t| {
+        t.borrow_mut().get_or_insert_with(|| LOCK.lock().unwrap_or_else(|e| e.into_inner()));
+    });
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
     use serde_json::json;
 
+    /// Whether a thread asking for the test turn is still waiting after 200 ms (it gets it once this test's thread ends).
+    #[cfg(not(target_os = "wasi"))] // WASI runs tests one by one on one thread and can't spawn another
+    fn another_thread_waits() -> bool {
+        let (tx, rx) = std::sync::mpsc::channel();
+        std::thread::spawn(move || {
+            crate::test_turn();
+            let _ = tx.send(());
+        });
+        rx.recv_timeout(std::time::Duration::from_millis(200)) == Err(std::sync::mpsc::RecvTimeoutError::Timeout)
+    }
+
+    #[cfg(not(target_os = "wasi"))]
+    #[test]
+    fn load_state_takes_the_turn_until_the_test_ends() {
+        let d = crate::scratch_dir().join(format!("tiffin-commands-load-turn-{}", crate::test_pid()));
+        let _ = std::fs::remove_dir_all(&d);
+        drop(load_state(d.clone()));
+        assert!(another_thread_waits(), "another test waits while this one holds the turn");
+        crate::test_turn(); // a second call on the same thread doesn't wait for itself
+        let _ = std::fs::remove_dir_all(&d);
+    }
+
+    #[cfg(not(target_os = "wasi"))]
+    #[test]
+    fn the_state_helper_takes_the_turn() {
+        let _s = state("helper-turn");
+        assert!(another_thread_waits(), "another test waits while this one holds the turn");
+    }
+
     fn state(name: &str) -> Shared {
+        crate::test_turn();
         let dir = crate::scratch_dir().join(format!("tiffin-commands-{name}-{}", crate::test_pid()));
         let _ = std::fs::remove_dir_all(&dir);
         let journal = tracker::journal::Journal::open(tracker::journal::journal_dir(&dir));

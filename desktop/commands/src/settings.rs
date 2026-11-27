@@ -475,6 +475,7 @@ mod tests {
 
     #[test]
     fn picked_backup_reports_its_diary() {
+        crate::test_turn(); // the sample library's estimates read the estimator's shared My Foods
         let d = crate::scratch_dir().join(format!("tiffin-commands-picked-{}", crate::test_pid()));
         let _ = std::fs::remove_dir_all(&d);
         let lib = model::sample_library(model::today());
@@ -611,6 +612,7 @@ mod tests {
 
     #[test]
     fn damaged_library_is_never_backed_up() {
+        crate::test_turn();
         let d = crate::scratch_dir().join(format!("tiffin-commands-backup-{}", crate::test_pid()));
         let _ = std::fs::remove_dir_all(&d);
         std::fs::create_dir_all(&d).unwrap();
