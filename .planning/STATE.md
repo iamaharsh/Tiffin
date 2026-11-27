@@ -1,19 +1,19 @@
 ---
 gsd_state_version: "1.0"
 milestone: v0.2.0
-current_phase: 04
-current_phase_name: Targets, Exercise and Body
-status: verifying
-stopped_at: Completed 04-08-PLAN.md
-last_updated: "2026-11-20T11:01:07.514Z"
-last_activity: 2026-11-19
-last_activity_desc: Phase 04 execution started
-state_head: 78ab2de6eb71c5b830e87837d17576d6920c37bd
+current_phase: 05
+current_phase_name: Scanning, Insights and Release
+status: complete
+stopped_at: Milestone 1 complete (Phase 5 done 2026-11-23)
+last_updated: "2026-11-27T02:51:28Z"
+last_activity: 2026-11-23
+last_activity_desc: Phase 5 complete; Tiffin 0.4.0 released
+state_head: 1c0ff6efa18d91452d2198950c52c998fb71f8b2
 progress:
   total_phases: 6
-  completed_phases: 3
-  total_plans: 48
-  completed_plans: 48
+  completed_phases: 6
+  total_plans: 51
+  completed_plans: 51
 ---
 
 # Project State
@@ -23,21 +23,21 @@ progress:
 See: .planning/PROJECT.md (updated 2026-11-17)
 
 **Core value:** Your recipe library and food diary are never lost or silently corrupted, and logging what you ate gives correct calories and macros against a target that fits your goals.
-**Current focus:** Phase 04 — Targets, Exercise and Body
+**Current focus:** Milestone 1 complete (all 6 phases in ROADMAP.md). Milestone 2 (web) is tracked in `.planning/MILESTONE-2-WEB.md`, not here.
 
 ## Current Position
 
-Phase: 04 (Targets, Exercise and Body) — EXECUTING
-Plan: 10 of 10
-Status: Phase complete — ready for verification
-Last activity: 2026-11-19 — Phase 04 execution started
+Phase: 05 (Scanning, Insights and Release) — COMPLETE
+Plan: 3 of 3
+Status: Milestone 1 complete — Phase 4 on 2026-11-20 (verification gaps closed), Phase 5 on 2026-11-23
+Last activity: 2026-11-23 — Phase 5 complete; Tiffin 0.4.0 released
 
-Progress: [█████░░░░░] 50%
+Progress: [██████████] 100%
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 38
+- Total plans completed: 51
 - Average duration: -
 - Total execution time: 0 hours
 
@@ -49,6 +49,8 @@ Progress: [█████░░░░░] 50%
 | 02.1 | 17 | - | - |
 | 02 | 8 | - | - |
 | 03 | 5 | - | - |
+| 04 | 10 | - | - |
+| 05 | 3 | - | - |
 
 **Recent Trend:**
 - Last 5 plans: -
@@ -199,20 +201,20 @@ Recent decisions affecting current work:
 
 ### Pending Todos
 
-- [After Phase 2 verification, owner request 2026-11-15] Uninstall the old Tauri build (`%LOCALAPPDATA%\Recipe Box`, built 2026-11-13), then build and install the latest version (`tauri build`) and repoint the desktop shortcut. Do this before the new build opens the real data folder.
+- [Done 2026-11-16, 02.1-12] [After Phase 2 verification, owner request 2026-11-15] Uninstall the old Tauri build (`%LOCALAPPDATA%\Recipe Box`, built 2026-11-13), then build and install the latest version (`tauri build`) and repoint the desktop shortcut. Do this before the new build opens the real data folder. Done: Tiffin 0.2.0 installed over Recipe Box 0.1.0, removed the old app and left working shortcuts.
 
 ### Blockers/Concerns
 
-- [Phase 1] the data folder `%APPDATA%\RecipeBox\` must not be renamed through the Tiffin rebrand
-- [Phase 2] review 08-WR-01: a My Food with no serving weight counts as a known zero; fix before diary logging (Phase 3)
-- [Phase 2] re-review warnings WR-01 (Segmented spring snaps), WR-02 (half-failed inbox move imports twice), WR-03 (barcode lookup follows redirects with the contact email) open in 02-REVIEW-DISPOSITION.md
-- [Phase 1] labels::open_food_facts still uses its own ureq call (accepted risk T-01-15); move it onto the shared download() in Phase 5 (05-01)
+- [Resolved 2026-11-16] [Phase 1] the data folder `%APPDATA%\RecipeBox\` must not be renamed through the Tiffin rebrand. Held: `storage::DATA_FOLDER` is still `RecipeBox` (a test guards it), and the 02.1-12 migration removed nothing from it.
+- [Phase 2] review 08-WR-01: a My Food with no serving weight counts as a known zero; fix before diary logging (Phase 3). Still open (checked 2026-11-26): `nutrition::grams_mine` is unchanged since the baseline.
+- [Phase 2] re-review warnings WR-01 (Segmented spring snaps) and WR-02 (half-failed inbox move imports twice) are still open in 02-REVIEW-DISPOSITION.md (no fix found, checked 2026-11-26). WR-03 (barcode lookup follows redirects with the contact email) resolved 2026-11-23 in e8f4307: the lookup now uses `importer::secure_agent()`, which sets `redirects(0)`.
+- [Resolved 2026-11-23] [Phase 1] labels::open_food_facts still uses its own ureq call (accepted risk T-01-15); move it onto the shared download() in Phase 5 (05-01). Resolved in e8f4307: it builds on `importer::secure_agent()` (checked address, no redirects) instead of its own agent, though it does not go through `download()`.
 - [Resolved 2026-11-14] Phase 2: the owner gave the Open Food Facts User-Agent contact address: harshb123456@outlook.com
-- [Phase 2, decided 2026-11-15] TRK-03 vs recipe estimates: the owner chose to carry unknown through recipe totals (an unknown fiber, sugar or sodium is never summed as 0). Done in 02-08 (2026-11-15); Phase 2 needs re-verification of TRK-03.
-- [Phase 2, ACTION before real data, checked 2026-11-15] No classic (egui) build exists anywhere. The only old exe is the installed Tauri app at `%LOCALAPPDATA%\Recipe Box\recipe-box-desktop.exe` (desktop shortcut "Recipe Box"), built 2026-11-13, before Phase 1, so it has no newer-format guard and could re-save a format-2 library without the new fields (CONTEXT D-16). The real `%APPDATA%\RecipeBox\library.json` is still format 1. Until Phase 2 is done, test builds use `--data-dir` on a copy, never the real folder.
+- [Resolved 2026-11-17] [Phase 2, decided 2026-11-15] TRK-03 vs recipe estimates: the owner chose to carry unknown through recipe totals (an unknown fiber, sugar or sodium is never summed as 0). Done in 02-08 (2026-11-15); Phase 2 needs re-verification of TRK-03. Re-verified: 02-VERIFICATION.md (passed) marks TRK-03 satisfied, recipe totals included.
+- [Resolved 2026-11-16, 02.1-12: the old app was removed and the real data folder lost nothing (manifest diff removed 0)] [Phase 2, ACTION before real data, checked 2026-11-15] No classic (egui) build exists anywhere. The only old exe is the installed Tauri app at `%LOCALAPPDATA%\Recipe Box\recipe-box-desktop.exe` (desktop shortcut "Recipe Box"), built 2026-11-13, before Phase 1, so it has no newer-format guard and could re-save a format-2 library without the new fields (CONTEXT D-16). The real `%APPDATA%\RecipeBox\library.json` is still format 1. Until Phase 2 is done, test builds use `--data-dir` on a copy, never the real folder.
 - [Resolved 2026-11-16, release blocker decided 2026-11-15] OFF contact address: the hard-coded address stays for testing only. Before the final release it must come from Settings or a user account, not the binary (CONTEXT D-09). Resolved: each user is asked for their own address in Settings › Online Food Search, the owner's address is not in the code, and an orchestrator scan of the published tree (origin/main) found no personal e-mail addresses.
 - Phase 4: the Compendium licence asks that MET values not be altered; email the maintainers before any public release
-- Phase 5: needs 3-5 real barcode photos and 10-20 real nutrition-label photos from the user; the USDA and CNF licence wording must be confirmed before release
+- Phase 5: needs 3-5 real barcode photos and 10-20 real nutrition-label photos from the user; the USDA and CNF licence wording must be confirmed before release. Update 2026-11-26: About credits each source as it asks (81c0fc2, 2026-11-21); the owner's real-photo check is still pending (REQUIREMENTS.md, SCAN-01..06)
 - [Resolved 2026-11-16] Phase 02.1 publish HOLD (plan 06): lifted for a PRIVATE release by the owner's decision "Private now, public later". Plans 02.1-09..12 stay in this phase. Repo iamaharsh/Tiffin stays private; do not make it public until the OFF contact e-mail has left the binary (release blocker above). Until then the in-app update check reports "couldn't check" (anonymous requests to private release assets get 404); that is expected. Update 2026-11-16: the owner made the repo public ("I made the repo public now") after the OFF e-mail had left the binary (blocker above resolved), and licensed it MIT (c7f5a7d on origin main, local 913a44e). Anonymous update checks now work (02.1-UAT test 1 passed).
 - Phase 4 release step: until the Compendium maintainers reply, every public release snapshot must run 'python -I app/tools/build_mets.py --stand-in $SRC/app/data/mets.tsv $W/app/data/mets.tsv', confirm --check prints 'OK: stand-in, 0 rows', and run the crate tests in the worktree before pushing (beside the Compendium licence blocker; owner sends the permission email in 04-09-PLAN.md)
 
@@ -234,10 +236,10 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 | Category | Item | Status | Deferred At | Milestone |
 |----------|------|--------|-------------|-----------|
-| *(none)* | | | | |
+| UAT | Phase 999.1 (backlog): 02.1 Test 3, a real wrong-key update refusal with a throw-away-key build | deferred | 2026-11-17 | v0.2.0 |
 
 ## Session Continuity
 
-Last session: 2026-11-20T11:01:06.722Z
-Stopped at: Completed 04-08-PLAN.md
+Last session: 2026-11-26 (STATE.md synced with ROADMAP.md)
+Stopped at: Milestone 1 complete (Phase 5, 2026-11-23)
 Resume file: None
