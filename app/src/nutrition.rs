@@ -888,6 +888,10 @@ fn grams_db(p: &ParsedIngredient, line: &str, f: &DbFood) -> Option<f32> {
 }
 
 fn grams_mine(p: &ParsedIngredient, f: &MyFood) -> Option<f32> {
+    // without a serving weight its per-100 g values are unknown: skip the line rather than count it as a known 0 (08-WR-01)
+    if !(f.serving_g.is_finite() && f.serving_g > 0.0) {
+        return None;
+    }
     let q = amount(p)?;
     let serving_unit = ingredients::singular(f.serving.split_whitespace().last().unwrap_or("serving"));
     match p.unit.as_deref() {
@@ -1285,6 +1289,38 @@ mod tests {
         assert!((k - 180.0).abs() < 0.5, "{}", k);
         assert!((p - 36.0).abs() < 0.5, "{}", p);
         assert_eq!(t.fiber_g, None, "a value the label did not give stays unknown");
+    }
+
+    #[test]
+    fn my_food_without_serving_weight_is_never_a_known_zero() {
+        let _turn = my_foods_test_lock();
+        let (mut seen, mut mixed) = (Vec::new(), Vec::new());
+        for bad in [0.0, -5.0, f32::INFINITY, f32::NAN] {
+            set_my_foods(&[MyFood {
+                name: "Zqx Shake".into(),
+                aliases: "zqx shake mix".into(),
+                serving: "1 scoop".into(),
+                serving_g: bad,
+                serving_ml: 60.0,
+                per_serving: Nutrients { calories: Some(120.0), protein_g: Some(24.0), ..Default::default() },
+                ..Default::default()
+            }]);
+            for line in ["2 scoops zqx shake mix", "100 g zqx shake mix", "1 cup zqx shake mix", "2 zqx shake mix"] {
+                let r = calculate(&Recipe { ingredients: line.into(), servings: "1".into(), ..Default::default() });
+                seen.push((bad, line, r.lines[0].matched.clone(), r.counted, r.skipped, r.total.calories));
+            }
+            mixed.push((bad, calculate(&Recipe { ingredients: "200 g chicken breast\n2 scoops zqx shake mix".into(), servings: "1".into(), ..Default::default() })));
+        }
+        set_my_foods(&[]);
+        for (bad, line, matched, counted, skipped, kcal) in seen {
+            assert_eq!(matched.as_deref(), Some("Zqx Shake"), "{line}");
+            assert_eq!((counted, skipped, kcal), (0, 1, None), "{line} with serving_g {bad}: skipped, not a known 0");
+        }
+        let chicken = total("200 g chicken breast");
+        for (bad, r) in mixed {
+            assert_eq!((r.counted, r.skipped), (1, 1), "serving_g {bad}");
+            assert_eq!(r.total, chicken, "serving_g {bad}: the skipped line adds nothing to the other line's total");
+        }
     }
 
     #[test]
