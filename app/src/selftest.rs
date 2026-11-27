@@ -118,6 +118,7 @@ pub fn run_all(lib: &Library) -> Vec<TestResult> {
 mod tests {
     #[test]
     fn all_self_tests_pass() {
+        let _turn = crate::nutrition::my_foods_test_lock(); // the sync check merges libraries, which sets the estimator's global My Foods
         let lib = crate::model::sample_library(20000);
         for r in super::run_all(&lib) {
             assert!(r.passed, "{} / {}: {}", r.group, r.name, r.detail);

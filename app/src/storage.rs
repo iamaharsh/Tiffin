@@ -1272,6 +1272,7 @@ mod tests {
 
     #[test]
     fn favorites_survive_sync_and_newest_wins() {
+        let _turn = crate::nutrition::my_foods_test_lock(); // merge_libraries sets the estimator's global My Foods, which other tests share
         let mut a = Library::default();
         let id = a.add_recipe(Recipe { name: "Soup".into(), uid: "u1".into(), modified: 10, ..Default::default() });
         let mut b = a.clone();
