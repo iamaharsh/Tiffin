@@ -71,9 +71,24 @@ fn safe_photo_name(name: &str) -> bool {
 }
 
 fn load_state(data_dir: PathBuf) -> AppState {
+    #[cfg(test)]
+    test_turn();
     let state = tiffin_commands::load_state(data_dir);
     remove_instance_file();
     state
+}
+
+/// Tests share the recipe estimator's process-wide My Foods (`load_state` sets it), so a test takes this turn when it
+/// builds its state and keeps it until its thread ends; a second call on that thread doesn't wait. The commands crate
+/// has the same turn, but only its own tests can see it.
+#[cfg(test)]
+fn test_turn() {
+    use std::sync::{Mutex, MutexGuard};
+    static LOCK: Mutex<()> = Mutex::new(());
+    thread_local!(static TURN: std::cell::RefCell<Option<MutexGuard<'static, ()>>> = const { std::cell::RefCell::new(None) });
+    TURN.with(|t| {
+        t.borrow_mut().get_or_insert_with(|| LOCK.lock().unwrap_or_else(|e| e.into_inner()));
+    });
 }
 
 /// The classic window kept a `instance-<user>.txt` (port and token of its listener) in the data
@@ -253,6 +268,21 @@ mod tests {
     use recipe_box::{nutrition, tracker};
     use tiffin_commands::diary::{log_planned_in, planned_for, Pick};
     use recipe_box::tracker::diary;
+
+    #[test]
+    fn load_state_takes_the_turn_until_the_test_ends() {
+        let d = tdir("load-turn");
+        drop(load_state(d.clone()));
+        let (tx, rx) = std::sync::mpsc::channel();
+        std::thread::spawn(move || {
+            test_turn();
+            let _ = tx.send(());
+        });
+        let waited = rx.recv_timeout(std::time::Duration::from_millis(200));
+        assert_eq!(waited, Err(std::sync::mpsc::RecvTimeoutError::Timeout), "another test waits while this one holds the turn");
+        test_turn(); // a second call on the same thread doesn't wait for itself
+        let _ = std::fs::remove_dir_all(&d);
+    }
 
     fn with_my_food(d: &std::path::Path) -> Shared {
         let shared = Mutex::new(load_state(d.to_path_buf()));
@@ -503,6 +533,7 @@ mod tests {
 
     #[test]
     fn estimates_are_refreshed_once_on_start() {
+        test_turn(); // the sample library's estimates read the estimator's shared My Foods
         let d = tdir("estimates");
         let mut lib = model::sample_library(model::today());
         lib.recipes.truncate(1);
@@ -531,6 +562,7 @@ mod tests {
 
     #[test]
     fn old_library_nutrition_loads_and_hand_typed_stays() {
+        test_turn(); // the sample library's estimates read the estimator's shared My Foods
         let d = tdir("old-plain-nutrition");
         let mut lib = model::sample_library(model::today());
         lib.recipes.truncate(2);
@@ -575,6 +607,7 @@ mod tests {
 
     #[test]
     fn failed_snapshot_keeps_the_old_estimates() {
+        test_turn(); // the sample library's estimates read the estimator's shared My Foods
         let d = tdir("nosnapshot-estimates");
         let mut lib = model::sample_library(model::today());
         lib.app_version = model::APP_VERSION.into();
