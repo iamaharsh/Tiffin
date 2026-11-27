@@ -2,7 +2,7 @@
 phase: 02-tracker-data-and-food-database
 review: 02-REVIEW.md
 fix_report: 02-REVIEW-FIX.md
-updated: 2026-11-15
+updated: 2026-11-26
 counts: { critical: 3, warning: 5, info: 4 }
 ---
 
@@ -33,7 +33,7 @@ IDs below are from the new `02-REVIEW.md` and are prefixed `08-` so they do not 
 
 | Finding | Severity | Disposition | Where |
 |---------|----------|-------------|-------|
-| 08-WR-01 My Food with no serving weight counted as a known zero | Warning | open | |
+| 08-WR-01 My Food with no serving weight counted as a known zero | Warning | fixed 2026-11-26 (the line gets no weight, so it is skipped, never counted as 0) | 580ea3c |
 | 08-WR-02 all-blank nutrition form saved as all-unknown hand-typed value; exports an empty tracker row | Warning | open | |
 | 08-WR-03 page-imported nutrition is per serving but stored as the recipe total (pre-existing) | Warning | open | |
 | 08-IN-01 second snapshot on first start overwrites the upgrade snapshot (same-second name) | Info | open | |
@@ -49,7 +49,7 @@ Scope: 36 Phase 2 source files changed by 02.1 that no earlier review covered. c
 | CR-01 10 s updater timeout also applies to the installer download | Critical | skipped (false positive: tauri-plugin-updater 2.14.1 builds the `Update` with `timeout: None`, updater.rs:735, so the download has no timeout) | |
 | WR-01 Segmented resize observer cancels the spring on every selection | Warning | open | |
 | WR-02 half-failed inbox move imports files from both folders | Warning | open | |
-| WR-03 barcode lookup follows redirects with the contact email in the User-Agent | Warning | open | |
+| WR-03 barcode lookup follows redirects with the contact email in the User-Agent | Warning | fixed 2026-11-23 (the lookup uses `importer::secure_agent()`, which sets `redirects(0)`) | e8f4307 |
 | IN-01 update gate misses some drafts; "Try again" inert while one is open | Info | open | |
 | IN-02 MOVED_FOLDERS read by position in three modules | Info | open | |
 | IN-03 dead update settings and UPDATE_REMIND_DAYS | Info | open | |

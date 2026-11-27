@@ -206,7 +206,7 @@ Recent decisions affecting current work:
 ### Blockers/Concerns
 
 - [Resolved 2026-11-16] [Phase 1] the data folder `%APPDATA%\RecipeBox\` must not be renamed through the Tiffin rebrand. Held: `storage::DATA_FOLDER` is still `RecipeBox` (a test guards it), and the 02.1-12 migration removed nothing from it.
-- [Phase 2] review 08-WR-01: a My Food with no serving weight counts as a known zero; fix before diary logging (Phase 3). Still open (checked 2026-11-26): `nutrition::grams_mine` is unchanged since the baseline.
+- [Resolved 2026-11-26] [Phase 2] review 08-WR-01: a My Food with no serving weight counts as a known zero; fix before diary logging (Phase 3). Fixed in 580ea3c: `grams_mine` gives no weight to a My Food without a finite serving weight above 0, so the line is skipped, never counted as 0.
 - [Phase 2] re-review warnings WR-01 (Segmented spring snaps) and WR-02 (half-failed inbox move imports twice) are still open in 02-REVIEW-DISPOSITION.md (no fix found, checked 2026-11-26). WR-03 (barcode lookup follows redirects with the contact email) resolved 2026-11-23 in e8f4307: the lookup now uses `importer::secure_agent()`, which sets `redirects(0)`.
 - [Resolved 2026-11-23] [Phase 1] labels::open_food_facts still uses its own ureq call (accepted risk T-01-15); move it onto the shared download() in Phase 5 (05-01). Resolved in e8f4307: it builds on `importer::secure_agent()` (checked address, no redirects) instead of its own agent, though it does not go through `download()`.
 - [Resolved 2026-11-14] Phase 2: the owner gave the Open Food Facts User-Agent contact address: harshb123456@outlook.com
