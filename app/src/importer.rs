@@ -557,7 +557,7 @@ fn collect_instructions(v: &Value, out: &mut Vec<String>) {
 
 /// The number a page value starts with; none when it has no leading number (unknown, never 0).
 fn num_prefix(s: &str) -> Option<f32> {
-    let n: String = s.trim().chars().take_while(|c| c.is_ascii_digit() || *c == '.').collect();
+    let n: String = ingredients::digit_commas(s.trim()).chars().take_while(|c| c.is_ascii_digit() || *c == '.').collect();
     n.parse::<f32>().ok().filter(|v| v.is_finite())
 }
 
@@ -1373,6 +1373,13 @@ mod tests {
         let n = d.nutrition.expect("page has nutrition");
         assert_eq!((n.calories, n.protein_g, n.fat_g, n.carbs_g), (Some(250.0), Some(10.0), Some(0.0), Some(30.0)));
         assert_eq!((n.fiber_g, n.sugar_g, n.sodium_mg), (None, None, None));
+    }
+
+    #[test]
+    fn page_nutrition_reads_numbers_with_commas_whole() {
+        for (given, read) in [("1,200 calories", Some(1200.0)), ("1,000,000", Some(1_000_000.0)), ("1,200.5 kcal", Some(1200.5)), ("12,5 g", Some(12.5)), ("0,500 g", Some(0.5)), ("250, per serving", Some(250.0)), (",", None), ("n/a", None)] {
+            assert_eq!(num_prefix(given), read, "{given}");
+        }
     }
 
     #[test]

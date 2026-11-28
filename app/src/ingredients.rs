@@ -158,6 +158,26 @@ pub fn plural_of(canon: &str) -> String {
     canon.to_string()
 }
 
+/// Commas between digits: dropped where they group thousands ("1,200"), a decimal point otherwise ("1,5", "0,125").
+// shortcut: three decimals after a non-zero number ("1,125 g") read as thousands; tell them apart by locale if that turns up.
+pub fn digit_commas(s: &str) -> String {
+    let chars: Vec<char> = s.chars().collect();
+    let digit = |i: usize| chars.get(i).is_some_and(char::is_ascii_digit);
+    let mut out = String::with_capacity(s.len());
+    for (i, &c) in chars.iter().enumerate() {
+        if c != ',' || i == 0 || !digit(i - 1) || !digit(i + 1) {
+            out.push(c);
+            continue;
+        }
+        let digits_after = chars[i + 1..].iter().take_while(|d| d.is_ascii_digit()).count();
+        let lone_zero = chars[i - 1] == '0' && (i < 2 || !digit(i - 2));
+        if digits_after != 3 || lone_zero {
+            out.push('.');
+        }
+    }
+    out
+}
+
 /// Replace unicode vulgar fractions, odd dashes and spacing.
 pub fn normalize_text(s: &str) -> String {
     let mut out = String::with_capacity(s.len());
@@ -169,7 +189,7 @@ pub fn normalize_text(s: &str) -> String {
             _ => return None,
         })
     };
-    let chars: Vec<char> = s.chars().collect();
+    let chars: Vec<char> = digit_commas(s).chars().collect();
     for (i, &c) in chars.iter().enumerate() {
         if let Some(f) = fr(c) {
             if i > 0 && chars[i - 1].is_ascii_digit() {
@@ -186,13 +206,6 @@ pub fn normalize_text(s: &str) -> String {
             out.push('\'');
         } else if c == '“' || c == '”' {
             out.push('"');
-        } else if c == ',' && i > 0 && chars[i - 1].is_ascii_digit() && chars.get(i + 1).map(|d| d.is_ascii_digit()).unwrap_or(false) {
-            // Comma between digits (locale-aware): "1,5 kg" = 1.5 kg,
-            // "1,000 g" = 1000 g (exactly three digits after the comma = thousands).
-            let digits_after = chars[i + 1..].iter().take_while(|d| d.is_ascii_digit()).count();
-            if digits_after != 3 {
-                out.push('.');
-            }
         } else {
             out.push(c);
         }
@@ -1387,6 +1400,9 @@ mod tests {
         assert_eq!(p.quantity, Some(0.25));
         let p = parse_ingredient("1,000 g flour");
         assert_eq!(p.quantity, Some(1000.0));
+        // nobody groups thousands after a lone zero
+        let p = parse_ingredient("0,500 kg potatoes");
+        assert_eq!(p.quantity, Some(0.5));
         // a comma after a word is still a separator
         let p = parse_ingredient("2 cups flour, sifted");
         assert_eq!(p.prep, "sifted");

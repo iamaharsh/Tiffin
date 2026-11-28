@@ -28,14 +28,11 @@ pub const GRAMS_FROM_ML: &str = "The label gives the serving in millilitres, so 
 // Label text ("Serving size 1 scoop (31g) Calories 120 Total Fat 1.5g …")
 
 fn norm(text: &str) -> String {
-    // lower case, decimal commas to points ("1,5 g"), one line
+    // lower case, commas in numbers resolved ("1,5 g", "1,200 mg"), one line
     let mut out = String::with_capacity(text.len());
-    let chars: Vec<char> = text.chars().collect();
-    for (i, c) in chars.iter().enumerate() {
+    for c in crate::ingredients::digit_commas(text).chars() {
         let c = c.to_ascii_lowercase();
-        if c == ',' && i > 0 && i + 1 < chars.len() && chars[i - 1].is_ascii_digit() && chars[i + 1].is_ascii_digit() {
-            out.push('.');
-        } else if c == '\n' || c == '\r' || c == '\t' || c == '|' {
+        if c == '\n' || c == '\r' || c == '\t' || c == '|' {
             out.push(' ');
         } else {
             out.push(c);
@@ -675,6 +672,16 @@ Protein 25g";
         assert_eq!((n.calories, n.fat_g, n.sugar_g), (Some(380.0), Some(6.5), Some(1.1)));
         assert!((n.sodium_mg.unwrap() - 8.0).abs() < 0.01);
         assert_eq!(g.food.serving_g, 100.0);
+    }
+
+    #[test]
+    fn thousands_commas_on_a_label_are_not_decimals() {
+        let t = "Nutrition Facts Serving size 1 tray (400g) Calories 1,200 Total Fat 12,5g Total Carbohydrate 90g Protein 40g Sodium 1,590mg";
+        let n = parse_label_text(t).unwrap().food.per_serving;
+        assert_eq!((n.calories, n.fat_g, n.sodium_mg), (Some(1200.0), Some(12.5), Some(1590.0)));
+        // salt in place of sodium, three decimals after a lone zero: 0.125 g salt is 50 mg sodium
+        let n = parse_label_text("Per 100g Calories 380 Fat 6,5g Carbohydrate 60g Protein 13g Salt 0,125g").unwrap().food.per_serving;
+        assert!((n.sodium_mg.unwrap() - 50.0).abs() < 0.01, "{:?}", n.sodium_mg);
     }
 
     #[test]
