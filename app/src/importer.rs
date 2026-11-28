@@ -873,6 +873,7 @@ pub fn import_html(html: &str, url: &str, lib: &Library) -> ImportResult {
         video_url: best.video_url.clone(),
         source: host.clone(),
         source_url: url.to_string(),
+        // Still per serving, as the page gives it; saving the review makes it the whole recipe's.
         nutrition: best.nutrition.clone(),
         nutrition_edited: best.nutrition.is_some(),
         ..Default::default()
