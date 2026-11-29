@@ -561,12 +561,26 @@ fn num_prefix(s: &str) -> Option<f32> {
     n.parse::<f32>().ok().filter(|v| v.is_finite())
 }
 
+/// What follows a page value's leading number, lowercased ("1,200 kJ" gives "kj").
+fn page_unit(s: &str) -> String {
+    let t = ingredients::digit_commas(s.trim());
+    t.trim_start_matches(|c: char| c.is_ascii_digit() || c == '.').trim_start().to_ascii_lowercase()
+}
+
 /// A page's energy in kcal: pages give "1200 kJ" as well as "250 calories".
 fn page_kcal(s: &str) -> Option<f32> {
-    let t = ingredients::digit_commas(s.trim());
-    let unit = t.trim_start_matches(|c: char| c.is_ascii_digit() || c == '.').trim_start().to_ascii_lowercase();
+    let unit = page_unit(s);
     let kj = unit.starts_with("kj") || unit.starts_with("kilojoule");
     num_prefix(s).map(|v| if kj { v / 4.184 } else { v })
+}
+
+/// A page's sodium in mg: pages give "0.38 g" as well as "380 mg".
+// shortcut: over 20 "g" a serving (50 g of salt) is taken as mislabelled mg; a mislabelled figure of 20 or less is still read as grams.
+fn page_sodium_mg(s: &str) -> Option<f32> {
+    let unit = page_unit(s);
+    let word = unit.split(|c: char| !c.is_alphabetic()).next().unwrap_or_default();
+    let grams = matches!(word, "g" | "gr" | "grs" | "gm" | "gms" | "gram" | "grams" | "gramme" | "grammes");
+    num_prefix(s).map(|v| if grams && v <= 20.0 { v * 1000.0 } else { v })
 }
 
 pub fn extract_jsonld(doc: &Html) -> Option<Draft> {
@@ -621,7 +635,7 @@ pub fn extract_jsonld(doc: &Html) -> Option<Draft> {
                     carbs_g: g("carbohydrateContent"),
                     fiber_g: g("fiberContent"),
                     sugar_g: g("sugarContent"),
-                    sodium_mg: g("sodiumContent"),
+                    sodium_mg: n.get("sodiumContent").and_then(|x| page_sodium_mg(&val_text(x))),
                 });
             }
         }
@@ -1392,6 +1406,19 @@ mod tests {
         };
         for (given, kcal) in [("1,200 kJ", Some(287.0)), ("1130.5 kJ", Some(270.0)), ("1130kJ / 270 kcal", Some(270.0)), ("1130 Kilojoules", Some(270.0)), ("270 kcal (1130 kJ)", Some(270.0)), ("270, kJ 1130", Some(270.0)), ("1,200 calories", Some(1200.0)), ("250", Some(250.0)), ("0 kJ", None), ("n/a", None)] {
             assert_eq!(calories(given), kcal, "{given}");
+        }
+    }
+
+    #[test]
+    fn page_sodium_in_grams_is_read_as_mg() {
+        let sodium = |given: &str| {
+            let nutrition = format!(r#""cookTime":"PT1H","nutrition":{{"calories":"250","sodiumContent":"{given}"}}"#);
+            let html = LD.replace(r#""cookTime":"PT1H""#, &nutrition);
+            extract_jsonld(&Html::parse_document(&html)).expect("recipe on the page").nutrition.expect("page has nutrition").sodium_mg.map(f32::round)
+        };
+        for (given, mg) in [("0.38 g", Some(380.0)), ("0,38g", Some(380.0)), ("1.2 Grams", Some(1200.0)), ("0.5 g (22%)", Some(500.0)), ("20 g", Some(20000.0)), ("0 g", Some(0.0)), ("380 mg", Some(380.0)), ("380 milligrams", Some(380.0)), ("380", Some(380.0)), ("589 g", Some(589.0)), ("n/a", None),
+            ("0.38 gr", Some(380.0)), ("0.38 grs", Some(380.0)), ("0.38 gm", Some(380.0)), ("0.38 gms", Some(380.0)), ("1 gram", Some(1000.0)), ("1 gramme", Some(1000.0)), ("1 grammes", Some(1000.0)), ("21 g", Some(21.0)), ("5 grains", Some(5.0)), ("1,200 mg", Some(1200.0))] {
+            assert_eq!(sodium(given), mg, "{given}");
         }
     }
 
