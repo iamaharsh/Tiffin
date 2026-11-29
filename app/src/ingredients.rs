@@ -821,6 +821,28 @@ pub fn parse_ingredient(line: &str) -> ParsedIngredient {
 
 // ---------------- scale & convert ----------------
 
+/// How many leading words of a line wrote its amount: the fewest the parser reads the line's whole
+/// quantity from. Counted on the line itself, because the reformatted amount ("1.5" is "1 1/2") can
+/// have more or fewer words.
+fn amount_words(words: &[&str], line: &ParsedIngredient) -> usize {
+    // "a pinch", "half a lemon": just the first word
+    if !words[0].starts_with(|c: char| c.is_ascii_digit() || c == '.') {
+        return 1;
+    }
+    let n = (1..=words.len())
+        .find(|&n| {
+            let p = parse_ingredient(&words[..n].join(" "));
+            (p.quantity, p.quantity_max) == (line.quantity, line.quantity_max)
+        })
+        .unwrap_or(1);
+    // "2 x 400g tins" is read as the product: the amount stops before a lone "x", after a glued one ("2x")
+    match words[..n].iter().position(|w| w.ends_with(['x', 'X', '×'])) {
+        Some(x) if matches!(words[x], "x" | "X" | "×") => x,
+        Some(x) => x + 1,
+        None => n,
+    }
+}
+
 /// Scale typed as a fraction ("1 1/2", "3/4", "2"); anything unreadable means 1
 /// (the default is 1/1).
 /// One ingredient line as shown in a recipe: (amount column, rest of the line, is a section heading),
@@ -833,12 +855,12 @@ pub fn display_row(line: &str, scale: f64, metric: bool, us_units: bool) -> (Opt
         text_out = format!("{}:", p.name);
     } else if p.quantity.is_some() && (scale - 1.0).abs() < 1e-3 && !metric && !(us_units && p.unit.as_deref().and_then(|u| to_us(1.0, u)).is_some()) {
         // original text with the amount in bold
-        let q = p.qty_text();
         let text = normalize_text(strip_bullet(line));
-        let first_word_len = text.split(' ').take(q.split(' ').count()).map(|s| s.len() + 1).sum::<usize>().min(text.len());
-        let (a, b) = text.split_at(first_word_len.saturating_sub(1).min(text.len()));
-        amount = Some(a.trim().to_string());
-        text_out = b.trim_start().to_string();
+        // words as the parser sees them; a quantity means there is at least one
+        let words: Vec<&str> = text.split_whitespace().collect();
+        let n = amount_words(&words, &p);
+        amount = Some(words[..n].join(" "));
+        text_out = words[n..].join(" ");
     } else if let Some(q) = p.quantity {
         let (mut qty, mut unit) = (q * scale, p.unit.clone());
         if metric {
@@ -1314,6 +1336,48 @@ mod tests {
         assert_eq!(p.name, "all-purpose flour");
         assert_eq!(p.prep, "sifted");
         assert!(!p.flagged());
+    }
+
+    #[test]
+    fn the_amount_shown_is_the_line_s_own_words() {
+        for (line, amount, rest) in [
+            ("1.5 eggs", "1.5", "eggs"),
+            ("1.5 pâté", "1.5", "pâté"),
+            ("2.5 cups flour", "2.5", "cups flour"),
+            ("1 1/2 cups flour", "1 1/2", "cups flour"),
+            ("1½ cups milk", "1 1/2", "cups milk"),
+            ("1 1/2 kg potatoes", "1 1/2", "kg potatoes"),
+            ("1 to 2 eggs", "1 to 2", "eggs"),
+            ("1 1/2 - 2 cups stock", "1 1/2 - 2", "cups stock"),
+            ("1-1 1/2 cups milk", "1-1 1/2", "cups milk"),
+            ("1/2 to 3/4 cup oil", "1/2 to 3/4", "cup oil"),
+            ("1-2 eggs", "1-2", "eggs"),
+            ("2 or more eggs", "2", "or more eggs"),
+            ("2 cups flour", "2", "cups flour"),
+            ("a pinch of salt", "a", "pinch of salt"),
+            ("200g flour", "200g", "flour"),
+            ("200g", "200g", ""),
+            ("2 x 400g tins tomatoes", "2", "x 400g tins tomatoes"),
+            ("2x 400g tins tomatoes", "2x", "400g tins tomatoes"),
+            ("1 1/2 x 400g tins tomatoes", "1 1/2", "x 400g tins tomatoes"),
+            // a fraction with something glued to it is still part of the mixed number
+            ("1½cups flour", "1 1/2cups", "flour"),
+            ("1½kg potatoes", "1 1/2kg", "potatoes"),
+            ("1½-2 cups stock", "1 1/2-2", "cups stock"),
+            ("1½-2kg chicken", "1 1/2-2kg", "chicken"),
+            ("1 1/2-2 1/2 cups water", "1 1/2-2 1/2", "cups water"),
+            ("1 1/2(375ml) cups milk", "1 1/2(375ml)", "cups milk"),
+            ("2 -3 eggs", "2 -3", "eggs"),
+            ("2\u{3000} eggs", "2", "eggs"),
+            ("2\u{2009}eggs", "2", "eggs"),
+            ("1½x 400g tins", "1 1/2x", "400g tins"),
+            ("1 1/2 to 2 x 400g tins", "1 1/2 to 2", "x 400g tins"),
+            // an "x" further along is a size, not part of the amount
+            ("1 sheet 10 x 15 inch puff pastry", "1", "sheet 10 x 15 inch puff pastry"),
+            ("1 9 x 13-inch baking dish", "1", "9 x 13-inch baking dish"),
+        ] {
+            assert_eq!(display_row(line, 1.0, false, false), (Some(amount.into()), rest.into(), false), "{line}");
+        }
     }
 
     #[test]
