@@ -893,12 +893,7 @@ fn amount_words(words: &[&str], line: &ParsedIngredient) -> usize {
     if !words[0].starts_with(|c: char| c.is_ascii_digit() || c == '.') {
         return 1;
     }
-    let n = (1..=words.len())
-        .find(|&n| {
-            let p = parse_ingredient(&words[..n].join(" "));
-            (p.quantity, p.quantity_max) == (line.quantity, line.quantity_max)
-        })
-        .unwrap_or(1);
+    let n = quantity_words(words, line);
     // "2 x 400g tins" is read as the product: the amount stops before a lone "x", after a glued one ("2x").
     // A dash with no range means the same, right after the count ("2 - 400g cans") or in its word ("1-15 oz can").
     // Only there: a dash further along is inside brackets or the name.
@@ -908,6 +903,17 @@ fn amount_words(words: &[&str], line: &ParsedIngredient) -> usize {
         Some(x) => x + 1,
         None => n,
     }
+}
+
+/// The fewest leading words the parser reads the line's whole quantity from ("1 1/2": two, "two to
+/// three": three), or 1 if none do.
+pub(crate) fn quantity_words(words: &[&str], line: &ParsedIngredient) -> usize {
+    (1..=words.len())
+        .find(|&n| {
+            let p = parse_ingredient(&words[..n].join(" "));
+            (p.quantity, p.quantity_max) == (line.quantity, line.quantity_max)
+        })
+        .unwrap_or(1)
 }
 
 /// Scale typed as a fraction ("1 1/2", "3/4", "2"); anything unreadable means 1

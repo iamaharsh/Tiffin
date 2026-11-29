@@ -206,7 +206,6 @@ pub fn step_quantity(text: &str, delta: f64) -> String {
         return format!("{} + {}", step_quantity(first, delta), others);
     }
     let p = parse_ingredient(&format!("{} x", text.trim())).by_the_pack();
-    let rest = text.trim().splitn(2, ' ').nth(1).unwrap_or("").to_string();
     match p.quantity {
         None => if delta > 0.0 { format!("1 {}", text.trim()).trim().to_string() } else { text.to_string() },
         Some(q) => {
@@ -221,10 +220,12 @@ pub fn step_quantity(text: &str, delta: f64) -> String {
                     if plural { ingredients::plural_of(u) } else { u.clone() }
                 }
                 None => {
-                    // keep whatever followed the number
-                    let words: Vec<&str> = rest.split_whitespace().collect();
-                    let skip = if p.quantity_max.is_some() && words.first().map(|w| *w == "-" || *w == "to").unwrap_or(false) { 2 } else { 0 };
-                    words.iter().skip(skip).copied().collect::<Vec<_>>().join(" ")
+                    // keep whatever followed the number, as written; the number can be several words ("1 1/2", "2 to 3")
+                    let words: Vec<&str> = text.split_whitespace().collect();
+                    // counted in lower case: "THREE" read on its own looks like a section heading, not a number
+                    let lower = text.to_lowercase();
+                    let number = ingredients::quantity_words(&lower.split_whitespace().collect::<Vec<_>>(), &p);
+                    words[number..].join(" ")
                 }
             };
             if unit_part.is_empty() { s } else { format!("{} {}", s, unit_part) }
@@ -361,6 +362,29 @@ mod tests {
         assert_eq!(step_quantity("0 cans", -1.0), "0 cans");
         assert_eq!(step_quantity("1-2 cloves", 1.0), "2-3 cloves");
         assert_eq!(step_quantity("", 1.0), "1");
+        // a number written as two words is replaced whole
+        for (from, delta, to) in [
+            ("1 1/2", 1.0, "2 1/2"),
+            ("1 ½", -1.0, "1/2"),
+            ("1 1/2 large", 1.0, "2 1/2 large"),
+            ("1 1/2 + 2 cups", 1.0, "2 1/2 + 2 cups"),
+            ("1 1/2-2", 1.0, "2 1/2-3"),
+            ("2 – 3 big", 1.0, "3-4 big"),
+            ("two to three", 1.0, "3-4"),
+            ("two or three", 1.0, "3-4"),
+            ("2 large", 1.0, "3 large"),
+            // words after a range that start like one are not part of it
+            ("2 - 3 to taste", 1.0, "3-4 to taste"),
+            ("2-3 to taste", 1.0, "3-4 to taste"),
+            ("2 to 3 - optional", 1.0, "3-4 - optional"),
+            // kept words stay as written
+            ("1 1/2 baker’s eggs (1,5 dz)", 1.0, "2 1/2 baker’s eggs (1,5 dz)"),
+            // a number word in capitals
+            ("THREE eggs", 1.0, "4 eggs"),
+            ("FOUR LARGE EGGS", 1.0, "5 LARGE EGGS"),
+        ] {
+            assert_eq!(step_quantity(from, delta), to, "{from}");
+        }
     }
 
     #[test]
