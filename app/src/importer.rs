@@ -385,7 +385,8 @@ pub fn decode_entities(s: &str) -> String {
     while let Some(pos) = rest.find('&') {
         out.push_str(&rest[..pos]);
         let after = &rest[pos..];
-        if let Some(end) = after[..after.len().min(12)].find(';') {
+        // bytes, not a str slice: byte 12 can fall inside a character ("& Crème brûlée")
+        if let Some(end) = after.bytes().take(12).position(|b| b == b';') {
             let ent = &after[1..end];
             let rep = match ent {
                 "amp" => Some("&".to_string()),
@@ -1426,6 +1427,22 @@ mod tests {
     fn page_nutrition_reads_numbers_with_commas_whole() {
         for (given, read) in [("1,200 calories", Some(1200.0)), ("1,000,000", Some(1_000_000.0)), ("1,200.5 kcal", Some(1200.5)), ("12,5 g", Some(12.5)), ("0,500 g", Some(0.5)), ("250, per serving", Some(250.0)), (",", None), ("n/a", None)] {
             assert_eq!(num_prefix(given), read, "{given}");
+        }
+    }
+
+    #[test]
+    fn an_ampersand_before_accented_text_does_not_crash() {
+        let html = LD.replace("Banana Bread", "Sauté & Crème brûlée");
+        assert_eq!(import_html(&html, "https://example.com/creme", &Library::default()).recipe.name, "Sauté & Crème brûlée");
+        for (given, read) in [
+            ("& Crème brûlée", "& Crème brûlée"),
+            ("&abcdefghij°", "&abcdefghij°"),
+            ("&amp; Crème &deg;", "& Crème °"),
+            // the entity's ';' must be within 12 bytes of the '&'
+            ("&#x00000041;", "A"),
+            ("&#x000000041;", "&#x000000041;"),
+        ] {
+            assert_eq!(decode_entities(given), read, "{given}");
         }
     }
 
