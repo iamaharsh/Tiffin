@@ -739,6 +739,27 @@ pub fn parse_ingredient(line: &str) -> ParsedIngredient {
                 words = spaced;
             }
         }
+        // "200-300g flour": a unit on the upper end only reads like "200 - 300 g". Left as written where it may be a
+        // count and a size instead: after 1 to 12, a counting word follows the size, or the number is more than
+        // doubled ("1-8oz block"; spoons and cups aren't pack sizes).
+        // shortcut: only the word right after the size is checked, so "4-6oz salmon fillets" reads as 4 to 6 oz, and
+        // real ranges like "1-3lb" or "10-30g" stay unread; only a list of countable foods would tell them apart.
+        let glued = words.get(i + 1).filter(|_| words[i] == "-").and_then(|w| Some(w.split_at(w.find(char::is_alphabetic)?)));
+        if let Some((number, unit)) = glued.filter(|(_, unit)| unit.chars().all(|c| c.is_alphabetic() || c == '.')) {
+            let mut spaced = words.clone();
+            spaced.splice(i + 1..=i + 1, [number.to_string(), unit.to_string()]);
+            let mut j = i + 1;
+            let max = read_qty(&spaced, &mut j).filter(|max| *max > v);
+            if let Some((max, (u, n))) = max.zip(match_measurement(&spaced, j)) {
+                let count = v.fract() == 0.0 && (1.0..=12.0).contains(&v);
+                let counted = spaced.get(j + n).is_some_and(|w| match_unit(w).is_some()); // "4oz sticks", "7g sachets"
+                let spoons = matches!(u.as_str(), "teaspoon" | "tablespoon" | "cup");
+                let count_and_size = count && (counted || (!spoons && max > 2.0 * v));
+                if matches!(measurement_kind(&u), Some('w' | 'v')) && !count_and_size {
+                    words = spaced;
+                }
+            }
+        }
         // range: "1-2", "1 to 2", "1 or 2"
         if i < words.len() && (words[i] == "-" || words[i].eq_ignore_ascii_case("to") || words[i].eq_ignore_ascii_case("or")) {
             let mut j = i + 1;
@@ -1604,6 +1625,45 @@ mod tests {
             ("1/8 to 1/4 tsp salt", 1.0, true, false, "1|ml salt"),
         ] {
             let (amount, text, _) = display_row(line, scale, metric, us);
+            assert_eq!(format!("{}|{text}", amount.unwrap_or_default()), want, "{line}");
+        }
+    }
+
+    #[test]
+    fn a_unit_on_the_upper_end_only_still_reads_as_a_range() {
+        let read = |s: &str| {
+            let p = parse_ingredient(s);
+            (p.quantity, p.quantity_max, p.unit, p.name, p.prep)
+        };
+        for (tight, spaced) in [
+            ("200-300g flour, sifted", "200 - 300 g flour, sifted"),
+            // cups and spoons aren't pack sizes, and only 1 to 12 can be a count
+            ("1-3tbsp oil", "1 - 3 tbsp oil"),
+            ("1-3cups stock", "1 - 3 cups stock"),
+            ("20-50g sugar", "20 - 50 g sugar"),
+            ("13-15oz can tomatoes", "13 - 15 oz can tomatoes"),
+            ("200-300g flour", "200 - 300 g flour"),
+            ("1-2kg potatoes", "1 - 2 kg potatoes"),
+            ("2-3tbsp oil", "2 - 3 tbsp oil"),
+            ("1/2–1tsp chilli flakes", "1/2 - 1 tsp chilli flakes"),
+            ("1½-2kg chicken", "1 1/2 - 2 kg chicken"),
+            ("1-3tsp sugar", "1 - 3 tsp sugar"),
+            ("6-8fl oz stock", "6 - 8 fl oz stock"),
+        ] {
+            assert!(read(tight).1.is_some(), "{tight}");
+            assert_eq!(read(tight), read(spaced), "{tight}");
+        }
+        // left as written: a counting word or over double after a small count (perhaps a size), an "upper end" below
+        // the lower one, a hyphenated unit, or not a weight or volume
+        for line in [
+            "1-2lb tin tomatoes", "2-4oz sticks butter", "2-4oz tubs yogurt", "4-7g sachets dried yeast", "4-6oz fillets",
+            "2-6oz salmon fillets", "1-8oz block cream cheese", "4-150g chicken breasts", "1-1/2kg pork", "3-4-pound roast", "2-3cm piece ginger",
+        ] {
+            let p = parse_ingredient(line);
+            assert_eq!((p.quantity_max, p.name), (None, format!("- {}", line.split_once('-').unwrap().1)), "{line}");
+        }
+        for (line, scale, want) in [("200-300g flour", 1.0, "200-300g|flour"), ("200-300g flour", 2.0, "400-600|g flour"), ("6-8fl oz stock", 1.0, "6-8fl oz|stock"), ("1 1/2-2kg tin tomatoes", 1.0, "1 1/2-2kg|tin tomatoes")] {
+            let (amount, text, _) = display_row(line, scale, false, false);
             assert_eq!(format!("{}|{text}", amount.unwrap_or_default()), want, "{line}");
         }
     }
