@@ -453,6 +453,10 @@ impl ParsedIngredient {
                 s.push_str(&self.prep);
             }
         }
+        // "1 to 3 lb bag" must not come out as "1-3 lb bag", which reads as one 3 lb bag
+        if self.quantity_max > self.quantity && parse_ingredient(&s).quantity_max.is_none() {
+            s = s.replacen('-', " to ", 1);
+        }
         s
     }
 }
@@ -547,6 +551,25 @@ const PAGE_CLUTTER: &[&str] = &[
     "advertisement", "jump to recipe", "print recipe", "pin recipe", "rate this", "subscribe", "click here",
     "affiliate", "sponsored", "watch now", "save recipe", "cook mode", "prevent your screen",
 ];
+
+fn is_container(unit: &str) -> bool {
+    matches!(unit, "can" | "tin" | "jar" | "package" | "pkg" | "packet" | "pack" | "bag" | "box" | "bottle" | "carton" | "container")
+}
+
+/// "2 - 400g cans" is two cans of 400 g, not 2 to 400 g: a whole count from 1 to 12, then a weight or volume
+/// more than double it, then a container that agrees with the count ("1 - 15 oz can", "2 - 15 oz cans").
+/// `at` is the word after the size.
+// shortcut: "2 - 4 oz cans" and "2 - 15 oz can" stay ranges, since real ones read like that; loosen only if such lines turn up.
+fn is_count_and_pack_size(words: &[String], count: f64, size: f64, at: usize) -> bool {
+    let agrees = |w: &str| {
+        match_unit(w).is_some_and(|c| is_container(&c) && (w.to_lowercase().trim_end_matches('.') == c) == (count == 1.0))
+    };
+    count.fract() == 0.0
+        && (1.0..=12.0).contains(&count)
+        && size > 2.0 * count
+        && match_measurement(words, at)
+            .is_some_and(|(u, n)| matches!(measurement_kind(&u), Some('w' | 'v')) && words.get(at + n).is_some_and(|w| agrees(w)))
+}
 
 pub fn parse_ingredient(line: &str) -> ParsedIngredient {
     let raw = line.trim().to_string();
@@ -674,6 +697,7 @@ pub fn parse_ingredient(line: &str) -> ParsedIngredient {
         }
         total
     };
+    let mut dash_times = false; // "2 - 400g cans": the dash multiplies, like "x"
     if let Some(v) = read_qty(&words, &mut i) {
         p.tags.push((format_qty(v), TagName(Tag::Number)));
         qty = Some(v);
@@ -681,7 +705,8 @@ pub fn parse_ingredient(line: &str) -> ParsedIngredient {
         if i < words.len() && (words[i] == "-" || words[i].eq_ignore_ascii_case("to") || words[i].eq_ignore_ascii_case("or")) {
             let mut j = i + 1;
             if let Some(v2) = read_qty(&words, &mut j) {
-                if v2 > v {
+                dash_times = words[i] == "-" && is_count_and_pack_size(&words, v, v2, j);
+                if v2 > v && !dash_times {
                     qmax = Some(v2);
                     i = j;
                 }
@@ -694,11 +719,14 @@ pub fn parse_ingredient(line: &str) -> ParsedIngredient {
         }
     }
     // "2 x 400g tins": two quantities in a row are multiplied.
-    if qty.is_some() && i < words.len() && (words[i].eq_ignore_ascii_case("x") || words[i] == "×") {
+    if qty.is_some() && i < words.len() && (dash_times || words[i].eq_ignore_ascii_case("x") || words[i] == "×") {
         let mut j = i + 1;
         if let Some(v2) = read_qty(&words, &mut j) {
             if let Some((u, n)) = match_measurement(&words, j) {
-                size_note = format!("({} × {} {})", format_qty(qty.unwrap()), format_amount(v2, Some(&u)), short_unit(&u));
+                let product = format!("({} × {} {})", format_qty(qty.unwrap()), format_amount(v2, Some(&u)), short_unit(&u));
+                // keeps a bracketed note from the line (not a plural marker), or the import clean-up would drop it
+                let note = size_note.replace("(s)", "").replace("(es)", "");
+                size_note = format!("{} {}", product, note.trim()).trim_end().to_string();
                 qty = Some(qty.unwrap() * v2);
                 qmax = qmax.map(|m| m * v2);
                 p.unit = Some(u);
@@ -751,10 +779,7 @@ pub fn parse_ingredient(line: &str) -> ParsedIngredient {
     let mut rest: Vec<String> = words[i..].to_vec();
     let mut lead_prep: Vec<String> = vec![];
     // Packaged goods keep their product name ("1 can diced tomatoes").
-    let packaged = matches!(
-        p.unit.as_deref(),
-        Some("can" | "tin" | "jar" | "package" | "pkg" | "packet" | "pack" | "bag" | "box" | "bottle" | "carton" | "container")
-    );
+    let packaged = p.unit.as_deref().is_some_and(is_container);
     while !rest.is_empty() && !packaged {
         let lc = rest[0].to_lowercase();
         if ADVERBS.contains(&lc.as_str()) && rest.len() > 2 {
@@ -835,9 +860,12 @@ fn amount_words(words: &[&str], line: &ParsedIngredient) -> usize {
             (p.quantity, p.quantity_max) == (line.quantity, line.quantity_max)
         })
         .unwrap_or(1);
-    // "2 x 400g tins" is read as the product: the amount stops before a lone "x", after a glued one ("2x")
-    match words[..n].iter().position(|w| w.ends_with(['x', 'X', '×'])) {
-        Some(x) if matches!(words[x], "x" | "X" | "×") => x,
+    // "2 x 400g tins" is read as the product: the amount stops before a lone "x", after a glued one ("2x").
+    // A dash with no range means the same, right after the count ("2 - 400g cans") or in its word ("1-15 oz can").
+    // Only there: a dash further along is inside brackets or the name.
+    let dash = |i: usize| line.quantity_max.is_none() && ((i == 0 && words[0].contains('-')) || (i == 1 && words[1] == "-"));
+    match (0..n).find(|&i| words[i].ends_with(['x', 'X', '×']) || dash(i)) {
+        Some(x) if matches!(words[x], "x" | "X" | "×" | "-") => x,
         Some(x) => x + 1,
         None => n,
     }
@@ -1371,6 +1399,14 @@ mod tests {
             ("2\u{3000} eggs", "2", "eggs"),
             ("2\u{2009}eggs", "2", "eggs"),
             ("1½x 400g tins", "1 1/2x", "400g tins"),
+            ("2 - 400g cans tomatoes", "2", "- 400g cans tomatoes"),
+            ("1-15 oz can beans", "1-15", "oz can beans"),
+            // a hyphenated word is not that dash
+            ("1 (half-fat) 1/2 cups milk", "1 (half-fat) 1/2", "cups milk"),
+            ("2 (low-sodium if possible) x 400g tins tomatoes", "2 (low-sodium if possible)", "x 400g tins tomatoes"),
+            // nor is a dash inside brackets
+            ("2 (14.5 - 15 oz) x 400g tins", "2 (14.5 - 15 oz)", "x 400g tins"),
+            ("1 (heaped – or more) 1/2 cups flour", "1 (heaped - or more) 1/2", "cups flour"),
             ("1 1/2 to 2 x 400g tins", "1 1/2 to 2", "x 400g tins"),
             // an "x" further along is a size, not part of the amount
             ("1 sheet 10 x 15 inch puff pastry", "1", "sheet 10 x 15 inch puff pastry"),
@@ -1378,6 +1414,80 @@ mod tests {
         ] {
             assert_eq!(display_row(line, 1.0, false, false), (Some(amount.into()), rest.into(), false), "{line}");
         }
+    }
+
+    #[test]
+    fn a_count_and_a_can_size_are_multiplied_not_a_range() {
+        for (line, quantity, unit) in [
+            ("2 - 400g cans chopped tomatoes", 800.0, "gram"),
+            ("2 – 400 g tins tomatoes", 800.0, "gram"),
+            ("2 - 400g (14oz) cans tomatoes", 800.0, "gram"),
+            ("1 - 400g can chickpeas", 400.0, "gram"),
+            ("1-15 oz can black beans", 15.0, "ounce"),
+            ("2 - 14.5 oz. cans diced tomatoes", 29.0, "ounce"),
+            ("2 — 250 ml cartons cream", 500.0, "milliliter"),
+            ("12 - 400g cans tomatoes", 4800.0, "gram"),
+        ] {
+            let p = parse_ingredient(line);
+            assert_eq!((p.quantity, p.quantity_max, p.unit.as_deref()), (Some(quantity), None, Some(unit)), "{line}");
+        }
+        // a bracketed note on the line is kept, by the "x" form too
+        for line in ["2 - 400g (14oz) cans tomatoes", "2 x 400g (14oz) tins tomatoes"] {
+            assert_eq!(parse_ingredient(line).size_note, "(2 × 400 g) (14oz)", "{line}");
+        }
+        // but not a plural marker
+        for (line, note) in [
+            ("2 x 400g can(s) tomatoes", "(2 × 400 g)"),
+            ("2 x 400g box(es) pasta", "(2 × 400 g)"),
+            ("2 x 400g can(s) (drained) tomatoes", "(2 × 400 g) (drained)"),
+        ] {
+            assert_eq!(parse_ingredient(line).size_note, note, "{line}");
+        }
+        // still ranges: no more than double, no container, not a small whole count, written with "to" or "or",
+        // or a container that is singular or plural against the count
+        for (line, low, high) in [
+            ("13 - 400g cans tomatoes", 13.0, 400.0),
+            ("0 - 5 oz bags spinach", 0.0, 5.0),
+            ("2 - 5 lb bag potatoes", 2.0, 5.0),
+            ("2 - 5 tbsp can be added", 2.0, 5.0),
+            ("1 - 5 lb bags potatoes", 1.0, 5.0),
+            ("1 or 3 lb bag potatoes", 1.0, 3.0),
+            ("1 - 9 inch box", 1.0, 9.0),
+            ("10-12 oz package frozen peas", 10.0, 12.0),
+            ("1-2 lb bag potatoes", 1.0, 2.0),
+            ("1 - 3 cups stock", 1.0, 3.0),
+            ("100 - 250g pack mushrooms", 100.0, 250.0),
+            ("1/2 - 15 oz can beans", 0.5, 15.0),
+            ("1 to 15 oz can beans", 1.0, 15.0),
+        ] {
+            let p = parse_ingredient(line);
+            assert_eq!((p.quantity, p.quantity_max), (Some(low), Some(high)), "{line}");
+        }
+    }
+
+    #[test]
+    fn tidying_a_line_keeps_what_it_says() {
+        for line in [
+            "1 to 3 lb bag potatoes",
+            "3 to 8 oz packages cream cheese",
+            "1 or 15 oz can beans",
+            "2 - 400g cans tomatoes",
+            "2-3 x 400g tins tomatoes",
+        ] {
+            let read = |s: &str| {
+                let p = parse_ingredient(s);
+                (p.quantity, p.quantity_max, p.unit)
+            };
+            let p = parse_ingredient(line);
+            let once = p.tidy();
+            assert_eq!(read(&once), read(line), "{line} -> {once}");
+            assert_eq!(parse_ingredient(&once).tidy(), once, "{line}");
+            // the import clean-up may shorten the unit afterwards
+            let short = once.replacen(&p.unit_text(), short_unit(p.unit.as_deref().unwrap()), 1);
+            assert_eq!(read(&short), read(line), "{line} -> {short}");
+        }
+        // a range written backwards is left as it was
+        assert_eq!(parse_ingredient("4 -2 cloves garlic").tidy(), "4-2 cloves garlic");
     }
 
     #[test]
