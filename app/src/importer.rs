@@ -561,6 +561,14 @@ fn num_prefix(s: &str) -> Option<f32> {
     n.parse::<f32>().ok().filter(|v| v.is_finite())
 }
 
+/// A page's energy in kcal: pages give "1200 kJ" as well as "250 calories".
+fn page_kcal(s: &str) -> Option<f32> {
+    let t = ingredients::digit_commas(s.trim());
+    let unit = t.trim_start_matches(|c: char| c.is_ascii_digit() || c == '.').trim_start().to_ascii_lowercase();
+    let kj = unit.starts_with("kj") || unit.starts_with("kilojoule");
+    num_prefix(s).map(|v| if kj { v / 4.184 } else { v })
+}
+
 pub fn extract_jsonld(doc: &Html) -> Option<Draft> {
     let sel = Selector::parse("script[type='application/ld+json']").ok()?;
     for s in doc.select(&sel) {
@@ -604,7 +612,7 @@ pub fn extract_jsonld(doc: &Html) -> Option<Draft> {
         }
         if let Some(n) = r.get("nutrition") {
             let g = |k: &str| n.get(k).and_then(|x| num_prefix(&val_text(x)));
-            let cal = g("calories");
+            let cal = n.get("calories").and_then(|x| page_kcal(&val_text(x)));
             if cal.is_some_and(|c| c > 0.0) {
                 d.nutrition = Some(Nutrients {
                     calories: cal,
@@ -1373,6 +1381,18 @@ mod tests {
         let n = d.nutrition.expect("page has nutrition");
         assert_eq!((n.calories, n.protein_g, n.fat_g, n.carbs_g), (Some(250.0), Some(10.0), Some(0.0), Some(30.0)));
         assert_eq!((n.fiber_g, n.sugar_g, n.sodium_mg), (None, None, None));
+    }
+
+    #[test]
+    fn page_energy_in_kilojoules_is_read_as_kcal() {
+        let calories = |given: &str| {
+            let nutrition = format!(r#""cookTime":"PT1H","nutrition":{{"calories":"{given}"}}"#);
+            let html = LD.replace(r#""cookTime":"PT1H""#, &nutrition);
+            extract_jsonld(&Html::parse_document(&html)).expect("recipe on the page").nutrition.and_then(|n| n.calories).map(f32::round)
+        };
+        for (given, kcal) in [("1,200 kJ", Some(287.0)), ("1130.5 kJ", Some(270.0)), ("1130kJ / 270 kcal", Some(270.0)), ("1130 Kilojoules", Some(270.0)), ("270 kcal (1130 kJ)", Some(270.0)), ("270, kJ 1130", Some(270.0)), ("1,200 calories", Some(1200.0)), ("250", Some(250.0)), ("0 kJ", None), ("n/a", None)] {
+            assert_eq!(calories(given), kcal, "{given}");
+        }
     }
 
     #[test]
