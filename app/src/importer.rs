@@ -1268,7 +1268,8 @@ pub fn tidy_recipe(r: &mut Recipe, unit_short: bool) -> Vec<String> {
         }
         let p = parse_ingredient(&l);
         let mut tidy = if p.confidence >= 0.85 || p.is_heading { p.tidy() } else { ingredients::normalize_text(ingredients::strip_bullet(&l)) };
-        if unit_short && !p.is_heading && p.confidence >= 0.85 {
+        // not on a pack line: it keeps its own words, where the first "pound" may be "pound cake"
+        if unit_short && !p.is_heading && p.confidence >= 0.85 && p.pack_size.is_none() {
             if let Some(u) = &p.unit {
                 let long = p.unit_text();
                 let short = ingredients::short_unit(u);

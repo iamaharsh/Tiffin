@@ -50,7 +50,7 @@ pub fn build_times(lib: &Library, recipes: &[(&Recipe, u32)], skip_pantry: bool,
     for &(r, times) in recipes {
         let times = times.max(1) as f64;
         for line in r.ingredient_lines() {
-            let mut p = parse_ingredient(line);
+            let mut p = parse_ingredient(line).by_the_pack();
             p.quantity = p.quantity.map(|q| q * times);
             p.quantity_max = p.quantity_max.map(|q| q * times);
             if p.is_heading || p.name.trim().is_empty() {
@@ -157,7 +157,7 @@ fn plain_amount(text: &str) -> Option<(f64, Option<String>)> {
     if t.is_empty() || t.contains('+') {
         return None;
     }
-    let p = parse_ingredient(&format!("{t} x"));
+    let p = parse_ingredient(&format!("{t} x")).by_the_pack();
     match (p.quantity, p.quantity_max) {
         (Some(q), None) if p.name == "x" => Some((q, p.unit)),
         _ => None,
@@ -201,7 +201,11 @@ pub fn add_to_list(items: &mut Vec<GroceryItem>, new: GroceryItem) -> bool {
 /// Step an amount like "2 cups" or "1-2 cloves" by ±1 (stepping down stops at 0;
 /// both ends of a range move). No number → "1" when stepping up.
 pub fn step_quantity(text: &str, delta: f64) -> String {
-    let p = parse_ingredient(&format!("{} x", text.trim()));
+    // a joined amount ("1 × 15 oz + 1 × 28 oz") steps its first part and keeps the others
+    if let Some((first, others)) = text.split_once(" + ") {
+        return format!("{} + {}", step_quantity(first, delta), others);
+    }
+    let p = parse_ingredient(&format!("{} x", text.trim())).by_the_pack();
     let rest = text.trim().splitn(2, ' ').nth(1).unwrap_or("").to_string();
     match p.quantity {
         None => if delta > 0.0 { format!("1 {}", text.trim()).trim().to_string() } else { text.to_string() },
@@ -286,7 +290,7 @@ pub fn all_aisles() -> Vec<&'static str> {
 
 /// "2 cups milk" -> (name "milk", quantity "2 cups")
 pub fn split_quick_add(text: &str) -> (String, String) {
-    let p = parse_ingredient(text);
+    let p = parse_ingredient(text).by_the_pack();
     if p.quantity.is_some() && !p.name.is_empty() {
         let mut q = p.qty_text();
         let u = p.unit_text();
@@ -320,6 +324,34 @@ mod tests {
         l[2].purchased = true;
         assert!(!add_to_list(&mut l, it("flour", "1 cup", "Bread")));
         assert_eq!(l.len(), 4);
+    }
+
+    #[test]
+    fn pack_lines_are_listed_adjusted_and_added_by_the_pack() {
+        let r = |id: u64, name: &str, ingredients: &str| Recipe { id, name: name.into(), ingredients: ingredients.into(), ..Default::default() };
+        let (a, b) = (r(1, "Chili", "2 - 15-ounce cans black beans"), r(2, "Soup", "1 x 15 oz can black beans"));
+        let lib = Library::default();
+        assert_eq!(build(&lib, &[&a, &b], false, 0).items[0].quantity, "3 × 15 oz");
+        assert_eq!(build_times(&lib, &[(&a, 2)], false, 0).items[0].quantity, "4 × 15 oz");
+        // another size isn't added in
+        let c = r(3, "Stew", "1 x 28 oz can black beans");
+        let mut two: Vec<String> = build(&lib, &[&a, &c], false, 0).items.into_iter().map(|i| i.quantity).collect();
+        two.sort();
+        assert_eq!(two, ["1 × 28 oz", "2 × 15 oz"]);
+        assert_eq!(split_quick_add("2 x 400g tins tomatoes"), ("tins tomatoes".into(), "2 × 400 g".into()));
+        assert_eq!(step_quantity("2 × 15 oz", 1.0), "3 × 15 oz");
+        assert_eq!(step_quantity("1 × 8 fl oz", -1.0), "0 × 8 fl oz");
+        assert_eq!(step_quantity("0 × 15 oz", 1.0), "1 × 15 oz");
+        let it = |q: &str| GroceryItem { name: "beans".into(), quantity: q.into(), ..Default::default() };
+        let mut l = vec![it("2 × 14 1/2 oz")];
+        add_to_list(&mut l, it("1 × 14 1/2 oz"));
+        assert_eq!(l[0].quantity, "3 × 14 1/2 oz");
+        add_to_list(&mut l, it("1 × 28 oz"));
+        assert_eq!(l[0].quantity, "3 × 14 1/2 oz + 1 × 28 oz");
+        // stepping a joined amount keeps every part
+        assert_eq!(step_quantity(&l[0].quantity, 1.0), "4 × 14 1/2 oz + 1 × 28 oz");
+        assert_eq!(step_quantity("400 grams + 2 × 400 g + 1 cup", -1.0), "399 grams + 2 × 400 g + 1 cup");
+        assert_eq!(step_quantity("2-3 × 400 g", 1.0), "3-4 × 400 g");
     }
 
     #[test]

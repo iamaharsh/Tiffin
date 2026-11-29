@@ -394,6 +394,8 @@ pub struct ParsedIngredient {
     pub name: String,
     pub prep: String,
     pub size_note: String,
+    /// Size of one pack when the line is a count and a size ("2 x 400g tins": 400). `quantity` is the total, 800.
+    pub pack_size: Option<f64>,
     pub is_heading: bool,
     pub confidence: f32,
     pub issues: Vec<String>,
@@ -423,11 +425,25 @@ impl ParsedIngredient {
             None => String::new(),
         }
     }
+    /// A pack line as a list counts it, 2 of "× 400 g" rather than 800 g, so the number of packs isn't lost.
+    /// Other lines come back unchanged.
+    pub fn by_the_pack(mut self) -> Self {
+        if let (Some(size), Some(u)) = (self.pack_size.take(), &self.unit) {
+            self.quantity = self.quantity.map(|q| q / size);
+            self.quantity_max = self.quantity_max.map(|q| q / size);
+            self.unit = Some(format!("× {} {}", format_amount(size, Some(u)), short_unit(u)));
+        }
+        self
+    }
     /// Re-assemble in tidy form: "1 1/2 cups flour, sifted".
     pub fn tidy(&self) -> String {
         if self.is_heading {
             let h = self.raw.trim().trim_end_matches(':').trim();
             return format!("{}:", h);
+        }
+        // a pack line stays as written: rewriting it as the total would lose the number of packs
+        if self.pack_size.is_some() {
+            return normalize_text(strip_bullet(&self.raw));
         }
         let mut parts = vec![];
         let q = self.qty_text();
@@ -745,10 +761,9 @@ pub fn parse_ingredient(line: &str) -> ParsedIngredient {
         let mut j = i + 1;
         if let Some(v2) = read_qty(&words, &mut j) {
             if let Some((u, n)) = match_measurement(&words, j) {
-                let product = format!("({} × {} {})", format_qty(qty.unwrap()), format_amount(v2, Some(&u)), short_unit(&u));
-                // keeps a bracketed note from the line (not a plural marker), or the import clean-up would drop it
-                let note = size_note.replace("(s)", "").replace("(es)", "");
-                size_note = format!("{} {}", product, note.trim()).trim_end().to_string();
+                // "can(s)" leaves a plural marker among the bracketed notes
+                size_note = size_note.replace("(s)", "").replace("(es)", "").trim().to_string();
+                p.pack_size = Some(v2).filter(|size| *size > 0.0);
                 qty = Some(qty.unwrap() * v2);
                 qmax = qmax.map(|m| m * v2);
                 p.unit = Some(u);
@@ -834,14 +849,16 @@ pub fn parse_ingredient(line: &str) -> ParsedIngredient {
         issues.push((0.45, "Looks like a sentence or step, not an ingredient".into()));
     }
     if let Some(q) = qty {
+        // a pack line is judged by one pack and the number of packs: two 28 oz cans are ordinary
+        let (one, packs) = p.pack_size.map_or((q, 0.0), |size| (size, q / size));
         let big = match p.unit.as_deref().and_then(measurement_kind) {
             Some('w') | Some('v') => {
                 let u = p.unit.as_deref().unwrap();
-                !(u == "gram" || u == "milliliter" || u == "milligram") && q > 50.0
+                !(u == "gram" || u == "milliliter" || u == "milligram") && one > 50.0
             }
-            _ => q > 200.0,
+            _ => one > 200.0,
         };
-        if q == 0.0 || big {
+        if q == 0.0 || big || packs > 200.0 {
             issues.push((0.3, "Quantity looks unusual".into()));
         }
     }
@@ -912,7 +929,9 @@ pub fn display_row(line: &str, scale: f64, metric: bool, us_units: bool) -> (Opt
         amount = Some(words[..n].join(" "));
         text_out = words[n..].join(" ");
     } else if let Some(q) = p.quantity {
-        let (mut qty, mut unit) = (q * scale, p.unit.clone());
+        // "2 x 400g tins": scaling changes the count; the size of a tin only converts
+        let count = p.pack_size.map(|size| q / size * scale);
+        let (mut qty, mut unit) = (p.pack_size.unwrap_or(q * scale), p.unit.clone());
         if metric {
             if let Some(u) = &p.unit {
                 match measurement_kind(u) {
@@ -937,7 +956,7 @@ pub fn display_row(line: &str, scale: f64, metric: bool, us_units: bool) -> (Opt
             unit = Some(u2);
         } else if let Some(u) = &unit {
             // Scaling re-applies the unit roll-up.
-            if measurement_kind(u).is_some() {
+            if count.is_none() && measurement_kind(u).is_some() {
                 let (q2, u2) = roll_up(qty, u.clone());
                 qty = q2;
                 unit = Some(u2);
@@ -952,8 +971,14 @@ pub fn display_row(line: &str, scale: f64, metric: bool, us_units: bool) -> (Opt
             Some(u) => if qty > 1.0 { plural_of(u) } else { u.clone() },
             None => String::new(),
         };
-        amount = Some(format_amount(qty, unit.as_deref()));
         let mut rest = String::new();
+        amount = Some(match count {
+            Some(n) => {
+                rest = format!(" × {}", format_amount(qty, unit.as_deref()));
+                format_qty(n)
+            }
+            None => format_amount(qty, unit.as_deref()),
+        });
         if !utxt.is_empty() {
             rest.push(' ');
             rest.push_str(&utxt);
@@ -1456,17 +1481,16 @@ mod tests {
             let p = parse_ingredient(line);
             assert_eq!((p.quantity, p.quantity_max, p.unit.as_deref()), (Some(quantity), None, Some(unit)), "{line}");
         }
-        // a bracketed note on the line is kept, by the "x" form too
-        for line in ["2 - 400g (14oz) cans tomatoes", "2 x 400g (14oz) tins tomatoes"] {
-            assert_eq!(parse_ingredient(line).size_note, "(2 × 400 g) (14oz)", "{line}");
-        }
-        // but not a plural marker
+        // a bracketed note on the line is kept, by the "x" form too, but not a plural marker
         for (line, note) in [
-            ("2 x 400g can(s) tomatoes", "(2 × 400 g)"),
-            ("2 x 400g box(es) pasta", "(2 × 400 g)"),
-            ("2 x 400g can(s) (drained) tomatoes", "(2 × 400 g) (drained)"),
+            ("2 - 400g (14oz) cans tomatoes", "(14oz)"),
+            ("2 x 400g (14oz) tins tomatoes", "(14oz)"),
+            ("2 x 400g can(s) tomatoes", ""),
+            ("2 x 400g box(es) pasta", ""),
+            ("2 x 400g can(s) (drained) tomatoes", "(drained)"),
         ] {
-            assert_eq!(parse_ingredient(line).size_note, note, "{line}");
+            let p = parse_ingredient(line);
+            assert_eq!((p.size_note.as_str(), p.pack_size), (note, Some(400.0)), "{line}");
         }
         // still ranges: no more than double, no container, not a small whole count, written with "to" or "or",
         // or a container that is singular or plural against the count
@@ -1536,6 +1560,34 @@ mod tests {
         ] {
             let p = parse_ingredient(line);
             assert!(p.quantity_max.is_none() && p.unit.as_deref() != Some("ounce") && p.name.contains(kept), "{line} -> {:?} {:?} {:?} {}", p.quantity, p.quantity_max, p.unit, p.name);
+        }
+    }
+
+    #[test]
+    fn a_pack_line_keeps_its_number_of_packs() {
+        let row = |line: &str, scale: f64, metric: bool, us: bool| {
+            let (amount, text, _) = display_row(line, scale, metric, us);
+            format!("{}|{text}", amount.unwrap_or_default())
+        };
+        assert_eq!(row("2 - 15-ounce cans black beans", 2.0, false, false), "4|× 15 oz cans black beans");
+        assert_eq!(row("2 x 400g (14oz) tins tomatoes, drained", 0.5, false, false), "1|× 400 g (14oz) tins tomatoes, drained");
+        // scaling doesn't roll a pack up to a bigger unit; converting does change its size
+        assert_eq!(row("2 x 16 oz tubs yogurt", 2.0, false, false), "4|× 16 oz tubs yogurt");
+        assert_eq!(row("2 x 15 oz cans beans", 1.0, true, false), "2|× 425 g cans beans");
+        assert_eq!(row("2 x 400g tins tomatoes", 3.0, false, true), "6|× 14.1 oz tins tomatoes");
+        // judged by one pack and the number of packs, not the total
+        for line in ["2 - 28-ounce cans tomatoes", "6 x 12 oz bottles beer"] {
+            assert!(!parse_ingredient(line).issues.iter().any(|i| i == "Quantity looks unusual"), "{line}");
+        }
+        for line in ["2 x 60 oz cans tomatoes", "300 x 15 oz cans tomatoes", "2 x 0g tins tomatoes"] {
+            assert!(parse_ingredient(line).issues.iter().any(|i| i == "Quantity looks unusual"), "{line}");
+        }
+        for line in ["2 - 28-ounce cans tomatoes", "1 x 1 lb pound cake", "2 x 187.5 g fillets salmon"] {
+            for short in [false, true] {
+                let mut r = crate::model::Recipe { ingredients: line.into(), ..Default::default() };
+                crate::importer::tidy_recipe(&mut r, short);
+                assert_eq!(r.ingredients, line);
+            }
         }
     }
 
