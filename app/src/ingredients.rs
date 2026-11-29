@@ -571,6 +571,14 @@ fn is_count_and_pack_size(words: &[String], count: f64, size: f64, at: usize) ->
             .is_some_and(|(u, n)| matches!(measurement_kind(&u), Some('w' | 'v')) && words.get(at + n).is_some_and(|w| agrees(w)))
 }
 
+/// "15-ounce" or "400g" as number and unit, when the unit is a weight or volume.
+fn split_size(word: &str) -> Option<(String, String)> {
+    let (number, unit) = word.split_at(word.find(|c: char| !(c.is_ascii_digit() || c == '.' || c == '/'))?);
+    let unit = unit.strip_prefix('-').unwrap_or(unit).to_string();
+    let (u, _) = match_measurement(std::slice::from_ref(&unit), 0)?;
+    (parse_number(number).is_some() && matches!(measurement_kind(&u), Some('w' | 'v'))).then(|| (number.to_string(), unit))
+}
+
 pub fn parse_ingredient(line: &str) -> ParsedIngredient {
     let raw = line.trim().to_string();
     let mut p = ParsedIngredient { raw: raw.clone(), confidence: 1.0, ..Default::default() };
@@ -701,6 +709,20 @@ pub fn parse_ingredient(line: &str) -> ParsedIngredient {
     if let Some(v) = read_qty(&words, &mut i) {
         p.tags.push((format_qty(v), TagName(Tag::Number)));
         qty = Some(v);
+        // A size joined to its unit ("15-ounce", "400g") is split only where it makes a count and a size: after
+        // "x", or after a dash under the can rule. "4 - 6-ounce fillets" and "3-4-pound roast" stay as written,
+        // since either reading is possible. In a mixed number ("14 1/2-ounce") the joined word is the second one.
+        let mixed = words.get(i + 1).is_some_and(|w| parse_number(w).is_some());
+        let at = i + 1 + usize::from(mixed);
+        if let Some((number, unit)) = words.get(at).and_then(|w| split_size(w)).filter(|(n, _)| !mixed || is_fraction(n)) {
+            let mut spaced = words.clone();
+            spaced.splice(at..=at, [number, unit]);
+            let times = words[i].eq_ignore_ascii_case("x") || words[i] == "×";
+            let mut j = i + 1;
+            if times || (words[i] == "-" && read_qty(&spaced, &mut j).is_some_and(|size| is_count_and_pack_size(&spaced, v, size, j))) {
+                words = spaced;
+            }
+        }
         // range: "1-2", "1 to 2", "1 or 2"
         if i < words.len() && (words[i] == "-" || words[i].eq_ignore_ascii_case("to") || words[i].eq_ignore_ascii_case("or")) {
             let mut j = i + 1;
@@ -1401,6 +1423,9 @@ mod tests {
             ("1½x 400g tins", "1 1/2x", "400g tins"),
             ("2 - 400g cans tomatoes", "2", "- 400g cans tomatoes"),
             ("1-15 oz can beans", "1-15", "oz can beans"),
+            ("2 - 15-ounce cans beans", "2", "- 15-ounce cans beans"),
+            ("2 x 15-ounce cans beans", "2", "x 15-ounce cans beans"),
+            ("2-400g cans tomatoes", "2-400g", "cans tomatoes"),
             // a hyphenated word is not that dash
             ("1 (half-fat) 1/2 cups milk", "1 (half-fat) 1/2", "cups milk"),
             ("2 (low-sodium if possible) x 400g tins tomatoes", "2 (low-sodium if possible)", "x 400g tins tomatoes"),
@@ -1466,6 +1491,55 @@ mod tests {
     }
 
     #[test]
+    fn a_joined_size_is_read_only_where_it_is_a_count_and_a_size() {
+        let read = |s: &str| {
+            let p = parse_ingredient(s);
+            (p.quantity, p.quantity_max, p.unit, p.name)
+        };
+        for (written, spaced) in [
+            ("2 - 15-ounce cans black beans", "2 - 15 ounce cans black beans"),
+            ("2 x 15-ounce cans black beans", "2 x 15 ounce cans black beans"),
+            ("1 1/2 x 8-ounce salmon fillets", "1 1/2 x 8 ounce salmon fillets"),
+            ("2x 14.5-oz. cans tomatoes", "2 x 14.5 oz. cans tomatoes"),
+            ("1 – 400-gram tin tomatoes", "1 - 400 gram tin tomatoes"),
+            ("2-15-ounce cans black beans", "2 - 15 ounce cans black beans"),
+            ("2-400g cans tomatoes", "2 - 400 g cans tomatoes"),
+            ("Two - 15-ounce cans black beans", "two - 15 ounce cans black beans"),
+            ("2 - 14 1/2-ounce cans diced tomatoes", "2 - 14 1/2 ounce cans diced tomatoes"),
+            ("2 x 1½-pound lobsters", "2 x 1 1/2 pound lobsters"),
+            ("2 × 400-ml cartons stock", "2 × 400 ml cartons stock"),
+            ("2 - 250-ml cartons cream", "2 - 250 ml cartons cream"),
+        ] {
+            assert_eq!(read(written), read(spaced), "{written}");
+        }
+        assert_eq!(read("2 - 15-ounce cans black beans"), (Some(30.0), None, Some("ounce".into()), "cans black beans".into()));
+        // left as written: after a dash it may be a count and a size or a range, so only the can rule reads it
+        for (line, kept) in [
+            ("2 - 6-ounce salmon fillets", "6-ounce"),
+            ("4 - 6-ounce salmon fillets", "6-ounce"),
+            ("1 - 5-pound pork shoulder", "5-pound"),
+            ("2 - 15-ounce can black beans", "15-ounce"),
+            ("2 - 4-ounce cans green chiles", "4-ounce"),
+            ("2 - 28-ounce large cans tomatoes", "28-ounce"),
+            ("2 - 1-pound pork tenderloins", "1-pound"),
+            ("3-4-pound pork shoulder", "4-pound"),
+            ("3 to 4-pound roast", "4-pound"),
+            ("1 whole chicken 3 to 4-pound", "4-pound"),
+            ("1 15-ounce can black beans", "15-ounce"),
+            ("15-ounce can tomatoes", "15-ounce"),
+            ("2 x 9-inch pie crusts", "9-inch"),
+            ("1-1/2-pound steak", "1/2-pound"),
+            ("13 - 400-gram cans tomatoes", "400-gram"),
+            ("1 - 1 1/2-pound loaf", "1/2-pound"),
+            ("1 or 2-pound bags potatoes", "2-pound"),
+            ("2 x .-oz thing", ".-oz"),
+        ] {
+            let p = parse_ingredient(line);
+            assert!(p.quantity_max.is_none() && p.unit.as_deref() != Some("ounce") && p.name.contains(kept), "{line} -> {:?} {:?} {:?} {}", p.quantity, p.quantity_max, p.unit, p.name);
+        }
+    }
+
+    #[test]
     fn tidying_a_line_keeps_what_it_says() {
         for line in [
             "1 to 3 lb bag potatoes",
@@ -1473,6 +1547,10 @@ mod tests {
             "1 or 15 oz can beans",
             "2 - 400g cans tomatoes",
             "2-3 x 400g tins tomatoes",
+            "2 - 15-ounce cans black beans",
+            "2 x 8-ounce salmon fillets",
+            "2-400g cans tomatoes",
+            "2 - 14 1/2-ounce cans tomatoes",
         ] {
             let read = |s: &str| {
                 let p = parse_ingredient(s);
