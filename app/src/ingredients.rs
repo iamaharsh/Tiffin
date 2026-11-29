@@ -937,54 +937,71 @@ pub fn display_row(line: &str, scale: f64, metric: bool, us_units: bool) -> (Opt
     } else if let Some(q) = p.quantity {
         // "2 x 400g tins": scaling changes the count; the size of a tin only converts
         let count = p.pack_size.map(|size| q / size * scale);
-        let (mut qty, mut unit) = (p.pack_size.unwrap_or(q * scale), p.unit.clone());
-        if metric {
-            if let Some(u) = &p.unit {
-                match measurement_kind(u) {
-                    Some('v') if !u.ends_with("liter") => {
-                        let ml = convert(qty, u, "milliliter").unwrap_or(qty);
-                        let (q2, u2) = roll_up(ml.round(), "milliliter".into());
-                        qty = q2;
-                        unit = Some(u2);
+        // one amount in the row's units: converted, or rolled up after scaling
+        let measured = |mut qty: f64| {
+            let mut unit = p.unit.clone();
+            if metric {
+                if let Some(u) = &p.unit {
+                    match measurement_kind(u) {
+                        Some('v') if !u.ends_with("liter") => {
+                            let ml = convert(qty, u, "milliliter").unwrap_or(qty);
+                            let (q2, u2) = roll_up(ml.round(), "milliliter".into());
+                            qty = q2;
+                            unit = Some(u2);
+                        }
+                        Some('w') if u == "ounce" || u == "pound" => {
+                            let g = convert(qty, u, "gram").unwrap_or(qty);
+                            let (q2, u2) = roll_up(g.round(), "gram".into());
+                            qty = q2;
+                            unit = Some(u2);
+                        }
+                        _ => {}
                     }
-                    Some('w') if u == "ounce" || u == "pound" => {
-                        let g = convert(qty, u, "gram").unwrap_or(qty);
-                        let (q2, u2) = roll_up(g.round(), "gram".into());
-                        qty = q2;
-                        unit = Some(u2);
-                    }
-                    _ => {}
                 }
-            }
-        } else if let Some((q2, u2)) = unit.as_deref().filter(|_| us_units).and_then(|u| to_us(qty, u)) {
-            // Convert to US units, rolled up by the usual thresholds.
-            qty = q2;
-            unit = Some(u2);
-        } else if let Some(u) = &unit {
-            // Scaling re-applies the unit roll-up.
-            if count.is_none() && measurement_kind(u).is_some() {
-                let (q2, u2) = roll_up(qty, u.clone());
+            } else if let Some((q2, u2)) = unit.as_deref().filter(|_| us_units).and_then(|u| to_us(qty, u)) {
+                // Convert to US units, rolled up by the usual thresholds.
                 qty = q2;
                 unit = Some(u2);
+            } else if let Some(u) = &unit {
+                // Scaling re-applies the unit roll-up.
+                if count.is_none() && measurement_kind(u).is_some() {
+                    let (q2, u2) = roll_up(qty, u.clone());
+                    qty = q2;
+                    unit = Some(u2);
+                }
             }
-        }
+            (qty, unit)
+        };
+        let (qty, unit) = measured(p.pack_size.unwrap_or(q * scale));
+        // "2-3 cups": the upper end takes the same steps, in the lower end's unit. On a pack line it is a count.
+        let upper = p.quantity_max.filter(|max| *max > q).map(|max| match p.pack_size {
+            Some(size) => max / size * scale,
+            None => {
+                let (m, u) = measured(max * scale);
+                u.zip(unit.as_deref()).and_then(|(from, to)| convert(m, &from, to)).unwrap_or(m)
+            }
+        });
+        let (low, high) = match count {
+            Some(n) => (format_qty(n), upper.map(format_qty)),
+            None => (format_amount(qty, unit.as_deref()), upper.map(|m| format_amount(m, unit.as_deref()))),
+        };
+        // ends that round to the same figure are shown once
+        let high = high.filter(|high| *high != low);
+        let many = qty > 1.0 || (count.is_none() && high.is_some());
         let utxt = match &unit {
             Some(u) if measurement_kind(u).is_some() => {
                 let s = short_unit(u);
                 // whole-word short names ("cup") still take a plural
-                if s == u && qty > 1.0 { plural_of(u) } else { s.to_string() }
+                if s == u && many { plural_of(u) } else { s.to_string() }
             }
-            Some(u) => if qty > 1.0 { plural_of(u) } else { u.clone() },
+            Some(u) => if many { plural_of(u) } else { u.clone() },
             None => String::new(),
         };
-        let mut rest = String::new();
-        amount = Some(match count {
-            Some(n) => {
-                rest = format!(" × {}", format_amount(qty, unit.as_deref()));
-                format_qty(n)
-            }
-            None => format_amount(qty, unit.as_deref()),
+        amount = Some(match high {
+            Some(high) => format!("{low}-{high}"),
+            None => low,
         });
+        let mut rest = if count.is_some() { format!(" × {}", format_amount(qty, unit.as_deref())) } else { String::new() };
         if !utxt.is_empty() {
             rest.push(' ');
             rest.push_str(&utxt);
@@ -1566,6 +1583,28 @@ mod tests {
         ] {
             let p = parse_ingredient(line);
             assert!(p.quantity_max.is_none() && p.unit.as_deref() != Some("ounce") && p.name.contains(kept), "{line} -> {:?} {:?} {:?} {}", p.quantity, p.quantity_max, p.unit, p.name);
+        }
+    }
+
+    #[test]
+    fn a_scaled_or_converted_range_keeps_both_ends() {
+        for (line, scale, metric, us, want) in [
+            ("2-3 cloves garlic", 2.0, false, false, "4-6|cloves garlic"),
+            ("1 to 2 cups milk", 0.5, false, false, "1/2-1|cups milk"),
+            ("200 or 300 g flour", 2.0, false, false, "400-600|g flour"),
+            // both ends in the unit the lower one rolls up to
+            ("500-800 g flour", 2.0, false, false, "1-1.6|kg flour"),
+            ("600-1200 g flour", 1.5, false, false, "900-1800|g flour"),
+            ("8-12 oz butter", 1.0, true, false, "227-340|g butter"),
+            ("250-500 ml stock", 1.0, false, true, "1.06-2.11|cups stock"),
+            ("2-3 x 400g tins tomatoes", 2.0, false, false, "4-6|× 400 g tins tomatoes"),
+            // an "upper end" below the lower one is not a range
+            ("13 -3 eggs", 2.0, false, false, "26|eggs"),
+            // ends that round to the same figure are shown once
+            ("1/8 to 1/4 tsp salt", 1.0, true, false, "1|ml salt"),
+        ] {
+            let (amount, text, _) = display_row(line, scale, metric, us);
+            assert_eq!(format!("{}|{text}", amount.unwrap_or_default()), want, "{line}");
         }
     }
 

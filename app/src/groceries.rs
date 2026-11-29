@@ -16,6 +16,8 @@ struct Acc {
     name: String,
     note: String,
     qty: Option<f64>,
+    /// How far the upper end of a range ("2-3") is above `qty`; 0 for a single amount.
+    spread: f64,
     unit: Option<String>,
     extra: Vec<String>,
     recipes: Vec<String>,
@@ -71,6 +73,8 @@ pub fn build_times(lib: &Library, recipes: &[(&Recipe, u32)], skip_pantry: bool,
                     continue;
                 }
             }
+            // never below 0: the parser can read an "upper end" under the lower one ("13 -3")
+            let spread = p.quantity_max.zip(p.quantity).map_or(0.0, |(max, min)| (max - min).max(0.0));
             let key = ingredients::match_key(&p.name);
             let kind = p.unit.as_deref().and_then(measurement_kind);
             let acc = accs.iter_mut().find(|a| {
@@ -87,11 +91,17 @@ pub fn build_times(lib: &Library, recipes: &[(&Recipe, u32)], skip_pantry: bool,
                         (Some(q0), Some(q1), Some(u0), Some(u1)) => {
                             let add = if u0 == u1 { Some(q1) } else { convert(q1, u1, u0) };
                             match add {
-                                Some(v) => a.qty = Some(q0 + v),
+                                Some(v) => {
+                                    a.spread += if u0 == u1 { spread } else { convert(spread, u1, u0).unwrap_or(0.0) };
+                                    a.qty = Some(q0 + v);
+                                }
                                 None => a.extra.push(p.qty_text() + " " + &p.unit_text()),
                             }
                         }
-                        (Some(q0), Some(q1), None, None) => a.qty = Some(q0 + q1),
+                        (Some(q0), Some(q1), None, None) => {
+                            a.qty = Some(q0 + q1);
+                            a.spread += spread;
+                        }
                         _ => {
                             let t = line.to_string();
                             if !a.extra.contains(&t) {
@@ -108,6 +118,7 @@ pub fn build_times(lib: &Library, recipes: &[(&Recipe, u32)], skip_pantry: bool,
                     name: p.name.clone(),
                     note: p.prep.clone(),
                     qty: p.quantity,
+                    spread,
                     unit: p.unit.clone(),
                     extra: vec![],
                     recipes: vec![r.name.clone()],
@@ -116,7 +127,7 @@ pub fn build_times(lib: &Library, recipes: &[(&Recipe, u32)], skip_pantry: bool,
         }
     }
     for a in accs {
-        let mut qty = amount_text(a.qty, a.unit.as_ref());
+        let mut qty = amount_text(a.qty, a.spread, a.unit.as_ref());
         if !a.extra.is_empty() {
             if !qty.is_empty() {
                 qty.push_str(" + ");
@@ -137,15 +148,22 @@ pub fn build_times(lib: &Library, recipes: &[(&Recipe, u32)], skip_pantry: bool,
     rep
 }
 
-/// "1.5 cup" → "1 ½ cups"; measured amounts roll up to a bigger unit when they get large.
-fn amount_text(qty: Option<f64>, unit: Option<&String>) -> String {
+/// "1.5 cup" → "1 ½ cups"; measured amounts roll up to a bigger unit when they get large. A range ("2-3")
+/// has `spread` above 0, and both ends are written in the unit the lower one rolls up to.
+fn amount_text(qty: Option<f64>, spread: f64, unit: Option<&String>) -> String {
     match (qty, unit) {
         (Some(q), Some(u)) => {
-            let (q, u) = if measurement_kind(u).is_some() { roll_up(q, u.clone()) } else { (q, u.clone()) };
-            let unit_canon = u.clone();
-            let unit = if q > 1.0 { ingredients::plural_of(&u) } else { u };
-            format!("{} {}", crate::ingredients::format_amount(q, Some(&unit_canon)), unit)
+            let (low, to) = if measurement_kind(u).is_some() { roll_up(q, u.clone()) } else { (q, u.clone()) };
+            let number = |n: f64| crate::ingredients::format_amount(n, Some(&to));
+            // ends that round to the same figure are written once
+            let high = (spread > 0.0).then(|| number(convert(q + spread, u, &to).unwrap_or(q + spread))).filter(|high| *high != number(low));
+            let unit = if low > 1.0 || high.is_some() { ingredients::plural_of(&to) } else { to.clone() };
+            match high {
+                Some(high) => format!("{}-{high} {unit}", number(low)),
+                None => format!("{} {unit}", number(low)),
+            }
         }
+        (Some(q), None) if spread > 0.0 && format_qty(q + spread) != format_qty(q) => format!("{}-{}", format_qty(q), format_qty(q + spread)),
         (Some(q), None) => format_qty(q),
         _ => String::new(),
     }
@@ -175,8 +193,8 @@ pub fn add_to_list(items: &mut Vec<GroceryItem>, new: GroceryItem) -> bool {
     };
     let summed = match (plain_amount(&old.quantity), plain_amount(&new.quantity)) {
         (Some((q0, u0)), Some((q1, u1))) => match (&u0, &u1) {
-            (None, None) => Some(amount_text(Some(q0 + q1), None)),
-            (Some(a), Some(b)) => (if a == b { Some(q1) } else { convert(q1, b, a) }).map(|v| amount_text(Some(q0 + v), Some(a))),
+            (None, None) => Some(amount_text(Some(q0 + q1), 0.0, None)),
+            (Some(a), Some(b)) => (if a == b { Some(q1) } else { convert(q1, b, a) }).map(|v| amount_text(Some(q0 + v), 0.0, Some(a))),
             _ => None,
         },
         _ => None,
@@ -211,8 +229,9 @@ pub fn step_quantity(text: &str, delta: f64) -> String {
         Some(q) => {
             let q2 = (q + delta).max(0.0);
             let mut s = format_qty(q2);
-            if let Some(m) = p.quantity_max {
-                s = format!("{}-{}", s, format_qty((m + delta).max(0.0)));
+            // a range stepped down to nothing is one zero, not "0-0"
+            if let Some(m) = p.quantity_max.map(|m| (m + delta).max(0.0)).filter(|m| *m > 0.0) {
+                s = format!("{s}-{}", format_qty(m));
             }
             let unit_part = match &p.unit {
                 Some(u) => {
@@ -353,6 +372,33 @@ mod tests {
         assert_eq!(step_quantity(&l[0].quantity, 1.0), "4 × 14 1/2 oz + 1 × 28 oz");
         assert_eq!(step_quantity("400 grams + 2 × 400 g + 1 cup", -1.0), "399 grams + 2 × 400 g + 1 cup");
         assert_eq!(step_quantity("2-3 × 400 g", 1.0), "3-4 × 400 g");
+    }
+
+    #[test]
+    fn a_range_keeps_both_ends_on_the_list() {
+        for (lines, times, want) in [
+            ("2-3 cloves garlic", 1, "2-3 cloves"),
+            ("2 to 3 eggs", 3, "6-9"),
+            // single amounts count for both ends
+            ("2-3 eggs\n2 eggs", 1, "4-5"),
+            ("1 cup milk\n2-3 cups milk", 1, "3-4 cups"),
+            ("1 cup milk\n4-8 tbsp milk", 1, "1 1/4-1 1/2 cups"),
+            ("500-800 g flour\n500 g flour", 1, "1-1.3 kilograms"),
+            ("2-3 x 400g tins tomatoes", 2, "4-6 × 400 g"),
+            ("13 -3 eggs\n2-3 eggs", 1, "15-16"),
+        ] {
+            let r = Recipe { name: "R".into(), ingredients: lines.into(), ..Default::default() };
+            assert_eq!(build_times(&Library::default(), &[(&r, times)], false, 0).items[0].quantity, want, "{lines}");
+        }
+        // ends that round to the same figure are written once
+        let r = Recipe { name: "R".into(), ingredients: "1 l stock\n1/2-1 tsp stock".into(), ..Default::default() };
+        assert_eq!(build_times(&Library::default(), &[(&r, 1)], false, 0).items[0].quantity, "1 liters");
+        let r = Recipe { name: "R".into(), ingredients: "1-1.0005 eggs".into(), ..Default::default() };
+        assert_eq!(build_times(&Library::default(), &[(&r, 1)], false, 0).items[0].quantity, "1");
+        // stepping a range down to nothing leaves one zero, not "0-0"
+        assert_eq!(step_quantity("1/2-1 cups", -1.0), "0 cups");
+        assert_eq!(step_quantity("1/2-1", -1.0), "0");
+        assert_eq!(step_quantity("1/2-2 cups", -1.0), "0-1 cups");
     }
 
     #[test]
