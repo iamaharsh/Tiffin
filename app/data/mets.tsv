@@ -4,7 +4,7 @@
 # Retrieved: 2026-11-19
 # SHA-256 of the PDF: 5319ed1ff07a1e005173b7fa0f9c5c32ae6369d70e788ac8ff99f475b81bffa8
 # Rows: 1,111 of 1,114 stated. Not placed: the remaining codes do not appear in the PDF text.
-# Permission to embed: asked of the maintainers, reply pending; must be settled before any public release (STATE.md). Until then public release snapshots ship the stand-in from build_mets.py --stand-in instead of these rows.
+# Permission to embed: no written permission from the maintainers has been received; Tiffin's owner decided on 2026-11-29 to ship the table with credit. pacompendium.com says the Compendium is free to use commercially, with MET values unchanged, activities not combined and the Compendium cited; it says nothing about redistributing the table. This file is not covered by Tiffin's MIT licence.
 id	code	heading	met	description	shown
 01003	01003	Bicycling	14.0	Bicycling, mountain, uphill, vigorous	search
 01004	01004	Bicycling	16.0	Bicycling, mountain, competitive racing	search

@@ -1,5 +1,5 @@
 # tiffin-helper as one small image. Build it from the repository root of a release snapshot
-# (it compiles app/ too, and only the snapshot carries the redistributable MET stand-in):
+# (it compiles app/ too):
 #   docker build -f helper/Dockerfile -t tiffin-helper .
 FROM rust:1-slim-bookworm AS build
 # native-tls uses the system OpenSSL on Linux

@@ -14,7 +14,7 @@ jobs:
       contents: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-      - name: Only the MET stand-in ships
+      - name: The full MET table ships
         run: python3 -I app/tools/build_mets.py --check-release app/data/mets.tsv
       - name: Helper image builds
         run: docker build -f helper/Dockerfile -t tiffin-helper .
@@ -26,7 +26,7 @@ jobs:
       contents: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-      - name: Only the MET stand-in ships
+      - name: The full MET table ships
         run: python3 -I app/tools/build_mets.py --check-release app/data/mets.tsv
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
         with:
@@ -132,8 +132,8 @@ jobs:
         run: npm run check:ui
         working-directory: desktop
 
-      # The Compendium maintainers' permission to embed the full MET table is pending (IN-06): only the stand-in may ship.
-      - name: Only the MET stand-in ships
+      # The owner ships the full MET table with credit, without written permission (2026-11-29); see app/data/mets.tsv.
+      - name: The full MET table ships
         run: python -I app/tools/build_mets.py --check-release app/data/mets.tsv
 
       - name: Tests gate the release

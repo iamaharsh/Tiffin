@@ -134,7 +134,7 @@ pub fn log(j: &mut Journal, day: &str, r: &ActivityRef, minutes: f64, kcal_overr
     log_in(table(), j, day, r, minutes, kcal_override, now)
 }
 
-/// [`log`] against a given table, so the public stand-in (no rows) is testable beside the full one.
+/// [`log`] against a given table, so a stand-in (no rows) is testable beside the full one.
 fn log_in(table: &[Met], j: &mut Journal, day: &str, r: &ActivityRef, minutes: f64, kcal_override: Option<f64>, now: u64) -> Result<String, String> {
     let d = Day::parse(day)?;
     check_minutes(minutes)?;
@@ -220,8 +220,8 @@ pub fn delete_activity(j: &mut Journal, uid: &str) -> Result<String, String> {
 
 /// The 2024 Adult Compendium table 04-09 builds (`app/tools/build_mets.py`).
 const MET_TABLE: &str = include_str!("../../data/mets.tsv");
-/// The first words of the line a header-only stand-in carries. The public release snapshot compiles the stand-in until the
-/// maintainers allow the rows to ship (RESEARCH Open Question 1), so an empty table is a normal case, not an error.
+/// The first words of the line a header-only stand-in carries. `build_mets.py --stand-in` writes one to leave the rows
+/// out of a build, so an empty table is a normal case, not an error.
 /// The About screen's credits and the tests tell the two apart.
 const STAND_IN: &str = "# Stand-in:";
 
@@ -521,7 +521,7 @@ mod tests {
         let _ = fs::remove_dir_all(&d);
     }
 
-    // ---- the compiled-in table, the picker and the public stand-in ----
+    // ---- the compiled-in table, the picker and the stand-in ----
 
     /// A few rows in the file's own shape: a repeated heading, a value printed "8.00", and a hidden row.
     const SAMPLE: &str = "# 2024 Adult Compendium sample\n# Rows: 6\nid\tcode\theading\tmet\tdescription\tshown\n\
@@ -532,8 +532,8 @@ mod tests {
 12040\t12040\tRunning\t6.0\tJogging in place\tsearch\n\
 07010\t07010\tInactivity\t1.0\tLying quietly and watching television\thidden\n";
 
-    /// The header-only file the public release snapshot compiles (build_mets.py --stand-in).
-    const STAND_IN_TEXT: &str = "# 2024 Adult Compendium of Physical Activities, Herrmann SD et al.\n# MET values unaltered; activities are not combined.\n# Permission to embed: asked of the maintainers, reply pending.\n# Stand-in: the cited Compendium rows are left out of public builds until the maintainers reply. Custom activities still work.\nid\tcode\theading\tmet\tdescription\tshown\n";
+    /// A header-only file (build_mets.py --stand-in).
+    const STAND_IN_TEXT: &str = "# 2024 Adult Compendium of Physical Activities, Herrmann SD et al.\n# MET values unaltered; activities are not combined.\n# Permission to embed: no written permission received.\n# Stand-in: the cited Compendium rows are left out of this build. Custom activities still work.\nid\tcode\theading\tmet\tdescription\tshown\n";
 
     fn ids(rows: &[ActivityRow]) -> Vec<String> {
         rows.iter()
@@ -565,7 +565,7 @@ mod tests {
         // the file compiled into this build
         let t = table();
         if !full_table() {
-            assert!(t.is_empty(), "the public stand-in compiles with no rows (RESEARCH Open Question 1)");
+            assert!(t.is_empty(), "a stand-in compiles with no rows");
             return;
         }
         assert_eq!(t.len(), 1111);

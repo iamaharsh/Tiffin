@@ -67,3 +67,7 @@ Command-line flags (after `--` when started through `tauri dev`; directly on the
 
 USDA FoodData Central (public domain), Health Canada Canadian Nutrient File (Open Government Licence - Canada),
 Open Food Facts (ODbL, online lookups), Barlow font (OFL).
+
+Exercise MET values (`app/data/mets.tsv`) are from the 2024 Adult Compendium of Physical Activities
+(Herrmann SD, Willis EA, Ainsworth BE, et al., J Sport Health Sci 2024;13(1):6-12, pacompendium.com).
+That table is not covered by Tiffin's MIT licence.
