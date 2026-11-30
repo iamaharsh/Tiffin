@@ -21,6 +21,8 @@ struct Acc {
     unit: Option<String>,
     extra: Vec<String>,
     recipes: Vec<String>,
+    /// The line that started this item, kept on show if it had no amount and a later one does.
+    first: String,
 }
 
 fn pantry_has(lib: &Library, name: &str, today: i32) -> Option<String> {
@@ -102,6 +104,15 @@ pub fn build_times(lib: &Library, recipes: &[(&Recipe, u32)], skip_pantry: bool,
                             a.qty = Some(q0 + q1);
                             a.spread += spread;
                         }
+                        // no amount so far ("eggs"): count from this line, and keep the first one on show
+                        (None, Some(_), _, _) => {
+                            a.qty = p.quantity;
+                            a.spread = spread;
+                            a.unit = p.unit.clone();
+                            if !a.extra.contains(&a.first) {
+                                a.extra.push(a.first.clone());
+                            }
+                        }
                         _ => {
                             let t = line.to_string();
                             if !a.extra.contains(&t) {
@@ -122,6 +133,7 @@ pub fn build_times(lib: &Library, recipes: &[(&Recipe, u32)], skip_pantry: bool,
                     unit: p.unit.clone(),
                     extra: vec![],
                     recipes: vec![r.name.clone()],
+                    first: line.to_string(),
                 }),
             }
         }
@@ -399,6 +411,24 @@ mod tests {
         assert_eq!(step_quantity("1/2-1 cups", -1.0), "0 cups");
         assert_eq!(step_quantity("1/2-1", -1.0), "0");
         assert_eq!(step_quantity("1/2-2 cups", -1.0), "0-1 cups");
+    }
+
+    #[test]
+    fn amounts_are_summed_whichever_line_comes_first() {
+        let list = |lines: &str, times: u32| {
+            let r = Recipe { name: "R".into(), ingredients: lines.into(), ..Default::default() };
+            build_times(&Library::default(), &[(&r, times)], false, 0).items.into_iter().map(|i| i.quantity).collect::<Vec<_>>()
+        };
+        assert_eq!(list("eggs\n2 eggs\n2 eggs", 3), ["12 + eggs"]);
+        assert_eq!(list("2 eggs\neggs\n2 eggs", 3), ["12 + eggs"]);
+        assert_eq!(list("eggs\n2-3 eggs", 2), ["4-6 + eggs"]);
+        assert_eq!(list("eggs\neggs\n2 eggs", 1), ["2 + eggs"]);
+        // the unit comes from the first line that has an amount
+        assert_eq!(list("cups flour\n2 tbsp flour", 1), ["2 tablespoons + cups flour"]);
+        // across recipes, each with its own count
+        let r = |id: u64, ingredients: &str| Recipe { id, name: format!("R{id}"), ingredients: ingredients.into(), ..Default::default() };
+        let (a, b) = (r(1, "eggs"), r(2, "2 eggs"));
+        assert_eq!(build_times(&Library::default(), &[(&a, 5), (&b, 4)], false, 0).items[0].quantity, "8 + eggs");
     }
 
     #[test]
