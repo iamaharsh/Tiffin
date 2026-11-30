@@ -20,7 +20,8 @@ use crate::model::{now_secs, Library, MyFood, Nutrients, Recipe};
 /// Bump when the database or matching changes enough that saved estimates should be redone.
 /// 3: food table rebuilt from Canadian Nutrient File 2026 and Foundation Foods 2026-04.
 /// 4: recipe totals keep a value an ingredient does not report unknown (02-08).
-pub const ESTIMATOR_VERSION: u32 = 4;
+/// 5: a food in a liquid is no longer counted as the liquid; mixed numbers and two-unit amounts read right.
+pub const ESTIMATOR_VERSION: u32 = 5;
 
 #[allow(dead_code)]
 pub struct DbFood {
@@ -711,9 +712,180 @@ fn my_food_match(mine: &[MyFood], line_key: &str) -> Option<usize> {
     best.map(|b| b.0)
 }
 
+/// What a food can sit in.
+const LIQUIDS: &[&str] = &["water", "oil", "brine", "juice", "syrup", "sauce", "broth", "stock", "vinegar", "milk", "puree", "marinade", "gravy", "wine", "liquid", "jelly", "adobo"];
+
+/// Packed foods that need a particular entry: (words of the food, what it is packed in, entry). First wins.
+const PACKED_IN: &[(&str, &[&str], &str)] = &[
+    ("white tuna", &["oil"], "Fish, tuna, white, canned in oil, drained solids"),
+    ("white tuna", &["water", "brine"], "Fish, tuna, white, canned in water, drained solids"),
+    ("tuna", &["oil"], "Fish, tuna, light, canned in oil, drained solids"),
+    ("salmon", &["water", "brine", "oil"], "Fish, salmon, pink, canned, drained solids"),
+    ("sardine", &["sauce"], "Fish, sardine, Pacific, canned in tomato sauce, drained solids with bone"),
+    ("sardine", &["water", "brine", "oil"], "Fish, sardine, Atlantic, canned in oil, drained solids with bone"),
+    ("clam", &["water", "brine", "juice", "oil"], "Mollusks, clam, mixed species, canned, drained solids"),
+    ("sun dried tomato", &["oil"], "Tomatoes, sun-dried, packed in oil, drained"),
+    ("sundried tomato", &["oil"], "Tomatoes, sun-dried, packed in oil, drained"),
+    ("pineapple", &["juice"], "Pineapple, canned, juice pack, drained"),
+    ("jalapeno pepper", &["water", "brine", "vinegar"], "Peppers, jalapeno, canned, solids and liquids"),
+    ("chipotle", &["adobo", "sauce"], "Peppers, hot chili, red, canned, excluding seeds, solids and liquids"),
+    ("chipotle pepper", &["adobo", "sauce"], "Peppers, hot chili, red, canned, excluding seeds, solids and liquids"),
+    ("chipotle chile", &["adobo", "sauce"], "Peppers, hot chili, red, canned, excluding seeds, solids and liquids"),
+    ("chipotle chili", &["adobo", "sauce"], "Peppers, hot chili, red, canned, excluding seeds, solids and liquids"),
+    ("pepper", &["water", "brine", "oil", "vinegar", "sauce"], "Peppers, sweet, red, canned, solids and liquids"),
+];
+
+/// "tuna in olive oil", "lentils soaked in water": the food, the liquid, and whether the food was only packed in it
+/// (not soaked, cooked or warmed, no amount of liquid given).
+fn food_in_liquid(name: &str) -> Option<(String, &'static str, bool)> {
+    let lc = name.to_lowercase();
+    let w: Vec<&str> = lc.split_whitespace().collect();
+    let i = (1..w.len()).find(|&i| w[i] == "in" && w[i - 1] != "bone")?;
+    // "cut in half for juice" is not a food in juice
+    let after: Vec<&str> = w[i + 1..].iter().take(4).copied().take_while(|x| !["for", "with", "plus", "to", "and", "or", "then"].contains(x)).collect();
+    // the last liquid word names it: "red wine vinegar" is vinegar
+    let liquid = after.iter().rev().find_map(|x| {
+        let s = ingredients::singular(x.trim_matches(|c: char| !c.is_alphabetic()));
+        LIQUIDS.iter().find(|l| **l == s).copied()
+    })?;
+    let mut packed = !after.iter().any(|x| x.contains(|c: char| c.is_numeric()) || ["hot", "warm", "lukewarm", "boiling"].contains(x));
+    // "rice soaked for 30 minutes in water"
+    let mut end = w[..i].iter().position(|x| *x == "for").filter(|&k| k > 0).unwrap_or(i);
+    packed &= !w[end..i].iter().any(|x| x.contains(|c: char| c.is_numeric()));
+    while end > 0 {
+        let x = w[end - 1];
+        if COOKED.contains(&x) || ["soaked", "dissolved", "mixed", "marinated", "poached", "beaten", "whisked", "steeped", "infused", "bloomed", "rehydrated", "dipped", "overnight"].contains(&x) {
+            packed = false;
+        } else if !["packed", "canned", "tinned", "jarred", "bottled", "preserved", "pickled", "stored", "drained", "lightly", "gently", "briefly", "deep", "shallow", "pan", "stir"].contains(&x) {
+            break;
+        }
+        end -= 1;
+    }
+    // "juice from tuna in water" is the juice
+    (end > 0 && !w[..end].contains(&"from")).then(|| (w[..end].join(" "), liquid, packed))
+}
+
+/// A database food that is itself a liquid.
+fn is_a_liquid(food: &str) -> bool {
+    let lc = food.to_lowercase();
+    let first = lc.split(',').next().unwrap_or("");
+    lc.starts_with("tomato products, canned, sauce")
+        || lc.starts_with("tomato, puree")
+        // "Pulled pork in barbecue sauce" is the pork
+        || !first.contains(" in ") && first.split_whitespace().any(|w| ["water", "beverage", "beverages", "oil", "juice", "syrup", "syrups", "toppings", "sauce", "soup", "gravy", "milk", "vinegar"].contains(&w))
+}
+
+/// The match for "<food> in <liquid>". The whole name's match stands unless it is the liquid ("tuna in olive oil" finds
+/// the oil); where it found nothing, only a hand-checked match is added.
+fn match_in_liquid(p: &ParsedIngredient, line: &str, (food, liquid, packed): (String, &str, bool), whole: Option<usize>) -> Option<usize> {
+    // "walnuts in syrup" really is the nut topping
+    let nuts = keyw(&food).last().is_some_and(|w| ["nut", "walnut", "pecan", "almond", "hazelnut"].contains(&w.as_str()));
+    if whole.is_some_and(|i| !is_a_liquid(db().foods[i].name) || nuts && db().foods[i].name == "Toppings, nuts in syrup") {
+        return whole;
+    }
+    // the first choice, without its shape ("pineapple rings", "pear slices")
+    let mut words = keyw(&first_choice(&food, line_state(line)));
+    while words.len() > 1 && words.last().is_some_and(|w| ["ring", "segment", "slice", "chunk", "piece", "half", "wedge", "spear", "cube", "strip"].contains(&w.as_str())) {
+        words.pop();
+    }
+    let key = words.join(" ");
+    // neither the words from "in" on ("chicken in broth" is not "chicken broth") nor those of the other choices
+    // ("white or brown sugar") may pick the food; "cooked" before "in" stays
+    let tail: Vec<String> = keyw(&p.name).into_iter().skip_while(|w| w != "in").collect();
+    let others: Vec<String> = food.split(" or ").skip(1).flat_map(keyw).collect();
+    let mut scope: Vec<String> = keyw(line).into_iter().filter(|w| !(tail.contains(w) || others.contains(w)) || words.contains(w)).collect();
+    let any_of = |list: &[String], these: &[&str]| list.iter().any(|w| these.contains(&w.as_str()));
+    // fried in oil, or cooked in a measured liquid: the amount is of the food before cooking
+    if liquid == "oil" || tail.iter().any(|w| w.chars().any(|c| c.is_numeric())) {
+        scope.retain(|w| words.contains(w) || !COOKED.contains(&w.as_str()));
+    }
+    // a fresh cut in a liquid is being cooked, not sold in it
+    let packed = packed && !any_of(&scope, &["fresh", "steak", "fillet", "filet"]);
+    let tinned = any_of(&scope, &["can", "canned", "tin", "tinned"]) || packed && any_of(&scope, &["jar", "drained"]);
+    // "peppers" are the vegetable unless the words say spice, though the table files the word under black pepper
+    let spice = any_of(&words, &["black", "white", "flake", "ground", "powder", "cayenne", "crushed", "peppercorn"]);
+    let names = |food: &str| keyw(food).iter().all(|w| words.contains(w));
+    // "chipotle chicken" is not chipotles: a table row's last word is the food's
+    let is_the = |food: &str| names(food) && keyw(food).last() == words.last();
+    if packed {
+        if let Some(i) = PACKED_IN.iter().find(|(f, l, _)| l.contains(&liquid) && is_the(f) && !(spice && f.ends_with("pepper"))).and_then(|x| find_db_by_name(x.2)) {
+            return Some(i);
+        }
+    }
+    // tinned food, or a food with a canned entry that sits in a liquid, is the canned one
+    if line_state(line) == State::Any && (tinned || packed && ALIASES.iter().any(|(a, st, _)| *st == "canned" && names(a))) {
+        scope.push("canned".into());
+    }
+    let alone = scope.join(" ");
+    let state = line_state(&alone);
+    let not_the_spice = |i: &usize| spice || db().foods[*i].name != "Spices, pepper, black";
+    // a liquid is no answer, unless the food is one ("oyster sauce mixed in water", not "oil cured olives")
+    let usable = |i: &usize| not_the_spice(i) && (!is_a_liquid(db().foods[*i].name) || words.last().is_some_and(|w| LIQUIDS.contains(&w.as_str())));
+    let food_itself = |i: &usize| usable(i) && (scope.iter().any(|w| w == "dried") || !db().foods[*i].tokens.iter().any(|t| t == "dried"));
+    let found = || {
+        let by_hand = alias_match(&key, &scope, state).filter(usable);
+        if by_hand.is_some() || whole.is_none() {
+            return by_hand;
+        }
+        // "peaches in water": an entry canned in that liquid
+        if packed && state != State::Dry && ["water", "brine", "juice", "syrup", "oil"].contains(&liquid) {
+            let canned_in = |i: &usize| food_itself(i) && ["canned", liquid].iter().all(|t| db().foods[*i].tokens.iter().any(|x| x == t));
+            if let Some(i) = search(&format!("{liquid} {key}"), &keyw(line), State::Canned).filter(canned_in) {
+                return Some(i);
+            }
+        }
+        // else whatever the food would match on its own
+        let food_only = ParsedIngredient { name: key.clone(), prep: String::new(), ..p.clone() };
+        match match_whole_name(&[], &food_only, &alone) {
+            Some(Matched::Db(i)) if food_itself(&i) => Some(i),
+            _ => None,
+        }
+    };
+    // a pulse or grain out of a tin is not the dry one, which has about three times the calories
+    let dry = |i: usize| {
+        let f = &db().foods[i];
+        tinned && f.nutrients().calories.is_some_and(|c| c > 250.0) && f.tokens.iter().any(|t| RAW.contains(&t.as_str())) && !f.name.starts_with("Nuts") && !f.name.starts_with("Seeds")
+    };
+    match found() {
+        // "green lentils" has only a dry entry: take plain "lentils" from a tin
+        Some(i) if dry(i) => {
+            let last = words.last()?;
+            let plain = [last.clone(), "canned".into()];
+            alias_match(last, &plain, State::Canned).or_else(|| search(last, &plain, State::Canned)).filter(|i| !dry(*i) && food_itself(i))
+        }
+        other => other,
+    }
+}
+
 /// Pick the food for an ingredient line. A `Matched::Mine` index points into `mine`, the My Foods list searched, so the
 /// caller passes the copy it will index (the shared list can change between two reads of it).
 pub fn match_line(mine: &[MyFood], p: &ParsedIngredient, line: &str) -> Option<Matched> {
+    let whole = match_whole_name(mine, p, line);
+    let found = match &whole {
+        Some(Matched::Mine(_)) => return whole,
+        Some(Matched::Db(i)) => Some(*i),
+        None => None,
+    };
+    match food_in_liquid(&p.name) {
+        Some(inside) => match_in_liquid(p, line, inside, found).map(Matched::Db),
+        None => whole,
+    }
+}
+
+/// "skim or lactose-free milk" is skim milk; "chickpeas or white beans" is chickpeas.
+fn first_choice(name: &str, state: State) -> String {
+    let mut opts = name.split(" or ");
+    let first = opts.next().unwrap_or(name).trim().to_string();
+    match opts.next() {
+        Some(second) if second.trim().contains(' ') && alias_match(&ingredients::match_key(&first), &[], state).is_none() => {
+            format!("{} {}", first, second.split_whitespace().last().unwrap_or(""))
+        }
+        _ => first,
+    }
+}
+
+/// The match taking the name as written.
+fn match_whole_name(mine: &[MyFood], p: &ParsedIngredient, line: &str) -> Option<Matched> {
     let line_key = ingredients::match_key(line);
     if let Some(i) = my_food_match(mine, &line_key) {
         return Some(Matched::Mine(i));
@@ -722,15 +894,8 @@ pub fn match_line(mine: &[MyFood], p: &ParsedIngredient, line: &str) -> Option<M
     let lk: Vec<String> = keyw(line);
     // "water or unsweetened almond milk": the first choice is what's counted;
     // "skim or lactose-free milk" / "green or brown lentils": the first word goes with the food
-    let mut opts = p.name.split(" or ");
-    let first = opts.next().unwrap_or(&p.name).trim().to_string();
     let others: Vec<String> = p.name.split(" or ").skip(1).flat_map(keyw).collect();
-    let name = match opts.next() {
-        Some(second) if second.trim().contains(' ') && alias_match(&ingredients::match_key(&first), &[], state).is_none() => {
-            format!("{} {}", first, second.split_whitespace().last().unwrap_or(""))
-        }
-        _ => first,
-    };
+    let name = first_choice(&p.name, state);
     let name_key = ingredients::match_key(&name);
     // words that only belong to the other choices don't count ("lactose free" in "skim or lactose-free milk")
     let lk: Vec<String> = lk.into_iter().filter(|w| !others.contains(w) || name_key.split(' ').any(|n| n == w)).collect();
@@ -940,6 +1105,20 @@ fn small_amount(line: &str) -> bool {
     ["to taste", "garnish", "topping", "pinch", "for serving", "optional", "dash"].iter().any(|w| lc.contains(w))
 }
 
+/// Salt is what the line adds ("sea salt", "salt and pepper"), not a word about another food ("unsalted butter", "salt pork").
+fn adds_salt(name: &str) -> bool {
+    let lc = name.to_lowercase().replace("w/o", "without").replace(['&', '/', '+'], " and ");
+    let words: Vec<&str> = lc.split(|c: char| !c.is_alphabetic()).filter(|w| !w.is_empty()).collect();
+    words.split(|w| matches!(*w, "and" | "or" | "for" | "to" | "plus" | "with" | "divided" | "crushed" | "preferably")).any(|part| match part {
+        [.., "low" | "reduced", "salt" | "salts"] => false,
+        [.., "salt" | "salts"] | [.., "salt", "flakes" | "crystals"] => !part.iter().any(|w| matches!(*w, "no" | "without" | "in")),
+        // salted water, but not a food kept in it ("tuna in salt water")
+        [.., "salt" | "salted", "water"] | [.., "salt" | "salted", _, "water"] => !part.contains(&"in"),
+        ["salting"] => true,
+        _ => false,
+    })
+}
+
 /// The estimate against the shared My Foods (`set_my_foods`), read once.
 pub fn calculate(r: &Recipe) -> NutritionResult {
     calculate_with(&MY_FOODS.read().map(|m| m.clone()).unwrap_or_default(), r)
@@ -987,7 +1166,12 @@ pub fn calculate_with(mine: &[MyFood], r: &Recipe) -> NutritionResult {
                 res.counted += 1;
             }
             None => {
-                if small_amount(line) || p.quantity.is_none() && (line.to_lowercase().contains("spray") || line.to_lowercase().contains("salt")) {
+                // with no amount, salt or spray is a pinch, and so is a salted line that is only water or ground pepper
+                let lc = line.to_lowercase();
+                // the matcher also files "tuna in water" under water and "peppers" under black pepper: those are food
+                let water_or_pepper = ["Beverages, water,", "Spices, pepper,"].iter().any(|f| lr.matched.as_deref().is_some_and(|m| m.starts_with(f)))
+                    && !p.name.to_lowercase().split(|c: char| !c.is_alphabetic()).any(|w| w == "in" || w == "peppers");
+                if small_amount(line) || p.quantity.is_none() && (lc.contains("spray") || adds_salt(&p.name) || water_or_pepper && lc.contains("salt")) {
                     lr.note = "Small amount, not counted".into();
                 } else {
                     lr.note = "No amount to weigh".into();
@@ -1469,6 +1653,142 @@ salt and pepper to taste", false)).is_some(), "a small amount is not a skipped l
         assert_eq!(recipe_grams(&r("200 g chicken breast
 3 widgets", false)), None, "a skipped line");
         assert_eq!(recipe_grams(&r("3 widgets", false)), None, "nothing counted");
+    }
+
+    #[test]
+    fn a_food_in_a_liquid_is_the_food_not_the_liquid() {
+        let food = |line: &str| calculate_with(&[], &Recipe { ingredients: line.into(), ..Default::default() }).lines[0].matched.clone().unwrap_or_default();
+        for (line, want) in [
+            ("1 can tuna in water", "Fish, tuna, light, canned in water, drained solids"),
+            ("100g tuna in spring water", "Fish, tuna, light, canned in water, drained solids"),
+            ("1 can tuna in water or olive oil", "Fish, tuna, light, canned in water, drained solids"),
+            ("1 can tuna in olive oil", "Fish, tuna, light, canned in oil, drained solids"),
+            ("200 g white tuna in water", "Fish, tuna, white, canned in water, drained solids"),
+            ("200 g white tuna in oil", "Fish, tuna, white, canned in oil, drained solids"),
+            ("400 g chickpeas in water, drained", "Chickpeas (garbanzo beans, bengal gram), mature seeds, canned, drained, rinsed in tap water"),
+            ("1 can salmon in water", "Fish, salmon, pink, canned, drained solids"),
+            ("1 tin sardines in olive oil", "Fish, sardine, Atlantic, canned in oil, drained solids with bone"),
+            ("1 tin sardines in tomato sauce", "Fish, sardine, Pacific, canned in tomato sauce, drained solids with bone"),
+            ("1 can clams in juice", "Mollusks, clam, mixed species, canned, drained solids"),
+            ("100 g sun-dried tomatoes in oil", "Tomatoes, sun-dried, packed in oil, drained"),
+            ("1 can tomatoes in juice", "Tomatoes, red, ripe, canned, packed in tomato juice"),
+            ("1 can pineapple chunks in juice", "Pineapple, canned, juice pack, drained"),
+            ("1 jar roasted peppers in oil", "Peppers, sweet, red, canned, solids and liquids"),
+            ("100 g jalapeno peppers in vinegar", "Peppers, jalapeno, canned, solids and liquids"),
+            ("2 chipotle peppers in adobo sauce", "Peppers, hot chili, red, canned, excluding seeds, solids and liquids"),
+            ("100 g peaches in juice", "Peaches, canned, juice pack, solids and liquids"),
+            ("100 g pears in syrup", "Pears, canned, heavy syrup, drained"),
+            ("1 can mandarin oranges in juice", "Tangerines, (mandarin oranges), canned, juice pack"),
+            ("200 g tofu packed in water", "Tofu, raw, firm, prepared with calcium sulfate"),
+            // soaked, cooked or with an amount of liquid: not the canned food
+            ("1 cup lentils soaked in water", "Lentils, raw"),
+            ("1 cup chickpeas in 4 cups water", "Chickpeas (garbanzo beans, bengal gram), mature seeds, raw"),
+            ("2 salmon fillets in olive oil", "Fish, salmon, Atlantic, farmed, raw"),
+            ("2 tbsp cornstarch dissolved in water", "Cornstarch"),
+            ("2 tbsp cornstarch in 2 tbsp water", "Cornstarch"),
+            ("2 eggs lightly beaten in milk", "Egg, whole, raw, fresh"),
+            ("2 slices bread soaked in milk", "Bread, whole-wheat, commercially prepared"),
+            ("100 g chicken in broth", "Chicken, broilers or fryers, meat and skin, raw"),
+            // no food for it: unmatched, never the liquid (or a dried one)
+            ("1 can water chestnuts in water", ""),
+            ("1 can lychees in syrup", ""),
+            ("100 g roasted peppers in marinade", ""),
+            ("100 g roasted peppers in broth", ""),
+            ("1 tbsp tamarind paste in water", ""),
+            ("1 tbsp anchovy paste in oil", ""),
+            // the whole name already found the food: left as it was
+            ("1 can peaches in light syrup", "Peaches, canned, light syrup pack, solids and liquids"),
+            ("1 can strawberries in syrup", "Strawberries, canned, heavy syrup pack, solids and liquids"),
+            ("1 can pineapple rings in syrup", "Pineapple, canned, light syrup pack, solids and liquids"),
+            ("1 can pear slices in syrup", "Pears, canned, heavy syrup, drained"),
+            ("2 lb pork ribs in sauce", "Pulled pork in barbecue sauce"),
+            // shapes, mixed liquids and drained wording
+            ("1 can pineapple rings in juice", "Pineapple, canned, juice pack, drained"),
+            ("100 g red peppers in red wine vinegar", "Peppers, sweet, red, canned, solids and liquids"),
+            ("100 g sundried tomatoes in oil", "Tomatoes, sun-dried, packed in oil, drained"),
+            ("200 g tuna in water or brine", "Fish, tuna, light, canned in water, drained solids"),
+            ("200 g chicken in butter sauce", "Chicken, broilers or fryers, meat and skin, raw"),
+            ("1 cup cashews soaked in warm water", "Nuts, cashew nuts, raw"),
+            ("1 can peaches in water", "Peaches, canned, water pack, solids and liquids"),
+            // out of a tin or jar: never the dry pulse or grain
+            ("1 tin lentils in water", "Lentils, mature seeds, cooked, boiled, without salt"),
+            ("1 tin lentils in vegetable stock", "Lentils, mature seeds, cooked, boiled, without salt"),
+            ("1 can green lentils in water", "Lentils, mature seeds, cooked, boiled, without salt"),
+            ("400g tin spaghetti in tomato sauce", "Pasta, cooked, enriched, without added salt"),
+            // the spice, the vegetable, a sauce that is the food, and soaking times
+            ("1 tsp black pepper in oil", "Spices, pepper, black"),
+            ("1 tsp red pepper flakes in olive oil", "Spices, pepper, red or cayenne"),
+            ("1 chipotle pepper in adobo sauce", "Peppers, hot chili, red, canned, excluding seeds, solids and liquids"),
+            ("2 chipotles in adobo sauce", "Peppers, hot chili, red, canned, excluding seeds, solids and liquids"),
+            ("2 tbsp soy sauce mixed in 2 tbsp water", "Soy sauce made from soy and wheat (shoyu)"),
+            ("1 cup chickpeas soaked overnight in water", "Chickpeas (garbanzo beans, bengal gram), mature seeds, raw"),
+            ("1 cup rice soaked for 30 minutes in water", "Rice, white, long-grain, regular, raw, enriched"),
+            ("2 cups chickpeas cooked in water", "Chickpeas (garbanzo beans, bengal gram), mature seeds, cooked, boiled, without salt"),
+            // "or", look-alike nouns and nuts
+            ("2 tbsp white or brown sugar dissolved in water", "Sugars, granulated"),
+            ("1 lb chipotle chicken in adobo sauce", "Chicken, broilers or fryers, meat and skin, raw"),
+            ("1 jar oil cured olives in brine", ""),
+            ("1 jar pine nuts in oil", "Nuts, pine nuts, raw"),
+            ("1 tin chickpeas for hummus in water", "Chickpeas (garbanzo beans, bengal gram), mature seeds, canned, drained, rinsed in tap water"),
+            ("1 tin lentils in 200 ml stock", "Lentils, mature seeds, cooked, boiled, without salt"),
+            ("1 cup rice toasted in oil", "Rice, white, long-grain, regular, raw, enriched"),
+            ("2 cups rice cooked in 4 cups water", "Rice, white, long-grain, regular, raw, enriched"),
+            ("1 jar nuts in syrup", "Toppings, nuts in syrup"),
+            ("100 g fresh lychees in syrup", ""),
+            // not a food in a liquid
+            ("1 lemon cut in half for juice", "Lemon juice, raw"),
+            ("1 cup water", "Beverages, water, tap, drinking"),
+            ("1 cup olive oil", "Oil, olive, salad or cooking"),
+            ("200 ml juice from tuna in water", "Beverages, water, tap, drinking"),
+            ("4 bone in pork chops", "Pork, loin, sirloin chop, bone-in, lean, raw"),
+        ] {
+            assert_eq!(food(line), want, "{line}");
+        }
+    }
+
+    #[test]
+    fn a_word_about_salt_does_not_make_a_food_a_pinch() {
+        let one = |line: &str| {
+            let r = calculate_with(&[], &Recipe { ingredients: line.into(), ..Default::default() });
+            (r.lines[0].note.clone(), r.skipped)
+        };
+        for line in [
+            "salt", "sea salt", "kosher salt, plus more", "garlic salt", "salt and pepper", "salt & pepper", "salt/pepper", "salt+pepper",
+            "pepper and salt", "salt or pepper", "salt and freshly ground black pepper", "salt for the pasta water", "salt, as needed",
+            "salt (to season)", "cooking spray", "sea salts",
+            // a salted line that is only water or ground pepper
+            "salted water", "salt water", "lightly salted water", "salted boiling water", "boiling salted water", "large pot of salted water",
+            "generously salted water", "water, salted", "boiling water, salted", "water with salt", "salt pepper", "salt n pepper",
+            "salt - pepper", "salt; pepper", "salt freshly ground black pepper", "pepper (and salt)", "pepper, salt",
+            // salted water the matcher files under something else
+            "salt water for boiling", "lightly salted water for boiling", "lightly salted boiling water for blanching", "water for salting, for the pasta",
+            // each of these words splits the name
+            "salt & sugar", "salt/sugar", "salt+sugar", "salt and sugar", "salt or lemon juice", "salt for the potatoes",
+            "salt to season the chicken", "salt plus lemon juice", "salt with lemon juice", "salt divided", "sea salt crushed",
+            "salt preferably kosher",
+        ] {
+            assert_eq!(one(line), ("Small amount, not counted".to_string(), 0), "{line}");
+        }
+        for line in [
+            "unsalted butter", "salted butter", "butter, unsalted", "butter (unsalted)", "unsalted butter, softened", "salted peanuts",
+            "salt pork", "salt beef", "salt fish", "low-salt soy sauce", "salt-free butter", "butter, salt free",
+            "peanut butter (no added salt)", "tomatoes no added salt", "tomatoes without salt", "tomatoes w/o salt", "soy sauce low salt",
+            "chicken stock reduced salt", "chicken stock low in salt", "spinach, cooked in salted water", "salted egg yolks",
+            "butter or unsalted margarine", "tuna in salt water", "pork in salted water", "spinach cooked in salted water", "salted peppers",
+            "salted peppers.", "capers in sea salt",
+        ] {
+            assert_eq!(one(line), ("No amount to weigh".to_string(), 1), "{line}");
+        }
+        // the word list for small amounts is separate, and a weighed line is counted as before
+        assert_eq!(one("unsalted butter, to taste"), ("Small amount, not counted".to_string(), 0));
+        let r = calculate_with(&[], &Recipe { ingredients: "100 g unsalted butter".into(), ..Default::default() });
+        assert_eq!((r.counted, r.skipped, r.lines[0].grams), (1, 0, Some(100.0)));
+        // a My Food with no amount: salt flakes and salt crystals are salt
+        for name in ["Zqx salt flakes", "Zqx salt crystals"] {
+            let mine = MyFood { name: name.into(), serving_g: 1.0, ..Default::default() };
+            let r = calculate_with(&[mine], &Recipe { ingredients: name.into(), ..Default::default() });
+            assert_eq!((r.lines[0].note.as_str(), r.skipped), ("Small amount, not counted", 0), "{name}");
+        }
     }
 
     #[test]
