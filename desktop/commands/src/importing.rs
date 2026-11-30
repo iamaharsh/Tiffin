@@ -222,6 +222,12 @@ pub fn save_review_in(state: &Shared, mut review: Review) -> Result<(Saved, Opti
         }
         if !r.nutrition_edited {
             r.nutrition = Some(nutrition::calculate(&r).total);
+        } else if review.existing_id.is_none() {
+            // A new import still holds the page's per-serving values; converted here so a servings edit on the review page counts.
+            // A merge keeps the existing recipe's servings when it has them, so the total must be for that many.
+            let kept = review.duplicate.as_ref().filter(|_| review.merge).and_then(|d| st.lib.recipe(d.id)).filter(|e| !e.servings.trim().is_empty());
+            let servings = kept.unwrap_or(&r).servings_count();
+            r.nutrition = r.nutrition.map(|n| nutrition::hand_typed(&n, servings));
         }
         // The page's own picture becomes the photo; the caller downloads it after the save succeeds.
         let mut photo = None;
@@ -393,6 +399,73 @@ mod tests {
         // api.ts calls use_builtin_rules with no arguments (null payload)
         dispatch(&app, "use_builtin_rules", serde_json::Value::Null).unwrap();
         assert!(app.state.lock().unwrap().lib.rule_overrides.is_empty());
+
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn page_nutrition_stays_per_serving_through_save() {
+        let dir = crate::scratch_dir().join(format!("tiffin-commands-import-nutrition-{}", crate::test_pid()));
+        let _ = std::fs::remove_dir_all(&dir);
+        let state = Mutex::new(load_state(dir.clone()));
+        let page = r#"<script type="application/ld+json">{"@type":"Recipe","name":"Zqx Stew","recipeYield":"4","recipeIngredient":["1 cup oats","1 pinch salt"],"recipeInstructions":"Cook it.","nutrition":{"calories":"250 calories","proteinContent":"10 g"}}</script>"#;
+        let import = || super::from_html(&state, page, "https://example.com/stew", "Web page");
+        let stored = |id| state.lock().unwrap().lib.recipe(id).unwrap().clone();
+        let per_serving = |id| recipe_box::health::per_serving(&stored(id)).unwrap();
+
+        crate::mutate(&state, |st| {
+            st.lib.settings.tracker_auto_send = true;
+            st.lib.settings.tracker_service = "Other (JSON file)".into();
+            st.lib.settings.tracker_folder = dir.join("tracker").display().to_string();
+            Ok(())
+        })
+        .unwrap();
+
+        // 250 a serving and 4 servings: the library keeps the whole recipe's 1000; unknown stays unknown
+        let (saved, _) = super::save_review_in(&state, import()).unwrap();
+        let total = stored(saved.id).nutrition.unwrap();
+        assert_eq!((total.calories, total.protein_g, total.fat_g), (Some(1000.0), Some(40.0), None));
+        assert_eq!(per_serving(saved.id).calories, Some(250.0));
+        // the tracker file is written from the converted total
+        let sent: serde_json::Value = serde_json::from_str(&std::fs::read_to_string(dir.join("tracker").join("Zqx Stew.json")).unwrap()).unwrap();
+        assert_eq!(sent["per_serving"]["calories"], 250.0);
+
+        // no nutrition on the page: the calculated estimate is saved as it is
+        let plain = super::import_text(&state, "Zqx Porridge\nServings: 4\nIngredients\n1 cup oats\nDirections\n1. Cook.".into()).unwrap();
+        let (porridge, _) = super::save_review_in(&state, plain).unwrap();
+        let porridge = stored(porridge.id);
+        assert_eq!(porridge.servings_count(), 4.0);
+        assert_eq!(porridge.nutrition, Some(recipe_box::nutrition::calculate(&porridge).total));
+
+        // Review & Tidy of a saved recipe never multiplies a second time
+        let again = super::review_existing(&state, saved.id).unwrap();
+        super::save_review_in(&state, again).unwrap();
+        assert_eq!(stored(saved.id).nutrition.unwrap().calories, Some(1000.0));
+
+        // servings corrected on the review page: the page's per-serving value still holds
+        let mut corrected = import();
+        corrected.recipe.servings = "8".into();
+        corrected.merge = false;
+        let (second, _) = super::save_review_in(&state, corrected).unwrap();
+        assert_eq!(per_serving(second.id).calories, Some(250.0));
+
+        // merged into a copy that had no nutrition: the total is for the servings that copy ends up with
+        for (mine, expected) in [("2 servings", 500.0), ("", 1000.0)] {
+            crate::mutate(&state, |st| {
+                st.lib.recipes.retain(|r| r.id == saved.id);
+                let r = st.lib.recipe_mut(saved.id).ok_or(crate::GONE)?;
+                r.nutrition = None;
+                r.servings = mine.into();
+                Ok(())
+            })
+            .unwrap();
+            let dup = import();
+            assert!(dup.duplicate.is_some());
+            let (merged, _) = super::save_review_in(&state, dup).unwrap();
+            assert_eq!(merged.id, saved.id);
+            assert_eq!(stored(saved.id).nutrition.unwrap().calories, Some(expected), "existing servings {mine:?}");
+            assert_eq!(per_serving(saved.id).calories, Some(250.0), "existing servings {mine:?}");
+        }
 
         let _ = std::fs::remove_dir_all(&dir);
     }

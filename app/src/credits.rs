@@ -17,7 +17,7 @@ pub struct Source {
 }
 
 /// Every source this build holds data from. The Compendium is listed only when its rows are compiled in
-/// (public builds carry a stand-in until its maintainers reply, see `tracker::exercise`).
+/// (a build from the header-only stand-in does not list it, see `tracker::exercise`).
 pub fn data_sources() -> Vec<Source> {
     sources(crate::tracker::exercise::full_table())
 }

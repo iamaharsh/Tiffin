@@ -18,7 +18,7 @@ It answers only the Tiffin web app (its exact `Origin`). Each visitor gets 8 dow
 
 ## Run it on your own server
 
-Build the image from the repository root of a **release snapshot**. The dev tree's full exercise (MET) table may not be redistributed yet, and the snapshot carries the stand-in.
+Build the image from the repository root of a **release snapshot**.
 
 ```sh
 docker build -f helper/Dockerfile -t tiffin-helper .

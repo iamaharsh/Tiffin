@@ -5,15 +5,16 @@ J Sport Health Sci 2024;13(1):6-12, hosted at pacompendium.com.
   PDF: https://pacompendium.com/wp-content/uploads/2024/01/2024-adult-compendium_1_2024.pdf
 MET values and descriptions are copied unaltered: nothing is rounded, combined or reworded. The
 maintainers ask that MET values are not changed and that activities of different MET levels are not
-combined. Whether the table may be embedded in Tiffin's public repository has been asked of them and
-the reply is pending; the header of the written file says so.
+combined. No written permission to redistribute the table has been received; the owner decided to ship
+it with credit, and the header of the written file says so and that it is outside the MIT licence.
 
 Usage:
   build:    pdftotext -raw -enc UTF-8 <pdf> <txt>
             python -I app/tools/build_mets.py <txt> <pdf> app/data/mets.tsv
   check:    python -I app/tools/build_mets.py --check <tsv>
-  release:  python -I app/tools/build_mets.py --check-release <tsv>   (fails unless <tsv> is the stand-in)
-  stand-in: python -I app/tools/build_mets.py --stand-in <tsv> <out>
+  release:  python -I app/tools/build_mets.py --check-release <tsv>   (fails unless <tsv> is the full table)
+  stand-in: python -I app/tools/build_mets.py --stand-in <tsv> <out>  (takes the rows out again)
+            Releasing a stand-in also means changing --check-release, which refuses it.
 
 Download the PDF into its own new empty folder outside the repository and pass paths as arguments;
 the PDF and its text never enter the repository.
@@ -37,8 +38,7 @@ MIN_ROWS = 1111  # every row the PDF text yields (RESEARCH: 1,091 complete lines
 COLUMNS = "id\tcode\theading\tmet\tdescription\tshown"
 SHOWN = ("common", "search", "hidden")
 HIDDEN_HEADING = "Inactivity"
-STAND_IN = ("# Stand-in: the cited Compendium rows are left out of public builds until the maintainers reply. "
-            "Custom activities still work.")
+STAND_IN = "# Stand-in: the cited Compendium rows are left out of this build. Custom activities still work."
 HEADER_PREFIXES = ("# 2024 Adult Compendium", "# MET values unaltered", "# Source:", "# Retrieved:",
                    "# SHA-256", "# Rows:", "# Permission to embed:")
 
@@ -171,8 +171,10 @@ def header_lines(sha, placed, missing):
         f"# SHA-256 of the PDF: {sha}",
         f"# Rows: {placed:,} of {STATED:,} stated. Not placed: "
         + (", ".join(missing) + "." if missing else "the remaining codes do not appear in the PDF text."),
-        "# Permission to embed: asked of the maintainers, reply pending; must be settled before any public release (STATE.md). "
-        "Until then public release snapshots ship the stand-in from build_mets.py --stand-in instead of these rows.",
+        "# Permission to embed: no written permission from the maintainers has been received; "
+        "Tiffin's owner decided on 2026-11-29 to ship the table with credit. pacompendium.com says the Compendium is free to use "
+        "commercially, with MET values unchanged, activities not combined and the Compendium cited; it says nothing about "
+        "redistributing the table. This file is not covered by Tiffin's MIT licence.",
     ]
 
 
@@ -282,7 +284,7 @@ def build(txt_path, pdf_path, out_path):
 
 
 def stand_in(tsv_path, out_path):
-    """Write the header-only file public release snapshots ship until the maintainers allow embedding."""
+    """Write the header-only file that leaves the rows out of a build (for example if the maintainers ask)."""
     fails, _ = check_file(tsv_path)
     if fails:
         sys.exit("FAIL: the source table does not pass --check:\n" + "\n".join(fails))
@@ -301,10 +303,10 @@ def main(argv):
         print(summary)
         return 0
     if len(argv) == 2 and argv[0] == "--check-release":
-        # shortcut: until the Compendium maintainers allow embedding, a public release ships only the stand-in; drop this once they do
+        # a release carries the real table: the stand-in would ship a build with no built-in activities
         fails, summary = check_file(argv[1])
-        if fails or not summary.startswith("OK: stand-in"):
-            print("\n".join("FAIL: " + f for f in fails) or "FAIL: the full Compendium table can't ship until permission to embed is settled; use --stand-in")
+        if fails or not summary.startswith("OK: full table"):
+            print("\n".join("FAIL: " + f for f in fails) or "FAIL: a release needs the full Compendium table, not the stand-in")
             return 1
         print(summary)
         return 0

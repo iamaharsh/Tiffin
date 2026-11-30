@@ -27,33 +27,32 @@ pub const GRAMS_FROM_ML: &str = "The label gives the serving in millilitres, so 
 // ---------------------------------------------------------------------------------------------
 // Label text ("Serving size 1 scoop (31g) Calories 120 Total Fat 1.5g …")
 
+/// Lower case, commas in numbers resolved ("1,5 g", "1,200 mg"), single spaces. Line breaks are kept: on a photo
+/// they say which number belongs to which name.
 fn norm(text: &str) -> String {
-    // lower case, decimal commas to points ("1,5 g"), one line
-    let mut out = String::with_capacity(text.len());
-    let chars: Vec<char> = text.chars().collect();
-    for (i, c) in chars.iter().enumerate() {
-        let c = c.to_ascii_lowercase();
-        if c == ',' && i > 0 && i + 1 < chars.len() && chars[i - 1].is_ascii_digit() && chars[i + 1].is_ascii_digit() {
-            out.push('.');
-        } else if c == '\n' || c == '\r' || c == '\t' || c == '|' {
-            out.push(' ');
-        } else {
-            out.push(c);
-        }
-    }
-    // photos: text recognition reads "1g" as "lg" and "0g" as "og"
-    out.split_whitespace()
-        .map(|w| {
-            let (head, unit) = if let Some(h) = w.strip_suffix("mg") { (h, "mg") } else if let Some(h) = w.strip_suffix('g') { (h, "g") } else { (w, "") };
-            if !unit.is_empty() && !head.is_empty() && head.chars().all(|c| matches!(c, 'l' | 'i' | 'o' | '|')) {
-                let digits: String = head.chars().map(|c| if c == 'o' { '0' } else { '1' }).collect();
-                format!("{}{}", digits, unit)
-            } else {
-                w.to_string()
-            }
-        })
-        .collect::<Vec<_>>()
-        .join(" ")
+    let text = crate::ingredients::digit_commas(text).to_lowercase();
+    let lines = text.split('\n').map(|line| {
+        let words: Vec<&str> = line.split(|c: char| c.is_whitespace() || c == '|').filter(|w| !w.is_empty()).collect();
+        // photos: text recognition reads "1g" as "lg", "0g" as "og" and a lone "0" as the letter "o"
+        words
+            .iter()
+            .enumerate()
+            .map(|(i, &w)| {
+                if w == "o" && matches!(words.get(i + 1), None | Some(&"g") | Some(&"mg")) {
+                    return "0".to_string();
+                }
+                let (head, unit) = if let Some(h) = w.strip_suffix("mg") { (h, "mg") } else if let Some(h) = w.strip_suffix('g') { (h, "g") } else { (w, "") };
+                if !unit.is_empty() && !head.is_empty() && head.chars().all(|c| matches!(c, 'l' | 'i' | 'o' | '|')) {
+                    let digits: String = head.chars().map(|c| if c == 'o' { '0' } else { '1' }).collect();
+                    format!("{}{}", digits, unit)
+                } else {
+                    w.to_string()
+                }
+            })
+            .collect::<Vec<_>>()
+            .join(" ")
+    });
+    lines.filter(|l| !l.is_empty()).collect::<Vec<_>>().join("\n")
 }
 
 /// First number after position `at` (within a short distance), with the unit word that follows.
@@ -77,7 +76,14 @@ fn number_after(t: &str, at: usize, within: usize) -> Option<(f32, String)> {
                 v /= 2.0;
             }
             let rest = s[i..].trim_start();
-            let unit: String = rest.chars().take_while(|c| c.is_ascii_alphabetic()).collect();
+            // "%" (also read as "0/0") counts as a unit, so a daily value is never taken as an amount.
+            // The "% Daily Value" heading beside the calories isn't one.
+            let after = t[at + i..].trim_start();
+            let percent = match after.strip_prefix('%') {
+                Some(h) => !["da", "dv", "valeur", "vq"].iter().any(|w| h.trim_start().starts_with(w)),
+                None => after.starts_with("/0") || after.starts_with("0/0"),
+            };
+            let unit: String = if percent { "%".into() } else { rest.chars().take_while(|c| c.is_ascii_alphabetic()).collect() };
             return Some((v, unit));
         }
         i += 1;
@@ -87,9 +93,113 @@ fn number_after(t: &str, at: usize, within: usize) -> Option<(f32, String)> {
 
 const KNOWN_UNITS: &[&str] = &["g", "gr", "grams", "gram", "mg", "mcg", "kcal", "kj", "cal", "calories", "ml", "oz", "l"];
 
+/// The names a label prints before its numbers, grouped by the line they share (English and French). A name of
+/// three letters is a whole word; a longer one is how the word starts.
+const LINE_NAMES: &[&[&str]] = &[
+    &["calorie", "energy", "énergie", "\u{fffd}nergie"],
+    &["fat", "lipid"],
+    &["satur", "trans", "polyunsat", "polyinsat", "monounsat", "monoinsat", "omega", "oméga", "om\u{fffd}ga"],
+    &["carbohydrate", "carbs", "glucides"],
+    &["fibre", "fiber"],
+    &["sugar", "sucres"],
+    &["polyol", "polyalcool", "alcohol"],
+    &["protein", "protéine", "prot\u{fffd}ine"],
+    &["cholest"],
+    &["sodium"],
+    &["salt", "sel"],
+    &["potassium", "calcium", "iron", "fer", "vitamin", "selenium", "sélénium", "magnesium", "magnésium", "zinc", "folate", "thiamin", "riboflavin", "niacin", "pantothen", "phosph", "copper", "cuivre", "manganes", "manganès"],
+];
+
+/// A page saved in an old encoding arrives with U+FFFD for its accents, so that is part of a word too.
+fn in_word(c: char) -> bool {
+    c.is_alphabetic() || c == '\u{fffd}'
+}
+
+fn name_group(word: &str) -> Option<usize> {
+    LINE_NAMES.iter().position(|names| names.iter().any(|n| if n.len() <= 3 { word == *n } else { word.starts_with(n) }))
+}
+
+/// Where the name of a different line starts in `s`.
+fn other_name(s: &str, own: Option<usize>) -> Option<usize> {
+    let mut at = 0;
+    for piece in s.split_inclusive(|c: char| !in_word(c)) {
+        if name_group(piece.trim_end_matches(|c: char| !in_word(c))).is_some_and(|g| Some(g) != own) {
+            return Some(at);
+        }
+        at += piece.len();
+    }
+    None
+}
+
+/// Brackets with no number in them ("fat (of which saturates) 6.5 g") are a note on the name, not another line.
+fn without_asides(line: &str) -> String {
+    let mut out = String::new();
+    let mut rest = line;
+    while let Some(open) = rest.find('(') {
+        let Some(close) = rest[open..].find(')').map(|c| open + c) else { break };
+        let numbered = rest[open..close].contains(|c: char| c.is_ascii_digit());
+        out.push_str(&rest[..if numbered { close + 1 } else { open }]);
+        rest = &rest[close + 1..];
+    }
+    out + rest
+}
+
+/// Whether position `at` is inside such a note: a name there has no amount of its own.
+fn in_aside(t: &str, at: usize) -> bool {
+    let line = t[..at].rfind('\n').map_or(0, |i| i + 1);
+    let Some(open) = t[line..at].rfind('(').map(|i| line + i) else { return false };
+    let Some(close) = t[open..].find([')', '\n']).map(|i| open + i) else { return false };
+    close > at && t.as_bytes()[close] == b')' && !t[open..close].contains(|c: char| c.is_ascii_digit())
+}
+
+/// A line that is an amount in one of `unit_ok` and no other words: more of the same units (a second column) or
+/// the daily value, however it was read, may follow.
+fn bare_value(line: &str, unit_ok: &[&str]) -> Option<(f32, String)> {
+    if !line.starts_with(|c: char| c.is_ascii_digit() || c == '<' || c == '.') {
+        return None;
+    }
+    let (v, unit) = number_after(line, 0, line.len())?;
+    let rest = line.trim_start_matches(|c: char| c.is_ascii_digit() || matches!(c, '<' | '.' | ' ')).strip_prefix(unit.as_str())?;
+    let only_units = rest.split(|c: char| !in_word(c)).filter(|w| !w.is_empty()).all(|w| unit_ok.contains(&w));
+    (only_units && unit_ok.contains(&unit.as_str())).then_some((v, unit))
+}
+
+/// The amount printed for the name that ends at `start`: on its line before the next name, or else alone on the
+/// line below. A number anywhere else belongs to something else, so the value stays unknown.
+fn value_of(t: &str, start: usize, own: Option<usize>, unit_ok: &[&str]) -> Option<(f32, String)> {
+    // under another name that has no number we are in a column of names: the numbers below are theirs, in order
+    let above = t[..start].rsplit('\n').nth(1).unwrap_or("");
+    let name_column = !above.contains(|c: char| c.is_ascii_digit()) && other_name(above, own).is_some();
+    let mut lines = t[start..].split('\n');
+    let mut line = lines.next()?;
+    loop {
+        let plain = without_asides(line);
+        let cut = other_name(&plain, own);
+        let part = &plain[..cut.unwrap_or(plain.len())];
+        if part.contains(|c: char| c.is_ascii_digit()) {
+            let (v, u) = number_after(part, 0, 28)?;
+            if u == "%" {
+                return None;
+            }
+            // a following word that isn't a unit ("calories 130 total fat") counts as no unit
+            let u = if KNOWN_UNITS.contains(&u.as_str()) { u } else { String::new() };
+            return (u.is_empty() || unit_ok.contains(&u.as_str())).then_some((v, u));
+        }
+        if cut.is_some() {
+            return None;
+        }
+        line = lines.next()?;
+        // the same name again ("carbohydrate /" then "glucides 22 g"), else the amount by itself
+        let first = line.trim_start_matches(|c: char| !c.is_alphanumeric() && !matches!(c, '<' | '.' | '\u{fffd}'));
+        if own.is_none() || first.split(|c: char| !in_word(c)).next().and_then(name_group) != own {
+            return bare_value(line, unit_ok).filter(|_| !name_column);
+        }
+    }
+}
+
 /// Find a nutrient line: the first of `labels` not preceded by one of `not_after`
-/// ("fat" but not "saturated fat"), then the amount after it.
-fn amount_of(t: &str, labels: &[&str], not_after: &[&str], unit_ok: &[&str]) -> Option<f32> {
+/// ("fat" but not "saturated fat"), then its amount and unit.
+fn amount_of(t: &str, labels: &[&str], not_after: &[&str], unit_ok: &[&str]) -> Option<(f32, String)> {
     for l in labels {
         let mut from = 0;
         while let Some(pos) = t[from..].find(l) {
@@ -103,12 +213,17 @@ fn amount_of(t: &str, labels: &[&str], not_after: &[&str], unit_ok: &[&str]) -> 
             if p > 0 && t.as_bytes()[p - 1].is_ascii_alphabetic() {
                 continue;
             }
-            if let Some((v, u)) = number_after(t, p + l.len(), 28) {
-                // a following word that isn't a unit ("calories 130 total fat") counts as no unit
-                let u = if KNOWN_UNITS.contains(&u.as_str()) { u } else { String::new() };
-                if unit_ok.is_empty() || unit_ok.iter().any(|x| u == *x) || u.is_empty() {
-                    return Some(v);
-                }
+            // "salt" and "sel" are whole words ("selenium 29" is not salt), plural allowed
+            if matches!(*l, "salt" | "sel") && t[from..].trim_start_matches('s').starts_with(char::is_alphabetic) {
+                continue;
+            }
+            // a note in brackets, or French "sucres ajoutés" (added sugars, a line of its own)
+            if in_aside(t, p) || t[from..].trim_start_matches('s').trim_start().starts_with("ajout") {
+                continue;
+            }
+            let own = l.rsplit(' ').next().and_then(name_group);
+            if let Some(found) = value_of(t, from, own, unit_ok) {
+                return Some(found);
             }
         }
     }
@@ -117,8 +232,11 @@ fn amount_of(t: &str, labels: &[&str], not_after: &[&str], unit_ok: &[&str]) -> 
 
 /// Read the numbers off nutrition-label text (US, Canadian or European style).
 pub fn parse_label_text(text: &str) -> Option<LabelGuess> {
-    let t = norm(text);
+    let lined = norm(text);
+    // the same text on one line, for what doesn't depend on lines (same positions)
+    let t = lined.replace('\n', " ");
     let g = &["g", "gr", "grams", "gram"];
+    let value = |labels: &[&str], not_after: &[&str], unit_ok: &[&str]| amount_of(&lined, labels, not_after, unit_ok).map(|(v, _)| v);
     let mut n = Nutrients::default();
     let mut missing = vec![];
     let mut found = 0;
@@ -130,13 +248,15 @@ pub fn parse_label_text(text: &str) -> Option<LabelGuess> {
         }
         None => missing.push(name),
     };
-    let kcal = amount_of(&t, &["calories", "calorie", "energy", "énergie", "kcal"], &["from fat", "from"], &["kcal", "cal", "calories", ""])
+    let kcal = value(&["calories", "calorie", "energy", "énergie", "kcal"], &["from fat", "from"], &["kcal", "cal", "calories", ""])
         .or_else(|| {
             // "1590 kj / 380 kcal"
             let p = t.find("kcal")?;
             let before = &t[..p];
             let num: String = before.trim_end().chars().rev().take_while(|c| c.is_ascii_digit() || *c == '.').collect::<String>().chars().rev().collect();
-            num.parse().ok()
+            // "based on a 2000 kcal diet" is the footnote, not the food
+            // shortcut: a real pack of exactly 2000 or 2500 kcal read this way is left blank; tell them apart by the words around it if one turns up
+            num.parse().ok().filter(|v| *v != 2000.0 && *v != 2500.0)
         });
     // "energy 1590 kj" without kcal: convert
     let kcal = match kcal {
@@ -144,21 +264,20 @@ pub fn parse_label_text(text: &str) -> Option<LabelGuess> {
         other => other,
     };
     // "energy 1590 kj" or "1590kj" (the unit right after the number), when no kcal figure was found: convert
-    let kcal = kcal.or_else(|| amount_of(&t, &["energy", "énergie"], &[], &["kj"]).map(|kj| kj / 4.184));
+    let kcal = kcal.or_else(|| value(&["energy", "énergie"], &[], &["kj"]).map(|kj| kj / 4.184));
     take(kcal, &mut n.calories, "Calories", &mut missing);
-    take(amount_of(&t, &["total fat", "fat", "lipides", "lipids"], &["saturated", "trans", "sat.", "sat", "poly", "mono", "polyunsaturated", "monounsaturated", "from"], g), &mut n.fat_g, "Fat", &mut missing);
-    take(amount_of(&t, &["total carbohydrate", "carbohydrate", "carbohydrates", "total carbs", "carbs", "glucides"], &[], g), &mut n.carbs_g, "Carbohydrates", &mut missing);
-    take(amount_of(&t, &["dietary fiber", "dietary fibre", "fibre", "fiber", "fibres"], &["soluble", "insoluble"], g), &mut n.fiber_g, "Fiber", &mut missing);
-    take(amount_of(&t, &["total sugars", "sugars", "sugar", "sucres"], &["added", "incl.", "includes", "alcohol"], g), &mut n.sugar_g, "Sugar", &mut missing);
-    take(amount_of(&t, &["protein", "proteins", "protéines"], &[], g), &mut n.protein_g, "Protein", &mut missing);
-    let sodium = amount_of(&t, &["sodium"], &[], &["mg", "g"]).map(|v| {
-        // "sodium 0.13 g"
-        let after = t.find("sodium").and_then(|p| number_after(&t, p + 6, 28)).map(|x| x.1).unwrap_or_default();
-        if after == "g" { v * 1000.0 } else { v }
-    });
-    let sodium = sodium.or_else(|| amount_of(&t, &["salt", "sel"], &[], g).map(|salt| salt * 400.0));
+    take(value(&["total fat", "fat", "lipides", "lipids"], &["saturated", "trans", "sat.", "sat", "poly", "mono", "polyunsaturated", "monounsaturated", "from", "omega-3", "omega-6", "omega 3", "omega 6"], g), &mut n.fat_g, "Fat", &mut missing);
+    take(value(&["total carbohydrate", "carbohydrate", "carbohydrates", "total carbs", "carbs", "glucides"], &[], g), &mut n.carbs_g, "Carbohydrates", &mut missing);
+    take(value(&["dietary fiber", "dietary fibre", "fibre", "fiber", "fibres"], &["soluble", "insoluble"], g), &mut n.fiber_g, "Fiber", &mut missing);
+    take(value(&["total sugars", "sugars", "sugar", "sucres"], &["added", "incl.", "includes", "alcohol"], g), &mut n.sugar_g, "Sugar", &mut missing);
+    take(value(&["protein", "proteins", "protéines"], &[], g), &mut n.protein_g, "Protein", &mut missing);
+    // "sodium 0.13 g"
+    let sodium = amount_of(&lined, &["sodium"], &[], &["mg", "g"]).map(|(v, unit)| if unit == "g" { v * 1000.0 } else { v });
+    let sodium = sodium.or_else(|| value(&["salt", "sel"], &[], g).map(|salt| salt * 400.0));
     take(sodium, &mut n.sodium_mg, "Sodium", &mut missing);
-    if found < 3 || n.calories.unwrap_or(0.0) <= 0.0 && n.protein_g.unwrap_or(0.0) <= 0.0 && n.carbs_g.unwrap_or(0.0) <= 0.0 {
+    // a panel that states 0 calories is real (salt, diet drinks); without its heading, all zeros is a placeholder
+    let stated_zero = n.calories == Some(0.0) && ["nutrition facts", "valeur nutritive", "nutrition information", "nutritional information"].iter().any(|h| t.contains(h));
+    if found < 3 || !stated_zero && n.calories.unwrap_or(0.0) <= 0.0 && n.protein_g.unwrap_or(0.0) <= 0.0 && n.carbs_g.unwrap_or(0.0) <= 0.0 {
         return None;
     }
     let (serving, serving_g, serving_ml) = serving_of(&t);
@@ -366,7 +485,8 @@ pub fn from_html(html: &str, url: &str) -> Option<LabelGuess> {
     let lc = body.to_lowercase();
     let start = ["nutrition facts", "nutrition information", "nutritional information", "valeur nutritive", "nutrition"].iter().find_map(|k| lc.find(k)).unwrap_or(0);
     let slice: String = body[start..].chars().take(1500).collect();
-    let mut g = parse_label_text(&slice)?;
+    // a page's line breaks are only how its source was typed
+    let mut g = parse_label_text(&slice.split_whitespace().collect::<Vec<_>>().join(" "))?;
     g.food.name = title.unwrap_or_default();
     g.source = format!("Product page ({})", host);
     Some(g)
@@ -377,9 +497,10 @@ fn find_nutrition(v: &serde_json::Value) -> Option<LabelGuess> {
         serde_json::Value::Array(a) => a.iter().find_map(find_nutrition),
         serde_json::Value::Object(o) => {
             if let Some(n) = o.get("nutrition").filter(|n| n.is_object()) {
+                // fields come from the page: on one line, and short (a huge one would stall the reader)
                 let s = |k: &str| n.get(k).map(|x| match x {
-                    serde_json::Value::String(s) => s.clone(),
-                    other => other.to_string(),
+                    serde_json::Value::String(s) => s.split_whitespace().collect::<Vec<_>>().join(" ").chars().take(100).collect(),
+                    other => other.to_string().chars().take(100).collect::<String>(),
                 });
                 let text = format!(
                     "serving size {} calories {} total fat {} carbohydrate {} fiber {} sugars {} protein {} sodium {}",
@@ -465,6 +586,8 @@ $path = $env:RECIPEBOX_OCR_IMAGE
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
 try {
+# without this PowerShell writes the old console code page, and every accented letter is lost on the way back
+[Console]::OutputEncoding = [Text.Encoding]::UTF8
 Add-Type -AssemblyName System.Runtime.WindowsRuntime
 $asTask = ([System.WindowsRuntimeSystemExtensions].GetMethods() | Where-Object { $_.Name -eq 'AsTask' -and $_.GetParameters().Count -eq 1 -and $_.GetParameters()[0].ParameterType.Name -eq 'IAsyncOperation`1' })[0]
 function Await($op, $type) { $t = $asTask.MakeGenericMethod($type).Invoke($null, @($op)); $t.Wait(-1) | Out-Null; $t.Result }
@@ -678,6 +801,16 @@ Protein 25g";
     }
 
     #[test]
+    fn thousands_commas_on_a_label_are_not_decimals() {
+        let t = "Nutrition Facts Serving size 1 tray (400g) Calories 1,200 Total Fat 12,5g Total Carbohydrate 90g Protein 40g Sodium 1,590mg";
+        let n = parse_label_text(t).unwrap().food.per_serving;
+        assert_eq!((n.calories, n.fat_g, n.sodium_mg), (Some(1200.0), Some(12.5), Some(1590.0)));
+        // salt in place of sodium, three decimals after a lone zero: 0.125 g salt is 50 mg sodium
+        let n = parse_label_text("Per 100g Calories 380 Fat 6,5g Carbohydrate 60g Protein 13g Salt 0,125g").unwrap().food.per_serving;
+        assert!((n.sodium_mg.unwrap() - 50.0).abs() < 0.01, "{:?}", n.sodium_mg);
+    }
+
+    #[test]
     fn energy_given_only_in_kilojoules() {
         for t in ["Per 100 g: Energy 1590kJ, Fat 6.5g, Carbohydrate 60g, Protein 13g", "Per 100 g: Energy 1590 kJ Fat 6.5 g Carbohydrate 60 g Protein 13 g"] {
             let kcal = parse_label_text(t).unwrap().food.per_serving.calories.unwrap();
@@ -710,6 +843,113 @@ Protein 25g";
         // a millilitre serving that also looks wrong gets both, the misread first
         let both = soy.replace("Protein / Prot\u{e9}ines 7 g", "Protein / Prot\u{e9}ines 79 g");
         assert_eq!(parse_label_text(&both).unwrap().check, vec![LOOKS_WRONG, GRAMS_FROM_ML]);
+    }
+
+    #[test]
+    fn a_number_from_another_line_is_never_taken() {
+        // as Windows text recognition read two real labels, gum and chana masala
+        let gum = "Nutrition Facts\r\nCalories 5\r\nFat / O\r\n/ Glucides 2 g\r\n/ S.aes O g\r\n/ P$akoois 2 g\r\nProtein / Proteines 0 g\r\n";
+        let n = parse_label_text(gum).unwrap().food.per_serving;
+        assert_eq!((n.calories, n.fat_g, n.carbs_g, n.protein_g, n.sugar_g), (Some(5.0), Some(0.0), Some(2.0), Some(0.0), None));
+        let masala = "Calories 12\r\nFat I Lipides 0 g\r\nCarbohydrate I Glucides\r\nFiber / Fibers 0 g\r\nSugars / Sucres 0 g\r\nProtein I Prot\u{e9}ines 0 g\r\nCholesterol I Cholest\u{e9}ro{\r\nSodium 28 mg\r\n0%\r\n";
+        let g = parse_label_text(masala).unwrap();
+        assert_eq!((g.food.per_serving.carbs_g, g.food.per_serving.fiber_g, g.food.per_serving.sodium_mg), (None, Some(0.0), Some(28.0)));
+        assert_eq!(g.missing, vec!["Carbohydrates"]);
+        // all on one line too (a product page's data with a field left out)
+        let n = parse_label_text("calories 130 total fat  carbohydrate 4 g protein 24 g sodium 380 mg").unwrap().food.per_serving;
+        assert_eq!((n.fat_g, n.carbs_g), (None, Some(4.0)));
+        // a missing sugar value isn't the sugar alcohols' on the line below
+        for below in ["Polyols 9 g", "Sugar Alcohols 9 g"] {
+            let t = format!("Calories 100\nFat 1 g\nCarbohydrate 22 g\nSugars\n{below}\nProtein 3 g");
+            assert_eq!(parse_label_text(&t).unwrap().food.per_serving.sugar_g, None, "{below}");
+        }
+        // a daily value percentage is never the amount, and "selenium" is not salt
+        let n = parse_label_text("Calories 100\nFat 1 g\nCarbohydrate / Glucides 6 %\nProtein 3 g\nSodium\nSelenium 29 \u{b5}g 53 %").unwrap().food.per_serving;
+        assert_eq!((n.carbs_g, n.sodium_mg), (None, None));
+    }
+
+    /// Fat, carbs, sugar, protein and sodium inside an otherwise ordinary label.
+    fn read(text: &str) -> (Option<f32>, Option<f32>, Option<f32>, Option<f32>, Option<f32>) {
+        let n = parse_label_text(text).unwrap_or_else(|| panic!("refused: {text}")).food.per_serving;
+        // sodium worked out from salt carries float noise
+        (n.fat_g, n.carbs_g, n.sugar_g, n.protein_g, n.sodium_mg.map(f32::round))
+    }
+
+    #[test]
+    fn a_later_mention_never_stands_in_for_the_real_line() {
+        let kcal = |t: &str| parse_label_text(t).unwrap().food.per_serving.calories;
+        assert_eq!(kcal("Nutrition Facts\nCalories\nper cup\n230\nTotal Fat 8g\nTotal Carbohydrate 37g\nProtein 3g\n*Based on a 2000 kcal diet"), None);
+        assert_eq!(read("Calories 100\nTotal Fat\n8 g 10%*\nOmega-3 Fat 0.5 g\nCarbohydrate 8 g\nProtein 3 g").0, Some(8.0));
+        assert_eq!(read("Calories 100\nTotal Fat\n8 g 100/0\nSatursted Fat 1 g\nCarbohydrate 8 g\nProtein 3 g").0, Some(8.0));
+        assert_eq!(read("Calories 100\nFat 1 g\nCarbohydrate 22 g\nSugars / Sucres\n12 g 120/0\nSucres ajout\u{e9}s 10 g\nProtein 3 g").2, Some(12.0));
+    }
+
+    #[test]
+    fn what_trails_a_value_does_not_lose_it() {
+        let t = "Nutrition Facts\nCalories 100\nFat / Lipides\n2 g 30/0\nCarbohydrate / Glucides\n22 g 70/0\nProtein / Prot\u{e9}ines\n7 g\nSodium\n160 mg 70/0";
+        assert_eq!(read(t), (Some(2.0), Some(22.0), None, Some(7.0), Some(160.0)));
+        for tail in ["3%*", "(3%)", ".", "3", "1.5 g"] {
+            assert_eq!(read(&format!("Calories 100\nFat\n2 g {tail}\nCarbohydrate 8 g\nProtein 3 g")).0, Some(2.0), "{tail}");
+        }
+        // a note in brackets doesn't cut the line, and a name inside one has no amount of its own
+        assert_eq!(read("Energy 380kcal, Fat (of which saturates) 6.5g (1.2g), Carbohydrate (of which sugars) 60g (1.1g), Protein 13g, Salt 0.5g"), (Some(6.5), Some(60.0), None, Some(13.0), Some(200.0)));
+        assert_eq!(read("Calories 100 Total Carbohydrate (incl. fibre) 20 g Protein (from calcium caseinate) 20 g Fat 1 g"), (Some(1.0), Some(20.0), None, Some(20.0), None));
+        // a stacked French name with a lost or capital accent is still the same name
+        for second in ["Prot\u{fffd}ines 7 g", "PROT\u{c9}INES 7 g"] {
+            assert_eq!(read(&format!("Calories 100\nFat 1 g\nCarbohydrate 8 g\nProtein /\n{second}")).3, Some(7.0), "{second}");
+        }
+        assert_eq!(read("Calories 100\nFat 1 g\nCarbohydrate 8 g\nProtein 3 g\nSalts 1.2 g").4, Some(480.0));
+    }
+
+    #[test]
+    fn percentages_salt_and_columns_are_not_taken_as_something_else() {
+        let kcal = |t: &str| parse_label_text(t).unwrap().food.per_serving.calories;
+        assert_eq!(kcal("Calories 5%\nFat 1 g\nCarbohydrate 8 g\nProtein 3 g"), None);
+        assert_eq!(kcal("Energy 19% 380 kcal Fat 1 g Carbohydrate 8 g Protein 3 g"), Some(380.0));
+        assert!(parse_label_text("Nutrition Facts\nCalories 0%\nFat 0 g\nCarbohydrate 0 g\nProtein 0 g").is_none());
+        assert_eq!(read("Calories 100\nFat 1 g\nCarbohydrate / Glucides 70/0\nProtein 3 g").1, None);
+        assert_eq!(read("Calories 100\nFat 1 g\nCarbohydrate 8 g\nProtein 3 g\nSodium\nSalt 1.2 g").4, Some(480.0));
+        // names in one column and numbers in another: the last name doesn't get the first number
+        assert_eq!(read("Calories 100\nFat 1 g\nCarbohydrate 20 g\nSugars\nProtein\nSodium\n12 g\n3 g\n160 mg"), (Some(1.0), Some(20.0), None, None, None));
+    }
+
+    #[test]
+    fn page_data_fields_are_read_one_line_and_bounded() {
+        let page = |n: serde_json::Value| from_html(&format!("<head><script type=\"application/ld+json\">{}</script></head>", serde_json::json!({ "nutrition": n })), "https://example.com/x").unwrap().food.per_serving;
+        // a missing field stays unknown, and line breaks inside a field don't matter
+        let n = page(serde_json::json!({ "calories": "\n  130", "carbohydrateContent": "4 g", "proteinContent": "24 g", "sodiumContent": "0.38\ng" }));
+        assert_eq!((n.calories, n.fat_g, n.carbs_g, n.sodium_mg), (Some(130.0), None, Some(4.0), Some(380.0)));
+        // a huge field is cut before reading
+        let n = page(serde_json::json!({ "servingSize": "fat ".repeat(200_000), "calories": "130", "carbohydrateContent": "4 g", "proteinContent": "24 g" }));
+        assert_eq!(n.protein_g, Some(24.0));
+    }
+
+    #[test]
+    fn a_value_on_the_line_below_its_name_is_read() {
+        let n = parse_label_text("Calories\n120\nFat / Lipides\n2 g 3 %\nCarbohydrate /\nGlucides 22 g\nProtein\n25 g\nSodium\n0.13 g").unwrap().food.per_serving;
+        assert_eq!((n.calories, n.fat_g, n.carbs_g, n.protein_g, n.sodium_mg), (Some(120.0), Some(2.0), Some(22.0), Some(25.0), Some(130.0)));
+        // only a line that is just the amount: not a serving line, a bare percentage or a number without its unit
+        let n = parse_label_text("Calories\n1 tsp (5 g)\nFat\n3 %\nSugars\n110/0\nCarbohydrate 8 g\nFiber 2 g\nProtein\n219\nSodium 5 mg").unwrap().food.per_serving;
+        assert_eq!((n.calories, n.fat_g, n.sugar_g, n.protein_g, n.carbs_g), (None, None, None, None, Some(8.0)));
+    }
+
+    #[test]
+    fn a_label_that_states_zero_calories_is_read() {
+        // as Windows text recognition read a real pink salt label: zeros as the letter O, one as C
+        let salt = "Nutrition Facts\r\nper 1/4 tsp (l g)\r\npour 1/4 c. (1 G)\r\nCalories O\r\nFat/ O g\r\nCarbohydrate / O g\r\nProtein / C g\r\nSodium 380\r\n";
+        let g = parse_label_text(salt).unwrap();
+        let n = &g.food.per_serving;
+        assert_eq!((n.calories, n.fat_g, n.carbs_g, n.protein_g, n.sodium_mg), (Some(0.0), Some(0.0), Some(0.0), None, Some(380.0)));
+        assert_eq!(g.food.serving_g, 1.0);
+        // without a panel heading, all zeros is a page's placeholder
+        assert!(parse_label_text("calories 0 total fat 0 g carbohydrate 0 g protein 0 g sodium 0 mg").is_none());
+    }
+
+    #[test]
+    fn a_page_table_split_over_source_lines_is_read() {
+        let html = "<body><h2>Nutrition Facts</h2><table><tr><td>Calories</td>\n<td>120</td></tr><tr><td>Total Fat (g)</td>\n<td>5</td></tr><tr><td>Protein (g)</td>\n<td>24</td></tr></table></body>";
+        let n = from_html(html, "https://example.com/x").unwrap().food.per_serving;
+        assert_eq!((n.calories, n.fat_g, n.protein_g), (Some(120.0), Some(5.0), Some(24.0)));
     }
 
     #[test]
@@ -875,6 +1115,23 @@ Protein 25g";
         let _ = std::fs::remove_file(&path);
         assert!(read.unwrap_err().starts_with("Reading a label photo isn't available here yet."));
         assert!(from_photo_bytes(&bytes, "label.png").unwrap_err().starts_with("Reading a label photo isn't available here yet."));
+    }
+
+    #[cfg(all(windows, feature = "native"))]
+    #[test]
+    fn recognised_accents_arrive_whole() {
+        let png = crate::scratch_dir().join(format!("rb-accents-{}.png", crate::importer::unique_stamp()));
+        // draw some French with Windows' own drawing, then read it back
+        let draw = "Add-Type -AssemblyName System.Drawing; $e = [char]0xE9; $b = New-Object Drawing.Bitmap 900, 160; $g = [Drawing.Graphics]::FromImage($b); \
+                    $g.Clear([Drawing.Color]::White); $g.DrawString(('Prot' + $e + 'ines satur' + $e + 's'), (New-Object Drawing.Font 'Arial', 48), [Drawing.Brushes]::Black, 20, 40); $b.Save($env:RB_PNG)";
+        let made = std::process::Command::new("powershell.exe").args(["-NoProfile", "-NonInteractive", "-Command", draw]).env("RB_PNG", &png).status().unwrap();
+        assert!(made.success());
+        let read = ocr_png(&png);
+        let _ = std::fs::remove_file(&png);
+        let read = read.unwrap();
+        // an engine without French may read a plain "e"; what must never happen is a letter lost on the way
+        // (and no byte-order mark in front, which would stick to the first word)
+        assert!(read.to_lowercase().contains("prot") && !read.contains('\u{fffd}') && !read.starts_with('\u{feff}'), "{read:?}");
     }
 
     #[cfg(all(windows, feature = "native"))]

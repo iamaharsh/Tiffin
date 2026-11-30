@@ -11,10 +11,10 @@ Everything runs offline on the visitor's device once loaded. The static site **m
 
 ## 1. Build from a release snapshot
 
-Always build production artifacts from a **code-only release snapshot** (the same exclusions used for desktop releases: no `.planning/`, `.claude/`, internal design docs, and the redistributable MET stand-in):
+Always build production artifacts from a **code-only release snapshot** (the same exclusions used for desktop releases: no `.planning/`, `.claude/` or internal design docs):
 
 ```sh
-# 1. Verify only the redistributable MET stand-in is present (fails on the dev table)
+# 1. Verify the full exercise (MET) table is present (fails on the header-only stand-in)
 python3 -I app/tools/build_mets.py --check-release app/data/mets.tsv
 
 # 2. Build the size-optimized WebAssembly reactor
@@ -40,7 +40,7 @@ npm run check:web
 
 Because `tiffin.wasm` is compiled with `rustup` + `wasm32-wasip1`, build `desktop/dist-web` in CI or locally as in Step 1 and deploy with `deploy/wrangler.json`:
 
-- **Automatic deploy on every release tag (recommended):** the `web-bundle` job in `.github/workflows/release.yml` automatically deploys `desktop/dist-web` to the `tiffin` Worker via `deploy/wrangler.json` once `CLOUDFLARE_API_TOKEN` (scoped to Account → **Workers Scripts: Edit**) and `CLOUDFLARE_ACCOUNT_ID` are set as repository secrets, and only after the MET stand-in check, release WASM build, `npm run check`, `npm run build:web`, `npm run check:web`, and Caddy validation all pass.
+- **Automatic deploy on every release tag (recommended):** the `web-bundle` job in `.github/workflows/release.yml` automatically deploys `desktop/dist-web` to the `tiffin` Worker via `deploy/wrangler.json` once `CLOUDFLARE_API_TOKEN` (scoped to Account → **Workers Scripts: Edit**) and `CLOUDFLARE_ACCOUNT_ID` are set as repository secrets, and only after the MET table check, release WASM build, `npm run check`, `npm run build:web`, `npm run check:web`, and Caddy validation all pass.
 - **Manual one-command deploy from a clean release snapshot:**
 
 ```sh
@@ -53,7 +53,7 @@ npx wrangler deploy --config deploy/wrangler.json
 
 ### `tiffin-helper` container (Fly.io or any container host)
 
-A ready-to-use Fly.io config lives at `deploy/fly.toml`. Always deploy from a **clean release snapshot** (e.g. a clone of `iamaharsh/Tiffin` `main`, which carries the redistributable MET stand-in):
+A ready-to-use Fly.io config lives at `deploy/fly.toml`. Always deploy from a **clean release snapshot** (e.g. a clone of `iamaharsh/Tiffin` `main`):
 
 ```sh
 fly apps create tiffin-helper   # pick a unique name if taken, and match it in deploy/fly.toml

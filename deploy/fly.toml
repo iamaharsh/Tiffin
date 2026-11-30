@@ -1,6 +1,6 @@
 # Fly.io configuration for tiffin-helper (stateless recipe/OFF proxy for tiffin.fyi).
-# Always deploy from a clean release snapshot (e.g. a clone of iamaharsh/Tiffin main, which carries
-# the redistributable MET stand-in) from the repository root:
+# Always deploy from a clean release snapshot (e.g. a clone of iamaharsh/Tiffin main)
+# from the repository root:
 #   fly deploy . --config deploy/fly.toml --ha=false
 
 app = "tiffin-helper"

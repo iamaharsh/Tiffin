@@ -4,6 +4,1116 @@
 # Retrieved: 2026-11-19
 # SHA-256 of the PDF: 5319ed1ff07a1e005173b7fa0f9c5c32ae6369d70e788ac8ff99f475b81bffa8
 # Rows: 1,111 of 1,114 stated. Not placed: the remaining codes do not appear in the PDF text.
-# Permission to embed: asked of the maintainers, reply pending; must be settled before any public release (STATE.md). Until then public release snapshots ship the stand-in from build_mets.py --stand-in instead of these rows.
-# Stand-in: the cited Compendium rows are left out of public builds until the maintainers reply. Custom activities still work.
+# Permission to embed: no written permission from the maintainers has been received; Tiffin's owner decided on 2026-11-29 to ship the table with credit. pacompendium.com says the Compendium is free to use commercially, with MET values unchanged, activities not combined and the Compendium cited; it says nothing about redistributing the table. This file is not covered by Tiffin's MIT licence.
 id	code	heading	met	description	shown
+01003	01003	Bicycling	14.0	Bicycling, mountain, uphill, vigorous	search
+01004	01004	Bicycling	16.0	Bicycling, mountain, competitive racing	search
+01008	01008	Bicycling	8.5	Bicycling, BMX	search
+01009	01009	Bicycling	8.5	Bicycling, mountain, general	common
+01010	01010	Bicycling	4.0	Bicycling, <10 mph, leisure, to work or for pleasure (Taylor Code 115)	search
+01011	01011	Bicycling	6.8	Bicycling, to/from work, self selected pace	common
+01013	01013	Bicycling	5.8	Bicycling, on dirt or farm road, moderate pace	search
+01014	01014	Bicycling	7.0	Bicycling, general	common
+01015	01015	Bicycling	4.3	Bicycling, self-selected easy pace	common
+01016	01016	Bicycling	7.0	Bicycling, self-selected moderate pace	common
+01017	01017	Bicycling	9.0	Bicycling, self-selected vigorous pace	common
+01018	01018	Bicycling	3.5	Bicycling, leisure 5.5 mph	search
+01019	01019	Bicycling	5.8	Bicycling, leisure, 9.4 mph	search
+01020	01020	Bicycling	6.8	Bicycling, 10-11.9 mph, leisure, slow, light effort	search
+01030	01030	Bicycling	8.0	Bicycling, 12-13.9 mph, leisure, moderate effort	common
+01040	01040	Bicycling	10.0	Bicycling, 14-15.9 mph, racing or leisure, fast, vigorous effort	common
+01050	01050	Bicycling	12.0	Bicycling, 16-19 mph, racing/not drafting or >19 mph drafting, very fast, racing general	common
+01060	01060	Bicycling	16.8	Bicycling, >20 mph, racing, not drafting	search
+01065	01065	Bicycling	8.5	Bicycling, 12 mph, seated, hands on brake hoods or bar drops, 80 rpm	search
+01066	01066	Bicycling	9.0	Bicycling, 12 mph, standing, hands on brake hoods, 60 rpm	search
+01070	01070	Bicycling	5.0	Unicycling	search
+01080	01080	Bicycling	6.8	E-bike (electrically assisted) without electronic support	search
+01084	01084	Bicycling	6.0	E-bike (electrically assisted) with light electronic support	search
+01088	01088	Bicycling	4.0	E-bike (electrically assisted) with high electronic support	search
+01200	01200	Bicycling	6.8	Bicycling, stationary, general	common
+01210	01210	Bicycling	3.5	Bicycling, stationary, 25-30 watts, very light to light effort	search
+01214	01214	Bicycling	4.0	Bicycling, stationary, 50 watts, light effort	common
+01216	01216	Bicycling	5.0	Bicycling, stationary, 60 watts, light to moderate effort	search
+01218	01218	Bicycling	5.8	Bicycling, stationary, 70-80 watts	common
+01220	01220	Bicycling	6.0	Bicycling, stationary, 90-100 watts, moderate to vigorous	search
+01224	01224	Bicycling	6.8	Bicycling, stationary, 101-125 watts	common
+01228	01228	Bicycling	8.0	Bicycling, stationary, 126-150 watts	common
+01232	01232	Bicycling	10.3	Bicycling, stationary, 151-199 watts	common
+01236	01236	Bicycling	10.8	Bicycling, stationary, 200-229 watts, vigorous	search
+01240	01240	Bicycling	12.5	Bicycling, stationary, 230-250 watts, very vigorous	search
+01244	01244	Bicycling	13.8	Bicycling, stationary, 270-305 watts, very vigorous	search
+01248	01248	Bicycling	16.3	Bicycling, stationary, >325 watts, very vigorous	search
+01252	01252	Bicycling	5.5	Bicycling, concentric only, 100 W	search
+01254	01254	Bicycling	11.0	Bicycling, concentric only, 200 W	search
+01262	01262	Bicycling	2.3	Bicycling, eccentric only, 100 to 149 W	search
+01264	01264	Bicycling	4.0	Bicycling, eccentric only, 200 W	search
+01270	01270	Bicycling	9.0	Bicycling, stationary, RPM/Spin bike class	common
+01290	01290	Bicycling	8.8	Bicycling, interactive virtual cycling, indoor cycle ergometer,	search
+01305	01305	Bicycling	8.8	Bicycling, high intensity interval training	search
+02000	02000	Conditioning Exercise	7.3	Aerobic, general	common
+02001	02001	Conditioning Exercise	5.5	Aerobic, step, with 4-inch step	search
+02002	02002	Conditioning Exercise	7.3	Aerobic, step, with 6 – 8 inch step	search
+02003	02003	Conditioning Exercise	9.0	Aerobic, step, with 10 – 12 inch step	search
+02004	02004	Conditioning Exercise	7.8	Bench step class, general	search
+02005	02005	Conditioning Exercise	4.8	Aerobic dance, low impact, moderate effort	common
+02006	02006	Conditioning Exercise	8.0	Aerobic dance, high impact, vigorous effort	common
+02007	02007	Conditioning Exercise	10.0	Aerobic dance wearing 10-15 lb weights	search
+02008	02008	Conditioning Exercise	5.0	Army type obstacle course exercise, boot camp training program	search
+02020	02020	Conditioning Exercise	7.5	Calisthenics (e.g., pushups, sit ups, pull-ups, jumping jacks, burpees, battling ropes), vigorous effort	common
+02022	02022	Conditioning Exercise	3.8	Calisthenics (e.g., pushups, sit ups, pull-ups, lunges), moderate effort	common
+02024	02024	Conditioning Exercise	2.8	Calisthenics (e.g., curl ups, abdominal crunches, plank), light effort	search
+02030	02030	Conditioning Exercise	3.5	Calisthenics, light or moderate effort, general (e.g., back exercises), going up & down from floor (Taylor Code 150)	common
+02032	02032	Conditioning Exercise	6.0	Circuit training, body weight exercises	common
+02034	02034	Conditioning Exercise	3.5	Circuit training, light effort	search
+02035	02035	Conditioning Exercise	5.0	Circuit training, moderate effort	common
+02040	02040	Conditioning Exercise	7.5	Circuit training, including kettlebells, some aerobic movement with minimal rest, general, vigorous intensity	common
+02045	02045	Conditioning Exercise	3.5	Curves™ exercise routines in women	search
+02048	02048	Conditioning Exercise	5.0	Elliptical trainer, moderate effort	common
+02049	02049	Conditioning Exercise	9.0	Elliptical trainer, vigorous effort	common
+02050	02050	Conditioning Exercise	6.0	Resistance (weight lifting - free weight, nautilus or universal-type), power lifting or body building, vigorous effort (Taylor Code 210)	common
+02052	02052	Conditioning Exercise	5.0	Resistance (weight) training, squats, deadlift, slow or explosive effort	common
+02054	02054	Conditioning Exercise	3.5	Resistance (weight) training, multiple exercises, 8-15 reps at varied resistance	common
+02055	02055	Conditioning Exercise	5.8	Resistance Training , circuit, reciprocol supersets, peripheral hear action training	search
+02056	02056	Conditioning Exercise	3.0	Body weight restistance exercises (e.g., squat, lunge, push-up, crunch), general	common
+02057	02057	Conditioning Exercise	6.5	Body weight restistance exercises (e.g., squat, lunge, push-up, crunch), high intensity	search
+02058	02058	Conditioning Exercise	9.8	Kettle bell swings	common
+02060	02060	Conditioning Exercise	5.5	Health club exercise, general (Taylor Code 160)	common
+02061	02061	Conditioning Exercise	5.0	Health club exercise classes general, gym/weight training combined in one visit	search
+02062	02062	Conditioning Exercise	7.8	Health club exercise, conditioning classes	search
+02064	02064	Conditioning Exercise	3.8	Home exercise, general	common
+02065	02065	Conditioning Exercise	9.3	Stair treadmill ergometer, general	search
+02068	02068	Conditioning Exercise	11.0	Rope skipping exercise, general	common
+02069	02069	Conditioning Exercise	9.0	Jumping rope, Digi-Jump Maching, 120 jumps/minute	search
+02070	02070	Conditioning Exercise	7.3	Rowing, stationary ergometer, general, vigorous effort	common
+02071	02071	Conditioning Exercise	5.0	Rowing, stationary ergometer, general, <100 watts, moderate effort	common
+02072	02072	Conditioning Exercise	7.5	Rowing, stationary, 100 to 149 watts, vigorous effort	common
+02073	02073	Conditioning Exercise	11.0	Rowing, stationary, 150 to 199 watts, vigorous effort	common
+02074	02074	Conditioning Exercise	14.0	Rowing, stationary, ≥ 200 watts, very vigorous effort	search
+02078	02078	Conditioning Exercise	11.0	Shuttle running, forward/backward/lateral	search
+02080	02080	Conditioning Exercise	6.8	Ski machine, general	search
+02082	02082	Conditioning Exercise	10.5	Ski ergometer, cross country, double poling, slow to moderate speed	search
+02084	02084	Conditioning Exercise	18.0	Ski ergometer, cross country, double poling, fast to maximum speed	search
+02085	02085	Conditioning Exercise	10.5	Slide board exercise, general	search
+02090	02090	Conditioning Exercise	6.0	Slimnastics, jazzercise	search
+02101	02101	Conditioning Exercise	2.3	Stretching, mild	common
+02103	02103	Conditioning Exercise	1.8	Pilates, traditional, mat	common
+02105	02105	Conditioning Exercise	2.8	Pilates, general	common
+02107	02107	Conditioning Exercise	8.5	Pound, combination of Pilates and body movements with drumming	search
+02108	02108	Conditioning Exercise	4.5	Pole dancing, exercise class	search
+02110	02110	Conditioning Exercise	6.8	Teaching exercise classes (e.g., aerobic, water)	search
+02112	02112	Conditioning Exercise	2.8	Therapeutic exercise ball, Fitball exercise	search
+02114	02114	Conditioning Exercise	9.5	Therapeutic exercise ball, Fitball exercise, high intensity	search
+02115	02115	Conditioning Exercise	2.8	Upper body exercise, arm ergometer, general, light	search
+02116	02116	Conditioning Exercise	2.0	Arm Ergometer, hand bike, 15W	search
+02117	02117	Conditioning Exercise	2.8	Arm Ergometer, hand bike, 25-30W	search
+02118	02118	Conditioning Exercise	3.5	Arm Ergometer, hand bike, 45W	search
+02119	02119	Conditioning Exercise	4.3	Upper body exercise, stationary bicycle - Airdyne (arms only) 40 rpm, moderate intensity	search
+02120	02120	Conditioning Exercise	5.3	Water aerobics, water calisthenics, water exercise	common
+02135	02135	Conditioning Exercise	1.3	Whirlpool, sitting	search
+02140	02140	Conditioning Exercise	2.5	Video, exercise workouts, TV conditioning programs (e.g., yoga, stretching, seated), light effort	search
+02143	02143	Conditioning Exercise	4.0	Video, exercise workouts, TV conditioning programs (e.g., cardio-resistance training), moderate	search
+02145	02145	Conditioning Exercise	6.0	Video, exercise workouts, TV conditioning programs (e.g., cardio-resistance training), vigorous	search
+02150	02150	Conditioning Exercise	2.3	Yoga, Hatha	common
+02153	02153	Conditioning Exercise	8.0	Yoga, Hatha, high intensity	common
+02155	02155	Conditioning Exercise	3.0	Yoga, Hot	common
+02160	02160	Conditioning Exercise	4.0	Yoga, Power	common
+02170	02170	Conditioning Exercise	2.0	Yoga, Nadisodhana	search
+02175	02175	Conditioning Exercise	2.3	Yoga, General	common
+02180	02180	Conditioning Exercise	3.5	Yoga, Surya Namaskar	search
+02185	02185	Conditioning Exercise	2.7	Yoga, Vinyasa	common
+02200	02200	Conditioning Exercise	5.3	Native New Zealander PA, (e.g., Haka Powhiri, Poi, Moteatea, etc.), general moderate effort	search
+02205	02205	Conditioning Exercise	6.8	Native New Zealander PA, general, vigorous effort	search
+02210	02210	Conditioning Exercise	7.0	High intensity interval exercise, moderate effort	common
+02214	02214	Conditioning Exercise	11.0	High intensity interval exercise, burpees, mountain climbers, squat jumps, Tabata, vigorous effort	common
+02225	02225	Conditioning Exercise	2.3	Balance Exercise Assist Robot (BEAR), simulated skiing, tennis, rodeo	search
+02230	02230	Conditioning Exercise	5.8	Hooping (formerly known as hula® hooping)	search
+02240	02240	Conditioning Exercise	9.0	Impulse Training System, Inertial Exercise Trainer	search
+02280	02280	Conditioning Exercise	8.3	Virtual Reality Fitness, Supernatural™ “Flow”, “Boxing" vigorous intensity	search
+02284	02284	Conditioning Exercise	9.3	ExerCube, workout series	search
+02288	02288	Conditioning Exercise	13.0	Blackbox Immersive virtual reality exergaming system, vigorous intensity	search
+02300	02300	Conditioning Exercise	3.0	Wand exercise, Life-Build-Line	search
+02310	02310	Conditioning Exercise	6.5	Zumba, group class	common
+02315	02315	Conditioning Exercise	5.5	Zumba, home video	search
+02340	02340	Conditioning Exercise	2.8	Sit to stand exercise, 6-12 times/min	search
+02344	02344	Conditioning Exercise	4.0	Sit to stand exercise, 18-24 times/min	search
+03050	03050	Dancing	6.0	Afro-Cuban salsa (Cuban cha-cha-cha, mambo, Afro rumba, contratiempo son steps, orisha/santo movements)	search
+03010	03010	Dancing	5.0	Ballet, modern, or jazz general, rehearsal or class	search
+03011	03011	Dancing	6.3	Ballet exercises (plie, tendus, jetes, rond de Jambes, fondus, grand battement, grand adage, sautes, temp Leve's)	search
+03012	03012	Dancing	6.8	Ballet, modern, or jazz, performance, vigorous effort	search
+03014	03014	Dancing	4.8	Tap	common
+03025	03025	Dancing	4.5	Ethnic or cultural dancing (e.g. Greek, Middle Eastern, hula, salsa, merengue, bamba y plena, flamenco, belly, and swing)	search
+03028	03028	Dancing	5.5	Chinese square dance, Ballet & Tibetan dance	search
+03029	03029	Dancing	7.3	Chinese square dance, aerobic dance	search
+03030	03030	Dancing	5.5	Ballroom dancing, fast (Taylor Code 125)	common
+03031	03031	Dancing	9.8	Nightclub or folk dancing, vigorous effort (e.g., nightclub, disco, folk, line dancing, Irish step dancing, polka, contra)	common
+03033	03033	Dancing	5.0	Folk dancing, moderate effort	common
+03038	03038	Dancing	11.3	Ballroom dancing, competitive, general	search
+03039	03039	Dancing	13.0	ballroom dance, DanceSport competition (modern waltz, tango, Viennese waltz, slow fox, quick step, samba, chacha, rumba, paso doble, jive)	search
+03040	03040	Dancing	3.0	Ballroom, slow, examples: waltz, foxtrot, slow dancing, samba tango, rumba, 19th century dance, mambo, cha cha	common
+03042	03042	Dancing	6.0	Ballroom Dance, Recreational (Waltz, Foxtrot, Cha-cha, Swing)	common
+03050-2	03050	Dancing	5.5	Anishinaabe Jingle dancing, brisk pace, other traditional American Indian dancing performed by women, moderate effort	search
+03060	03060	Dancing	3.5	Caribbean dance (Abakua, Beguine, Bellair, Bongo, Brukin’s, Caribbean Quadrills, Dinki Mini, Gere, Gumbay, Ibo, Jonkonnu, Kumina, Oreisha, Jambu)	search
+03070	03070	Dancing	3.8	Contemporary dancing, general	common
+03072	03072	Dancing	4.3	Contemporary dancing, nightclub	search
+03075	03075	Dancing	8.5	Flamenco dance	search
+03078	03078	Dancing	4.5	Jazz dancing, general	common
+03080	03080	Dancing	10.3	Musical Theater, Singing/dancing	search
+03085	03085	Dancing	5.8	Polynesian dance, Hawaiian hula slow, Maori haka, Tongan	search
+03086	03086	Dancing	7.0	Polynesian dance, Hawaiian hula fast, Samoan sasa, Fijian style fast, Filipino Tinikling	search
+03087	03087	Dancing	8.8	Polynesian dance, Samoan slap, Tahitian	search
+03090	03090	Dancing	4.8	Salsa Dancing, with partner	common
+03091	03091	Dancing	6.3	Salsa dancing, to a video	search
+03093	03093	Dancing	5.5	Square Dancing, American Western, country	search
+04001	04001	Fishing & Hunting	3.5	Fishing, general	search
+04005	04005	Fishing & Hunting	4.5	Fishing, crab fishing	search
+04007	04007	Fishing & Hunting	4.0	Fishing, catching fish with hands	search
+04010	04010	Fishing & Hunting	4.3	Fishing related, digging worms, with shovel	search
+04020	04020	Fishing & Hunting	4.0	Fishing from river bank and walking	search
+04030	04030	Fishing & Hunting	2.0	Fishing from boat or canoe, sitting	search
+04040	04040	Fishing & Hunting	3.5	Fishing from river bank, standing (Taylor Code 660)	search
+04050	04050	Fishing & Hunting	6.0	Fishing in stream, in waders (Taylor Code 670)	search
+04060	04060	Fishing & Hunting	2.0	Fishing, ice, sitting	search
+04061	04061	Fishing & Hunting	1.8	Fishing, jig or line, standing, general	search
+04062	04062	Fishing & Hunting	3.5	Fishing, dip net, setting net and retrieving fish, general	search
+04063	04063	Fishing & Hunting	3.8	Fishing, set net, setting net and retrieving fish, general	search
+04064	04064	Fishing & Hunting	3.0	Fishing, fishing wheel, setting net and retrieving fish, general	search
+04065	04065	Fishing & Hunting	2.3	Fishing with a spear, standing	search
+04070	04070	Fishing & Hunting	2.5	Hunting, bow and arrow or crossbow	search
+04080	04080	Fishing & Hunting	6.0	Hunting, deer, elk, large game (Taylor Code 170)	search
+04081	04081	Fishing & Hunting	9.8	Hunting large game, dragging carcass	search
+04083	04083	Fishing & Hunting	4.0	Hunting large marine animals	search
+04085	04085	Fishing & Hunting	2.5	Hunting, large game from a hunting stand, limited walking	search
+04086	04086	Fishing & Hunting	2.0	Hunting large game from a car, plane, or boat	search
+04090	04090	Fishing & Hunting	2.5	Hunting, duck, wading	search
+04095	04095	Fishing & Hunting	3.0	Hunting flying fox, squirrel	search
+04100	04100	Fishing & Hunting	5.0	Hunting, general	search
+04110	04110	Fishing & Hunting	6.0	Hunting, pheasants or grouse (Taylor Code 680)	search
+04115	04115	Fishing & Hunting	3.3	Hunting birds	search
+04120	04120	Fishing & Hunting	5.0	Hunting, rabbit, squirrel, prairie chick, raccoon, small game (Taylor Code 690)	search
+04123	04123	Fishing & Hunting	3.3	Hunting pigs, wild	search
+04124	04124	Fishing & Hunting	2.0	Trapping game, general	search
+04125	04125	Fishing & Hunting	9.5	Hunting - hiking with hunting gear	search
+04130	04130	Fishing & Hunting	2.5	Pistol shooting or trap shooting, standing	search
+04140	04140	Fishing & Hunting	2.3	Rifle exercises, shooting, lying down	search
+04145	04145	Fishing & Hunting	2.5	Rifle exercises, shooting, kneeling or standing	search
+04150	04150	Fishing & Hunting	2.8	Foraging, 0-9.9kg backpack	search
+04152	04152	Fishing & Hunting	3.0	Foraging, 10-15kg backpack	search
+04160	04160	Fishing & Hunting	1.0	Sitting in boat, passenger	search
+04164	04164	Fishing & Hunting	1.5	Standing in boat	search
+04168	04168	Fishing & Hunting	3.3	Activities in a boat, lifting, lowering	search
+05010	05010	Home Activities	3.3	Cleaning, sweeping carpet or floors, general	common
+05011	05011	Home Activities	2.3	Cleaning, sweeping, slow, light effort	search
+05012	05012	Home Activities	3.8	Cleaning, sweeping, fast, moderate effort	search
+05020	05020	Home Activities	3.5	cleaning heavy or major (e.g., wash car, clean garage), moderate effort	search
+05021	05021	Home Activities	3.5	Cleaning, mopping, standing, moderate effort	common
+05022	05022	Home Activities	3.3	Cleaning windows, washing windows, general	search
+05023	05023	Home Activities	2.5	Mopping, standing, light effort	search
+05024	05024	Home Activities	4.5	Polishing floors, standing, walking slowly, using electric polishing machine	search
+05025	05025	Home Activities	2.8	Multiple household tasks all at once, light effort	search
+05026	05026	Home Activities	3.3	Multiple household tasks all at once, moderate effort	search
+05027	05027	Home Activities	4.3	Multiple household tasks all at once, vigorous effort	search
+05030	05030	Home Activities	3.3	Cleaning, house or cabin, general, moderate effort	common
+05032	05032	Home Activities	2.5	Dusting or polishing furniture, general	common
+05035	05035	Home Activities	3.3	Kitchen activity, general, (e.g., cooking, washing dishes, cleaning up) moderate effort	common
+05040	05040	Home Activities	2.5	Cleaning, general (straightening up, changing linen, carrying out trash), light effort	search
+05041	05041	Home Activities	2.0	Wash dishes, standing or in general (not broken into stand/walk components)	common
+05042	05042	Home Activities	2.0	Wash dishes, clearing dishes from table, walking, light effort	search
+05043	05043	Home Activities	3.0	Vacuuming, general, moderate effort	common
+05044	05044	Home Activities	3.0	Butchering animals, small	search
+05045	05045	Home Activities	6.0	Butchering animals, large, vigorous effort	search
+05046	05046	Home Activities	2.3	Cutting and smoking fish, drying fish or meat	search
+05048	05048	Home Activities	4.0	Tanning hides, general	search
+05049	05049	Home Activities	3.5	Cooking or food preparation, moderate effort	common
+05050	05050	Home Activities	2.0	Cooking or food preparation - standing or sitting or in general (not broken into stand/walk components), manual appliances, light effort	common
+05051	05051	Home Activities	2.3	Cooking or food preparation, walking	search
+05052	05052	Home Activities	2.3	Serving food, setting/cleaning table, implied walking or standing	search
+05053	05053	Home Activities	2.5	Feeding household animals	search
+05054	05054	Home Activities	3.5	carrying groceries, on level ground, walking	search
+05055	05055	Home Activities	2.5	Putting away groceries (e.g. carrying groceries, carrying packages)	search
+05056	05056	Home Activities	5.3	Carrying groceries upstairs	search
+05057	05057	Home Activities	3.0	Cooking Indian bread or other food on an outside stove	search
+05060	05060	Home Activities	3.3	Food shopping with or without a grocery cart; carrying a 10 lb bag; standing or walking	common
+05065	05065	Home Activities	2.3	Non-food shopping, with or without cart, standing or walking	search
+05070	05070	Home Activities	1.8	Ironing	common
+05080	05080	Home Activities	1.3	Knitting, sewing, light effort, wrapping presents, sitting	search
+05082	05082	Home Activities	2.8	Sewing with a machine	search
+05090	05090	Home Activities	2.3	Laundry, fold or hang clothes, put clothes in washer or dryer, packing suitcase, washing clothes by hand, implied standing, light effort	search
+05091	05091	Home Activities	2.0	Laundry, fold or hang clothes, sitting	search
+05092	05092	Home Activities	4.0	Laundry, moderate effort	common
+05095	05095	Home Activities	2.0	Laundry, putting away clothes, gathering clothes to pack, putting away laundry, implied walking	search
+05100	05100	Home Activities	3.0	Making bed, changing linens	common
+05110	05110	Home Activities	5.0	Maple syruping/sugar bushing (including carrying buckets, carrying wood)	search
+05120	05120	Home Activities	5.8	Moving furniture, household items, carrying boxes	common
+05121	05121	Home Activities	5.0	Moving, lifting light loads	search
+05125	05125	Home Activities	4.8	Organizing a room	search
+05130	05130	Home Activities	3.5	Scrubbing floors, on hands and knees, scrubbing bathroom, bathtub, moderate effort	common
+05131	05131	Home Activities	2.0	Scrubbing floors, on hands and knees, scrubbing bathroom, bathtub, light effort	search
+05132	05132	Home Activities	6.5	Scrubbing floors, on hands and knees, scrubbing bathroom, bathtub, vigorous effort	search
+05140	05140	Home Activities	3.0	Sweeping garage, sidewalk, or outside house	search
+05146	05146	Home Activities	3.8	Standing, packing/unpacking boxes, occasional lifting lightweight household items, loading or unloading items into a car, moderate effort	search
+05147	05147	Home Activities	3.0	Implied walking, putting away household items, moderate effort	search
+05148	05148	Home Activities	2.0	Watering plants	search
+05149	05149	Home Activities	2.5	Building a fire inside	search
+05150	05150	Home Activities	9.0	Moving household items upstairs, carrying boxes or furniture	search
+05160	05160	Home Activities	2.0	Standing, light effort tasks (pump gas, change light bulb, etc.)	search
+05165	05165	Home Activities	3.5	Walking, moderate effort tasks, non-cleaning (readying to leave, shut/lock doors, close windows, etc.	search
+05170	05170	Home Activities	2.3	Sitting, playing with child(ren), light effort, only active periods	search
+05171	05171	Home Activities	2.8	Standing, playing with child(ren), light effort, only active periods	search
+05175	05175	Home Activities	3.5	Walking/running, playing with child(ren), moderate effort, only active periods	common
+05180	05180	Home Activities	5.8	Walking/running, playing with child(ren), vigorous effort, only active periods	search
+05181	05181	Home Activities	3.0	Walking and carrying small child, child weighing 15 lbs or more	search
+05182	05182	Home Activities	2.5	Walking and carrying small child, child weighing less than 15 lbs	search
+05183	05183	Home Activities	2.0	Standing, holding child	search
+08184	08184	Home Activities	2.5	Child care, infant, general	search
+05185	05185	Home Activities	2.0	Child care: sitting or kneeling, dressing, bathing, grooming, feeding, occasional lifting of child-light effort, general	search
+05186	05186	Home Activities	3.5	Child care: standing, dressing, bathing, grooming, feeding, occasional lifting of child- light effort	search
+05188	05188	Home Activities	1.5	Reclining with baby	search
+05189	05189	Home Activities	2.0	Breastfeeding, sitting or reclining	search
+05190	05190	Home Activities	2.5	Sit, playing with animals, light, only active period	search
+05191	05191	Home Activities	2.8	Stand, playing with animals, light effort, only active periods	search
+05192	05192	Home Activities	2.8	Walk or run, playing with animals, general, light effort, only active periods	search
+05193	05193	Home Activities	4.0	Walk/run, playing with animals, moderate effort, only active periods	search
+05194	05194	Home Activities	5.0	Walk/run, playing with animals, vigorous effort, only active periods	search
+05195	05195	Home Activities	3.5	Standing, bathing dog	search
+05197	05197	Home Activities	2.3	Animal care, household animals, general	search
+05200	05200	Home Activities	3.0	Elder care, disabled adult, bathing, dressing, moving into and out of bed, only active periods	search
+05205	05205	Home Activities	1.8	Elder care, disabled adult, feeding, combing hair, light effort, only active periods	search
+05300	05300	Home Activities	1.3	Handwashing	search
+06010	06010	Home Repair	3.0	Airplane repair	search
+06020	06020	Home Repair	4.0	Automobile body work	search
+06030	06030	Home Repair	3.3	Automobile repair, light or moderate effort	search
+06040	06040	Home Repair	3.0	Carpentry, general, workshop (Taylor Code 620)	search
+06050	06050	Home Repair	6.0	Carpentry, outside house, (Taylor Code 640)	search
+06052	06052	Home Repair	3.8	Carpentry, outside house, building a fence	search
+06060	06060	Home Repair	3.3	Carpentry, finishing, varnishing, or refinishing cabinets or furniture	search
+06070	06070	Home Repair	6.0	Carpentry, sawing hardwood, planing and drilling wood, moderate-to-vigorous effort	search
+06072	06072	Home Repair	4.0	Carpentry, home remodeling tasks, moderate effort	search
+06074	06074	Home Repair	2.3	Carpentry, home remodeling tasks, light effort	search
+06080	06080	Home Repair	5.0	Caulking, chinking log cabin	search
+06090	06090	Home Repair	4.5	Caulking, except log cabin	search
+06100	06100	Home Repair	5.0	Cleaning gutters	search
+06110	06110	Home Repair	5.0	Excavating garage	search
+06120	06120	Home Repair	5.0	Hanging storm windows	search
+06122	06122	Home Repair	5.0	Hanging sheet rock inside house	search
+06124	06124	Home Repair	3.0	Hammering nails	search
+06126	06126	Home Repair	2.5	Home repair, general, light effort	search
+06127	06127	Home Repair	4.5	Home repair, general, moderate effort	search
+06128	06128	Home Repair	6.0	Home repair, general, vigorous effort	search
+06130	06130	Home Repair	4.5	Laying or removing carpet	search
+06140	06140	Home Repair	3.8	Laying tile or linoleum	search
+06144	06144	Home Repair	3.0	Repairing appliances	search
+06150	06150	Home Repair	5.0	Painting, outside home (Taylor Code 650)	search
+06160	06160	Home Repair	3.3	Painting inside house, wallpapering, scraping paint	search
+06165	06165	Home Repair	4.5	Painting (Taylor Code 630)	search
+06167	06167	Home Repair	3.0	Plumbing, general	search
+06170	06170	Home Repair	3.0	Put on and removal of tarp – sailboat	search
+06180	06180	Home Repair	6.0	Roofing	search
+06190	06190	Home Repair	4.5	Sanding floors with a power sander	search
+06200	06200	Home Repair	4.5	Scraping and painting sailboat or powerboat	search
+06205	06205	Home Repair	2.0	Sharpening tools	search
+06210	06210	Home Repair	5.0	Spreading dirt with a shovel	search
+06220	06220	Home Repair	4.5	Washing and waxing hull of sailboat or airplane	search
+06225	06225	Home Repair	2.0	Washing and waxing car	search
+06230	06230	Home Repair	4.5	Washing fence, painting fence, moderate effort	search
+06240	06240	Home Repair	3.3	Wiring, tapping-splicing	search
+07009	07009	Inactivity	1.0	Lying quietly and watching television	hidden
+07011	07011	Inactivity	1.0	Lying quietly, doing nothing, lying in bed awake, listening to music (not talking or reading)	hidden
+07020	07020	Inactivity	1.0	Sit, watch television	hidden
+07021	07021	Inactivity	1.0	Sitting quietly, general	hidden
+07022	07022	Inactivity	1.5	Sitting quietly, fidgeting, general, fidgeting hands	hidden
+07023	07023	Inactivity	1.8	Sitting, fidget feet	hidden
+07024	07024	Inactivity	1.3	Sitting smoking	hidden
+07025	07025	Inactivity	1.5	Sitting, listening to music (not talking or reading) or watching a movie in a theater	hidden
+07026	07026	Inactivity	1.3	Sitting at a desk, resting head in hands	hidden
+07030	07030	Inactivity	1.0	Sleeping	hidden
+07040	07040	Inactivity	1.3	Standing quietly (standing in a line)	hidden
+07041	07041	Inactivity	1.5	Standing (fidgeting)	hidden
+07045	07045	Inactivity	1.3	standing watching television	hidden
+07050	07050	Inactivity	1.5	Reclining, writing	hidden
+07060	07060	Inactivity	1.3	Reclining, talking or talking on phone	hidden
+07070	07070	Inactivity	1.3	Reclining, reading	hidden
+07075	07075	Inactivity	1.0	Meditating	hidden
+08009	08009	Lawn & Garden	4.1	Carrying, loading or stacking wood, loading/unloading or carrying lumber, light-to- moderate effort	search
+08010	08010	Lawn & Garden	5.5	Carrying, loading or stacking wood, loading/unloading or carrying lumber, moderate effort	search
+08019	08019	Lawn & Garden	4.5	Chopping wood, splitting logs, moderate effort	search
+08020	08020	Lawn & Garden	6.5	Chopping wood, splitting logs, vigorous effort	search
+08025	08025	Lawn & Garden	3.5	Clearing light brush, thinning garden, moderate effort	search
+08030	08030	Lawn & Garden	6.3	Clearing land, haul brush, undergrowth, or ground, vigorous effort	search
+08040	08040	Lawn & Garden	5.0	Digging sandbox, shoveling sand	search
+08045	08045	Lawn & Garden	3.5	Digging, spading, filling garden, composting, light-to-moderate effort	search
+08050	08050	Lawn & Garden	5.0	Digging, spading, filling garden, composting (Taylor Code 590)	search
+08052	08052	Lawn & Garden	7.3	Digging, spading, filling garden, composting, vigorous effort	search
+08055	08055	Lawn & Garden	2.8	Driving tractor	search
+08057	08057	Lawn & Garden	8.3	Felling trees, large size	search
+08058	08058	Lawn & Garden	5.3	Felling trees, small-medium size	search
+08060	08060	Lawn & Garden	5.8	Gardening with heavy power tools, using chain saw, tilling a garden	search
+08066	08066	Lawn & Garden	2.0	gardening, general	search
+08070	08070	Lawn & Garden	4.0	Irrigation channels, opening and closing ports	search
+08080	08080	Lawn & Garden	6.3	Laying crushed rock or gravel	search
+08090	08090	Lawn & Garden	5.0	Laying sod	search
+08095	08095	Lawn & Garden	5.5	Mowing lawn, general, walking, moderate effort	common
+08100	08100	Lawn & Garden	2.5	Mowing lawn, riding mower (Taylor Code 550)	search
+08110	08110	Lawn & Garden	6.0	Mowing lawn, hand mower, vigorous effort (Taylor Code 570)	search
+08120	08120	Lawn & Garden	5.0	Mowing lawn, walk, power mower, moderate or vigorous effort	search
+08125	08125	Lawn & Garden	4.5	Mowing lawn, power mower, light or moderate effort (Taylor Code 590)	search
+08130	08130	Lawn & Garden	2.5	Operating snow blower, walking	search
+08135	08135	Lawn & Garden	2.6	Planting, potting, transplanting seedlings or plants, light effort	search
+08140	08140	Lawn & Garden	4.3	Planting seedlings, shrubs, stooping, moderate effort	search
+08145	08145	Lawn & Garden	4.3	Planting crops or garden, stooping, moderate effort	search
+08150	08150	Lawn & Garden	4.5	Planting trees	search
+08160	08160	Lawn & Garden	4.0	Raking lawn or leaves, moderate effort	common
+08165	08165	Lawn & Garden	4.0	Raking lawn (Taylor Code 600)	search
+08170	08170	Lawn & Garden	4.0	Raking roof with snow rake	search
+08180	08180	Lawn & Garden	3.0	Riding snow blower	search
+08190	08190	Lawn & Garden	4.0	Sacking grass, leaves	search
+08192	08192	Lawn & Garden	5.5	Shoveling dirt or mud	search
+08195	08195	Lawn & Garden	5.3	Shoveling snow, by hand, moderate effort	search
+08200	08200	Lawn & Garden	6.0	Shoveling snow, by hand (Taylor Code 610)	search
+08202	08202	Lawn & Garden	7.5	Shoveling snow, by hand, vigorous effort	search
+08210	08210	Lawn & Garden	3.8	Trimming shrubs or trees, manual cutter	search
+08215	08215	Lawn & Garden	3.3	Trimming shrubs or trees, power cutter, using leaf blower, edger, moderate effort	search
+08220	08220	Lawn & Garden	3.0	Walking, applying fertilizer or seeding a lawn, push applicator	search
+08230	08230	Lawn & Garden	4.0	Watering lawn or garden, standing or walking	search
+08239	08239	Lawn & Garden	3.8	Weeding, cultivating garden, light-to-moderate effort	search
+08240	08240	Lawn & Garden	4.5	Weeding, cultivating garden, moderate effort (Taylor Code 580)	search
+08241	08241	Lawn & Garden	5.0	Weeding, cultivating garden, using hoe moderate-to-vigorous effort	search
+08245	08245	Lawn & Garden	3.8	Gardening, general, moderate effort	common
+08246	08246	Lawn & Garden	3.5	Picking fruit or coffee from trees, moderate effort	search
+08248	08248	Lawn & Garden	4.5	Harvesting Produce, Picking fruit off trees, gleaning fruits, picking fruits/vegetables, climbing ladder to pick fruit, vigorous effort	search
+08250	08250	Lawn & Garden	3.0	Implied walking/standing - picking up yard, light, picking flowers or vegetables	search
+08251	08251	Lawn & Garden	3.0	Walking, gathering gardening tools	search
+08255	08255	Lawn & Garden	4.8	Wheel barrow, pushing garden cart or wheelbarrow, general	search
+08256	08256	Lawn & Garden	6.0	Wheel barrow, pushing large garden cart or heavy wheelbarrow up to 150kg	search
+08260	08260	Lawn & Garden	2.3	Yardwork, general, light effort	search
+08261	08261	Lawn & Garden	4.0	Yardwork, general, moderate effort	search
+08262	08262	Lawn & Garden	6.0	Yardwork, general, vigorous effort	search
+09000	09000	Miscellaneous	1.3	Board game playing, sitting	search
+09005	09005	Miscellaneous	2.5	Casino gambling, standing	search
+09010	09010	Miscellaneous	1.5	Card playing, sitting	search
+09013	09013	Miscellaneous	1.5	Chess game, sitting	search
+09015	09015	Miscellaneous	1.5	Copying or filing documents, standing	search
+09020	09020	Miscellaneous	1.8	Drawing, writing, painting, standing	search
+09025	09025	Miscellaneous	1.0	Laughter, sitting	search
+09030	09030	Miscellaneous	1.0	Sitting: reading, book, newspaper, magazine	search
+09034	09034	Miscellaneous	1.8	sitting, typing or reading on a balance chair/stability ball	search
+09036	09036	Miscellaneous	2.0	watching tv, stepping during commercial breaks	search
+09040	09040	Miscellaneous	1.3	Sitting: writing, desk work, typing	search
+09050	09050	Miscellaneous	1.3	Standing: talking in person, on the phone, computer, text messaging, writing	search
+09055	09055	Miscellaneous	1.3	Sitting: talking in person, on the phone, computer, or text messaging, light effort	search
+09060	09060	Miscellaneous	1.5	Sitting - studying, general, including reading and/or writing, light effort	search
+09065	09065	Miscellaneous	1.8	Sitting - in class, general, including note-taking or class discussion	search
+09070	09070	Miscellaneous	1.0	Standing - reading	search
+09071	09071	Miscellaneous	2.5	Standing: miscellaneous	search
+09075	09075	Miscellaneous	1.8	Sitting: arts and crafts, carving wood, weaving, spinning wool, light effort	search
+09080	09080	Miscellaneous	3.0	Sitting: arts and crafts, carving wood, weaving, spinning wool, moderate effort	search
+09085	09085	Miscellaneous	2.5	Standing: arts and crafts, sand painting, carving, weaving, light effort	search
+09090	09090	Miscellaneous	3.3	Standing - arts and crafts, sand painting, carving, weaving, moderate effort	search
+09095	09095	Miscellaneous	3.5	Standing - arts and crafts, sand painting, carving, weaving, vigorous effort	search
+09100	09100	Miscellaneous	1.5	Retreat/family reunion activities involving sitting, relaxing, talking, eating	search
+09101	09101	Miscellaneous	2.5	Retreat/family reunion activities involving playing games with children	search
+09105	09105	Miscellaneous	2.0	Touring/traveling/vacation involving riding in vehicle	search
+09106	09106	Miscellaneous	3.5	Touring/traveling/vacation involving walking	search
+09110	09110	Miscellaneous	2.5	Camping involving standing, walking, sitting, light-to-moderate effort	search
+09115	09115	Miscellaneous	1.5	Sitting at a sporting event, spectator	search
+10010	10010	Music Playing	1.8	Accordion, sitting	search
+10020	10020	Music Playing	2.3	Cello, sitting	search
+10030	10030	Music Playing	2.3	Conducting orchestra, standing	search
+10035	10035	Music Playing	2.5	Double bass, standing	search
+10040	10040	Music Playing	3.8	Drums, sitting	search
+10045	10045	Music Playing	3.0	Drumming (e.g., bongo, conga, benbe), moderate, sitting	search
+10048	10048	Music Playing	8.3	Drumming, concert/live show	search
+10050	10050	Music Playing	2.0	Flute, sitting	search
+10060	10060	Music Playing	1.8	Horn, standing	search
+10070	10070	Music Playing	2.3	Piano, sitting	search
+10074	10074	Music Playing	2.0	Playing musical instruments, general	search
+10077	10077	Music Playing	2.0	Organ, sitting	search
+10080	10080	Music Playing	3.5	Trombone, standing	search
+10090	10090	Music Playing	2.5	Trumpet, standing	search
+10100	10100	Music Playing	2.5	Violin, sitting	search
+10110	10110	Music Playing	1.8	Woodwind instruments, sitting	search
+10115	10115	Music Playing	1.8	Brass instruments, sitting	search
+10120	10120	Music Playing	2.0	Guitar, classical, folk, sitting	search
+10125	10125	Music Playing	3.0	Guitar, rock and roll band, standing	search
+10130	10130	Music Playing	4.0	Marching band, baton twirling, walking, moderate pace, general	search
+10131	10131	Music Playing	5.5	Marching band, playing an instrument, walking, brisk pace, general	search
+10135	10135	Music Playing	3.5	Marching band, drum major, walking	search
+11000	11000	Occupation	2.0	Active workstation, Pedal desk, balance chair/ball, General, light effort	search
+11001	11001	Occupation	3.5	Active workstation, Pedal desk (40 watts)	search
+11002	11002	Occupation	5.3	Active workstation, Pedal desk (80 watts)	search
+11003	11003	Occupation	2.0	Active workstation, treadmill desk, walking slowly 1.0 mph or less	search
+11004	11004	Occupation	2.8	Active workstation, treadmill desk, walking 1.0 - 2.0 mph	search
+11006	11006	Occupation	3.0	Airline flight attendant	search
+11008	11008	Occupation	4.8	Apple Harvesting	search
+11010	11010	Occupation	4.0	Bakery, general, moderate effort	search
+11015	11015	Occupation	2.0	Bakery, light effort	search
+11020	11020	Occupation	2.3	Bookbinding	search
+11030	11030	Occupation	6.0	Building road, driving heavy machinery	search
+11035	11035	Occupation	2.0	Building road, directing traffic, standing	search
+11038	11038	Occupation	2.5	Carpentry, general, light effort	search
+11040	11040	Occupation	4.3	Carpentry, general, moderate effort	search
+11042	11042	Occupation	7.0	Carpentry, general, heavy or vigorous effort	search
+11050	11050	Occupation	8.0	Carrying heavy loads (e.g., bricks, tools)	search
+11060	11060	Occupation	8.0	Carrying moderate loads up stairs, moving boxes, 25-49 lbs	search
+11070	11070	Occupation	4.0	Chambermaid, hotel housekeeper, making bed, cleaning bathroom, pushing cart	search
+11072	11072	Occupation	4.3	Cleaning, vacuuming commercial space	search
+11080	11080	Occupation	5.3	Coal mining, drilling coal, rock	search
+11090	11090	Occupation	5.0	Coal mining, erecting supports	search
+11100	11100	Occupation	5.5	Coal mining, general	search
+11110	11110	Occupation	6.3	Coal mining, shoveling coal, by hand	search
+11115	11115	Occupation	2.5	Cook, chef	search
+11120	11120	Occupation	4.0	Construction, outside, remodeling, new structures (e.g., roof repair, miscellaneous)	search
+11124	11124	Occupation	2.3	Construction, rebar, bar bending/fixing	search
+11125	11125	Occupation	2.3	Custodial work, light effort (e.g., cleaning sink and toilet, dusting, vacuuming, light cleaning)	search
+11126	11126	Occupation	3.8	Custodial work, moderate effort (e.g., buffing floors with electric buffer, feathering or sweeping arena floors, mopping, taking out the trash, vaccuming)	search
+11130	11130	Occupation	3.3	Electrical work (e.g., hook up wire, tapping splicing); plumbing moved to11516	search
+11135	11135	Occupation	1.8	Engineer (e.g., mechanical or electrical)	search
+11145	11145	Occupation	7.8	Farming, vigorous effort (e.g., baling hay, cleaning barn), includes former code 11200	search
+11146	11146	Occupation	4.8	Farming, moderate effort (e.g., feeding animals, chasing cattle by walking and/or horseback, spreading manure, harvesting crops)	search
+11147	11147	Occupation	2.0	Farming, light effort, (e.g., cleaning animal sheds, preparing animal feed)	search
+11170	11170	Occupation	2.8	Farming, driving tasks (e.g., driving tractor or harvester)	search
+11180	11180	Occupation	3.5	Farming, feeding small animals	search
+11190	11190	Occupation	4.3	Farming, feeding cattle, horses	search
+11191	11191	Occupation	4.3	Farming, hauling water for animals, fetching water from well or stream	search
+11192	11192	Occupation	4.5	Farming, taking care of animals (e.g., grooming, brushing, shearing sheep, assisting with birthing, medical care, branding), general	search
+11195	11195	Occupation	3.8	Farming, rice, planting, grain milling activities	search
+11210	11210	Occupation	3.5	Farming, milking by hand, cleaning pails, moderate effort	search
+11220	11220	Occupation	1.3	Farming, milking by machine, light effort	search
+11222	11222	Occupation	3.0	Farming, milking Cows, full milking process, modern milking parlor with milking machines	search
+11240	11240	Occupation	8.0	Fire fighter, general	search
+11244	11244	Occupation	6.8	Fire fighter, rescue victim, automobile accident, using pike pole	search
+11245	11245	Occupation	8.0	Fire fighter, raising and climbing ladder with full gear, simulated fire suppression	search
+11246	11246	Occupation	9.0	Fire fighter, hauling hoses on ground, carrying/hoisting equipment, breaking down walls etc., wearing full gear	search
+11247	11247	Occupation	3.5	Fishing, commercial, light effort	search
+11248	11248	Occupation	5.0	Fishing, commercial, moderate effort	search
+11250	11250	Occupation	17.5	Forestry, ax chopping, very fast, 1.25 kg axe, 51 blows/min, extremely vigorous effort	search
+11260	11260	Occupation	5.0	Forestry, ax chopping, slow, 1.25 kg axe, 19 blows/min, moderate effort	search
+11262	11262	Occupation	8.0	Forestry, ax chopping, fast, 1.25 kg axe, 35 blows/min, vigorous effort	search
+11264	11264	Occupation	5.0	Forestry, moderate effort (e.g., sawing wood with power saw, weeding, hoeing)	search
+11266	11266	Occupation	8.5	Forestry, vigorous effort (e.g., barking, felling, or trimming trees, carrying or stacking logs, planting seeds, sawing lumber by hand )	search
+11370	11370	Occupation	4.8	Furriery	search
+11375	11375	Occupation	3.8	Garbage collector, walking, dumping bins into truck, street cleaning	search
+11378	11378	Occupation	1.8	Hairstylist (e.g., plaiting hair, manicure, make up artist)	search
+11380	11380	Occupation	7.3	Horse grooming, including feeding, cleaning stalls, bathing, brushing, clipping, longeing and exercising horses.	search
+11381	11381	Occupation	4.3	Horse, feeding, watering, cleaning stalls, implied walking and lifting loads	search
+11383	11383	Occupation	4.5	Horseback riding, working, cutting cows	search
+11390	11390	Occupation	7.8	Horse racing, galloping, cantor	search
+11400	11400	Occupation	6.3	Horse racing, Jockey, trotting	search
+11410	11410	Occupation	2.3	Horse racing, Jockey, walking	search
+11413	11413	Occupation	3.0	Kitchen maid	search
+11415	11415	Occupation	4.0	Lawn keeper, yardwork, general	search
+11416	11416	Occupation	3.0	Lawn keeper, weeding, gas powered	search
+11418	11418	Occupation	3.3	Laundry worker	search
+11420	11420	Occupation	3.0	Locksmith	search
+11430	11430	Occupation	3.0	Machine tooling (e.g., machining, working sheet metal, machine fitter, operating lathe, welding) light-to-moderate effort	search
+11450	11450	Occupation	5.0	Machine tooling, operating punch press, moderate effort	search
+11472	11472	Occupation	1.8	Manager, property	search
+11475	11475	Occupation	2.8	Manual or unskilled labor, general, light effort	search
+11476	11476	Occupation	4.5	Manual or unskilled labor, general, moderate effort	search
+11477	11477	Occupation	6.5	Manual or unskilled labor, general, vigorous effort	search
+11480	11480	Occupation	4.3	Masonary, concrete, moderate effort	search
+11482	11482	Occupation	2.5	Masonry, concrete, light effort	search
+11485	11485	Occupation	5.5	Massage therapist, standing	search
+11486	11486	Occupation	2.3	Mail carrier, walking to deliver mail	search
+11487	11487	Occupation	1.5	Mail delivery, motorbike	search
+11488	11488	Occupation	3.5	Mail delivery, Electronically Assisted Bicycle	search
+11490	11490	Occupation	7.5	Moving, carrying or pushing heavy objects, 75 lbs or more, only active time (e.g., desks, moving van work)	search
+11493	11493	Occupation	8.5	Mining, general services, drilling, mining support jobs (mechanical, welding, pipe installation, general construction)	search
+11495	11495	Occupation	12.0	Skindiving or SCUBA diving as a frogman, Navy Seal	search
+11500	11500	Occupation	2.5	Operating heavy duty equipment, automated, not driving	search
+11510	11510	Occupation	3.5	Orange grove work, picking fruit	search
+11514	11514	Occupation	3.3	Painting, house, furniture, moderate effort	search
+11516	11516	Occupation	3.0	Plumbing activities	search
+11520	11520	Occupation	2.0	Printing, paper industry worker, standing	search
+11524	11524	Occupation	3.8	Police Officer, Walking	search
+11525	11525	Occupation	2.5	Police, directing traffic, standing	search
+11526	11526	Occupation	2.0	Police, driving a squad car, sitting	search
+11527	11527	Occupation	1.3	Police, riding in a squad car, sitting	search
+11528	11528	Occupation	4.0	Police, making an arrest, standing	search
+11529	11529	Occupation	9.0	Counter terrorism maneuvers, clearing building	search
+11530	11530	Occupation	2.0	Shoe repair, general	search
+11540	11540	Occupation	7.3	Shoveling, digging ditches	search
+11550	11550	Occupation	8.8	Shoveling, more than 16 lbs/minute, deep digging, vigorous effort	search
+11560	11560	Occupation	5.0	Shoveling, less than 10 lbs/minute, moderate effort	search
+11570	11570	Occupation	6.5	Shoveling, 10 to 15 lbs/minute, vigorous effort	search
+11580	11580	Occupation	1.5	Sitting tasks, light effort (e.g., office work, chemistry lab work, light assembly repair, watch repair, reading, desk work)	search
+11582	11582	Occupation	1.3	Sitting, computer work	search
+11583	11583	Occupation	1.3	Standing workstation, typing, computer work	search
+11585	11585	Occupation	1.3	Sitting meetings, light effort, general, and/or with talking involved (e.g., eating at a business meeting)	search
+11590	11590	Occupation	2.5	Sitting tasks, moderate effort (e.g. pushing heavy levers, riding mower/forklift, crane operation)	search
+11593	11593	Occupation	2.8	Sitting, teaching stretching or yoga, or light effort exercise classes	search
+11600	11600	Occupation	1.8	Standing tasks, light effort (e.g., bartending, store clerk, assembling, filing, duplicating, librarian, putting up a Christmas tree, standing and talking at work, changing clothes when teaching physical education)	search
+11610	11610	Occupation	3.3	Standing, light/moderate effort (e.g., assemble/repair heavy parts, welding, stocking parts, auto repair, packing boxes, nursing patient care, laundry)	search
+11615	11615	Occupation	4.5	Standing, moderate effort, lifting items continuously, 10 – 20 lbs, with limited walking or resting	search
+11620	11620	Occupation	3.8	Standing, moderate effort, intermittent lifting 50 lbs, hitch or twisting ropes	search
+11630	11630	Occupation	4.5	Standing, moderate/heavy tasks (e.g., lifting more than 50 lbs, masonry, painting, paper hanging)	search
+11650	11650	Occupation	2.3	Patient care, healthcare activites	search
+11660	11660	Occupation	3.5	Patient care, room cleaning/preperation	search
+11708	11708	Occupation	5.3	Steel mill, moderate effort (e.g., fettling, forging, tipping molds)	search
+11710	11710	Occupation	8.3	Steel mill, vigorous effort (e.g., hand rolling, merchant mill rolling, removing slag, tending furnace)	search
+11720	11720	Occupation	2.3	Tailoring, cutting fabric	search
+11730	11730	Occupation	2.5	Tailoring, general	search
+11740	11740	Occupation	1.8	Tailoring, hand sewing	search
+11750	11750	Occupation	2.5	Tailoring, machine sewing	search
+11760	11760	Occupation	3.5	Tailoring, pressing	search
+11763	11763	Occupation	2.0	Tailoring, weaving, light effort (e.g., finishing operations, washing, dyeing, inspecting cloth, counting yards, paperwork)	search
+11765	11765	Occupation	4.0	Tailoring, weaving, moderate effort (e.g., spinning and weaving operations, delivering boxes of yarn to spinners, loading of warp bean, pinwinding, conewinding, warping, cloth clutting)	search
+11766	11766	Occupation	6.5	Truck driving, loading and unloading truck, tying down load, standing, walking and carrying heavy loads	search
+11767	11767	Occupation	2.0	Truck driving, delivery truck, taxi, shuttlebus, school bus	search
+11770	11770	Occupation	1.3	Typing, electric, manual or computer	search
+11780	11780	Occupation	6.3	Using heavy power tools such as pneumatic tools (e.g., jackhammers, drills, etc.)	search
+11790	11790	Occupation	7.8	Using heavy tools (not power) such as shovel, pick, tunnel bar, spade	search
+11791	11791	Occupation	2.0	Walking on job, less than 2.0 mph, very slow speed, in office or lab area	search
+11792	11792	Occupation	3.8	Walking on job, 2.8 to 3.4 mph, in office, moderate speed, not carrying anything	search
+11793	11793	Occupation	4.8	Walking on job, 3.5 to 3.9 mph, in office, brisk speed, not carrying anything	search
+11795	11795	Occupation	3.5	Walking on job, 2.5 mph, slow speed, carrying light objects less than 25 lbs	search
+11796	11796	Occupation	3.0	Walking, gathering things at work, ready to leave	search
+11797	11797	Occupation	3.8	Walking, 2.5 mph, slow speed, carrying heavy objects more than 25 lbs	search
+11800	11800	Occupation	4.5	Walking, 3.0 mph, moderately and carrying light objects less than 25 lbs	search
+11805	11805	Occupation	3.8	Walking, pushing a wheelchair	search
+11810	11810	Occupation	4.5	Walking, 3.5 mph, briskly and carrying objects less than 25 lbs	search
+11820	11820	Occupation	4.0	Walking or walk downstairs or standing, carrying objects about 25 to 49 lbs	search
+11830	11830	Occupation	5.5	Walking or walk downstairs or standing, carrying objects about 50 to 74 lbs	search
+11840	11840	Occupation	7.0	Walking or walk downstairs or standing, carrying objects about 75 to 99 lbs	search
+11850	11850	Occupation	7.3	Walking or walk downstairs or standing, carrying objects about 100 lbs or more	search
+11860	11860	Occupation	2.3	Warehouse/Shipping Center, Loading/Unloading boxes	search
+11862	11862	Occupation	4.3	Warehouse/Shipping Center, Moving boxes (~5kg)	search
+11870	11870	Occupation	3.0	Working in scene shop, theater actor, backstage employee	search
+11880	11880	Occupation	3.5	Soldiers, military marching, unloaded 1.5-2.5 mph	search
+11882	11882	Occupation	4.0	Soldiers, military marching, 1.5-2.5 mph, 10 to 30 kg load	search
+11884	11884	Occupation	5.0	Airborn Shuffle, 2.5 to 3.5 mph, 20-30 kg load	search
+11886	11886	Occupation	6.3	Soldiers, military loaded marching, varying terrain, 25-40 kg load	search
+11887	11887	Occupation	6.0	Soldiers, walking, 2.8 mph, 5% grade, up to 21.5 kg load	search
+11888	11888	Occupation	8.5	Soldiers, walking, 2.8 mph, 10% grade, up to 21.5 kg load	search
+18889	18889	Occupation	11.0	Soldiers, walking, 2.8 mph, 15% grade, up to 21.5 kg load	search
+18892	18892	Occupation	6.0	Military activities, arterial field preparation, digging defensive positions	search
+12010	12010	Running	6.0	Jog/walk combination (jogging component of less than 10 minutes) (Taylor Code 180)	search
+12020	12020	Running	7.5	Jogging, general, self-selected pace	common
+12025	12025	Running	4.8	Jogging, in place	search
+12026	12026	Running	3.3	Jogging 2.6 to 3.7 mph	search
+12027	12027	Running	4.5	Jogging on a mini-tramp	search
+12028	12028	Running	6.5	Running, 4 to 4.2 mph (13 min/mile)	common
+12029	12029	Running	7.8	Running 4.3 to 4.8 mph	common
+12030	12030	Running	8.5	Running, 5.0 to 5.2 mph (12 min/mile)	common
+12045	12045	Running	9.0	Running, 5.5 -5.8 mph	common
+12050	12050	Running	9.3	Running, 6-6.3 mph (10 min/mile)	common
+12060	12060	Running	10.5	Running, 6.7 mph (9 min/mile)	common
+12070	12070	Running	11.0	Running, 7 mph (8.5 min/mile)	common
+12080	12080	Running	11.8	Running, 7.5 mph (8 min/mile)	common
+12090	12090	Running	12.0	Running, 8 mph (7.5 min/mile)	common
+12100	12100	Running	12.5	Running, 8.6 mph (7 min/mile)	common
+12110	12110	Running	13.0	Running, 9 mph (6.5 min/mile)	common
+12115	12115	Running	14.8	Running, 9.3 to 9.6 mph	search
+12120	12120	Running	14.8	Running, 10 mph (6 min/mile)	common
+12130	12130	Running	16.8	Running, 11 mph (5.5 min/mile)	search
+12132	12132	Running	18.5	Running, 12 mph (5.0 min/mile)	search
+12134	12134	Running	19.8	Running, 13 mph (4.6 min/mile)	search
+12135	12135	Running	23.0	Running, 14 mph (4.3 min/mile)	search
+12140	12140	Running	9.3	Running, cross country	search
+12145	12145	Running	10.5	Running, self-selected pace	common
+12150	12150	Running	8.0	Running (Taylor Code 200)	search
+12170	12170	Running	15.0	Running, stairs, up	search
+12180	12180	Running	10.0	Running, on a track, team practice	search
+12184	12184	Running	18.0	Running, on track, 500-1500m, competitive	search
+12186	12186	Running	19.3	Running, on track, 2000-3000m, competitive	search
+12190	12190	Running	8.0	Running, training, pushing a wheelchair or baby carrier	search
+12200	12200	Running	13.3	Running, marathon	search
+12255	12255	Running	10.3	Running uphill, 4.5mph, 5% incline	search
+12260	12260	Running	13.3	Running uphill, 6.0 mph, 5% incline	search
+12265	12265	Running	15.5	Running uphill, 7.0 mph, 5% incline	search
+12325	12325	Running	17.5	Running uphill, 5.0 to 5.9 mph, 15% incline	search
+12335	12335	Running	8.8	Running uphill, 0.6 to 0.79 mph, 30% incline	search
+12337	12337	Running	10.3	Running uphill, 0.8 to 0.99 mph, 30% incline	search
+12339	12339	Running	11.8	Running uphill, 1.0 to 1.19 mph, 30% incline	search
+12341	12341	Running	13.5	Running uphill, 1.2 to 1.39 mph, 30-40% incline	search
+12343	12343	Running	14.8	Running uphill, 1.4 to 1.59 mph, 30% incline	search
+12345	12345	Running	16.3	Running uphill, >1.6mph, 10-30% incline	search
+12355	12355	Running	16.0	Running, hilly terrain, ±100m change in elevation	search
+12352	12352	Running	5.8	Running downhill, 5.0 to 5.9 mph, -10% to -15%	search
+12353	12353	Running	7.5	Running downhill, 6.0 to 6.9 mph, -10% to -15%	search
+12355-2	12355	Running	9.0	Running downhill, 7.0 to 8.9 mph, -10% to -15%	search
+12358	12358	Running	9.3	Running downhill, 6.0 to 7.9 mph, -3% to -9%	search
+12361	12361	Running	13.8	Running downhill, 8.0 to 10.5 mph, -3% to -9%	search
+12405	12405	Running	5.3	Running/jogging, curved treadmill, 3.0 to 3.9 mph	search
+12408	12408	Running	6.5	Running/jogging, curved treadmill, 4.0 to 4.9 mph	search
+12410	12410	Running	11.0	Running curved treadmill, 5.0 to 5.9 mph	search
+12412	12412	Running	12.0	Running curved treadmill, 7.0 to 7.9 mph	search
+12414	12414	Running	14.0	Running curved treadmill, 8.0 to 8.9 mph	search
+12416	12416	Running	16.8	Running curved treadmill, 9.0 to 9.9 mph	search
+12508	12508	Running	8.5	Running, 5.0 - 5.9 mph, 1.0 to 3.0 kg backpack	search
+12510	12510	Running	9.5	Running, 6.0 - 6.9 mph, 1.0 to 3.0 kg backpack	search
+12512	12512	Running	9.8	Running, 7.0 - 7.9 mph, 1.0 to 3.0 kg backpack	search
+12514	12514	Running	12.0	Running, 8.0 - 8.9 mph, 1.0 to 3.0 kg backpack	search
+12555	12555	Running	7.8	Running, barefoot, 3.5-5.9 mph	search
+12560	12560	Running	12.0	Running, barefoot, 6.0-7.9 mph	search
+12565	12565	Running	13.5	Running, barefoot, 8.0-8.9 mph	search
+12585	12585	Running	8.0	Running, jogging stroller, indoors, 5 mph	search
+12588	12588	Running	9.0	Running, jogging stroller, indoors, 6 mph	search
+12593	12593	Running	10.0	Running, jogging stroller, outdoors, 5 mph	search
+12595	12595	Running	11.5	Running, jogging stroller, outdoors, 6 mph	search
+12600	12600	Running	11.5	Skipping, 5.5-6.0 mph	search
+12620	12620	Running	13.0	Triathlon, Running	search
+13000	13000	Self Care	2.3	Getting ready for bed, general, standing	search
+13009	13009	Self Care	2.3	Sitting on toilet, eliminating while standing or squatting	search
+13010	13010	Self Care	1.5	Bathing, sitting	search
+13020	13020	Self Care	2.8	Dressing, undressing, standing or sitting	search
+13030	13030	Self Care	1.5	Eating, sitting	search
+13035	13035	Self Care	2.0	Talking and eating or eating only, standing	search
+13036	13036	Self Care	1.5	Taking medication, sitting or standing	search
+13040	13040	Self Care	2.0	Grooming, washing hands, shaving, brushing teeth, putting on make-up, sitting or standing	search
+13045	13045	Self Care	2.5	Hairstyling, standing	search
+13046	13046	Self Care	1.3	Having hair or nails done by someone else, sitting	search
+13050	13050	Self Care	2.0	Showering, toweling off, standing	search
+14010	14010	Sexual Activity	5.8	Active, vigorous effort	search
+14020	14020	Sexual Activity	3.0	General, moderate effort	search
+14030	14030	Sexual Activity	1.8	Passive, light effort, kissing, hugging	search
+15000	15000	Sports	5.5	Alaska Native Games, Eskimo Olympics, general	search
+15010	15010	Sports	4.3	Archery (non-hunting)	search
+15020	15020	Sports	7.0	Badminton, competitive (Taylor Code 450)	search
+15025	15025	Sports	9.0	Badminton, competitive, match play	search
+15030	15030	Sports	5.5	Badminton, social singles and doubles, general	search
+15040	15040	Sports	8.0	Basketball, game (Taylor Code 490)	search
+15050	15050	Sports	6.0	Basketball, non-game, general (Taylor Code 480)	search
+15055	15055	Sports	7.5	Basketball, general	common
+15060	15060	Sports	7.0	Basketball, officiating (Taylor Code 500)	search
+15062	15062	Sports	5.8	Basketball, officiating	search
+15070	15070	Sports	5.0	Basketball, shooting baskets	search
+15072	15072	Sports	9.3	Basketball, drills, practice	search
+15080	15080	Sports	2.5	Billiards	search
+15090	15090	Sports	3.0	Bowling (Taylor Code 390)	search
+15092	15092	Sports	3.8	Bowling, indoor, bowling alley	search
+15100	15100	Sports	12.3	Boxing, in ring, general	search
+15110	15110	Sports	5.8	Boxing, punching bag	search
+15113	15113	Sports	7.0	boxing, punching bag, 60 b/min	search
+15115	15115	Sports	8.5	boxing, punching bag, 120 b/min	search
+15118	15118	Sports	10.8	boxing, punching bag, 180 b/min	search
+15120	15120	Sports	7.8	Boxing, sparring	search
+15125	15125	Sports	9.3	Boxing, simulated boxing round, exercise	search
+15130	15130	Sports	7.0	Broomball	search
+15135	15135	Sports	5.8	Children’s games, adults playing (e.g., hopscotch, 4-square, dodge ball, playground apparatus, t-ball, tetherball, marbles, jacks, arcade games), moderate effort	search
+15138	15138	Sports	6.0	Cheerleading, gymnastic moves, competitive	search
+15140	15140	Sports	4.0	Coaching, football, soccer, basketball, baseball, swimming, etc.	search
+15142	15142	Sports	8.0	Coaching , actively playing sport with players	search
+15150	15150	Sports	4.8	Cricket, batting, bowling, fielding	search
+15160	15160	Sports	3.3	Croquet	search
+15170	15170	Sports	4.0	Curling	search
+15180	15180	Sports	2.5	Darts, wall or lawn	search
+15190	15190	Sports	6.0	Drag racing, pushing or driving a car	search
+15192	15192	Sports	8.5	Auto racing, open wheel	search
+15195	15195	Sports	7.8	Futsal	search
+15200	15200	Sports	6.0	Fencing, general	search
+15203	15203	Sports	9.8	Fencing, epee, competitive	search
+15205	15205	Sports	10.5	Floorball	search
+15210	15210	Sports	8.0	Football, competitive	search
+15230	15230	Sports	8.0	Football, touch, flag, general (Taylor Code 510)	search
+15232	15232	Sports	4.0	Football, touch, flag, light effort	search
+15235	15235	Sports	2.5	Football or baseball, playing catch	search
+15240	15240	Sports	3.0	Frisbee playing, general	search
+15250	15250	Sports	8.0	Frisbee, ultimate	search
+15252	15252	Sports	3.8	Frisbee golf	search
+15255	15255	Sports	4.5	Golf, general	common
+15265	15265	Sports	4.3	Golf, walking, carrying clubs	common
+15270	15270	Sports	3.5	Golf, miniature, driving range	search
+15285	15285	Sports	4.5	Golf, walking, pulling clubs	search
+15290	15290	Sports	3.5	Golf, using power cart (Taylor Code 070)	search
+15300	15300	Sports	3.8	Gymnastics, general	search
+15310	15310	Sports	4.0	Hacky sack	search
+15320	15320	Sports	12.0	Handball, general (Taylor Code 520)	search
+15330	15330	Sports	8.0	Handball, team	search
+15335	15335	Sports	4.0	High ropes course, multiple elements	search
+15340	15340	Sports	3.5	Hang gliding	search
+15350	15350	Sports	7.8	Hockey, field	search
+15360	15360	Sports	8.0	Hockey, ice, general	search
+15362	15362	Sports	10.0	Hockey, ice, competitive	search
+15370	15370	Sports	5.5	Horseback riding, general	search
+15380	15380	Sports	4.5	Horse grooming, maintenance, saddling tasks	search
+15390	15390	Sports	5.8	Horseback riding, trotting	search
+15395	15395	Sports	7.3	Horseback riding, canter or gallop	search
+15400	15400	Sports	3.8	Horseback riding, walking	search
+15402	15402	Sports	9.0	Horseback riding, jumping	search
+15403	15403	Sports	6.0	Horseback riding, reining	search
+15406	15406	Sports	2.1	Horseback riding, simulator	search
+15408	15408	Sports	1.8	Horse cart, driving, standing or sitting	search
+15410	15410	Sports	3.0	Horseshoe pitching, quoits	search
+15420	15420	Sports	12.0	Jai alai	search
+15425	15425	Sports	5.3	Martial Arts, different types, slower pace, novice performers, practice	search
+15430	15430	Sports	10.3	Martial Arts, different types, moderate pace (e.g., judo, jujitsu, karate, kick boxing, tae kwan do, tai-bo, Muay Thai boxing)	search
+15432	15432	Sports	14.3	taekwando, combat simulation	search
+15433	15433	Sports	11.3	Judo	search
+15440	15440	Sports	4.0	Juggling	search
+15444	15444	Sports	6.5	Kendu, kihon-keiko style, moderate intensity	search
+15445	15445	Sports	9.6	Kendu, kirikaeshi style, high intensity	search
+15446	15446	Sports	11.3	Kendu, kakari keiko style, very high intensity	search
+15450	15450	Sports	7.3	Kickboxing	search
+15455	15455	Sports	5.5	Kung Fu Gymnastics	search
+15450-2	15450	Sports	7.0	Kickball	search
+15460	15460	Sports	8.0	Lacrosse	search
+15465	15465	Sports	3.3	Lawn bowling, bocce ball, outdoor	search
+15470	15470	Sports	4.0	Motocross, off-road motor sports, all-terrain vehicle, general	search
+15475	15475	Sports	5.3	Motorcycle racing, Supormoto racing	search
+15477	15477	Sports	7.0	Netball	search
+15480	15480	Sports	9.0	Orienteering	search
+15490	15490	Sports	10.0	Paddleball, competitive	search
+15500	15500	Sports	6.0	Paddleball, casual, general (Taylor Code 460)	search
+15503	15503	Sports	1.8	paragliding, moderate altitude	search
+15506	15506	Sports	6.5	Prusik climbing	search
+15510	15510	Sports	8.0	Polo, on horseback	search
+15520	15520	Sports	10.0	Racquetball, competitive	search
+15525	15525	Sports	10.3	Race Walking, 3.1 m/s (6.9 mph)	search
+15527	15527	Sports	13.8	Race Walking, 3.7 m/s (8.3 mph)	search
+15528	15528	Sports	15.5	Race Walking, racing speed, 4.0 m/s (8.95 mph)	search
+15530	15530	Sports	7.0	Racquetball, general (Taylor Code 470)	search
+15533	15533	Sports	8.0	Rock or mountain climbing (Taylor Code 060), (formerly code 17120)	search
+15534	15534	Sports	8.8	Rock climbing, free boulder	search
+15535	15535	Sports	7.3	Rock climbing, ascending rock, high difficulty	search
+15536	15536	Sports	10.5	Rock climbing, speed climbing, very difficult	search
+15537	15537	Sports	5.8	Rock climbing, ascending or traversing rock, low-to-moderate difficulty	search
+15538	15538	Sports	10.5	Rock climbing, treadwall, 4-6 m/min	search
+15539	15539	Sports	10.5	Rock climbing, treadwall, 7-10 m/min	search
+15540	15540	Sports	5.0	Rock climbing, rappelling,	search
+15542	15542	Sports	4.0	Rodeo sports, general, light effort	search
+15544	15544	Sports	5.5	Rodeo sports, general, moderate effort	search
+15546	15546	Sports	7.0	Rodeo sports, general, vigorous effort	search
+15550	15550	Sports	12.3	Rope jumping, fast pace, 120-160 skips/min	search
+15551	15551	Sports	11.8	Rope jumping, moderate pace, general, 100 to 120 skips/min, 2 foot skip, plain bounce	search
+15552	15552	Sports	8.3	Rope jumping, slow pace, < 100 skips/min, 2 foot skip, rhythm bounce	search
+15554	15554	Sports	10.0	Rope jumping, double under or more	search
+15560	15560	Sports	8.3	Rugby, union, team, competitive	search
+15562	15562	Sports	6.3	Rugby, touch, non-competitive	search
+15570	15570	Sports	3.0	Shuffleboard	search
+15580	15580	Sports	5.0	Skateboarding, general, moderate effort	search
+15582	15582	Sports	6.0	Skateboarding, competitive, vigorous effort	search
+15590	15590	Sports	7.0	Skating, roller (Taylor Code 360)	search
+15591	15591	Sports	7.5	Roller blading, in-line skating, 14.4 km/h (9.0 mph), recreational pace	search
+15592	15592	Sports	9.8	Roller blading, in-line skating, 17.7 km/h (11.0 mph), moderate pace, exercise training	search
+15593	15593	Sports	12.3	Roller blading, in-line skating, 21.0 to 21.7 km/h (13.0 to 13.6 mph), fast pace, exercise training	search
+15594	15594	Sports	15.5	Rollerblading, in-line skating, 24.0 km/h (15.0 mph), maximal effort	search
+15595	15595	Sports	6.8	skateboard, longboard, 13.3 km/h, slow speed	search
+15596	15596	Sports	8.3	skateboard, longboard, 16.2 km/h, typical speed	search
+15597	15597	Sports	10.5	skateboard, longboard, 13.3 km/h, fast speed	search
+15600	15600	Sports	3.5	Skydiving, basejumping, bunge jumping	search
+15605	15605	Sports	9.5	Soccer, competitive	search
+15610	15610	Sports	7.0	Soccer, casual, general (Taylor Code 540)	common
+15615	15615	Sports	3.5	walking football/soccer	search
+15620	15620	Sports	5.0	Softball or baseball, fast or slow pitch, general, moderate effort (Taylor Code 440)	search
+15625	15625	Sports	4.0	Softball, practice	search
+15630	15630	Sports	4.0	Softball, officiating	search
+15640	15640	Sports	6.0	Softball, pitching	search
+15645	15645	Sports	3.3	Sports spectator, very excited, emotional, physically moving	search
+15650	15650	Sports	12.0	Squash (Taylor Code 530)	search
+15652	15652	Sports	7.3	Squash, general	search
+15660	15660	Sports	4.0	Table tennis, ping pong (Taylor Code 410)	common
+15670	15670	Sports	3.3	Tai chi, qi gong, general	search
+15672	15672	Sports	1.5	Tai chi, qi gong, sitting, light effort	search
+15674	15674	Sports	6.0	tai chi chuan, Yang style	search
+15675	15675	Sports	6.8	Tennis, general, moderate effort	common
+15676	15676	Sports	8.0	Tennis, general, competitive	search
+15680	15680	Sports	6.0	Tennis, doubles (Taylor Code 430)	search
+15685	15685	Sports	4.5	Tennis, doubles	search
+15690	15690	Sports	8.0	Tennis, singles (Taylor Code 420)	common
+15695	15695	Sports	5.0	Tennis, hitting balls, non-game play, moderate effort	search
+15700	15700	Sports	6.3	Trampoline, recreational	search
+15702	15702	Sports	10.3	Trampoline, competitive	search
+15710	15710	Sports	4.0	Volleyball (Taylor Code 400)	common
+15711	15711	Sports	6.0	Volleyball, competitive, in gymnasium	search
+15720	15720	Sports	3.0	Volleyball, non-competitive, 6 - 9 member team, general	search
+15725	15725	Sports	8.0	Volleyball, beach, in sand	search
+15730	15730	Sports	6.0	Wrestling, competitive (one match = 5 minutes)	search
+15731	15731	Sports	7.0	Wallyball, general	search
+15732	15732	Sports	4.0	Track and field (e.g., shot, discus, hammer throw)	search
+15733	15733	Sports	6.0	Track and field (e.g., high jump, long jump, triple jump, javelin, pole vault)	search
+15734	15734	Sports	10.0	Track and field (e.g., steeplechase, hurdles)	search
+16002	16002	Transportation	9.3	Bicycling for transportation, light effort	search
+16004	16004	Transportation	9.3	Bicycling for transportation, high effort	search
+16005	16005	Transportation	6.8	E-bike (electrically assisted) for transportation	search
+16010	16010	Transportation	2.0	Automobile or light truck (not a semi) driving	search
+16015	16015	Transportation	1.3	Riding in a car or truck	search
+16016	16016	Transportation	1.3	Riding in a bus or train	search
+16020	16020	Transportation	1.8	Flying airplane or helicoptor	search
+16030	16030	Transportation	2.8	Motor scooter, motorcycle	search
+16035	16035	Transportation	6.3	Pulling rickshaw	search
+16040	16040	Transportation	6.0	Pushing plane in and out of hangar	search
+16050	16050	Transportation	2.5	Truck, semi, tractor, ≥1 ton, or bus, driving	search
+16060	16060	Transportation	3.5	Walking for transportation, 2.8-3.2 mph, level, moderate pace, firm surface	search
+17010	17010	Walking	7.0	Backpacking (Taylor Code 050)	search
+17011	17011	Walking	3.5	Walking with a day pack, level ground, assumed in the city	search
+17012	17012	Walking	7.8	Backpacking, hiking with a daypack, organized walking with daypack	common
+17016	17016	Walking	4.0	Carrying 5 to 14 lb (2.3 to 6.4 kg) load (e.g. suitcase, boxes, groceries), level ground, moderate pace	search
+17018	17018	Walking	4.5	Carrying 15 - 155 lb (6.8 - 70.4 kg) load (e.g. suitcase, boxes, furniture), level ground or downstairs, slow pace	search
+17019	17019	Walking	6.5	Carrying 50 to 150 pound load (e.g., equine or bovine feed, fence pipes, furniture), level ground, moderate pace	search
+17021	17021	Walking	2.3	Carrying ~10 lb child, slow walking	search
+17025	17025	Walking	8.3	Carrying load upstairs, general	search
+17026	17026	Walking	5.5	Carrying load, 1 to 15 lb load, upstairs	search
+17027	17027	Walking	6.0	Carrying load, 16 to 24 lb load, upstairs	search
+17028	17028	Walking	8.0	Carrying load, 25 to 49 lb load, upstairs	search
+17029	17029	Walking	10.0	Carrying load, 50 to 74 lb load, upstairs	search
+17030	17030	Walking	12.0	Carrying load, >74 lb load, upstairs	search
+17031	17031	Walking	3.8	Loading and/or unloading a car, implied walking	search
+17032	17032	Walking	5.0	Climbing hills, no load, 5 to 20% grade, very slow pace	search
+17033	17033	Walking	3.8	Climbing hills, 15-50 lb load, 1 to 2% grade, slow pace	search
+17034	17034	Walking	5.3	Climbing hills, no load, 1 to 5% grade, moderate-to-brisk pace	search
+17035	17035	Walking	7.0	Climbing hills, no load, 6 to 10% grade, moderate-to-brisk pace	search
+17036	17036	Walking	8.8	Climbing hills, no load, 11 to 20% grade, slow-to-moderate pace	search
+17037	17037	Walking	10.0	Climbing hills, no load, 4.0 to 5.0 mph, 3 to 5% grade, very fast pace	search
+17038	17038	Walking	8.5	Climbing hills, no load, steep grade (30%), slow pace (less than 1.2 mph)	search
+17039	17039	Walking	15.5	Climbing hills, no load, very steep grade (30-40%), 1.2 to 1.8 mph	search
+17040	17040	Walking	16.3	Climbing hills, no load, steep grade (10-40%), 1.8 to 5.0 mph	search
+17045	17045	Walking	6.5	Climbing hills, 10 to 20 lb load, 5 to 10% grade, moderate	search
+17050	17050	Walking	7.5	Climbing hills, 21 to 40 lb load, 3 to 10% grade, moderate-to-brisk pace	search
+17060	17060	Walking	10.0	Climbing hills, 20+ pound load, 5 to 20% grade, moderate to brisk pace	search
+17070	17070	Walking	3.5	Descending stairs	search
+17076	17076	Walking	4.5	Hauling water, head hauling, walking on flat surface	search
+17080	17080	Walking	6.0	Hiking, cross country (Taylor Code 040)	common
+17081	17081	Walking	3.8	Hiking slowly or ambling through fields and hillsides, no load	search
+17082	17082	Walking	5.3	Hiking or walking at a normal pace through fields and hillsides, no load	common
+17085	17085	Walking	2.5	Bird watching, walking and stopping	search
+17088	17088	Walking	4.5	Marching, moderate speed, military, no pack	search
+17090	17090	Walking	8.0	Marching rapidly, military, no pack	search
+17100	17100	Walking	3.8	Pushing or pulling stroller with child or walking with children, 2.5 to 3.1 mph	search
+17105	17105	Walking	3.8	Pushing a wheelchair, non-occupational	search
+17110	17110	Walking	6.5	Race walking	common
+17130	17130	Walking	8.0	Stair climbing, using or climbing up ladder (Taylor Code 030)	search
+17131	17131	Walking	6.8	Stair climbing, general	common
+17133	17133	Walking	4.5	Stair climbing, slow pace	search
+17134	17134	Walking	9.3	Stair climbing, fast pace, one step at a time	search
+17136	17136	Walking	7.5	Stair climbing, two steps at a time	search
+17138	17138	Walking	7.5	Stair climbing, ascending and descending stairs	search
+17140	17140	Walking	4.5	Using crutches, level ground, general	search
+17142	17142	Walking	7.0	Using crutches, fast pace	search
+17145	17145	Walking	4.3	Using medical knee scooter	search
+17150	17150	Walking	2.3	Walking, household	search
+17151	17151	Walking	2.3	Walking, less than 2.0 mph, level, strolling, very slow	common
+17152	17152	Walking	2.8	Walking, 2.0 to 2.4 mph, level, slow pace, firm surface	common
+17160	17160	Walking	3.5	Walking for pleasure (Taylor Code 010)	common
+17161	17161	Walking	2.5	Walking from house to car or bus, from car or bus to go places, from car or bus to and from the worksite	search
+17162	17162	Walking	2.5	Walking to neighbor’s house or family’s house for social reasons	search
+17165	17165	Walking	3.0	Walking the dog	common
+17170	17170	Walking	3.0	Walking, 2.5 mph, firm, level surface	common
+17180	17180	Walking	3.3	Walking, 2.5 mph, downhill	search
+17190	17190	Walking	3.8	Walking, 2.8 to 3.4 mph, level, moderate pace, firm surface	common
+17200	17200	Walking	4.8	Walking, 3.5 to 3.9 mph, level, brisk, firm surface, walking for exercise	common
+17220	17220	Walking	5.5	Walking, 4.0 to 4.4 mph (6.4 to 7.0 km/h), level, firm surface, very brisk pace	common
+17230	17230	Walking	7.0	Walking, 4.5 to 4.9 mph, level, firm surface, very, very brisk	search
+17231	17231	Walking	8.5	Walking, 5.0 to 5.5 mph (8.8 to 8.9 km/h), level, firm surface	search
+17250	17250	Walking	3.5	Walking, for pleasure, work break (Taylor Code xxx)	search
+17255	17255	Walking	4.0	Walking, self-selected speed, indoor track or outdoors, firm surface	search
+17260	17260	Walking	4.8	Walking, grass track	search
+17262	17262	Walking	4.5	Walking, normal pace, plowed field or sand	search
+17270	17270	Walking	4.0	Walking, to work or class (Taylor Code 015)	search
+17280	17280	Walking	2.5	Walking, to and from an outhouse	search
+17302	17302	Walking	4.3	Walking, for exercise, 2.5 to 3.5 mph (4.0 to 5.6 km/h), with ski poles, Nordic walking, level, moderate pace	search
+17304	17304	Walking	5.3	Walking, for exercise, 3.6 to 4.4 mph (5.8 to 7.1 km/h), with ski poles, Nordic walking, level, moderate pace	search
+17305	17305	Walking	8.5	Walking, for exercise, 4.5 to 5.0 mph, with ski poles, Nordic walking, level, fast pace	search
+17310	17310	Walking	8.8	Walking, for exercise, with ski poles, Nordic walking, uphill, moderate pace	search
+17313	17313	Walking	10.8	Walking, for exercise, with ski poles, Nordic walking, level ground, carrying 20 to 30 lb load (9.0 to 15.0 kg)	search
+17315	17315	Walking	12.3	Walking, for exercise, with ski poles, Nordic walking, uphill, carrying 20 to 30 lb load (9.0 to 15.0 kg)	search
+17320	17320	Walking	6.0	Walking, backward, 3.5 mph, level	search
+17325	17325	Walking	7.8	Walking, backward, 3.5 mph, uphill, 5% grade	search
+17350	17350	Walking	8.0	Walking, Teabag walk, Monty Python Ministry of Silly Walks	search
+17352	17352	Walking	3.5	Walking, Putey walk, Monty Python Ministry of Silly Walks	search
+17360	17360	Walking	2.1	Walking, treadmill, less than 1.0 mph, 0% grade	search
+17364	17364	Walking	2.3	Walking, treadmill, 1.0 mph, 0% grade	search
+17368	17368	Walking	2.8	Walking, treadmill, 1.2 to 1.9 mph, 0% grade (1.9 to 3.0 km/h)	search
+17342	17342	Walking	3.0	Walking, treadmill, 2.0 to 2.4 mph (3.2 to 3.9 km/h), 0% grade	search
+17346	17346	Walking	3.5	Walking, treadmill, 2.5 to 2.9 mph (4.0 to 4.7 km/h), 0% grade	search
+17350-2	17350	Walking	3.8	Walking, treadmill, 3.0 to 3.4 mph (4.8 to 5.5 km/h), 0% grade	search
+17354	17354	Walking	4.8	Walking, treadmill, 3.5 to 3.9 mph (5.6 to 6.3 km/h), 0% grade	search
+17358	17358	Walking	5.8	Walking, treadmill, 4.0 to 4.4 mph (6.4 to 7.1 km/h), 0% grade	search
+17362	17362	Walking	6.8	Walking, treadmill, 4.5 to 4.9 mph (7.2 to 7.9 km/h), 0% grade	search
+17366	17366	Walking	8.3	Walking, treadmill, 5.0 to 5.5 mph (8.0 to 8.9 km/h), 0% grade	search
+17382	17382	Walking	3.3	Walking, treadmill, downhill (-3% to -12% grade), 2.8 to 3.1 mph	search
+17412	17412	Walking	3.3	Walking, treadmill, downhill (-5% to -25% grade), 2.8 mph, with Nordic Poles	search
+17434	17434	Walking	4.8	Walking, treadmill, 2.5 mph, 0% grade, 5 to 20 degrees C, 40 lb (18.2 kg) load	search
+17438	17438	Walking	5.8	Walking, treadmill, 2.5 mph, 0% grade, -10 to 0 degrees C, 40 lb (18.2 kg) load	search
+17455	17455	Walking	8.3	Walking, Curved treadmill, 3.0 to 5.0 mph, brisk pace	search
+17475	17475	Walking	7.8	Walking treadmill, backwards, 2.5 mph, +10% grade	search
+17492	17492	Walking	1.5	Walking, with a walker or step-to gait on treadmill, 0.7 mph (1.1 km/h), 0% grade	search
+18010	18010	Water Activities	2.5	Boating, power, driving	search
+18012	18012	Water Activities	1.3	Boating, power, passenger, light	search
+18020	18020	Water Activities	4.0	Canoeing, on camping trip (Taylor Code 270)	search
+18025	18025	Water Activities	3.3	Canoeing, harvesting wild rice, knocking rice off the stalks	search
+18030	18030	Water Activities	7.0	Canoeing, portaging	search
+18040	18040	Water Activities	2.8	Canoeing, rowing, 2.0-3.9 mph, light effort	search
+18050	18050	Water Activities	5.8	Canoeing, rowing, 4.0-5.9 mph, moderate effort	search
+18060	18060	Water Activities	12.5	Canoeing, rowing, kayaking, competition, > 6 mph, vigorous effort	search
+18070	18070	Water Activities	3.5	Canoeing, rowing, for pleasure, general (Taylor Code 250)	search
+18080	18080	Water Activities	12.0	Canoeing or rowing, in competition, crew or sculling (Taylor Code 260)	search
+18090	18090	Water Activities	3.0	Diving, springboard or platform	search
+18100	18100	Water Activities	5.0	Kayaking, moderate effort	common
+18104	18104	Water Activities	13.5	kayaking, competition	search
+18106	18106	Water Activities	9.0	kayaking, slalom, flat water	search
+18110	18110	Water Activities	4.0	Paddle boat	search
+18112	18112	Water Activities	15.5	Rowing, simulated crew in a water tank, single oar, 33 strokes/min,	search
+18114	18114	Water Activities	15.5	Rowing, single scull, ergometer, ergometer on slides, racing speed (32+ strokes/min, >10 mph)	search
+18120	18120	Water Activities	3.0	Sailing, boat and board sailing, windsurfing, ice sailing, general (Taylor Code 235)	search
+18130	18130	Water Activities	4.5	Sailing, in competition, general	search
+18132	18132	Water Activities	9.3	Sailing, in competition, high effort	search
+18140	18140	Water Activities	3.3	Sailing, Sunfish/Laser/Hobby Cat, Keel boats, ocean sailing, yachting, leisure	search
+18142	18142	Water Activities	2.0	Sailing, dingy	search
+18150	18150	Water Activities	6.0	Skiing, water or wake boarding (Taylor Code 220)	search
+18160	18160	Water Activities	7.0	Jet skiing, driving, in water	search
+18180	18180	Water Activities	15.8	Skindiving, fast	search
+18190	18190	Water Activities	11.8	Skindiving, moderate	search
+18200	18200	Water Activities	7.0	Skindiving, scuba diving, general (Taylor Code 310)	search
+18202	18202	Water Activities	5.3	Scuba diving, general, light effort	search
+18204	18204	Water Activities	5.8	Scuba diving, general, moderate effort	search
+18206	18206	Water Activities	5.5	Scuba diving, professional diver	search
+18202-2	18202	Water Activities	6.8	Scuba diving, recreational diver	search
+18210	18210	Water Activities	5.0	Snorkeling (Taylor Code 320)	search
+18220	18220	Water Activities	3.0	Surfing, body or board, general	common
+18221	18221	Water Activities	6.8	Surfboard, paddling	search
+18222	18222	Water Activities	5.0	Surfing, body or board, competitive	search
+18224	18224	Water Activities	6.5	Stand up paddle boarding, general	common
+18225	18225	Water Activities	2.8	Stand up Paddleboard, standing, 10-19 strokes/min	search
+18226	18226	Water Activities	3.8	Stand up Paddleboard, standing, 20-29 strokes/min	search
+18227	18227	Water Activities	5.0	Stand up Paddleboard, standing, 30-39 strokes/min	search
+18228	18228	Water Activities	9.8	Stand up Paddleboard, standing, 40-49 strokes/min	search
+18229	18229	Water Activities	11.0	Stand up Paddleboard, standing, 50-69 strokes/min	search
+18230	18230	Water Activities	9.8	Swimming laps, freestyle, fast, vigorous effort	common
+18240	18240	Water Activities	5.8	Swimming laps, freestyle, slow, recreational	common
+18250	18250	Water Activities	9.5	Swimming, backstroke, training or competition	common
+18255	18255	Water Activities	4.8	Swimming, backstroke, recreational	common
+18260	18260	Water Activities	10.3	Swimming, breaststroke, general, training or competition	common
+18265	18265	Water Activities	5.3	Swimming breaststroke, recreational	search
+18270	18270	Water Activities	13.8	Swimming, butterfly, general	common
+18280	18280	Water Activities	10.5	Swimming, crawl, fast speed, ~75 yards/minute, vigorous effort	common
+18285	18285	Water Activities	10.5	Swimming, open water, 5k	search
+18290	18290	Water Activities	8.00	Swimming, crawl, medium speed, ~50 yards/minute, vigorous effort	search
+18292	18292	Water Activities	5.8	Swimming, crawl, slow speed, 30-45 yards/minute, moderate effort	search
+18294	18294	Water Activities	14.5	Swimming, crawl, elite swimmers, competition, >90 yards/minute	search
+18300	18300	Water Activities	6.0	Swimming, lake, ocean, river (Taylor Codes 280, 295)	common
+18310	18310	Water Activities	6.0	Swimming, leisurely, not lap swimming, general	common
+18320	18320	Water Activities	7.0	Swimming, sidestroke, general	search
+18330	18330	Water Activities	8.0	Swimming, synchronized	search
+18340	18340	Water Activities	9.8	Swimming, treading water, fast, vigorous effort	search
+18350	18350	Water Activities	3.5	Swimming, treading water, moderate effort, general	search
+18352	18352	Water Activities	2.3	Tubing, floating on a river, general	search
+18355	18355	Water Activities	5.5	Water aerobics, water calisthenics, general	search
+18356	18356	Water Activities	3.8	water aerobics, resistance exercises	search
+18358	18358	Water Activities	7.5	water aerobics, high intensity	search
+18360	18360	Water Activities	10.0	Water polo	search
+18365	18365	Water Activities	3.0	Water volleyball	search
+18366	18366	Water Activities	9.8	Water jogging, vigorous effort	search
+18367	18367	Water Activities	2.5	Water walking, light effort, slow pace	search
+18368	18368	Water Activities	4.8	Water walking, moderate effort, moderate pace	search
+18369	18369	Water Activities	6.8	Water walking, vigorous effort, brisk pace	search
+18370	18370	Water Activities	5.0	Whitewater rafting, kayaking, or canoeing	search
+18374	18374	Water Activities	6.5	water running, 30 steps/min, slow	search
+18375	18375	Water Activities	7.5	water running, 40 steps/min, moderate	search
+18376	18376	Water Activities	8.5	water running, 50 steps/min, fast	search
+18377	18377	Water Activities	9.8	water running, 60 steps/min, very fast	search
+18380	18380	Water Activities	5.0	Windsurfing, not pumping for speed	search
+18385	18385	Water Activities	11.0	Windsurfing or kitesurfing, crossing trial	search
+18390	18390	Water Activities	14.0	Windsurfing, competition, pumping for speed	search
+18404	18404	Water Activities	2.8	Aquatic cycling, 25 W, 40-50 RPM	search
+18408	18408	Water Activities	4.8	Aquatic cycling, 25 W, 60-70 RPM	search
+18412	18412	Water Activities	3.8	Aquatic cycling, 50 W, 40-50 RPM	search
+18416	18416	Water Activities	6.0	Aquatic cycling, 50 W, 60-70 RPM	search
+18420	18420	Water Activities	5.0	Aquatic cycling, 75 W, 40-50 RPM	search
+18424	18424	Water Activities	6.3	Aquatic cycling, 75 W, 60-70 RPM	search
+18428	18428	Water Activities	6.3	Aquatic cycling, 100 W, 40-50 RPM	search
+18432	18432	Water Activities	7.5	Aquatic cycling, 100 W, 60-70 RPM	search
+18436	18436	Water Activities	8.5	Aquatic cycling, 80-89 RPM	search
+18440	18440	Water Activities	10.3	Aquatic cycling, 90+ RPM	search
+19005	19005	Winter Activities	7.5	Dog sledding, mushing	search
+19006	19006	Winter Activities	2.5	Dog sledding, passenger	search
+19010	19010	Winter Activities	6.0	Moving ice house, set up/drill holes	search
+19011	19011	Winter Activities	2.0	Ice fishing	search
+19018	19018	Winter Activities	14.0	Skating, ice dancing	search
+19020	19020	Winter Activities	5.5	Skating, ice, 9 mph or less	search
+19030	19030	Winter Activities	7.0	Skating, ice, general (Taylor Code 360)	search
+19040	19040	Winter Activities	9.0	Skating, ice, rapidly, more than 9 mph but not competitive	search
+19045	19045	Winter Activities	9.0	Skating Treadmill, 6 - 6.9 mph, 2% grade	search
+19046	19046	Winter Activities	10.0	Skating Treadmill, 7 - 7.9 mph, 2% grade	search
+19047	19047	Winter Activities	10.5	Skating Treadmill, 8 - 8.9 mph, 2% grade	search
+19048	19048	Winter Activities	11.0	Skating Treadmill, 9 - 9.9 mph, 2% grade	search
+19050	19050	Winter Activities	13.8	Skating, speed, competitive	search
+19060	19060	Winter Activities	7.0	Ski jumping, climb up carrying skis	search
+19075	19075	Winter Activities	7.0	Skiing, general	search
+19080	19080	Winter Activities	6.8	Skiing, cross country, 2.5 mph, slow or light effort, ski walking	search
+19090	19090	Winter Activities	8.5	Skiing, cross country, 4.0-4.9 mph, moderate speed and effort, general	common
+19100	19100	Winter Activities	11.3	Skiing, cross country, 5.0-7.9 mph, brisk speed, vigorous effort	search
+19110	19110	Winter Activities	14.0	Skiing, cross country, elite skier, >8.0-11.9 mph, racing	search
+19112	19112	Winter Activities	16.0	skiing, cross country, 12-16 mph, elite skier, racing	search
+19115	19115	Winter Activities	9.5	Skiing, Cross-country skiing high-intensity training	search
+19130	19130	Winter Activities	15.5	Skiing, cross country, hard snow, uphill, maximum, snow mountaineering	search
+19135	19135	Winter Activities	13.3	Skiing, cross-country, skating	search
+19140	19140	Winter Activities	13.5	Skiing, cross-country, biathlon, skating technique	search
+19142	19142	Winter Activities	12.8	Biathalon training, 5 degree incline, 8 km/h (5 mph), with/without rifle	search
+19144	19144	Winter Activities	12.8	Biathalon training, 5 degree incline, 10.7 km/h (5 mph), with/without rifle	search
+19146	19146	Winter Activities	9.3	Skiing, slalom	search
+19150	19150	Winter Activities	4.3	Skiing, downhill, alpine or snowboarding, light effort, active time only	search
+19160	19160	Winter Activities	6.3	Skiing, downhill, alpine or snowboarding, moderate effort, general, active time only	common
+19170	19170	Winter Activities	8.0	Skiing, downhill, alpine or snowboarding, vigorous effort, active time only	search
+19174	19174	Winter Activities	7.3	Skiing, Alpine skiing high-intensity training	search
+19180	19180	Winter Activities	7.0	Sledding, tobogganing, bobsledding, luge (Taylor Code 370)	search
+19190	19190	Winter Activities	5.3	Snow shoeing, moderate effort	search
+19192	19192	Winter Activities	10.0	Snow shoeing, vigorous effort	search
+19200	19200	Winter Activities	3.8	Snowmobiling, driving, moderate pace, flat land	search
+19201	19201	Winter Activities	7.5	snowboarding, recreational, moderate pace, mountain	search
+19202	19202	Winter Activities	2.0	Snowmobiling, passenger, light	search
+19252	19252	Winter Activities	5.3	Snow shoveling, by hand, moderate effort	common
+19254	19254	Winter Activities	7.5	Snow shoveling, by hand, vigorous effort	search
+19260	19260	Winter Activities	2.5	Snow blower, walking and pushing	search
+19300	19300	Winter Activities	12.5	Skiing, roller, elite racers	search
+19305	19305	Winter Activities	5.5	Rollerskiing, 10 - 12.9 km/h, no incline	search
+19310	19310	Winter Activities	6.8	Rollerskiing, 13 - 16.9 km/h, no incline	search
+19315	19315	Winter Activities	8.3	Rollerskiing, 17 - 19.9 km/h, no incline	search
+19320	19320	Winter Activities	10.5	Rollerskiing, 20 - 23.9 km/h, no incline	search
+19325	19325	Winter Activities	15.0	Rollerskiing, 24 - 27.9 km/h, no incline	search
+19330	19330	Winter Activities	12.5	Rollerskiing, 10-15 km/h, 2-5 degree incline	search
+19335	19335	Winter Activities	14.3	Rollerskiing, 16-22 km/h, 2-5 degree incline	search
+19340	19340	Winter Activities	12.3	Rollerskiing, 6-9 km/h, 6-10 degree incline	search
+19345	19345	Winter Activities	16.0	Rollerskiing, >10 km/h, 6-10 degree incline	search
+19400	19400	Winter Activities	9.0	Mountaineering, downhill climbing, walking down with rope	search
+19405	19405	Winter Activities	10.3	Mountaineering, downhill climbing/cross-country skiing	search
+20000	20000	Religious Activities	1.0	Sitting in church, in service, attending a ceremony, sitting quietly	search
+20001	20001	Religious Activities	2.0	Sitting, playing an instrument at church	search
+20005	20005	Religious Activities	1.8	Sitting in church, talking or singing, attending a ceremony, sitting, active participation	search
+20010	20010	Religious Activities	1.5	Sitting, reading religious materials at home	search
+20015	20015	Religious Activities	1.3	Standing quietly in church, attending a ceremony	search
+20020	20020	Religious Activities	2.0	Standing, singing in church, attending a ceremony, standing, active participation	search
+20025	20025	Religious Activities	1.3	Kneeling in church or at home, praying	search
+20030	20030	Religious Activities	1.3	Standing, talking in church	search
+20035	20035	Religious Activities	2.0	Walking in church	search
+20036	20036	Religious Activities	2.0	Walking, less than 2.0 mph, very slow	search
+20037	20037	Religious Activities	3.8	Walking, 2.8 to 3.4 mph, moderate speed, not carrying anything	search
+20038	20038	Religious Activities	4.8	Walking, 3.5 to 3.9 mph, brisk speed, not carrying anything	search
+20039	20039	Religious Activities	2.0	Walk/stand combination for religious purposes, usher	search
+20040	20040	Religious Activities	5.0	Praise with dance or run, spiritual dancing in church	search
+20045	20045	Religious Activities	2.3	Serving food at church	search
+20046	20046	Religious Activities	2.0	Preparing food at church	search
+20047	20047	Religious Activities	3.3	Washing dishes, cleaning kitchen at church	search
+20050	20050	Religious Activities	1.5	Eating at church	search
+20055	20055	Religious Activities	2.0	Eating/talking at church or standing eating, American Indian Feast days	search
+20060	20060	Religious Activities	3.3	Cleaning church	search
+20061	20061	Religious Activities	4.0	General yard work at church	search
+20065	20065	Religious Activities	3.8	Standing , moderate effort (e.g., lifting heavy objects, assembling at fast rate)	search
+20095	20095	Religious Activities	4.5	Standing, moderate-to-heavy effort, manual labor, lifting ≥ 50 lbs, heavy maintenance	search
+20100	20100	Religious Activities	1.3	Typing, electric, manual, or computer	search
+21000	21000	Volunteer Activities	1.3	sitting, meeting, general, and/or with talking involved	search
+21005	21005	Volunteer Activities	1.5	sitting, light office work, in general	search
+21010	21010	Volunteer Activities	2.5	sitting, moderate work	search
+21015	21015	Volunteer Activities	1.8	standing, light work (filing, talking, assembling)	search
+21016	21016	Volunteer Activities	2.0	sitting, child care, only active periods	search
+21017	21017	Volunteer Activities	3.5	standing, child care, only active periods	search
+21018	21018	Volunteer Activities	3.5	walk/run play with children, moderate, only active periods	search
+21019	21019	Volunteer Activities	5.8	walk/run play with children, vigorous, only active periods	search
+21020	21020	Volunteer Activities	3.3	standing, light/moderate work (e.g., pack boxes, assemble/repair, set up chairs/furniture)	search
+21025	21025	Volunteer Activities	3.5	standing, moderate (e.g., lifting 50 lbs., assembling at fast rate)	search
+21030	21030	Volunteer Activities	4.5	standing, moderate/heavy work	search
+21035	21035	Volunteer Activities	1.3	typing, electric, manual, or computer	search
+21040	21040	Volunteer Activities	2.3	walking, less than 2.0 mph, very slow	search
+21045	21045	Volunteer Activities	3.8	walking, 2.8 to 3.4 mph, moderate speed, not carrying anything	search
+21050	21050	Volunteer Activities	4.8	walking, 3.5 to 3.9 mph, brisk speed, not carrying anything	search
+21055	21055	Volunteer Activities	3.5	walking, 2.5 mph slowly and carrying objects less than 25 pounds	search
+21060	21060	Volunteer Activities	4.5	walking, 3.0 mph moderately and carrying objects less than 25 pounds, pushing something	search
+21065	21065	Volunteer Activities	4.5	walking, 3.5 mph, briskly and carrying objects less than 25 pounds	search
+21070	21070	Volunteer Activities	3.0	walk/stand combination, for volunteer purposes	search
+22040	22040	Video Games	1.3	seated, video game, handheld controller (inactive)	search
+22120	22120	Video Games	1.5	video game, handheld controller (light effort)	search
+22160	22160	Video Games	2.3	video game, light effort (Wii Fit, yoga, bowling, etc)	search
+22200	22200	Video Games	3.0	active video game, motion sensing game/using upper body (light to moderate effort)	search
+22240	22240	Video Games	4.0	active video game, motion sensing game/using total body (moderate effort)	search
+22280	22280	Video Games	5.0	active video game, motion sensing game/using total body (moderate-to-vigorous effort)	search
+22320	22320	Video Games	7.5	active video game, motion sensing game/using total body, exergames, workouts, dancing (vigorous effort)	search
+22360	22360	Video Games	9.8	conditioning/exercise virtual reality fitness, vigorous intensity	search

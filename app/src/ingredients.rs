@@ -158,6 +158,26 @@ pub fn plural_of(canon: &str) -> String {
     canon.to_string()
 }
 
+/// Commas between digits: dropped where they group thousands ("1,200"), a decimal point otherwise ("1,5", "0,125").
+// shortcut: three decimals after a non-zero number ("1,125 g") read as thousands; tell them apart by locale if that turns up.
+pub fn digit_commas(s: &str) -> String {
+    let chars: Vec<char> = s.chars().collect();
+    let digit = |i: usize| chars.get(i).is_some_and(char::is_ascii_digit);
+    let mut out = String::with_capacity(s.len());
+    for (i, &c) in chars.iter().enumerate() {
+        if c != ',' || i == 0 || !digit(i - 1) || !digit(i + 1) {
+            out.push(c);
+            continue;
+        }
+        let digits_after = chars[i + 1..].iter().take_while(|d| d.is_ascii_digit()).count();
+        let lone_zero = chars[i - 1] == '0' && (i < 2 || !digit(i - 2));
+        if digits_after != 3 || lone_zero {
+            out.push('.');
+        }
+    }
+    out
+}
+
 /// Replace unicode vulgar fractions, odd dashes and spacing.
 pub fn normalize_text(s: &str) -> String {
     let mut out = String::with_capacity(s.len());
@@ -169,7 +189,7 @@ pub fn normalize_text(s: &str) -> String {
             _ => return None,
         })
     };
-    let chars: Vec<char> = s.chars().collect();
+    let chars: Vec<char> = digit_commas(s).chars().collect();
     for (i, &c) in chars.iter().enumerate() {
         if let Some(f) = fr(c) {
             if i > 0 && chars[i - 1].is_ascii_digit() {
@@ -186,13 +206,6 @@ pub fn normalize_text(s: &str) -> String {
             out.push('\'');
         } else if c == '“' || c == '”' {
             out.push('"');
-        } else if c == ',' && i > 0 && chars[i - 1].is_ascii_digit() && chars.get(i + 1).map(|d| d.is_ascii_digit()).unwrap_or(false) {
-            // Comma between digits (locale-aware): "1,5 kg" = 1.5 kg,
-            // "1,000 g" = 1000 g (exactly three digits after the comma = thousands).
-            let digits_after = chars[i + 1..].iter().take_while(|d| d.is_ascii_digit()).count();
-            if digits_after != 3 {
-                out.push('.');
-            }
         } else {
             out.push(c);
         }
@@ -381,6 +394,8 @@ pub struct ParsedIngredient {
     pub name: String,
     pub prep: String,
     pub size_note: String,
+    /// Size of one pack when the line is a count and a size ("2 x 400g tins": 400). `quantity` is the total, 800.
+    pub pack_size: Option<f64>,
     pub is_heading: bool,
     pub confidence: f32,
     pub issues: Vec<String>,
@@ -410,11 +425,25 @@ impl ParsedIngredient {
             None => String::new(),
         }
     }
+    /// A pack line as a list counts it, 2 of "× 400 g" rather than 800 g, so the number of packs isn't lost.
+    /// Other lines come back unchanged.
+    pub fn by_the_pack(mut self) -> Self {
+        if let (Some(size), Some(u)) = (self.pack_size.take(), &self.unit) {
+            self.quantity = self.quantity.map(|q| q / size);
+            self.quantity_max = self.quantity_max.map(|q| q / size);
+            self.unit = Some(format!("× {} {}", format_amount(size, Some(u)), short_unit(u)));
+        }
+        self
+    }
     /// Re-assemble in tidy form: "1 1/2 cups flour, sifted".
     pub fn tidy(&self) -> String {
         if self.is_heading {
             let h = self.raw.trim().trim_end_matches(':').trim();
             return format!("{}:", h);
+        }
+        // a pack line stays as written: rewriting it as the total would lose the number of packs
+        if self.pack_size.is_some() {
+            return normalize_text(strip_bullet(&self.raw));
         }
         let mut parts = vec![];
         let q = self.qty_text();
@@ -439,6 +468,10 @@ impl ParsedIngredient {
                 s.push_str(", ");
                 s.push_str(&self.prep);
             }
+        }
+        // "1 to 3 lb bag" must not come out as "1-3 lb bag", which reads as one 3 lb bag
+        if self.quantity_max > self.quantity && parse_ingredient(&s).quantity_max.is_none() {
+            s = s.replacen('-', " to ", 1);
         }
         s
     }
@@ -534,6 +567,33 @@ const PAGE_CLUTTER: &[&str] = &[
     "advertisement", "jump to recipe", "print recipe", "pin recipe", "rate this", "subscribe", "click here",
     "affiliate", "sponsored", "watch now", "save recipe", "cook mode", "prevent your screen",
 ];
+
+fn is_container(unit: &str) -> bool {
+    matches!(unit, "can" | "tin" | "jar" | "package" | "pkg" | "packet" | "pack" | "bag" | "box" | "bottle" | "carton" | "container")
+}
+
+/// "2 - 400g cans" is two cans of 400 g, not 2 to 400 g: a whole count from 1 to 12, then a weight or volume
+/// more than double it, then a container that agrees with the count ("1 - 15 oz can", "2 - 15 oz cans").
+/// `at` is the word after the size.
+// shortcut: "2 - 4 oz cans" and "2 - 15 oz can" stay ranges, since real ones read like that; loosen only if such lines turn up.
+fn is_count_and_pack_size(words: &[String], count: f64, size: f64, at: usize) -> bool {
+    let agrees = |w: &str| {
+        match_unit(w).is_some_and(|c| is_container(&c) && (w.to_lowercase().trim_end_matches('.') == c) == (count == 1.0))
+    };
+    count.fract() == 0.0
+        && (1.0..=12.0).contains(&count)
+        && size > 2.0 * count
+        && match_measurement(words, at)
+            .is_some_and(|(u, n)| matches!(measurement_kind(&u), Some('w' | 'v')) && words.get(at + n).is_some_and(|w| agrees(w)))
+}
+
+/// "15-ounce" or "400g" as number and unit, when the unit is a weight or volume.
+fn split_size(word: &str) -> Option<(String, String)> {
+    let (number, unit) = word.split_at(word.find(|c: char| !(c.is_ascii_digit() || c == '.' || c == '/'))?);
+    let unit = unit.strip_prefix('-').unwrap_or(unit).to_string();
+    let (u, _) = match_measurement(std::slice::from_ref(&unit), 0)?;
+    (parse_number(number).is_some() && matches!(measurement_kind(&u), Some('w' | 'v'))).then(|| (number.to_string(), unit))
+}
 
 pub fn parse_ingredient(line: &str) -> ParsedIngredient {
     let raw = line.trim().to_string();
@@ -661,14 +721,51 @@ pub fn parse_ingredient(line: &str) -> ParsedIngredient {
         }
         total
     };
+    let mut dash_times = false; // "2 - 400g cans": the dash multiplies, like "x"
     if let Some(v) = read_qty(&words, &mut i) {
         p.tags.push((format_qty(v), TagName(Tag::Number)));
         qty = Some(v);
+        // A size joined to its unit ("15-ounce", "400g") is split only where it makes a count and a size: after
+        // "x", or after a dash under the can rule. "4 - 6-ounce fillets" and "3-4-pound roast" stay as written,
+        // since either reading is possible. In a mixed number ("14 1/2-ounce") the joined word is the second one.
+        let mixed = words.get(i + 1).is_some_and(|w| parse_number(w).is_some());
+        let at = i + 1 + usize::from(mixed);
+        if let Some((number, unit)) = words.get(at).and_then(|w| split_size(w)).filter(|(n, _)| !mixed || is_fraction(n)) {
+            let mut spaced = words.clone();
+            spaced.splice(at..=at, [number, unit]);
+            let times = words[i].eq_ignore_ascii_case("x") || words[i] == "×";
+            let mut j = i + 1;
+            if times || (words[i] == "-" && read_qty(&spaced, &mut j).is_some_and(|size| is_count_and_pack_size(&spaced, v, size, j))) {
+                words = spaced;
+            }
+        }
+        // "200-300g flour": a unit on the upper end only reads like "200 - 300 g". Left as written where it may be a
+        // count and a size instead: after 1 to 12, a counting word follows the size, or the number is more than
+        // doubled ("1-8oz block"; spoons and cups aren't pack sizes).
+        // shortcut: only the word right after the size is checked, so "4-6oz salmon fillets" reads as 4 to 6 oz, and
+        // real ranges like "1-3lb" or "10-30g" stay unread; only a list of countable foods would tell them apart.
+        let glued = words.get(i + 1).filter(|_| words[i] == "-").and_then(|w| Some(w.split_at(w.find(char::is_alphabetic)?)));
+        if let Some((number, unit)) = glued.filter(|(_, unit)| unit.chars().all(|c| c.is_alphabetic() || c == '.')) {
+            let mut spaced = words.clone();
+            spaced.splice(i + 1..=i + 1, [number.to_string(), unit.to_string()]);
+            let mut j = i + 1;
+            let max = read_qty(&spaced, &mut j).filter(|max| *max > v);
+            if let Some((max, (u, n))) = max.zip(match_measurement(&spaced, j)) {
+                let count = v.fract() == 0.0 && (1.0..=12.0).contains(&v);
+                let counted = spaced.get(j + n).is_some_and(|w| match_unit(w).is_some()); // "4oz sticks", "7g sachets"
+                let spoons = matches!(u.as_str(), "teaspoon" | "tablespoon" | "cup");
+                let count_and_size = count && (counted || (!spoons && max > 2.0 * v));
+                if matches!(measurement_kind(&u), Some('w' | 'v')) && !count_and_size {
+                    words = spaced;
+                }
+            }
+        }
         // range: "1-2", "1 to 2", "1 or 2"
         if i < words.len() && (words[i] == "-" || words[i].eq_ignore_ascii_case("to") || words[i].eq_ignore_ascii_case("or")) {
             let mut j = i + 1;
             if let Some(v2) = read_qty(&words, &mut j) {
-                if v2 > v {
+                dash_times = words[i] == "-" && is_count_and_pack_size(&words, v, v2, j);
+                if v2 > v && !dash_times {
                     qmax = Some(v2);
                     i = j;
                 }
@@ -681,11 +778,13 @@ pub fn parse_ingredient(line: &str) -> ParsedIngredient {
         }
     }
     // "2 x 400g tins": two quantities in a row are multiplied.
-    if qty.is_some() && i < words.len() && (words[i].eq_ignore_ascii_case("x") || words[i] == "×") {
+    if qty.is_some() && i < words.len() && (dash_times || words[i].eq_ignore_ascii_case("x") || words[i] == "×") {
         let mut j = i + 1;
         if let Some(v2) = read_qty(&words, &mut j) {
             if let Some((u, n)) = match_measurement(&words, j) {
-                size_note = format!("({} × {} {})", format_qty(qty.unwrap()), format_amount(v2, Some(&u)), short_unit(&u));
+                // "can(s)" leaves a plural marker among the bracketed notes
+                size_note = size_note.replace("(s)", "").replace("(es)", "").trim().to_string();
+                p.pack_size = Some(v2).filter(|size| *size > 0.0);
                 qty = Some(qty.unwrap() * v2);
                 qmax = qmax.map(|m| m * v2);
                 p.unit = Some(u);
@@ -738,10 +837,7 @@ pub fn parse_ingredient(line: &str) -> ParsedIngredient {
     let mut rest: Vec<String> = words[i..].to_vec();
     let mut lead_prep: Vec<String> = vec![];
     // Packaged goods keep their product name ("1 can diced tomatoes").
-    let packaged = matches!(
-        p.unit.as_deref(),
-        Some("can" | "tin" | "jar" | "package" | "pkg" | "packet" | "pack" | "bag" | "box" | "bottle" | "carton" | "container")
-    );
+    let packaged = p.unit.as_deref().is_some_and(is_container);
     while !rest.is_empty() && !packaged {
         let lc = rest[0].to_lowercase();
         if ADVERBS.contains(&lc.as_str()) && rest.len() > 2 {
@@ -774,14 +870,16 @@ pub fn parse_ingredient(line: &str) -> ParsedIngredient {
         issues.push((0.45, "Looks like a sentence or step, not an ingredient".into()));
     }
     if let Some(q) = qty {
+        // a pack line is judged by one pack and the number of packs: two 28 oz cans are ordinary
+        let (one, packs) = p.pack_size.map_or((q, 0.0), |size| (size, q / size));
         let big = match p.unit.as_deref().and_then(measurement_kind) {
             Some('w') | Some('v') => {
                 let u = p.unit.as_deref().unwrap();
-                !(u == "gram" || u == "milliliter" || u == "milligram") && q > 50.0
+                !(u == "gram" || u == "milliliter" || u == "milligram") && one > 50.0
             }
-            _ => q > 200.0,
+            _ => one > 200.0,
         };
-        if q == 0.0 || big {
+        if q == 0.0 || big || packs > 200.0 {
             issues.push((0.3, "Quantity looks unusual".into()));
         }
     }
@@ -808,6 +906,37 @@ pub fn parse_ingredient(line: &str) -> ParsedIngredient {
 
 // ---------------- scale & convert ----------------
 
+/// How many leading words of a line wrote its amount: the fewest the parser reads the line's whole
+/// quantity from. Counted on the line itself, because the reformatted amount ("1.5" is "1 1/2") can
+/// have more or fewer words.
+fn amount_words(words: &[&str], line: &ParsedIngredient) -> usize {
+    // "a pinch", "half a lemon": just the first word
+    if !words[0].starts_with(|c: char| c.is_ascii_digit() || c == '.') {
+        return 1;
+    }
+    let n = quantity_words(words, line);
+    // "2 x 400g tins" is read as the product: the amount stops before a lone "x", after a glued one ("2x").
+    // A dash with no range means the same, right after the count ("2 - 400g cans") or in its word ("1-15 oz can").
+    // Only there: a dash further along is inside brackets or the name.
+    let dash = |i: usize| line.quantity_max.is_none() && ((i == 0 && words[0].contains('-')) || (i == 1 && words[1] == "-"));
+    match (0..n).find(|&i| words[i].ends_with(['x', 'X', '×']) || dash(i)) {
+        Some(x) if matches!(words[x], "x" | "X" | "×" | "-") => x,
+        Some(x) => x + 1,
+        None => n,
+    }
+}
+
+/// The fewest leading words the parser reads the line's whole quantity from ("1 1/2": two, "two to
+/// three": three), or 1 if none do.
+pub(crate) fn quantity_words(words: &[&str], line: &ParsedIngredient) -> usize {
+    (1..=words.len())
+        .find(|&n| {
+            let p = parse_ingredient(&words[..n].join(" "));
+            (p.quantity, p.quantity_max) == (line.quantity, line.quantity_max)
+        })
+        .unwrap_or(1)
+}
+
 /// Scale typed as a fraction ("1 1/2", "3/4", "2"); anything unreadable means 1
 /// (the default is 1/1).
 /// One ingredient line as shown in a recipe: (amount column, rest of the line, is a section heading),
@@ -820,55 +949,80 @@ pub fn display_row(line: &str, scale: f64, metric: bool, us_units: bool) -> (Opt
         text_out = format!("{}:", p.name);
     } else if p.quantity.is_some() && (scale - 1.0).abs() < 1e-3 && !metric && !(us_units && p.unit.as_deref().and_then(|u| to_us(1.0, u)).is_some()) {
         // original text with the amount in bold
-        let q = p.qty_text();
         let text = normalize_text(strip_bullet(line));
-        let first_word_len = text.split(' ').take(q.split(' ').count()).map(|s| s.len() + 1).sum::<usize>().min(text.len());
-        let (a, b) = text.split_at(first_word_len.saturating_sub(1).min(text.len()));
-        amount = Some(a.trim().to_string());
-        text_out = b.trim_start().to_string();
+        // words as the parser sees them; a quantity means there is at least one
+        let words: Vec<&str> = text.split_whitespace().collect();
+        let n = amount_words(&words, &p);
+        amount = Some(words[..n].join(" "));
+        text_out = words[n..].join(" ");
     } else if let Some(q) = p.quantity {
-        let (mut qty, mut unit) = (q * scale, p.unit.clone());
-        if metric {
-            if let Some(u) = &p.unit {
-                match measurement_kind(u) {
-                    Some('v') if !u.ends_with("liter") => {
-                        let ml = convert(qty, u, "milliliter").unwrap_or(qty);
-                        let (q2, u2) = roll_up(ml.round(), "milliliter".into());
-                        qty = q2;
-                        unit = Some(u2);
+        // "2 x 400g tins": scaling changes the count; the size of a tin only converts
+        let count = p.pack_size.map(|size| q / size * scale);
+        // one amount in the row's units: converted, or rolled up after scaling
+        let measured = |mut qty: f64| {
+            let mut unit = p.unit.clone();
+            if metric {
+                if let Some(u) = &p.unit {
+                    match measurement_kind(u) {
+                        Some('v') if !u.ends_with("liter") => {
+                            let ml = convert(qty, u, "milliliter").unwrap_or(qty);
+                            let (q2, u2) = roll_up(ml.round(), "milliliter".into());
+                            qty = q2;
+                            unit = Some(u2);
+                        }
+                        Some('w') if u == "ounce" || u == "pound" => {
+                            let g = convert(qty, u, "gram").unwrap_or(qty);
+                            let (q2, u2) = roll_up(g.round(), "gram".into());
+                            qty = q2;
+                            unit = Some(u2);
+                        }
+                        _ => {}
                     }
-                    Some('w') if u == "ounce" || u == "pound" => {
-                        let g = convert(qty, u, "gram").unwrap_or(qty);
-                        let (q2, u2) = roll_up(g.round(), "gram".into());
-                        qty = q2;
-                        unit = Some(u2);
-                    }
-                    _ => {}
                 }
-            }
-        } else if let Some((q2, u2)) = unit.as_deref().filter(|_| us_units).and_then(|u| to_us(qty, u)) {
-            // Convert to US units, rolled up by the usual thresholds.
-            qty = q2;
-            unit = Some(u2);
-        } else if let Some(u) = &unit {
-            // Scaling re-applies the unit roll-up.
-            if measurement_kind(u).is_some() {
-                let (q2, u2) = roll_up(qty, u.clone());
+            } else if let Some((q2, u2)) = unit.as_deref().filter(|_| us_units).and_then(|u| to_us(qty, u)) {
+                // Convert to US units, rolled up by the usual thresholds.
                 qty = q2;
                 unit = Some(u2);
+            } else if let Some(u) = &unit {
+                // Scaling re-applies the unit roll-up.
+                if count.is_none() && measurement_kind(u).is_some() {
+                    let (q2, u2) = roll_up(qty, u.clone());
+                    qty = q2;
+                    unit = Some(u2);
+                }
             }
-        }
+            (qty, unit)
+        };
+        let (qty, unit) = measured(p.pack_size.unwrap_or(q * scale));
+        // "2-3 cups": the upper end takes the same steps, in the lower end's unit. On a pack line it is a count.
+        let upper = p.quantity_max.filter(|max| *max > q).map(|max| match p.pack_size {
+            Some(size) => max / size * scale,
+            None => {
+                let (m, u) = measured(max * scale);
+                u.zip(unit.as_deref()).and_then(|(from, to)| convert(m, &from, to)).unwrap_or(m)
+            }
+        });
+        let (low, high) = match count {
+            Some(n) => (format_qty(n), upper.map(format_qty)),
+            None => (format_amount(qty, unit.as_deref()), upper.map(|m| format_amount(m, unit.as_deref()))),
+        };
+        // ends that round to the same figure are shown once
+        let high = high.filter(|high| *high != low);
+        let many = qty > 1.0 || (count.is_none() && high.is_some());
         let utxt = match &unit {
             Some(u) if measurement_kind(u).is_some() => {
                 let s = short_unit(u);
                 // whole-word short names ("cup") still take a plural
-                if s == u && qty > 1.0 { plural_of(u) } else { s.to_string() }
+                if s == u && many { plural_of(u) } else { s.to_string() }
             }
-            Some(u) => if qty > 1.0 { plural_of(u) } else { u.clone() },
+            Some(u) => if many { plural_of(u) } else { u.clone() },
             None => String::new(),
         };
-        amount = Some(format_amount(qty, unit.as_deref()));
-        let mut rest = String::new();
+        amount = Some(match high {
+            Some(high) => format!("{low}-{high}"),
+            None => low,
+        });
+        let mut rest = if count.is_some() { format!(" × {}", format_amount(qty, unit.as_deref())) } else { String::new() };
         if !utxt.is_empty() {
             rest.push(' ');
             rest.push_str(&utxt);
@@ -1304,6 +1458,274 @@ mod tests {
     }
 
     #[test]
+    fn the_amount_shown_is_the_line_s_own_words() {
+        for (line, amount, rest) in [
+            ("1.5 eggs", "1.5", "eggs"),
+            ("1.5 pâté", "1.5", "pâté"),
+            ("2.5 cups flour", "2.5", "cups flour"),
+            ("1 1/2 cups flour", "1 1/2", "cups flour"),
+            ("1½ cups milk", "1 1/2", "cups milk"),
+            ("1 1/2 kg potatoes", "1 1/2", "kg potatoes"),
+            ("1 to 2 eggs", "1 to 2", "eggs"),
+            ("1 1/2 - 2 cups stock", "1 1/2 - 2", "cups stock"),
+            ("1-1 1/2 cups milk", "1-1 1/2", "cups milk"),
+            ("1/2 to 3/4 cup oil", "1/2 to 3/4", "cup oil"),
+            ("1-2 eggs", "1-2", "eggs"),
+            ("2 or more eggs", "2", "or more eggs"),
+            ("2 cups flour", "2", "cups flour"),
+            ("a pinch of salt", "a", "pinch of salt"),
+            ("200g flour", "200g", "flour"),
+            ("200g", "200g", ""),
+            ("2 x 400g tins tomatoes", "2", "x 400g tins tomatoes"),
+            ("2x 400g tins tomatoes", "2x", "400g tins tomatoes"),
+            ("1 1/2 x 400g tins tomatoes", "1 1/2", "x 400g tins tomatoes"),
+            // a fraction with something glued to it is still part of the mixed number
+            ("1½cups flour", "1 1/2cups", "flour"),
+            ("1½kg potatoes", "1 1/2kg", "potatoes"),
+            ("1½-2 cups stock", "1 1/2-2", "cups stock"),
+            ("1½-2kg chicken", "1 1/2-2kg", "chicken"),
+            ("1 1/2-2 1/2 cups water", "1 1/2-2 1/2", "cups water"),
+            ("1 1/2(375ml) cups milk", "1 1/2(375ml)", "cups milk"),
+            ("2 -3 eggs", "2 -3", "eggs"),
+            ("2\u{3000} eggs", "2", "eggs"),
+            ("2\u{2009}eggs", "2", "eggs"),
+            ("1½x 400g tins", "1 1/2x", "400g tins"),
+            ("2 - 400g cans tomatoes", "2", "- 400g cans tomatoes"),
+            ("1-15 oz can beans", "1-15", "oz can beans"),
+            ("2 - 15-ounce cans beans", "2", "- 15-ounce cans beans"),
+            ("2 x 15-ounce cans beans", "2", "x 15-ounce cans beans"),
+            ("2-400g cans tomatoes", "2-400g", "cans tomatoes"),
+            // a hyphenated word is not that dash
+            ("1 (half-fat) 1/2 cups milk", "1 (half-fat) 1/2", "cups milk"),
+            ("2 (low-sodium if possible) x 400g tins tomatoes", "2 (low-sodium if possible)", "x 400g tins tomatoes"),
+            // nor is a dash inside brackets
+            ("2 (14.5 - 15 oz) x 400g tins", "2 (14.5 - 15 oz)", "x 400g tins"),
+            ("1 (heaped – or more) 1/2 cups flour", "1 (heaped - or more) 1/2", "cups flour"),
+            ("1 1/2 to 2 x 400g tins", "1 1/2 to 2", "x 400g tins"),
+            // an "x" further along is a size, not part of the amount
+            ("1 sheet 10 x 15 inch puff pastry", "1", "sheet 10 x 15 inch puff pastry"),
+            ("1 9 x 13-inch baking dish", "1", "9 x 13-inch baking dish"),
+        ] {
+            assert_eq!(display_row(line, 1.0, false, false), (Some(amount.into()), rest.into(), false), "{line}");
+        }
+    }
+
+    #[test]
+    fn a_count_and_a_can_size_are_multiplied_not_a_range() {
+        for (line, quantity, unit) in [
+            ("2 - 400g cans chopped tomatoes", 800.0, "gram"),
+            ("2 – 400 g tins tomatoes", 800.0, "gram"),
+            ("2 - 400g (14oz) cans tomatoes", 800.0, "gram"),
+            ("1 - 400g can chickpeas", 400.0, "gram"),
+            ("1-15 oz can black beans", 15.0, "ounce"),
+            ("2 - 14.5 oz. cans diced tomatoes", 29.0, "ounce"),
+            ("2 — 250 ml cartons cream", 500.0, "milliliter"),
+            ("12 - 400g cans tomatoes", 4800.0, "gram"),
+        ] {
+            let p = parse_ingredient(line);
+            assert_eq!((p.quantity, p.quantity_max, p.unit.as_deref()), (Some(quantity), None, Some(unit)), "{line}");
+        }
+        // a bracketed note on the line is kept, by the "x" form too, but not a plural marker
+        for (line, note) in [
+            ("2 - 400g (14oz) cans tomatoes", "(14oz)"),
+            ("2 x 400g (14oz) tins tomatoes", "(14oz)"),
+            ("2 x 400g can(s) tomatoes", ""),
+            ("2 x 400g box(es) pasta", ""),
+            ("2 x 400g can(s) (drained) tomatoes", "(drained)"),
+        ] {
+            let p = parse_ingredient(line);
+            assert_eq!((p.size_note.as_str(), p.pack_size), (note, Some(400.0)), "{line}");
+        }
+        // still ranges: no more than double, no container, not a small whole count, written with "to" or "or",
+        // or a container that is singular or plural against the count
+        for (line, low, high) in [
+            ("13 - 400g cans tomatoes", 13.0, 400.0),
+            ("0 - 5 oz bags spinach", 0.0, 5.0),
+            ("2 - 5 lb bag potatoes", 2.0, 5.0),
+            ("2 - 5 tbsp can be added", 2.0, 5.0),
+            ("1 - 5 lb bags potatoes", 1.0, 5.0),
+            ("1 or 3 lb bag potatoes", 1.0, 3.0),
+            ("1 - 9 inch box", 1.0, 9.0),
+            ("10-12 oz package frozen peas", 10.0, 12.0),
+            ("1-2 lb bag potatoes", 1.0, 2.0),
+            ("1 - 3 cups stock", 1.0, 3.0),
+            ("100 - 250g pack mushrooms", 100.0, 250.0),
+            ("1/2 - 15 oz can beans", 0.5, 15.0),
+            ("1 to 15 oz can beans", 1.0, 15.0),
+        ] {
+            let p = parse_ingredient(line);
+            assert_eq!((p.quantity, p.quantity_max), (Some(low), Some(high)), "{line}");
+        }
+    }
+
+    #[test]
+    fn a_joined_size_is_read_only_where_it_is_a_count_and_a_size() {
+        let read = |s: &str| {
+            let p = parse_ingredient(s);
+            (p.quantity, p.quantity_max, p.unit, p.name)
+        };
+        for (written, spaced) in [
+            ("2 - 15-ounce cans black beans", "2 - 15 ounce cans black beans"),
+            ("2 x 15-ounce cans black beans", "2 x 15 ounce cans black beans"),
+            ("1 1/2 x 8-ounce salmon fillets", "1 1/2 x 8 ounce salmon fillets"),
+            ("2x 14.5-oz. cans tomatoes", "2 x 14.5 oz. cans tomatoes"),
+            ("1 – 400-gram tin tomatoes", "1 - 400 gram tin tomatoes"),
+            ("2-15-ounce cans black beans", "2 - 15 ounce cans black beans"),
+            ("2-400g cans tomatoes", "2 - 400 g cans tomatoes"),
+            ("Two - 15-ounce cans black beans", "two - 15 ounce cans black beans"),
+            ("2 - 14 1/2-ounce cans diced tomatoes", "2 - 14 1/2 ounce cans diced tomatoes"),
+            ("2 x 1½-pound lobsters", "2 x 1 1/2 pound lobsters"),
+            ("2 × 400-ml cartons stock", "2 × 400 ml cartons stock"),
+            ("2 - 250-ml cartons cream", "2 - 250 ml cartons cream"),
+        ] {
+            assert_eq!(read(written), read(spaced), "{written}");
+        }
+        assert_eq!(read("2 - 15-ounce cans black beans"), (Some(30.0), None, Some("ounce".into()), "cans black beans".into()));
+        // left as written: after a dash it may be a count and a size or a range, so only the can rule reads it
+        for (line, kept) in [
+            ("2 - 6-ounce salmon fillets", "6-ounce"),
+            ("4 - 6-ounce salmon fillets", "6-ounce"),
+            ("1 - 5-pound pork shoulder", "5-pound"),
+            ("2 - 15-ounce can black beans", "15-ounce"),
+            ("2 - 4-ounce cans green chiles", "4-ounce"),
+            ("2 - 28-ounce large cans tomatoes", "28-ounce"),
+            ("2 - 1-pound pork tenderloins", "1-pound"),
+            ("3-4-pound pork shoulder", "4-pound"),
+            ("3 to 4-pound roast", "4-pound"),
+            ("1 whole chicken 3 to 4-pound", "4-pound"),
+            ("1 15-ounce can black beans", "15-ounce"),
+            ("15-ounce can tomatoes", "15-ounce"),
+            ("2 x 9-inch pie crusts", "9-inch"),
+            ("1-1/2-pound steak", "1/2-pound"),
+            ("13 - 400-gram cans tomatoes", "400-gram"),
+            ("1 - 1 1/2-pound loaf", "1/2-pound"),
+            ("1 or 2-pound bags potatoes", "2-pound"),
+            ("2 x .-oz thing", ".-oz"),
+        ] {
+            let p = parse_ingredient(line);
+            assert!(p.quantity_max.is_none() && p.unit.as_deref() != Some("ounce") && p.name.contains(kept), "{line} -> {:?} {:?} {:?} {}", p.quantity, p.quantity_max, p.unit, p.name);
+        }
+    }
+
+    #[test]
+    fn a_scaled_or_converted_range_keeps_both_ends() {
+        for (line, scale, metric, us, want) in [
+            ("2-3 cloves garlic", 2.0, false, false, "4-6|cloves garlic"),
+            ("1 to 2 cups milk", 0.5, false, false, "1/2-1|cups milk"),
+            ("200 or 300 g flour", 2.0, false, false, "400-600|g flour"),
+            // both ends in the unit the lower one rolls up to
+            ("500-800 g flour", 2.0, false, false, "1-1.6|kg flour"),
+            ("600-1200 g flour", 1.5, false, false, "900-1800|g flour"),
+            ("8-12 oz butter", 1.0, true, false, "227-340|g butter"),
+            ("250-500 ml stock", 1.0, false, true, "1.06-2.11|cups stock"),
+            ("2-3 x 400g tins tomatoes", 2.0, false, false, "4-6|× 400 g tins tomatoes"),
+            // an "upper end" below the lower one is not a range
+            ("13 -3 eggs", 2.0, false, false, "26|eggs"),
+            // ends that round to the same figure are shown once
+            ("1/8 to 1/4 tsp salt", 1.0, true, false, "1|ml salt"),
+        ] {
+            let (amount, text, _) = display_row(line, scale, metric, us);
+            assert_eq!(format!("{}|{text}", amount.unwrap_or_default()), want, "{line}");
+        }
+    }
+
+    #[test]
+    fn a_unit_on_the_upper_end_only_still_reads_as_a_range() {
+        let read = |s: &str| {
+            let p = parse_ingredient(s);
+            (p.quantity, p.quantity_max, p.unit, p.name, p.prep)
+        };
+        for (tight, spaced) in [
+            ("200-300g flour, sifted", "200 - 300 g flour, sifted"),
+            // cups and spoons aren't pack sizes, and only 1 to 12 can be a count
+            ("1-3tbsp oil", "1 - 3 tbsp oil"),
+            ("1-3cups stock", "1 - 3 cups stock"),
+            ("20-50g sugar", "20 - 50 g sugar"),
+            ("13-15oz can tomatoes", "13 - 15 oz can tomatoes"),
+            ("200-300g flour", "200 - 300 g flour"),
+            ("1-2kg potatoes", "1 - 2 kg potatoes"),
+            ("2-3tbsp oil", "2 - 3 tbsp oil"),
+            ("1/2–1tsp chilli flakes", "1/2 - 1 tsp chilli flakes"),
+            ("1½-2kg chicken", "1 1/2 - 2 kg chicken"),
+            ("1-3tsp sugar", "1 - 3 tsp sugar"),
+            ("6-8fl oz stock", "6 - 8 fl oz stock"),
+        ] {
+            assert!(read(tight).1.is_some(), "{tight}");
+            assert_eq!(read(tight), read(spaced), "{tight}");
+        }
+        // left as written: a counting word or over double after a small count (perhaps a size), an "upper end" below
+        // the lower one, a hyphenated unit, or not a weight or volume
+        for line in [
+            "1-2lb tin tomatoes", "2-4oz sticks butter", "2-4oz tubs yogurt", "4-7g sachets dried yeast", "4-6oz fillets",
+            "2-6oz salmon fillets", "1-8oz block cream cheese", "4-150g chicken breasts", "1-1/2kg pork", "3-4-pound roast", "2-3cm piece ginger",
+        ] {
+            let p = parse_ingredient(line);
+            assert_eq!((p.quantity_max, p.name), (None, format!("- {}", line.split_once('-').unwrap().1)), "{line}");
+        }
+        for (line, scale, want) in [("200-300g flour", 1.0, "200-300g|flour"), ("200-300g flour", 2.0, "400-600|g flour"), ("6-8fl oz stock", 1.0, "6-8fl oz|stock"), ("1 1/2-2kg tin tomatoes", 1.0, "1 1/2-2kg|tin tomatoes")] {
+            let (amount, text, _) = display_row(line, scale, false, false);
+            assert_eq!(format!("{}|{text}", amount.unwrap_or_default()), want, "{line}");
+        }
+    }
+
+    #[test]
+    fn a_pack_line_keeps_its_number_of_packs() {
+        let row = |line: &str, scale: f64, metric: bool, us: bool| {
+            let (amount, text, _) = display_row(line, scale, metric, us);
+            format!("{}|{text}", amount.unwrap_or_default())
+        };
+        assert_eq!(row("2 - 15-ounce cans black beans", 2.0, false, false), "4|× 15 oz cans black beans");
+        assert_eq!(row("2 x 400g (14oz) tins tomatoes, drained", 0.5, false, false), "1|× 400 g (14oz) tins tomatoes, drained");
+        // scaling doesn't roll a pack up to a bigger unit; converting does change its size
+        assert_eq!(row("2 x 16 oz tubs yogurt", 2.0, false, false), "4|× 16 oz tubs yogurt");
+        assert_eq!(row("2 x 15 oz cans beans", 1.0, true, false), "2|× 425 g cans beans");
+        assert_eq!(row("2 x 400g tins tomatoes", 3.0, false, true), "6|× 14.1 oz tins tomatoes");
+        // judged by one pack and the number of packs, not the total
+        for line in ["2 - 28-ounce cans tomatoes", "6 x 12 oz bottles beer"] {
+            assert!(!parse_ingredient(line).issues.iter().any(|i| i == "Quantity looks unusual"), "{line}");
+        }
+        for line in ["2 x 60 oz cans tomatoes", "300 x 15 oz cans tomatoes", "2 x 0g tins tomatoes"] {
+            assert!(parse_ingredient(line).issues.iter().any(|i| i == "Quantity looks unusual"), "{line}");
+        }
+        for line in ["2 - 28-ounce cans tomatoes", "1 x 1 lb pound cake", "2 x 187.5 g fillets salmon"] {
+            for short in [false, true] {
+                let mut r = crate::model::Recipe { ingredients: line.into(), ..Default::default() };
+                crate::importer::tidy_recipe(&mut r, short);
+                assert_eq!(r.ingredients, line);
+            }
+        }
+    }
+
+    #[test]
+    fn tidying_a_line_keeps_what_it_says() {
+        for line in [
+            "1 to 3 lb bag potatoes",
+            "3 to 8 oz packages cream cheese",
+            "1 or 15 oz can beans",
+            "2 - 400g cans tomatoes",
+            "2-3 x 400g tins tomatoes",
+            "2 - 15-ounce cans black beans",
+            "2 x 8-ounce salmon fillets",
+            "2-400g cans tomatoes",
+            "2 - 14 1/2-ounce cans tomatoes",
+        ] {
+            let read = |s: &str| {
+                let p = parse_ingredient(s);
+                (p.quantity, p.quantity_max, p.unit)
+            };
+            let p = parse_ingredient(line);
+            let once = p.tidy();
+            assert_eq!(read(&once), read(line), "{line} -> {once}");
+            assert_eq!(parse_ingredient(&once).tidy(), once, "{line}");
+            // the import clean-up may shorten the unit afterwards
+            let short = once.replacen(&p.unit_text(), short_unit(p.unit.as_deref().unwrap()), 1);
+            assert_eq!(read(&short), read(line), "{line} -> {short}");
+        }
+        // a range written backwards is left as it was
+        assert_eq!(parse_ingredient("4 -2 cloves garlic").tidy(), "4-2 cloves garlic");
+    }
+
+    #[test]
     fn unicode_and_glued() {
         let p = parse_ingredient("½ tsp salt");
         assert_eq!(p.quantity, Some(0.5));
@@ -1387,6 +1809,9 @@ mod tests {
         assert_eq!(p.quantity, Some(0.25));
         let p = parse_ingredient("1,000 g flour");
         assert_eq!(p.quantity, Some(1000.0));
+        // nobody groups thousands after a lone zero
+        let p = parse_ingredient("0,500 kg potatoes");
+        assert_eq!(p.quantity, Some(0.5));
         // a comma after a word is still a separator
         let p = parse_ingredient("2 cups flour, sifted");
         assert_eq!(p.prep, "sifted");

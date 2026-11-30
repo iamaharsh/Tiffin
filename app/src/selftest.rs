@@ -92,7 +92,7 @@ pub fn run_all(lib: &Library) -> Vec<TestResult> {
     let mut trial = crate::cooking::Trial { recipe_id: 0, amounts: Default::default() };
     trial.amounts.insert(1, 4.0);
     let tried = trial.apply(&base);
-    let (before, after) = (crate::nutrition::calculate(&base).total.calories.unwrap_or(f32::NAN), crate::nutrition::calculate(&tried).total.calories.unwrap_or(f32::NAN));
+    let (before, after) = (crate::nutrition::calculate_with(&lib.my_foods, &base).total.calories.unwrap_or(f32::NAN), crate::nutrition::calculate_with(&lib.my_foods, &tried).total.calories.unwrap_or(f32::NAN));
     out.push(t("Nutrition", "Trying more butter raises calories without changing the recipe", after > before + 150.0 && base.ingredients.contains("2 tbsp butter") && tried.ingredients.contains("4 tbsp butter"), format!("{:.0} → {:.0} kcal", before, after)));
 
     // ---- search (any word, any field)
@@ -122,5 +122,25 @@ mod tests {
         for r in super::run_all(&lib) {
             assert!(r.passed, "{} / {}: {}", r.group, r.name, r.detail);
         }
+    }
+
+    #[test]
+    fn self_tests_leave_my_foods_alone() {
+        let _turn = crate::nutrition::my_foods_test_lock();
+        crate::nutrition::set_my_foods(&[crate::model::MyFood { name: "Zqx Shake".into(), aliases: "zqx shake mix".into(), serving_g: 30.0, ..Default::default() }]);
+        super::run_all(&crate::model::sample_library(20000));
+        let r = crate::nutrition::calculate(&crate::model::Recipe { ingredients: "2 scoops zqx shake mix".into(), ..Default::default() });
+        crate::nutrition::set_my_foods(&[]);
+        assert_eq!(r.lines[0].matched.as_deref(), Some("Zqx Shake"), "running the self-tests must not empty the person's My Foods");
+    }
+
+    #[test]
+    fn the_nutrition_check_reads_the_tested_librarys_my_foods() {
+        // not the shared list: that is the person's, and it can change while the checks run (the sample library has none)
+        let mut lib = crate::model::sample_library(20000);
+        lib.my_foods = vec![crate::model::MyFood { name: "Zqx Butter".into(), aliases: "butter".into(), ..Default::default() }]; // no serving weight: can't be weighed
+        let check = super::run_all(&lib).into_iter().find(|r| r.group == "Nutrition").expect("the nutrition check runs");
+        let (before, after) = check.detail.trim_end_matches(" kcal").split_once(" → ").expect("before → after");
+        assert_eq!(before, after, "both estimates must skip the tested library's butter: {}", check.detail);
     }
 }
