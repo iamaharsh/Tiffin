@@ -150,6 +150,13 @@ pub fn mutate_journal<T>(state: &Shared, f: impl FnOnce(&mut AppState) -> Result
     out
 }
 
+/// A value as the desktop's bridge sends it. `serde_json::to_value` alone widens an f32 (1.1 reads back as
+/// 1.100000023841858), so the value goes through its own text. Reading that text back exactly needs
+/// serde_json's `float_roundtrip`, which desktop/web-wasm turns on.
+pub fn as_sent<T: serde::Serialize>(v: T) -> Result<serde_json::Value, serde_json::Error> {
+    serde_json::from_str(&serde_json::to_string(&v)?)
+}
+
 /// Names each command once, by what it works on: `state { module::name(arg: Type, …) -> Ok; }` for
 /// `module::name(&Shared, arg, …) -> Result<Ok, String>`, `off` for `(&OffState, …)`, `state_off` for
 /// `(&Shared, &OffState, …)` and `pure` for `(…)`. Gives [`NAMES`], the web's [`dispatch`] (arguments
@@ -177,28 +184,28 @@ macro_rules! commands {
                     #[serde(rename_all = "camelCase")]
                     struct Args { $( $sa: $st ),* }
                     let Args { $( $sa ),* } = serde_json::from_value(args).map_err(bad)?;
-                    reply(serde_json::to_value($sm::$sn(&app.state, $( $sa ),*)?))
+                    reply(crate::as_sent($sm::$sn(&app.state, $( $sa ),*)?))
                 } )*
                 $( stringify!($on) => {
                     #[derive(serde::Deserialize)]
                     #[serde(rename_all = "camelCase")]
                     struct Args { $( $oa: $ot ),* }
                     let Args { $( $oa ),* } = serde_json::from_value(args).map_err(bad)?;
-                    reply(serde_json::to_value($om::$on(&app.off, $( $oa ),*)?))
+                    reply(crate::as_sent($om::$on(&app.off, $( $oa ),*)?))
                 } )*
                 $( stringify!($bn) => {
                     #[derive(serde::Deserialize)]
                     #[serde(rename_all = "camelCase")]
                     struct Args { $( $ba: $bt ),* }
                     let Args { $( $ba ),* } = serde_json::from_value(args).map_err(bad)?;
-                    reply(serde_json::to_value($bm::$bn(&app.state, &app.off, $( $ba ),*)?))
+                    reply(crate::as_sent($bm::$bn(&app.state, &app.off, $( $ba ),*)?))
                 } )*
                 $( stringify!($pn) => {
                     #[derive(serde::Deserialize)]
                     #[serde(rename_all = "camelCase")]
                     struct Args { $( $pa: $pt ),* }
                     let Args { $( $pa ),* } = serde_json::from_value(args).map_err(bad)?;
-                    reply(serde_json::to_value($pm::$pn($( $pa ),*)?))
+                    reply(crate::as_sent($pm::$pn($( $pa ),*)?))
                 } )*
                 _ => Err(format!("Unknown command {name}")),
             }
@@ -471,6 +478,22 @@ mod tests {
         // like Tauri: no arguments may come as null, and keys a command doesn't take are ignored
         assert_eq!(dispatch(&app, "meals", json!({ "from": 0, "to": 1, "extra": true })).unwrap(), json!([]));
         assert!(dispatch(&app, "meals", serde_json::Value::Null).unwrap_err().starts_with("Bad arguments for meals"), "null is no arguments, and meals needs two");
+    }
+
+    #[test]
+    fn the_web_answers_numbers_as_the_desktop_writes_them() {
+        let app = services("floats");
+        let day = "2026-11-17";
+        dispatch(&app, "quick_add", json!({ "day": day, "today": day, "slot": "Breakfast", "label": "Toast", "calories": 89.0, "protein": 1.1, "carbs": 22.8, "fat": 0.3 })).unwrap();
+        let seen = dispatch(&app, "diary_day", json!({ "day": day, "today": day })).unwrap().to_string();
+        for number in ["1.1", "22.8", "0.3"] {
+            assert!(seen.contains(&format!(":{number},")) || seen.contains(&format!(":{number}}}")), "{number} in {seen}");
+        }
+        assert!(!seen.contains("1.10000") && !seen.contains("22.79999") && !seen.contains("0.30000"), "{seen}");
+        // 17-digit f64s (80 lb in kg, an average) keep their last digit
+        for number in [36.287389600000004_f64, 51.248178375505404] {
+            assert_eq!(as_sent(number).unwrap().to_string(), number.to_string());
+        }
     }
 
     /// Through Tauri's own IPC (mock runtime): the names and camelCase arguments the screens send.

@@ -204,9 +204,11 @@ function boot(): Promise<Session> {
 function callWorker<T>(session: Session, cmd: string, args: unknown): Promise<T> {
   if (session.dead || !session.wasm) return Promise.reject('Tiffin WebAssembly is not running.');
   return new Promise<T>((ok, err) => {
+    // screens pass live $state objects, which postMessage can't copy; Tauri sends JSON, so the web does too
+    const plain = args == null ? args : JSON.parse(JSON.stringify(args));
     const id = nextId++;
     session.pending.set(id, { ok: ok as (v: unknown) => void, err });
-    session.wasm!.postMessage({ type: 'call', id, cmd, args });
+    session.wasm!.postMessage({ type: 'call', id, cmd, args: plain });
   });
 }
 
