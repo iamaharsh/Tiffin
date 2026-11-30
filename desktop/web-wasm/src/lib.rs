@@ -16,7 +16,7 @@ use std::path::PathBuf;
 use std::ptr::NonNull;
 use std::sync::{Mutex, OnceLock};
 use tiffin_commands::foods::{self as foods_cmd, OffState, OnlineResult};
-use tiffin_commands::{importing, recipes, settings, Services};
+use tiffin_commands::{as_sent, importing, recipes, settings, Services};
 
 static APP: OnceLock<Services> = OnceLock::new();
 
@@ -87,17 +87,17 @@ pub fn handle_json(app: &Services, name: &str, args: Value) -> Result<Value, Str
     let bad = |e: serde_json::Error| format!("Bad arguments for {name}: {e}");
     let reply = |v: Result<Value, serde_json::Error>| v.map_err(|e| e.to_string());
     match name {
-        "settings_info" => reply(serde_json::to_value(settings::settings_info_in(&app.state, settings::DesktopInfo::default()))),
+        "settings_info" => reply(as_sent(settings::settings_info_in(&app.state, settings::DesktopInfo::default()))),
         "rules_overview" => {
             #[derive(serde::Deserialize)]
             struct Args {
                 test: bool,
             }
             let Args { test } = serde_json::from_value(args).map_err(bad)?;
-            reply(serde_json::to_value(importing::rules_overview_in(&app.state, test, String::new())))
+            reply(as_sent(importing::rules_overview_in(&app.state, test, String::new())))
         }
-        "delete_health_data" => reply(serde_json::to_value(settings::delete_health_data_in(&app.state)?)),
-        "self_tests" => reply(serde_json::to_value(settings::self_tests_in(&app.state))),
+        "delete_health_data" => reply(as_sent(settings::delete_health_data_in(&app.state)?)),
+        "self_tests" => reply(as_sent(settings::self_tests_in(&app.state))),
         "save_review" => {
             #[derive(serde::Deserialize)]
             struct Args {
@@ -105,7 +105,7 @@ pub fn handle_json(app: &Services, name: &str, args: Value) -> Result<Value, Str
             }
             let Args { review } = serde_json::from_value(args).map_err(bad)?;
             let (saved, _photo) = importing::save_review_in(&app.state, review)?;
-            reply(serde_json::to_value(saved))
+            reply(as_sent(saved))
         }
         "web_save_review" => {
             #[derive(serde::Deserialize)]
@@ -125,7 +125,7 @@ pub fn handle_json(app: &Services, name: &str, args: Value) -> Result<Value, Str
                 url: String,
             }
             let Args { url } = serde_json::from_value(args).map_err(bad)?;
-            reply(serde_json::to_value(importing::web_url(&url)?))
+            reply(as_sent(importing::web_url(&url)?))
         }
         "web_finish_import_url" => {
             #[derive(serde::Deserialize)]
@@ -134,7 +134,7 @@ pub fn handle_json(app: &Services, name: &str, args: Value) -> Result<Value, Str
                 url: String,
             }
             let Args { html, url } = serde_json::from_value(args).map_err(bad)?;
-            reply(serde_json::to_value(importing::from_html(&app.state, &html, &url, "Web page")))
+            reply(as_sent(importing::from_html(&app.state, &html, &url, "Web page")))
         }
         "web_off_prepare" => {
             #[derive(serde::Deserialize)]
@@ -148,7 +148,7 @@ pub fn handle_json(app: &Services, name: &str, args: Value) -> Result<Value, Str
             let barcode = match off::barcode_in(&q) {
                 Some(Err(_)) => {
                     let result = OnlineResult { status: "bad_barcode", retry_in: 0, added: 0, rows: foods_cmd::rows(&app.state, &app.off, &q, false) };
-                    return Ok(json!({ "kind": "done", "result": result }));
+                    return reply(as_sent(result).map(|result| json!({ "kind": "done", "result": result })));
                 }
                 Some(Ok(code)) => Some(code),
                 None => None,
@@ -156,11 +156,11 @@ pub fn handle_json(app: &Services, name: &str, args: Value) -> Result<Value, Str
             let email = app.state.lock().unwrap().lib.settings.off_email.clone();
             let Some(ua) = off::user_agent(&email) else {
                 let result = foods_cmd::finish(&app.state, &app.off, &q, off::OffAnswer::NeedsEmail, model::now_secs());
-                return Ok(json!({ "kind": "done", "result": result }));
+                return reply(as_sent(result).map(|result| json!({ "kind": "done", "result": result })));
             };
             if let Some(wait) = foods_cmd::begin(&app.off, model::now_secs()) {
                 let result = OnlineResult { status: "wait", retry_in: wait, added: 0, rows: foods_cmd::rows(&app.state, &app.off, &q, true) };
-                return Ok(json!({ "kind": "done", "result": result }));
+                return reply(as_sent(result).map(|result| json!({ "kind": "done", "result": result })));
             }
             match barcode {
                 Some(code) => Ok(json!({
@@ -186,7 +186,7 @@ pub fn handle_json(app: &Services, name: &str, args: Value) -> Result<Value, Str
             let Args { q, barcode, answer } = serde_json::from_value(args).map_err(bad)?;
             let answer = serde_json::from_value::<off::OffAnswer>(answer).unwrap_or(off::OffAnswer::Slow);
             let res = foods_cmd::named(foods_cmd::finish(&app.state, &app.off, &q, answer, model::now_secs()), barcode);
-            reply(serde_json::to_value(res))
+            reply(as_sent(res))
         }
         "web_off_finish_product" => {
             #[derive(serde::Deserialize)]
@@ -198,7 +198,7 @@ pub fn handle_json(app: &Services, name: &str, args: Value) -> Result<Value, Str
             let Args { q, code, body } = serde_json::from_value(args).map_err(bad)?;
             let answer = serde_json::from_str::<Value>(&body).map(|v| off::parse_product(&code, v)).unwrap_or(off::OffAnswer::Slow);
             let res = foods_cmd::named(foods_cmd::finish(&app.state, &app.off, &q, answer, model::now_secs()), true);
-            reply(serde_json::to_value(res))
+            reply(as_sent(res))
         }
         "web_label_prepare" => {
             #[derive(serde::Deserialize)]
@@ -228,7 +228,7 @@ pub fn handle_json(app: &Services, name: &str, args: Value) -> Result<Value, Str
             }
             let Args { code, body } = serde_json::from_value(args).map_err(bad)?;
             let guess = Guess::from(labels::parse_off_product_response(&body, &code)?);
-            reply(serde_json::to_value(guess))
+            reply(as_sent(guess))
         }
         "web_label_finish_html" => {
             #[derive(serde::Deserialize)]
@@ -238,8 +238,9 @@ pub fn handle_json(app: &Services, name: &str, args: Value) -> Result<Value, Str
             }
             let Args { html, url } = serde_json::from_value(args).map_err(bad)?;
             let guess = Guess::from(labels::from_html(&html, &url).ok_or_else(|| labels::NO_NUTRITION_ON_PAGE.to_string())?);
-            reply(serde_json::to_value(guess))
+            reply(as_sent(guess))
         }
+        // text only, and the file can be large: no reason to build it twice
         "web_backup_export" => reply(serde_json::to_value(backup_export_in(&app.state)?)),
         "backup_now" => reply(serde_json::to_value(backup_export_in(&app.state)?.message)),
         "warm_foods" => {
@@ -841,6 +842,18 @@ mod tests {
         .unwrap();
         assert_eq!(g_off["food"]["name"], "Fage Yogurt");
         assert_eq!(g_off["food"]["barcode"], "4006381333931");
+        // an f32 reads as the desktop writes it: 1.1, not 1.100000023841858
+        let g_float = handle_json(
+            &app,
+            "web_label_finish_off",
+            json!({ "code": "4006381333931", "body": r#"{"status":1,"product":{"product_name":"Yogurt","serving_size":"100g","serving_quantity":100,"nutriments":{"energy-kcal_100g":59,"proteins_100g":1.1}}}"# }),
+        )
+        .unwrap()
+        .to_string();
+        assert!(g_float.contains(":1.1,") || g_float.contains(":1.1}"), "{g_float}");
+        assert!(!g_float.contains("1.10000"), "{g_float}");
+        // and a 17-digit f64 keeps its last digit: fails if this crate loses serde_json's float_roundtrip
+        assert_eq!(tiffin_commands::as_sent(51.248178375505404_f64).unwrap().to_string(), "51.248178375505404");
         assert_eq!(handle_json(&app, "web_label_finish_off", json!({ "code": "4006381333931", "body": r#"{"status":0}"# })).unwrap_err(), labels::BARCODE_NOT_FOUND);
         assert!(handle_json(&app, "web_label_finish_off", json!({ "code": "4006381333931", "body": "not json" })).is_err());
 

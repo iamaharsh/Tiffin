@@ -11,7 +11,8 @@ crate-type = ["cdylib", "rlib"]
 [dependencies]
 recipe_box = { path = "../../app", default-features = false }
 serde = { version = "1", features = ["derive"] }
-serde_json = "1"
+# float_roundtrip: answers go through text (tiffin_commands::as_sent) and every number must read back exactly
+serde_json = { version = "1", features = ["float_roundtrip"] }
 tiffin-commands = { path = "../commands" }
 
 [profile.release]
