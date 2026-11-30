@@ -31,6 +31,15 @@ pub const GRAMS_FROM_ML: &str = "The label gives the serving in millilitres, so 
 /// they say which number belongs to which name.
 fn norm(text: &str) -> String {
     let text = crate::ingredients::digit_commas(text).to_lowercase();
+    // kJ only: in running text "1 150 kcal" may be a count and a figure
+    let text = crate::ingredients::join_thousands(&text, &["kj", "kilojoule"]);
+    // "4728 kJ / 1 130 kcal": after the slash or bracket it is the same energy again, so it is one number too
+    let text: String = if text.contains("kj") {
+        let parts = text.split_inclusive(['/', '(']).enumerate();
+        parts.map(|(n, part)| if n == 0 { part.to_string() } else { crate::ingredients::join_thousands(part, &["kcal"]) }).collect()
+    } else {
+        text
+    };
     let lines = text.split('\n').map(|line| {
         let words: Vec<&str> = line.split(|c: char| c.is_whitespace() || c == '|').filter(|w| !w.is_empty()).collect();
         // photos: text recognition reads "1g" as "lg", "0g" as "og" and a lone "0" as the letter "o"
@@ -482,8 +491,9 @@ pub fn from_html(html: &str, url: &str) -> Option<LabelGuess> {
     }
     // the page text: keep only the part around the nutrition panel when there is one
     let body = scraper::Selector::parse("body").ok().and_then(|s| doc.select(&s).next().map(|b| b.text().collect::<Vec<_>>().join(" ")))?;
-    let lc = body.to_lowercase();
-    let start = ["nutrition facts", "nutrition information", "nutritional information", "valeur nutritive", "nutrition"].iter().find_map(|k| lc.find(k)).unwrap_or(0);
+    // ASCII only, so a position in `lc` is the same position in `body`; the words looked for are all ASCII
+    let lc = body.to_ascii_lowercase();
+    let start =["nutrition facts", "nutrition information", "nutritional information", "valeur nutritive", "nutrition"].iter().find_map(|k| lc.find(k)).unwrap_or(0);
     let slice: String = body[start..].chars().take(1500).collect();
     // a page's line breaks are only how its source was typed
     let mut g = parse_label_text(&slice.split_whitespace().collect::<Vec<_>>().join(" "))?;
@@ -505,7 +515,8 @@ fn find_nutrition(v: &serde_json::Value) -> Option<LabelGuess> {
                 let text = format!(
                     "serving size {} calories {} total fat {} carbohydrate {} fiber {} sugars {} protein {} sodium {}",
                     s("servingSize").unwrap_or_default(),
-                    s("calories").unwrap_or_default(),
+                    // one energy figure, so "1 200 calories" is 1200
+                    crate::ingredients::join_thousands(&s("calories").unwrap_or_default(), &["kj", "kilojoule", "kcal", "cal"]),
                     s("fatContent").unwrap_or_default(),
                     s("carbohydrateContent").unwrap_or_default(),
                     s("fiberContent").unwrap_or_default(),
@@ -808,6 +819,37 @@ Protein 25g";
         // salt in place of sodium, three decimals after a lone zero: 0.125 g salt is 50 mg sodium
         let n = parse_label_text("Per 100g Calories 380 Fat 6,5g Carbohydrate 60g Protein 13g Salt 0,125g").unwrap().food.per_serving;
         assert!((n.sodium_mg.unwrap() - 50.0).abs() < 0.01, "{:?}", n.sodium_mg);
+    }
+
+    #[test]
+    fn energy_with_thousands_separators_in_label_text() {
+        let kcal = |t: &str| parse_label_text(t).and_then(|g| g.food.per_serving.calories).map(f32::round);
+        for t in ["Energy 1 130 kJ\nFat 2 g\nProtein 3 g", "Energy 1.130 kJ\nFat 2 g\nProtein 3 g", "Energy 1 130 kJ / 270 kcal\nFat 2 g\nProtein 3 g"] {
+            assert_eq!(kcal(t), Some(270.0), "{t}");
+        }
+        // a large serving gives both figures with a space
+        for t in ["Energy 4 728 kJ / 1 130 kcal\nFat 2 g\nProtein 3 g", "Energy 4 728 kJ (1 130 kcal)\nFat 2 g\nProtein 3 g"] {
+            assert_eq!(kcal(t), Some(1130.0), "{t}");
+        }
+        assert_eq!(crate::ingredients::join_thousands("1\u{2009}130 kilojoules, 1,5 g", &["kj", "kilojoule"]), "1130 kilojoules, 1,5 g");
+        // a count before a kcal figure stays two numbers
+        assert_eq!(kcal("Per slice 1 150 kcal\nFat 2 g\nProtein 3 g"), Some(150.0));
+        // two columns, five figures and other units are left alone
+        let apart = "451 120 kJ, 1 1300 kJ, 1 130 g";
+        assert_eq!(crate::ingredients::join_thousands(apart, &["kj"]), apart);
+        assert_eq!(crate::ingredients::join_thousands("1\u{2007}130 kJ", &["kj"]), "1130 kJ");
+        // a product page's own nutrition data
+        let page = r#"<script type="application/ld+json">{"name":"Bar","nutrition":{"calories":"1 200 calories","fatContent":"2 g","proteinContent":"3 g"}}</script>"#;
+        assert_eq!(from_html(page, "https://example.com/x").and_then(|g| g.food.per_serving.calories), Some(1200.0));
+    }
+
+    #[test]
+    fn a_page_with_letters_that_change_length_in_lowercase_is_read() {
+        // one grows when lowercased, the other shrinks
+        for letter in ["\u{130}", "\u{1e9e}"] {
+            let page = format!("<body>{}nutrition facts calories 100 fat 2 g protein 3 g</body>", letter.repeat(40));
+            assert_eq!(from_html(&page, "https://example.com/x").and_then(|g| g.food.per_serving.calories), Some(100.0), "{letter}");
+        }
     }
 
     #[test]

@@ -579,6 +579,8 @@ fn page_unit(s: &str) -> String {
 
 /// A page's energy in kcal: pages give "1200 kJ" as well as "250 calories".
 fn page_kcal(s: &str) -> Option<f32> {
+    // the field holds one energy figure, so "1 200 calories" is 1200
+    let s = &ingredients::join_thousands(&ingredients::digit_commas(s.trim()), &["kj", "kilojoule", "kcal", "cal"]);
     let unit = page_unit(s);
     let kj = unit.starts_with("kj") || unit.starts_with("kilojoule");
     num_prefix(s).map(|v| if kj { v / 4.184 } else { v })
@@ -1303,6 +1305,11 @@ pub fn tidy_recipe(r: &mut Recipe, unit_short: bool) -> Vec<String> {
         // tidying may not change what a line says: "2-6oz fillets" written back as "2 - 6oz fillets" reads as 2 to 6 oz
         if !reads_the_same(&p, &parse_ingredient(&tidy)) {
             tidy = ingredients::normalize_text(ingredients::strip_bullet(&l));
+            // respacing alone changes some lines: "1½kg/3lb" is one number only as written. Only a line that starts
+            // with its number: "— 200g flour" is meant to be repaired
+            if !reads_the_same(&p, &parse_ingredient(&tidy)) && ingredients::strip_bullet(&l).starts_with(|c: char| c.is_ascii_digit()) {
+                tidy = ingredients::strip_bullet(&l).to_string();
+            }
         }
         if out.last().map(|prev: &String| prev.eq_ignore_ascii_case(&tidy)).unwrap_or(false) {
             removed += 1;
@@ -1423,6 +1430,19 @@ mod tests {
         let n = d.nutrition.expect("page has nutrition");
         assert_eq!((n.calories, n.protein_g, n.fat_g, n.carbs_g), (Some(250.0), Some(10.0), Some(0.0), Some(30.0)));
         assert_eq!((n.fiber_g, n.sugar_g, n.sodium_mg), (None, None, None));
+    }
+
+    #[test]
+    fn page_energy_with_spaced_or_dotted_thousands() {
+        for given in ["1 130 kJ", "1.130 kJ", "1\u{a0}130 kJ", "1\u{202f}130kJ / 270 kcal"] {
+            assert_eq!(page_kcal(given).map(f32::round), Some(270.0), "{given}");
+        }
+        for given in ["1 200 calories", "1.200 kcal"] {
+            assert_eq!(page_kcal(given), Some(1200.0), "{given}");
+        }
+        // decimals stay decimals
+        assert_eq!(page_kcal("1.5 kJ").map(|v| (v * 100.0).round()), Some(36.0));
+        assert_eq!(page_kcal("0.130 kJ").map(|v| (v * 1000.0).round()), Some(31.0));
     }
 
     #[test]

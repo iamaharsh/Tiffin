@@ -178,6 +178,31 @@ pub fn digit_commas(s: &str) -> String {
     out
 }
 
+/// Energy written with space or dot thousands ("1 130 kJ", "1.130 kJ") as one number: a single digit, exactly
+/// three more, then one of `units`. A serving doesn't pass four digits, and so "450 120 kJ" stays two numbers.
+pub fn join_thousands(s: &str, units: &[&str]) -> String {
+    let chars: Vec<char> = s.chars().collect();
+    let digit = |i: usize| chars.get(i).is_some_and(char::is_ascii_digit);
+    let gap = |c: char| matches!(c, ' ' | '\u{a0}' | '\u{2007}' | '\u{2009}' | '\u{202f}');
+    // whether the character at `i` is the separator to drop
+    let joins = |i: usize| {
+        i > 0
+            && (gap(chars[i]) || chars[i] == '.')
+            && digit(i - 1)
+            && chars[i - 1] != '0'
+            && (i < 2 || !(digit(i - 2) || matches!(chars[i - 2], '.' | ',')))
+            && digit(i + 1)
+            && digit(i + 2)
+            && digit(i + 3)
+            && !digit(i + 4)
+            && {
+                let unit: String = chars[i + 4..].iter().skip_while(|&&c| gap(c)).take(10).collect::<String>().to_lowercase();
+                units.iter().any(|u| unit.starts_with(u))
+            }
+    };
+    chars.iter().enumerate().filter(|&(i, _)| !joins(i)).map(|(_, c)| *c).collect()
+}
+
 /// Replace unicode vulgar fractions, odd dashes and spacing.
 pub fn normalize_text(s: &str) -> String {
     let mut out = String::with_capacity(s.len());
@@ -587,6 +612,27 @@ fn is_count_and_pack_size(words: &[String], count: f64, size: f64, at: usize) ->
             .is_some_and(|(u, n)| matches!(measurement_kind(&u), Some('w' | 'v')) && words.get(at + n).is_some_and(|w| agrees(w)))
 }
 
+/// "1-1/2": the whole number and the rest of a mixed number written with a hyphen. Only where the fraction stands
+/// alone, has a unit's letters glued on, or starts an amount given twice; "1-1/2-pound" is left as it was.
+fn hyphen_mixed(word: &str) -> Option<(&str, &str)> {
+    let (whole, rest) = word.split_once('-')?;
+    let (fraction, after) = rest.split_at(rest.find(|c: char| !(c.is_ascii_digit() || c == '/')).unwrap_or(rest.len()));
+    let under_one = is_fraction(fraction) && parse_number(fraction).is_some_and(|v| v < 1.0);
+    // "0-1/2 tsp" is a range
+    let whole_number = whole.chars().all(|c| c.is_ascii_digit()) && whole.chars().any(|c| c != '0');
+    let unit_only = after.chars().all(|c| c.is_alphabetic() || c == '.');
+    (under_one && whole_number && (unit_only || given_twice(rest))).then_some((whole, rest))
+}
+
+/// "1/2kg/3lb": a fraction and its unit, then the amount again in another system.
+fn given_twice(word: &str) -> bool {
+    let after = word.trim_start_matches(|c: char| c.is_ascii_digit() || c == '/');
+    is_fraction(&word[..word.len() - after.len()])
+        && after.split_once('/').is_some_and(|(unit, other)| {
+            other.starts_with(|c: char| c.is_ascii_digit()) && match_measurement(&[unit.to_string()], 0).is_some()
+        })
+}
+
 /// "15-ounce" or "400g" as number and unit, when the unit is a weight or volume.
 fn split_size(word: &str) -> Option<(String, String)> {
     let (number, unit) = word.split_at(word.find(|c: char| !(c.is_ascii_digit() || c == '.' || c == '/'))?);
@@ -663,7 +709,13 @@ pub fn parse_ingredient(line: &str) -> ParsedIngredient {
 
     // Tokenize main part; separate a glued unit "200g" / "2tbsp" / "1-2".
     let mut words: Vec<String> = vec![];
-    for w in main.split_whitespace() {
+    for mut w in main.split_whitespace() {
+        // "1-1/2 cups" is one and a half, not a range (a range doesn't go down). Only where an amount stands.
+        let amount_here = words.last().is_none_or(|p| matches!(p.to_lowercase().as_str(), "to" | "or" | "x" | "×"));
+        if let Some((whole, rest)) = hyphen_mixed(w).filter(|_| amount_here) {
+            words.push(whole.to_string());
+            w = rest;
+        }
         let digits: String = w.chars().take_while(|c| c.is_ascii_digit() || *c == '.' || *c == '/').collect();
         if !digits.is_empty() && digits.len() < w.len() {
             let rest = &w[digits.len()..];
@@ -722,7 +774,15 @@ pub fn parse_ingredient(line: &str) -> ParsedIngredient {
         total
     };
     let mut dash_times = false; // "2 - 400g cans": the dash multiplies, like "x"
-    if let Some(v) = read_qty(&words, &mut i) {
+    // "1½kg/3lb 5oz": no amount rather than "1". Only where the spelling says one number: spaced, "1 1/4oz/7g" may
+    // be one small sachet.
+    let lead = strip_bullet(&raw);
+    let after_whole = lead.trim_start_matches(|c: char| c.is_ascii_digit());
+    let one_number = after_whole.len() < lead.len() && after_whole.starts_with(|c: char| "-–—‒½⅓⅔¼¾⅕⅖⅗⅘⅙⅚⅛⅜⅝⅞".contains(c));
+    let whole = |w: &String| w.chars().all(|c| c.is_ascii_digit()) && w.chars().any(|c| c != '0');
+    let twice = one_number && words.len() > 1 && whole(&words[0]) && given_twice(&words[1]);
+    let first = if twice { None } else { read_qty(&words, &mut i) };
+    if let Some(v) = first {
         p.tags.push((format_qty(v), TagName(Tag::Number)));
         qty = Some(v);
         // A size joined to its unit ("15-ounce", "400g") is split only where it makes a count and a size: after
@@ -1448,6 +1508,56 @@ mod tests {
     use super::*;
 
     #[test]
+    fn a_hyphenated_mixed_number_is_not_a_range() {
+        for line in ["1-1/2 cups flour", "1-1/2cups flour"] {
+            let p = parse_ingredient(line);
+            assert_eq!((p.quantity, p.quantity_max, p.unit.as_deref(), p.name.as_str()), (Some(1.5), None, Some("cup"), "flour"), "{line}");
+        }
+        let p = parse_ingredient("1-1/2kg pork");
+        assert_eq!((p.quantity, p.quantity_max, p.pack_size, p.unit.as_deref(), p.name.as_str()), (Some(1.5), None, None, Some("kilogram"), "pork"));
+        let range = |l: &str| { let p = parse_ingredient(l); (p.quantity, p.quantity_max) };
+        assert_eq!(range("2-1/2 to 3 pounds chicken"), (Some(2.5), Some(3.0)));
+        assert_eq!(range("1 to 1-1/2 cups milk"), (Some(1.0), Some(1.5)));
+        assert_eq!(range("1 or 1-1/2 cups milk"), (Some(1.0), Some(1.5)));
+        assert_eq!(range("2-3 cups flour"), (Some(2.0), Some(3.0)));
+        assert_eq!(range("0-1/2 tsp salt"), (Some(0.0), Some(0.5)));
+        assert_eq!(parse_ingredient("2 x 1-1/2kg pork").quantity, Some(3.0));
+        assert_eq!(parse_ingredient("2 \u{d7} 1-1/2kg pork").quantity, Some(3.0));
+        assert_eq!(display_row("1-1/2 cups flour", 1.0, false, false).0.as_deref(), Some("1-1/2"));
+        assert_eq!(display_row("1-1/2 cups flour", 2.0, false, false).0.as_deref(), Some("3"));
+        // sizes, spaced spellings and numbers inside a name read as before
+        for (line, count, name) in [
+            ("1\u{bd}-pound steak", Some(1.0), "1/2-pound steak"),
+            ("1-1/2-pound steak", Some(1.0), "- 1/2-pound steak"),
+            ("1-1/2-inch piece ginger", Some(1.0), "- 1/2-inch piece ginger"),
+            ("2 14\u{bd}-ounce cans tomatoes", Some(2.0), "14 1/2-ounce cans tomatoes"),
+            ("4 1/4-pound/115g salmon", Some(4.0), "1/4-pound/115g salmon"),
+            ("1 1/2kg/3lb pork", Some(1.0), "1/2kg/3lb pork"),
+            ("type 1-1/2 flour", None, "type 1 - 1/2 flour"),
+        ] {
+            let p = parse_ingredient(line);
+            assert_eq!((p.quantity, p.name.as_str()), (count, name), "{line}");
+        }
+    }
+
+    #[test]
+    fn an_amount_given_twice_is_no_amount_rather_than_one() {
+        for line in ["1\u{bd}kg/3lb 5oz pork shoulder", "\u{2022} 1\u{bd}kg/3lb 5oz pork shoulder", "1-1/2kg/3lb 5oz pork shoulder", "1\u{2013}1/2kg/3lb 5oz pork", "2\u{bd}lb/1.1kg beef"] {
+            assert_eq!(parse_ingredient(line).quantity, None, "{line}");
+            // "Fix all formatting" must not bring the "1" back
+            let mut r = crate::model::Recipe { ingredients: line.into(), ..Default::default() };
+            crate::importer::tidy_recipe(&mut r, true);
+            assert_eq!(parse_ingredient(&r.ingredients).quantity, None, "{line} -> {}", r.ingredients);
+        }
+        // a long-dash bullet is still repaired into a line that reads
+        for line in ["\u{2014} 200g flour", "\u{2022} \u{2014} 200g flour"] {
+            let mut r = crate::model::Recipe { ingredients: line.into(), ..Default::default() };
+            crate::importer::tidy_recipe(&mut r, true);
+            assert_eq!(parse_ingredient(&r.ingredients).quantity, Some(200.0), "{line} -> {}", r.ingredients);
+        }
+    }
+
+    #[test]
     fn parses_basic() {
         let p = parse_ingredient("1 1/2 cups all-purpose flour, sifted");
         assert_eq!(p.quantity, Some(1.5));
@@ -1657,7 +1767,7 @@ mod tests {
         // the lower one, a hyphenated unit, or not a weight or volume
         for line in [
             "1-2lb tin tomatoes", "2-4oz sticks butter", "2-4oz tubs yogurt", "4-7g sachets dried yeast", "4-6oz fillets",
-            "2-6oz salmon fillets", "1-8oz block cream cheese", "4-150g chicken breasts", "1-1/2kg pork", "3-4-pound roast", "2-3cm piece ginger",
+            "2-6oz salmon fillets", "1-8oz block cream cheese", "4-150g chicken breasts", "3-4-pound roast", "2-3cm piece ginger",
         ] {
             let p = parse_ingredient(line);
             assert_eq!((p.quantity_max, p.name), (None, format!("- {}", line.split_once('-').unwrap().1)), "{line}");
