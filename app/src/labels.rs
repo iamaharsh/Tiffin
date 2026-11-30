@@ -847,7 +847,7 @@ Protein 25g";
 
     #[test]
     fn a_number_from_another_line_is_never_taken() {
-        // as Windows text recognition read the owner's gum and chana masala photos
+        // as Windows text recognition read two real labels, gum and chana masala
         let gum = "Nutrition Facts\r\nCalories 5\r\nFat / O\r\n/ Glucides 2 g\r\n/ S.aes O g\r\n/ P$akoois 2 g\r\nProtein / Proteines 0 g\r\n";
         let n = parse_label_text(gum).unwrap().food.per_serving;
         assert_eq!((n.calories, n.fat_g, n.carbs_g, n.protein_g, n.sugar_g), (Some(5.0), Some(0.0), Some(2.0), Some(0.0), None));
@@ -935,7 +935,7 @@ Protein 25g";
 
     #[test]
     fn a_label_that_states_zero_calories_is_read() {
-        // as Windows text recognition read the owner's pink salt: zeros as the letter O, one as C
+        // as Windows text recognition read a real pink salt label: zeros as the letter O, one as C
         let salt = "Nutrition Facts\r\nper 1/4 tsp (l g)\r\npour 1/4 c. (1 G)\r\nCalories O\r\nFat/ O g\r\nCarbohydrate / O g\r\nProtein / C g\r\nSodium 380\r\n";
         let g = parse_label_text(salt).unwrap();
         let n = &g.food.per_serving;
