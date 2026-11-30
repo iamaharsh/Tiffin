@@ -423,12 +423,21 @@ pub fn decode_entities(s: &str) -> String {
     out
 }
 
+/// Whether a "<" followed by `after` can open a tag: a letter, / ! or ? comes next.
+fn tag_follows(after: &str) -> bool {
+    after.starts_with(|n: char| n.is_ascii_alphabetic() || matches!(n, '/' | '!' | '?'))
+}
+
+/// Drop markup. A "<" opens a tag only before a letter, / ! or ? and only if a ">" follows somewhere,
+/// so "<1 tsp salt" and "(<2 inches)" stay.
+// shortcut: "<word ... >" cannot be told from a tag and is still dropped
 pub fn strip_tags(s: &str) -> String {
     let mut out = String::with_capacity(s.len());
     let mut in_tag = false;
-    for c in s.chars() {
+    let last_close = s.rfind('>').unwrap_or(0); // found once: looking ahead from every "<" would be quadratic on a hostile page
+    for (i, c) in s.char_indices() {
         match c {
-            '<' => in_tag = true,
+            '<' if i < last_close && tag_follows(&s[i + 1..]) => in_tag = true,
             '>' if in_tag => {
                 in_tag = false;
                 out.push(' ');
@@ -930,7 +939,8 @@ fn add_field_issues(r: &Recipe, out: &mut Vec<String>) {
 /// Import from pasted text (a recipe copied from anywhere).
 pub fn import_text(text: &str, lib: &Library) -> ImportResult {
     let trimmed = text.trim_start();
-    if trimmed.starts_with('<') {
+    // a page's source, not a recipe that happens to start "<30 minute soup"
+    if trimmed.strip_prefix('<').is_some_and(|after| tag_follows(after) && after.contains('>')) {
         return import_html(text, "", lib);
     }
     let mut res = ImportResult { method: "Pasted text".into(), ..Default::default() };
@@ -1236,6 +1246,15 @@ const CLUTTER_LINES: &[&str] = &[
     "prevent your screen from going dark", "watch the video", "deselect all", "subscribe",
 ];
 
+/// Same amounts, unit and pack size. A number may differ by the rounding it is shown with ("187.5 g" is written "188 g").
+fn reads_the_same(a: &ingredients::ParsedIngredient, b: &ingredients::ParsedIngredient) -> bool {
+    let near = |x: Option<f64>, y: Option<f64>| match (x, y) {
+        (Some(x), Some(y)) => (x - y).abs() <= x.abs() * 0.01,
+        (x, y) => x == y,
+    };
+    near(a.quantity, b.quantity) && near(a.quantity_max, b.quantity_max) && near(a.pack_size, b.pack_size) && a.unit == b.unit
+}
+
 /// Fix formatting across the whole recipe in one pass. Returns what changed.
 pub fn tidy_recipe(r: &mut Recipe, unit_short: bool) -> Vec<String> {
     let mut changes: Vec<String> = vec![];
@@ -1259,6 +1278,9 @@ pub fn tidy_recipe(r: &mut Recipe, unit_short: bool) -> Vec<String> {
     for line in r.ingredients.lines() {
         let l = clean_text(line);
         if l.is_empty() {
+            if !line.trim().is_empty() {
+                removed += 1; // a line that was only markup
+            }
             continue;
         }
         let lc = l.to_lowercase();
@@ -1278,12 +1300,16 @@ pub fn tidy_recipe(r: &mut Recipe, unit_short: bool) -> Vec<String> {
                 }
             }
         }
+        // tidying may not change what a line says: "2-6oz fillets" written back as "2 - 6oz fillets" reads as 2 to 6 oz
+        if !reads_the_same(&p, &parse_ingredient(&tidy)) {
+            tidy = ingredients::normalize_text(ingredients::strip_bullet(&l));
+        }
         if out.last().map(|prev: &String| prev.eq_ignore_ascii_case(&tidy)).unwrap_or(false) {
             removed += 1;
             continue;
         }
-        if tidy != l {
-            rewritten += 1;
+        if tidy != line.trim() {
+            rewritten += 1; // against the line as it was, so removed markup is reported too
         }
         out.push(tidy);
     }
@@ -1512,6 +1538,68 @@ mod tests {
     }
 
     #[test]
+    fn a_less_than_sign_is_text_unless_it_opens_a_tag() {
+        for text in ["<1 tsp salt", "2 lb potatoes (<2 inches), halved", "keep < 5 minutes", "I <3 this", "rest <about a minute", "a > b, rest <about a minute"] {
+            assert_eq!(clean_text(text), text);
+        }
+        assert_eq!(clean_text("&lt;1 tsp salt"), "<1 tsp salt");
+        // real markup still goes, also next to a "<"
+        assert_eq!(clean_text("<p>Cook <2 minutes</p><br/>"), "Cook <2 minutes");
+        assert_eq!(clean_text("<a href=\"x\">flour</a><!-- ad -->"), "flour");
+        assert_eq!(clean_text("&lt;b&gt;flour&lt;/b&gt;"), "flour");
+        for short in [false, true] {
+            let mut r = Recipe {
+                ingredients: "1 cup milk\n<1 tsp salt\n2 lb potatoes (<2 inches), halved".into(),
+                directions: "Cut into pieces <2 inches long.\nBake <10 minutes until >golden.".into(),
+                ..Default::default()
+            };
+            tidy_recipe(&mut r, short);
+            let lines = r.ingredient_lines();
+            assert_eq!(lines.len(), 3, "{lines:?}");
+            assert!(lines[1].starts_with("<1 ") && lines[1].ends_with("salt"), "{lines:?}");
+            assert!(lines[2].contains("(<2 inches)") && lines[2].ends_with("potatoes, halved"), "{lines:?}");
+            assert_eq!(r.steps(), vec!["Cut into pieces <2 inches long.", "Bake <10 minutes until >golden."]);
+        }
+        // removed markup and markup-only lines are reported, not "Already tidy"
+        for ingredients in ["2 cups <b>flour</b>", "2 cups flour\n<br>"] {
+            let mut r = Recipe { ingredients: ingredients.into(), ..Default::default() };
+            let changes = tidy_recipe(&mut r, false);
+            assert_eq!(r.ingredients, "2 cups flour");
+            assert_ne!(changes, ["Everything already looked tidy"], "{ingredients}");
+        }
+        // the same cleaner reads web pages
+        let page = r#"<script type="application/ld+json">{"@type":"Recipe","name":"Soup",
+            "recipeIngredient":["<1 tsp salt","&lt;2 lb potatoes","1 cup <b>flour</b>"],
+            "recipeInstructions":"<p>Cut into pieces <2 inches.</p><p>Bake &lt;10 minutes.</p>"}</script>"#;
+        let d = extract_jsonld(&Html::parse_document(page)).expect("recipe on the page");
+        assert_eq!(d.ingredients, ["<1 tsp salt", "<2 lb potatoes", "1 cup flour"]);
+        assert_eq!(d.steps, ["Cut into pieces <2 inches.", "Bake <10 minutes."]);
+    }
+
+    #[test]
+    fn fixing_formatting_never_changes_what_a_line_says() {
+        for short in [false, true] {
+            for line in ["2-6oz fillets", "\u{2022} 2-6oz fillets", "2\u{2013}6oz fillets"] {
+                let mut r = Recipe { ingredients: line.into(), ..Default::default() };
+                tidy_recipe(&mut r, short);
+                let p = parse_ingredient(&r.ingredients);
+                assert_eq!((p.quantity, p.quantity_max, p.unit), (Some(2.0), None, None), "{line} -> {}", r.ingredients);
+                assert!(r.ingredients.ends_with("2-6oz fillets"), "{}", r.ingredients);
+            }
+        }
+        // tidying that keeps the meaning still happens
+        let mut r = Recipe { ingredients: "\u{2022} 2 - 3 cups flour\n1\u{bd} tablespoon sugar".into(), ..Default::default() };
+        tidy_recipe(&mut r, true);
+        assert_eq!(r.ingredient_lines(), vec!["2-3 cups flour", "1 1/2 tbsp sugar"]);
+        // a number rounded for display is still tidied, and a second run changes nothing
+        let mut r = Recipe { ingredients: "187.5 g flour\n2-6oz fillets".into(), ..Default::default() };
+        for _ in 0..2 {
+            tidy_recipe(&mut r, true);
+            assert_eq!(r.ingredient_lines(), vec!["188 g flour", "2-6oz fillets"]);
+        }
+    }
+
+    #[test]
     fn only_unfinished_steps_are_joined() {
         // finished sentences that start lowercase stay separate steps
         let mut r = Recipe { directions: "1. melt the butter for 2 minutes.
@@ -1647,6 +1735,25 @@ and bake.".into(), ..Default::default() };
             assert_eq!(fetch(link), Err(NOT_LOCAL.to_string()), "{link}");
         }
         assert_eq!(fetch_bytes("http://192.168.1.1/a.jpg"), Err(NOT_LOCAL.to_string()));
+    }
+
+    #[test]
+    fn pasted_text_may_start_with_a_less_than_sign() {
+        let lib = Library::default();
+        for first in ["<30 minute soup", "< 5 ingredient soup", "<about 20 minutes", "<<< Soup >>>", "\n  <1 hour soup", "<\u{e9}t\u{e9}> soup"] {
+            let r = import_text(&format!("{first}\nIngredients\n<1 tsp salt\n2 cups water\nDirections\nBoil it for 10 minutes."), &lib);
+            assert_eq!(r.method, "Pasted text", "{first}");
+            assert_eq!(r.recipe.name, first.trim(), "{first}");
+            assert_eq!(r.recipe.ingredient_lines(), vec!["<1 tsp salt", "2 cups water"], "{first}");
+        }
+        // a ">" further down does not turn a number into a tag
+        assert_eq!(import_text("<30 minute soup\nIngredients\n2 cups water\nDirections\nHeat until >165 F.", &lib).method, "Pasted text");
+        // pasted page source is still read as a page
+        let page = r#"<script type="application/ld+json">{"@type":"Recipe","name":"Soup","recipeIngredient":["1 cup water"],"recipeInstructions":"Boil it."}</script>"#;
+        for before in ["", "\n  ", "<!DOCTYPE html>", "<!-- saved -->", "<?xml version=\"1.0\"?>", "</p>", "<html><body>", "<div\n class=\"x\">"] {
+            let r = import_text(&format!("{before}{page}"), &lib);
+            assert_eq!((r.method.as_str(), r.recipe.name.as_str()), ("Recipe data on the page", "Soup"), "{before:?}");
+        }
     }
 
     #[test]
