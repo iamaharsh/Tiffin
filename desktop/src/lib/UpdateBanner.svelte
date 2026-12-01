@@ -3,7 +3,7 @@
   import { prefersReducedMotion } from 'svelte/motion';
   import Icon from './Icon.svelte';
   import Dialog from './Dialog.svelte';
-  import { update, installUpdate, later } from './updates.svelte';
+  import { update, installUpdate, later, downloadByHand } from './updates.svelte';
 
   const want = $derived((update.status === 'available' && !update.declined) || update.status === 'installing' || update.status === 'failed');
   const ms = $derived(prefersReducedMotion.current ? 0 : 160);
@@ -44,7 +44,10 @@
       {:else if update.status === 'failed'}
         <span class="icon"><Icon name="warn" size={16} /></span>
         <span class="text">Update couldn’t install: {update.reason}.</span>
-        <span class="buttons"><button class="small primary" onclick={installUpdate}>Try again</button></span>
+        <span class="buttons">
+          <button class="small primary" onclick={installUpdate}>Try again</button>
+          <button class="small ghost" onclick={downloadByHand}>Download it yourself</button>
+        </span>
       {:else}
         <span class="icon"><Icon name="refresh" size={16} /></span>
         <span class="text">Tiffin <b>{update.info?.short}</b> is ready.{update.unsaved ? ' Finish your edit to install.' : ''}</span>
@@ -97,6 +100,7 @@
   .small.primary { background: var(--accent); color: #fff; }
   .small.primary:hover { background: var(--accent-press); }
   .failed .small.primary { background: var(--warn); color: var(--warn-wash); }
+  .failed .small.ghost { color: var(--warn); }
   [aria-disabled='true'] { opacity: 0.5; cursor: default; }
   @media (prefers-reduced-motion: no-preference) {
     .spin { animation: turn 1s linear infinite; }

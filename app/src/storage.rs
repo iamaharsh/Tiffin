@@ -239,8 +239,24 @@ struct Header {
     app_version: String,
 }
 
-fn too_new(header: &[u8]) -> Option<String> {
-    newer_than(header, LIBRARY_FORMAT)
+/// The format a build needs to edit a library written at `lib.format`. A newer build that only added fields (to records
+/// that keep the fields they don't know, see `model::Extra`) puts `min_reader` below `format` in the file, so builds that
+/// read it stay editable and older ones lock on `format` as usual. Missing, not a whole number, 0 or above `format`
+/// all mean `format` itself.
+fn needs_format(lib: &Library) -> u32 {
+    let min_reader = lib.extra.get("min_reader").and_then(|v| v.as_u64()).and_then(|n| u32::try_from(n).ok());
+    min_reader.filter(|n| (1..=lib.format).contains(n)).unwrap_or(lib.format)
+}
+
+/// The version that wrote a library file this build must not edit, if there is one. Only a file this build parses can be
+/// opened as editable on the strength of its `min_reader`: one that doesn't parse (or isn't an object) stays locked
+/// whatever it claims. Journal files never use `min_reader` (see `newer_than`).
+fn too_new(bytes: &[u8]) -> Option<String> {
+    let found = newer_than(bytes, LIBRARY_FORMAT)?;
+    match serde_json::from_slice::<Library>(bytes) {
+        Ok(lib) if needs_format(&lib) <= LIBRARY_FORMAT => None,
+        _ => Some(found),
+    }
 }
 
 /// The version that wrote `bytes` when its `format` is above `current`. It reads the header only, so it works even when the body doesn't parse. The journal files use it too.
@@ -451,7 +467,7 @@ impl Store {
             // no upgrade without its snapshot (the old file couldn't be brought back); the next start tries again
             if self.snapshot(&lib, &format!("before update from {}", lib.app_version)).is_ok() {
                 lib.app_version = APP_VERSION.into();
-                lib.format = LIBRARY_FORMAT;
+                lib.format = lib.format.max(LIBRARY_FORMAT); // a newer additive file (min_reader) keeps the format it declared
                 // written now so the next start sees the new version and takes no second snapshot; save keeps the old file as .bak
                 if persist {
                     let _ = self.save(&lib);
@@ -694,7 +710,7 @@ pub fn load_snapshot(path: &Path) -> Result<Library, String> {
 
 /// Err(NEWER_BACKUP) when a library read from a backup or snapshot has a `format` above this build's (D-07), so restoring it can't strip its newer fields.
 pub fn ensure_not_newer(lib: &Library) -> Result<(), String> {
-    if lib.format > LIBRARY_FORMAT {
+    if needs_format(lib) > LIBRARY_FORMAT {
         return Err(NEWER_BACKUP.into());
     }
     Ok(())
@@ -1013,6 +1029,12 @@ pub fn merge_libraries(mine: &mut Library, theirs: &Library) -> SyncReport {
         }
     }
     mine.next_id = next.max(theirs.next_id);
+    // the shared file may come from a newer build that only added fields (min_reader): write it back in the format it declared
+    mine.format = mine.format.max(theirs.format);
+    // top-level fields a newer device wrote to the shared file; ours win
+    for (k, v) in &theirs.extra {
+        mine.extra.entry(k.clone()).or_insert_with(|| v.clone());
+    }
     for c in &theirs.categories {
         if !mine.categories.contains(c) {
             mine.categories.push(c.clone());
@@ -1589,6 +1611,164 @@ mod tests {
         assert!(st.problem.is_none());
         assert!(st.snapshots().iter().any(|s| s.reason == "before update from 0.0.1"));
         let _ = fs::remove_dir_all(&d);
+    }
+
+    /// One field this build doesn't know in the library and in each record that keeps them, as a newer build would write them
+    /// (one is even named `extra`). Meals and menus are left out on purpose: see `model::Extra`.
+    const WITH_FUTURE_FIELDS: &str = r#"{"format": 3, "app_version": "0.0.1", "zz_top": {"k": [1, 2]},
+        "recipes": [{"id": 1, "name": "Soup", "zz_r": "r"}],
+        "my_foods": [{"id": 2, "name": "Whey", "zz_f": 1.5, "zz_big": 18446744073709551615}],
+        "pantry": [{"id": 3, "name": "flour", "zz_p": true}],
+        "grocery_lists": [{"id": 4, "name": "L", "zz_l": null, "items": [{"id": 5, "name": "milk", "zz_i": [1]}]}],
+        "rule_health": [{"domain": "a.com", "zz_h": 0}],
+        "settings": {"dark_mode": true, "zz_s": {"x": 1}, "extra": "x"}}"#;
+
+    /// Every unknown field above, as it must stand in the file after any save.
+    fn assert_future_fields_kept(file: &Path) {
+        use serde_json::json;
+        let on_disk: serde_json::Value = serde_json::from_slice(&fs::read(file).unwrap()).unwrap();
+        for (at, want) in [
+            ("/zz_top", json!({"k": [1, 2]})),
+            ("/recipes/0/zz_r", json!("r")),
+            ("/my_foods/0/zz_f", json!(1.5)),
+            ("/my_foods/0/zz_big", json!(18446744073709551615u64)),
+            ("/pantry/0/zz_p", json!(true)),
+            ("/grocery_lists/0/zz_l", json!(null)),
+            ("/grocery_lists/0/items/0/zz_i", json!([1])),
+            ("/rule_health/0/zz_h", json!(0)),
+            ("/settings/zz_s", json!({"x": 1})),
+            ("/settings/extra", json!("x")),
+        ] {
+            assert_eq!(on_disk.pointer(at), Some(&want), "{at}");
+        }
+    }
+
+    #[test]
+    fn fields_this_build_doesnt_know_survive_a_save() {
+        let d = tdir("future-fields");
+        fs::write(main_of(&d), WITH_FUTURE_FIELDS).unwrap();
+        let mut st = Store::new(d.clone(), false);
+        let LoadOutcome::Loaded { mut lib } = st.load() else { panic!("expected Loaded") };
+        assert!(st.problem.is_none());
+        // the old app_version made that load write the library (the update save): the file already has them all
+        assert_future_fields_kept(&main_of(&d));
+        lib.recipes[0].name = "Soup 2".into(); // a known field changes; the unknown ones must not
+        st.save(&lib).unwrap();
+        assert_future_fields_kept(&main_of(&d));
+        let after: serde_json::Value = serde_json::from_slice(&fs::read(main_of(&d)).unwrap()).unwrap();
+        assert_eq!(after["recipes"][0]["name"], "Soup 2");
+        // snapshots keep them too
+        let snap = fs::read_dir(history_dir(&d)).unwrap().flatten().next().expect("the update snapshot");
+        assert!(fs::read_to_string(snap.path()).unwrap().contains("zz_top"));
+        // a library with nothing unknown is written as before: no key of its own for the kept fields
+        assert!(!serde_json::to_string(&good(1)).unwrap().contains("\"extra\""));
+        let _ = fs::remove_dir_all(&d);
+    }
+
+    /// A library written by a newer build at `format`, saying builds from `min_reader` on can edit it.
+    fn newer_file(format: u32, min_reader: &str) -> String {
+        format!(r#"{{"format": {format}, "min_reader": {min_reader}, "app_version": "9.0.0", "zz_top": 1, "recipes": [{{"id": 1, "name": "Soup", "zz_r": 2}}]}}"#)
+    }
+
+    #[test]
+    fn a_newer_additive_library_stays_editable_and_keeps_its_format() {
+        let d = tdir("additive");
+        fs::write(main_of(&d), newer_file(LIBRARY_FORMAT + 1, &LIBRARY_FORMAT.to_string())).unwrap();
+        let mut st = Store::new(d.clone(), false);
+        let LoadOutcome::Loaded { mut lib } = st.load() else { panic!("expected Loaded, not TooNew") };
+        assert!(st.problem.is_none() && ensure_not_newer(&lib).is_ok());
+        lib.recipes[0].name = "Soup 2".into();
+        st.save(&lib).unwrap();
+        let after: serde_json::Value = serde_json::from_slice(&fs::read(main_of(&d)).unwrap()).unwrap();
+        // older builds, which keep nothing they don't know, must still see a format they lock on
+        assert_eq!((after["format"].as_u64(), after["min_reader"].as_u64()), (Some(LIBRARY_FORMAT as u64 + 1), Some(LIBRARY_FORMAT as u64)));
+        assert_eq!((after["zz_top"].as_u64(), after["recipes"][0]["zz_r"].as_u64()), (Some(1), Some(2)));
+        assert_eq!(after["recipes"][0]["name"], "Soup 2");
+        let _ = fs::remove_dir_all(&d);
+    }
+
+    #[test]
+    fn min_reader_only_unlocks_what_it_says() {
+        let (cur, newer) = (LIBRARY_FORMAT, LIBRARY_FORMAT + 1);
+        // still locked: it needs a build newer than this one, or the number is missing, zero, text, or above the format
+        for (label, text) in [
+            ("needs-newer", newer_file(newer, &newer.to_string())),
+            ("null", newer_file(newer, "null")),
+            ("zero", newer_file(newer, "0")),
+            ("text", newer_file(newer, "\"3\"")),
+            ("above", newer_file(newer, &(newer + 5).to_string())),
+            ("negative", newer_file(newer, "-1")),
+            ("fraction", newer_file(newer, "3.5")),
+            ("too-big", newer_file(newer, "4294967296")),
+            ("bool", newer_file(newer, "true")),
+            ("object", newer_file(newer, "{\"a\": 3}")),
+            // a file this build can't parse stays locked whatever it claims, and is never taken for a damaged one
+            ("unparseable", format!(r#"{{"format": {newer}, "min_reader": {cur}, "recipes": "nope"}}"#)),
+            ("array", format!(r#"[{newer}, "9.0.0"]"#)),
+        ] {
+            let d = tdir(&format!("minreader-{label}"));
+            fs::write(main_of(&d), &text).unwrap();
+            let before = fs::read(main_of(&d)).unwrap();
+            let mut st = Store::new(d.clone(), false);
+            assert!(matches!(st.load(), LoadOutcome::TooNew { .. }), "{label} must stay read-only");
+            assert_eq!(fs::read(main_of(&d)).unwrap(), before, "{label} must not be rewritten");
+            let _ = fs::remove_dir_all(&d);
+        }
+        // a restore or sync of a locked file is refused the same way, and an editable one is allowed
+        assert!(too_new(newer_file(newer, &newer.to_string()).as_bytes()).is_some());
+        assert!(too_new(newer_file(newer, &cur.to_string()).as_bytes()).is_none());
+        let mut locked = good(1);
+        locked.format = newer;
+        assert_eq!(ensure_not_newer(&locked), Err(NEWER_BACKUP.to_string()));
+        locked.extra.insert("min_reader".into(), serde_json::json!(cur));
+        assert!(ensure_not_newer(&locked).is_ok());
+    }
+
+    #[test]
+    fn a_sync_with_a_newer_additive_file_keeps_its_format_and_fields() {
+        let _turn = crate::nutrition::my_foods_test_lock(); // sync_folder sets the estimator's global My Foods
+        let d = tdir("sync-additive");
+        let shared = d.join("shared");
+        fs::create_dir_all(&shared).unwrap();
+        fs::write(shared.join(SYNC_FILE), newer_file(LIBRARY_FORMAT + 1, &LIBRARY_FORMAT.to_string())).unwrap();
+        let mut st = Store::new(d.clone(), false);
+        let mut lib = good(1);
+        lib.settings.sync_folder = shared.to_string_lossy().to_string();
+        sync_folder(&mut lib, &mut st).unwrap();
+        crate::nutrition::set_my_foods(&[]);
+        // neither the local library nor the shared file may fall back to a format an older build would edit and strip
+        assert_eq!(lib.format, LIBRARY_FORMAT + 1);
+        let out: serde_json::Value = serde_json::from_slice(&fs::read(shared.join(SYNC_FILE)).unwrap()).unwrap();
+        assert_eq!((out["format"].as_u64(), out["min_reader"].as_u64(), out["zz_top"].as_u64()), (Some(LIBRARY_FORMAT as u64 + 1), Some(LIBRARY_FORMAT as u64), Some(1)));
+        let _ = fs::remove_dir_all(&d);
+    }
+
+    #[test]
+    fn saving_a_food_over_a_saved_one_keeps_its_kept_fields() {
+        let _turn = crate::nutrition::my_foods_test_lock();
+        let mut lib = good(0);
+        let mut old = crate::model::MyFood { id: 7, name: "Zqx Bar".into(), ..Default::default() };
+        old.extra.insert("zz_f".into(), serde_json::json!(1));
+        old.extra.insert("zz_both".into(), serde_json::json!("old"));
+        lib.my_foods.push(old);
+        let mut fresh = crate::model::MyFood { id: 7, name: "Zqx Bar".into(), ..Default::default() }; // a re-import builds a food without them
+        fresh.extra.insert("zz_both".into(), serde_json::json!("new"));
+        crate::nutrition::save_my_food(&mut lib, fresh);
+        crate::nutrition::set_my_foods(&[]);
+        let kept = &lib.my_foods[0].extra;
+        assert_eq!((kept.get("zz_f"), kept.get("zz_both")), (Some(&serde_json::json!(1)), Some(&serde_json::json!("new"))));
+    }
+
+    #[test]
+    fn a_sync_carries_the_other_devices_top_level_fields() {
+        let mut mine = good(1);
+        mine.extra.insert("zz_mine".into(), serde_json::json!(1));
+        let mut theirs = good(1);
+        theirs.extra.insert("zz_mine".into(), serde_json::json!(2));
+        theirs.extra.insert("zz_theirs".into(), serde_json::json!(3));
+        merge_libraries(&mut mine, &theirs);
+        assert_eq!(mine.extra.get("zz_mine"), Some(&serde_json::json!(1)), "ours win");
+        assert_eq!(mine.extra.get("zz_theirs"), Some(&serde_json::json!(3)));
     }
 
     /// A format-1 library with one My Food: fiber printed as 0, sugar not given.

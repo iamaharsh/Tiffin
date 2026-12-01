@@ -117,7 +117,7 @@ pub fn replace_library_then<T>(state: &Shared, f: impl FnOnce(&mut AppState) -> 
     let st = &mut *guard;
     st.store.can_replace()?;
     let out = f(st)?;
-    st.lib.format = model::LIBRARY_FORMAT; // a restored or rolled-back older library is saved in this build's format, so an older build opens it read-only (newer ones were refused by ensure_not_newer)
+    st.lib.format = st.lib.format.max(model::LIBRARY_FORMAT); // a restored or rolled-back older library is saved in this build's format, so an older build opens it read-only (one that needs a newer build was refused by ensure_not_newer)
     st.store.clear_damage();
     st.undo = None;
     st.store.save(&st.lib)?;

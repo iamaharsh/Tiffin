@@ -154,6 +154,7 @@ pub fn build_times(lib: &Library, recipes: &[(&Recipe, u32)], skip_pantry: bool,
             quantity: qty,
             recipe: a.recipes.join(", "),
             purchased: false,
+            ..Default::default()
         });
     }
     rep.items.sort_by(|x, y| x.aisle.cmp(&y.aisle).then(x.name.cmp(&y.name)));

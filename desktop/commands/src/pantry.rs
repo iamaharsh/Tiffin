@@ -86,6 +86,7 @@ pub fn add_pantry(state: &Shared, text: String) -> Result<(), String> {
             expires: None,
             in_stock: true,
             modified: model::now_secs(),
+            ..Default::default()
         });
         Ok(())
     })

@@ -252,7 +252,7 @@ pub fn new_list(state: &Shared, name: String) -> Result<u64, String> {
     }
     mutate(&state, |st| {
         let id = st.lib.new_id();
-        st.lib.grocery_lists.push(GroceryList { id, name, items: vec![], modified: model::now_secs() });
+        st.lib.grocery_lists.push(GroceryList { id, name, items: vec![], modified: model::now_secs(), ..Default::default() });
         Ok(id)
     })
 }
@@ -333,6 +333,7 @@ pub fn move_bought_to_pantry(state: &Shared, list: u64) -> Result<Option<String>
                     expires: None,
                     in_stock: true,
                     modified: model::now_secs(),
+                    ..Default::default()
                 }),
             }
         }

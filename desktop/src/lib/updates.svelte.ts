@@ -65,6 +65,12 @@ export async function installUpdate() {
   }
 }
 
+/** The way out when the in-app install can't run: the installer on the release page works from any version. */
+export const downloadByHand = () =>
+  api.openLink('https://github.com/iamaharsh/Tiffin/releases/latest').catch(() => {
+    update.reason = "the browser couldn't be opened, so go to github.com/iamaharsh/Tiffin/releases/latest yourself";
+  });
+
 export function later() {
   update.declined = true;
 }
