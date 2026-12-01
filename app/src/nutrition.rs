@@ -21,7 +21,8 @@ use crate::model::{now_secs, Library, MyFood, Nutrients, Recipe};
 /// 3: food table rebuilt from Canadian Nutrient File 2026 and Foundation Foods 2026-04.
 /// 4: recipe totals keep a value an ingredient does not report unknown (02-08).
 /// 5: a food in a liquid is no longer counted as the liquid; mixed numbers and two-unit amounts read right.
-pub const ESTIMATOR_VERSION: u32 = 5;
+/// 6: sardines, peppers, clams, yeast, artichoke hearts, sea salt, smoked salmon and dried foods match the food meant, with their weights.
+pub const ESTIMATOR_VERSION: u32 = 6;
 
 #[allow(dead_code)]
 pub struct DbFood {
@@ -41,16 +42,29 @@ pub struct DbFood {
     pub(crate) head: Vec<String>,
 }
 
+/// A dried food matched by hand: only its own weights count, a fresh food's are 5 to 10 times heavier. Spices keep their own rule.
+fn dried_by_hand(f: &DbFood) -> bool {
+    !f.name.starts_with("Spices") && ALIASES.iter().any(|(a, _, n)| a.contains("dried") && *n == f.name)
+}
+
 /// Grams for one `key` ("steak", "drumstick", "each"), from this food or, when its own entry
 /// lists none (Foundation Foods rarely do), from the closest food with the same heading.
 fn count_like(f: &DbFood, key: &str) -> Option<f32> {
     if let Some(g) = f.count(key) {
         return Some(g);
     }
+    // its own "piece" is one of it
+    if dried_by_hand(f) {
+        return f.count("piece").filter(|_| key == "each");
+    }
     let d = db();
     let mut best: Option<(usize, f32)> = None;
+    // a hot pepper's whole size comes only from its own kind: a bell pepper's is 5 to 10 times heavier
+    let own_kind = ["small", "medium", "large", "each"].contains(&key)
+        && (f.name.starts_with("Peppers, ") || f.name.starts_with("Pepper, "))
+        && f.tokens.get(1).is_some_and(|k| ["jalapeno", "serrano", "poblano", "ancho", "banana", "hot"].contains(&k.as_str()));
     for o in d.by_token.get(f.head.first()?)?.iter().map(|&i| &d.foods[i]) {
-        if o.head != f.head {
+        if o.head != f.head || own_kind && o.tokens.get(1) != f.tokens.get(1) {
             continue;
         }
         let Some(g) = o.count(key) else { continue };
@@ -190,7 +204,8 @@ pub fn set_my_foods(foods: &[MyFood]) {
 /// ("cauliflower rice" is cauliflower, "almond milk" is not almonds). `state` picks the cooked or
 /// dry version when the line says so. The food name must exist in data/foods.tsv (a test checks).
 const ALIASES: &[(&str, &str, &str)] = &[
-    // (ingredient words, state "", "cooked", "dry" or "canned", exact database name)
+    // (ingredient words, state "", "cooked", "dry", "canned" or "named", exact database name)
+    // "named": the words stand together in the ingredient's name ("washed and dried" is not "dried tomatoes")
     ("cauliflower rice", "", "Cauliflower, raw"),
     ("riced cauliflower", "", "Cauliflower, raw"),
     ("almond milk", "", "Beverages, almond milk, unsweetened, shelf stable"),
@@ -482,6 +497,33 @@ const ALIASES: &[(&str, &str, &str)] = &[
     ("dashi", "", "Soup, stock, fish, home-prepared"),
     ("chili bean paste", "", "Miso"),
     ("doubanjiang", "", "Miso"),
+    // the search takes these for fish oil, a fritter, a yeast spread, hearts of palm and raw salmon
+    ("sardine", "", "Fish, sardine, Atlantic, canned in oil, drained solids with bone"),
+    ("clam", "", "Mollusks, clam, mixed species, raw"),
+    ("clam", "cooked", "Mollusks, clam, mixed species, cooked, moist heat"),
+    ("clam", "canned", "Mollusks, clam, mixed species, canned, drained solids"),
+    ("yeast", "", "Leavening agents, yeast, baker's, active dry"),
+    ("fresh yeast", "named", "Leavening agents, yeast, baker's, compressed"),
+    ("cake yeast", "named", "Leavening agents, yeast, baker's, compressed"),
+    ("compressed yeast", "named", "Leavening agents, yeast, baker's, compressed"),
+    ("artichoke heart", "", "Artichoke, canned"),
+    ("marinated artichoke heart", "named", "Artichoke, marinated"),
+    ("smoked salmon", "named", "Fish, salmon, chinook, smoked"),
+    // dried: the search drops the word and takes the fresh food, at about a tenth of the calories
+    ("dried apricot", "named", "Apricots, dried, sulfured, uncooked"),
+    ("dried apple", "named", "Apples, dried, sulfured, uncooked"),
+    ("dried fig", "named", "Figs, dried, uncooked"),
+    ("dried cranberry", "named", "Cranberries, dried, sweetened (Includes foods for USDA's Food Distribution Program)"),
+    ("dried cherry", "named", "Cherries, tart, dried, sweetened"),
+    ("dried mango", "named", "Mango, dried, sweetened"),
+    ("dried mushroom", "named", "Mushrooms, shiitake, dried"),
+    ("dried wild mushroom", "named", "Mushrooms, shiitake, dried"),
+    ("dried porcini", "named", "Mushrooms, shiitake, dried"),
+    ("dried porcini mushroom", "named", "Mushrooms, shiitake, dried"),
+    ("dried shiitake", "named", "Mushrooms, shiitake, dried"),
+    ("dried shiitake mushroom", "named", "Mushrooms, shiitake, dried"),
+    ("dried tomato", "named", "Tomatoes, sun-dried"),
+    ("sundried tomato", "named", "Tomatoes, sun-dried"),
 ];
 
 /// Weight of one whole item when the databases list none (g).
@@ -620,6 +662,7 @@ fn alias_match(name_key: &str, scope: &[String], state: State) -> Option<usize> 
             ("cooked", State::Cooked) => true,
             ("canned", State::Canned) => true,
             ("dry", State::Dry) => true,
+            ("named", _) => format!(" {name_key} ").contains(&format!(" {ak} ")),
             _ => false,
         };
         if !st_ok {
@@ -648,6 +691,10 @@ fn search(name_key: &str, line_key: &[String], state: State) -> Option<usize> {
         .filter(|w| !w.is_empty() && !DESCRIPTIVE.contains(w) && !w.chars().all(|c| c.is_ascii_digit()))
         .map(|w| w.to_string())
         .collect();
+    // "fine, flaky sea salt" parses with "fine" as the name, which found fine semolina: leave it to the words after the comma
+    if q.iter().all(|w| ["fine", "flaky", "coarse"].contains(&w.as_str())) {
+        return None;
+    }
     let headword = q.last()?.clone();
     let cands = d.by_token.get(&headword)?;
     let has_line = |s: &str| line_key.iter().any(|x| x == s);
@@ -857,10 +904,74 @@ fn match_in_liquid(p: &ParsedIngredient, line: &str, (food, liquid, packed): (St
     }
 }
 
+/// Words a pepper to buy is named with. Anything else ("10 grinds pepper", "lemon pepper", "guajillo peppers") is left alone.
+const PEPPER_WORDS: &[&str] = &[
+    "pepper", "peppers", "bell", "sweet", "red", "green", "yellow", "orange", "mixed", "colored", "coloured", "and", "or",
+    "small", "medium", "large", "big", "mini", "baby", "fresh", "ripe", "whole", "frozen", "roasted", "stuffed", "salted", "dried",
+    "chopped", "diced", "sliced", "seeded", "deseeded", "cored", "julienned", "halved", "quartered", "strips", "rings",
+    "finely", "roughly", "thinly", "canned", "jarred", "drained", "pickled", "cooked", "grilled", "fried", "charred",
+    "jalapeno", "jalapenos", "jalapeño", "jalapeños", "serrano", "serranos", "poblano", "poblanos",
+    "banana", "ancho", "chili", "chilli", "chile", "chiles", "chilies", "chillies", "thai", "hot",
+];
+
+/// The bare word "pepper" is filed under black pepper. A plural, counted or cut one, or a named kind, is the vegetable,
+/// unless any word says spice.
+fn pepper_vegetable(p: &ParsedIngredient, line: &str) -> Option<&'static str> {
+    let words = |s: &str| s.to_lowercase().split(|c: char| !c.is_alphabetic()).filter(|w| !w.is_empty()).map(String::from).collect::<Vec<_>>();
+    let any = |list: &[String], these: &[&str]| list.iter().any(|x| these.contains(&x.as_str()));
+    let (w, name) = (words(line), words(&p.name));
+    let spice = ["black", "white", "ground", "cracked", "crushed", "flake", "flakes", "powder", "cayenne", "peppercorn", "peppercorns", "sichuan", "szechuan", "salt"];
+    // "8 whole peppers" may well be peppercorns
+    let whole_only = matches!(name.as_slice(), [a, b] if a == "whole" && b.starts_with("pepper"));
+    if any(&w, &spice) || whole_only || !name.iter().all(|x| PEPPER_WORDS.contains(&x.as_str())) {
+        return None;
+    }
+    // the kind comes from the name: "sauteed in hot oil" and "or a jalapeno for heat" are about something else
+    let jalapeno = any(&name, &["jalapeno", "jalapenos", "jalapeño", "jalapeños"]);
+    let serrano = any(&name, &["serrano", "serranos"]);
+    let poblano = any(&name, &["poblano", "poblanos"]);
+    let banana = any(&name, &["banana"]);
+    // cut up, going by this pepper's own words: "pepper, for the chicken strips" is about the chicken
+    let after: Vec<String> = words(&format!("{} {}", p.size_note, p.prep)).into_iter().take_while(|x| !["for", "plus", "with", "over", "on"].contains(&x.as_str())).collect();
+    let cuts = ["chopped", "diced", "sliced", "seeded", "deseeded", "cored", "strip", "strips", "julienned", "stuffed", "halved", "quartered", "rings"];
+    let cut = any(&name, &cuts) || any(&after, &cuts);
+    if !(any(&name, &["peppers"]) || p.quantity.is_some() && (p.unit.is_none() || cut) || jalapeno || serrano || poblano || banana) {
+        return None;
+    }
+    let chili = any(&name, &["chili", "chilli", "chile", "chiles", "chilies", "chillies", "thai", "hot"]);
+    // "chilies, dried and chopped"; not "washed and dried"
+    let dried = any(&name, &["dried"]) || words(&p.prep).first().is_some_and(|x| x == "dried");
+    Some(if jalapeno {
+        "Peppers, jalapeno, raw"
+    } else if serrano {
+        "Peppers, serrano, raw"
+    } else if poblano {
+        "Peppers, poblano, seeded, raw"
+    } else if banana {
+        "Pepper, banana, raw"
+    } else if any(&name, &["ancho"]) {
+        "Peppers, ancho, dried"
+    } else if chili && dried {
+        "Pepper, hot chili, red, sun-dried"
+    } else if chili {
+        "Peppers, hot chili, red, raw"
+    } else if dried {
+        // "dried red peppers" are some kind of chili, not a bell pepper
+        return None;
+    } else if any(&name, &["green"]) && !any(&name, &["red", "yellow", "orange"]) {
+        "Peppers, sweet, green, raw"
+    } else {
+        "Peppers, sweet, red, raw"
+    })
+}
+
 /// Pick the food for an ingredient line. A `Matched::Mine` index points into `mine`, the My Foods list searched, so the
 /// caller passes the copy it will index (the shared list can change between two reads of it).
 pub fn match_line(mine: &[MyFood], p: &ParsedIngredient, line: &str) -> Option<Matched> {
-    let whole = match_whole_name(mine, p, line);
+    let whole = match match_whole_name(mine, p, line) {
+        Some(Matched::Db(i)) if db().foods[i].name == "Spices, pepper, black" => Some(Matched::Db(pepper_vegetable(p, line).and_then(find_db_by_name).unwrap_or(i))),
+        other => other,
+    };
     let found = match &whole {
         Some(Matched::Mine(_)) => return whole,
         Some(Matched::Db(i)) => Some(*i),
@@ -1006,6 +1117,8 @@ fn grams_db(p: &ParsedIngredient, line: &str, f: &DbFood) -> Option<f32> {
         match p.unit.as_deref() {
             Some(u) => match ingredients::measurement_kind(u) {
                 Some('w') => ingredients::convert(q as f64, u, "gram").map(|g| g as f32),
+                // a dried food with no cup weight is not weighed as water
+                Some('v') if density.is_none() && dried_by_hand(f) => None,
                 Some('v') => ingredients::convert(q as f64, u, "milliliter").map(|ml| ml as f32 * density.unwrap_or(1.0)),
                 Some(_) => None,
                 None => {
@@ -1017,6 +1130,15 @@ fn grams_db(p: &ParsedIngredient, line: &str, f: &DbFood) -> Option<f32> {
                         // a cinnamon stick, a bay leaf, a star anise: a gram or two
                         return Some(q * 2.0);
                     }
+                    // a packet of dried yeast is 7 g, not the 250 g of a packet of food
+                    if f.name == "Leavening agents, yeast, baker's, active dry" && !lk.contains("nutritional") && ["packet", "package", "pack", "pkg"].contains(&u1.as_str()) {
+                        return Some(q * 7.0);
+                    }
+                    // of a dried food only its own weights count: a "piece" or "slice" is one of it, and a pack or jar has no guess
+                    if dried_by_hand(f) && !["handful", "pinch", "dash"].contains(&u1.as_str()) {
+                        let one = ["piece", "pc", "slice"].contains(&u1.as_str());
+                        return f.count(&u1).or_else(|| one.then(|| f.count("each").or_else(|| f.count("piece"))).flatten()).map(|g| g * q);
+                    }
                     count_like(f, &u1).or_else(|| unit_grams(&u1)).map(|g| g * q)
                 }
             },
@@ -1024,7 +1146,7 @@ fn grams_db(p: &ParsedIngredient, line: &str, f: &DbFood) -> Option<f32> {
                 // "6 butter lettuce leaves", "2 garlic cloves": the part named in the line
                 let part = keyw(&p.name).into_iter().rev().find_map(|w| {
                     let w = if w == "leave" { "leaf".to_string() } else { w };
-                    if PARTS.contains(&w.as_str()) { f.count(&w).or_else(|| unit_grams(&w)) } else { None }
+                    if PARTS.contains(&w.as_str()) { f.count(&w).or_else(|| unit_grams(&w).filter(|_| !dried_by_hand(f))) } else { None }
                 });
                 let name_words = keyw(&p.name);
                 let per = part
@@ -1033,6 +1155,8 @@ fn grams_db(p: &ParsedIngredient, line: &str, f: &DbFood) -> Option<f32> {
                     .or_else(|| name_words.iter().rev().filter(|w| !f.head.contains(w)).find_map(|w| count_like(f, w)))
                     // recipes mean large eggs unless they say otherwise
                     .or_else(|| if f.head.iter().any(|h| h == "egg") { f.count("large") } else { None })
+                    // the table gives a poblano no weight
+                    .or_else(|| f.name.starts_with("Peppers, poblano").then_some(90.0))
                     .or_else(|| WHOLE_ITEM.iter().find(|(k, _)| lk.contains(k)).map(|(_, g)| *g))
                     .or_else(|| count_like(f, "each"))
                     .or_else(|| count_like(f, "medium"))
@@ -1653,6 +1777,171 @@ salt and pepper to taste", false)).is_some(), "a small amount is not a skipped l
         assert_eq!(recipe_grams(&r("200 g chicken breast
 3 widgets", false)), None, "a skipped line");
         assert_eq!(recipe_grams(&r("3 widgets", false)), None, "nothing counted");
+    }
+
+    #[test]
+    fn common_words_match_the_food_meant() {
+        let one = |line: &str| {
+            let mut r = calculate_with(&[], &Recipe { ingredients: line.into(), ..Default::default() });
+            r.lines.remove(0)
+        };
+        let sardine = "Fish, sardine, Atlantic, canned in oil, drained solids with bone";
+        let (red, green) = ("Peppers, sweet, red, raw", "Peppers, sweet, green, raw");
+        let black = "Spices, pepper, black";
+        let (shiitake, sun_dried) = ("Mushrooms, shiitake, dried", "Tomatoes, sun-dried");
+        for (line, want) in [
+            ("100 g sardines", sardine),
+            ("100 g sardine fillets", sardine),
+            ("1 tsp sardine oil", "Oil, canola"), // as before: the alias for "oil"
+            ("100 g clams", "Mollusks, clam, mixed species, raw"),
+            ("1 can clams", "Mollusks, clam, mixed species, canned, drained solids"),
+            ("100 g steamed clams", "Mollusks, clam, mixed species, cooked, moist heat"),
+            ("1 tsp yeast", "Leavening agents, yeast, baker's, active dry"),
+            ("1 tsp instant yeast", "Leavening agents, yeast, baker's, active dry"),
+            ("20 g fresh yeast", "Leavening agents, yeast, baker's, compressed"),
+            ("100 g artichoke hearts", "Artichoke, canned"),
+            ("100 g marinated artichoke hearts", "Artichoke, marinated"),
+            ("1 tsp fine, flaky sea salt", "Salt, table"),
+            ("100 g smoked salmon", "Fish, salmon, chinook, smoked"),
+            ("100 g salmon", "Fish, salmon, Atlantic, farmed, raw"),
+            // the vegetable: plural, counted, cut up, or a named kind
+            ("2 peppers", red),
+            ("100 g peppers", red),
+            ("1 red pepper", red),
+            ("1 large pepper", red),
+            ("1/2 cup diced red pepper", red),
+            ("2 green peppers", green),
+            ("1 green pepper, chopped", green),
+            ("1 cup chopped green pepper", green),
+            ("1 jalapeno pepper", "Peppers, jalapeno, raw"),
+            ("2 serrano peppers", "Peppers, serrano, raw"),
+            ("2 poblano peppers", "Peppers, poblano, seeded, raw"),
+            ("2 banana peppers", "Pepper, banana, raw"),
+            ("2 ancho peppers", "Peppers, ancho, dried"),
+            ("2 thai chili peppers", "Peppers, hot chili, red, raw"),
+            ("2 dried chili peppers", "Pepper, hot chili, red, sun-dried"),
+            // the spice stays the spice
+            ("1 tsp pepper", black),
+            ("1 tsp red pepper", black),
+            ("1 tsp lemon pepper", black),
+            ("1 pinch pepper", black),
+            ("salt and pepper", black),
+            ("freshly ground pepper", black),
+            ("1 tbsp cracked pepper", black),
+            // dried, not the fresh food
+            ("100 g dried apricots", "Apricots, dried, sulfured, uncooked"),
+            ("100 g dried apples", "Apples, dried, sulfured, uncooked"),
+            ("100 g dried figs", "Figs, dried, uncooked"),
+            ("100 g dried cranberries", "Cranberries, dried, sweetened (Includes foods for USDA's Food Distribution Program)"),
+            ("100 g dried cherries", "Cherries, tart, dried, sweetened"),
+            ("100 g dried mango", "Mango, dried, sweetened"),
+            ("100 g dried shiitake", shiitake),
+            ("100 g dried shiitake mushrooms", shiitake),
+            ("100 g dried porcini mushrooms", shiitake),
+            ("100 g dried tomatoes", sun_dried),
+            ("100 g sun-dried tomatoes", sun_dried),
+            ("100 g sundried tomatoes", sun_dried),
+        ] {
+            assert_eq!(one(line).matched.as_deref(), Some(want), "{line}");
+        }
+        // weights: a packet of yeast, and dried foods by their own weights only
+        for (line, want) in [
+            ("1 packet yeast", Some(7.0)),
+            ("2 packets instant yeast", Some(14.0)),
+            ("1 packet (11 g) instant yeast", Some(11.0)),
+            ("8 dried apricots", Some(28.0)),
+            ("2 large dried figs", Some(16.8)),
+            ("6 sun-dried tomatoes", Some(12.0)),
+            ("6 dried shiitake mushrooms", Some(21.6)),
+            ("10 dried cherries", Some(9.0)),
+            ("2 poblano peppers", Some(180.0)),
+            ("10 dried cranberries", None),
+        ] {
+            let got = one(line).grams;
+            assert!(got.map(|g| (g * 10.0).round()) == want.map(|g: f32| (g * 10.0).round()), "{line}: {got:?}, want {want:?}");
+        }
+        assert!(one("1 package nutritional yeast").grams.is_some_and(|g| g > 100.0), "a bag of nutritional yeast is not a 7 g packet");
+    }
+
+    /// Lines a first version of the matches above got wrong.
+    #[test]
+    fn a_note_or_an_unknown_amount_word_does_not_change_the_food() {
+        let one = |line: &str| {
+            let mut r = calculate_with(&[], &Recipe { ingredients: line.into(), ..Default::default() });
+            r.lines.remove(0)
+        };
+        let (white, black) = ("Mushrooms, white, raw", "Spices, pepper, black");
+        let (dry, compressed) = ("Leavening agents, yeast, baker's, active dry", "Leavening agents, yeast, baker's, compressed");
+        for (line, want) in [
+            // "dried", "smoked" and "fresh" said about something else
+            ("1 lb mushrooms, cleaned and dried", white),
+            ("1 lb fresh mushrooms, or 1 oz dried porcini", white),
+            ("4 tomatoes, washed and dried", "Tomatoes, red, ripe, raw, year round average"),
+            ("1 lb cherries, rinsed and dried", "Cherries, sweet, raw"),
+            ("1 lb salmon fillet, rubbed with smoked paprika", "Fish, salmon, Atlantic, farmed, raw"),
+            ("2 1/4 tsp active dry yeast (or 1 cake fresh yeast)", dry),
+            ("1 tsp compressed yeast", compressed),
+            ("1 cake yeast", compressed),
+            // amount words and pepper kinds the app does not know are left as before
+            ("10 grinds pepper", black),
+            ("2 shakes of pepper", black),
+            ("1 TB pepper", black),
+            ("1/4 teas. pepper", black),
+            ("6 dried red peppers", black),
+            ("2 habanero peppers", black),
+            ("4 dried guajillo peppers", black),
+            ("1 tsp white pepper", black),
+            ("1 tsp ground pepper", black),
+            // the kind of pepper is the one named
+            ("2 green peppers, sautéed in hot oil", "Peppers, sweet, green, raw"),
+            ("1 red pepper, diced, or a jalapeno for heat", "Peppers, sweet, red, raw"),
+            ("2 grilled peppers", "Peppers, sweet, red, raw"),
+            ("1 cup green pepper (chopped)", "Peppers, sweet, green, raw"),
+            ("2 red chili peppers, dried", "Pepper, hot chili, red, sun-dried"),
+            ("2 red chili peppers, dried and chopped", "Pepper, hot chili, red, sun-dried"),
+            ("2 chili peppers, washed and dried", "Peppers, hot chili, red, raw"),
+            ("1 tsp pepper, for the chicken strips", black),
+            ("8 whole peppers", black),
+            // "fine" is ignored only when it is all the name there is
+            ("1 tsp coarse, grey sea salt", "Salt, table"),
+            ("200 g fine semolina", "Flour, semolina, fine"),
+            // unchanged neighbours
+            ("1 tsp fish oil", "Oil, canola"),
+            ("1 tsp yeast extract", "Yeast extract spread"),
+            ("1 tsp nutritional yeast", dry),
+        ] {
+            assert_eq!(one(line).matched.as_deref(), Some(want), "{line}");
+        }
+        for (line, want) in [
+            ("1 packet active dry yeast (or 1 cube fresh yeast)", Some(7.0)),
+            ("2 large ancho peppers", Some(34.0)),
+            ("1 large red chili pepper", Some(45.0)),
+            ("4 small dried red chili peppers", Some(2.0)),
+            ("2 large jalapeno peppers", Some(28.0)),
+            ("2 serrano peppers", Some(12.2)),
+            ("1 poblano", Some(90.0)),
+            ("3 jalapenos, or 1 poblano", Some(42.0)),
+            ("1 onion (or 1 poblano)", Some(110.0)),
+            ("1 cup dried shiitake mushrooms", None),
+            ("4 slices jalapeno peppers", Some(20.8)),
+            ("1 packet dried mushrooms", None),
+            ("1 jar sun-dried tomatoes", None),
+            // a seeded hot pepper keeps its own kind's weight
+            ("1 jalapeno, seeded", Some(14.0)),
+            ("2 jalapenos, seeded and minced", Some(28.0)),
+            ("1 serrano, seeded", Some(6.1)),
+            ("2 green chiles, seeded", Some(28.0)),
+            // a piece or slice of a dried food is its own, never a guess
+            ("6 pieces dried apricots", Some(21.0)),
+            ("12 dried apple slices", Some(76.8)),
+            ("10 pieces dried mango", None),
+            ("4 dried mango slices", None),
+            ("1 handful dried cranberries", Some(30.0)),
+        ] {
+            let got = one(line).grams;
+            assert!(got.map(|g| (g * 10.0).round()) == want.map(|g: f32| (g * 10.0).round()), "{line}: {got:?}, want {want:?}");
+        }
+        assert_eq!(one("1 cup dried shiitake mushrooms").note, "No amount to weigh");
     }
 
     #[test]
