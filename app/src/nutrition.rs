@@ -21,7 +21,8 @@ use crate::model::{now_secs, Library, MyFood, Nutrients, Recipe};
 /// 3: food table rebuilt from Canadian Nutrient File 2026 and Foundation Foods 2026-04.
 /// 4: recipe totals keep a value an ingredient does not report unknown (02-08).
 /// 5: a food in a liquid is no longer counted as the liquid; mixed numbers and two-unit amounts read right.
-pub const ESTIMATOR_VERSION: u32 = 5;
+/// 6: sardines, peppers, clams, yeast, artichoke hearts, sea salt, smoked salmon and dried foods match the food meant, with their weights.
+pub const ESTIMATOR_VERSION: u32 = 6;
 
 #[allow(dead_code)]
 pub struct DbFood {
