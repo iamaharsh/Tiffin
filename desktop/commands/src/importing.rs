@@ -240,6 +240,10 @@ pub fn save_review_in(state: &Shared, mut review: Review) -> Result<(Saved, Opti
         let set = st.lib.settings.clone();
         if let Some(id) = review.existing_id {
             let e = st.lib.recipe_mut(id).ok_or(GONE)?;
+            // a re-import builds a fresh recipe: keep the saved one's kept fields
+            for (k, v) in std::mem::take(&mut e.extra) {
+                r.extra.entry(k).or_insert(v);
+            }
             *e = r;
             touched(e, &set);
             return Ok((Saved { id, message: "Saved".into() }, photo));

@@ -1384,6 +1384,10 @@ pub fn save_my_food(lib: &mut Library, mut f: MyFood) {
                 let kept = f.aliases.trim().trim_end_matches(',');
                 f.aliases = if kept.is_empty() { old.to_string() } else { format!("{kept}, {old}") };
             }
+            // the saved food's kept fields survive a save that doesn't carry them (an inbox re-import builds a fresh food)
+            for (k, v) in std::mem::take(&mut lib.my_foods[i].extra) {
+                f.extra.entry(k).or_insert(v);
+            }
             lib.my_foods[i] = f;
         }
         None => {

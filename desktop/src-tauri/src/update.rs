@@ -66,7 +66,7 @@ pub(crate) fn set_unsaved(state: tauri::State<Shared>, unsaved: bool) -> Result<
     Ok(())
 }
 
-/// The last gate before the installer: no open edit, and a real snapshot or no install.
+/// The last gate before the installer: no open edit, and a real snapshot, unless there is nothing to snapshot.
 fn snapshot_first(state: &Shared, version: &str) -> Result<(), String> {
     let mut guard = state.lock().unwrap();
     let st = &mut *guard;
@@ -79,6 +79,11 @@ fn snapshot_first(state: &Shared, version: &str) -> Result<(), String> {
     // snapshot the untouched file on disk as raw JSON so no newer fields are lost.
     if matches!(st.store.problem, Some(recipe_box::storage::Problem::TooNew { .. })) {
         return st.store.snapshot_newer(&reason).map_err(|_| SNAPSHOT_FAILED.to_string());
+    }
+    // a damaged library has nothing to snapshot: load already copied it aside or left the file as it is, and the install
+    // never writes it. Refusing would trap the user on the build that can't repair it.
+    if matches!(st.store.problem, Some(recipe_box::storage::Problem::Damaged { .. })) {
+        return Ok(());
     }
     // no snapshot, no install (the rule itself is the crate's)
     if !st.store.can_snapshot() {
@@ -163,14 +168,23 @@ mod tests {
         shared.lock().unwrap().unsaved = true;
         assert_eq!(snapshot_first(&shared, "9.9.9"), Err(UNSAVED.to_string()));
         assert_eq!(updates_taken(&shared), 0);
-        // damaged library
+        // damaged library: nothing to snapshot, so the install is allowed and the file is left exactly as it is
         let d = tdir("damaged");
         drop(crate::load_state(d.clone()));
         std::fs::write(d.join("library.json"), "not json").unwrap();
         let _ = std::fs::remove_file(d.join("library.json.bak"));
-        let shared = Mutex::new(crate::load_state(d));
-        assert_eq!(snapshot_first(&shared, "9.9.9"), Err(SNAPSHOT_FAILED.to_string()));
+        let shared = Mutex::new(crate::load_state(d.clone()));
+        assert!(matches!(shared.lock().unwrap().store.problem, Some(recipe_box::storage::Problem::Damaged { .. })));
+        let listing = || {
+            let mut names: Vec<_> = std::fs::read_dir(&d).unwrap().flatten().map(|e| e.file_name()).collect();
+            names.sort();
+            names
+        };
+        let before = listing();
+        assert_eq!(snapshot_first(&shared, "9.9.9"), Ok(()));
         assert_eq!(updates_taken(&shared), 0);
+        assert_eq!(listing(), before);
+        assert_eq!(std::fs::read(d.join("library.json")).unwrap(), b"not json");
         // read-only store
         let shared = Mutex::new(crate::load_state(tdir("readonly")));
         shared.lock().unwrap().store.read_only = true;

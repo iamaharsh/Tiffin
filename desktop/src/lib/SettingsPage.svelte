@@ -7,7 +7,7 @@
   import Segmented from './Segmented.svelte';
   import { chooseTheme, savedTheme, type Theme } from './theme';
   import * as api from './api';
-  import { update, checkForUpdate, installUpdate, holdsUnsaved } from './updates.svelte';
+  import { update, checkForUpdate, installUpdate, downloadByHand, holdsUnsaved } from './updates.svelte';
   import type { SavedVersion, SettingsInfo } from './api';
 
   type Tab = 'sync' | 'backup' | 'history' | 'trackers' | 'online' | 'claude' | 'appearance' | 'about';
@@ -424,6 +424,7 @@
                 <button class="btn primary" aria-disabled={update.unsaved} onclick={installUpdate}>Install and restart</button>
               {:else if update.status === 'failed'}
                 <button class="btn" onclick={installUpdate}>Try again</button>
+                <button class="btn ghost" onclick={downloadByHand}>Download it yourself <Icon name="out" size={13} /></button>
               {:else if update.status === 'installing'}
                 <!-- no buttons while the installer runs -->
               {:else}

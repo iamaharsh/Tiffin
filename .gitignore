@@ -39,3 +39,6 @@ __pycache__/
 
 # owner's real scan photos for trials; never committed
 .planning/research/scan-photos/
+
+# working note for the next agent; never committed
+HANDOFF.md

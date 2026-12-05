@@ -10,7 +10,18 @@ use serde::{Deserialize, Serialize};
 /// an older build would turn them into 0 and drop them. Recipe nutrition joined format 2 in 02-08,
 /// before any format-2 build was installed, so it needed no bump: an old file's plain numbers load as known.
 /// Format 3 adds a barcode to My Foods; an older build would drop it.
+/// From 0.5.7 a build keeps the fields it doesn't know on the records that carry an `Extra` and reads `min_reader`. So a
+/// later build that only ADDS fields to those records bumps this and writes `"min_reader": 3` into the file: builds
+/// before 0.5.7 (which would drop the fields) lock it read-only like any newer format, and 0.5.7 on stays editable and keeps
+/// them. A new enum value, a changed meaning or type, or a new field on a record without an `Extra` bumps with no `min_reader`.
 pub const LIBRARY_FORMAT: u32 = 3;
+
+/// Fields a newer build wrote that this build doesn't know. They are kept as read and written back, so saving here
+/// never drops them. The library, recipes, My Foods, pantry items, grocery lists and items, settings and rule health carry one.
+// shortcut: no kept fields on `Nutrients` (it is `Copy`), `SiteRule`, or the meal-plan records (`Meal`, `Menu`, `MenuEntry`):
+// the page echoes those back with view-only fields mixed in, and they would be saved as junk. A new field on one of them
+// still needs a LIBRARY_FORMAT bump; revisit when the page sends them back without view fields.
+pub type Extra = serde_json::Map<String, serde_json::Value>;
 
 pub const CUISINES_PARENT: &str = "Cuisines";
 /// World cuisines offered as sub-categories of "Cuisines".
@@ -255,6 +266,8 @@ pub struct MyFood {
     /// The pack's barcode (EAN-13, UPC-A or EAN-8 digits), so scanning it again finds this food; empty when not known. Added in format 3.
     pub barcode: String,
     pub modified: u64,
+    #[serde(flatten)]
+    pub extra: Extra,
 }
 
 #[derive(Clone, Serialize, Deserialize, Debug)]
@@ -293,6 +306,8 @@ pub struct Recipe {
     pub review_flags: Vec<String>,
     pub merged_count: u32,
     pub sent_to_tracker: Option<u64>,
+    #[serde(flatten)]
+    pub extra: Extra,
 }
 
 impl Default for Recipe {
@@ -328,6 +343,7 @@ impl Default for Recipe {
             review_flags: vec![],
             merged_count: 0,
             sent_to_tracker: None,
+            extra: Extra::new(),
         }
     }
 }
@@ -361,6 +377,8 @@ pub struct PantryItem {
     pub expires: Option<i32>,
     pub in_stock: bool,
     pub modified: u64,
+    #[serde(flatten)]
+    pub extra: Extra,
 }
 
 #[derive(Clone, Serialize, Deserialize, Debug, Default)]
@@ -373,6 +391,8 @@ pub struct GroceryItem {
     pub aisle: String,
     pub recipe: String,
     pub purchased: bool,
+    #[serde(flatten)]
+    pub extra: Extra,
 }
 
 #[derive(Clone, Serialize, Deserialize, Debug, Default)]
@@ -382,6 +402,8 @@ pub struct GroceryList {
     pub name: String,
     pub items: Vec<GroceryItem>,
     pub modified: u64,
+    #[serde(flatten)]
+    pub extra: Extra,
 }
 
 #[derive(Clone, Copy, Serialize, Deserialize, Debug, PartialEq, Eq, Default)]
@@ -467,6 +489,8 @@ pub struct Settings {
     pub sidebar_order: Vec<String>,
     /// The tab Tiffin opens on; empty is Home. Read it through `sidebar::launch_page`.
     pub launch_page: String,
+    #[serde(flatten)]
+    pub extra: Extra,
 }
 
 impl Default for Settings {
@@ -490,6 +514,7 @@ impl Default for Settings {
             off_email: String::new(),
             sidebar_order: vec![],
             launch_page: String::new(),
+            extra: Extra::new(),
         }
     }
 }
@@ -501,6 +526,8 @@ pub struct RuleHealth {
     pub last_result: String,
     pub last_checked: u64,
     pub needs_update: bool,
+    #[serde(flatten)]
+    pub extra: Extra,
 }
 
 #[derive(Clone, Serialize, Deserialize, Debug)]
@@ -528,6 +555,8 @@ pub struct Library {
     /// Top-level category -> label colour index, fixed when the category first appears so a
     /// shelf never changes colour when others are added.
     pub label_colors: Vec<(String, u8)>,
+    #[serde(flatten)]
+    pub extra: Extra,
 }
 
 impl Default for Library {
@@ -549,6 +578,7 @@ impl Default for Library {
             rule_overrides: vec![],
             my_foods: vec![],
             nutrition_estimator: 0,
+            extra: Extra::new(),
         }
     }
 }
@@ -705,6 +735,7 @@ pub fn sample_library(today: i32) -> Library {
         expires: exp,
         in_stock: stock,
         modified: 0,
+        ..Default::default()
     };
     let mut pantry = vec![
         p("cornstarch", "", today - 20, None, true),
@@ -735,6 +766,7 @@ pub fn sample_library(today: i32) -> Library {
         aisle: crate::ingredients::aisle_for(name).into(),
         recipe,
         purchased,
+        ..Default::default()
     };
     let mut items = vec![
         gi("baguette", "or crusty long loaf bread, sliced (12 pieces)", "1/2", rec(&lib, 2), false),
@@ -754,10 +786,10 @@ pub fn sample_library(today: i32) -> Library {
         it.id = lib.new_id();
     }
     let id1 = lib.new_id();
-    lib.grocery_lists.push(GroceryList { id: id1, name: "My Grocery List".into(), items, modified: 0 });
+    lib.grocery_lists.push(GroceryList { id: id1, name: "My Grocery List".into(), items, modified: 0, ..Default::default() });
     for n in ["Weekly Groceries", "Bulk Shopping", "Specialty Items"] {
         let id = lib.new_id();
-        lib.grocery_lists.push(GroceryList { id, name: n.into(), items: vec![], modified: 0 });
+        lib.grocery_lists.push(GroceryList { id, name: n.into(), items: vec![], modified: 0, ..Default::default() });
     }
 
     // Meals around today
