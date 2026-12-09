@@ -31,7 +31,7 @@
     border-top: 1px solid var(--rule);
     padding: 0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
   }
-  @media (max-width: 720px) { .bottom { display: flex; } }
+  @media (max-width: 720px) { .bottom { display: flex; } :global(html.typing) .bottom { display: none; } }
   button {
     flex: 1;
     min-width: 0;

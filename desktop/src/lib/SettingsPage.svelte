@@ -216,7 +216,7 @@
           <h2>Keep your library the same on every device</h2>
           <p class="lead">Choose a folder your devices share (OneDrive, Dropbox, iCloud Drive or a network folder). Tiffin keeps one sync file there and merges changes both ways: the newest edit of each recipe wins, and favorites, ratings and categories travel with their recipe. Deleted recipes stay deleted. A snapshot is taken before every sync.</p>
           <div class="note">
-            <span class="caps">Stays on this PC</span>
+            <span class="caps">Stays on this device</span>
             <p>Your food diary, exercise, body measurements and profile are never put in the sync folder, so they don’t reach your other devices. Use Back Up Now to keep a copy of them. Recipes, photos, pantry, meal plan and settings sync as before.</p>
           </div>
           <label class="field">Sync folder
@@ -277,7 +277,7 @@
             {#if api.isWeb}
               Removes your food diary, exercise, body measurements and profile from this browser, with their snapshots, and takes them out of backups kept in this browser (files you already downloaded aren’t affected). Recipes, photos, My Foods and settings stay.
             {:else}
-              Removes your food diary, exercise, body measurements and profile from this PC, with their snapshots, and takes them out of your backups. Recipes, photos, My Foods and settings stay.
+              Removes your food diary, exercise, body measurements and profile from this device, with their snapshots, and takes them out of your backups. Recipes, photos, My Foods and settings stay.
             {/if}
           </p>
           <div class="row"><button class="btn danger" disabled={busy !== ''} onclick={() => (askErase = true)}>{busy === 'erase' ? 'Deleting…' : 'Delete All Health Data…'}</button></div>
@@ -309,7 +309,7 @@
           </div>
         {:else if tab === 'online'}
           <h2>Search more foods online</h2>
-          <p class="lead">Tiffin searches the foods stored {api.isWeb ? 'in this browser' : 'on this PC'} first. Search Online and barcode lookups also ask Open Food Facts, which asks apps to include a contact email. Tiffin sends it only to Open Food Facts, and only when you search online. If you remove it, Tiffin asks again the next time you search online.</p>
+          <p class="lead">Tiffin searches the foods stored {api.isWeb ? 'in this browser' : 'on this device'} first. Search Online and barcode lookups also ask Open Food Facts, which asks apps to include a contact email. Tiffin sends it only to Open Food Facts, and only when you search online. If you remove it, Tiffin asks again the next time you search online.</p>
           <form class="stack" novalidate onsubmit={(e) => { e.preventDefault(); saveEmail(email); }}>
             <label class="field narrow">Contact email
               <input bind:value={email} name="email" type="email" autocomplete="email" spellcheck="false" placeholder="you@example.com" aria-invalid={emailProblem ? 'true' : undefined} aria-describedby={emailProblem ? 'off-email-problem' : undefined} />
@@ -488,7 +488,7 @@
     {#if c.kind === 'backup' && c.diary}
       <p style="margin:0;color:var(--ink)">Restore {c.label}. What should come back?</p>
       <div class="opts" role="radiogroup" aria-label="What to restore">
-        <label class="check opt"><input type="radio" name="scope" value="recipes" bind:group={scope} /> <span><b>Recipes and library only</b><span class="fine">Recipes, photos, meal plan, pantry and settings. Your food diary, exercise and body data {api.isWeb ? 'in this browser' : 'on this PC'} are not touched.</span></span></label>
+        <label class="check opt"><input type="radio" name="scope" value="recipes" bind:group={scope} /> <span><b>Recipes and library only</b><span class="fine">Recipes, photos, meal plan, pantry and settings. Your food diary, exercise and body data {api.isWeb ? 'in this browser' : 'on this device'} are not touched.</span></span></label>
         <label class="check opt"><input type="radio" name="scope" value="everything" bind:group={scope} /> <span><b>Everything, including the food diary</b><span class="fine">Also replaces your diary, exercise, body measurements and profile with the ones in this backup. Your current diary is kept first, so you can switch back.</span></span></label>
       </div>
       <p class="fine">Your current library is saved to Version History first, so you can switch back.</p>
@@ -517,7 +517,7 @@
     {#if api.isWeb}
       <p style="margin:0;color:var(--ink)">Your food diary, exercise, body measurements and profile are deleted from this browser, with their snapshots, and taken out of backups kept in this browser (files you already downloaded aren’t affected).</p>
     {:else}
-      <p style="margin:0;color:var(--ink)">Your food diary, exercise, body measurements and profile are deleted from this PC, with their snapshots, and taken out of every backup in <code>{info?.backups_dir}</code>.</p>
+      <p style="margin:0;color:var(--ink)">Your food diary, exercise, body measurements and profile are deleted from this device, with their snapshots, and taken out of every backup in <code>{info?.backups_dir}</code>.</p>
     {/if}
     <p class="fine">This can’t be undone. Recipes, photos, My Foods and settings stay, in the library and in the backups.</p>
     {#snippet actions()}

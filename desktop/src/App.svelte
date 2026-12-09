@@ -417,6 +417,15 @@
       if (history.state?.layer) history.back();
     }
   });
+  // Phone: the on-screen keyboard takes half the screen, so the tab bar steps aside while a field has focus.
+  $effect(() => {
+    const field = (e: Event) => e.target instanceof HTMLElement && e.target.matches('input:not([type=checkbox],[type=radio],[type=range]), textarea');
+    const on = (e: Event) => { if (field(e)) document.documentElement.classList.add('typing'); };
+    const off = () => document.documentElement.classList.remove('typing');
+    document.addEventListener('focusin', on);
+    document.addEventListener('focusout', off);
+    return () => { document.removeEventListener('focusin', on); document.removeEventListener('focusout', off); };
+  });
   function popped() {
     if (!pushed) return;
     pushed = false;
