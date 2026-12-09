@@ -288,7 +288,7 @@
     }
   }
   $effect(() => {
-    if (api.isWeb) return;
+    if (api.noDesktop) return;
     const t = window.setInterval(pollInbox, 3000);
     return () => clearInterval(t);
   });
@@ -309,7 +309,7 @@
     }
   }
   $effect(() => {
-    if (api.isWeb) return;
+    if (api.noDesktop) return;
     autoSync();
     const t = window.setInterval(autoSync, 5 * 60_000);
     return () => clearInterval(t);
@@ -317,7 +317,7 @@
 
   // A quiet update check 5 s after launch; a failure shows nothing and the next launch tries again.
   $effect(() => {
-    if (api.isWeb) return;
+    if (api.noDesktop) return;
     const t = setTimeout(() => checkForUpdate(false), 5000);
     return () => clearTimeout(t);
   });
@@ -327,7 +327,7 @@
   holdsUnsaved(targetsDirty);
   // Rust enforces it where the install runs; this also runs on mount, so a reload clears a stale value.
   $effect(() => {
-    if (api.isWeb) return;
+    if (api.noDesktop) return;
     api.setUnsaved(update.unsaved).catch((e) => fail(String(e)));
   });
 
@@ -404,10 +404,10 @@
   }
 
   // Phone: Android's back gesture is one step back in the page history. A layer on top (the menu drawer, an open
-  // recipe) takes one history entry, so back closes it instead of leaving the app.
-  let pushed = false;
+  // recipe, Cook mode, the editor) takes one history entry, so back closes it instead of leaving the app.
+  let pushed = $state(false);
   $effect(() => {
-    const layered = navOpen || (open !== null && !editing && !cooking);
+    const layered = navOpen || open !== null || editing !== null || cooking !== null;
     if (!matchMedia('(max-width: 720px)').matches) return;
     if (layered && !pushed) {
       history.pushState({ layer: 1 }, '');
@@ -430,6 +430,8 @@
     if (!pushed) return;
     pushed = false;
     if (navOpen) navOpen = false;
+    else if (cooking) cooking = null;
+    else if (editing) window.dispatchEvent(new Event('tiffinback')); // the editor asks before discarding
     else if (open) back(false);
   }
 

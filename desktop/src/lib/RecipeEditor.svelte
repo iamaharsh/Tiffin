@@ -54,6 +54,12 @@
     discardTimer = window.setTimeout(() => (confirmDiscard = false), 4000);
   }
 
+  // The phone's back gesture (App.svelte) takes the same path as Cancel, so it asks before throwing an edit away.
+  $effect(() => {
+    window.addEventListener('tiffinback', cancel);
+    return () => window.removeEventListener('tiffinback', cancel);
+  });
+
   async function tidy() {
     try {
       const [t, changes] = await api.tidy(d);
@@ -392,5 +398,12 @@
     .top { flex-direction: column; }
     .pic { align-items: flex-start; }
     .two, .source { grid-template-columns: 1fr; }
+  }
+  /* phone: a title row with the buttons beside it, no room for the Tidy label */
+  @media (max-width: 720px) {
+    .bar { height: auto; min-height: 56px; margin: 0 -16px; padding: 8px 16px; white-space: nowrap; }
+    h1 { font-size: 20px; }
+    .bar .btn.ghost { padding: 0 8px; font-size: 0; gap: 0; }
+    .bar .btn.ghost :global(svg) { font-size: 14px; }
   }
 </style>

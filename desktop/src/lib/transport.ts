@@ -3,6 +3,8 @@ import { invoke, convertFileSrc } from '@tauri-apps/api/core';
 import { getCurrentWindow } from '@tauri-apps/api/window';
 
 export const isWeb = false;
+/** the phone app: the same shell, without the desktop-only parts (inbox, updater, shared-folder sync) */
+export const isMobile = /Android|iPhone|iPad/i.test(navigator.userAgent);
 export { invoke };
 
 export type StorageStatus = { persisted: boolean | null; lastBackupAt: number | null };

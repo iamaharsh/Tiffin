@@ -11,7 +11,7 @@
   import type { SavedVersion, SettingsInfo } from './api';
 
   type Tab = 'sync' | 'backup' | 'history' | 'trackers' | 'online' | 'claude' | 'appearance' | 'about';
-  let { tab = $bindable(api.isWeb ? 'backup' : 'sync'), onchanged, onbackup, onerror, onnote }: {
+  let { tab = $bindable(api.noDesktop ? 'backup' : 'sync'), onchanged, onbackup, onerror, onnote }: {
     tab?: Tab;
     /** the library itself changed (restore, rollback, sync) */
     onchanged: () => void;
@@ -32,9 +32,9 @@
     ['appearance', 'Appearance', 'moon'],
     ['about', 'About', 'book'],
   ];
-  const tabs = api.isWeb ? allTabs.filter(([id]) => !DESKTOP_ONLY_TABS.has(id)) : allTabs;
+  const tabs = api.noDesktop ? allTabs.filter(([id]) => !DESKTOP_ONLY_TABS.has(id)) : allTabs;
   let look: Theme = $state(savedTheme());
-  const looks: Record<Theme, string> = { system: api.isWeb ? 'Follow System' : 'Follow Windows', light: 'Light', dark: 'Dark' };
+  const looks: Record<Theme, string> = { system: api.noDesktop ? 'Follow System' : 'Follow Windows', light: 'Light', dark: 'Dark' };
   let storage: api.StorageStatus | null = $state(null);
   let canInstall = $state(false);
   let installingApp = $state(false);
@@ -87,7 +87,7 @@
   }
 
   $effect(() => {
-    if (api.isWeb && DESKTOP_ONLY_TABS.has(tab)) tab = 'backup';
+    if (api.noDesktop && DESKTOP_ONLY_TABS.has(tab)) tab = 'backup';
   });
   $effect(() => { untrack(load); });
   $effect(() => {
@@ -212,7 +212,7 @@
     {@const i = info}
     {#key tab}
       <section class="pane" in:fade={{ duration: 160 }}>
-        {#if tab === 'sync' && !api.isWeb}
+        {#if tab === 'sync' && !api.noDesktop}
           <h2>Keep your library the same on every device</h2>
           <p class="lead">Choose a folder your devices share (OneDrive, Dropbox, iCloud Drive or a network folder). Tiffin keeps one sync file there and merges changes both ways: the newest edit of each recipe wins, and favorites, ratings and categories travel with their recipe. Deleted recipes stay deleted. A snapshot is taken before every sync.</p>
           <div class="note">
@@ -262,7 +262,7 @@
           {/if}
           <div class="row">
             <button class="btn primary" disabled={busy === 'backup'} onclick={() => run('backup', api.backupNow, () => { api.backups().then((l) => (list = l)); loadStorage(); onbackup?.(); })}>{busy === 'backup' ? 'Backing Up…' : 'Back Up Now'}</button>
-            {#if !api.isWeb}<button class="btn" onclick={() => api.openFolder('backups').catch((e) => onerror(String(e)))}>Open Folder</button>{/if}
+            {#if !api.noDesktop}<button class="btn" onclick={() => api.openFolder('backups').catch((e) => onerror(String(e)))}>Open Folder</button>{/if}
           </div>
           <h2 class="sub">Restore on this or a new device</h2>
           <p class="lead">{api.isWeb ? 'Pick a saved backup below or choose a .recipebox file from your device.' : 'Pick a backup below or choose a backup file (from a USB stick, say).'} Your current library is saved to Version History first, so a restore can be undone.</p>
@@ -290,7 +290,7 @@
             <div class="tr now"><span><strong>Now</strong><em>your library as it is</em></span><span class="num">{i.recipes} recipes, {i.favorites} favorites</span><span class="cur">Current</span></div>
           </div>
           {@render versions('history')}
-        {:else if tab === 'trackers' && !api.isWeb}
+        {:else if tab === 'trackers' && !api.noDesktop}
           <h2>Send recipes to a health tracker</h2>
           <p class="lead">Tiffin writes each recipe’s per-serving nutrition (and its ingredient list) as a file your tracker can import. In Cronometer, add it as a Custom Food or paste the ingredient list into its recipe importer.</p>
           <div class="two">
@@ -320,7 +320,7 @@
               <button type="button" class="btn" disabled={!i.off_email} onclick={() => saveEmail('')}>Remove email</button>
             </div>
           </form>
-        {:else if tab === 'claude' && !api.isWeb}
+        {:else if tab === 'claude' && !api.noDesktop}
           <h2>Send recipes from Claude</h2>
           <p class="lead">Ask Claude for a recipe, then say “save it to Tiffin”. Claude drops it in a folder this app watches, and it shows up for a quick review within seconds.</p>
           <ol class="steps">
@@ -355,7 +355,7 @@
           <details><summary>What the instructions say</summary><pre class="selectable">{i.instructions}</pre></details>
         {:else if tab === 'appearance'}
           <h2>Choose how Tiffin looks</h2>
-          <p class="lead">{api.isWeb ? 'Follow System switches between light and dark with your device. Your choice is kept in this browser.' : 'Follow Windows switches between light and dark when Windows does. Your choice is kept on this computer.'}</p>
+          <p class="lead">{api.noDesktop ? `Follow System switches between light and dark with your device. Your choice is kept ${api.isWeb ? 'in this browser' : 'on this device'}.` : 'Follow Windows switches between light and dark when Windows does. Your choice is kept on this computer.'}</p>
           <div class="row">
             <Segmented label="Appearance" options={['system', 'light', 'dark'] as Theme[]} value={look} onchange={(t) => { look = t; chooseTheme(t); }}>
               {#snippet item(t)}{looks[t]}{/snippet}
@@ -396,6 +396,7 @@
               <button type="button" class="btn" onclick={() => api.openLink('https://tiffin.fyi').catch((e) => onerror(String(e)))}>Open tiffin.fyi <Icon name="out" size={13} /></button>
               <button type="button" class="btn ghost" onclick={() => api.openLink('https://tiffin.fyi/privacy/').catch((e) => onerror(String(e)))}>Privacy policy <Icon name="out" size={13} /></button>
             </div>
+            {#if !api.isMobile}<!-- the phone is updated by its store -->
             <h2 class="sub">Updates</h2>
             <div class="upd" role="status">
               {#if update.status === 'checking'}
@@ -431,6 +432,7 @@
                 <button class="btn" disabled={update.status === 'checking'} onclick={() => checkForUpdate(true)}>Check for updates</button>
               {/if}
             </div>
+            {/if}
           {/if}
           <h2 class="sub">Data sources</h2>
           <p class="lead">Food, nutrient and activity data in Tiffin comes from these sources, credited as each one asks.</p>
