@@ -41,12 +41,14 @@ What the search on 2026-12-09 showed:
 5. **Health platform (MOB-02).** Read steps and active calories from Health Connect (Android), later HealthKit (iOS), as an input to burned calories, with consent screens and the same privacy rule: nothing leaves the device.
 6. **iOS build.** Same shell on a Mac; only after Android is in daily use.
 
-## Decisions needed from the owner (blocking Phase 1 or 4)
+## Owner decisions (2026-12-09)
 
-1. **Android only first, or iOS too?** And is there a Mac for iOS builds? (Recommendation: Android first.)
-2. **How should phone and desktop stay in step?** Options: (a) keep the sync-folder approach (works on Android through a shared folder app, awkward on iOS), (b) a one-file backup move like web today, no live sync, (c) a small self-hosted sync service (the owner already plans a server for the web helper; adds a place that holds data, so it would need end-to-end encryption to keep the no-server-data promise). Phase 4 cannot start without this.
-3. **Distribution:** Play Store and App Store accounts (paid), or side-loaded builds for the owner and friends first?
-4. **Tauri mobile versus wrapping the web build**: I recommend Tauri; Phase 1's spike decides, so nothing is needed from the owner unless they have a strong preference.
+1. **Android and iOS both.** The owner has a 9th-generation iPad (iPadOS 27.2.1) to test on. An iPad is a device to run and test on, not a build machine: building and signing the iOS app still needs a Mac with Xcode (a rented cloud Mac or a CI macOS runner works if the owner has none). Android is first.
+2. **Self-hosted sync service with accounts, so a user does not have to keep files on their devices.** This changes two earlier rules, so they are recorded here instead of being assumed:
+   - REQUIREMENTS.md lists "Accounts" as out of scope, and the web privacy page promises no recipes or health data on any server. A sync service holds user data on a server. Proposed way to keep the spirit of both: the app stays fully usable offline with no account, as today; signing up is optional and only turns sync on; data is end-to-end encrypted on the device before upload, so the server holds only encrypted blobs. The privacy page and the "Accounts" line in REQUIREMENTS.md must be rewritten when this ships. **The owner should confirm the end-to-end encryption choice**, because it makes "forgot password" mean "data unreadable" unless a recovery key is kept.
+   - Needs its own phase: account sign-up and sign-in, per-user storage, the merge rule (SYNC-01 fixes first), rate limits, backups of the server, deletion of an account and all its data on request.
+3. **Store accounts: Play Store and App Store** (both paid; Apple needs the Apple Developer Program, about a year at a time, and a Mac or macOS runner to upload).
+4. **Tauri mobile versus wrapping the web build:** Phase 1's spike decides.
 
 ## Risks
 
@@ -58,7 +60,7 @@ What the search on 2026-12-09 showed:
 
 ## Next step
 
-Answer decisions 1 to 3. Then run Phase 1 (the Android spike); I can start it as soon as the Android SDK and NDK are installed on this PC (`tauri info` will say what is missing).
+Phase 1 (the Android spike). Checked 2026-12-09: this PC has no Java, Android Studio, SDK or NDK. The four Android Rust targets were added with rustup that day. Setup steps were given to the owner in the session; once `ANDROID_HOME`, `NDK_HOME` and `JAVA_HOME` are set, run `npx tauri info` in `desktop/` and then `npx tauri android init`.
 
 ## Sources (checked 2026-12-09)
 
