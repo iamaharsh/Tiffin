@@ -47,7 +47,8 @@ note: "A row edited 83.6 to 82.5; a Calf measure added and archived (gone from t
 
 ### 6. Keyboard and screen reader across Targets, Add Exercise, Log Weight, Log Measurement, chart table
 expected: Focus stays in each dialog, controls are labelled, meters and chart have text equivalents, no alarming red.
-result: pending
+result: pass
+reported: "Owner ran Narrator across the pages on 2026-12-09 and reported it went well."
 note: "Seen in passing: focus moved into New Template and Log Measurement and returned to the opener from New Template, Log Weight, Edit measurements and Manage Measures; controls had accessible names. No screen reader was used and the chart table was not read."
 
 ## Also seen (success criteria)

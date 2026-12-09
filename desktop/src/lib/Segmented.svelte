@@ -15,7 +15,7 @@
 </script>
 
 <script lang="ts" generics="T extends string | number">
-  import type { Snippet } from 'svelte';
+  import { untrack, type Snippet } from 'svelte';
   import { Spring, prefersReducedMotion } from 'svelte/motion';
   // A Mac-style segmented control: the selected pill slides to the new choice on a spring.
   let {
@@ -28,14 +28,20 @@
   let ready = $state(false);
   let said = $state(''); // spoken by the polite status, only after a change the user made
 
-  $effect(() => {
+  const place = (instantly: boolean) => {
     const b = buttons[options.indexOf(value)];
-    if (!b) return;
-    const measure = (instantly: boolean) => pill.set({ x: b.offsetLeft, w: b.offsetWidth }, { instant: instantly });
-    measure(instant(ready, prefersReducedMotion.current));
-    ready = true;
+    if (b) pill.set({ x: b.offsetLeft, w: b.offsetWidth }, { instant: instantly });
+    return !!b;
+  };
+
+  $effect(() => {
+    if (place(instant(ready, prefersReducedMotion.current))) ready = true;
+  });
+
+  // its own effect: watching inside the selection effect rebuilt the observer on every pick, and its first report snapped the spring
+  $effect(() => {
     if (!root) return;
-    const watch = new ResizeObserver(() => measure(true)); // a resized window moves the segments under the pill
+    const watch = new ResizeObserver(() => untrack(() => place(true))); // a resized window moves the segments under the pill
     watch.observe(root);
     return () => watch.disconnect();
   });

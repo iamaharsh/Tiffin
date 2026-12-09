@@ -47,8 +47,8 @@ Scope: 36 Phase 2 source files changed by 02.1 that no earlier review covered. c
 | Finding | Severity | Disposition | Where |
 |---------|----------|-------------|-------|
 | CR-01 10 s updater timeout also applies to the installer download | Critical | skipped (false positive: tauri-plugin-updater 2.14.1 builds the `Update` with `timeout: None`, updater.rs:735, so the download has no timeout) | |
-| WR-01 Segmented resize observer cancels the spring on every selection | Warning | open | |
-| WR-02 half-failed inbox move imports files from both folders | Warning | open | |
+| WR-01 Segmented resize observer cancels the spring on every selection | Warning | fixed 2026-12-09 (the observer has its own effect; not seen running, the web build needs its WebAssembly built first) | |
+| WR-02 half-failed inbox move imports files from both folders | Warning | fixed 2026-12-09 (an old-inbox file identical to one already in the new inbox or its Imported folder is left alone; test a_half_moved_inbox_imports_each_file_once) | |
 | WR-03 barcode lookup follows redirects with the contact email in the User-Agent | Warning | fixed 2026-11-23 (the lookup uses `importer::secure_agent()`, which sets `redirects(0)`) | e8f4307 |
 | IN-01 update gate misses some drafts; "Try again" inert while one is open | Info | open | |
 | IN-02 MOVED_FOLDERS read by position in three modules | Info | open | |

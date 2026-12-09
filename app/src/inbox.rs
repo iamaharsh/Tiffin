@@ -26,10 +26,12 @@ pub fn old_inbox_dir() -> PathBuf {
 
 /// Waiting items from the inbox and, while it exists, the old inbox.
 pub fn take_waiting() -> Vec<(String, InboxItem)> {
-    let mut out = take_items(&inbox_dir());
+    let new = inbox_dir();
+    let mut out = take_items(&new);
     let old = old_inbox_dir();
     if old.exists() {
-        out.extend(take_items(&old));
+        // a move that stopped half way leaves a copy in both folders; the old one is not imported twice
+        out.extend(take_items_unless(&old, |name, bytes| [new.join(name), new.join("Imported").join(name)].iter().any(|c| fs::read(c).map(|d| d == bytes).unwrap_or(false))));
     }
     out
 }
@@ -216,6 +218,11 @@ pub fn read_item(path: &Path) -> Option<InboxItem> {
 
 /// Collect waiting items and move their files to Imported/.
 pub fn take_items(dir: &Path) -> Vec<(String, InboxItem)> {
+    take_items_unless(dir, |_, _| false)
+}
+
+/// Like [`take_items`], but a file for which `skip(name, bytes)` is true is left where it is.
+fn take_items_unless(dir: &Path, skip: impl Fn(&str, &[u8]) -> bool) -> Vec<(String, InboxItem)> {
     let mut out = vec![];
     let Ok(rd) = fs::read_dir(dir) else { return out };
     let done = dir.join("Imported");
@@ -224,8 +231,11 @@ pub fn take_items(dir: &Path) -> Vec<(String, InboxItem)> {
         if !p.is_file() || p.file_name().map(|n| n == README_NAME).unwrap_or(false) {
             continue;
         }
+        let name = p.file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_default();
+        if fs::read(&p).map(|b| skip(&name, &b)).unwrap_or(false) {
+            continue;
+        }
         if let Some(item) = read_item(&p) {
-            let name = p.file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_default();
             let _ = fs::create_dir_all(&done);
             if fs::rename(&p, done.join(&name)).is_ok() {
                 out.push((name, item));
@@ -267,6 +277,25 @@ mod tests {
         assert!(dir.join(README_NAME).exists());
         assert!(claude_instructions().contains("\"ingredients\""));
         let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn a_half_moved_inbox_imports_each_file_once() {
+        let root = crate::scratch_dir().join(format!("rb-inbox-half-{}", crate::test_pid()));
+        let (new, old) = (root.join("new"), root.join("old"));
+        fs::create_dir_all(&new).unwrap();
+        fs::create_dir_all(&old).unwrap();
+        let j = r#"{"name":"Chili","ingredients":["1 lb beef"],"directions":["Cook."]}"#;
+        fs::write(new.join("chili.json"), j).unwrap();
+        fs::write(old.join("chili.json"), j).unwrap();
+        fs::write(old.join("soup.json"), r#"{"name":"Soup","ingredients":["1 onion"],"directions":["Boil."]}"#).unwrap();
+        let first = take_items(&new);
+        let same = |name: &str, b: &[u8]| [new.join(name), new.join("Imported").join(name)].iter().any(|c| fs::read(c).map(|d| d == b).unwrap_or(false));
+        let second = take_items_unless(&old, same);
+        assert_eq!(first.len(), 1);
+        assert_eq!(second.iter().map(|i| i.0.as_str()).collect::<Vec<_>>(), ["soup.json"]);
+        assert!(old.join("chili.json").exists(), "the duplicate stays for the move to finish");
+        let _ = fs::remove_dir_all(&root);
     }
 
     #[test]
