@@ -4,12 +4,19 @@ import android.os.Bundle
 import android.view.View
 import android.webkit.WebView
 import androidx.activity.enableEdgeToEdge
+import androidx.health.connect.client.PermissionController
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 
 class MainActivity : TauriActivity() {
+  private var health: TiffinHealth? = null
+
+  // registered before the activity starts, as Android requires; the page's request launches it
+  private val healthPermissions = registerForActivityResult(PermissionController.createRequestPermissionResultContract()) { health?.onPermissionResult(it) }
+
   override fun onWebViewCreate(webView: WebView) {
     webView.addJavascriptInterface(TiffinOcr(webView), "TiffinOcr")
+    health = TiffinHealth(webView).also { it.launcher = healthPermissions; webView.addJavascriptInterface(it, "TiffinHealth") }
   }
 
   override fun onCreate(savedInstanceState: Bundle?) {

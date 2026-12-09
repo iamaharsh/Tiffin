@@ -93,6 +93,13 @@ Phase 1 (the Android spike). Checked 2026-12-09: this PC has no Java, Android St
 - `journal::sync_with_folder(journal, shared_dir)` merges every month and the profile both ways with a shared `journal` folder; unreadable, too-new or locked files are left untouched and named. Tested, but **not called from anywhere**: the diary is health data, so putting it in a OneDrive or Dropbox folder must be an opt-in setting (off by default), "Delete all health data" must also delete the shared copy, and the privacy page must say so. Owner to confirm before it is wired to Settings.
 - Still open: that opt-in wiring, the sync service itself (decision 2), and the owner's end-to-end encryption confirmation.
 
+## Phase 5 progress (2026-12-09): Health Connect steps and active kcal, display only (Android)
+
+- Owner decision: show only. The phone's steps and active kcal appear under Exercise on the Diary day; they never change the budget or a logged exercise (Health Connect's active kcal already include any workout, so adding them would double count). No journal format change, nothing stored.
+- Read-only Kotlin bridge `TiffinHealth.kt` (aggregate of steps and active calories for the local day, `null` = no data, never 0), the page side `phoneHealth.ts`, a line in `DiaryPage.svelte`. Manifest: the two READ permissions, the rationale intent (Android 13 and older) and the `ViewPermissionUsageActivity` alias (14+). `minSdk` stays 24 (`tools:overrideLibrary`); phones below 26 have no Health Connect and the line is simply absent.
+- Checked on the Android 37 emulator: the Diary offers the button, Android's permission screen lists both reads, and after Allow the line reads "no steps or activity recorded" (the emulator holds no data). Not checked: real step data, a phone below Android 14, the Play Console health-data declaration and privacy-page wording (needed before a store release).
+- Open: iOS HealthKit; the store declaration.
+
 ## Sources (checked 2026-12-09)
 
 - https://v2.tauri.app/plugin/barcode-scanner/

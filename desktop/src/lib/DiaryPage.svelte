@@ -11,6 +11,7 @@
   import LogWeightDialog from './LogWeightDialog.svelte';
   import EditExerciseDialog from './EditExerciseDialog.svelte';
   import * as api from './api';
+  import { hasPhoneHealth, phoneDay, type PhoneDay } from './phoneHealth';
   import type { DayView, EntryView, ExerciseView, MacroGoal, MealType, Section, Totals } from './api';
 
   // One scrolling day: four meals, a summary bar that stays in view. The page does no nutrition
@@ -251,6 +252,24 @@
     adding = null;
     queueMicrotask(() => back?.focus());
   }
+  /** Steps and active calories Health Connect holds for the viewed day (phone only). Information: never part of the budget. */
+  const phoneHealth = hasPhoneHealth();
+  let phone: PhoneDay | null = $state(null);
+  let phoneSeq = 0;
+  async function loadPhone(ask: boolean) {
+    const mine = ++phoneSeq; // a slower older answer never replaces a newer one
+    try {
+      const r = await phoneDay(day, ask);
+      if (mine === phoneSeq) phone = r;
+    } catch (e) {
+      if (mine === phoneSeq) phone = null;
+      if (ask) onnote(String(e));
+    }
+  }
+  $effect(() => {
+    day;
+    if (phoneHealth) untrack(() => loadPhone(false));
+  });
   /** the button that opened Add Exercise, to give focus back to */
   let addingExercise: { opener: HTMLElement } | null = $state(null);
   /** the workout whose Edit Exercise dialog is open, and the row to give focus back to */
@@ -453,6 +472,16 @@
           {:else}
             <p class="none">No exercise logged yet.</p>
           {/if}
+          {#if phoneHealth && phone && phone.state !== 'unavailable'}
+            {#if phone.state === 'ok'}
+              <p class="fine phone">
+                From your phone:
+                {#if phone.steps == null && phone.kcal == null}no steps or activity recorded for this day.{:else}{phone.steps == null ? 'steps unknown' : `${phone.steps.toLocaleString()} steps`} · {phone.kcal == null ? 'active calories unknown' : `${Math.round(phone.kcal).toLocaleString()} active kcal`}. Shown for information; they are not added to your budget.{/if}
+              </p>
+            {:else}
+              <button type="button" class="btn ghost" onclick={() => loadPhone(true)}>Show steps and active calories from Health Connect</button>
+            {/if}
+          {/if}
         </section>
         {/if}
       </div>
@@ -623,6 +652,7 @@
   .kc { flex: none; font-weight: 600; }
   .kc .fine { font-weight: 400; }
   .l2 { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; }
+  .phone { margin: 0; padding: 12px 16px; line-height: 1.4; border-top: 1px solid var(--rule); }
   .none { display: flex; align-items: center; min-height: 48px; margin: 0; padding: 0 16px; font-size: 13px; line-height: 1.4; color: var(--ink-3); border-top: 1px solid var(--rule); }
 
   /* under 640 px of column the date and arrows scroll away and only the totals stay, as 3 x 2 */
