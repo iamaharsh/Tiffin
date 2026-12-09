@@ -321,7 +321,7 @@
     text-wrap: balance;
     overflow-wrap: anywhere;
   }
-  .actions { display: flex; align-items: center; gap: 14px; margin-left: -3px; }
+  .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-left: -3px; }
   .heart {
     display: inline-flex;
     align-items: center;

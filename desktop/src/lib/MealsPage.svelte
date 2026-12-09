@@ -487,7 +487,7 @@
     align-self: flex-start;
     width: 260px;
     flex: none;
-    height: 100vh;
+    height: 100dvh;
     display: flex;
     flex-direction: column;
     gap: 8px;
@@ -516,5 +516,11 @@
     .cal { padding: 0 14px 20px 20px; }
     .week { gap: 4px; }
     .col { padding: 6px 4px; }
+  }
+  /* phone: no recipe shelf (meals are added from each day), and the week is one day per row */
+  @media (max-width: 720px) {
+    .picker { display: none; }
+    .cal { padding: 0 14px 20px; }
+    .week { grid-template-columns: minmax(0, 1fr); }
   }
 </style>

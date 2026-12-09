@@ -343,7 +343,7 @@
     align-self: flex-start;
     width: 220px;
     flex: none;
-    height: 100vh;
+    height: 100dvh;
     padding: 18px 10px;
     border-right: 1px solid var(--rule);
     overflow-y: auto;
@@ -446,5 +446,11 @@
   @media (max-width: 900px) {
     .lists { width: 170px; }
     .main { padding: 0 18px 48px; }
+  }
+  /* phone: the lists sit above the page instead of beside it */
+  @media (max-width: 720px) {
+    .groceries { flex-direction: column; }
+    .lists { position: static; width: auto; height: auto; max-height: 34dvh; border-right: 0; border-bottom: 1px solid var(--rule); }
+    .main { padding: 0 max(14px, env(safe-area-inset-right)) 32px max(14px, env(safe-area-inset-left)); }
   }
 </style>

@@ -658,7 +658,7 @@
   .panel {
     position: sticky;
     top: 80px;
-    max-height: calc(100vh - 96px);
+    max-height: calc(100dvh - 96px);
     overflow-y: auto;
     padding: 24px;
     border-radius: 14px;

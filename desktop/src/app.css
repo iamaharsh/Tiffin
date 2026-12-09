@@ -241,3 +241,9 @@ button {
     transition-duration: 1ms !important;
   }
 }
+
+/* Touch screens: fingertip-sized controls, and 16px text in fields so the phone doesn't zoom in on focus. */
+@media (pointer: coarse) {
+  .btn { min-height: 44px; }
+  input:not([type='checkbox'], [type='radio'], [type='range']), select, textarea { min-height: 44px; font-size: 16px; }
+}

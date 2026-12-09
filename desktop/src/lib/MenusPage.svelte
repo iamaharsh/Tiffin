@@ -243,7 +243,7 @@
     display: flex;
     min-height: 100%;
   }
-  .lists { position: sticky; top: 0; align-self: flex-start; width: 220px; flex: none; height: 100vh; padding: 18px 10px; border-right: 1px solid var(--rule); overflow-y: auto; }
+  .lists { position: sticky; top: 0; align-self: flex-start; width: 220px; flex: none; height: 100dvh; padding: 18px 10px; border-right: 1px solid var(--rule); overflow-y: auto; }
   .lhead { display: flex; align-items: center; justify-content: space-between; padding: 0 6px 0 10px; margin-bottom: 8px; }
   .lhead h2 { margin: 0; font: 700 15px var(--font-display); color: var(--ink-2); }
   ul { list-style: none; margin: 0; padding: 0; }
@@ -329,5 +329,11 @@
   @media (max-width: 900px) {
     .lists { width: 170px; }
     .main { padding: 0 18px 48px; }
+  }
+  /* phone: the lists sit above the page instead of beside it */
+  @media (max-width: 720px) {
+    .menus { flex-direction: column; }
+    .lists { position: static; width: auto; height: auto; max-height: 34dvh; border-right: 0; border-bottom: 1px solid var(--rule); }
+    .main { padding: 0 max(14px, env(safe-area-inset-right)) 32px max(14px, env(safe-area-inset-left)); }
   }
 </style>

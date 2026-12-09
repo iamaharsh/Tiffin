@@ -3,6 +3,7 @@
   import { fly } from 'svelte/transition';
   import { prefersReducedMotion } from 'svelte/motion';
   import Sidebar from './lib/Sidebar.svelte';
+  import BottomNav from './lib/BottomNav.svelte';
   import RecipeList from './lib/RecipeList.svelte';
   import RecipeDetail from './lib/RecipeDetail.svelte';
   import RecipeEditor from './lib/RecipeEditor.svelte';
@@ -54,6 +55,7 @@
   let heroId: number | null = $state(null);
   let editing: { id: number; draft: Draft } | null = $state(null);
   let cooking: Detail | null = $state(null);
+  let navOpen = $state(false); // the sidebar drawer, at phone width
   let toast = $state('');
   let toastOk = $state(false);
   let toastAction: { label: string; run: () => void } | null = $state(null);
@@ -401,7 +403,29 @@
     heroId = null;
   }
 
+  // Phone: Android's back gesture is one step back in the page history. A layer on top (the menu drawer, an open
+  // recipe) takes one history entry, so back closes it instead of leaving the app.
+  let pushed = false;
+  $effect(() => {
+    const layered = navOpen || (open !== null && !editing && !cooking);
+    if (!matchMedia('(max-width: 720px)').matches) return;
+    if (layered && !pushed) {
+      history.pushState({ layer: 1 }, '');
+      pushed = true;
+    } else if (!layered && pushed) {
+      pushed = false;
+      if (history.state?.layer) history.back();
+    }
+  });
+  function popped() {
+    if (!pushed) return;
+    pushed = false;
+    if (navOpen) navOpen = false;
+    else if (open) back(false);
+  }
+
   function keys(e: KeyboardEvent) {
+    if (e.key === 'Escape' && navOpen) { navOpen = false; return; }
     if (editing || cooking || review || menu || section !== 'recipes') return; // those pages handle their own keys
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'n' && section === 'recipes') {
       e.preventDefault();
@@ -424,7 +448,7 @@
   setTimeout(() => (entering = false), 900);
 </script>
 
-<svelte:window onkeydown={keys} onmouseup={(e) => { if (e.button === 3 && !editing && !cooking) back(); }} />
+<svelte:window onpopstate={popped} onkeydown={keys} onmouseup={(e) => { if (e.button === 3 && !editing && !cooking) back(); }} />
 
 <div class="app">
   <Sidebar
@@ -432,9 +456,10 @@
     {section}
     {view}
     waiting={queue.length + (review ? 1 : 0)}
-    onsection={(s) => { if (!busyEditing()) { parkReview(); planFor = null; section = s; scroller.scrollTop = 0; } }}
-    onview={chooseView}
-    onpinned={openById}
+    drawer={navOpen}
+    onsection={(s) => { if (!busyEditing()) { parkReview(); planFor = null; section = s; scroller.scrollTop = 0; navOpen = false; } }}
+    onview={(v) => { navOpen = false; chooseView(v); }}
+    onpinned={(id) => { navOpen = false; openById(id); }}
     onorder={async (order) => { try { await api.setSidebarOrder(order); ov = await api.overview(); } catch (e) { fail(String(e)); } }}
     onlaunch={async (tab) => { try { await api.setLaunchPage(tab); ov = await api.overview(); note(`Tiffin will open on ${api.tabNames[tab]}.`); } catch (e) { fail(String(e)); } }}
   />
@@ -578,6 +603,9 @@
       </div>
     {/if}
   </main>
+
+  <BottomNav {section} onsection={(s) => { if (!busyEditing()) { parkReview(); planFor = null; section = s; scroller.scrollTop = 0; navOpen = false; } }} onmore={() => (navOpen = true)} />
+  {#if navOpen}<button class="scrim" aria-label="Close menu" onclick={() => (navOpen = false)}></button>{/if}
 </div>
 
 {#if cooking}
@@ -667,6 +695,17 @@
   .choices { display: flex; flex-direction: column; gap: 8px; }
   .choices .btn { justify-content: flex-start; width: 100%; height: auto; min-height: 34px; padding-block: 7px; text-align: left; }
   .app { display: flex; height: 100%; }
+  .scrim { display: none; }
+  /* phone: tabs along the bottom, the sidebar is a drawer (see Sidebar.svelte) */
+  @media (max-width: 720px) {
+    .app { flex-direction: column; height: 100dvh; }
+    main { scrollbar-gutter: auto; }
+    .toolbar { padding: calc(8px + env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) 8px max(16px, env(safe-area-inset-left)); min-height: 56px; gap: 10px; }
+    .toast { bottom: calc(72px + env(safe-area-inset-bottom)); }
+    .toolbar { flex-wrap: wrap; row-gap: 4px; }
+    .toolbar .tools { flex-basis: 100%; justify-content: flex-start; }
+    .scrim { display: block; position: fixed; inset: 0; z-index: 25; background: rgba(20, 14, 8, 0.45); }
+  }
   main { flex: 1; min-width: 0; overflow-y: auto; position: relative; scrollbar-gutter: stable; background: var(--page); }
 
   /* the toolbar is a material: content scrolls under it, blurred */

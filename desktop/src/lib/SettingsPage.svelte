@@ -529,7 +529,7 @@
 
 <style>
   .settings { display: flex; min-height: 100%; }
-  .tabs { position: sticky; top: 0; align-self: flex-start; width: 230px; flex: none; height: 100vh; padding: 22px 10px; border-right: 1px solid var(--rule); display: flex; flex-direction: column; gap: 2px; }
+  .tabs { position: sticky; top: 0; align-self: flex-start; width: 230px; flex: none; height: 100dvh; padding: 22px 10px; border-right: 1px solid var(--rule); display: flex; flex-direction: column; gap: 2px; }
   h1 { margin: 0 10px 14px; font: 700 26px var(--font-display); letter-spacing: -0.02em; }
   .tab { display: flex; align-items: center; gap: 10px; height: 34px; padding: 0 10px; border-radius: 9px; text-align: left; font-weight: 500; transition: background-color 120ms ease-out; }
   .tab:hover { background: var(--sidebar-hover); }
@@ -626,5 +626,13 @@
     .tabs { width: 190px; }
     .pane { padding: 22px 20px 48px; }
     .two { grid-template-columns: 1fr; }
+  }
+  /* phone: the tab list becomes a strip above the pane */
+  @media (max-width: 720px) {
+    .settings { flex-direction: column; }
+    .tabs { position: static; align-self: stretch; width: auto; height: auto; flex-direction: row; align-items: center; overflow-x: auto; padding: calc(10px + env(safe-area-inset-top)) 12px 8px; border-right: 0; border-bottom: 1px solid var(--rule); scrollbar-width: none; }
+    h1 { display: none; }
+    .tab { flex: none; height: 44px; }
+    .pane { padding: 18px max(16px, env(safe-area-inset-right)) 32px max(16px, env(safe-area-inset-left)); }
   }
 </style>

@@ -5,13 +5,15 @@
   import { labelVar, type Overview, type Section } from './api';
 
   let {
-    ov, section, view, waiting = 0, onsection, onview, onpinned, onorder, onlaunch,
+    ov, section, view, waiting = 0, drawer = false, onsection, onview, onpinned, onorder, onlaunch,
   }: {
     ov: Overview | null;
     section: Section;
     view: string;
     /** imported recipes waiting for review (badge on Browser) */
     waiting?: number;
+    /** phone width: the sidebar is a drawer, and this is whether it is showing */
+    drawer?: boolean;
     onsection: (s: Section) => void;
     onview: (v: string) => void;
     onpinned: (id: number) => void;
@@ -198,7 +200,7 @@
   onblur={() => { if (dragging) cancelPress(); }}
   onkeydown={(e) => { if (e.key === 'Escape' && dragging) { e.preventDefault(); cancelPress(); } }} />
 
-<nav class="sidebar" aria-label="Main">
+<nav class="sidebar" class:open={drawer} aria-label="Main">
   <ul class="sections" class:dragging={dragging != null} bind:this={list}>
     {#each shown as id (id)}
       {@const m = meta.get(id)}
@@ -326,6 +328,23 @@
     border-right: 1px solid var(--rule);
     padding: 10px 0 0;
   }
+  /* phone: an off-canvas drawer over the page, opened from More in the bottom bar */
+  @media (max-width: 720px) {
+    .sidebar {
+      position: fixed;
+      inset: 0 auto 0 0;
+      z-index: 30;
+      width: min(320px, 86vw);
+      height: 100dvh;
+      padding-top: calc(10px + env(safe-area-inset-top));
+      padding-left: env(safe-area-inset-left);
+      transform: translateX(-100%);
+      visibility: hidden;
+      transition: transform 220ms var(--ease-out), visibility 0s linear 220ms;
+    }
+    .sidebar.open { transform: none; visibility: visible; transition-delay: 0s; box-shadow: var(--shadow-float); }
+  }
+  @media (max-width: 720px) and (prefers-reduced-motion: reduce) { .sidebar { transition: none; } }
   @media not (prefers-reduced-transparency: reduce) {
     :global(html.mica) .sidebar { background: color-mix(in srgb, var(--sidebar) 62%, transparent); }
   }

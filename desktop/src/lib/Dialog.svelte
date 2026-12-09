@@ -31,7 +31,7 @@
 <style>
   dialog {
     width: min(440px, calc(100vw - 32px));
-    max-height: calc(100vh - 48px);
+    max-height: calc(100dvh - 48px);
     padding: 0;
     border: 0;
     border-radius: 16px;
@@ -43,6 +43,11 @@
   }
   dialog.wide { width: min(560px, calc(100vw - 32px)); }
   dialog.large { width: min(760px, calc(100vw - 32px)); }
+  /* phone: a sheet that nearly fills the width, clear of the notch and gesture bar */
+  @media (max-width: 720px) {
+    dialog, dialog.wide, dialog.large { width: calc(100vw - 16px); max-height: calc(100dvh - 16px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); }
+    .sheet { padding: 18px 16px calc(16px + env(safe-area-inset-bottom)); }
+  }
   dialog::backdrop { background: rgba(20, 14, 8, 0.32); animation: fade-in 200ms ease-out; }
   @keyframes sheet-in { from { opacity: 0; transform: translateY(12px) scale(0.98); } }
   @keyframes fade-in { from { opacity: 0; } }
