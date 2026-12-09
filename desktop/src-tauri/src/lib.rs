@@ -4,10 +4,13 @@
 mod foods_online;
 mod importing;
 mod settings;
+#[cfg(desktop)]
 mod update;
 
 use recipe_box::model;
-use recipe_box::{cooking, inbox, ingredients, selftest, shortcut, storage};
+use recipe_box::{cooking, ingredients, selftest, storage};
+#[cfg(desktop)]
+use recipe_box::{inbox, shortcut};
 use tauri::Manager;
 use std::path::PathBuf;
 use std::sync::Mutex;
@@ -113,6 +116,11 @@ fn opened_with(args: &[String]) -> Vec<&String> {
     out
 }
 
+// shortcut: no inbox on the phone (recipes arrive by share or paste later); revisit in the phone-UI phase.
+#[cfg(not(desktop))]
+fn send_opened(_: &[String]) {}
+
+#[cfg(desktop)]
 fn send_opened(args: &[String]) {
     if let [one] = opened_with(args)[..] {
         let _ = inbox::send_to_inbox(one);
@@ -136,6 +144,7 @@ pub fn run() {
         return;
     }
     // `--import <file|link>`: drop it in the inbox for the open window (or the next start) and quit.
+    #[cfg(desktop)]
     if let Some(i) = args.iter().position(|a| a == "--import") {
         match args.get(i + 1).map(|a| inbox::send_to_inbox(a)) {
             Some(Ok(p)) => println!("Sent to the Tiffin inbox: {}", p.display()),
@@ -155,6 +164,7 @@ pub fn run() {
     send_opened(&args);
     // dev builds and test copies never move the owner's folders or remove an installed app
     let notes = std::sync::Arc::new(Mutex::new(Vec::<String>::new()));
+    #[cfg(desktop)]
     if !cfg!(debug_assertions) && !args.iter().any(|a| a == "--data-dir") {
         // the inbox moves before the window opens, so the inbox poll never races it
         if let Err(m) = storage::move_old_folder("Inbox") {
@@ -176,8 +186,10 @@ pub fn run() {
     // build the food index now, so the first keystroke on the Foods page doesn't pay for it
     std::thread::spawn(recipe_box::foods::warm);
     let photos = storage::photos_dir(&data_dir);
-    tauri::Builder::default()
-        // One window per user: a second launch hands over what it was opened with and brings this one forward.
+    let builder = tauri::Builder::default();
+    // One window per user: a second launch hands over what it was opened with and brings this one forward.
+    #[cfg(desktop)]
+    let builder = builder
         .plugin(tauri_plugin_single_instance::init(|app, argv, _cwd| {
             send_opened(&argv);
             if let Some(w) = app.get_webview_window("main") {
@@ -186,7 +198,8 @@ pub fn run() {
                 let _ = w.set_focus();
             }
         }))
-        .plugin(tauri_plugin_updater::Builder::new().build())
+        .plugin(tauri_plugin_updater::Builder::new().build());
+    builder
         .manage(LaunchNotes(notes))
         .manage(tiffin_commands::foods::OffState::new(&data_dir))
         .manage(Mutex::new(load_state(data_dir)))
@@ -234,11 +247,15 @@ pub fn run() {
             mica,
             launch_notes,
             show_window,
+            #[cfg(desktop)]
             update::check_update,
+            #[cfg(desktop)]
             update::install_update,
+            #[cfg(desktop)]
             update::set_unsaved,
             importing::import_url,
             importing::save_review,
+            #[cfg(desktop)]
             importing::take_inbox,
             importing::rules_overview,
             importing::rules_from_sync,
@@ -248,6 +265,7 @@ pub fn run() {
             settings::backup_now,
             settings::delete_health_data,
             settings::send_all_to_tracker,
+            #[cfg(desktop)]
             settings::setup_inbox,
             settings::open_folder,
             settings::label_lookup,

@@ -62,6 +62,14 @@ What the search on 2026-12-09 showed:
 
 Phase 1 (the Android spike). Checked 2026-12-09: this PC has no Java, Android Studio, SDK or NDK. The four Android Rust targets were added with rustup that day. Setup steps were given to the owner in the session; once `ANDROID_HOME`, `NDK_HOME` and `JAVA_HOME` are set, run `npx tauri info` in `desktop/` and then `npx tauri android init`.
 
+## Phase 1 result (2026-12-09): GO for Tauri mobile
+
+- `tauri android init` done; the debug APK builds for aarch64 and x86_64 and runs on the Android 37 emulator: the Svelte UI loads and reads a library from the app's own folder, no crash in logcat.
+- TLS: the shell builds `recipe_box` without `native` on Android, so there are no online food lookups on the phone yet. Add a rustls path for `ureq` (Phase 3).
+- Desktop-only calls now gated with `#[cfg(desktop)]` in `desktop/src-tauri/src/`: inbox, shortcut, updater, single-instance and the `take_inbox`, `setup_inbox` and update commands. The Svelte UI still calls them, so the phone UI (Phase 2) must skip those calls.
+- Not yet checked: saving a change on the phone, the crate tests on Android, a real phone.
+- The Windows GNU-linker note on `cdylib` was not tested; the default MSVC desktop `cargo check` passes.
+
 ## Sources (checked 2026-12-09)
 
 - https://v2.tauri.app/plugin/barcode-scanner/

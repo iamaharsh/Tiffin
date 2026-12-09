@@ -5,7 +5,9 @@
 use crate::{mutate, Shared};
 use recipe_box::model::{self, Library, MyFood};
 use recipe_box::tracker::journal;
-use recipe_box::{cooking, health, inbox, labels, nutrition, storage};
+use recipe_box::{cooking, health, labels, nutrition, storage};
+#[cfg(desktop)]
+use recipe_box::inbox;
 use serde::Serialize;
 use std::path::Path;
 pub(crate) use tiffin_commands::settings::backup_parts;
@@ -15,15 +17,21 @@ use tiffin_commands::settings::{delete_health_data_in, run_self_tests, settings_
 pub(crate) fn settings_info(state: tauri::State<Shared>) -> Info {
     let onedrive = ["OneDrive", "OneDriveConsumer"].iter().find_map(|v| std::env::var(v).ok()).map(|p| Path::new(&p).join("Tiffin").display().to_string());
     let dropbox = storage::documents_dir().parent().map(|h| h.join("Dropbox")).filter(|d| d.exists()).map(|d| d.join("Tiffin").display().to_string());
-    let dir = inbox::inbox_dir();
+    #[cfg(desktop)]
+    let (inbox_dir, inbox_ready, instructions) = {
+        let dir = inbox::inbox_dir();
+        (dir.display().to_string(), dir.join(inbox::README_NAME).exists(), inbox::claude_instructions())
+    };
+    #[cfg(not(desktop))]
+    let (inbox_dir, inbox_ready, instructions) = (String::new(), false, String::new());
     settings_info_in(
         &state,
         DesktopInfo {
             onedrive,
             dropbox,
-            inbox_ready: dir.join(inbox::README_NAME).exists(),
-            inbox_dir: dir.display().to_string(),
-            instructions: inbox::claude_instructions(),
+            inbox_ready,
+            inbox_dir,
+            instructions,
         },
     )
 }
@@ -132,6 +140,7 @@ fn export_each(recipes: Vec<model::Recipe>, mine: &[MyFood], svc: &str, folder: 
     done
 }
 
+#[cfg(desktop)]
 #[tauri::command]
 pub(crate) fn setup_inbox() -> Result<String, String> {
     inbox::setup_inbox().map(|d| format!("Inbox ready: {}", d.display()))
@@ -141,6 +150,7 @@ pub(crate) fn setup_inbox() -> Result<String, String> {
 #[tauri::command]
 pub(crate) fn open_folder(state: tauri::State<Shared>, which: String) -> Result<(), String> {
     let dir = match which.as_str() {
+        #[cfg(desktop)]
         "inbox" => inbox::inbox_dir(),
         "backups" => storage::backups_dir(&state.lock().unwrap().store.dir),
         "tracker" => {

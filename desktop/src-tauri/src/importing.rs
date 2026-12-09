@@ -3,6 +3,7 @@
 
 use crate::{mutate, Shared};
 use recipe_box::importer;
+#[cfg(desktop)]
 use recipe_box::inbox::{self, InboxItem};
 use recipe_box::{nutrition, storage};
 use serde::Serialize;
@@ -32,6 +33,7 @@ pub(crate) fn save_review(state: tauri::State<Shared>, review: Review) -> Result
     Ok(saved)
 }
 
+#[cfg(desktop)]
 #[derive(Serialize, Default)]
 pub(crate) struct Inbox {
     reviews: Vec<Review>,
@@ -40,6 +42,7 @@ pub(crate) struct Inbox {
 
 /// Pick up anything dropped in the inbox folder (by Claude, `--import`, or by hand). While the
 /// library can't be changed (damaged or newer), the files stay where they are.
+#[cfg(desktop)]
 #[tauri::command]
 pub(crate) async fn take_inbox(state: tauri::State<'_, Shared>) -> Result<Inbox, String> {
     // Locked (damaged or newer library): leave the files where they are until the problem is gone (D-06).
@@ -92,7 +95,11 @@ pub(crate) async fn take_inbox(state: tauri::State<'_, Shared>) -> Result<Inbox,
 
 #[tauri::command]
 pub(crate) fn rules_overview(state: tauri::State<Shared>, test: bool) -> RulesOverview {
-    rules_overview_in(&state, test, inbox::inbox_dir().display().to_string())
+    #[cfg(desktop)]
+    let dir = inbox::inbox_dir().display().to_string();
+    #[cfg(not(desktop))]
+    let dir = String::new();
+    rules_overview_in(&state, test, dir)
 }
 
 /// Load rules-update.json from the sync folder, if one is set.

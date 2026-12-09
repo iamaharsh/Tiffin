@@ -6,8 +6,8 @@ edition = "2021"
 
 [lib]
 name = "recipe_box_desktop"
-# shortcut: rlib only, since the Windows GNU linker can't export more than 65,535 symbols from the debug cdylib; add "staticlib" and "cdylib" back when the iOS/Android milestone starts.
-crate-type = ["rlib"]
+# shortcut: cdylib added for Android; the Windows GNU linker can't export more than 65,535 symbols from the debug cdylib, so build desktop with the MSVC toolchain (the default here).
+crate-type = ["staticlib", "cdylib", "rlib"]
 
 [build-dependencies]
 tauri-build = { version = "2.7.4", features = [] }
@@ -16,18 +16,22 @@ tauri-build = { version = "2.7.4", features = [] }
 serde = { version = "1.0", features = ["derive"] }
 tauri = { version = "2.12.5", features = [] }
 # All recipe logic, storage and nutrition come from the recipe_box crate in app/.
-recipe_box = { path = "../../app" }
+recipe_box = { path = "../../app", default-features = false }
 # the commands shared with the web version; `tauri` makes each one a Tauri command too
 tiffin-commands = { path = "../commands", features = ["tauri"] }
-tauri-plugin-single-instance = "2"
 # tauri::generate_context! emits serde_json for the plugins config (updater); tests also use it
 serde_json = "1"
 
 [profile.dev.package."*"]
 opt-level = 2
 
+# shortcut: Android gets no `native` (native-tls needs OpenSSL there), so no online food lookups on the phone until a rustls path is added.
+[target.'cfg(not(target_os = "android"))'.dependencies]
+recipe_box = { path = "../../app", features = ["native"] }
+
 [target."cfg(windows)".dependencies]
 window-vibrancy = "0.8"
 
 [target.'cfg(any(target_os = "macos", windows, target_os = "linux"))'.dependencies]
 tauri-plugin-updater = "2.14"
+tauri-plugin-single-instance = "2"
