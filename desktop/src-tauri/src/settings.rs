@@ -173,11 +173,14 @@ pub(crate) struct Guess {
     missing: Vec<&'static str>,
     /// Sentences to check against the pack before saving (a misread-looking value, a weight worked out from ml).
     check: Vec<&'static str>,
+    /// Calories, protein, fat and carbs all read, and the calories fit them; if not, a slower reader is worth trying.
+    complete: bool,
 }
 
 impl From<labels::LabelGuess> for Guess {
     fn from(g: labels::LabelGuess) -> Self {
-        Guess { food: g.food, source: g.source, missing: g.missing, check: g.check }
+        let complete = labels::is_complete(&g);
+        Guess { food: g.food, source: g.source, missing: g.missing, check: g.check, complete }
     }
 }
 
@@ -196,9 +199,27 @@ pub(crate) fn label_text(texts: Vec<String>, name: String) -> Result<Guess, Stri
 }
 
 /// A photo of the Nutrition Facts panel (raw bytes, `name` header) → label numbers, read
-/// offline with Windows' own text recognition.
+/// offline with Windows' own text recognition. Fast: the careful reader is a separate call.
 #[tauri::command]
 pub(crate) async fn label_photo(request: tauri::ipc::Request<'_>) -> Result<Guess, String> {
+    read_photo(&request, |tmp| labels::from_photo(tmp)).await
+}
+
+/// Is the slower, more accurate reader installed (its folder is inside the data folder; nothing is bundled)?
+#[tauri::command]
+pub(crate) fn label_reader_ready(state: tauri::State<Shared>) -> bool {
+    labels::reader_ready(&state.lock().unwrap().store.dir.join("reader"))
+}
+
+/// The same photo read by a small local vision model: about 5 to 10 s, for when the fast reading left something out.
+#[tauri::command]
+pub(crate) async fn label_photo_careful(state: tauri::State<'_, Shared>, request: tauri::ipc::Request<'_>) -> Result<Guess, String> {
+    let dir = state.lock().unwrap().store.dir.join("reader");
+    read_photo(&request, move |tmp| labels::from_photo_careful(tmp, &dir)).await
+}
+
+/// Raw photo bytes from a request → temp file → `read` on a worker thread → the label numbers.
+async fn read_photo(request: &tauri::ipc::Request<'_>, read: impl FnOnce(&Path) -> Result<labels::LabelGuess, String> + Send + 'static) -> Result<Guess, String> {
     let tauri::ipc::InvokeBody::Raw(bytes) = request.body() else {
         return Err("No picture was sent.".into());
     };
@@ -207,7 +228,7 @@ pub(crate) async fn label_photo(request: tauri::ipc::Request<'_>) -> Result<Gues
     std::fs::write(&tmp, bytes).map_err(|e| e.to_string())?;
     let res = tauri::async_runtime::spawn_blocking({
         let tmp = tmp.clone();
-        move || labels::from_photo(&tmp)
+        move || read(&tmp)
     })
     .await
     .map_err(|e| e.to_string())?;

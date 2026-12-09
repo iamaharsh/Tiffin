@@ -270,6 +270,8 @@ pub fn run() {
             settings::open_folder,
             settings::label_lookup,
             settings::label_photo,
+            settings::label_reader_ready,
+            settings::label_photo_careful,
             settings::label_text,
             settings::self_tests,
             ]);

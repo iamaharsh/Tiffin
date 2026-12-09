@@ -107,8 +107,8 @@
 
   /** Fill the form from a product link, a barcode or a label photo. */
   /** `byLookup`: the numbers came from a barcode or link, so the food's barcode becomes that one (or none); a label photo keeps it */
-  async function fill(job: () => Promise<api.LabelGuess>, byLookup = false) {
-    labelNote = { text: 'Looking it up…', warn: false };
+  async function fill(job: () => Promise<api.LabelGuess>, byLookup = false, note = 'Looking it up…'): Promise<api.LabelGuess | null> {
+    labelNote = { text: note, warn: false };
     busy = true;
     try {
       const g = await job();
@@ -125,6 +125,7 @@
       if (g.food.serving_g <= 0) text += ' Type in the serving’s weight in grams.';
       for (const c of g.check) text += ` ${c}`;
       labelNote = { text, warn: g.missing.length > 0 || g.food.serving_g <= 0 || g.check.length > 0 };
+      return g;
     } catch (e) {
       if (String(e) === api.NEEDS_EMAIL) {
         labelNote = null; // nothing was sent
@@ -133,11 +134,19 @@
     } finally {
       busy = false;
     }
+    return null;
   }
+  const complete = (g: api.LabelGuess | null) => !!g && g.complete !== false;
   async function labelPhoto(e: Event) {
     const file = (e.currentTarget as HTMLInputElement).files?.[0];
     (e.currentTarget as HTMLInputElement).value = '';
-    if (file) await fill(() => api.labelPhoto(file));
+    if (!file) return;
+    const quick = await fill(() => api.labelPhoto(file));
+    // the quick reading is on screen already; if it left something out, a slower reader (if installed) tries again and replaces it only if better
+    if (complete(quick) || !(await api.labelReaderReady())) return;
+    const careful = await fill(() => api.labelPhotoCareful(file), false, 'Reading more carefully…');
+    // the careful reader failed or found less: put the quick reading back
+    if (quick && (!careful || careful.missing.length > quick.missing.length)) await fill(() => Promise.resolve(quick));
   }
 
   /** aria attributes for the box the crate named */

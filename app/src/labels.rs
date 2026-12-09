@@ -642,6 +642,75 @@ fn ocr_png(png: &std::path::Path) -> Result<String, String> {
     Ok(String::from_utf8_lossy(&out.stdout).to_string())
 }
 
+/// The four numbers the diary needs are all there and the calories fit them (4 / 4 / 9 kcal per gram, within 10% or 8 kcal).
+/// Anything less and a slower reader is worth a try.
+pub fn is_complete(g: &LabelGuess) -> bool {
+    let n = &g.food.per_serving;
+    let (Some(k), Some(p), Some(f), Some(c)) = (n.calories, n.protein_g, n.fat_g, n.carbs_g) else { return false };
+    (4.0 * p + 4.0 * c + 9.0 * f - k).abs() <= (0.1 * k).max(8.0)
+}
+
+/// The careful reader's folder inside the data folder: a llama.cpp build (`llama-mtmd-cli`) next to the two PaddleOCR-VL files.
+/// Nothing is bundled or downloaded; it exists only if the person put it there.
+pub const READER_MODEL: &str = "PaddleOCR-VL-1.6-GGUF.gguf";
+pub const READER_PROJECTOR: &str = "PaddleOCR-VL-1.6-GGUF-mmproj.gguf";
+const READER_EXE: &str = if cfg!(windows) { "llama-mtmd-cli.exe" } else { "llama-mtmd-cli" };
+
+pub fn reader_ready(dir: &std::path::Path) -> bool {
+    [READER_EXE, READER_MODEL, READER_PROJECTOR].iter().all(|f| dir.join(f).is_file())
+}
+
+/// Slower second reading of a label photo by a small local vision model, run as a separate program with no network.
+/// The picture is shrunk to 768 px (smaller than that loses digits, bigger only costs time).
+#[cfg(feature = "native")]
+pub fn from_photo_careful(path: &std::path::Path, dir: &std::path::Path) -> Result<LabelGuess, String> {
+    const GIVE_UP: std::time::Duration = std::time::Duration::from_secs(120);
+    if !reader_ready(dir) {
+        return Err("The careful reader isn't installed.".into());
+    }
+    let img = open_upright(path)?;
+    let img = img.resize(768, 768, image::imageops::FilterType::Lanczos3);
+    let stamp = crate::importer::unique_stamp();
+    let (pic, out) = (std::env::temp_dir().join(format!("recipebox-reader-{stamp}.jpg")), std::env::temp_dir().join(format!("recipebox-reader-{stamp}.txt")));
+    let run = || -> Result<String, String> {
+        img.to_rgb8().save(&pic).map_err(|e| e.to_string())?;
+        let mut cmd = std::process::Command::new(dir.join(READER_EXE));
+        cmd.current_dir(dir)
+            .args(["-m", READER_MODEL, "--mmproj", READER_PROJECTOR, "--jinja", "--temp", "0", "-n", "700", "-p", "OCR:", "--image"])
+            .arg(&pic)
+            .stdout(std::fs::File::create(&out).map_err(|e| e.to_string())?)
+            .stderr(std::process::Stdio::null());
+        #[cfg(windows)]
+        {
+            use std::os::windows::process::CommandExt;
+            cmd.creation_flags(0x0800_0000);
+        }
+        let mut child = cmd.spawn().map_err(|e| format!("Couldn't start the careful reader: {e}"))?;
+        let started = std::time::Instant::now();
+        loop {
+            match child.try_wait().map_err(|e| e.to_string())? {
+                Some(s) if s.success() => break,
+                Some(_) => return Err("The careful reader stopped before it finished.".into()),
+                None if started.elapsed() > GIVE_UP => {
+                    let _ = child.kill();
+                    return Err("The careful reader took too long.".into());
+                }
+                None => std::thread::sleep(std::time::Duration::from_millis(100)),
+            }
+        }
+        std::fs::read_to_string(&out).map_err(|e| e.to_string())
+    };
+    let text = run();
+    let _ = (std::fs::remove_file(&pic), std::fs::remove_file(&out));
+    from_texts(&[text?], &path.file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_default())
+}
+
+/// The phone and browser builds have no careful reader (yet).
+#[cfg(not(feature = "native"))]
+pub fn from_photo_careful(_path: &std::path::Path, _dir: &std::path::Path) -> Result<LabelGuess, String> {
+    Err("The careful reader isn't available here.".into())
+}
+
 /// Photo of a nutrition label → numbers.
 pub fn from_photo(path: &std::path::Path) -> Result<LabelGuess, String> {
     let name = path.file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_default();
@@ -1241,5 +1310,42 @@ Protein 25g";
         assert_eq!(g.source, "Open Food Facts, barcode 4006381333931");
         assert!((g.food.per_serving.calories.unwrap() - 100.3).abs() < 0.01);
         assert!((g.food.per_serving.protein_g.unwrap() - 17.0).abs() < 0.01);
+    }
+    fn guess(kcal: Option<f32>, p: Option<f32>, f: Option<f32>, c: Option<f32>) -> LabelGuess {
+        let per_serving = Nutrients { calories: kcal, protein_g: p, fat_g: f, carbs_g: c, ..Default::default() };
+        LabelGuess { food: MyFood { per_serving, ..Default::default() }, source: String::new(), missing: vec![], check: vec![] }
+    }
+
+    #[test]
+    fn a_reading_is_complete_only_if_the_four_numbers_are_there_and_fit() {
+        assert!(is_complete(&guess(Some(240.0), Some(3.0), Some(12.0), Some(31.0))));
+        assert!(is_complete(&guess(Some(0.0), Some(0.0), Some(0.0), Some(0.0))));
+        // fat missing (a real miss on a chips bag), and a protein misread as 2.0 instead of 0.2 on a 35 kcal jar
+        assert!(!is_complete(&guess(Some(240.0), Some(3.0), None, Some(31.0))));
+        assert!(!is_complete(&guess(Some(35.0), Some(2.0), Some(3.5), Some(1.0))));
+        assert!(is_complete(&guess(Some(35.0), Some(0.2), Some(3.5), Some(1.0))));
+    }
+
+    #[test]
+    fn the_careful_reader_needs_all_three_files() {
+        let dir = std::env::temp_dir().join(format!("rb-reader-{}", crate::importer::unique_stamp()));
+        std::fs::create_dir_all(&dir).unwrap();
+        assert!(!reader_ready(&dir));
+        for f in [READER_EXE, READER_MODEL, READER_PROJECTOR] {
+            std::fs::write(dir.join(f), b"x").unwrap();
+        }
+        assert!(reader_ready(&dir));
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    /// Needs the reader files in LABEL_READER_DIR and a photo in LABEL_PHOTO; run by hand: `cargo test --features native careful -- --ignored`.
+    #[cfg(feature = "native")]
+    #[test]
+    #[ignore]
+    fn careful_reader_reads_a_real_photo() {
+        let dir = std::path::PathBuf::from(std::env::var("LABEL_READER_DIR").unwrap());
+        let g = from_photo_careful(std::path::Path::new(&std::env::var("LABEL_PHOTO").unwrap()), &dir).unwrap();
+        println!("{:?}", g.food.per_serving);
+        assert!(is_complete(&g));
     }
 }

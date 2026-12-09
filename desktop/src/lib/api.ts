@@ -181,7 +181,7 @@ export const myFoods = () => invoke<MyFood[]>('my_foods');
 export const saveMyFood = (food: MyFood) => invoke<void>('save_my_food', { food });
 export const deleteMyFood = (id: number) => invoke<void>('delete_my_food', { id });
 /** What a product link, barcode or label photo filled in. */
-export type LabelGuess = { food: MyFood; source: string; missing: string[]; check: string[] };
+export type LabelGuess = { food: MyFood; source: string; missing: string[]; check: string[]; complete?: boolean };
 export const labelLookup = (input: string) => invoke<LabelGuess>('label_lookup', { input });
 /** The error a barcode lookup rejects with when no contact email is saved (mirrors `foods::off::NEEDS_EMAIL`). */
 export const NEEDS_EMAIL = 'needs_email';
@@ -192,6 +192,11 @@ export const labelPhoto = async (file: File) =>
   hasPhoneOcr()
     ? invoke<LabelGuess>('label_text', { texts: await photoTexts(file), name: file.name.replace(/[^\w .-]/g, '').slice(0, 60) || 'label' })
     : invoke<LabelGuess>('label_photo', new Uint8Array(await file.arrayBuffer()), { headers: { name: file.name.replace(/[^\w .-]/g, '').slice(0, 60) || 'label' } });
+/** Is the slower, more accurate label reader installed? Desktop only; false anywhere else. */
+export const labelReaderReady = () => (noDesktop || hasPhoneOcr() ? Promise.resolve(false) : invoke<boolean>('label_reader_ready').catch(() => false));
+/** The same photo read by a small local vision model: slower (about 5 to 10 s), for when the fast reading left something out. */
+export const labelPhotoCareful = async (file: File) =>
+  invoke<LabelGuess>('label_photo_careful', new Uint8Array(await file.arrayBuffer()), { headers: { name: file.name.replace(/[^\w .-]/g, '').slice(0, 60) || 'label' } });
 export type Check = { group: string; name: string; passed: boolean; detail: string };
 export const selfTests = () => invoke<Check[]>('self_tests');
 export const mergeDuplicates = () => invoke<string>('merge_duplicates');
