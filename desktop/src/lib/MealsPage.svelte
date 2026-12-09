@@ -522,5 +522,12 @@
     .picker { display: none; }
     .cal { padding: 0 14px 20px; }
     .week { grid-template-columns: minmax(0, 1fr); }
+    /* the title gets its own row width and the view switch drops under it, so neither is cut off */
+    .nav { flex: 1 1 100%; }
+    h1 { font-size: 22px; }
+    /* one day per row, so a meal is a compact row with a small photo, not a full-width picture */
+    .week .meal.big { flex-direction: row; align-items: center; gap: 10px; padding: 6px 10px 6px 6px; }
+    .week .thumb { width: 48px; height: 48px; aspect-ratio: auto; border-radius: 8px; }
+    .week .mname { font-size: 14px; padding: 0; }
   }
 </style>

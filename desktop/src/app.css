@@ -245,5 +245,8 @@ button {
 /* Touch screens: fingertip-sized controls, and 16px text in fields so the phone doesn't zoom in on focus. */
 @media (pointer: coarse) {
   .btn { min-height: 44px; }
+  /* icon-only buttons (the "more" dots, previous/next arrows): a 44px target, and bolder dots so they can be seen */
+  button.icon, button.arrow { min-width: 44px; min-height: 44px; }
+  button.icon svg { stroke-width: 2.6; }
   input:not([type='checkbox'], [type='radio'], [type='range']), select, textarea { min-height: 44px; font-size: 16px; }
 }
