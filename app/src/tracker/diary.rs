@@ -268,7 +268,7 @@ pub fn delete(j: &mut Journal, day: &str, uid: &str, now: u64) -> Result<(String
     Ok((before.name.clone(), DiaryUndo { day: d.as_str().into(), before: vec![before], ..Default::default() }))
 }
 
-/// Put back what `u` replaced and remove what it added. A restored entry gets a new `modified`, so a later sync merge sees it as the newest.
+/// Put back what `u` replaced and delete what it added (the soft way, so a sync merge doesn't bring it back). A restored entry gets a new `modified`, so a later sync merge sees it as the newest.
 pub fn undo(j: &mut Journal, u: &DiaryUndo, now: u64) -> Result<(), String> {
     let d = Day::parse(&u.day)?;
     let month = j.month_mut(d.month())?;
@@ -279,7 +279,7 @@ pub fn undo(j: &mut Journal, u: &DiaryUndo, now: u64) -> Result<(), String> {
             None => month.entries.push(back),
         }
     }
-    month.entries.retain(|e| !u.added.contains(&e.uid));
+    month.entries.iter_mut().filter(|e| u.added.contains(&e.uid)).for_each(|e| (e.deleted_at, e.modified) = (Some(now), now));
     // exercise and body ride in the same step and the same month write, so one undo covers them all
     for b in &u.before_exercise {
         let back = ExerciseEntry { modified: now, ..b.clone() };
@@ -288,7 +288,7 @@ pub fn undo(j: &mut Journal, u: &DiaryUndo, now: u64) -> Result<(), String> {
             None => month.exercise.push(back),
         }
     }
-    month.exercise.retain(|e| !u.added_exercise.contains(&e.uid));
+    month.exercise.iter_mut().filter(|e| u.added_exercise.contains(&e.uid)).for_each(|e| (e.deleted_at, e.modified) = (Some(now), now));
     for b in &u.before_body {
         let back = BodyEntry { modified: now, ..b.clone() };
         match month.body.iter_mut().find(|e| e.uid == back.uid) {
@@ -296,7 +296,7 @@ pub fn undo(j: &mut Journal, u: &DiaryUndo, now: u64) -> Result<(), String> {
             None => month.body.push(back),
         }
     }
-    month.body.retain(|e| !u.added_body.contains(&e.uid));
+    month.body.iter_mut().filter(|e| u.added_body.contains(&e.uid)).for_each(|e| (e.deleted_at, e.modified) = (Some(now), now));
     Ok(())
 }
 
@@ -1087,8 +1087,9 @@ mod tests {
         let a = log(&mut j, "2026-03-10", MealType::Lunch, &f, 100.0, "g");
         let b = log(&mut j, "2026-03-10", MealType::Dinner, &f, 100.0, "g");
         undo(&mut j, &DiaryUndo { day: "2026-03-10".into(), added: vec![a, b], ..Default::default() }, 9).unwrap();
-        let left: Vec<&str> = j.month("2026-03").unwrap().entries.iter().map(|e| e.uid.as_str()).collect();
+        let left: Vec<&str> = j.month("2026-03").unwrap().entries.iter().filter(|e| e.deleted_at.is_none()).map(|e| e.uid.as_str()).collect();
         assert_eq!(left, [keep.as_str()]);
+        assert_eq!(j.month("2026-03").unwrap().entries.len(), 3, "the undone ones stay as deletions, so sync can't bring them back");
         let _ = fs::remove_dir_all(&d);
     }
 
@@ -1701,7 +1702,7 @@ mod tests {
             ..Default::default()
         };
         undo(&mut j, &u, 55).unwrap();
-        let body: Vec<(String, f64, u64)> = j.month("2026-11").unwrap().body.iter().map(|b| (b.uid.clone(), b.value, b.modified)).collect();
+        let body: Vec<(String, f64, u64)> = j.month("2026-11").unwrap().body.iter().filter(|b| b.deleted_at.is_none()).map(|b| (b.uid.clone(), b.value, b.modified)).collect();
         assert_eq!(body, [("b1".to_string(), 79.0, 55), ("b3".to_string(), 82.0, 55)], "b1 put back, b3 put back (it had been deleted away), b2 removed");
         let ex = live_exercise(&mut j, "2026-11-15");
         assert_eq!((ex.len(), ex[0].uid.as_str(), ex[0].minutes, ex[0].modified), (1, "x1", 20.0, 55));

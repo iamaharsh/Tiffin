@@ -259,6 +259,88 @@ impl Default for Profile {
     }
 }
 
+// ---------------- merging two copies of the journal (sync) ----------------
+
+/// A record's last change: an edit or a deletion, whichever is later.
+fn stamp(modified: u64, deleted_at: Option<u64>) -> u64 {
+    modified.max(deleted_at.unwrap_or(0))
+}
+
+/// Merge records by uid, never dropping one: a record only we have stays, one only they have is added, and for a
+/// record both have the later change wins (a deletion is a change, kept as `deleted_at`). A tie keeps the one whose
+/// JSON sorts first, so two devices merging each other's file end up identical.
+fn merge_records<T: Clone + Serialize>(mine: &mut Vec<T>, theirs: &[T], uid: impl Fn(&T) -> &str, at: impl Fn(&T) -> u64) -> usize {
+    let mut changed = 0;
+    for t in theirs {
+        match mine.iter().position(|m| uid(m) == uid(t)) {
+            None => {
+                mine.push(t.clone());
+                changed += 1;
+            }
+            Some(i) => {
+                let wins = at(t) > at(&mine[i]) || (at(t) == at(&mine[i]) && serde_json::to_string(t).ok() < serde_json::to_string(&mine[i]).ok());
+                if wins && serde_json::to_string(t).ok() != serde_json::to_string(&mine[i]).ok() {
+                    mine[i] = t.clone();
+                    changed += 1;
+                }
+            }
+        }
+    }
+    changed
+}
+
+/// Merge another copy of the same month into this one. Nothing is lost: entries are unioned by uid, the later change
+/// to an entry wins, and days marked complete are unioned. There is one live body measurement per (day, measure), so
+/// when two devices each logged one, the later stays and the other is deleted the soft way. Returns how many records
+/// changed here.
+pub fn merge_month(mine: &mut JournalMonth, theirs: &JournalMonth) -> usize {
+    let mut n = merge_records(&mut mine.entries, &theirs.entries, |e| &e.uid, |e| stamp(e.modified, e.deleted_at));
+    n += merge_records(&mut mine.exercise, &theirs.exercise, |e| &e.uid, |e| stamp(e.modified, e.deleted_at));
+    n += merge_records(&mut mine.body, &theirs.body, |e| &e.uid, |e| stamp(e.modified, e.deleted_at));
+    for d in &theirs.complete {
+        n += mine.complete.insert(d.clone()) as usize;
+    }
+    // the winner is the later (then the greater uid), the same on both devices; the loser is deleted at the winner's time
+    let live: Vec<(String, String, u64, String)> = mine.body.iter().filter(|e| e.deleted_at.is_none()).map(|e| (e.day.clone(), e.measure.clone(), e.modified, e.uid.clone())).collect();
+    for (day, measure, at, uid) in &live {
+        let beaten = live.iter().find(|(d, m, a, u)| d == day && m == measure && (a, u) > (at, uid));
+        if let Some((_, _, win_at, _)) = beaten {
+            if let Some(e) = mine.body.iter_mut().find(|e| e.uid == *uid) {
+                e.deleted_at = Some(*win_at);
+                e.modified = *win_at;
+                n += 1;
+            }
+        }
+    }
+    mine.format = mine.format.max(theirs.format);
+    n
+}
+
+/// Merge another copy of the profile. The body details, goal, targets and units are one person's settings with no
+/// edit time, so ours stay (a first sync onto an empty profile takes theirs); the custom activities and measures are
+/// unioned by uid, so a record logged against one never loses its name.
+pub fn merge_profile(mine: &mut Profile, theirs: &Profile) -> usize {
+    if *mine == Profile::default() && *theirs != Profile::default() {
+        *mine = theirs.clone();
+        return 1;
+    }
+    let mut n = 0;
+    for a in &theirs.activities {
+        if !mine.activities.iter().any(|m| m.uid == a.uid) {
+            mine.activities.push(a.clone());
+            n += 1;
+        }
+    }
+    for c in &theirs.measures {
+        if !mine.measures.iter().any(|m| m.uid == c.uid) {
+            mine.measures.push(c.clone());
+            n += 1;
+        }
+    }
+    mine.format = mine.format.max(theirs.format);
+    n
+}
+
 /// The journal folder inside a data folder.
 pub fn journal_dir(data_dir: &Path) -> PathBuf {
     data_dir.join("journal")
@@ -698,6 +780,40 @@ pub fn delete_all(dir: &Path, backup_dirs: &[PathBuf]) -> Result<String, String>
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn merging_months_keeps_everything_and_both_sides_agree() {
+        let e = |uid: &str, modified: u64, deleted: Option<u64>| DiaryEntry { uid: uid.into(), day: "2026-11-02".into(), modified, deleted_at: deleted, name: format!("{uid}@{modified}"), ..Default::default() };
+        let b = |uid: &str, at: u64, v: f64| BodyEntry { uid: uid.into(), day: "2026-11-02".into(), measure: "weight".into(), modified: at, value: v, ..Default::default() };
+        let mut a = JournalMonth { month: "2026-11".into(), entries: vec![e("only-a", 5, None), e("both", 5, None), e("gone", 5, None)], body: vec![b("w1", 5, 80.0)], ..Default::default() };
+        a.complete.insert("2026-11-01".into());
+        let mut t = JournalMonth { month: "2026-11".into(), entries: vec![e("only-t", 6, None), e("both", 9, None), e("gone", 7, Some(7))], body: vec![b("w2", 8, 79.0)], ..Default::default() };
+        t.complete.insert("2026-11-02".into());
+        let (mut a2, mut t2) = (a.clone(), t.clone());
+        merge_month(&mut a2, &t);
+        merge_month(&mut t2, &a);
+        let find = |m: &JournalMonth, u: &str| m.entries.iter().find(|x| x.uid == u).cloned().unwrap();
+        assert_eq!(a2.entries.len(), 4, "nothing is lost");
+        assert_eq!(find(&a2, "both").modified, 9, "the later edit wins");
+        assert!(find(&a2, "gone").deleted_at.is_some(), "a deletion travels");
+        assert_eq!(a2.complete.len(), 2);
+        let live: Vec<&str> = a2.body.iter().filter(|x| x.deleted_at.is_none()).map(|x| x.uid.as_str()).collect();
+        assert_eq!(live, ["w2"], "one live body measurement per day and measure");
+        let sorted = |m: &JournalMonth| { let mut v = m.entries.clone(); v.sort_by(|x, y| x.uid.cmp(&y.uid)); let mut w = m.body.clone(); w.sort_by(|x, y| x.uid.cmp(&y.uid)); (v, w, m.complete.clone()) };
+        assert_eq!(sorted(&a2), sorted(&t2), "both devices end up the same");
+        assert_eq!(merge_month(&mut a2, &t), 0, "merging again changes nothing");
+    }
+
+    #[test]
+    fn merging_profiles_keeps_ours_and_unions_custom_lists() {
+        let mut a = Profile { height_cm: Some(170.0), activities: vec![CustomActivity { uid: "x".into(), ..Default::default() }], ..Default::default() };
+        let t = Profile { height_cm: Some(180.0), activities: vec![CustomActivity { uid: "y".into(), ..Default::default() }], ..Default::default() };
+        merge_profile(&mut a, &t);
+        assert_eq!((a.height_cm, a.activities.len()), (Some(170.0), 2));
+        let mut empty = Profile::default();
+        merge_profile(&mut empty, &t);
+        assert_eq!(empty.height_cm, Some(180.0));
+    }
 
     fn tdir(name: &str) -> PathBuf {
         let d = crate::scratch_dir().join(format!("rb-journal-{}-{}", name, crate::test_pid()));

@@ -89,7 +89,8 @@ Phase 1 (the Android spike). Checked 2026-12-09: this PC has no Java, Android St
 
 - `merge_libraries` fixes, with tests in `storage.rs`: deleted pantry items, grocery lists, meals, menus and My Foods no longer return (tombstones keyed by name, recorded centrally in `mutate_keeping_undo`; Undo or re-adding drops the tombstone); pulled meals and menu entries are re-pointed at the right recipe by uid; a pulled item whose id is taken gets a new id, and a newer copy keeps our id.
 - Desktop never calls `sync_folder`, so nothing user-visible changes yet. Tombstones are plain `(key, time)` pairs in the existing field, so no format bump.
-- Still open: journal (diary) merge rule, the sync service itself (decision 2), and the owner's end-to-end encryption confirmation.
+- Journal merge rule (`journal::merge_month`, `merge_profile`): records join by uid and nothing is dropped; the later change wins (a delete counts as a change; ties break on content so both devices agree); complete days are unioned; two live body measurements for one day and measure resolve to the later one, the other soft-deleted; the profile keeps ours and unions custom activities and measures. Undo of an add is now a soft delete, so a sync can't bring it back.
+- Still open: wiring the journal merge into a sync (files in the shared folder or the service), the sync service itself (decision 2), and the owner's end-to-end encryption confirmation.
 
 ## Sources (checked 2026-12-09)
 
