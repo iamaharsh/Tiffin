@@ -100,6 +100,12 @@ Phase 1 (the Android spike). Checked 2026-12-09: this PC has no Java, Android St
 - Checked on the Android 37 emulator: the Diary offers the button, Android's permission screen lists both reads, and after Allow the line reads "no steps or activity recorded" (the emulator holds no data). Not checked: real step data, a phone below Android 14, the Play Console health-data declaration and privacy-page wording (needed before a store release).
 - Open: iOS HealthKit; the store declaration.
 
+## Phone UI follow-up (2026-12-09)
+
+- Checked on the emulator: Meal Plan (week, month), Pantry, Reports and Body (empty states only), the More drawer.
+- Fixed: the Meal Plan title was cut off by the Day/Week/Month switch (it now has its own row), and each week meal was a full-width picture (now a compact row with a 48px photo). Icon-only buttons ("more" dots, previous/next arrows) are 44px on touch screens, and the dots are bolder.
+- Not checked: the Reports and Body charts with real data (the emulator diary is empty), and a real phone or iPad.
+
 ## Sources (checked 2026-12-09)
 
 - https://v2.tauri.app/plugin/barcode-scanner/
