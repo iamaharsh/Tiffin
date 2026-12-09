@@ -341,6 +341,72 @@ pub fn merge_profile(mine: &mut Profile, theirs: &Profile) -> usize {
     n
 }
 
+/// Bring this journal and a shared journal folder (a `journal` folder inside a sync folder) in step: every month and the
+/// profile are merged both ways with [`merge_month`] and [`merge_profile`], and each side is written only when it changed.
+/// A file on either side that can't be read, is too new, or is locked is left exactly as it is and named in the result
+/// (the rest still sync). Err only when the journal can't be saved.
+pub fn sync_with_folder(j: &mut Journal, shared: &Path) -> Result<Vec<String>, String> {
+    fs::create_dir_all(shared).map_err(|e| format!("Can't use the sync folder: {e}"))?;
+    let mut keys: BTreeSet<String> = j.months_on_disk().into_iter().collect();
+    for f in fs::read_dir(shared).map_err(|e| e.to_string())?.flatten() {
+        let name = f.file_name().to_string_lossy().to_string();
+        if let Some(k) = name.strip_suffix(".json").filter(|k| is_month_key(k)) {
+            keys.insert(k.to_string());
+        }
+    }
+    let mut skipped = vec![];
+    for m in keys {
+        let path = shared.join(format!("{m}.json"));
+        let theirs = match read_file::<JournalMonth>(&path, JOURNAL_FORMAT) {
+            FileRead::Ok(t) => Some(t),
+            FileRead::Missing => None,
+            _ => {
+                skipped.push(m);
+                continue;
+            }
+        };
+        let Ok(mine) = j.month(&m).cloned() else {
+            skipped.push(m);
+            continue;
+        };
+        let mut merged = mine.clone();
+        if let Some(t) = &theirs {
+            merge_month(&mut merged, t);
+        }
+        merged.month = m.clone();
+        if merged != mine {
+            *j.month_mut(&m)? = merged.clone();
+        }
+        if theirs.as_ref() != Some(&merged) && !(merged.entries.is_empty() && merged.exercise.is_empty() && merged.body.is_empty() && merged.complete.is_empty()) {
+            let text = serde_json::to_string_pretty(&merged).map_err(|e| e.to_string())?;
+            storage::write_atomic(&path, text.as_bytes(), true)?;
+        }
+    }
+    let path = shared.join("profile.json");
+    let theirs = match read_file::<Profile>(&path, PROFILE_FORMAT) {
+        FileRead::Ok(t) => Ok(Some(t)),
+        FileRead::Missing => Ok(None),
+        _ => Err(()),
+    };
+    match (theirs, j.profile().cloned()) {
+        (Ok(theirs), Ok(mine)) => {
+            let mut merged = mine.clone();
+            if let Some(t) = &theirs {
+                merge_profile(&mut merged, t);
+            }
+            if merged != mine {
+                *j.profile_mut()? = merged.clone();
+            }
+            if theirs.as_ref() != Some(&merged) && merged != Profile::default() {
+                storage::write_atomic(&path, serde_json::to_string_pretty(&merged).map_err(|e| e.to_string())?.as_bytes(), true)?;
+            }
+        }
+        _ => skipped.push("profile".into()),
+    }
+    j.save_dirty()?;
+    Ok(skipped)
+}
+
 /// The journal folder inside a data folder.
 pub fn journal_dir(data_dir: &Path) -> PathBuf {
     data_dir.join("journal")
@@ -813,6 +879,36 @@ mod tests {
         let mut empty = Profile::default();
         merge_profile(&mut empty, &t);
         assert_eq!(empty.height_cm, Some(180.0));
+    }
+
+    #[test]
+    fn syncing_with_a_folder_merges_both_ways_and_leaves_bad_files_alone() {
+        let (a_dir, b_dir, shared) = (tdir("sync-a"), tdir("sync-b"), tdir("sync-shared"));
+        let e = |uid: &str| DiaryEntry { uid: uid.into(), day: "2026-11-02".into(), modified: 5, name: uid.into(), ..Default::default() };
+        let (mut a, mut b) = (Journal::open(a_dir.clone()), Journal::open(b_dir.clone()));
+        a.month_mut("2026-11").unwrap().entries.push(e("from-a"));
+        a.save_dirty().unwrap();
+        b.month_mut("2026-11").unwrap().entries.push(e("from-b"));
+        b.month_mut("2026-10").unwrap().entries.push(e("oct-b"));
+        b.save_dirty().unwrap();
+        assert!(sync_with_folder(&mut a, &shared).unwrap().is_empty());
+        assert!(sync_with_folder(&mut b, &shared).unwrap().is_empty());
+        assert!(sync_with_folder(&mut a, &shared).unwrap().is_empty());
+        for j in [&mut a, &mut b] {
+            assert_eq!(j.month("2026-11").unwrap().entries.len(), 2);
+            assert_eq!(j.month("2026-10").unwrap().entries.len(), 1);
+        }
+        // a damaged shared file is never overwritten, and the other months still sync
+        fs::write(shared.join("2026-10.json"), b"{ not json").unwrap();
+        b.month_mut("2026-11").unwrap().entries.push(e("later"));
+        b.save_dirty().unwrap();
+        assert_eq!(sync_with_folder(&mut b, &shared).unwrap(), ["2026-10"]);
+        assert_eq!(fs::read(shared.join("2026-10.json")).unwrap(), b"{ not json");
+        assert_eq!(sync_with_folder(&mut a, &shared).unwrap(), ["2026-10"]);
+        assert_eq!(a.month("2026-11").unwrap().entries.len(), 3);
+        for d in [a_dir, b_dir, shared] {
+            let _ = fs::remove_dir_all(&d);
+        }
     }
 
     fn tdir(name: &str) -> PathBuf {
