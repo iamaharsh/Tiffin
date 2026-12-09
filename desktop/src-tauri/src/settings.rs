@@ -188,6 +188,13 @@ pub(crate) async fn label_lookup(state: tauri::State<'_, Shared>, input: String)
     tauri::async_runtime::spawn_blocking(move || labels::lookup(input.trim(), &email).map(Guess::from)).await.map_err(|e| e.to_string())?
 }
 
+/// Text the phone's recognizer read from a label photo (one reading per way up) → label numbers.
+#[tauri::command]
+pub(crate) fn label_text(texts: Vec<String>, name: String) -> Result<Guess, String> {
+    let name: String = name.chars().filter(|c| c.is_alphanumeric() || " .-_".contains(*c)).take(60).collect();
+    labels::from_texts(&texts, &name).map(Guess::from)
+}
+
 /// A photo of the Nutrition Facts panel (raw bytes, `name` header) → label numbers, read
 /// offline with Windows' own text recognition.
 #[tauri::command]

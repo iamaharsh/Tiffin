@@ -82,7 +82,8 @@ Phase 1 (the Android spike). Checked 2026-12-09: this PC has no Java, Android St
 
 - No plugin was needed for barcodes. The existing live-camera dialog (`getUserMedia` plus the Rust decoder) runs in the Android web view once `CAMERA` is declared; Android shows its own permission prompt. Not yet tried with a real barcode, only the emulator's virtual scene.
 - Online lookups: `recipe_box` has a `rustls` feature (ureq's built-in rustls with bundled roots) that Android uses instead of `native`. Proven with a live HTTPS page import. The Open Food Facts lookup itself was not run, because it asks for a contact email first.
-- Still open: label photo to nutrition on the phone (ML Kit on Android, Vision on iOS, as small custom plugins), with the manual form as the fallback it already has; real barcode and label photos from the owner as test data.
+- Label photo to nutrition works on Android (2026-12-09). ML Kit (bundled Latin model, offline) reads the text through a small Kotlin bridge (`TiffinOcr.kt`, exposed to the page with `onWebViewCreate`, not a full Tauri plugin); the crate parses it with the same `parse_label_text` as a Windows photo (`labels::from_texts`, tried upright and turned round). Checked on the emulator with a rendered US label: all eight values matched. Real photos of real packs are still needed. iOS needs its own bridge (Apple Vision).
+- Still open: the Open Food Facts barcode lookup needs the owner's contact email in Settings before it will run, so it has not been exercised on the phone.
 
 ## Sources (checked 2026-12-09)
 

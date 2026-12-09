@@ -270,6 +270,7 @@ pub fn run() {
             settings::open_folder,
             settings::label_lookup,
             settings::label_photo,
+            settings::label_text,
             settings::self_tests,
             ]);
             move |invoke: Invoke| if tiffin_commands::NAMES.contains(&invoke.message.command()) { shared(invoke) } else { local(invoke) }

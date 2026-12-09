@@ -1,6 +1,9 @@
+import { hasPhoneOcr, photoTexts } from './phoneOcr';
 import { invoke, isWeb, isMobile, photoUrl, loadPhotoUrl, storageStatus, requestPersistentStorage, subscribeInstall, triggerInstall, type StorageStatus, type InstallOutcome } from './transport';
 /** true where the desktop-only features (inbox, updater, shared-folder sync, Explorer) don't exist: the web build and the phone */
 export const noDesktop = isWeb || isMobile;
+/** true where a label photo can be read: Windows' text recognition on the desktop, ML Kit on the phone */
+export const canReadLabels = !noDesktop || hasPhoneOcr();
 export { isWeb, isMobile, storageStatus, requestPersistentStorage, subscribeInstall, triggerInstall, type StorageStatus, type InstallOutcome };
 
 export type Category = { path: string; name: string; depth: number; label: number | null; count: number };
@@ -186,7 +189,9 @@ export const NEEDS_EMAIL = 'needs_email';
 export const setOffEmail = (email: string) => invoke<void>('set_off_email', { email });
 /** Sends the photo as raw bytes; read offline with Windows' text recognition. */
 export const labelPhoto = async (file: File) =>
-  invoke<LabelGuess>('label_photo', new Uint8Array(await file.arrayBuffer()), { headers: { name: file.name.replace(/[^\w .-]/g, '').slice(0, 60) || 'label' } });
+  hasPhoneOcr()
+    ? invoke<LabelGuess>('label_text', { texts: await photoTexts(file), name: file.name.replace(/[^\w .-]/g, '').slice(0, 60) || 'label' })
+    : invoke<LabelGuess>('label_photo', new Uint8Array(await file.arrayBuffer()), { headers: { name: file.name.replace(/[^\w .-]/g, '').slice(0, 60) || 'label' } });
 export type Check = { group: string; name: string; passed: boolean; detail: string };
 export const selfTests = () => invoke<Check[]>('self_tests');
 export const mergeDuplicates = () => invoke<string>('merge_duplicates');

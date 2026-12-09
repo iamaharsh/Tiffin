@@ -653,6 +653,16 @@ pub fn from_photo_bytes(bytes: &[u8], name: &str) -> Result<LabelGuess, String> 
     from_photo_image(&open_upright_bytes(bytes)?, name)
 }
 
+/// Text a phone read from a label photo (each try, one per way up) → numbers. The phone's own recognizer does the
+/// reading; this is the same parsing as a Windows photo.
+pub fn from_texts(texts: &[String], name: &str) -> Result<LabelGuess, String> {
+    let mut g = texts.iter().find_map(|t| parse_label_text(t)).ok_or_else(|| {
+        "Couldn't find the nutrition numbers in that photo. Try a sharper, straight-on photo of just the Nutrition Facts panel.".to_string()
+    })?;
+    g.source = format!("Photo of the label ({})", name);
+    Ok(g)
+}
+
 fn from_photo_image(img: &image::DynamicImage, name: &str) -> Result<LabelGuess, String> {
     let mut g = read_either_way_up(img, ocr_image)?.ok_or_else(|| {
         "Couldn't find the nutrition numbers in that photo. Try a sharper, straight-on photo of just the Nutrition Facts panel.".to_string()
@@ -757,6 +767,15 @@ mod tests {
         assert_eq!(g.food.serving, "1 scoop");
         assert_eq!(g.food.serving_g, 31.0);
         assert!(g.missing.is_empty());
+    }
+
+    #[test]
+    fn phone_text_tries_each_reading_and_names_the_photo() {
+        let good = "Nutrition Facts\nServing size 1 bar (40g)\nCalories 150\nTotal Fat 5g\nTotal Carbohydrate 20g\nProtein 6g\nSodium 90mg".to_string();
+        let g = from_texts(&["xqz upside down".to_string(), good], "bar.jpg").unwrap();
+        assert_eq!(g.food.per_serving.calories, Some(150.0));
+        assert_eq!(g.source, "Photo of the label (bar.jpg)");
+        assert!(from_texts(&["nothing here".to_string()], "x").unwrap_err().starts_with("Couldn't find the nutrition numbers"));
     }
 
     #[test]
