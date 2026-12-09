@@ -221,6 +221,11 @@ impl Nutrients {
     /// Every value known and 0: where a total starts.
     pub const ZERO: Nutrients = Nutrients { calories: Some(0.0), protein_g: Some(0.0), fat_g: Some(0.0), carbs_g: Some(0.0), fiber_g: Some(0.0), sugar_g: Some(0.0), sodium_mg: Some(0.0) };
 
+    /// True when no value is known.
+    pub fn is_blank(&self) -> bool {
+        [self.calories, self.protein_g, self.fat_g, self.carbs_g, self.fiber_g, self.sugar_g, self.sodium_mg].iter().all(Option::is_none)
+    }
+
     /// Every known value times `k`; unknown stays unknown.
     pub fn scaled(&self, k: f32) -> Nutrients {
         let s = |v: Option<f32>| v.map(|v| v * k);

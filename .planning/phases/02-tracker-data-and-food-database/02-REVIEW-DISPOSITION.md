@@ -34,8 +34,8 @@ IDs below are from the new `02-REVIEW.md` and are prefixed `08-` so they do not 
 | Finding | Severity | Disposition | Where |
 |---------|----------|-------------|-------|
 | 08-WR-01 My Food with no serving weight counted as a known zero | Warning | fixed 2026-11-26 (the line gets no weight, so it is skipped, never counted as 0) | 580ea3c |
-| 08-WR-02 all-blank nutrition form saved as all-unknown hand-typed value; exports an empty tracker row | Warning | open | |
-| 08-WR-03 page-imported nutrition is per serving but stored as the recipe total (pre-existing) | Warning | open | |
+| 08-WR-02 all-blank nutrition form saved as all-unknown hand-typed value; exports an empty tracker row | Warning | fixed 2026-12-09 (a blank form returns the recipe to its calculated estimate; test a_blank_nutrition_form_goes_back_to_the_estimate) | |
+| 08-WR-03 page-imported nutrition is per serving but stored as the recipe total (pre-existing) | Warning | fixed (found already fixed 2026-12-09) | 0164c3f |
 | 08-IN-01 second snapshot on first start overwrites the upgrade snapshot (same-second name) | Info | open | |
 | 08-IN-02 in_estimator does not require calories | Info | open (same as IN-02 above) | |
 | 08-IN-03 page values: thousands separators, no upper bound | Info | open | |
