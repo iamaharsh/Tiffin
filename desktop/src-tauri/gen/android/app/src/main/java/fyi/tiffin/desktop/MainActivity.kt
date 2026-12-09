@@ -20,6 +20,10 @@ class MainActivity : TauriActivity() {
   }
 
   override fun onCreate(savedInstanceState: Bundle?) {
+    // The shared Rust code finds its data folder through these (as on Linux). A phone has no home folder, so without
+    // them it would try to write to "/" and nothing would be saved. Set before the native side starts.
+    android.system.Os.setenv("XDG_DATA_HOME", filesDir.absolutePath, true)
+    android.system.Os.setenv("HOME", filesDir.absolutePath, true)
     enableEdgeToEdge()
     super.onCreate(savedInstanceState)
     // The web view reports no safe-area insets, so the activity pads for the status bar, the gesture bar and

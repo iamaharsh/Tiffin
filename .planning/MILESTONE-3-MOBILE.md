@@ -106,6 +106,12 @@ Phase 1 (the Android spike). Checked 2026-12-09: this PC has no Java, Android St
 - Fixed: the Meal Plan title was cut off by the Day/Week/Month switch (it now has its own row), and each week meal was a full-width picture (now a compact row with a 48px photo). Icon-only buttons ("more" dots, previous/next arrows) are 44px on touch screens, and the dots are bolder.
 - Not checked: the Reports and Body charts with real data (the emulator diary is empty), and a real phone or iPad.
 
+## Phone data folder fix (2026-12-09)
+
+- **Bug found while seeding the emulator:** on Android the data folder resolved to `./RecipeBox` relative to `/`, which an app cannot write, so nothing the app changed was saved on the phone (Phase 1's "reads and writes a library" check had not exercised a save). `MainActivity` now sets `XDG_DATA_HOME` and `HOME` to the app's private files folder before the native code starts, so the library, journal, history snapshots and backups live under `files/RecipeBox` (and `files/Documents` for backups).
+- Checked: `library.json` and a history snapshot now appear there. With about 40 days of seeded diary, exercise and weight entries, the Reports donut and nutrient table and the Body trend chart and table all fit the phone.
+- Not checked: that a change made in the app survives a force-stop (the files exist, but I did not log and reopen); backups from Settings on the phone (they land in the app's private folder, so the owner cannot reach them without a share or export step, which is still to design); a real phone.
+
 ## Sources (checked 2026-12-09)
 
 - https://v2.tauri.app/plugin/barcode-scanner/
