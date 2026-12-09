@@ -369,4 +369,13 @@
     .fields { grid-template-columns: 1fr 1fr; }
     .fields .wide { grid-column: 1 / -1; }
   }
+  /* phone: the title row wraps, and Fix All Formatting shrinks to its icon */
+  @media (max-width: 720px) {
+    .bar { height: auto; min-height: 56px; flex-wrap: wrap; margin: 0 -16px; padding: 8px 16px; row-gap: 4px; }
+    .title { flex: 1 1 100%; min-width: 0; }
+    .origin { overflow-wrap: anywhere; }
+    .bar .btn { white-space: nowrap; }
+    .bar .btn.ghost { padding: 0 8px; font-size: 0; gap: 0; }
+    .bar .btn.ghost :global(svg) { font-size: 14px; }
+  }
 </style>

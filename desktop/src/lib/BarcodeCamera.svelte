@@ -95,7 +95,8 @@
     };
 
     const onVisibility = () => {
-      if (document.hidden && !closed) {
+      // not while the camera is still starting: Android's permission prompt hides the page for a moment
+      if (document.hidden && !closed && phase !== 'starting') {
         stopAll();
         closed = true;
         onclose();

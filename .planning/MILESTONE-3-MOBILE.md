@@ -70,6 +70,20 @@ Phase 1 (the Android spike). Checked 2026-12-09: this PC has no Java, Android St
 - Not yet checked: saving a change on the phone, the crate tests on Android, a real phone.
 - The Windows GNU-linker note on `cdylib` was not tested; the default MSVC desktop `cargo check` passes.
 
+## Phase 2 result (2026-12-09): phone UI done, checked on the emulator
+
+- Bottom tabs (Home, Diary, Recipes, Groceries, More) with the old sidebar as a drawer; side panes stack; two-column recipe grid; dialogs are near-full-width sheets; 44px controls on touch screens; the tab bar hides while typing.
+- The Android activity pads for the status bar, gesture bar and keyboard (the web view reports no safe-area insets). Dark mode follows the phone.
+- The back gesture closes the drawer, Cook mode, an open recipe, and the editor (which still asks before discarding edits). Dialogs ignore it.
+- `api.noDesktop` (web or phone) hides the inbox, shared-folder sync, updater and Windows wording; the phone is updated by its store.
+- Not checked: a real phone or iPad, the Reports and Body charts, Pantry, the Meal Plan calendar, icon-only buttons under 44px.
+
+## Phase 3 result (2026-12-09): live barcode scanning works; label OCR not started
+
+- No plugin was needed for barcodes. The existing live-camera dialog (`getUserMedia` plus the Rust decoder) runs in the Android web view once `CAMERA` is declared; Android shows its own permission prompt. Not yet tried with a real barcode, only the emulator's virtual scene.
+- Online lookups: `recipe_box` has a `rustls` feature (ureq's built-in rustls with bundled roots) that Android uses instead of `native`. Proven with a live HTTPS page import. The Open Food Facts lookup itself was not run, because it asks for a contact email first.
+- Still open: label photo to nutrition on the phone (ML Kit on Android, Vision on iOS, as small custom plugins), with the manual form as the fallback it already has; real barcode and label photos from the owner as test data.
+
 ## Sources (checked 2026-12-09)
 
 - https://v2.tauri.app/plugin/barcode-scanner/

@@ -24,6 +24,8 @@ rxing = { version = "0.9", default-features = false, features = ["image", "encod
 default = ["native"]
 # the desktop build: HTTPS through the system TLS stack, Windows text recognition, the inbox and the desktop shortcut
 native = ["dep:native-tls", "ureq/native-tls"]
+# HTTPS through rustls with bundled root certificates, for Android (native-tls would need OpenSSL there)
+rustls = ["ureq/tls"]
 
 [dev-dependencies]
 # the barcode writer, only to draw test barcodes

@@ -42,7 +42,7 @@
   let ov: Overview | null = $state(null);
   let section: Section = $state('home');
   /** which Settings tab opens (another page can ask for one) */
-  let settingsTab: 'sync' | 'backup' | 'history' | 'trackers' | 'online' | 'claude' | 'appearance' | 'about' = $state(api.isWeb ? 'backup' : 'sync');
+  let settingsTab: 'sync' | 'backup' | 'history' | 'trackers' | 'online' | 'claude' | 'appearance' | 'about' = $state(api.noDesktop ? 'backup' : 'sync');
   let backupBanner: { refreshStatus: () => Promise<void> } | undefined = $state();
   let view = $state('all');
   let search = $state('');
@@ -636,7 +636,7 @@
   {@const c = confirmDelete}
   <Dialog title="Delete Forever?" onclose={() => (confirmDelete = null)}>
     <p style="margin:0;color:var(--ink)">Delete {c.what} for good?</p>
-    <p class="fine">{api.isWeb ? '' : 'They’ll be removed from every synced device. '}If you change your mind, Version History in Settings can still roll back.</p>
+    <p class="fine">{api.noDesktop ? '' : 'They’ll be removed from every synced device. '}If you change your mind, Version History in Settings can still roll back.</p>
     {#snippet actions()}
       <button class="btn" onclick={() => (confirmDelete = null)}>Cancel</button>
       <button class="btn danger" onclick={() => deleteForever(c.ids)}>Delete Forever</button>

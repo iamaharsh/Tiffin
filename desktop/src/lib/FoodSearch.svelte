@@ -119,7 +119,7 @@
   let barcodeFile: HTMLInputElement | undefined = $state();
   let scanning = $state(false);
   let cameraOpen = $state(false);
-  const canCamera = api.isWeb && typeof navigator !== 'undefined' && typeof navigator.mediaDevices?.getUserMedia === 'function';
+  const canCamera = api.noDesktop && typeof navigator !== 'undefined' && typeof navigator.mediaDevices?.getUserMedia === 'function';
 
   /** Apply a barcode read from a photo or the camera: search locally, and look up online if not saved yet. */
   async function applyScannedCode(read: string) {
@@ -150,7 +150,7 @@
           await search('');
         }
         status = {
-          text: api.isWeb
+          text: api.noDesktop
             ? 'No barcode found in that photo. Type the number printed under the bars, or add the food by hand.'
             : 'No barcode found in that photo. Type the number printed under the bars, or add the food from a photo of its label.',
           warn: true,
@@ -199,7 +199,7 @@
       case 'limited': return { text: `Open Food Facts asked us to slow down. Online search will be ready in ${r.retry_in} s.`, warn: true };
       case 'bad_barcode': return { text: `The barcode ${text.trim()} doesn’t add up, so nothing was sent. Check the digits against the pack.`, warn: true };
       case 'no_product': return {
-        text: api.isWeb
+        text: api.noDesktop
           ? `Open Food Facts doesn’t list barcode ${text.trim()}. Add the food by hand.`
           : `Open Food Facts doesn’t list barcode ${text.trim()}. Add the food from a photo of its label.`,
         warn: true,
@@ -382,25 +382,25 @@
       {#if trimmed && barcode && !code}
         <div class="empty">
           <h2>Barcode {trimmed} doesn’t add up</h2>
-          <p>Check the digits against the pack, or add the food {api.isWeb ? 'by hand' : 'from a photo of its label'}.</p>
-          {#if onadd}<button type="button" class="add ghost" onclick={() => onadd()}>{api.isWeb ? 'Add a Food' : 'Add a Food from Its Label'}</button>{/if}
+          <p>Check the digits against the pack, or add the food {api.noDesktop ? 'by hand' : 'from a photo of its label'}.</p>
+          {#if onadd}<button type="button" class="add ghost" onclick={() => onadd()}>{api.noDesktop ? 'Add a Food' : 'Add a Food from Its Label'}</button>{/if}
         </div>
       {:else if trimmed && barcode}
         <div class="empty">
           <h2>No saved product with barcode {trimmed}</h2>
-          <p>Press Search Online to look it up on Open Food Facts, or add the food {api.isWeb ? 'by hand' : 'from a photo of its label'}.</p>
-          {#if onadd}<button type="button" class="add ghost" onclick={() => onadd(undefined, code ?? undefined)}>{api.isWeb ? 'Add a Food' : 'Add a Food from Its Label'}</button>{/if}
+          <p>Press Search Online to look it up on Open Food Facts, or add the food {api.noDesktop ? 'by hand' : 'from a photo of its label'}.</p>
+          {#if onadd}<button type="button" class="add ghost" onclick={() => onadd(undefined, code ?? undefined)}>{api.noDesktop ? 'Add a Food' : 'Add a Food from Its Label'}</button>{/if}
         </div>
       {:else if trimmed}
         <div class="empty">
           <h2>No foods match “{trimmed}”</h2>
-          <p>Check the spelling, try a shorter word, or press Search Online for packaged foods. Still nothing? Scan its barcode, or add it yourself {api.isWeb ? 'by hand' : 'from its label or by hand'}.</p>
+          <p>Check the spelling, try a shorter word, or press Search Online for packaged foods. Still nothing? Scan its barcode, or add it yourself {api.noDesktop ? 'by hand' : 'from its label or by hand'}.</p>
           {#if onadd}<button type="button" class="add ghost" onclick={() => onadd(trimmed)}>Add “{trimmed}” as a Food</button>{/if}
         </div>
       {:else}
         <div class="empty">
           <h2>Look up any food</h2>
-          <p>Search about 18,000 foods stored {api.isWeb ? 'in this browser' : 'on this device'}, or add one {api.isWeb ? 'by hand' : 'from its label'}. Nothing is sent anywhere until you press Search Online.</p>
+          <p>Search about 18,000 foods stored {api.isWeb ? 'in this browser' : 'on this device'}, or add one {api.noDesktop ? 'by hand' : 'from its label'}. Nothing is sent anywhere until you press Search Online.</p>
           {#if onadd}<button type="button" class="add primary" onclick={() => onadd()}>Add a Food</button>{/if}
         </div>
       {/if}

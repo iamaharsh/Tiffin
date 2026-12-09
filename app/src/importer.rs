@@ -254,7 +254,9 @@ fn host_port(url: &str) -> Result<(String, u16), String> {
 pub(crate) fn secure_agent() -> Result<ureq::AgentBuilder, String> {
     #[cfg(feature = "native")]
     return native_tls::TlsConnector::new().map(|tls| ureq::AgentBuilder::new().tls_connector(std::sync::Arc::new(tls))).map_err(|e| e.to_string());
-    #[cfg(not(feature = "native"))]
+    #[cfg(all(feature = "rustls", not(feature = "native")))]
+    return Ok(ureq::AgentBuilder::new());
+    #[cfg(not(any(feature = "native", feature = "rustls")))]
     Err("This build can't open secure connections.".into())
 }
 
