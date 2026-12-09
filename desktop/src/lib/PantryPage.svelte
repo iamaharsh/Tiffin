@@ -18,7 +18,7 @@
   /** one line per item: dates and tags hidden (remembered on this computer) */
   let compact = $state(remembered('pantry-compact') === '1');
   let quick = $state('');
-  holdsUnsaved(() => quick.trim() !== '');
+  holdsUnsaved(() => quick.trim() !== '' || edit !== null);
   let quickBox: HTMLInputElement;
   let menu: { x: number; y: number; items: MenuItem[] } | null = $state(null);
   let edit: PantryEdit | null = $state(null);

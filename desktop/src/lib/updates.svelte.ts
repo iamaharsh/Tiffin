@@ -55,7 +55,13 @@ export async function checkForUpdate(manual: boolean) {
 
 /** Snapshot first, then install; Rust refuses while a page holds unsaved input. On Windows the app exits when the installer starts. */
 export async function installUpdate() {
-  if (api.isWeb || update.unsaved || update.status === 'installing') return;
+  if (api.isWeb || update.status === 'installing') return;
+  if (update.unsaved) {
+    // the same sentence Rust gives, so "Try again" says why it waits instead of doing nothing
+    update.reason = 'an edit is still open, so nothing was changed';
+    update.status = 'failed';
+    return;
+  }
   update.status = 'installing';
   try {
     await api.installUpdate();
