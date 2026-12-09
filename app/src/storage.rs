@@ -59,6 +59,11 @@ pub const MOVED_FOLDERS: [(&str, &str, &str); 3] = [
     ("Inbox", "Recipe Box Inbox", "Tiffin Inbox"),
 ];
 
+/// Rows of [`MOVED_FOLDERS`], so no caller counts positions.
+pub const BACKUPS: usize = 0;
+pub const TRACKER_EXPORTS: usize = 1;
+pub const INBOX: usize = 2;
+
 /// The folder to use now: the old one while it still holds anything, else the new one.
 /// It keeps no state, so a move that stopped half way resumes (or keeps working) after a crash.
 pub fn pick_folder(docs: &Path, old: &str, new: &str) -> PathBuf {
@@ -76,7 +81,7 @@ pub fn backups_dir(data: &Path) -> PathBuf {
     if data != data_dir() {
         return data.join("Backups");
     }
-    pick_folder(&documents_dir(), MOVED_FOLDERS[0].1, MOVED_FOLDERS[0].2)
+    pick_folder(&documents_dir(), MOVED_FOLDERS[BACKUPS].1, MOVED_FOLDERS[BACKUPS].2)
 }
 
 /// Shown when a Documents folder could not be moved to its Tiffin name; nothing was deleted.
@@ -908,7 +913,7 @@ pub fn parse_backup(t: &str) -> Result<BackupFile, String> {
 /// The backups folder under both names (backups made before the rename still count while the old folder exists), then the extra folders.
 pub fn backup_dirs(data: &Path, extra: &[PathBuf]) -> Vec<PathBuf> {
     let docs = documents_dir();
-    let mut dirs = if data != data_dir() { vec![backups_dir(data)] } else { vec![docs.join(MOVED_FOLDERS[0].2), docs.join(MOVED_FOLDERS[0].1)] };
+    let mut dirs = if data != data_dir() { vec![backups_dir(data)] } else { vec![docs.join(MOVED_FOLDERS[BACKUPS].2), docs.join(MOVED_FOLDERS[BACKUPS].1)] };
     for d in extra {
         if !dirs.contains(d) {
             dirs.push(d.clone());
@@ -1170,6 +1175,13 @@ mod tests {
     fn put_file(p: &Path, bytes: &[u8]) {
         fs::create_dir_all(p.parent().unwrap()).unwrap();
         fs::write(p, bytes).unwrap();
+    }
+
+    #[test]
+    fn moved_folder_names_point_at_their_rows() {
+        assert_eq!(MOVED_FOLDERS[BACKUPS].0, "Backups");
+        assert_eq!(MOVED_FOLDERS[TRACKER_EXPORTS].0, "Tracker Exports");
+        assert_eq!(MOVED_FOLDERS[INBOX].0, "Inbox");
     }
 
     #[test]

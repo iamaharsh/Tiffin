@@ -36,7 +36,7 @@ IDs below are from the new `02-REVIEW.md` and are prefixed `08-` so they do not 
 | 08-WR-01 My Food with no serving weight counted as a known zero | Warning | fixed 2026-11-26 (the line gets no weight, so it is skipped, never counted as 0) | 580ea3c |
 | 08-WR-02 all-blank nutrition form saved as all-unknown hand-typed value; exports an empty tracker row | Warning | fixed 2026-12-09 (a blank form returns the recipe to its calculated estimate; test a_blank_nutrition_form_goes_back_to_the_estimate) | |
 | 08-WR-03 page-imported nutrition is per serving but stored as the recipe total (pre-existing) | Warning | fixed (found already fixed 2026-12-09) | 0164c3f |
-| 08-IN-01 second snapshot on first start overwrites the upgrade snapshot (same-second name) | Info | open | |
+| 08-IN-01 second snapshot on first start overwrites the upgrade snapshot (same-second name) | Info | fixed (found already fixed 2026-12-09; same_second_snapshots_never_overwrite) | |
 | 08-IN-02 in_estimator does not require calories | Info | open (same as IN-02 above) | |
 | 08-IN-03 page values: thousands separators, no upper bound | Info | open | |
 
@@ -51,7 +51,7 @@ Scope: 36 Phase 2 source files changed by 02.1 that no earlier review covered. c
 | WR-02 half-failed inbox move imports files from both folders | Warning | fixed 2026-12-09 (an old-inbox file identical to one already in the new inbox or its Imported folder is left alone; test a_half_moved_inbox_imports_each_file_once) | |
 | WR-03 barcode lookup follows redirects with the contact email in the User-Agent | Warning | fixed 2026-11-23 (the lookup uses `importer::secure_agent()`, which sets `redirects(0)`) | e8f4307 |
 | IN-01 update gate misses some drafts; "Try again" inert while one is open | Info | partly fixed 2026-12-09 (an open Pantry edit now holds the update, and an install blocked by an open edit says so instead of doing nothing; Meals, Menus, Grocery dialogs and running timers are still not counted) | |
-| IN-02 MOVED_FOLDERS read by position in three modules | Info | open | |
+| IN-02 MOVED_FOLDERS read by position in three modules | Info | fixed 2026-12-09 (BACKUPS, TRACKER_EXPORTS, INBOX constants; a test pins each to its row) | |
 | IN-03 dead update settings and UPDATE_REMIND_DAYS | Info | open | |
 | IN-04 redundant old.exists() in take_waiting | Info | open | |
 | IN-05 contact email stored in library.json travels with backups and sync | Info | open | |

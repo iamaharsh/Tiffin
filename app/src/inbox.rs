@@ -16,12 +16,12 @@ use std::path::{Path, PathBuf};
 
 /// Always the new folder: the README and `--import` go here.
 pub fn inbox_dir() -> PathBuf {
-    crate::storage::documents_dir().join(crate::storage::MOVED_FOLDERS[2].2)
+    crate::storage::documents_dir().join(crate::storage::MOVED_FOLDERS[crate::storage::INBOX].2)
 }
 
 /// The folder from before the rename; an old copy of the Claude skill may still drop files there.
 pub fn old_inbox_dir() -> PathBuf {
-    crate::storage::documents_dir().join(crate::storage::MOVED_FOLDERS[2].1)
+    crate::storage::documents_dir().join(crate::storage::MOVED_FOLDERS[crate::storage::INBOX].1)
 }
 
 /// Waiting items from the inbox and, while it exists, the old inbox.
