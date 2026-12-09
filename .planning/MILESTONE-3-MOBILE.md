@@ -85,6 +85,12 @@ Phase 1 (the Android spike). Checked 2026-12-09: this PC has no Java, Android St
 - Label photo to nutrition works on Android (2026-12-09). ML Kit (bundled Latin model, offline) reads the text through a small Kotlin bridge (`TiffinOcr.kt`, exposed to the page with `onWebViewCreate`, not a full Tauri plugin); the crate parses it with the same `parse_label_text` as a Windows photo (`labels::from_texts`, tried upright and turned round). Checked on the emulator with a rendered US label: all eight values matched. Real photos of real packs are still needed. iOS needs its own bridge (Apple Vision).
 - Still open: the Open Food Facts barcode lookup needs the owner's contact email in Settings before it will run, so it has not been exercised on the phone.
 
+## Phase 4 progress (2026-12-09): merge bugs fixed; no sync service yet
+
+- `merge_libraries` fixes, with tests in `storage.rs`: deleted pantry items, grocery lists, meals, menus and My Foods no longer return (tombstones keyed by name, recorded centrally in `mutate_keeping_undo`; Undo or re-adding drops the tombstone); pulled meals and menu entries are re-pointed at the right recipe by uid; a pulled item whose id is taken gets a new id, and a newer copy keeps our id.
+- Desktop never calls `sync_folder`, so nothing user-visible changes yet. Tombstones are plain `(key, time)` pairs in the existing field, so no format bump.
+- Still open: journal (diary) merge rule, the sync service itself (decision 2), and the owner's end-to-end encryption confirmation.
+
 ## Sources (checked 2026-12-09)
 
 - https://v2.tauri.app/plugin/barcode-scanner/

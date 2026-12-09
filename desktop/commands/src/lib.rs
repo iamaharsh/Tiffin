@@ -130,7 +130,9 @@ pub fn mutate_keeping_undo<T>(state: &Shared, f: impl FnOnce(&mut AppState) -> R
     let mut guard = state.lock().unwrap();
     let st = &mut *guard;
     st.store.check_unlocked()?;
+    let kept = st.lib.item_keys();
     let out = f(st)?;
+    st.lib.track_removals(&kept); // a removed pantry item, list, meal, menu or My Food leaves a tombstone, so sync doesn't bring it back
     st.store.save(&st.lib)?;
     Ok(out)
 }

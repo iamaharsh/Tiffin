@@ -595,6 +595,21 @@ impl Library {
         id
     }
 
+    /// Sync identity of every pantry item, grocery list, meal, menu and My Food (they have no uid). A
+    /// removed one is recorded as a tombstone under the same key, so a sync doesn't bring it back.
+    pub fn item_keys(&self) -> std::collections::HashSet<String> {
+        let k = self.pantry.iter().map(pantry_key).chain(self.grocery_lists.iter().map(list_key)).chain(self.meals.iter().map(meal_key));
+        k.chain(self.menus.iter().map(menu_key)).chain(self.my_foods.iter().map(food_key)).collect()
+    }
+
+    /// Call after a change with the keys from before it: what vanished gets a tombstone, what came back (Undo, re-added) loses it.
+    pub fn track_removals(&mut self, before: &std::collections::HashSet<String>) {
+        let now = self.item_keys();
+        self.tombstones.retain(|(u, _)| !now.contains(u));
+        let t = now_secs();
+        self.tombstones.extend(before.difference(&now).map(|k| (k.clone(), t)));
+    }
+
     pub fn new_uid(&mut self) -> String {
         let id = self.new_id();
         format!("{:x}-{:x}-{}", now_secs(), id, self.settings.device_name.len())
@@ -894,6 +909,22 @@ pub fn recipe_label(colors: &[(String, u8)], categories: &[String]) -> (String, 
         }
         None => ("Uncategorized".into(), None),
     }
+}
+
+pub fn pantry_key(p: &PantryItem) -> String {
+    format!("pantry:{}", p.name.to_lowercase())
+}
+pub fn list_key(g: &GroceryList) -> String {
+    format!("list:{}", g.name)
+}
+pub fn meal_key(m: &Meal) -> String {
+    format!("meal:{}:{}:{}", m.day, m.kind as u8, m.name)
+}
+pub fn menu_key(m: &Menu) -> String {
+    format!("menu:{}", m.name)
+}
+pub fn food_key(f: &MyFood) -> String {
+    format!("food:{}", f.name.to_lowercase())
 }
 
 #[cfg(test)]

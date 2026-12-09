@@ -4,7 +4,7 @@
 //! reinstalls never touch it. Every save is atomic (write temp file, then rename) and a snapshot
 //! is taken before risky operations and at most every SNAPSHOT_MIN_GAP seconds.
 
-use crate::model::{now_secs, Library, Recipe, APP_VERSION, LIBRARY_FORMAT};
+use crate::model::{food_key, list_key, meal_key, menu_key, now_secs, pantry_key, Library, Meal, Recipe, APP_VERSION, LIBRARY_FORMAT};
 use serde::{Deserialize, Serialize};
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -975,18 +975,38 @@ pub struct SyncReport {
     pub message: String,
 }
 
-fn merge_by<T: Clone, K: PartialEq>(mine: &mut Vec<T>, theirs: &[T], key: impl Fn(&T) -> K, modified: impl Fn(&T) -> u64) -> usize {
+/// Merge a list that has no uid. Items match by `key` (the same string a tombstone uses); a tombstone at or after an
+/// item's last edit removes it. A pulled item gets a fresh id when its id is already taken here, and a newer copy
+/// keeps the id we have, so ids stay unique and a command that deletes by id never hits the wrong item.
+fn merge_by<T: Clone>(
+    mine: &mut Vec<T>,
+    theirs: &[T],
+    next: &mut u64,
+    tomb: &[(String, u64)],
+    key: impl Fn(&T) -> String,
+    modified: impl Fn(&T) -> u64,
+    id: impl Fn(&mut T) -> &mut u64,
+) -> usize {
+    let dead = |t: &T| tomb.iter().any(|(k, ts)| *k == key(t) && *ts >= modified(t));
     let mut pulled = 0;
-    for t in theirs {
-        match mine.iter_mut().find(|m| key(m) == key(t)) {
-            Some(m) => {
-                if modified(t) > modified(m) {
-                    *m = t.clone();
+    mine.retain(|m| !dead(m));
+    for t in theirs.iter().filter(|t| !dead(t)) {
+        match mine.iter().position(|m| key(m) == key(t)) {
+            Some(i) => {
+                if modified(t) > modified(&mine[i]) {
+                    let keep = *id(&mut mine[i]);
+                    mine[i] = t.clone();
+                    *id(&mut mine[i]) = keep;
                     pulled += 1;
                 }
             }
             None => {
-                mine.push(t.clone());
+                let mut n = t.clone();
+                if mine.iter_mut().any(|m| *id(m) == *id(&mut n)) {
+                    *id(&mut n) = *next;
+                    *next += 1;
+                }
+                mine.push(n);
                 pulled += 1;
             }
         }
@@ -1001,8 +1021,9 @@ pub fn merge_libraries(mine: &mut Library, theirs: &Library) -> SyncReport {
     let mut rep = SyncReport::default();
     // tombstones
     for (uid, t) in &theirs.tombstones {
-        if !mine.tombstones.iter().any(|(u, _)| u == uid) {
-            mine.tombstones.push((uid.clone(), *t));
+        match mine.tombstones.iter_mut().find(|(u, _)| u == uid) {
+            Some(m) => m.1 = m.1.max(*t),
+            None => mine.tombstones.push((uid.clone(), *t)),
         }
     }
     let before = mine.recipes.len();
@@ -1045,12 +1066,19 @@ pub fn merge_libraries(mine: &mut Library, theirs: &Library) -> SyncReport {
             mine.categories.push(c.clone());
         }
     }
-    // Other lists merge by id (ids are allocated per library; collisions are rare and the newer wins).
-    rep.pulled += merge_by(&mut mine.pantry, &theirs.pantry, |p| p.name.to_lowercase(), |p| p.modified);
-    rep.pulled += merge_by(&mut mine.grocery_lists, &theirs.grocery_lists, |g| g.name.clone(), |g| g.modified);
-    rep.pulled += merge_by(&mut mine.meals, &theirs.meals, |m| (m.day, m.kind as u8, m.name.clone()), |m| m.modified);
-    rep.pulled += merge_by(&mut mine.menus, &theirs.menus, |m| m.name.clone(), |m| m.modified);
-    rep.pulled += merge_by(&mut mine.my_foods, &theirs.my_foods, |f| f.name.to_lowercase(), |f| f.modified);
+    // Their meals and menus name recipes by their own ids: point them at the same recipe here (by uid), or at none.
+    let remap = |id: Option<u64>| id.and_then(|i| theirs.recipes.iter().find(|r| r.id == i)).and_then(|t| mine.recipes.iter().find(|m| m.uid == t.uid)).map(|m| m.id);
+    let meals: Vec<_> = theirs.meals.iter().map(|m| Meal { recipe_id: remap(m.recipe_id), ..m.clone() }).collect();
+    let mut menus = theirs.menus.clone();
+    menus.iter_mut().flat_map(|m| m.entries.iter_mut()).for_each(|e| e.recipe_id = remap(e.recipe_id));
+    // Other lists match by name (day and kind for meals); a deletion travels as a tombstone under the same key.
+    let next = &mut next;
+    rep.pulled += merge_by(&mut mine.pantry, &theirs.pantry, next, &tomb, pantry_key, |p| p.modified, |p| &mut p.id);
+    rep.pulled += merge_by(&mut mine.grocery_lists, &theirs.grocery_lists, next, &tomb, list_key, |g| g.modified, |g| &mut g.id);
+    rep.pulled += merge_by(&mut mine.meals, &meals, next, &tomb, meal_key, |m| m.modified, |m| &mut m.id);
+    rep.pulled += merge_by(&mut mine.menus, &menus, next, &tomb, menu_key, |m| m.modified, |m| &mut m.id);
+    rep.pulled += merge_by(&mut mine.my_foods, &theirs.my_foods, next, &tomb, food_key, |f| f.modified, |f| &mut f.id);
+    mine.next_id = mine.next_id.max(*next);
     rep.pushed = mine.recipes.iter().filter(|m| !theirs.recipes.iter().any(|t| t.uid == m.uid && t.modified >= m.modified)).count();
     rep
 }
@@ -1170,6 +1198,60 @@ mod tests {
         assert!(!list_backups(&data_dir(), &[dir.clone()]).is_empty());
         assert!(parse_backup("{}").is_err() && parse_backup(&fs::read_to_string(&a).unwrap()).unwrap().journal.is_none());
         let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn deleted_pantry_items_and_meals_stay_deleted_and_meals_keep_their_recipe() {
+        use crate::model::{MealType, PantryItem};
+        // two devices that start from the same library
+        let mut a = Library::default();
+        a.pantry.push(PantryItem { id: 1, name: "Rice".into(), modified: 10, ..Default::default() });
+        a.meals.push(Meal { id: 1, day: 5, kind: MealType::Dinner, name: "Soup".into(), modified: 10, ..Default::default() });
+        a.next_id = 10;
+        let mut b = a.clone();
+        // device A deletes both (the way mutate records it); device B has since added a recipe and a meal for it
+        let kept = a.item_keys();
+        a.pantry.clear();
+        a.meals.clear();
+        a.track_removals(&kept);
+        assert_eq!(a.tombstones.len(), 2);
+        b.next_id = 40;
+        let id = b.add_recipe(Recipe { name: "Dal".into(), uid: "dal".into(), modified: 20, ..Default::default() });
+        b.meals.push(Meal { id: 1, day: 6, kind: MealType::Lunch, recipe_id: Some(id), name: "Dal".into(), modified: 20, ..Default::default() });
+        a.add_recipe(Recipe { name: "Other".into(), uid: "other".into(), modified: 20, ..Default::default() }); // takes the id B's Dal has
+        merge_libraries(&mut a, &b);
+        assert!(a.pantry.is_empty(), "the deleted pantry item came back");
+        assert!(!a.meals.iter().any(|m| m.name == "Soup"), "the deleted meal came back");
+        let dal = a.recipes.iter().find(|r| r.uid == "dal").unwrap().id;
+        let meal = a.meals.iter().find(|m| m.name == "Dal").unwrap();
+        assert_eq!(meal.recipe_id, Some(dal), "the meal points at another recipe");
+        assert_eq!(a.meals.len(), 1);
+        // the other device learns the deletions, and an item added again afterwards survives
+        merge_libraries(&mut b, &a);
+        assert!(b.pantry.is_empty() && !b.meals.iter().any(|m| m.name == "Soup"));
+        let kept = a.item_keys();
+        a.pantry.push(PantryItem { id: 50, name: "rice".into(), modified: now_secs() + 5, ..Default::default() });
+        a.track_removals(&kept);
+        assert_eq!(a.tombstones.len(), 1, "re-adding drops the tombstone");
+        merge_libraries(&mut b, &a);
+        assert_eq!(b.pantry.len(), 1);
+    }
+
+    #[test]
+    fn pulled_items_never_share_an_id_with_ours() {
+        use crate::model::PantryItem;
+        let mut a = Library::default();
+        a.pantry.push(PantryItem { id: 3, name: "Salt".into(), modified: 1, ..Default::default() });
+        a.next_id = 4;
+        let mut b = Library::default();
+        b.pantry.push(PantryItem { id: 3, name: "Flour".into(), modified: 1, ..Default::default() });
+        b.next_id = 4;
+        merge_libraries(&mut a, &b);
+        let mut ids: Vec<u64> = a.pantry.iter().map(|p| p.id).collect();
+        ids.sort();
+        ids.dedup();
+        assert_eq!(ids.len(), 2);
+        assert!(a.next_id > *ids.last().unwrap());
     }
 
     fn put_file(p: &Path, bytes: &[u8]) {
