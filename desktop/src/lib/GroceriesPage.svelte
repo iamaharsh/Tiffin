@@ -450,7 +450,12 @@
   /* phone: the lists sit above the page instead of beside it */
   @media (max-width: 720px) {
     .groceries { flex-direction: column; }
-    .lists { position: static; width: auto; height: auto; max-height: 34dvh; border-right: 0; border-bottom: 1px solid var(--rule); }
+    /* stretch: the sidebar's flex-start would shrink the stacked pane to its content's width */
+    .lists { position: static; align-self: stretch; width: auto; height: auto; max-height: 34dvh; border-right: 0; border-bottom: 1px solid var(--rule); }
     .main { padding: 0 max(14px, env(safe-area-inset-right)) 32px max(14px, env(safe-area-inset-left)); }
+  }
+  /* a finger needs the same 44px target as the app's other controls (app.css) */
+  @media (pointer: coarse) {
+    .lrow { height: 44px; }
   }
 </style>
