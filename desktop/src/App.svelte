@@ -33,6 +33,7 @@
   import BackupBanner from './lib/BackupBanner.svelte';
   import { update, checkForUpdate, holdsUnsaved } from './lib/updates.svelte';
   import * as api from './lib/api';
+  import { copyRich, recipeText } from './lib/copy';
   import type { Card, Detail, Draft, Overview, Review, Section } from './lib/api';
 
   // Per-viewer conveniences only; the library itself lives in Rust.
@@ -201,6 +202,17 @@
     await refresh();
   }
 
+  /** A recipe as formatted text, at its saved servings and units (the open recipe's own Copy button copies it as shown). */
+  async function copyRecipe(id: number) {
+    try {
+      const t = recipeText(await api.recipe(id, 1, 'original'));
+      await copyRich(t.plain, t.html);
+      note('Copied the recipe');
+    } catch (e) {
+      fail(`Couldn't copy the recipe: ${String(e)}`);
+    }
+  }
+
   /** The right-click menu for a recipe (the classic app's, in its order). */
   function recipeMenu(c: Card, x: number, y: number) {
     const items: MenuItem[] = c.in_trash
@@ -213,6 +225,7 @@
           ...(open?.card.id === c.id ? [] : [{ label: 'Open', run: () => openById(c.id) }]),
           { label: 'Edit', icon: 'pencil', run: () => startEdit(c.id) },
           'sep',
+          { label: 'Copy Recipe', icon: 'copy', run: () => copyRecipe(c.id) },
           { label: 'Duplicate', icon: 'copy', run: () => act(api.duplicate(c.id), `Made a copy of “${c.name}”`) },
           'sep',
           { label: 'Add to Grocery List…', icon: 'cart', run: () => (groceryFor = { id: c.id, name: c.name }) },
@@ -598,6 +611,7 @@
               initial={open}
               onchanged={refresh}
               onerror={fail}
+              onnote={(m) => note(m)}
               onedit={() => startEdit(open!.card.id)}
               oncook={(d) => (cooking = d)}
               onmenu={(x, y) => recipeMenu(open!.card, x, y)}

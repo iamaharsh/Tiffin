@@ -6,6 +6,7 @@
   import Menu, { type MenuItem } from './Menu.svelte';
   import Dialog from './Dialog.svelte';
   import * as api from './api';
+  import { copyRich, groceryText } from './copy';
   import { holdsUnsaved } from './updates.svelte';
   import type { Groceries, GroceryItem, Preview } from './api';
 
@@ -123,11 +124,25 @@
     };
   }
 
+  /** the list's items still to buy, formatted; another list than the open one is read first */
+  async function copyList(id: number, name: string) {
+    try {
+      const items = id === listId && g ? g.items : (await api.groceries(id)).items;
+      const t = groceryText(name, items);
+      await copyRich(t.plain, t.html);
+      onnote(`Copied ${name}`);
+    } catch (e) {
+      onerror(`Couldn't copy the list: ${String(e)}`);
+    }
+  }
+
   function listMenu(x: number, y: number, id: number, name: string) {
     menu = {
       x,
       y,
       items: [
+        { label: 'Copy List', icon: 'copy', run: () => copyList(id, name) },
+        'sep',
         { label: 'Rename…', icon: 'pencil', run: () => (dialog = { kind: 'name', id, name }) },
         { label: 'Delete List', icon: 'trash', danger: true, disabled: (g?.lists.length ?? 0) < 2, run: () => run(api.deleteList(id), '', true).then(() => { if (listId === id) { listId = 0; load(); } }) },
       ],
@@ -148,6 +163,7 @@
         { label: 'Clear Bought Items…', icon: 'check', run: () => (dialog = { kind: 'clear', all: false, pantry: false, which: 1 }) },
         { label: 'Clear All Items…', icon: 'trash', run: () => (dialog = { kind: 'clear', all: false, pantry: false, which: 0 }) },
         'sep',
+        { label: 'Copy This List', icon: 'copy', run: () => copyList(listId, list?.name ?? 'Grocery List') },
         { label: 'Rename This List…', icon: 'pencil', run: () => (dialog = { kind: 'name', id: listId, name: list?.name ?? '' }) },
         { label: 'Delete This List', icon: 'trash', danger: true, disabled: (g?.lists.length ?? 0) < 2, run: () => run(api.deleteList(listId), '', true).then(() => { listId = 0; load(); }) },
       ],

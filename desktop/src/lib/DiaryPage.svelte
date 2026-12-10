@@ -11,6 +11,7 @@
   import LogWeightDialog from './LogWeightDialog.svelte';
   import EditExerciseDialog from './EditExerciseDialog.svelte';
   import * as api from './api';
+  import { copyRich, dayText } from './copy';
   import { hasPhoneHealth, phoneDay, type PhoneDay } from './phoneHealth';
   import type { DayView, EntryView, ExerciseView, MacroGoal, MealType, Section, SlotView, Totals } from './api';
 
@@ -156,9 +157,19 @@
 
   let menu: { x: number; y: number; items: MenuItem[] } | null = $state(null);
   let planning = $state(false);
+  async function copyDay(v: DayView) {
+    try {
+      const t = dayText(dateText, v);
+      await copyRich(t.plain, t.html);
+      onnote(`Copied ${dateText}`);
+    } catch (e) {
+      onerror(`Couldn't copy the day: ${String(e)}`);
+    }
+  }
   function moreItems(v: DayView): MenuItem[] {
     const items: MenuItem[] = [{ label: v.is_today ? 'Copy Yesterday' : 'Copy the Previous Day', icon: 'copy', disabled: v.previous_day_count === 0, run: copyPrevious }];
     if (v.is_today && v.planned_count > 0) items.push({ label: "Log Today's Planned Meals…", icon: 'calendar', run: () => (planning = true) });
+    items.push('sep', { label: 'Copy This Day', icon: 'copy', run: () => copyDay(v) });
     return items;
   }
   function more(e: MouseEvent) {
@@ -180,24 +191,28 @@
       'sep',
       ...moreItems(v),
     ];
-    menu = { ...menuAt(e), items };
+    const at = menuAt(e);
+    if (at) menu = { ...at, items };
   }
   function mealMenu(e: MouseEvent, s: SlotView) {
     if (!view) return;
     const opener = (e.currentTarget as HTMLElement).querySelector<HTMLElement>('[data-add]') ?? (e.currentTarget as HTMLElement);
     const items: MenuItem[] = [{ label: `Add Food to ${s.label}…`, icon: 'plus', run: () => openAdd(s, opener) }];
     if (!view.is_today && s.entries.length) items.push({ label: `Copy ${s.label} to Today`, icon: 'copy', run: () => copyMeal(s) });
-    menu = { ...menuAt(e), items };
+    const at = menuAt(e);
+    if (at) menu = { ...at, items };
   }
   function entryMenu(e: MouseEvent, s: SlotView, entry: EntryView) {
     const opener = e.currentTarget as HTMLElement;
-    menu = { ...menuAt(e), items: [
+    const at = menuAt(e);
+    if (at) menu = { ...at, items: [
       { label: 'Edit…', icon: 'pencil', run: () => (editing = { entry, slot: s.slot, opener }) },
       { label: 'Delete', icon: 'trash', danger: true, run: () => remove(s.slot, entry.uid) },
     ] };
   }
   function exerciseMenu(e: MouseEvent, x: ExerciseView) {
-    menu = { ...menuAt(e), items: [
+    const at = menuAt(e);
+    if (at) menu = { ...at, items: [
       { label: 'Edit…', icon: 'pencil', run: () => (editingExercise = { entry: x }) },
       { label: 'Delete', icon: 'trash', danger: true, run: () => removeExercise(x.uid) },
     ] };

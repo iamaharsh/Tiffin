@@ -2,8 +2,11 @@
   export type MenuItem = { label: string; icon?: string; run: () => void; danger?: boolean; disabled?: boolean } | 'sep';
 
   /** Where a right-click's menu opens, and the browser's own menu kept away. The keyboard's menu key reports 0,0: then
-   *  the menu opens under the element. Nested targets only get the innermost menu. */
-  export function menuAt(e: MouseEvent): { x: number; y: number } {
+   *  the menu opens under the element. Nested targets only get the innermost menu. Null on selected text inside the
+   *  element: that right-click is the browser's Copy menu, so the caller opens nothing. */
+  export function menuAt(e: MouseEvent): { x: number; y: number } | null {
+    const sel = getSelection();
+    if (sel && !sel.isCollapsed && sel.toString().trim() && (e.currentTarget as Node).contains(sel.anchorNode)) return null;
     e.preventDefault();
     e.stopPropagation();
     if (e.clientX === 0 && e.clientY === 0) {

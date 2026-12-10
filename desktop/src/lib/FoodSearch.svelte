@@ -338,7 +338,7 @@
       data-key={r.key}
       aria-current={open?.key === r.key ? 'true' : undefined}
       onclick={() => openRow(r)}
-      oncontextmenu={rowitems ? (e) => (rowMenu = { ...menuAt(e), items: [{ label: 'Open', run: () => openRow(r) }, ...rowitems(r)] }) : undefined}
+      oncontextmenu={rowitems ? (e) => { const at = menuAt(e); if (at) rowMenu = { ...at, items: [{ label: 'Open', run: () => openRow(r) }, ...rowitems(r)] }; } : undefined}
       onkeydown={rowKeys}
     >
       <span class="l1">

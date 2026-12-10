@@ -214,7 +214,8 @@
     catMenu = e.clientX === 0 && e.clientY === 0 ? { x: r.left + 24, y: r.top + 28, items } : { x: e.clientX, y: e.clientY, items };
   }
   function viewMenu(e: MouseEvent, id: string) {
-    catMenu = { ...menuAt(e), items: [
+    const at = menuAt(e);
+    if (at) catMenu = { ...at, items: [
       { label: 'Open', run: () => onview(id) },
       { label: 'New Recipe', icon: 'plus', run: onnewrecipe },
     ] };
@@ -289,7 +290,7 @@
         <ul>
           {#each ov.pinned as p (p.id)}
             <li>
-              <button class="row" onclick={() => onpinned(p.id)} oncontextmenu={(e) => { const at = menuAt(e); onpinnedmenu(p.id, at.x, at.y); }}>
+              <button class="row" onclick={() => onpinned(p.id)} oncontextmenu={(e) => { const at = menuAt(e); if (at) onpinnedmenu(p.id, at.x, at.y); }}>
                 <span class="glyph"><Icon name="pin" size={15} /></span>
                 <span class="name">{p.name}</span>
               </button>

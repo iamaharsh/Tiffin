@@ -9,11 +9,13 @@
   import { holdsUnsaved } from './updates.svelte';
   import type { Detail, Nutrients, Units } from './api';
   import { startTimer } from './timers.svelte';
+  import { copyRich, recipeText } from './copy';
 
   let {
     initial,
     onchanged,
     onerror,
+    onnote,
     onedit,
     oncook,
     onmenu,
@@ -24,6 +26,7 @@
     initial: Detail;
     onchanged: () => void;
     onerror: (m: string) => void;
+    onnote: (m: string) => void;
     onedit: () => void;
     oncook: (d: Detail) => void;
     onmenu: (x: number, y: number) => void;
@@ -53,10 +56,19 @@
     const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
     onmenu(r.left, r.bottom + 6);
   }
-  /** right-click on the recipe's header opens the same menu; selected text keeps the browser's own Copy menu */
+  async function copy() {
+    try {
+      const t = recipeText(d);
+      await copyRich(t.plain, t.html);
+      onnote(`Copied ${d.card.name}`);
+    } catch (e) {
+      onerror(`Couldn't copy the recipe: ${String(e)}`);
+    }
+  }
+  /** right-click on the recipe's header opens the same menu (selected text keeps the browser's Copy menu, see menuAt) */
   function context(e: MouseEvent) {
-    if (getSelection()?.toString()) return;
     const at = menuAt(e);
+    if (!at) return;
     onmenu(at.x, at.y);
   }
 
@@ -153,6 +165,7 @@
           <span>{c.favorite ? 'Favorite' : 'Add to Favorites'}</span>
         </button>
         <button class="pill" onclick={onedit}><Icon name="pencil" size={16} /> Edit</button>
+        <button class="pill" onclick={copy} title="Copy the recipe as shown, to paste into notes, mail or a document"><Icon name="copy" size={16} /> Copy</button>
         <button class="pill round" onclick={more} aria-label="More actions" aria-haspopup="menu"><Icon name="more" size={17} /></button>
       </div>
       {#if facts.length}
