@@ -12,6 +12,13 @@
 #   public *;
 #}
 
+# The page calls these by name through addJavascriptInterface (label photos, Health Connect), so a release
+# build must keep their methods and the annotation the web view checks.
+-keepclassmembers class fyi.tiffin.desktop.TiffinOcr, fyi.tiffin.desktop.TiffinHealth {
+    @android.webkit.JavascriptInterface public <methods>;
+}
+-keepattributes RuntimeVisibleAnnotations
+
 # Uncomment this to preserve the line number information for
 # debugging stack traces.
 #-keepattributes SourceFile,LineNumberTable

@@ -27,10 +27,12 @@
       <article class="doc">
         <h1>Your data stays on your device.</h1>
         <p class="lead">
-          Tiffin has no accounts, no cloud database, no analytics, no ads, and no tracking cookies.
+          Tiffin has no accounts, no cloud database, no analytics of its own, no ads, and no tracking cookies.
           Your recipes, photos, meal plans, groceries, pantry, food diary, calorie targets, exercise logs,
-          and body measurements live in your browser’s private storage (OPFS) on your device — never on a Tiffin server.
+          and body measurements live in your browser’s private storage (OPFS) on your device, or in the Android
+          app’s private storage on your phone — never on a Tiffin server.
           Small display preferences (such as theme, layout, and last backup time) stay in local browser storage on the same device.
+          The Android app has its own section below.
         </p>
 
         <section aria-labelledby="when-heading">
@@ -84,6 +86,36 @@
               </dd>
             </div>
           </dl>
+        </section>
+
+        <section aria-labelledby="android-heading">
+          <h2 id="android-heading">In the Android app</h2>
+          <p>
+            The Android app keeps everything in its private storage on your phone; uninstalling it deletes it all, and
+            <strong>Delete All Health Data</strong> in Settings works as it does in the browser. The app doesn’t use
+            Tiffin’s helper server. Only when you ask does the phone itself download the recipe page or picture you chose,
+            or ask Open Food Facts about a food or barcode, sending your search text or the barcode and the contact email
+            you entered (in its <code>User-Agent</code>), as Open Food Facts asks.
+          </p>
+          <ul>
+            <li>
+              <strong>Barcodes:</strong> camera frames and photos are read on the phone by Android’s built-in barcode
+              reader. They are never uploaded or recorded.
+            </li>
+            <li>
+              <strong>Label photos:</strong> the text on a label photo is read on the phone by Google’s ML Kit, whose
+              model is inside the app; the photo and its text never leave the phone. ML Kit itself sends Google technical
+              diagnostics (device model and Android version, the app’s name and version, timings and error codes), never
+              the picture or the text — see
+              <a href="https://developers.google.com/ml-kit/android-data-disclosure">Google’s disclosure</a>.
+            </li>
+            <li>
+              <strong>Health Connect:</strong> if you allow it, Tiffin reads today’s steps and active calories from
+              Health Connect to show them on the Diary day. It only reads them: it doesn’t store them, doesn’t add them
+              to your calorie budget, and never sends them anywhere. You can withdraw the permission in Health Connect at
+              any time.
+            </li>
+          </ul>
         </section>
 
         <section aria-labelledby="camera-heading">
