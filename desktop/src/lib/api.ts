@@ -1,4 +1,5 @@
 import { hasPhoneOcr, photoTexts } from './phoneOcr';
+import { retailDetector } from './barcodeDetector';
 import { invoke, isWeb, isMobile, photoUrl, loadPhotoUrl, storageStatus, requestPersistentStorage, subscribeInstall, triggerInstall, type StorageStatus, type InstallOutcome } from './transport';
 /** true where the desktop-only features (inbox, updater, shared-folder sync, Explorer) don't exist: the web build and the phone */
 export const noDesktop = isWeb || isMobile;
@@ -228,7 +229,16 @@ export const onlineFoodDraft = (code: string) => invoke<{ food: MyFood; ready: b
 /** Online search: only when the person presses Search Online, never while typing. */
 export const offSearch = (q: string) => invoke<OnlineResult>('off_search', { q });
 /** The code read from a photo of a barcode, or null when none could be read. Offline. */
-export const barcodePhoto = async (file: File) => invoke<string | null>('barcode_photo', new Uint8Array(await file.arrayBuffer()));
+export const barcodePhoto = async (file: File) => {
+  const reader = await retailDetector();
+  if (!reader) return invoke<string | null>('barcode_photo', new Uint8Array(await file.arrayBuffer()));
+  const picture = await createImageBitmap(file, { imageOrientation: 'from-image' });
+  try {
+    return (await reader.detect(picture))[0]?.rawValue ?? null;
+  } finally {
+    picture.close();
+  }
+};
 /** The code read from raw image bytes (for example a camera frame), or null when none could be read. Offline. */
 export const barcodeBytes = (bytes: Uint8Array) => invoke<string | null>('barcode_photo', bytes);
 
