@@ -5,7 +5,7 @@
   import LogMeasurementDialog from './LogMeasurementDialog.svelte';
   import EditMeasurementsDialog from './EditMeasurementsDialog.svelte';
   import ManageMeasuresDialog from './ManageMeasuresDialog.svelte';
-  import Menu, { type MenuItem } from './Menu.svelte';
+  import Menu, { menuAt, type MenuItem } from './Menu.svelte';
   import Segmented from './Segmented.svelte';
   import * as api from './api';
   import type { BodyLogged, BodyRange, BodyRow, BodyView, MeasureOption } from './api';
@@ -111,6 +111,21 @@
     const r = button.getBoundingClientRect();
     menu = { x: r.right - 220, y: r.bottom + 8, items: [{ label: 'Manage Measures…', icon: 'gear', disabled: !!view?.read_only, run: () => { opener = button; managing = true; } }] };
   }
+  // Right-click: the page's actions on the title, "Edit This Day" on a measurement row
+  function pageMenu(e: MouseEvent) {
+    const at = menuAt(e);
+    const button = e.currentTarget as HTMLElement;
+    const ro = !!view?.read_only;
+    const items: MenuItem[] = [
+      { label: 'Log Measurement…', icon: 'plus', disabled: ro, run: () => { opener = button; logging = true; } },
+      { label: 'Manage Measures…', icon: 'gear', disabled: ro, run: () => { opener = button; managing = true; } },
+    ];
+    if (view?.chart) items.push('sep', { label: asTable ? 'Show Chart' : 'Show as Table', icon: 'trend', run: toggleTable });
+    menu = { ...at, items };
+  }
+  function rowMenu(e: MouseEvent, r: BodyRow) {
+    menu = { ...menuAt(e), items: [{ label: 'Edit This Day…', icon: 'pencil', disabled: !!view?.read_only, run: () => (editing = r) }] };
+  }
   function closeManage() {
     managing = false;
     queueMicrotask(() => opener?.focus());
@@ -156,7 +171,7 @@
 <svelte:document onvisibilitychange={visible} />
 
 <div class="body-page" aria-busy={busy}>
-  <div class="title">
+  <div class="title" role="group" aria-label="Body" oncontextmenu={pageMenu}>
     <h1>Body</h1>
     <span class="actions">
       <button type="button" class="btn primary" aria-disabled={view?.read_only ? 'true' : undefined} title={view?.read_only ?? undefined} onclick={openLog}>Log Measurement</button>
@@ -242,7 +257,7 @@
               {#each view.rows as r (r.day)}
                 <!-- the whole row takes a click; the date button is its keyboard and screen-reader way in (Enter, Space) -->
                 <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions -->
-                <tr onclick={() => { if (!view?.read_only) editing = r; }}>
+                <tr onclick={() => { if (!view?.read_only) editing = r; }} oncontextmenu={(e) => rowMenu(e, r)}>
                   <th scope="row" class="date"><button type="button" class="rowbtn" data-day={r.day} aria-disabled={view.read_only ? 'true' : undefined} title={view.read_only ?? undefined} aria-label="Edit measurements for {r.date_text}">{r.date_text}</button></th>
                   {#each r.cells as cell}
                     <td class="num">{#if cell != null}{cell}{:else}<span aria-hidden="true">–</span><span class="sr">not logged</span>{/if}</td>

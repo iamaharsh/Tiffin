@@ -473,6 +473,8 @@
     onpinned={(id) => { navOpen = false; openById(id); }}
     onorder={async (order) => { try { await api.setSidebarOrder(order); ov = await api.overview(); } catch (e) { fail(String(e)); } }}
     onlaunch={async (tab) => { try { await api.setLaunchPage(tab); ov = await api.overview(); note(`Tiffin will open on ${api.tabNames[tab]}.`); } catch (e) { fail(String(e)); } }}
+    onpinnedmenu={async (id, x, y) => { try { recipeMenu((await api.recipe(id, 1, 'original')).card, x, y); } catch (e) { fail(String(e)); } }}
+    onnewrecipe={() => { if (busyEditing()) return; parkReview(); navOpen = false; section = 'recipes'; startEdit(0); }}
     onaddcategory={async (parent, name) => { try { await api.addCategory(parent, name); ov = await api.overview(); return null; } catch (e) { return String(e); } }}
   />
 

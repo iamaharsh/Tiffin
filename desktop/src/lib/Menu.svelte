@@ -1,5 +1,17 @@
 <script lang="ts" module>
   export type MenuItem = { label: string; icon?: string; run: () => void; danger?: boolean; disabled?: boolean } | 'sep';
+
+  /** Where a right-click's menu opens, and the browser's own menu kept away. The keyboard's menu key reports 0,0: then
+   *  the menu opens under the element. Nested targets only get the innermost menu. */
+  export function menuAt(e: MouseEvent): { x: number; y: number } {
+    e.preventDefault();
+    e.stopPropagation();
+    if (e.clientX === 0 && e.clientY === 0) {
+      const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
+      return { x: r.left + 24, y: r.top + Math.min(r.height, 40) };
+    }
+    return { x: e.clientX, y: e.clientY };
+  }
 </script>
 
 <script lang="ts">

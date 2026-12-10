@@ -5,14 +5,14 @@
   import AddFoodDialog from './AddFoodDialog.svelte';
   import EditEntryDialog from './EditEntryDialog.svelte';
   import PlannedMealsDialog from './PlannedMealsDialog.svelte';
-  import Menu, { type MenuItem } from './Menu.svelte';
+  import Menu, { menuAt, type MenuItem } from './Menu.svelte';
   import Meter from './Meter.svelte';
   import AddExerciseDialog from './AddExerciseDialog.svelte';
   import LogWeightDialog from './LogWeightDialog.svelte';
   import EditExerciseDialog from './EditExerciseDialog.svelte';
   import * as api from './api';
   import { hasPhoneHealth, phoneDay, type PhoneDay } from './phoneHealth';
-  import type { DayView, EntryView, ExerciseView, MacroGoal, MealType, Section, Totals } from './api';
+  import type { DayView, EntryView, ExerciseView, MacroGoal, MealType, Section, SlotView, Totals } from './api';
 
   // One scrolling day: four meals, a summary bar that stays in view. The page does no nutrition
   // maths; every figure is printed as the crate returned it, only grouped "2,670" as the crate's own texts are.
@@ -156,12 +156,51 @@
 
   let menu: { x: number; y: number; items: MenuItem[] } | null = $state(null);
   let planning = $state(false);
+  function moreItems(v: DayView): MenuItem[] {
+    const items: MenuItem[] = [{ label: v.is_today ? 'Copy Yesterday' : 'Copy the Previous Day', icon: 'copy', disabled: v.previous_day_count === 0, run: copyPrevious }];
+    if (v.is_today && v.planned_count > 0) items.push({ label: "Log Today's Planned Meals…", icon: 'calendar', run: () => (planning = true) });
+    return items;
+  }
   function more(e: MouseEvent) {
     if (!view) return;
     const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
-    const items: MenuItem[] = [{ label: view.is_today ? 'Copy Yesterday' : 'Copy the Previous Day', icon: 'copy', disabled: view.previous_day_count === 0, run: copyPrevious }];
-    if (view.is_today && view.planned_count > 0) items.push({ label: "Log Today's Planned Meals…", icon: 'calendar', run: () => (planning = true) });
-    menu = { x: r.right - 260, y: r.bottom + 8, items };
+    menu = { x: r.right - 260, y: r.bottom + 8, items: moreItems(view) };
+  }
+  // Right-click menus: the day (header), a meal, a food or an exercise row. Each offers what its buttons already do.
+  function dayMenu(e: MouseEvent) {
+    if (!view) return;
+    const v = view;
+    const items: MenuItem[] = [
+      { label: 'Previous Day', icon: 'back', run: () => (day = v.prev) },
+      { label: 'Next Day', run: () => (day = v.next) },
+      { label: 'Show Today', icon: 'calendar', disabled: day === today, run: () => (day = today) },
+      'sep',
+      { label: 'Log Weight…', icon: 'trend', run: () => (loggingWeight = { opener: e.currentTarget as HTMLElement }) },
+      { label: v.complete ? 'Mark Day Not Complete' : 'Mark Day Complete', icon: 'check', run: toggleComplete },
+      'sep',
+      ...moreItems(v),
+    ];
+    menu = { ...menuAt(e), items };
+  }
+  function mealMenu(e: MouseEvent, s: SlotView) {
+    if (!view) return;
+    const opener = (e.currentTarget as HTMLElement).querySelector<HTMLElement>('[data-add]') ?? (e.currentTarget as HTMLElement);
+    const items: MenuItem[] = [{ label: `Add Food to ${s.label}…`, icon: 'plus', run: () => openAdd(s, opener) }];
+    if (!view.is_today && s.entries.length) items.push({ label: `Copy ${s.label} to Today`, icon: 'copy', run: () => copyMeal(s) });
+    menu = { ...menuAt(e), items };
+  }
+  function entryMenu(e: MouseEvent, s: SlotView, entry: EntryView) {
+    const opener = e.currentTarget as HTMLElement;
+    menu = { ...menuAt(e), items: [
+      { label: 'Edit…', icon: 'pencil', run: () => (editing = { entry, slot: s.slot, opener }) },
+      { label: 'Delete', icon: 'trash', danger: true, run: () => remove(s.slot, entry.uid) },
+    ] };
+  }
+  function exerciseMenu(e: MouseEvent, x: ExerciseView) {
+    menu = { ...menuAt(e), items: [
+      { label: 'Edit…', icon: 'pencil', run: () => (editingExercise = { entry: x }) },
+      { label: 'Delete', icon: 'trash', danger: true, run: () => removeExercise(x.uid) },
+    ] };
   }
 
   async function load() {
@@ -306,7 +345,7 @@
 
 <div class="diary">
   <div class="head">
-    <header class="nav">
+    <header class="nav" role="group" aria-label="Day" oncontextmenu={dayMenu}>
       <button type="button" class="arrow" aria-label="Previous day" title="Previous day (Alt+Left)" onclick={() => view && (day = view.prev)}><Icon name="back" size={18} /></button>
       <button type="button" class="arrow flip" aria-label="Next day" title="Next day (Alt+Right)" onclick={() => view && (day = view.next)}><Icon name="back" size={18} /></button>
       <h1>
@@ -397,7 +436,7 @@
       <div class="meals">
         {#each view.slots as s (s.slot)}
           <section aria-labelledby="meal-{s.slot}">
-            <div class="mhead">
+            <div class="mhead" role="group" aria-label={s.label} oncontextmenu={(e) => mealMenu(e, s)}>
               <h2 id="meal-{s.slot}" class="caps">{s.label}</h2>
               {#if s.entries.length}
                 <p class="sub">
@@ -416,7 +455,7 @@
               <ul class="entries">
                 {#each s.entries as e (e.uid)}
                   <li>
-                    <button type="button" class="entry" data-uid={e.uid} onclick={(ev) => (editing = { entry: e, slot: s.slot, opener: ev.currentTarget })} onkeydown={(k) => { if (k.key === 'Delete') { k.preventDefault(); remove(s.slot, e.uid); } }}>
+                    <button type="button" class="entry" data-uid={e.uid} onclick={(ev) => (editing = { entry: e, slot: s.slot, opener: ev.currentTarget })} oncontextmenu={(ev) => entryMenu(ev, s, e)} onkeydown={(k) => { if (k.key === 'Delete') { k.preventDefault(); remove(s.slot, e.uid); } }}>
                     <span class="l1">
                       <span class="name" title={e.name}>{e.name}</span>
                       <SourceTag tag={e.tag} />
@@ -453,7 +492,7 @@
             <ul class="entries">
               {#each ex.entries as x (x.uid)}
                 <li>
-                  <button type="button" class="entry" data-uid={x.uid} onclick={() => (editingExercise = { entry: x })} onkeydown={(k) => { if (k.key === 'Delete') { k.preventDefault(); removeExercise(x.uid); } }}>
+                  <button type="button" class="entry" data-uid={x.uid} onclick={() => (editingExercise = { entry: x })} oncontextmenu={(ev) => exerciseMenu(ev, x)} onkeydown={(k) => { if (k.key === 'Delete') { k.preventDefault(); removeExercise(x.uid); } }}>
                     <span class="l1">
                       <span class="name" title={x.name}>{x.name}</span>
                       <SourceTag tag={x.tag} />

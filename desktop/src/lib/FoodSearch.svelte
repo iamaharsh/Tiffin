@@ -6,13 +6,14 @@
   import OffEmailDialog from './OffEmailDialog.svelte';
   import BarcodeCamera from './BarcodeCamera.svelte';
   import SourceTag from './SourceTag.svelte';
+  import Menu, { menuAt, type MenuItem } from './Menu.svelte';
   import * as api from './api';
   import type { FoodDetail as Info, FoodRow, MealType, OnlineResult } from './api';
 
   // The one food search: local results on every keystroke, Open Food Facts only when asked.
   // `layout="page"` is the Foods page; `layout="dialog"` is the diary's Add Food dialog: planned, recent and
   // frequent foods before typing, and two panes or a stacked list by its own width (never a nested sheet).
-  let { us, onerror, onadd, actions: extra, onenter, layout = 'page', today = '', day = '', mealSlot = 'Breakfast' }: {
+  let { us, onerror, onadd, actions: extra, onenter, layout = 'page', today = '', day = '', mealSlot = 'Breakfast', rowitems }: {
     us: boolean;
     onerror: (m: string) => void;
     /** add a food: a typed name, or the barcode of a query that is one (so scanning it again finds the food) */
@@ -27,7 +28,10 @@
     day?: string;
     /** the meal being added to: its planned recipes come first (dialog layout). Not `slot`: Svelte reserves that attribute on components. */
     mealSlot?: MealType;
+    /** right-click on a result: Open, then these (a host without them gets no row menu) */
+    rowitems?: (r: FoodRow) => MenuItem[];
   } = $props();
+  let rowMenu: { x: number; y: number; items: MenuItem[] } | null = $state(null);
   const dialog = $derived(layout === 'dialog');
 
   let q = $state('');
@@ -318,6 +322,8 @@
 
 <svelte:window onkeydown={windowKeys} />
 
+{#if rowMenu}<Menu x={rowMenu.x} y={rowMenu.y} items={rowMenu.items} onclose={() => (rowMenu = null)} />{/if}
+
 {#if askEmail}
   <OffEmailDialog onsaved={() => { askEmail = false; searchOnline(); }} oncancel={() => (askEmail = false)} />
 {/if}
@@ -332,6 +338,7 @@
       data-key={r.key}
       aria-current={open?.key === r.key ? 'true' : undefined}
       onclick={() => openRow(r)}
+      oncontextmenu={rowitems ? (e) => (rowMenu = { ...menuAt(e), items: [{ label: 'Open', run: () => openRow(r) }, ...rowitems(r)] }) : undefined}
       onkeydown={rowKeys}
     >
       <span class="l1">

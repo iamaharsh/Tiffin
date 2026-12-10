@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { menuAt } from './Menu.svelte';
   import { fade } from 'svelte/transition';
   import Photo from './Photo.svelte';
   import Stars from './Stars.svelte';
@@ -51,6 +52,12 @@
   function more(e: MouseEvent) {
     const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
     onmenu(r.left, r.bottom + 6);
+  }
+  /** right-click on the recipe's header opens the same menu; selected text keeps the browser's own Copy menu */
+  function context(e: MouseEvent) {
+    if (getSelection()?.toString()) return;
+    const at = menuAt(e);
+    onmenu(at.x, at.y);
   }
 
   // svelte-ignore state_referenced_locally -- the parent remounts this page per recipe
@@ -127,7 +134,7 @@
 {#snippet val(x: number | null | undefined, show: (v: number) => string | number)}{#if x == null}<span aria-hidden="true">–</span><span class="sr">not reported</span>{:else}{show(x)}{/if}{/snippet}
 
 <article class="detail label-scope" style:--l={api.labelVar(c.label_index)}>
-  <header class="hero">
+  <header class="hero" role="group" aria-label="Recipe" oncontextmenu={context}>
     <div class="photo" style:view-transition-name="hero"><Photo photo={c.photo} seed={c.seed} /></div>
     <div class="head">
       <span class="chip caps">{c.label}</span>

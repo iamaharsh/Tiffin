@@ -1,13 +1,13 @@
 <script lang="ts">
   import { tick } from 'svelte';
   import Icon from './Icon.svelte';
-  import Menu, { type MenuItem } from './Menu.svelte';
+  import Menu, { menuAt, type MenuItem } from './Menu.svelte';
   import Dialog from './Dialog.svelte';
   import { labelVar, isWeb, type Overview, type Section } from './api';
   import { look, flipTheme } from './theme.svelte';
 
   let {
-    ov, section, view, waiting = 0, drawer = false, onsection, onview, onpinned, onorder, onlaunch, onaddcategory,
+    ov, section, view, waiting = 0, drawer = false, onsection, onview, onpinned, onorder, onlaunch, onaddcategory, onpinnedmenu, onnewrecipe,
   }: {
     ov: Overview | null;
     section: Section;
@@ -25,6 +25,9 @@
     onlaunch: (tab: Section) => void;
     /** add an empty category (top level when `parent` is null); resolves to null, or the reason it failed (the name stays for another try) */
     onaddcategory: (parent: string | null, name: string) => Promise<string | null>;
+    /** right-click a pinned recipe: the recipe's own menu at that point */
+    onpinnedmenu: (id: number, x: number, y: number) => void;
+    onnewrecipe: () => void;
   } = $props();
 
   const sections: [Section, string, string][] = [
@@ -210,6 +213,12 @@
     const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
     catMenu = e.clientX === 0 && e.clientY === 0 ? { x: r.left + 24, y: r.top + 28, items } : { x: e.clientX, y: e.clientY, items };
   }
+  function viewMenu(e: MouseEvent, id: string) {
+    catMenu = { ...menuAt(e), items: [
+      { label: 'Open', run: () => onview(id) },
+      { label: 'New Recipe', icon: 'plus', run: onnewrecipe },
+    ] };
+  }
   async function saveName() {
     if (!naming || !naming.name.trim() || savingName) return;
     const { parent, name } = naming;
@@ -266,7 +275,7 @@
       <ul>
         {#each library as [id, name, icon, ci]}
           <li>
-            <button class="row" class:sel={view === id} aria-current={view === id ? 'page' : undefined} onclick={() => onview(id)}>
+            <button class="row" class:sel={view === id} aria-current={view === id ? 'page' : undefined} onclick={() => onview(id)} oncontextmenu={(e) => viewMenu(e, id)}>
               <span class="glyph"><Icon name={icon} size={17} /></span>
               <span class="name">{name}</span>
               {#if ov.counts[ci] && id !== 'recent'}<span class="count num">{ov.counts[ci]}</span>{/if}
@@ -280,7 +289,7 @@
         <ul>
           {#each ov.pinned as p (p.id)}
             <li>
-              <button class="row" onclick={() => onpinned(p.id)}>
+              <button class="row" onclick={() => onpinned(p.id)} oncontextmenu={(e) => { const at = menuAt(e); onpinnedmenu(p.id, at.x, at.y); }}>
                 <span class="glyph"><Icon name="pin" size={15} /></span>
                 <span class="name">{p.name}</span>
               </button>
