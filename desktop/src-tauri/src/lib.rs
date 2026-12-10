@@ -192,7 +192,7 @@ pub fn run() {
             notes.lock().unwrap().push(m);
         }
         // the README is refreshed only once the old inbox is gone, so a retried move never meets a different copy
-        if inbox::inbox_dir().join(inbox::README_NAME).exists() && !inbox::old_inbox_dir().exists() {
+        if inbox::is_set_up(&inbox::inbox_dir()) && !inbox::old_inbox_dir().exists() {
             let _ = inbox::setup_inbox();
         }
         // PowerShell and the uninstaller are slow, so they never hold up the window

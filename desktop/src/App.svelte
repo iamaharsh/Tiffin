@@ -42,7 +42,7 @@
   let ov: Overview | null = $state(null);
   let section: Section = $state('home');
   /** which Settings tab opens (another page can ask for one) */
-  let settingsTab: 'sync' | 'backup' | 'history' | 'trackers' | 'online' | 'claude' | 'appearance' | 'about' = $state(api.noDesktop ? 'backup' : 'sync');
+  let settingsTab: 'sync' | 'backup' | 'history' | 'trackers' | 'online' | 'agent' | 'appearance' | 'about' = $state(api.noDesktop ? 'backup' : 'sync');
   let backupBanner: { refreshStatus: () => Promise<void> } | undefined = $state();
   let view = $state('all');
   let search = $state('');
@@ -524,7 +524,7 @@
           {queue}
           onreview={(rv) => queueReview(rv, true)}
           onopen={(i) => { review = queue[i]; queue = queue.filter((_, j) => j !== i); scroller.scrollTop = 0; }}
-          onsetupclaude={() => { settingsTab = 'claude'; section = 'settings'; scroller.scrollTop = 0; }}
+          onsetupagent={() => { settingsTab = 'agent'; section = 'settings'; scroller.scrollTop = 0; }}
           onerror={fail}
           onnote={note}
         />

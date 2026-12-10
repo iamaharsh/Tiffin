@@ -10,7 +10,7 @@
   import { update, checkForUpdate, installUpdate, downloadByHand, holdsUnsaved } from './updates.svelte';
   import type { SavedVersion, SettingsInfo } from './api';
 
-  type Tab = 'sync' | 'backup' | 'history' | 'trackers' | 'online' | 'claude' | 'appearance' | 'about';
+  type Tab = 'sync' | 'backup' | 'history' | 'trackers' | 'online' | 'agent' | 'appearance' | 'about';
   let { tab = $bindable(api.noDesktop ? 'backup' : 'sync'), onchanged, onbackup, onerror, onnote }: {
     tab?: Tab;
     /** the library itself changed (restore, rollback, sync) */
@@ -21,14 +21,14 @@
     onnote: (m: string) => void;
   } = $props();
 
-  const DESKTOP_ONLY_TABS = new Set<Tab>(['sync', 'trackers', 'claude']);
+  const DESKTOP_ONLY_TABS = new Set<Tab>(['sync', 'trackers', 'agent']);
   const allTabs: [Tab, string, string][] = [
     ['sync', 'Sync', 'refresh'],
     ['backup', 'Backup & Restore', 'tray'],
     ['history', 'Version History', 'clock'],
     ['trackers', 'Health Trackers', 'heart'],
     ['online', 'Online Food Search', 'globe'],
-    ['claude', 'Send from Claude', 'out'],
+    ['agent', 'Send from an AI Agent', 'out'],
     ['appearance', 'Appearance', 'moon'],
     ['about', 'About', 'book'],
   ];
@@ -189,7 +189,7 @@
     try {
       if (!info?.inbox_ready) await api.setupInbox();
       await navigator.clipboard.writeText(info!.instructions);
-      onnote('Copied. Paste it into Claude.');
+      onnote('Copied. Paste it into your AI agent.');
     } catch (e) {
       onerror(String(e));
     }
@@ -319,9 +319,9 @@
               <button type="button" class="btn" disabled={!i.off_email} onclick={() => saveEmail('')}>Remove email</button>
             </div>
           </form>
-        {:else if tab === 'claude' && !api.noDesktop}
-          <h2>Send recipes from Claude</h2>
-          <p class="lead">Ask Claude for a recipe, then say “save it to Tiffin”. Claude drops it in a folder this app watches, and it shows up for a quick review within seconds.</p>
+        {:else if tab === 'agent' && !api.noDesktop}
+          <h2>Send recipes from an AI agent</h2>
+          <p class="lead">Ask your AI agent (Claude, ChatGPT, Gemini, Copilot or another) for a recipe, then say “save it to Tiffin”. The agent drops it in a folder this app watches, and it shows up for a quick review within seconds.</p>
           <ol class="steps">
             <li class:done={i.inbox_ready}>
               <span class="n">{#if i.inbox_ready}<Icon name="check" size={14} />{:else}1{/if}</span>
@@ -337,12 +337,12 @@
             <li>
               <span class="n">2</span>
               <div>
-                <strong>Tell Claude how to reach it</strong>
-                <div class="row"><button class="btn" class:primary={i.inbox_ready} onclick={copyInstructions}>Copy Instructions for Claude</button></div>
+                <strong>Tell your agent how to reach it</strong>
+                <div class="row"><button class="btn" class:primary={i.inbox_ready} onclick={copyInstructions}>Copy Instructions for Your Agent</button></div>
                 <ul class="how">
-                  <li><b>Claude Code:</b> paste them into a chat, or into your CLAUDE.md so it always knows. Claude Code writes the file itself.</li>
-                  <li><b>Claude desktop app:</b> turn on a file-access connector (for example Filesystem), allow the inbox folder, then paste the instructions into a project or chat.</li>
-                  <li><b>Claude on the web or phone</b> can’t reach your computer: ask for the recipe as JSON, copy the reply, and paste it on the Browser page.</li>
+                  <li><b>Coding agents that work on your files</b> (Claude Code, Codex, Gemini CLI, GitHub Copilot, Cursor and others): paste them into a chat, or into the agent’s instructions file (such as CLAUDE.md or AGENTS.md) so it always knows. The agent writes the file itself.</li>
+                  <li><b>Desktop chat apps</b> (Claude, ChatGPT and others): turn on file access (for example a Filesystem connector or MCP server), allow the inbox folder, then paste the instructions into a project or chat.</li>
+                  <li><b>Chat on the web or phone</b> can’t reach your computer: ask for the recipe as JSON, copy the reply, and paste it on the Browser page.</li>
                 </ul>
               </div>
             </li>
@@ -383,7 +383,7 @@
               </div>
             {/if}
             <h2 class="sub">Desktop app</h2>
-            <p class="lead">Prefer a native Windows app with folder sync, label OCR, and a Claude inbox? Move your library between desktop and web anytime with a <code>.recipebox</code> backup file.</p>
+            <p class="lead">Prefer a native Windows app with folder sync, label OCR, and an inbox AI agents can send recipes to? Move your library between desktop and web anytime with a <code>.recipebox</code> backup file.</p>
             <div class="row">
               <a class="btn" href="https://github.com/iamaharsh/Tiffin/releases/latest" target="_blank" rel="noopener noreferrer">Download for Windows <Icon name="out" size={13} /></a>
             </div>

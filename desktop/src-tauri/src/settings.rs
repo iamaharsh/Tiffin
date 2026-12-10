@@ -20,7 +20,7 @@ pub(crate) fn settings_info(state: tauri::State<Shared>) -> Info {
     #[cfg(desktop)]
     let (inbox_dir, inbox_ready, instructions) = {
         let dir = inbox::inbox_dir();
-        (dir.display().to_string(), dir.join(inbox::README_NAME).exists(), inbox::claude_instructions())
+        (dir.display().to_string(), inbox::is_set_up(&dir), inbox::agent_instructions())
     };
     #[cfg(not(desktop))]
     let (inbox_dir, inbox_ready, instructions) = (String::new(), false, String::new());
