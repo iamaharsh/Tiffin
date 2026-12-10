@@ -338,6 +338,11 @@ pub fn set_favorite(state: &Shared, id: u64, on: bool) -> Result<(), String> {
     change(&state, id, |r| r.favorite = on)
 }
 
+/// A new, empty category at the top or under `parent`; returns its path.
+pub fn add_category(state: &Shared, parent: Option<String>, name: String) -> Result<String, String> {
+    mutate(state, |st| model::add_category(&mut st.lib, parent.as_deref(), &name))
+}
+
 pub fn set_rating(state: &Shared, id: u64, rating: u8) -> Result<(), String> {
     change(&state, id, |r| r.rating = rating.min(5))
 }

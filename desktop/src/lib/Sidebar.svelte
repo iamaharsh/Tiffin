@@ -2,11 +2,12 @@
   import { tick } from 'svelte';
   import Icon from './Icon.svelte';
   import Menu, { type MenuItem } from './Menu.svelte';
+  import Dialog from './Dialog.svelte';
   import { labelVar, isWeb, type Overview, type Section } from './api';
   import { look, flipTheme } from './theme.svelte';
 
   let {
-    ov, section, view, waiting = 0, drawer = false, onsection, onview, onpinned, onorder, onlaunch,
+    ov, section, view, waiting = 0, drawer = false, onsection, onview, onpinned, onorder, onlaunch, onaddcategory,
   }: {
     ov: Overview | null;
     section: Section;
@@ -22,6 +23,8 @@
     onorder: (order: Section[]) => Promise<void>;
     /** make a tab the one Tiffin opens on */
     onlaunch: (tab: Section) => void;
+    /** add an empty category (top level when `parent` is null); resolves to null, or the reason it failed (the name stays for another try) */
+    onaddcategory: (parent: string | null, name: string) => Promise<string | null>;
   } = $props();
 
   const sections: [Section, string, string][] = [
@@ -190,6 +193,33 @@
 
   const nextLook = $derived(look.dark ? 'light' : 'dark');
   let open: Record<string, boolean> = $state({});
+
+  // Right-click a category: a subcategory goes under the top-level one clicked (or the clicked one's parent, as the sidebar
+  // shows two levels); right-click anywhere else in Categories offers a new top-level one.
+  let catMenu: { x: number; y: number; items: MenuItem[] } | null = $state(null);
+  let naming: { parent: string | null; name: string; error?: string } | null = $state(null);
+  let savingName = $state(false);
+  function categoryMenu(path: string | null, e: MouseEvent) {
+    e.preventDefault();
+    e.stopPropagation();
+    const top = path?.split('/')[0] ?? null;
+    const items: MenuItem[] = [];
+    if (top) items.push({ label: `New Subcategory in ${top}…`, icon: 'plus', run: () => (naming = { parent: top, name: '' }) });
+    items.push({ label: 'New Category…', icon: 'plus', run: () => (naming = { parent: null, name: '' }) });
+    // the keyboard's menu key reports 0,0: open under the element instead
+    const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
+    catMenu = e.clientX === 0 && e.clientY === 0 ? { x: r.left + 24, y: r.top + 28, items } : { x: e.clientX, y: e.clientY, items };
+  }
+  async function saveName() {
+    if (!naming || !naming.name.trim() || savingName) return;
+    const { parent, name } = naming;
+    savingName = true;
+    const error = await onaddcategory(parent, name);
+    savingName = false;
+    if (error) { if (naming) naming.error = error; return; }
+    if (parent) open[parent] = true;
+    naming = null;
+  }
   const tops = $derived(ov?.categories.filter((c) => c.depth === 0) ?? []);
   const children = (path: string) => ov?.categories.filter((c) => c.depth === 1 && c.path.startsWith(path + '/')) ?? [];
 </script>
@@ -259,8 +289,12 @@
         </ul>
       {/if}
 
-      {#if tops.length}
-        <h2 class="caps">Categories</h2>
+      <div class="cats" oncontextmenu={(e) => categoryMenu(null, e)} role="group" aria-label="Categories">
+        <div class="cats-head">
+          <h2 class="caps">Categories</h2>
+          <button type="button" class="add" aria-label="New category" title="New category" onclick={() => (naming = { parent: null, name: '' })}><Icon name="plus" size={14} /></button>
+        </div>
+        {#if !tops.length}<p class="empty">No categories yet.</p>{/if}
         <ul>
           {#each tops as c (c.path)}
             {@const kids = children(c.path)}
@@ -275,7 +309,7 @@
                     onclick={() => (open[c.path] = !open[c.path])}><Icon name="chevron" size={12} /></button
                   >
                 {/if}
-                <button class="row" class:sel={view === 'cat:' + c.path} aria-current={view === 'cat:' + c.path ? 'page' : undefined} onclick={() => onview('cat:' + c.path)}>
+                <button class="row" class:sel={view === 'cat:' + c.path} aria-current={view === 'cat:' + c.path ? 'page' : undefined} onclick={() => onview('cat:' + c.path)} oncontextmenu={(e) => categoryMenu(c.path, e)}>
                   <span class="glyph"><span class="swatch" style:background={labelVar(c.label)}></span></span>
                   <span class="name">{c.name}</span>
                   {#if c.count}<span class="count num">{c.count}</span>{/if}
@@ -286,7 +320,7 @@
                   <ul class="kids-inner">
                     {#each kids as k (k.path)}
                       <li>
-                        <button class="row sub" class:sel={view === 'cat:' + k.path} onclick={() => onview('cat:' + k.path)}>
+                        <button class="row sub" class:sel={view === 'cat:' + k.path} onclick={() => onview('cat:' + k.path)} oncontextmenu={(e) => categoryMenu(k.path, e)}>
                           <span class="name">{k.name}</span>
                           {#if k.count}<span class="count num">{k.count}</span>{/if}
                         </button>
@@ -298,7 +332,7 @@
             </li>
           {/each}
         </ul>
-      {/if}
+      </div>
     </div>
   {/if}
 
@@ -328,6 +362,23 @@
 <!-- outside the nav: the sidebar is its own layer (view-transition-name), so a menu inside it would sit under the page -->
 {#if tabMenu}
   <Menu x={tabMenu.x} y={tabMenu.y} items={tabMenu.items} onclose={() => (tabMenu = null)} />
+{/if}
+{#if catMenu}
+  <Menu x={catMenu.x} y={catMenu.y} items={catMenu.items} onclose={() => (catMenu = null)} />
+{/if}
+{#if naming}
+  {@const n = naming}
+  <Dialog title={n.parent ? `New Subcategory in ${n.parent}` : 'New Category'} onclose={() => (naming = null)}>
+    <form id="category-form" onsubmit={(e) => { e.preventDefault(); saveName(); }}>
+      <!-- svelte-ignore a11y_autofocus -->
+      <input bind:value={n.name} oninput={() => (n.error = undefined)} placeholder={n.parent ? 'Cakes' : 'Desserts'} aria-label="Category name" aria-invalid={!!n.error} aria-describedby={n.error ? 'category-error' : undefined} autofocus />
+      {#if n.error}<p class="name-error" id="category-error" role="alert">{n.error}</p>{/if}
+    </form>
+    {#snippet actions()}
+      <button class="btn" onclick={() => (naming = null)}>Cancel</button>
+      <button class="btn primary" form="category-form" disabled={!n.name.trim() || savingName}>Create</button>
+    {/snippet}
+  </Dialog>
 {/if}
 
 <style>
@@ -434,6 +485,13 @@
   }
   @keyframes badge-in { from { transform: scale(0.4); opacity: 0; } }
   .cat { position: relative; }
+  .cats-head { display: flex; align-items: center; justify-content: space-between; margin: 16px 14px 4px 0; }
+  .cats-head h2 { margin: 0 0 0 20px; }
+  .add { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 6px; color: var(--ink-3); }
+  .add:hover { background: var(--sidebar-hover); color: var(--ink); }
+  @media (pointer: coarse) { .add { width: 44px; height: 44px; } }
+  .empty { margin: 4px 20px; font-size: 13px; color: var(--ink-3); }
+  .name-error { margin: 8px 0 0; font-size: 13px; color: var(--warn); }
   .disclose {
     position: absolute;
     left: -8px;

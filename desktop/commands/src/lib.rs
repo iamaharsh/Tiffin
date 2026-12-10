@@ -324,6 +324,7 @@ commands! {
         recipes::recipe(id: u64, scale: f64, units: String) -> recipes::Detail;
         recipes::set_favorite(id: u64, on: bool) -> ();
         recipes::set_rating(id: u64, rating: u8) -> ();
+        recipes::add_category(parent: Option<String>, name: String) -> String;
         recipes::draft(id: u64) -> recipes::Draft;
         recipes::tidy(draft: recipes::Draft) -> (recipes::Draft, Vec<String>);
         recipes::save_recipe(id: u64, draft: recipes::Draft) -> u64;

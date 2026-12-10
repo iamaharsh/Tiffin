@@ -877,6 +877,30 @@ pub fn label_index(colors: &[(String, u8)], category: &str) -> Option<usize> {
     colors.iter().find(|(c, _)| *c == top).map(|(_, i)| *i as usize % LABEL_COUNT)
 }
 
+/// Add an empty category, top level or under `parent` (two levels only, as the sidebar shows). Returns its path.
+/// Sync merges categories by union, so adding is safe; rename and delete wait for category tombstones.
+pub fn add_category(lib: &mut Library, parent: Option<&str>, name: &str) -> Result<String, String> {
+    let name = name.trim();
+    if name.is_empty() {
+        return Err("Type a name for the category.".into());
+    }
+    if name.contains('/') {
+        return Err("A category name can't contain \"/\".".into());
+    }
+    let path = match parent {
+        Some(p) if p.contains('/') => return Err("Subcategories can't have their own subcategories.".into()),
+        Some(p) if !lib.categories.iter().any(|c| c == p) => return Err(format!("The category \"{p}\" no longer exists.")),
+        Some(p) => format!("{p}/{name}"),
+        None => name.to_string(),
+    };
+    if lib.categories.iter().any(|c| c.to_lowercase() == path.to_lowercase()) {
+        return Err(format!("There's already a category called \"{name}\" there."));
+    }
+    lib.categories.push(path.clone());
+    assign_label_colors(lib);
+    Ok(path)
+}
+
 /// Give every top-level category without a colour the least-used one. Returns true if any changed.
 pub fn assign_label_colors(lib: &mut Library) -> bool {
     let mut changed = false;
@@ -930,6 +954,21 @@ pub fn food_key(f: &MyFood) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_category_is_added_at_the_top_or_under_a_top_level_one() {
+        let mut lib = Library::default();
+        assert_eq!(add_category(&mut lib, None, "  Desserts ").unwrap(), "Desserts");
+        assert!(label_index(&lib.label_colors, "Desserts").is_some(), "a new top level gets a colour");
+        assert_eq!(add_category(&mut lib, Some("Desserts"), "Cakes").unwrap(), "Desserts/Cakes");
+        assert!(add_category(&mut lib, None, "desserts").is_err(), "same name in another case");
+        assert!(add_category(&mut lib, Some("Desserts"), "cakes").is_err());
+        assert!(add_category(&mut lib, Some("Desserts/Cakes"), "Sponge").is_err(), "no third level");
+        assert!(add_category(&mut lib, Some("Gone"), "X").is_err());
+        assert!(add_category(&mut lib, None, " ").is_err());
+        assert!(add_category(&mut lib, None, "A/B").is_err());
+        assert_eq!(lib.categories, ["Desserts", "Desserts/Cakes"]);
+    }
 
     #[test]
     fn nutrients_unknown_is_omitted_and_sums_stay_unknown() {

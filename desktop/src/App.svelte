@@ -473,6 +473,7 @@
     onpinned={(id) => { navOpen = false; openById(id); }}
     onorder={async (order) => { try { await api.setSidebarOrder(order); ov = await api.overview(); } catch (e) { fail(String(e)); } }}
     onlaunch={async (tab) => { try { await api.setLaunchPage(tab); ov = await api.overview(); note(`Tiffin will open on ${api.tabNames[tab]}.`); } catch (e) { fail(String(e)); } }}
+    onaddcategory={async (parent, name) => { try { await api.addCategory(parent, name); ov = await api.overview(); return null; } catch (e) { return String(e); } }}
   />
 
   <main bind:this={scroller} onscroll={() => (scrolled = scroller.scrollTop > 4)}>

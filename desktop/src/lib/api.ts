@@ -65,6 +65,8 @@ export const list = (view: string, search: string, sort: number) => invoke<Card[
 export const recipe = (id: number, scale: number, units: Units) => invoke<Detail>('recipe', { id, scale, units });
 export const setFavorite = (id: number, on: boolean) => invoke<void>('set_favorite', { id, on });
 export const setRating = (id: number, rating: number) => invoke<void>('set_rating', { id, rating });
+/** a new, empty category at the top (`parent` null) or under a top-level one; resolves to its path */
+export const addCategory = (parent: string | null, name: string) => invoke<string>('add_category', { parent, name });
 
 export const draft = (id: number) => invoke<Draft>('draft', { id });
 export const tidy = (draft: Draft) => invoke<[Draft, string[]]>('tidy', { draft });
