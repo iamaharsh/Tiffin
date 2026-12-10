@@ -42,12 +42,12 @@ fn norm(text: &str) -> String {
     };
     let lines = text.split('\n').map(|line| {
         let words: Vec<&str> = line.split(|c: char| c.is_whitespace() || c == '|').filter(|w| !w.is_empty()).collect();
-        // photos: text recognition reads "1g" as "lg", "0g" as "og" and a lone "0" as the letter "o"
+        // photos: text recognition reads "1g" as "lg", "0g" as "og" and a lone "0" as the letter "o" (its "g" also as "9")
         words
             .iter()
             .enumerate()
             .map(|(i, &w)| {
-                if w == "o" && matches!(words.get(i + 1), None | Some(&"g") | Some(&"mg")) {
+                if w == "o" && matches!(words.get(i + 1), None | Some(&"g") | Some(&"mg") | Some(&"9")) {
                     return "0".to_string();
                 }
                 let (head, unit) = if let Some(h) = w.strip_suffix("mg") { (h, "mg") } else if let Some(h) = w.strip_suffix('g') { (h, "g") } else { (w, "") };
@@ -55,7 +55,12 @@ fn norm(text: &str) -> String {
                     let digits: String = head.chars().map(|c| if c == 'o' { '0' } else { '1' }).collect();
                     format!("{}{}", digits, unit)
                 } else {
-                    w.to_string()
+                    // "sucres09" is "sucres 0g": no amount starts with a 0 followed by a digit
+                    let w = match w.strip_suffix("09") {
+                        Some(h) if !h.ends_with(|c: char| c.is_ascii_digit() || c == '.') && !matches!(words.get(i + 1), Some(&"g") | Some(&"mg")) => format!("{}0g", h),
+                        _ => w.to_string(),
+                    };
+                    fix_slips(&w)
                 }
             })
             .collect::<Vec<_>>()
@@ -126,6 +131,37 @@ fn in_word(c: char) -> bool {
 
 fn name_group(word: &str) -> Option<usize> {
     LINE_NAMES.iter().position(|names| names.iter().any(|n| if n.len() <= 3 { word == *n } else { word.starts_with(n) }))
+}
+
+/// A word that isn't a nutrient name but becomes one by swapping one letter phone text recognition often misreads
+/// ("galories", "lipldes", "giucides", "fet": "c" read as "g" at the start, "i" and "l" mixed up, "a" read as "e").
+fn name_slip(word: &str) -> Option<String> {
+    if word.len() < 3 || name_group(word).is_some() {
+        return None;
+    }
+    let swapped = |i: usize, c: char| format!("{}{}{}", &word[..i], c, &word[i + 1..]);
+    let first = word.starts_with('g').then(|| swapped(0, 'c'));
+    let inner = word.char_indices().filter_map(|(i, c)| match c {
+        'l' => Some(swapped(i, 'i')),
+        'i' => Some(swapped(i, 'l')),
+        'e' => Some(swapped(i, 'a')),
+        _ => None,
+    });
+    first.into_iter().chain(inner).find(|t| name_group(t).is_some())
+}
+
+/// `name_slip` on each run of letters in a word ("fet|", "/lpldes", "sugres09").
+fn fix_slips(w: &str) -> String {
+    let mut out = String::with_capacity(w.len());
+    let mut rest = w;
+    while let Some(start) = rest.find(in_word) {
+        out.push_str(&rest[..start]);
+        let run = &rest[start..];
+        let run = &run[..run.find(|c: char| !in_word(c)).unwrap_or(run.len())];
+        out.push_str(&name_slip(run).unwrap_or_else(|| run.to_string()));
+        rest = &rest[start + run.len()..];
+    }
+    out + rest
 }
 
 /// Where the name of a different line starts in `s`.
@@ -877,6 +913,21 @@ Protein 25g";
         assert_eq!((n.calories, n.fat_g, n.carbs_g, n.fiber_g, n.sugar_g, n.protein_g, n.sodium_mg), (Some(130.0), Some(2.0), Some(4.0), Some(1.0), Some(2.0), Some(25.0), Some(150.0)));
         assert_eq!(g.food.serving_g, 32.0);
         assert!(g.missing.is_empty());
+    }
+
+    #[test]
+    fn text_read_by_the_phone() {
+        // as ML Kit returned it on a phone for real packs: "c" read as "g", "i" and "l" swapped, "a" as "e", "g" as "9"
+        let ghee = "|Nutrition Facts\nlaleur nutritive\nPer 2 tsp (10 g)\npar 2 tsp (10 o)\nGalories 90\nFet| Lipldes 10 9\nSaturated / saturés 6 9\nTrans I trans O O\nGaraohydrate Glucides 0 g\nFlbre / Fbres O g\n% Daily Value*\n% valeur quotidienne\nSugarsI SuGres09\nProteinI Protbines O 9\nGholesaro I Gholestérol 25 mg\nSodur0 mg";
+        let n = parse_label_text(ghee).unwrap().food.per_serving;
+        assert_eq!((n.calories, n.fat_g, n.carbs_g, n.fiber_g, n.sugar_g, n.protein_g, n.sodium_mg), (Some(90.0), Some(10.0), Some(0.0), Some(0.0), Some(0.0), Some(0.0), None));
+        let seeds = "Nutrition Facts\nValeur nutritive\nPer 3 tbsp (30 o)\nCalories 180\nFet /Lpldes 15 g\nProteln /Protéines 10 g\nSetureted /saturés 1.5 9\n+ Trans /trans Og\nMonounsaturated / monolnsaturés 2 9\nurbohydrate / Glucldes 2 g\nFlbre / Fibres 1 g\nSugars/Sucres 1 g\nSodium 0 mg";
+        let n = parse_label_text(seeds).unwrap().food.per_serving;
+        assert_eq!((n.calories, n.fat_g, n.carbs_g, n.fiber_g, n.sugar_g, n.protein_g, n.sodium_mg), (Some(180.0), Some(15.0), Some(2.0), Some(1.0), Some(1.0), Some(10.0), Some(0.0)));
+        let curry = "Nutrition Facs\nValeur nutritive\nFat/ Ligides 1.5g\nCarbahyrate Giucides 3\nFibre Fores 2g\nSugars Sucres\nPer 1 tsp (5g) /\nCalories 20";
+        assert_eq!(parse_label_text(curry).unwrap().food.per_serving.carbs_g, Some(3.0));
+        // a swap only counts when it makes a nutrient name: other words are left as read
+        assert_eq!(norm("Galories Fet Lipldes Giucides gel feet pie"), "calories fat lipides glucides gel feet pie");
     }
 
     #[test]
