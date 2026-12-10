@@ -266,6 +266,13 @@
   const NO_TARGET_YET = "Set a daily calorie target to see what's left each day.";
   const NO_BUDGET = "Your targets can't be read right now, so the daily budget isn't shown.";
 
+  // the calendar hangs under the date, moved left as far as it must be to stay on a narrow screen
+  let calShift = $state(0);
+  function openCal() {
+    calOpen = !calOpen;
+    const h1 = dateBtn?.parentElement?.getBoundingClientRect();
+    if (h1) calShift = Math.min(0, innerWidth - 16 - Math.min(320, innerWidth - 32) - h1.left);
+  }
   function picked(d: string | null) {
     calOpen = false;
     if (d) day = d;
@@ -362,9 +369,9 @@
       <button type="button" class="arrow" aria-label="Previous day" title="Previous day (Alt+Left)" onclick={() => view && (day = view.prev)}><Icon name="back" size={18} /></button>
       <button type="button" class="arrow flip" aria-label="Next day" title="Next day (Alt+Right)" onclick={() => view && (day = view.next)}><Icon name="back" size={18} /></button>
       <h1>
-        <button type="button" class="datebtn" bind:this={dateBtn} aria-expanded={calOpen} aria-controls="diary-cal" onclick={() => (calOpen = !calOpen)}>{dateText}{#if view?.complete}<span class="done"><Icon name="check" size={16} /></span>{/if}<span class="chev"><Icon name="chevron" size={14} /></span><span class="sr">{view?.complete ? ', day complete' : ''}. Choose a date</span></button>
+        <button type="button" class="datebtn" bind:this={dateBtn} aria-expanded={calOpen} aria-controls="diary-cal" onclick={openCal}>{dateText}{#if view?.complete}<span class="done"><Icon name="check" size={16} /></span>{/if}<span class="chev"><Icon name="chevron" size={14} /></span><span class="sr">{view?.complete ? ', day complete' : ''}. Choose a date</span></button>
         {#if calOpen}
-          <div class="calpop"><Calendar id="diary-cal" value={day} min="2000-01-01" anchor={dateBtn} onpick={picked} onclose={(byKey) => { calOpen = false; if (byKey) dateBtn?.focus(); }} /></div>
+          <div class="calpop" style:left="{calShift}px"><Calendar id="diary-cal" value={day} min="2000-01-01" anchor={dateBtn} onpick={picked} onclose={(byKey) => { calOpen = false; if (byKey) dateBtn?.focus(); }} /></div>
         {/if}
       </h1>
       {#if day !== today}<button type="button" class="chip" onclick={() => (day = today)}>Show Today</button>{/if}
@@ -650,7 +657,7 @@
   .datebtn:hover { background: var(--well); }
   .chev { display: inline-grid; transform: rotate(90deg); }
   /* the calendar hangs under the date; it sits in the h1, so it takes back the body text style */
-  .calpop { position: absolute; top: calc(100% + 6px); left: 0; z-index: 30; width: 320px; font: 14.5px/1.45 var(--font-text); letter-spacing: normal; color: var(--ink); }
+  .calpop { position: absolute; top: calc(100% + 6px); left: 0; z-index: 30; width: min(320px, calc(100vw - 32px)); font: 14.5px/1.45 var(--font-text); letter-spacing: normal; color: var(--ink); }
   .right { display: flex; align-items: center; gap: 8px; margin-left: auto; }
   .icon { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 9px; color: var(--accent-text); }
   .icon:hover { background: var(--accent-wash); }
