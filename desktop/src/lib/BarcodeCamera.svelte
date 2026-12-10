@@ -79,7 +79,7 @@
       }
       try {
         if (reader) {
-          const code = (await reader.detect(videoEl))[0]?.rawValue;
+          const code = await api.readBarcode(reader, videoEl);
           if (closed) return;
           if (code) return found(code);
           scheduleNext();

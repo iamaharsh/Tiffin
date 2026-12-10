@@ -1,5 +1,5 @@
 import { hasPhoneOcr, photoTexts } from './phoneOcr';
-import { retailDetector } from './barcodeDetector';
+import { retailDetector, type Detector } from './barcodeDetector';
 import { invoke, isWeb, isMobile, photoUrl, loadPhotoUrl, storageStatus, requestPersistentStorage, subscribeInstall, triggerInstall, type StorageStatus, type InstallOutcome } from './transport';
 /** true where the desktop-only features (inbox, updater, shared-folder sync, Explorer) don't exist: the web build and the phone */
 export const noDesktop = isWeb || isMobile;
@@ -234,11 +234,20 @@ export const barcodePhoto = async (file: File) => {
   if (!reader) return invoke<string | null>('barcode_photo', new Uint8Array(await file.arrayBuffer()));
   const picture = await createImageBitmap(file, { imageOrientation: 'from-image' });
   try {
-    return (await reader.detect(picture))[0]?.rawValue ?? null;
+    return await readBarcode(reader, picture);
   } finally {
     picture.close();
   }
 };
+/** A UPC-E read by the browser's own reader, as the UPC-A it stands for; null when it isn't a valid UPC-E. */
+export const upcAOf = (code: string) => invoke<string | null>('upc_a_of', { code });
+/** The grocery code the browser's own reader finds in a picture or video frame, or null. A UPC-E comes back as its
+ *  UPC-A, as from the crate's reader, since the digits alone can't tell it from an EAN-8. */
+export async function readBarcode(reader: Detector, source: ImageBitmapSource): Promise<string | null> {
+  const hit = (await reader.detect(source))[0];
+  if (!hit) return null;
+  return hit.format === 'upc_e' ? ((await upcAOf(hit.rawValue)) ?? hit.rawValue) : hit.rawValue;
+}
 /** The code read from raw image bytes (for example a camera frame), or null when none could be read. Offline. */
 export const barcodeBytes = (bytes: Uint8Array) => invoke<string | null>('barcode_photo', bytes);
 

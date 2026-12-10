@@ -62,6 +62,12 @@ pub fn online_food_draft(off: &OffState, code: String) -> Result<OnlineDraft, St
     Ok(OnlineDraft { food, ready })
 }
 
+/// A UPC-E code the browser's own barcode reader read, as the UPC-A it stands for (the form the crate's reader gives
+/// and products are kept under), or None when it isn't a valid UPC-E. The digits alone can't tell UPC-E from EAN-8.
+pub fn upc_a_of(code: String) -> Result<Option<String>, String> {
+    Ok(off::upc_e_to_a(&code).filter(|a| off::gtin_ok(a)))
+}
+
 fn recipe_food(r: &Recipe) -> RecipeFood {
     RecipeFood { uid: r.uid.clone(), name: r.name.clone(), per_serving: health::per_serving(r) }
 }
@@ -212,6 +218,14 @@ fn set_email(state: &Shared, email: &str) -> Result<(), String> {
 mod tests {
     use super::*;
     use recipe_box::model::{MyFood, Nutrients};
+
+    #[test]
+    fn a_upc_e_from_the_browser_reader_becomes_its_upc_a() {
+        // also a valid EAN-8, so only the reader's "upc_e" says to expand it
+        assert_eq!(upc_a_of("01234565".into()).unwrap().as_deref(), Some("012345000065"));
+        assert_eq!(upc_a_of("21234565".into()).unwrap(), None); // number system 2: not a UPC-E
+        assert_eq!(upc_a_of("0123".into()).unwrap(), None);
+    }
 
     fn tdir(name: &str) -> std::path::PathBuf {
         let d = crate::scratch_dir().join(format!("rb-desktop-foods-{}-{}", name, crate::test_pid()));

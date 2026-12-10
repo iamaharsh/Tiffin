@@ -1,12 +1,10 @@
 // The browser's own barcode reader (BarcodeDetector: Chrome on Android, macOS and ChromeOS). On an Android phone it is
 // the only way to read a barcode, because Tauri can't send picture bytes to Rust there. Where it's missing (iPhone) and
 // in the desktop app (the crate's reader also reads the digits under the bars with Windows OCR), callers use the crate's
-// reader. The digits still go through the crate's search, which checks them.
-// shortcut: a UPC-E code comes back as its 8 digits, not expanded to UPC-A as the crate's reader does, so a product kept
-// under the UPC-A form isn't matched; expose the crate's upc_e_to_a through a JSON command if a small pack fails to match.
+// reader. The digits still go through the crate's search, which checks them (and `api.readBarcode` expands UPC-E).
 import { isMobile, isWeb } from './transport';
 
-type Found = { rawValue: string };
+type Found = { rawValue: string; format: string };
 export type Detector = { detect: (source: ImageBitmapSource) => Promise<Found[]> };
 type DetectorClass = { new (options: { formats: string[] }): Detector; getSupportedFormats: () => Promise<string[]> };
 

@@ -366,6 +366,7 @@ commands! {
     }
     pure {
         diary::quick_add_check(calories: Option<f32>) -> Option<String>;
+        foods::upc_a_of(code: String) -> Option<String>;
         importing::check_lines(ing: Vec<String>, steps: Vec<String>) -> importing::Checks;
     }
 }
