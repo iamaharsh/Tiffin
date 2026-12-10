@@ -129,6 +129,13 @@ Phase 1 (the Android spike). Checked 2026-12-09: this PC has no Java, Android St
 - UPC-E from the browser's reader (it returns the 8 digits, which can also pass as EAN-8): `api.readBarcode` expands it with the new pure command `upc_a_of` (the crate's `upc_e_to_a`, now public), so it matches products kept under UPC-A, as the crate's reader always did. Checked on the phone: a drawn UPC-E 01234565 is reported as `upc_e` and lands in the search box as 012345000065. Commands tests 70 passed (new `a_upc_e_from_the_browser_reader_becomes_its_upc_a`).
 - Groceries on the phone: the stacked Lists pane now spans the width (it kept the sidebar's `align-self: flex-start`), and list rows are 44px on touch screens like the app's other controls. Checked on the phone: pane 384px = page, rows 44px.
 
+## Google Play preparation (2026-12-09)
+
+- Release signing, a shrinking keep rule for the label and Health Connect bridges, and an Android section in the privacy page (40f843b). The Play checklist is `.planning/PLAY-STORE.md`.
+- Package name `fyi.tiffin` (owner's choice, fixed once uploaded); `namespace` stays `fyi.tiffin.desktop`. Health Connect's rationale action and the Android 14+ permission-usage alias open `PrivacyActivity`, which opens https://tiffin.fyi/privacy/ (6503c7f).
+- Checked in a release build on the emulator: release-signed, package `fyi.tiffin`, bridge methods kept after shrinking, app starts, the rationale action opens the browser. Not yet checked there: the label-photo option and the Diary's steps line.
+- The phone's old debug app (`fyi.tiffin.desktop`) is now a different app from new builds; its data moves only through a backup file.
+
 ## Sources (checked 2026-12-09)
 
 - https://v2.tauri.app/plugin/barcode-scanner/
