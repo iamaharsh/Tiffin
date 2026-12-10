@@ -1,4 +1,5 @@
 <script lang="ts">
+  import DateField from './DateField.svelte';
   import { tick, untrack } from 'svelte';
   import Icon from './Icon.svelte';
   import Segmented from './Segmented.svelte';
@@ -289,19 +290,17 @@
 
         <div class="field">
           <label class="lab" for="tg-birth">Birth date</label>
-          <div class="inline">
-            <input
+          <div class="stack">
+            <div class="w200"><DateField
               id="tg-birth"
-              class="in"
-              type="date"
               min="1900-01-01"
               max={today}
-              value={d.birth_date ?? ''}
-              aria-invalid={bad('birth date')}
-              aria-describedby={why('birth date', 'tg-birth-msg')}
-              onchange={(e) => { d.birth_date = e.currentTarget.value || null; commit('birth date'); }}
-            />
-            {#if result?.age_text}<span class="fine">{result.age_text}</span>{/if}
+              value={d.birth_date ?? null}
+              invalid={!!bad('birth date')}
+              describedby={why('birth date', 'tg-birth-msg')}
+              onchange={(v) => { d.birth_date = v; commit('birth date'); }}
+            /></div>
+            {#if result?.age_text}<span class="fine age">{result.age_text}</span>{/if}
           </div>
           {#if problemOf('birth date')}<p id="tg-birth-msg" class="fine warn" role="status">{problemOf('birth date')}</p>{/if}
         </div>
@@ -624,6 +623,8 @@
   .field.full { grid-column: 1 / -1; }
   .lab { padding: 0; font-size: 13px; line-height: 1.4; color: var(--ink-2); }
   .inline { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  /* the birth date's calendar opens wider than the box, so the age goes underneath, not beside it */
+  .stack { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
   .in {
     height: 36px;
     padding: 0 8px;
@@ -641,6 +642,7 @@
   .in:focus { box-shadow: 0 0 0 3px var(--focus), inset 0 0 0 1px var(--accent); }
   .in[aria-invalid='true'] { box-shadow: inset 0 0 0 1px var(--warn); }
   .w80 { width: 80px; }
+  .w200 { width: 200px; max-width: 100%; }
   .w96 { width: 96px; }
   .w120 { width: 120px; }
 

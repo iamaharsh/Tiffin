@@ -5,6 +5,7 @@
   import Segmented from './Segmented.svelte';
   import Menu, { type MenuItem } from './Menu.svelte';
   import Dialog from './Dialog.svelte';
+  import DateField from './DateField.svelte';
   import * as api from './api';
   import Suggest from './Suggest.svelte';
   import { copyRich, dayName, listText } from './copy';
@@ -263,12 +264,12 @@
         <label class="label">Section<select bind:value={e.aisle}>{#each p.aisles as a}<option value={a}>{a}</option>{/each}</select></label>
       </div>
       <div class="two">
-        <label class="label">Bought
-          <input type="date" value={api.dayToIso(e.bought)} onchange={(ev) => (e.bought = api.isoToDay(ev.currentTarget.value))} />
-        </label>
-        <label class="label">Expires
-          <input type="date" value={api.dayToIso(e.expires)} onchange={(ev) => (e.expires = api.isoToDay(ev.currentTarget.value))} />
-        </label>
+        <div class="label">Bought
+          <DateField label="Bought" value={api.dayToIso(e.bought) || null} onchange={(v) => (e.bought = v ? api.isoToDay(v) : null)} />
+        </div>
+        <div class="label">Expires
+          <DateField label="Expires" value={api.dayToIso(e.expires) || null} onchange={(v) => (e.expires = v ? api.isoToDay(v) : null)} />
+        </div>
       </div>
       <div class="quickdates" aria-label="Expiry shortcuts">
         <span>Expires in</span>

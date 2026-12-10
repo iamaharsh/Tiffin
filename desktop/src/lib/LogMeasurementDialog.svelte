@@ -1,6 +1,7 @@
 <script lang="ts">
   import { untrack } from 'svelte';
   import Dialog from './Dialog.svelte';
+  import DateField from './DateField.svelte';
   import Icon from './Icon.svelte';
   import Segmented from './Segmented.svelte';
   import * as api from './api';
@@ -92,10 +93,10 @@
 
 <Dialog title="Log Measurement" {onclose}>
   <form id="log-measurement-form" onsubmit={(e) => { e.preventDefault(); save(); }}>
-    <label class="f">
+    <div class="f">
       <span>Date</span>
-      <input type="date" bind:value={day} oninput={() => { dayTouched = true; edited(); }} max={today} min="1900-01-01" required />
-    </label>
+      <DateField label="Date" value={day} max={today} clearable={false} onchange={(v) => { if (v) { day = v; dayTouched = true; edited(); } }} />
+    </div>
     <label class="f">
       <span>Measure</span>
       <select bind:value={measureId} onchange={edited}>

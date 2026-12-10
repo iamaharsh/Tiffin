@@ -1,5 +1,6 @@
 <script lang="ts">
   import Dialog from './Dialog.svelte';
+  import DateField from './DateField.svelte';
   import * as api from './api';
   import type { MenuOut } from './api';
 
@@ -56,9 +57,9 @@
   {:else}
     <p class="what">{menu?.name}</p>
   {/if}
-  <label class="label">Day 1 is
-    <input type="date" value={api.dayToIso(day)} onchange={(e) => { const d = api.isoToDay(e.currentTarget.value); if (d != null) day = d; }} />
-  </label>
+  <div class="label">Day 1 is
+    <DateField label="Day 1 is" value={api.dayToIso(day)} clearable={false} onchange={(v) => { const d = v ? api.isoToDay(v) : null; if (d != null) day = d; }} />
+  </div>
   <div class="picks" role="radiogroup" aria-label="Start">
     {#each picks as [label, d]}
       <button class="pick" class:on={day === d} role="radio" aria-checked={day === d} onclick={() => (day = d)}>{label}</button>
