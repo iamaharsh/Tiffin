@@ -587,6 +587,23 @@ pub struct MacroResult {
     /// "Total 2,000 kcal · 100%"
     pub total_text: String,
     pub problems: Vec<Problem>,
+    /// the calories and body weight these were worked out at, handed back to `rebalance`
+    pub kcal: i32,
+    pub basis_kg: Option<f64>,
+}
+
+/// A macro plan after a change: the plan to show, and when it can't be balanced by itself, a fix to offer.
+#[derive(Clone, Serialize, Debug, PartialEq)]
+pub struct Rebalanced {
+    pub spec: MacroSpec,
+    pub fix: Option<MacroFix>,
+}
+
+/// "Set carbs to 45% to make 100%." and the plan that does it (none when only the person can choose what to lower).
+#[derive(Clone, Serialize, Debug, PartialEq)]
+pub struct MacroFix {
+    pub text: String,
+    pub spec: Option<MacroSpec>,
 }
 
 /// What one day is judged against.
@@ -690,7 +707,86 @@ pub fn resolve_macros(spec: &MacroSpec, kcal: i32, basis_kg: Option<f64>) -> Mac
         said: format!("{} g {}", grams[i].round(), lower(i)),
         problem: bad[i].clone(),
     });
-    MacroResult { rows, total_text: format!("Total {} kcal · {:.0}%", kcal_text(kcals.iter().sum::<f64>().round() as i32), pcts.iter().sum::<f64>()), problems }
+    MacroResult { rows, total_text: format!("Total {} kcal · {:.0}%", kcal_text(kcals.iter().sum::<f64>().round() as i32), pcts.iter().sum::<f64>()), problems, kcal, basis_kg }
+}
+
+/// After a macro is set by hand, change only the ones not set by hand yet so the three fill the day's calories (100%),
+/// each in its own unit (grams, percent or grams per kg). `order` lists the macros set by hand (0 protein, 1 carbs,
+/// 2 fat), first set first; those never change. A plan with a Rest macro already fills the gap, and one with an empty
+/// or wrong box waits for it. When nothing is left to change and the plan doesn't add up, it is kept as it is and
+/// `fix` offers to change the macro set first (never the one just changed). Grams per body weight are in `unit` (per kg
+/// or per lb), as the boxes show them.
+pub fn rebalance(spec: &MacroSpec, order: &[usize], kcal: i32, basis_kg: Option<f64>, unit: MassUnit) -> Rebalanced {
+    let same = Rebalanced { spec: *spec, fix: None };
+    let modes = [spec.protein, spec.carbs, spec.fat];
+    // the weight in the unit the per-weight box is written in, so value × weight is grams
+    let basis = basis_kg.map(|w| if unit == MassUnit::Lb { w / KG_PER_LB } else { w });
+    let weight = basis.filter(|w| w.is_finite() && *w > 0.0);
+    let usable = |m: &MacroMode| match m {
+        MacroMode::Grams(v) | MacroMode::Percent(v) => v.is_finite() && *v >= 0.0,
+        MacroMode::PerKg(v) => v.is_finite() && *v >= 0.0 && weight.is_some(),
+        MacroMode::Rest => false,
+    };
+    if kcal <= 0 || !modes.iter().all(usable) {
+        return same;
+    }
+    let total = kcal as f64;
+    let r = resolve_macros(spec, kcal, basis);
+    let used: f64 = r.rows.iter().map(|x| x.kcal).sum();
+    if (used / total * 100.0 - 100.0).abs() <= 0.5 {
+        return same;
+    }
+    // a macro's mode with the number that gives it `k` kcal
+    let at = |i: usize, k: f64| -> MacroMode {
+        let k = k.max(0.0);
+        match modes[i] {
+            MacroMode::Grams(_) => MacroMode::Grams((k / KCAL_PER_G[i]).round()),
+            MacroMode::Percent(_) => MacroMode::Percent((k / total * 1000.0).round() / 10.0),
+            MacroMode::PerKg(_) => MacroMode::PerKg((k / KCAL_PER_G[i] / weight.unwrap_or(1.0) * 100.0).round() / 100.0),
+            MacroMode::Rest => MacroMode::Rest,
+        }
+    };
+    let set = |s: &mut MacroSpec, i: usize, m: MacroMode| match i {
+        0 => s.protein = m,
+        1 => s.carbs = m,
+        _ => s.fat = m,
+    };
+    let free: Vec<usize> = (0..3).filter(|i| !order.contains(i)).collect();
+    let fixed: f64 = (0..3).filter(|i| !free.contains(i)).map(|i| r.rows[i].kcal).sum();
+    let left = total - fixed;
+    if !free.is_empty() && left >= 0.0 {
+        // shared out as the untouched ones were (evenly when they were all at 0)
+        let had: f64 = free.iter().map(|&i| r.rows[i].kcal).sum();
+        let mut out = *spec;
+        for &i in &free {
+            let share = if had > 0.0 { r.rows[i].kcal / had } else { 1.0 / free.len() as f64 };
+            set(&mut out, i, at(i, left * share));
+        }
+        return Rebalanced { spec: out, fix: None };
+    }
+    // nothing free (or the hand-set ones already use too much): offer to change the one set first
+    let just = order.last().copied();
+    let Some(&first) = order.iter().find(|&&i| Some(i) != just) else { return same };
+    let need = total - (used - r.rows[first].kcal);
+    let mut out = *spec;
+    for &i in &free {
+        set(&mut out, i, at(i, 0.0));
+    }
+    let need = need - free.iter().map(|&i| resolve_macros(&out, kcal, basis).rows[i].kcal).sum::<f64>();
+    if need < 0.0 {
+        let text = format!("These add up to {}%. Lower one of them to make 100%.", trimmed(used / total * 100.0, 0));
+        return Rebalanced { spec: *spec, fix: Some(MacroFix { text, spec: None }) };
+    }
+    let m = at(first, need);
+    set(&mut out, first, m);
+    let shown = match m {
+        MacroMode::Grams(v) => format!("{} g", trimmed(v, 0)),
+        MacroMode::Percent(v) => format!("{}%", trimmed(v, 1)),
+        MacroMode::PerKg(v) => format!("{} g per {}", trimmed(v, 2), if unit == MassUnit::Lb { "lb" } else { "kg" }),
+        MacroMode::Rest => String::new(),
+    };
+    let text = format!("These add up to {}%. Set {} to {} to make 100%.", trimmed(used / total * 100.0, 0), MACRO_NAMES[first].to_lowercase(), shown);
+    Rebalanced { spec: *spec, fix: Some(MacroFix { text, spec: Some(out) }) }
 }
 
 /// One weekday of a record: its template (if the id still exists), the offset, and the day's number raised to the
@@ -808,6 +904,48 @@ pub fn mass_change_text(kg: f64, unit: MassUnit) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn untouched_macros_make_up_the_rest_and_hand_set_ones_never_move() {
+        let pct = |p, c, f| MacroSpec { protein: MacroMode::Percent(p), carbs: MacroMode::Percent(c), fat: MacroMode::Percent(f) };
+        // protein 20 -> 30: carbs and fat (untouched) share the 10 points they lose as they were (50:30)
+        let r = rebalance(&pct(30.0, 50.0, 30.0), &[0], 2000, None, MassUnit::Kg);
+        assert_eq!(r.spec, pct(30.0, 43.8, 26.3));
+        assert!(r.fix.is_none());
+        // then carbs is set by hand: only fat (still untouched) moves
+        let r = rebalance(&pct(30.0, 40.0, 26.3), &[0, 1], 2000, None, MassUnit::Kg);
+        assert_eq!(r.spec, pct(30.0, 40.0, 30.0));
+        // already 100%, a Rest, or an empty box: nothing to do
+        assert_eq!(rebalance(&pct(30.0, 40.0, 30.0), &[0], 2000, None, MassUnit::Kg).spec, pct(30.0, 40.0, 30.0));
+        let rest = MacroSpec { protein: MacroMode::Percent(25.0), carbs: MacroMode::Rest, fat: MacroMode::Percent(30.0) };
+        assert_eq!(rebalance(&rest, &[0], 2000, None, MassUnit::Kg).spec, rest);
+        assert_eq!(rebalance(&pct(-1.0, 50.0, 30.0), &[1], 2000, None, MassUnit::Kg).spec, pct(-1.0, 50.0, 30.0));
+        // grams stay grams: 2000 kcal, protein 150 g (600 kcal) by hand, carbs 50% kept, fat grams fill the rest
+        let mixed = MacroSpec { protein: MacroMode::Grams(150.0), carbs: MacroMode::Percent(50.0), fat: MacroMode::Grams(10.0) };
+        let r = rebalance(&mixed, &[0, 1], 2000, None, MassUnit::Kg);
+        assert_eq!(r.spec.fat, MacroMode::Grams(44.0), "(2000 - 600 - 1000) / 9");
+    }
+
+    #[test]
+    fn when_all_three_are_set_by_hand_a_fix_changes_the_first_one() {
+        let pct = |p, c, f| MacroSpec { protein: MacroMode::Percent(p), carbs: MacroMode::Percent(c), fat: MacroMode::Percent(f) };
+        let r = rebalance(&pct(30.0, 40.0, 40.0), &[1, 2, 0], 2000, None, MassUnit::Kg);
+        assert_eq!(r.spec, pct(30.0, 40.0, 40.0), "nothing changes by itself");
+        let fix = r.fix.unwrap();
+        assert_eq!(fix.text, "These add up to 110%. Set carbs to 30% to make 100%.");
+        assert_eq!(fix.spec, Some(pct(30.0, 30.0, 40.0)));
+        // the first one can't absorb it: only the person can choose
+        let r = rebalance(&pct(90.0, 40.0, 40.0), &[1, 2, 0], 2000, None, MassUnit::Kg);
+        assert_eq!(r.fix.unwrap().spec, None);
+    }
+
+    #[test]
+    fn grams_per_lb_are_rebalanced_in_lb() {
+        // 80 kg = 176.4 lb; carbs 50% and fat 30% by hand at 2000 kcal leave protein 400 kcal = 100 g = 0.57 g/lb
+        let spec = MacroSpec { protein: MacroMode::PerKg(1.0), carbs: MacroMode::Percent(50.0), fat: MacroMode::Percent(30.0) };
+        let r = rebalance(&spec, &[1, 2], 2000, Some(80.0), MassUnit::Lb);
+        assert_eq!(r.spec.protein, MacroMode::PerKg(0.57));
+    }
     use crate::tracker::targets::*;
     use crate::tracker::journal::Journal;
     use std::fs;

@@ -1,5 +1,6 @@
 <script lang="ts">
-  import type { MacroMode, MacroResult, MacroSpec, MassUnit, PresetOption } from './api';
+  import * as api from './api';
+  import type { MacroMode, MacroResult, MacroSpec, MassUnit, PresetOption, Rebalanced } from './api';
   import { EMPTY } from './targets.svelte';
 
   // The three macro rows, shared by the default plan and the template dialog so both follow one set of rules (R-04).
@@ -40,16 +41,43 @@
     spec[k] = mode === 'rest' ? { mode: 'rest' } : { mode: mode as 'grams' | 'percent' | 'per_kg', value: EMPTY };
     onchange();
   }
-  function setValue(k: Key, e: Event) {
+  // The rows set by hand, first set first: a change fills the rest from the untouched ones only, and once all three are
+  // set by hand the crate offers a fix instead (it never moves a row the person set).
+  let order: number[] = $state([]);
+  let fix: Rebalanced['fix'] = $state(null);
+  let seq = 0;
+  async function setValue(k: Key, e: Event) {
     const m = spec[k];
     if (m.mode === 'rest') return;
     const n = (e.currentTarget as HTMLInputElement).valueAsNumber;
     spec[k] = { mode: m.mode, value: Number.isFinite(n) ? n : EMPTY };
+    const i = rows.find((r) => r.key === k)!.i;
+    order = [...order.filter((x) => x !== i), i];
+    fix = null;
+    const mine = ++seq; // a slower older answer never replaces a newer one
+    if (result && ready) {
+      try {
+        const r = await api.rebalanceMacros($state.snapshot(spec) as MacroSpec, order, result.kcal, result.basis_kg, unit);
+        if (mine !== seq) return;
+        spec = r.spec;
+        fix = r.fix;
+      } catch {
+        /* balancing is a help: the rows as typed still save, and the crate's own message says what doesn't add up */
+      }
+    }
+    onchange();
+  }
+  function applyFix() {
+    if (!fix?.spec) return;
+    spec = fix.spec;
+    fix = null;
     onchange();
   }
   /** a preset fills the three boxes and locks nothing (D-10); its numbers are the crate's */
   function usePreset(p: PresetOption) {
     spec = $state.snapshot(p.spec) as MacroSpec;
+    order = [];
+    fix = null;
     onchange();
   }
 
@@ -111,8 +139,13 @@
 
   <div class="total" aria-live="polite">
     {#if ready && result}<p class="fine num">{result.total_text}</p>{/if}
-    {#each texts as t, n (t)}<p id="{id}-msg-{n}" class="fine warn">{t}</p>{/each}
+    {#if fix}
+      <p class="fine warn fix">{fix.text}{#if fix.spec}<button type="button" class="btn" onclick={applyFix}>Apply</button>{/if}</p>
+    {:else}
+      {#each texts as t, n (t)}<p id="{id}-msg-{n}" class="fine warn">{t}</p>{/each}
+    {/if}
   </div>
+  <p class="fine">Change one macro and the ones you haven't set yourself adjust to make 100%.</p>
 </div>
 
 <style>
@@ -133,6 +166,7 @@
   .readout { text-align: right; min-width: 0; }
   .total { display: flex; flex-direction: column; gap: 4px; }
   .total:empty { display: none; }
+  .fix { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
 
   /* the one field look (the dialog sheet styles its own inputs; these selectors out-rank it) */
   .row select.mode, .row .val input.v {

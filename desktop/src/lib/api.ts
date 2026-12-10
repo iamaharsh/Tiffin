@@ -357,7 +357,12 @@ export type Problem = { field: string; text: string };
 export type Line = { label: string; value: string };
 export type Adjustment = { kind: 'age' | 'bmi_guard' | 'rate_cap' | 'floor' | 'manual'; original: string; adjusted: string; reason: string };
 export type MacroRow = { name: string; grams: number; pct: number; kcal: number; readout: string; said: string; problem: string | null };
-export type MacroResult = { rows: MacroRow[]; total_text: string; problems: Problem[] };
+export type MacroResult = { rows: MacroRow[]; total_text: string; problems: Problem[]; kcal: number; basis_kg: number | null };
+/** the plan after a change; `fix` offers a change when the plan can't balance by itself (no `spec`: only the person can choose) */
+export type Rebalanced = { spec: MacroSpec; fix: { text: string; spec: MacroSpec | null } | null };
+/** after macros `order` (0 protein, 1 carbs, 2 fat; first set first) are set by hand, the untouched ones fill the rest */
+export const rebalanceMacros = (spec: MacroSpec, order: number[], kcal: number, basisKg: number | null, unit: MassUnit) =>
+  invoke<Rebalanced>('rebalance_macros', { spec, order, kcal, basisKg, unit });
 export type WeekRow = { label: string; template: number | null; template_name: string | null; kcal_text: string; note: string | null };
 export type TemplateRow = { id: number; name: string; offset_text: string; day_text: string; macros_text: string; macros: MacroResult };
 export type EarlierRow = { date_text: string; kcal_text: string; macros_text: string };

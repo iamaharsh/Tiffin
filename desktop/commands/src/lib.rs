@@ -369,6 +369,7 @@ commands! {
     pure {
         diary::quick_add_check(calories: Option<f32>) -> Option<String>;
         foods::upc_a_of(code: String) -> Option<String>;
+        goals::rebalance_macros(spec: recipe_box::tracker::goals::MacroSpec, order: Vec<usize>, kcal: i32, basis_kg: Option<f64>, unit: recipe_box::tracker::goals::MassUnit) -> recipe_box::tracker::goals::Rebalanced;
         importing::check_lines(ing: Vec<String>, steps: Vec<String>) -> importing::Checks;
     }
 }
