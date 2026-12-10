@@ -196,6 +196,7 @@
 
   const nextLook = $derived(look.dark ? 'light' : 'dark');
   let open: Record<string, boolean> = $state({});
+  const inRecipes = $derived(section === 'recipes');
 
   // Right-click a category: a subcategory goes under the top-level one clicked (or the clicked one's parent, as the sidebar
   // shows two levels); right-click anywhere else in Categories offers a new top-level one.
@@ -270,13 +271,14 @@
   </ul>
   <span class="sr" role="status">{said}</span>
 
-  {#if section === 'recipes' && ov}
+  <!-- the recipe library under every tab (picking one opens Recipes), so the sidebar is never an empty column -->
+  {#if ov}
     <div class="scroll">
       <h2 class="caps">Library</h2>
       <ul>
         {#each library as [id, name, icon, ci]}
           <li>
-            <button class="row" class:sel={view === id} aria-current={view === id ? 'page' : undefined} onclick={() => onview(id)} oncontextmenu={(e) => viewMenu(e, id)}>
+            <button class="row" class:sel={inRecipes && view === id} aria-current={inRecipes && view === id ? 'page' : undefined} onclick={() => onview(id)} oncontextmenu={(e) => viewMenu(e, id)}>
               <span class="glyph"><Icon name={icon} size={17} /></span>
               <span class="name">{name}</span>
               {#if ov.counts[ci] && id !== 'recent'}<span class="count num">{ov.counts[ci]}</span>{/if}
@@ -319,7 +321,7 @@
                     onclick={() => (open[c.path] = !open[c.path])}><Icon name="chevron" size={12} /></button
                   >
                 {/if}
-                <button class="row" class:sel={view === 'cat:' + c.path} aria-current={view === 'cat:' + c.path ? 'page' : undefined} onclick={() => onview('cat:' + c.path)} oncontextmenu={(e) => categoryMenu(c.path, e)}>
+                <button class="row" class:sel={inRecipes && view === 'cat:' + c.path} aria-current={inRecipes && view === 'cat:' + c.path ? 'page' : undefined} onclick={() => onview('cat:' + c.path)} oncontextmenu={(e) => categoryMenu(c.path, e)}>
                   <span class="glyph"><span class="swatch" style:background={labelVar(c.label)}></span></span>
                   <span class="name">{c.name}</span>
                   {#if c.count}<span class="count num">{c.count}</span>{/if}
@@ -330,7 +332,7 @@
                   <ul class="kids-inner">
                     {#each kids as k (k.path)}
                       <li>
-                        <button class="row sub" class:sel={view === 'cat:' + k.path} onclick={() => onview('cat:' + k.path)} oncontextmenu={(e) => categoryMenu(k.path, e)}>
+                        <button class="row sub" class:sel={inRecipes && view === 'cat:' + k.path} onclick={() => onview('cat:' + k.path)} oncontextmenu={(e) => categoryMenu(k.path, e)}>
                           <span class="name">{k.name}</span>
                           {#if k.count}<span class="count num">{k.count}</span>{/if}
                         </button>
