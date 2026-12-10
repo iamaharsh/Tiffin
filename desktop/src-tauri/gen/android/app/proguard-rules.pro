@@ -19,6 +19,12 @@
 }
 -keepattributes RuntimeVisibleAnnotations
 
+# Without this, a release build's TextRecognition.getClient returns null (its text component is shrunk away) and every
+# label photo fails with a Java exception.
+# shortcut: keeps all of ML Kit whole; narrow it once the missing rule is known (check with -printconfiguration).
+-keep class com.google.mlkit.** { *; }
+-keep class com.google.android.gms.internal.mlkit_** { *; }
+
 # Uncomment this to preserve the line number information for
 # debugging stack traces.
 #-keepattributes SourceFile,LineNumberTable

@@ -133,7 +133,8 @@ Phase 1 (the Android spike). Checked 2026-12-09: this PC has no Java, Android St
 
 - Release signing, a shrinking keep rule for the label and Health Connect bridges, and an Android section in the privacy page (40f843b). The Play checklist is `.planning/PLAY-STORE.md`.
 - Package name `fyi.tiffin` (owner's choice, fixed once uploaded); `namespace` stays `fyi.tiffin.desktop`. Health Connect's rationale action and the Android 14+ permission-usage alias open `PrivacyActivity`, which opens https://tiffin.fyi/privacy/ (6503c7f).
-- Checked in a release build on the emulator: release-signed, package `fyi.tiffin`, bridge methods kept after shrinking, app starts, the rationale action opens the browser. Not yet checked there: the label-photo option and the Diary's steps line.
+- Checked in a release build on the emulator: release-signed, package `fyi.tiffin`, bridge methods kept after shrinking, app starts, the rationale action opens the browser.
+- 2026-12-10: in that release build the label-photo button showed but every read failed ("Java exception was raised"): R8 stripped ML Kit's text component, so `TextRecognition.getClient` got null (`zzo`, from the mapping file). Fixed by keeping `com.google.mlkit.**` and `com.google.android.gms.internal.mlkit_**` whole (`proguard-rules.pro`, a `shortcut:` to narrow later). Checked in the fixed release build: a label photo fills Calories 230 and the macros, and the Diary's steps line reads Health Connect.
 - The phone's old debug app (`fyi.tiffin.desktop`) is now a different app from new builds; its data moves only through a backup file.
 
 ## Sources (checked 2026-12-09)

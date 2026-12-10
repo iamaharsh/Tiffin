@@ -18,11 +18,11 @@ debug build already on the phone.
       and closes without starting the app. Checked in a release build on the emulator.
 - [ ] **Privacy page live.** The Android section of `desktop/src/web/privacy.html` reaches `https://tiffin.fyi/privacy/`
       only with the next web release (owner's go-ahead). The policy link must work when Google reviews.
-- [ ] **Release build tested on the emulator** (partly done 2026-12-09: signed by the release config, package
-      `fyi.tiffin`, bridge methods kept after shrinking, app starts; still to check: a label photo reads and the Diary's
-      steps line works). Test on the emulator, not the phone: a differently signed build can't install over the debug
-      app without deleting its data. Release builds shrink code; the
-      keep rule in `gen/android/app/proguard-rules.pro` protects the label and Health Connect bridges.
+- [x] **Release build tested on the emulator** (2026-12-10). Shrinking broke label photos: ML Kit's text recognizer
+      was stripped and every read failed with "Java exception was raised". Fixed with a keep rule for ML Kit in
+      `gen/android/app/proguard-rules.pro`. Checked in the fixed release build: a label photo fills the form (Calories
+      230, macros, 2/3 cup 55 g) and the Diary's steps line reads Health Connect. Test release builds on the emulator,
+      not the phone. Retest both after any change to shrinking or ML Kit.
 - [ ] **Closed testing.** Google has required new personal accounts to run a closed test with a group of testers for a
       period before a production release; check the current rule when signing up.
 
