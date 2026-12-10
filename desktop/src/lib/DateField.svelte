@@ -64,7 +64,8 @@
   async function toggle() {
     open = !open;
     if (!open) return;
-    focusDay = value ?? today();
+    now = today();
+    focusDay = value ?? now;
     await tick();
     wrap?.querySelector<HTMLButtonElement>(`button[data-day="${focusDay}"]`)?.focus();
   }
@@ -104,7 +105,7 @@
   const weekdays = Array.from({ length: 7 }, (_, i) => new Date(Date.UTC(2001, 0, 7 + ((weekStart + i) % 7))).toLocaleDateString(undefined, { weekday: 'narrow', timeZone: 'UTC' }));
   const weekdayNames = Array.from({ length: 7 }, (_, i) => new Date(Date.UTC(2001, 0, 7 + ((weekStart + i) % 7))).toLocaleDateString(undefined, { weekday: 'long', timeZone: 'UTC' }));
   const cells = $derived(monthGrid(shownY, shownM, weekStart));
-  const now = today();
+  let now = $state(today()); // worked out again each time the calendar opens, so it is right after midnight
   const long = (s: string) => new Date(s + 'T00:00:00Z').toLocaleDateString(undefined, { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' });
 </script>
 

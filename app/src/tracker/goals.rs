@@ -632,6 +632,8 @@ pub struct WeekRow {
 
 const MACRO_NAMES: [&str; 3] = ["Protein", "Carbs", "Fat"];
 const KCAL_PER_G: [f64; 3] = [KCAL_PER_G_PROTEIN, KCAL_PER_G_CARBS, KCAL_PER_G_FAT];
+/// the least share of the day the app sets or suggests for a macro, so none is ever put at 0
+const MIN_SUGGESTED_PCT: f64 = 10.0;
 
 /// Turn a macro plan into grams, percent and kcal together at a day's calories (D-08, D-09). Grams stay put as
 /// the calories change; Percent follows them; Grams per kg (protein only) is worked out from `basis_kg`; Rest
@@ -751,41 +753,67 @@ pub fn rebalance(spec: &MacroSpec, order: &[usize], kcal: i32, basis_kg: Option<
         1 => s.carbs = m,
         _ => s.fat = m,
     };
+    // the app never puts a macro under 10% of the day (so never at 0); what the person types is theirs
+    let floor = total * MIN_SUGGESTED_PCT / 100.0;
     let free: Vec<usize> = (0..3).filter(|i| !order.contains(i)).collect();
     let fixed: f64 = (0..3).filter(|i| !free.contains(i)).map(|i| r.rows[i].kcal).sum();
     let left = total - fixed;
-    if !free.is_empty() && left >= 0.0 {
-        // shared out as the untouched ones were (evenly when they were all at 0)
-        let had: f64 = free.iter().map(|&i| r.rows[i].kcal).sum();
+    if !free.is_empty() && left >= floor * free.len() as f64 {
+        // shared out as the untouched ones were (evenly when they were all at 0); one that would fall under the floor
+        // gets the floor and the others share what is left
+        let mut give = [0.0; 3];
+        let mut low: Vec<usize> = Vec::new();
+        loop {
+            let rest: Vec<usize> = free.iter().copied().filter(|i| !low.contains(i)).collect();
+            let budget = left - floor * low.len() as f64;
+            let had: f64 = rest.iter().map(|&i| r.rows[i].kcal).sum();
+            for &i in &rest {
+                give[i] = budget * if had > 0.0 { r.rows[i].kcal / had } else { 1.0 / rest.len() as f64 };
+            }
+            match rest.iter().find(|&&i| give[i] < floor) {
+                Some(&i) => { give[i] = floor; low.push(i); }
+                None => break,
+            }
+        }
         let mut out = *spec;
         for &i in &free {
-            let share = if had > 0.0 { r.rows[i].kcal / had } else { 1.0 / free.len() as f64 };
-            set(&mut out, i, at(i, left * share));
+            set(&mut out, i, at(i, give[i]));
         }
         return Rebalanced { spec: out, fix: None };
     }
-    // nothing free (or the hand-set ones already use too much): offer to change the one set first
+    // nothing free, or too little left for the free ones: offer to change the one set first (never the one just
+    // changed, unless it is the only one set), the free ones going to the floor
     let just = order.last().copied();
-    let Some(&first) = order.iter().find(|&&i| Some(i) != just) else { return same };
-    let need = total - (used - r.rows[first].kcal);
+    let Some(pick) = order.iter().copied().find(|&i| Some(i) != just).or(just) else { return same };
     let mut out = *spec;
     for &i in &free {
-        set(&mut out, i, at(i, 0.0));
+        set(&mut out, i, at(i, floor));
     }
-    let need = need - free.iter().map(|&i| resolve_macros(&out, kcal, basis).rows[i].kcal).sum::<f64>();
-    if need < 0.0 {
-        let text = format!("These add up to {}%. Lower one of them to make 100%.", trimmed(used / total * 100.0, 0));
+    let others = resolve_macros(&out, kcal, basis);
+    let need = total - (0..3).filter(|&i| i != pick).map(|i| others.rows[i].kcal).sum::<f64>();
+    let sum = trimmed(used / total * 100.0, 0);
+    if need < floor {
+        let text = format!("These add up to {sum}%. Lower one of them to make 100%, keeping each at {MIN_SUGGESTED_PCT}% or more.");
         return Rebalanced { spec: *spec, fix: Some(MacroFix { text, spec: None }) };
     }
-    let m = at(first, need);
-    set(&mut out, first, m);
-    let shown = match m {
-        MacroMode::Grams(v) => format!("{} g", trimmed(v, 0)),
-        MacroMode::Percent(v) => format!("{}%", trimmed(v, 1)),
-        MacroMode::PerKg(v) => format!("{} g per {}", trimmed(v, 2), if unit == MassUnit::Lb { "lb" } else { "kg" }),
-        MacroMode::Rest => String::new(),
+    set(&mut out, pick, at(pick, need));
+    let shown = |i: usize| {
+        let m = [out.protein, out.carbs, out.fat][i];
+        let v = match m {
+            MacroMode::Grams(v) => format!("{} g", trimmed(v, 0)),
+            MacroMode::Percent(v) => format!("{}%", trimmed(v, 1)),
+            MacroMode::PerKg(v) => format!("{} g per {}", trimmed(v, 2), if unit == MassUnit::Lb { "lb" } else { "kg" }),
+            MacroMode::Rest => String::new(),
+        };
+        format!("{} to {v}", MACRO_NAMES[i].to_lowercase())
     };
-    let text = format!("These add up to {}%. Set {} to {} to make 100%.", trimmed(used / total * 100.0, 0), MACRO_NAMES[first].to_lowercase(), shown);
+    let parts: Vec<String> = std::iter::once(pick).chain(free.iter().copied()).map(shown).collect();
+    let said = match parts.as_slice() {
+        [one] => one.clone(),
+        [head @ .., last] => format!("{} and {last}", head.join(", ")),
+        [] => String::new(),
+    };
+    let text = format!("These add up to {sum}%. Set {said} to make 100%.");
     Rebalanced { spec: *spec, fix: Some(MacroFix { text, spec: Some(out) }) }
 }
 
@@ -937,6 +965,22 @@ mod tests {
         // the first one can't absorb it: only the person can choose
         let r = rebalance(&pct(90.0, 40.0, 40.0), &[1, 2, 0], 2000, None, MassUnit::Kg);
         assert_eq!(r.fix.unwrap().spec, None);
+        // two set by hand already over 100%: the untouched one goes to the 10% floor (not 0) and the fix adds up
+        let r = rebalance(&pct(60.0, 50.0, 30.0), &[0, 1], 2000, None, MassUnit::Kg);
+        let fix = r.fix.unwrap();
+        assert_eq!(fix.text, "These add up to 140%. Set protein to 40% and fat to 10% to make 100%.");
+        assert_eq!(fix.spec, Some(pct(40.0, 50.0, 10.0)));
+        // only one set, too high for the others to keep 10% each: the fix lowers it
+        let r = rebalance(&pct(85.0, 50.0, 30.0), &[0], 2000, None, MassUnit::Kg);
+        assert_eq!(r.fix.unwrap().spec, Some(pct(80.0, 10.0, 10.0)));
+    }
+
+    #[test]
+    fn an_untouched_macro_is_never_put_under_ten_percent() {
+        let pct = |p, c, f| MacroSpec { protein: MacroMode::Percent(p), carbs: MacroMode::Percent(c), fat: MacroMode::Percent(f) };
+        // protein 70 leaves 30 for carbs and fat, shared 95:5 would put fat at 1.5%: fat gets 10, carbs the other 20
+        let r = rebalance(&pct(70.0, 95.0, 5.0), &[0], 2000, None, MassUnit::Kg);
+        assert_eq!(r.spec, pct(70.0, 20.0, 10.0));
     }
 
     #[test]
