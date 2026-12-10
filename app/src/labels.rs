@@ -1379,7 +1379,7 @@ Protein 25g";
 
     #[test]
     fn the_careful_reader_needs_all_three_files() {
-        let dir = std::env::temp_dir().join(format!("rb-reader-{}", crate::importer::unique_stamp()));
+        let dir = crate::scratch_dir().join(format!("rb-reader-{}", crate::importer::unique_stamp()));
         std::fs::create_dir_all(&dir).unwrap();
         assert!(!reader_ready(&dir));
         for f in [READER_EXE, READER_MODEL, READER_PROJECTOR] {
