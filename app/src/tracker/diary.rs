@@ -714,25 +714,7 @@ pub(crate) const HISTORY_DAYS: i32 = 60;
 /// Recent foods (most recently logged first) and frequent foods (most entries, minus the recent ones) over the last 60 days up to
 /// `today`. Deleted entries, quick adds and foods that no longer resolve are left out. A month that won't open is skipped.
 pub fn history(j: &mut Journal, today: &str, mine: &[MyFood], online: &[OnlineFood], recipes: &[RecipeFood]) -> Result<History, String> {
-    let end = Day::parse(today)?;
-    let start = Day::parse(&shift(&end, 1 - HISTORY_DAYS))?;
-    let mut months: Vec<String> = vec![];
-    for i in 0..HISTORY_DAYS {
-        let m = shift(&start, i)[..7].to_string();
-        if !months.contains(&m) {
-            months.push(m);
-        }
-    }
-    let mut seen: Vec<(u64, usize, DiaryEntry)> = vec![];
-    for m in &months {
-        let Ok(month) = j.month(m) else { continue };
-        for e in &month.entries {
-            if e.deleted_at.is_none() && e.source != FoodRef::Custom && e.day.as_str() >= start.as_str() && e.day.as_str() <= end.as_str() {
-                seen.push((e.logged_at, seen.len(), e.clone()));
-            }
-        }
-    }
-    seen.sort_by(|a, b| (b.0, b.1).cmp(&(a.0, a.1)));
+    let seen = window(j, today, |e| e.source != FoodRef::Custom)?;
     // each source is looked up once; one that no longer resolves is dropped, and sources that resolve to the same food count together
     let mut by_source: HashMap<String, Option<FoodRow>> = HashMap::new();
     let mut rows: HashMap<String, FoodRow> = HashMap::new();
@@ -752,6 +734,60 @@ pub fn history(j: &mut Journal, today: &str, mine: &[MyFood], online: &[OnlineFo
     let mut rest: Vec<&String> = order.iter().filter(|k| !recent.contains(k)).collect();
     rest.sort_by_key(|k| std::cmp::Reverse(counts[*k]));
     Ok(History { recent: recent.into_iter().map(|k| rows[k].clone()).collect(), frequent: rest.into_iter().take(HISTORY_ROWS).map(|k| rows[k].clone()).collect() })
+}
+
+/// The entries of the last 60 days up to `today` that `keep` takes, deleted ones left out, newest logged first, each
+/// with its place in the month files (a tie-break that keeps the order stable). A month that won't open is skipped.
+fn window(j: &mut Journal, today: &str, keep: impl Fn(&DiaryEntry) -> bool) -> Result<Vec<(u64, usize, DiaryEntry)>, String> {
+    let end = Day::parse(today)?;
+    let start = Day::parse(&shift(&end, 1 - HISTORY_DAYS))?;
+    let mut months: Vec<String> = vec![];
+    for i in 0..HISTORY_DAYS {
+        let m = shift(&start, i)[..7].to_string();
+        if !months.contains(&m) {
+            months.push(m);
+        }
+    }
+    let mut seen: Vec<(u64, usize, DiaryEntry)> = vec![];
+    for m in &months {
+        let Ok(month) = j.month(m) else { continue };
+        for e in &month.entries {
+            if e.deleted_at.is_none() && keep(e) && e.day.as_str() >= start.as_str() && e.day.as_str() <= end.as_str() {
+                seen.push((e.logged_at, seen.len(), e.clone()));
+            }
+        }
+    }
+    seen.sort_by(|a, b| (b.0, b.1).cmp(&(a.0, a.1)));
+    Ok(seen)
+}
+
+/// Labels of earlier quick adds (last 60 days) that complete what is being typed: the start of the label or of one of
+/// its words, case ignored. Labels starting with it come first, then the most used, then the newest. The text typed
+/// exactly, and unnamed quick adds, are not offered.
+pub fn quick_labels(j: &mut Journal, today: &str, text: &str, limit: usize) -> Result<Vec<String>, String> {
+    let t = text.trim().to_lowercase();
+    if t.chars().count() < 2 {
+        return Ok(vec![]);
+    }
+    let seen = window(j, today, |e| e.source == FoodRef::Custom && e.name != "Quick Add")?;
+    // newest first, so the first spelling met is the one kept
+    let mut found: Vec<(String, bool, usize)> = vec![];
+    for (_, _, e) in &seen {
+        let low = e.name.to_lowercase();
+        if low == t {
+            continue;
+        }
+        let starts = low.starts_with(&t);
+        if !starts && !low.split_whitespace().any(|w| w.starts_with(&t)) {
+            continue;
+        }
+        match found.iter_mut().find(|f| f.0.to_lowercase() == low) {
+            Some(f) => f.2 += 1,
+            None => found.push((e.name.clone(), starts, 1)),
+        }
+    }
+    found.sort_by(|a, b| b.1.cmp(&a.1).then(b.2.cmp(&a.2))); // stable: a tie keeps the newer one first
+    Ok(found.into_iter().take(limit).map(|f| f.0).collect())
 }
 
 /// The row for a logged food's source today, or None when the food is gone.
@@ -992,6 +1028,25 @@ mod tests {
         let id = |i: u64| format!("my:{i}");
         assert_eq!(keys(&h.recent), (5..=12).rev().map(id).collect::<Vec<_>>(), "newest first, at most 8");
         assert_eq!(keys(&h.frequent), [1, 2, 4, 3, 16].map(id), "most entries first, a tie goes to the newer log, recent foods skipped");
+        let _ = fs::remove_dir_all(&d);
+    }
+
+    #[test]
+    fn earlier_quick_add_labels_complete_what_is_typed() {
+        let d = tdir("quick-labels");
+        let mut j = Journal::open(d.clone());
+        let q = |j: &mut Journal, day: &str, label: &str, at: u64| { add(j, day, MealType::Snack, quick(label, Some(300.0), None, None, None).unwrap(), at).unwrap(); };
+        q(&mut j, "2026-11-01", "Office cake", 1);
+        q(&mut j, "2026-11-02", "office cake", 2);
+        q(&mut j, "2026-11-03", "Carrot cake", 3);
+        q(&mut j, "2026-11-04", "Coffee", 4);
+        q(&mut j, "2026-11-05", "", 5); // unnamed: "Quick Add"
+        q(&mut j, "2026-08-01", "Old cookie", 6); // too old
+        put(&mut j, "2026-11-05", "Cake mix", 7); // not a quick add
+        assert_eq!(quick_labels(&mut j, "2026-11-15", "ca", 5).unwrap(), ["Carrot cake", "office cake"], "start of the label first, then a word start");
+        assert_eq!(quick_labels(&mut j, "2026-11-15", "OF", 5).unwrap(), ["office cake"], "case ignored, newest spelling kept, Coffee's middle not matched");
+        assert!(quick_labels(&mut j, "2026-11-15", "coffee", 5).unwrap().is_empty(), "the text typed exactly isn't offered");
+        assert!(quick_labels(&mut j, "2026-11-15", "qu", 5).unwrap().is_empty() && quick_labels(&mut j, "2026-11-15", "ol", 5).unwrap().is_empty());
         let _ = fs::remove_dir_all(&d);
     }
 

@@ -5,12 +5,14 @@
   // plain input: this makes it a combobox. Down and Up pick a suggestion, Enter takes it (with none picked, Enter does
   // what the box always did), Esc closes the list only, a click takes one. In a textarea (`lines`) the caret's line is
   // completed and the other lines are kept.
-  let { input, value, onpick, lines = false }: {
+  let { input, value, onpick, lines = false, source = api.suggestItems }: {
     input: HTMLInputElement | HTMLTextAreaElement | undefined;
     value: string;
     /** the box's whole new value */
     onpick: (value: string) => void;
     lines?: boolean;
+    /** where completions come from: food and item names unless told otherwise */
+    source?: (text: string) => Promise<string[]>;
   } = $props();
 
   const id = $props.id();
@@ -34,7 +36,7 @@
     const p = part();
     if (p.text.trim().length < 2) { items = []; return; }
     try {
-      const found = await api.suggestItems(p.text);
+      const found = await source(p.text);
       if (mine !== seq) return;
       items = found;
       active = -1;

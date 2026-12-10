@@ -1066,6 +1066,9 @@ pub fn merge_libraries(mine: &mut Library, theirs: &Library) -> SyncReport {
             mine.categories.push(c.clone());
         }
     }
+    // a category deleted on either side stays deleted, unless it was added again later (see `model::category_deleted`)
+    let tombs = mine.tombstones.clone();
+    mine.categories.retain(|c| !crate::model::category_deleted(&tombs, c));
     // Their meals and menus name recipes by their own ids: point them at the same recipe here (by uid), or at none.
     let remap = |id: Option<u64>| id.and_then(|i| theirs.recipes.iter().find(|r| r.id == i)).and_then(|t| mine.recipes.iter().find(|m| m.uid == t.uid)).map(|m| m.id);
     let meals: Vec<_> = theirs.meals.iter().map(|m| Meal { recipe_id: remap(m.recipe_id), ..m.clone() }).collect();

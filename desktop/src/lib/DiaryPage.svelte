@@ -1,6 +1,7 @@
 <script lang="ts">
   import { tick, untrack } from 'svelte';
   import Icon from './Icon.svelte';
+  import Calendar from './Calendar.svelte';
   import SourceTag from './SourceTag.svelte';
   import AddFoodDialog from './AddFoodDialog.svelte';
   import EditEntryDialog from './EditEntryDialog.svelte';
@@ -32,7 +33,8 @@
   let view: DayView | null = $state(null);
   let busy = $state(false);
   let loadError = $state('');
-  let picker: HTMLInputElement | undefined = $state();
+  let calOpen = $state(false);
+  let dateBtn: HTMLButtonElement | undefined = $state();
   let seq = 0;
   /** the meal whose Add Food dialog is open, and the button to give focus back to */
   let adding: { slot: MealType; label: string; opener: HTMLElement } | null = $state(null);
@@ -264,14 +266,10 @@
   const NO_TARGET_YET = "Set a daily calorie target to see what's left each day.";
   const NO_BUDGET = "Your targets can't be read right now, so the daily budget isn't shown.";
 
-  // shortcut: native date picker; swap for a small month picker if WebView2 anchors the popup badly, when a user reports it
-  function choose() {
-    try {
-      picker?.showPicker();
-    } catch { /* showPicker refuses outside a click; there is nothing else to open */ }
-  }
-  function picked(e: Event & { currentTarget: HTMLInputElement }) {
-    if (e.currentTarget.value) day = e.currentTarget.value;
+  function picked(d: string | null) {
+    calOpen = false;
+    if (d) day = d;
+    dateBtn?.focus();
   }
   /** Alt+Left and Alt+Right move a day, Ctrl+Z runs the pending undo; neither while a dialog is open or a field has the keys */
   function keys(e: KeyboardEvent) {
@@ -364,8 +362,10 @@
       <button type="button" class="arrow" aria-label="Previous day" title="Previous day (Alt+Left)" onclick={() => view && (day = view.prev)}><Icon name="back" size={18} /></button>
       <button type="button" class="arrow flip" aria-label="Next day" title="Next day (Alt+Right)" onclick={() => view && (day = view.next)}><Icon name="back" size={18} /></button>
       <h1>
-        <button type="button" class="datebtn" onclick={choose}>{dateText}{#if view?.complete}<span class="done"><Icon name="check" size={16} /></span>{/if}<span class="chev"><Icon name="chevron" size={14} /></span><span class="sr">{view?.complete ? ', day complete' : ''}. Choose a date</span></button>
-        <input bind:this={picker} class="picker" type="date" min="2000-01-01" value={day} onchange={picked} tabindex="-1" aria-hidden="true" />
+        <button type="button" class="datebtn" bind:this={dateBtn} aria-expanded={calOpen} aria-controls="diary-cal" onclick={() => (calOpen = !calOpen)}>{dateText}{#if view?.complete}<span class="done"><Icon name="check" size={16} /></span>{/if}<span class="chev"><Icon name="chevron" size={14} /></span><span class="sr">{view?.complete ? ', day complete' : ''}. Choose a date</span></button>
+        {#if calOpen}
+          <div class="calpop"><Calendar id="diary-cal" value={day} min="2000-01-01" anchor={dateBtn} onpick={picked} onclose={(byKey) => { calOpen = false; if (byKey) dateBtn?.focus(); }} /></div>
+        {/if}
       </h1>
       {#if day !== today}<button type="button" class="chip" onclick={() => (day = today)}>Show Today</button>{/if}
       {#if view}
@@ -649,7 +649,8 @@
   .datebtn { display: inline-flex; align-items: center; gap: 8px; padding: 0 8px; border-radius: 9px; font: inherit; letter-spacing: inherit; color: inherit; white-space: nowrap; }
   .datebtn:hover { background: var(--well); }
   .chev { display: inline-grid; transform: rotate(90deg); }
-  .picker { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; pointer-events: none; }
+  /* the calendar hangs under the date; it sits in the h1, so it takes back the body text style */
+  .calpop { position: absolute; top: calc(100% + 6px); left: 0; z-index: 30; width: 320px; font: 14.5px/1.45 var(--font-text); letter-spacing: normal; color: var(--ink); }
   .right { display: flex; align-items: center; gap: 8px; margin-left: auto; }
   .icon { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 9px; color: var(--accent-text); }
   .icon:hover { background: var(--accent-wash); }

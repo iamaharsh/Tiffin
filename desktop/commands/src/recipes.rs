@@ -343,6 +343,16 @@ pub fn add_category(state: &Shared, parent: Option<String>, name: String) -> Res
     mutate(state, |st| model::add_category(&mut st.lib, parent.as_deref(), &name))
 }
 
+/// Rename a category (its subcategories and recipes follow); returns the new path.
+pub fn rename_category(state: &Shared, path: String, name: String) -> Result<String, String> {
+    mutate(state, |st| model::rename_category(&mut st.lib, &path, &name))
+}
+
+/// Delete a category and its subcategories; its recipes stay. Returns how many recipes had it.
+pub fn delete_category(state: &Shared, path: String) -> Result<usize, String> {
+    mutate(state, |st| model::delete_category(&mut st.lib, &path))
+}
+
 pub fn set_rating(state: &Shared, id: u64, rating: u8) -> Result<(), String> {
     change(&state, id, |r| r.rating = rating.min(5))
 }

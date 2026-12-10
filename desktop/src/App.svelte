@@ -489,6 +489,28 @@
     onpinnedmenu={async (id, x, y) => { try { recipeMenu((await api.recipe(id, 1, 'original')).card, x, y); } catch (e) { fail(String(e)); } }}
     onnewrecipe={() => { if (busyEditing()) return; parkReview(); navOpen = false; section = 'recipes'; startEdit(0); }}
     onaddcategory={async (parent, name) => { try { await api.addCategory(parent, name); ov = await api.overview(); return null; } catch (e) { return String(e); } }}
+    onrenamecategory={async (path, name) => {
+      try {
+        const p = await api.renameCategory(path, name);
+        if (view === 'cat:' + path || view.startsWith('cat:' + path + '/')) view = 'cat:' + p + view.slice(4 + path.length);
+        ov = await api.overview();
+        await load();
+        return { path: p };
+      } catch (e) {
+        return { error: String(e) };
+      }
+    }}
+    ondeletecategory={async (path) => {
+      try {
+        await api.deleteCategory(path);
+        if (view === 'cat:' + path || view.startsWith('cat:' + path + '/')) view = 'all';
+        ov = await api.overview();
+        await load();
+        note('Category deleted. Its recipes are still in your library.');
+      } catch (e) {
+        fail(String(e));
+      }
+    }}
   />
 
   <main bind:this={scroller} onscroll={() => (scrolled = scroller.scrollTop > 4)}>

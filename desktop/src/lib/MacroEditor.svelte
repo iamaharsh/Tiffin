@@ -144,6 +144,7 @@
     {:else}
       {#each texts as t, n (t)}<p id="{id}-msg-{n}" class="fine warn">{t}</p>{/each}
     {/if}
+    {#if ready}{#each result?.notes ?? [] as t (t)}<p class="fine">{t}</p>{/each}{/if}
   </div>
   <p class="fine">Change one macro and the ones you haven't set yourself adjust to make 100%.</p>
 </div>

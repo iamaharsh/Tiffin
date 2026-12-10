@@ -293,6 +293,7 @@ commands! {
         pantry::set_pantry_sort(sort: u8) -> ();
         diary::diary_day(day: String, today: String) -> tracker::diary::DayView;
         diary::quick_add(day: String, today: String, slot: MealType, label: String, calories: Option<f32>, protein: Option<f32>, carbs: Option<f32>, fat: Option<f32>) -> diary::Logged;
+        diary::quick_labels(text: String, today: String) -> Vec<String>;
         diary::copy_entries(from: String, day: String, today: String, slot: Option<MealType>) -> diary::Copied;
         diary::set_day_complete(day: String, today: String, complete: bool) -> tracker::diary::DayView;
         diary::planned_meals(today: String) -> Vec<tracker::diary::PlannedMeal>;
@@ -326,6 +327,8 @@ commands! {
         recipes::set_favorite(id: u64, on: bool) -> ();
         recipes::set_rating(id: u64, rating: u8) -> ();
         recipes::add_category(parent: Option<String>, name: String) -> String;
+        recipes::rename_category(path: String, name: String) -> String;
+        recipes::delete_category(path: String) -> usize;
         recipes::draft(id: u64) -> recipes::Draft;
         recipes::tidy(draft: recipes::Draft) -> (recipes::Draft, Vec<String>);
         recipes::save_recipe(id: u64, draft: recipes::Draft) -> u64;

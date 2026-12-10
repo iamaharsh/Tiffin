@@ -126,6 +126,11 @@ pub fn quick_add(state: &Shared, day: String, today: String, slot: MealType, lab
     quick(&state, &day, &today, slot, &label, calories, protein, carbs, fat)
 }
 
+/// Earlier quick-add labels that complete `text`, at most two.
+pub fn quick_labels(state: &Shared, text: String, today: String) -> Result<Vec<String>, String> {
+    diary::quick_labels(&mut state.lock().unwrap().journal, &today, &text, 2)
+}
+
 /// The warning to show beside a very large calorie figure, or nothing. Reads and writes nothing.
 pub fn quick_add_check(calories: Option<f32>) -> Result<Option<String>, String> {
     Ok(diary::quick_add_warning(calories).map(String::from))

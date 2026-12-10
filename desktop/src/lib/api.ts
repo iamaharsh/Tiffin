@@ -67,6 +67,8 @@ export const setFavorite = (id: number, on: boolean) => invoke<void>('set_favori
 export const setRating = (id: number, rating: number) => invoke<void>('set_rating', { id, rating });
 /** a new, empty category at the top (`parent` null) or under a top-level one; resolves to its path */
 export const addCategory = (parent: string | null, name: string) => invoke<string>('add_category', { parent, name });
+export const renameCategory = (path: string, name: string) => invoke<string>('rename_category', { path, name });
+export const deleteCategory = (path: string) => invoke<number>('delete_category', { path });
 
 export const draft = (id: number) => invoke<Draft>('draft', { id });
 export const tidy = (draft: Draft) => invoke<[Draft, string[]]>('tidy', { draft });
@@ -306,6 +308,7 @@ export type DiaryFoods = { planned: FoodRow[]; recent: FoodRow[]; frequent: Food
 export const diaryFoods = (q: string, today: string, day: string, slot: MealType) => invoke<DiaryFoods>('diary_foods', { q, today, day, slot });
 export const quickAdd = (day: string, today: string, slot: MealType, label: string, calories: number | null, protein: number | null, carbs: number | null, fat: number | null) => invoke<Logged>('quick_add', { day, today, slot, label, calories, protein, carbs, fat });
 /** A sentence when the calories look too large to be right (never blocks the add), else null. */
+export const quickLabels = (text: string, today: string) => invoke<string[]>('quick_labels', { text, today });
 export const quickAddCheck = (calories: number | null) => invoke<string | null>('quick_add_check', { calories });
 
 // ---- exercise ----
@@ -357,7 +360,7 @@ export type Problem = { field: string; text: string };
 export type Line = { label: string; value: string };
 export type Adjustment = { kind: 'age' | 'bmi_guard' | 'rate_cap' | 'floor' | 'manual'; original: string; adjusted: string; reason: string };
 export type MacroRow = { name: string; grams: number; pct: number; kcal: number; readout: string; said: string; problem: string | null };
-export type MacroResult = { rows: MacroRow[]; total_text: string; problems: Problem[]; kcal: number; basis_kg: number | null };
+export type MacroResult = { rows: MacroRow[]; total_text: string; problems: Problem[]; notes: string[]; kcal: number; basis_kg: number | null };
 /** the plan after a change; `fix` offers a change when the plan can't balance by itself (no `spec`: only the person can choose) */
 export type Rebalanced = { spec: MacroSpec; fix: { text: string; spec: MacroSpec | null } | null };
 /** after macros `order` (0 protein, 1 carbs, 2 fat; first set first) are set by hand, the untouched ones fill the rest */

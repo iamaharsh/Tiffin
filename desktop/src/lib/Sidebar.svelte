@@ -7,7 +7,7 @@
   import { look, flipTheme } from './theme.svelte';
 
   let {
-    ov, section, view, waiting = 0, drawer = false, onsection, onview, onpinned, onorder, onlaunch, onaddcategory, onpinnedmenu, onnewrecipe,
+    ov, section, view, waiting = 0, drawer = false, onsection, onview, onpinned, onorder, onlaunch, onaddcategory, onrenamecategory, ondeletecategory, onpinnedmenu, onnewrecipe,
   }: {
     ov: Overview | null;
     section: Section;
@@ -25,6 +25,9 @@
     onlaunch: (tab: Section) => void;
     /** add an empty category (top level when `parent` is null); resolves to null, or the reason it failed (the name stays for another try) */
     onaddcategory: (parent: string | null, name: string) => Promise<string | null>;
+    /** rename a category; resolves to the new path, or the reason it failed */
+    onrenamecategory: (path: string, name: string) => Promise<{ path: string } | { error: string }>;
+    ondeletecategory: (path: string) => void;
     /** right-click a pinned recipe: the recipe's own menu at that point */
     onpinnedmenu: (id: number, x: number, y: number) => void;
     onnewrecipe: () => void;
@@ -201,7 +204,9 @@
   // Right-click a category: a subcategory goes under the top-level one clicked (or the clicked one's parent, as the sidebar
   // shows two levels); right-click anywhere else in Categories offers a new top-level one.
   let catMenu: { x: number; y: number; items: MenuItem[] } | null = $state(null);
-  let naming: { parent: string | null; name: string; error?: string } | null = $state(null);
+  // `renaming` is the path being renamed; without it the dialog makes a new category under `parent`
+  let naming: { parent: string | null; name: string; renaming?: string; error?: string } | null = $state(null);
+  let deleting: { path: string; name: string; count: number; kids: number } | null = $state(null);
   let savingName = $state(false);
   function categoryMenu(path: string | null, e: MouseEvent) {
     e.preventDefault();
@@ -210,6 +215,12 @@
     const items: MenuItem[] = [];
     if (top) items.push({ label: `New Subcategory in ${top}…`, icon: 'plus', run: () => (naming = { parent: top, name: '' }) });
     items.push({ label: 'New Category…', icon: 'plus', run: () => (naming = { parent: null, name: '' }) });
+    const c = path ? ov?.categories.find((x) => x.path === path) : undefined;
+    if (c) {
+      items.push({ label: 'Rename…', run: () => (naming = { parent: null, name: c.name, renaming: c.path }) });
+      const kids = ov?.categories.filter((x) => x.path.startsWith(c.path + '/')).length ?? 0;
+      items.push({ label: 'Delete…', icon: 'trash', danger: true, run: () => (deleting = { path: c.path, name: c.name, count: c.count, kids }) });
+    }
     // the keyboard's menu key reports 0,0: open under the element instead
     const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
     catMenu = e.clientX === 0 && e.clientY === 0 ? { x: r.left + 24, y: r.top + 28, items } : { x: e.clientX, y: e.clientY, items };
@@ -223,9 +234,16 @@
   }
   async function saveName() {
     if (!naming || !naming.name.trim() || savingName) return;
-    const { parent, name } = naming;
+    const { parent, name, renaming } = naming;
     savingName = true;
-    const error = await onaddcategory(parent, name);
+    let error: string | null;
+    if (renaming) {
+      const r = await onrenamecategory(renaming, name);
+      error = 'error' in r ? r.error : null;
+      if ('path' in r && open[renaming]) open[r.path] = true; // a renamed group stays open
+    } else {
+      error = await onaddcategory(parent, name);
+    }
     savingName = false;
     if (error) { if (naming) naming.error = error; return; }
     if (parent) open[parent] = true;
@@ -306,7 +324,12 @@
           <h2 class="caps">Categories</h2>
           <button type="button" class="add" aria-label="New category" title="New category" onclick={() => (naming = { parent: null, name: '' })}><Icon name="plus" size={14} /></button>
         </div>
-        {#if !tops.length}<p class="empty">No categories yet.</p>{/if}
+        {#if !tops.length}
+          <div class="empty">
+            <p>Sort your recipes into categories, such as Dinners or Baking.</p>
+            <button type="button" class="empty-add" onclick={() => (naming = { parent: null, name: '' })}><Icon name="plus" size={14} />New Category</button>
+          </div>
+        {/if}
         <ul>
           {#each tops as c (c.path)}
             {@const kids = children(c.path)}
@@ -380,7 +403,7 @@
 {/if}
 {#if naming}
   {@const n = naming}
-  <Dialog title={n.parent ? `New Subcategory in ${n.parent}` : 'New Category'} onclose={() => (naming = null)}>
+  <Dialog title={n.renaming ? 'Rename Category' : n.parent ? `New Subcategory in ${n.parent}` : 'New Category'} onclose={() => (naming = null)}>
     <form id="category-form" onsubmit={(e) => { e.preventDefault(); saveName(); }}>
       <!-- svelte-ignore a11y_autofocus -->
       <input bind:value={n.name} oninput={() => (n.error = undefined)} placeholder={n.parent ? 'Cakes' : 'Desserts'} aria-label="Category name" aria-invalid={!!n.error} aria-describedby={n.error ? 'category-error' : undefined} autofocus />
@@ -388,7 +411,20 @@
     </form>
     {#snippet actions()}
       <button class="btn" onclick={() => (naming = null)}>Cancel</button>
-      <button class="btn primary" form="category-form" disabled={!n.name.trim() || savingName}>Create</button>
+      <button class="btn primary" form="category-form" disabled={!n.name.trim() || savingName}>{n.renaming ? 'Rename' : 'Create'}</button>
+    {/snippet}
+  </Dialog>
+{/if}
+{#if deleting}
+  {@const d = deleting}
+  <Dialog title="Delete “{d.name}”?" onclose={() => (deleting = null)}>
+    <p class="confirm">
+      {#if d.kids}Its {d.kids} {d.kids === 1 ? 'subcategory goes' : 'subcategories go'} too. {/if}
+      {#if d.count}The {d.count === 1 ? 'recipe' : `${d.count} recipes`} in it {d.count === 1 ? 'stays' : 'stay'} in your library, just without this category.{:else}It has no recipes.{/if}
+    </p>
+    {#snippet actions()}
+      <button class="btn" onclick={() => (deleting = null)}>Cancel</button>
+      <button class="btn danger" onclick={() => { ondeletecategory(d.path); deleting = null; }}>Delete Category</button>
     {/snippet}
   </Dialog>
 {/if}
@@ -502,8 +538,12 @@
   .add { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 6px; color: var(--ink-3); }
   .add:hover { background: var(--sidebar-hover); color: var(--ink); }
   @media (pointer: coarse) { .add { width: 44px; height: 44px; } }
-  .empty { margin: 4px 20px; font-size: 13px; color: var(--ink-3); }
+  .empty { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; margin: 4px 12px; padding: 12px; border-radius: 10px; border: 1px dashed var(--rule); font-size: 13px; line-height: 1.4; color: var(--ink-3); }
+  .empty p { margin: 0; }
+  .empty-add { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 7px; font-size: 13px; font-weight: 600; color: var(--accent); background: var(--well); }
+  .empty-add:hover { background: var(--sidebar-hover); }
   .name-error { margin: 8px 0 0; font-size: 13px; color: var(--warn); }
+  .confirm { margin: 0; font-size: 14px; line-height: 1.45; color: var(--ink-2); }
   .disclose {
     position: absolute;
     left: -8px;
