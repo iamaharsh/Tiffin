@@ -5,7 +5,7 @@
   import Dialog from './Dialog.svelte';
   import Logo from './Logo.svelte';
   import Segmented from './Segmented.svelte';
-  import { chooseTheme, savedTheme, type Theme } from './theme';
+  import { chooseTheme, look, type Theme } from './theme.svelte';
   import * as api from './api';
   import { update, checkForUpdate, installUpdate, downloadByHand, holdsUnsaved } from './updates.svelte';
   import type { SavedVersion, SettingsInfo } from './api';
@@ -33,7 +33,6 @@
     ['about', 'About', 'book'],
   ];
   const tabs = api.noDesktop ? allTabs.filter(([id]) => !DESKTOP_ONLY_TABS.has(id)) : allTabs;
-  let look: Theme = $state(savedTheme());
   const looks: Record<Theme, string> = { system: api.noDesktop ? 'Follow System' : 'Follow Windows', light: 'Light', dark: 'Dark' };
   let storage: api.StorageStatus | null = $state(null);
   let canInstall = $state(false);
@@ -357,7 +356,7 @@
           <h2>Choose how Tiffin looks</h2>
           <p class="lead">{api.noDesktop ? `Follow System switches between light and dark with your device. Your choice is kept ${api.isWeb ? 'in this browser' : 'on this device'}.` : 'Follow Windows switches between light and dark when Windows does. Your choice is kept on this computer.'}</p>
           <div class="row">
-            <Segmented label="Appearance" options={['system', 'light', 'dark'] as Theme[]} value={look} onchange={(t) => { look = t; chooseTheme(t); }}>
+            <Segmented label="Appearance" options={['system', 'light', 'dark'] as Theme[]} value={look.choice} onchange={(t) => chooseTheme(t)}>
               {#snippet item(t)}{looks[t]}{/snippet}
             </Segmented>
           </div>

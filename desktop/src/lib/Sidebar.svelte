@@ -2,7 +2,8 @@
   import { tick } from 'svelte';
   import Icon from './Icon.svelte';
   import Menu, { type MenuItem } from './Menu.svelte';
-  import { labelVar, type Overview, type Section } from './api';
+  import { labelVar, isWeb, type Overview, type Section } from './api';
+  import { look, flipTheme } from './theme.svelte';
 
   let {
     ov, section, view, waiting = 0, drawer = false, onsection, onview, onpinned, onorder, onlaunch,
@@ -187,6 +188,7 @@
     onsection(id);
   }
 
+  const nextLook = $derived(look.dark ? 'light' : 'dark');
   let open: Record<string, boolean> = $state({});
   const tops = $derived(ov?.categories.filter((c) => c.depth === 0) ?? []);
   const children = (path: string) => ov?.categories.filter((c) => c.depth === 1 && c.path.startsWith(path + '/')) ?? [];
@@ -301,10 +303,22 @@
   {/if}
 
   <div class="foot">
-    <button class="row" class:sel={section === 'settings'} aria-current={section === 'settings' ? 'page' : undefined} onclick={() => onsection('settings')}>
-      <span class="glyph"><Icon name="gear" size={17} /></span>
-      <span class="name">Settings</span>
-    </button>
+    <!-- the website offers the Windows app; not on a phone's browser, where it can't run -->
+    {#if isWeb && !/Android|iPhone|iPad/i.test(navigator.userAgent)}
+      <a class="row" href="https://github.com/iamaharsh/Tiffin/releases/latest" target="_blank" rel="noopener noreferrer">
+        <span class="glyph"><Icon name="download" size={17} /></span>
+        <span class="name">Download for Windows</span>
+      </a>
+    {/if}
+    <div class="foot-row">
+      <button class="row" class:sel={section === 'settings'} aria-current={section === 'settings' ? 'page' : undefined} onclick={() => onsection('settings')}>
+        <span class="glyph"><Icon name="gear" size={17} /></span>
+        <span class="name">Settings</span>
+      </button>
+      <button type="button" class="mode" aria-label="Switch to {nextLook} mode" title="Switch to {nextLook} mode" onclick={flipTheme}>
+        <Icon name={look.dark ? 'sun' : 'moon'} size={17} />
+      </button>
+    </div>
   </div>
 
   {#if ov?.locked}
@@ -449,6 +463,12 @@
   .sub { padding-left: 40px; height: 28px; font-size: 13.5px; }
   .foot { margin-top: auto; padding: 8px 10px; border-top: 1px solid var(--rule); }
   .foot .row.sel { background: var(--card); color: var(--ink); box-shadow: var(--shadow-card); }
+  .foot a.row { text-decoration: none; }
+  .foot-row { display: flex; gap: 4px; }
+  .mode { display: grid; place-items: center; flex: none; width: 32px; height: 32px; border-radius: 8px; color: var(--ink-2); transition: background-color 120ms ease-out; }
+  .mode:hover { background: var(--sidebar-hover); color: var(--ink); }
+  .mode:active { background: var(--rule-strong); }
+  @media (pointer: coarse) { .foot .row, .mode { height: 44px; } .mode { width: 44px; } }
   .note {
     display: flex;
     gap: 8px;
