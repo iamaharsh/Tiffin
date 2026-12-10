@@ -2,6 +2,7 @@
   import { slide } from 'svelte/transition';
   import Icon from './Icon.svelte';
   import * as api from './api';
+  import Suggest from './Suggest.svelte';
   import type { Category, LineCheck, Review } from './api';
 
   let { initial, categories, waiting, onsaved, ondiscard, onerror, onnote }: {
@@ -25,6 +26,7 @@
   // stable keys so rows animate when one is removed or joined
   // svelte-ignore state_referenced_locally
   let ingKeys = $state(rv.ing_lines.map((_, i) => i));
+  let ingBoxes: (HTMLInputElement | undefined)[] = $state([]);
   // svelte-ignore state_referenced_locally
   let stepKeys = $state(rv.step_lines.map((_, i) => i));
   let nextKey = 100000;
@@ -193,7 +195,8 @@
           <li class:flag={c && !c.ok} class:low={c?.low} transition:slide={{ duration: 160 }}>
             <span class="dot" title={c && !c.ok ? 'Needs a look' : 'Read confidently'}><Icon name={c && !c.ok ? 'warn' : 'check'} size={14} /></span>
             <div class="line">
-              <input bind:value={rv.ing_lines[i]} aria-label="Ingredient {i + 1}" spellcheck="false" />
+              <input bind:this={ingBoxes[i]} bind:value={rv.ing_lines[i]} aria-label="Ingredient {i + 1}" spellcheck="false" />
+              <Suggest input={ingBoxes[i]} value={rv.ing_lines[i]} onpick={(v) => (rv.ing_lines[i] = v)} />
               <span class="parsed">{c?.parsed ?? ''}</span>
               {#if c && !c.ok}<span class="why">{c.issues.join(' · ')}</span>{/if}
             </div>

@@ -267,6 +267,7 @@ commands! {
         menus::apply_menu(id: u64, start: i32) -> usize;
         reports::report_view(range: tracker::body::BodyRange, today: String) -> tracker::reports::Report;
         grocery::groceries(list: u64) -> grocery::Groceries;
+        grocery::suggest_items(text: String) -> Vec<String>;
         grocery::grocery_preview(id: u64, times: u32, skip: bool) -> grocery::Preview;
         grocery::add_recipe_to_list(id: u64, list: u64, times: u32, skip: bool) -> String;
         grocery::plan_preview(from: i32, to: i32, skip: bool) -> grocery::Preview;

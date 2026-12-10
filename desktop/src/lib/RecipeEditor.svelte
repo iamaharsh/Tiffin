@@ -3,7 +3,9 @@
   import Stars from './Stars.svelte';
   import Icon from './Icon.svelte';
   import * as api from './api';
+  import Suggest from './Suggest.svelte';
   import type { Category, Draft } from './api';
+  let ingBox: HTMLTextAreaElement | undefined = $state();
 
   let {
     id,
@@ -208,7 +210,8 @@
   <div class="two">
     <label class="block">
       <span class="caps">Ingredients <em class="num">{lineCount(d.ingredients)}</em></span>
-      <textarea class="lines" bind:value={d.ingredients} rows="10" placeholder={'One per line, e.g.\n2 cups flour\n1 tsp salt\n\nA line ending in a colon is a heading:'} spellcheck="false"></textarea>
+      <textarea bind:this={ingBox} class="lines" bind:value={d.ingredients} rows="10" placeholder={'One per line, e.g.\n2 cups flour\n1 tsp salt\n\nA line ending in a colon is a heading:'} spellcheck="false"></textarea>
+      <Suggest input={ingBox} value={d.ingredients} onpick={(v) => (d.ingredients = v)} lines />
     </label>
     <label class="block">
       <span class="caps">Directions <em class="num">{lineCount(d.directions)}</em></span>

@@ -6,6 +6,7 @@
   import Menu, { type MenuItem } from './Menu.svelte';
   import Dialog from './Dialog.svelte';
   import * as api from './api';
+  import Suggest from './Suggest.svelte';
   import { copyRich, dayName, listText } from './copy';
   import { holdsUnsaved } from './updates.svelte';
   import type { Pantry, PantryEdit, PantryItem } from './api';
@@ -20,7 +21,8 @@
   let compact = $state(remembered('pantry-compact') === '1');
   let quick = $state('');
   holdsUnsaved(() => quick.trim() !== '' || edit !== null);
-  let quickBox: HTMLInputElement;
+  let quickBox: HTMLInputElement | undefined = $state();
+  let nameBox: HTMLInputElement | undefined = $state();
   let menu: { x: number; y: number; items: MenuItem[] } | null = $state(null);
   let edit: PantryEdit | null = $state(null);
   let choose: { picks: Record<number, boolean>; list: number } | null = $state(null);
@@ -199,6 +201,7 @@
     <input bind:this={quickBox} bind:value={quick} placeholder="Add what you have, like “2 lbs flour”" aria-label="Add a pantry item" autocomplete="off" />
     {#if quick.trim()}<button class="addbtn" transition:fade={{ duration: 120 }}>Add</button>{/if}
   </form>
+  <Suggest input={quickBox} value={quick} onpick={(v) => (quick = v)} />
 
   {#if soon.length && show !== 'out'}
     <section class="soon" transition:slide={{ duration: 200 }} aria-label="Use soon">
@@ -253,7 +256,8 @@
   {@const plus = (n: number) => (e.expires = p!.today + n)}
   <Dialog title="Pantry Item" onclose={() => (edit = null)}>
     <form id="pantry-form" class="form" onsubmit={(ev) => { ev.preventDefault(); saveEdit(e); }}>
-      <label class="label">Name<input bind:value={e.name} autocomplete="off" /></label>
+      <label class="label">Name<input bind:this={nameBox} bind:value={e.name} autocomplete="off" /></label>
+      <Suggest input={nameBox} value={e.name} onpick={(v) => (e.name = v)} />
       <div class="two">
         <label class="label">Amount<input bind:value={e.quantity} placeholder="2 lbs" autocomplete="off" /></label>
         <label class="label">Section<select bind:value={e.aisle}>{#each p.aisles as a}<option value={a}>{a}</option>{/each}</select></label>

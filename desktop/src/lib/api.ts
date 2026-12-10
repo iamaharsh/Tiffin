@@ -125,6 +125,8 @@ export type Groceries = {
 export type Preview = { items: number; in_pantry: string[]; recipes: number };
 export type ItemChange = { purchased?: boolean; aisle?: string; step?: number; name?: string; quantity?: string };
 export const groceries = (list: number) => invoke<Groceries>('groceries', { list });
+/** one or two completions for an item name being typed ("2 cups mi" -> "2 cups milk") */
+export const suggestItems = (text: string) => invoke<string[]>('suggest_items', { text });
 export const groceryPreview = (id: number, times: number, skip: boolean) => invoke<Preview>('grocery_preview', { id, times, skip });
 export const addRecipeToList = (id: number, list: number, times: number, skip: boolean) => invoke<string>('add_recipe_to_list', { id, list, times, skip });
 export const planPreview = (from: number, to: number, skip: boolean) => invoke<Preview>('plan_preview', { from, to, skip });

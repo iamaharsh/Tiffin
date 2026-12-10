@@ -321,6 +321,84 @@ pub fn all_aisles() -> Vec<&'static str> {
     v
 }
 
+/// What an item being typed could be, best first: "2 cups mi" -> "2 cups milk". Only the name being typed is completed;
+/// the words before it stay exactly as typed. Names come from the library (grocery lists and the pantry count most, then
+/// My Foods and recipe ingredients), then the store sections' everyday words. What is typed exactly is never offered.
+pub fn suggest(lib: &Library, text: &str, limit: usize) -> Vec<String> {
+    let text = text.trim_start();
+    if text.trim().chars().count() < 2 || limit == 0 {
+        return vec![];
+    }
+    // lowercase name -> (how often it is used, the spelling first seen)
+    let mut names: std::collections::HashMap<String, (usize, String)> = std::collections::HashMap::new();
+    let mut add = |name: &str, weight: usize| {
+        let n = name.trim();
+        if n.chars().count() >= 2 {
+            names.entry(n.to_lowercase()).or_insert((0, n.to_string())).0 += weight;
+        }
+    };
+    for i in lib.grocery_lists.iter().flat_map(|l| &l.items) {
+        add(&i.name, 3);
+    }
+    for p in &lib.pantry {
+        add(&p.name, 3);
+    }
+    for f in &lib.my_foods {
+        add(&f.name, 2);
+        f.aliases.split(',').for_each(|a| add(a, 2));
+    }
+    // shortcut: a rough name from each recipe line (parse_ingredient takes ~1 s over 10,000 lines, too slow per keystroke);
+    // cache the parsed names with the library if suggestions from recipes ever need to be exact.
+    for line in lib.recipes.iter().filter(|r| !r.in_trash).flat_map(|r| r.ingredients.lines()) {
+        if !line.trim_end().ends_with(':') {
+            add(&rough_name(line), 1);
+        }
+    }
+    for (_, words) in ingredients::AISLES {
+        words.iter().for_each(|w| add(w, 0));
+    }
+    // the name being typed is the longest tail that starts a word of the text and begins (a word of) some name
+    let starts = text.char_indices().filter(|&(i, c)| !c.is_whitespace() && (i == 0 || text[..i].ends_with(char::is_whitespace))).map(|(i, _)| i);
+    for s in starts {
+        let frag = text[s..].trim_end().to_lowercase();
+        if frag.chars().count() < 2 {
+            continue;
+        }
+        let inner = format!(" {frag}");
+        let mut hits: Vec<(bool, &(usize, String))> = names
+            .iter()
+            .filter(|(k, _)| **k != frag && (k.starts_with(&frag) || k.contains(&inner)))
+            .map(|(k, v)| (k.starts_with(&frag), v))
+            .collect();
+        if hits.is_empty() {
+            continue;
+        }
+        // a name that starts with it first, then the most used, then the shortest
+        hits.sort_by(|a, b| b.0.cmp(&a.0).then(b.1 .0.cmp(&a.1 .0)).then(a.1 .1.len().cmp(&b.1 .1.len())).then(a.1 .1.cmp(&b.1 .1)));
+        return hits.into_iter().take(limit).map(|(_, (_, n))| format!("{}{}", &text[..s], n)).collect();
+    }
+    vec![]
+}
+
+/// "1 (15 oz) can kidney beans, drained" -> "kidney beans": the words after the amount, its units and sizes, up to a comma.
+fn rough_name(line: &str) -> String {
+    let mut text = line.split(',').next().unwrap_or("").to_lowercase();
+    while let (Some(a), Some(b)) = (text.find('('), text.find(')')) {
+        if b < a {
+            break;
+        }
+        text.replace_range(a..=b, " ");
+    }
+    let skip = |w: &str| {
+        w.chars().any(|c| c.is_ascii_digit() || "½⅓⅔¼¾⅛/".contains(c))
+            || ["of", "a", "an", "about", "to", "or"].contains(&w)
+            || ingredients::MEASUREMENTS.iter().any(|m| m.3.contains(&w))
+            || ingredients::UNITS.iter().any(|(one, many)| *one == w || *many == w)
+            || ingredients::MODIFIERS.contains(&w)
+    };
+    text.split_whitespace().skip_while(|w| skip(w)).collect::<Vec<_>>().join(" ")
+}
+
 /// "2 cups milk" -> (name "milk", quantity "2 cups")
 pub fn split_quick_add(text: &str) -> (String, String) {
     let p = parse_ingredient(text).by_the_pack();
@@ -340,6 +418,45 @@ pub fn split_quick_add(text: &str) -> (String, String) {
 mod tests {
     use super::*;
     use crate::model::PantryItem;
+
+    #[test]
+    fn a_typed_item_name_is_completed_and_its_amount_kept_as_typed() {
+        let mut lib = Library::default();
+        lib.pantry.push(PantryItem { name: "Kalamata olives".into(), ..Default::default() });
+        lib.grocery_lists.push(crate::model::GroceryList { items: vec![GroceryItem { name: "milk".into(), ..Default::default() }, GroceryItem { name: "milk".into(), ..Default::default() }], ..Default::default() });
+        assert_eq!(suggest(&lib, "2 cups mi", 2)[0], "2 cups milk", "used most, and the amount stays as typed");
+        assert_eq!(suggest(&lib, "½ c MI", 1), ["½ c milk"]);
+        assert_eq!(suggest(&lib, "kal", 2), ["Kalamata olives", "kale"], "the pantry's name first, then everyday words");
+        assert!(suggest(&lib, "olives", 2).contains(&"Kalamata olives".to_string()), "a word inside a name matches too");
+        assert!(suggest(&lib, "3 kalamata ol", 2).contains(&"3 Kalamata olives".to_string()), "a two-word name being typed");
+        assert!(!suggest(&lib, "milk", 5).iter().any(|s| s.eq_ignore_ascii_case("milk")), "never what is already typed");
+        assert_eq!(suggest(&lib, "milk", 5).len(), suggest(&lib, "milk", 5).len().min(5));
+        assert!(suggest(&lib, "m", 2).is_empty() && suggest(&lib, "2 cups ", 2).is_empty() && suggest(&lib, "zzqx", 2).is_empty());
+        assert!(suggest(&lib, "2 cups mi", 2).len() <= 2);
+    }
+
+    #[test]
+    fn a_recipe_line_gives_its_rough_name() {
+        assert_eq!(rough_name("1 (15 oz) can kidney beans, drained"), "kidney beans");
+        assert_eq!(rough_name("2 tbsp extra virgin olive oil"), "extra virgin olive oil");
+        assert_eq!(rough_name("½ cup of large fresh basil leaves"), "basil leaves");
+        assert_eq!(rough_name("salt"), "salt");
+    }
+
+    #[test]
+    fn suggestions_are_fast_on_a_big_library() {
+        let mut lib = Library::default();
+        let lines = "2 cups all-purpose flour, sifted\n1 (15 oz) can kidney beans, drained\n3 cloves garlic, minced\n1/2 tsp kosher salt\n2 tbsp extra virgin olive oil\n1 lb ground beef\n1 onion, diced\n2 carrots\n1 cup milk\n4 eggs";
+        for i in 0..1000 {
+            lib.recipes.push(Recipe { id: i, name: format!("Recipe {i}"), ingredients: lines.into(), ..Default::default() });
+        }
+        let t = std::time::Instant::now();
+        let n = suggest(&lib, "2 cups mi", 2).len();
+        let ms = t.elapsed().as_secs_f64() * 1000.0;
+        println!("suggest on 1000 recipes: {ms:.1} ms ({n})");
+        let limit = if cfg!(debug_assertions) { 400.0 } else { 100.0 };
+        assert!(ms < limit, "{ms} ms is over {limit} ms");
+    }
 
     #[test]
     fn adding_to_a_list_combines_what_is_already_there() {

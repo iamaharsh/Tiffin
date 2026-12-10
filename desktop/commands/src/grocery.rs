@@ -50,6 +50,11 @@ fn pantry_names(lib: &Library, today: i32) -> Vec<String> {
     lib.pantry.iter().filter(|p| p.in_stock && p.expires.is_none_or(|e| e >= today)).map(|p| p.name.clone()).collect()
 }
 
+/// One or two completions for an item name being typed ("2 cups mi" -> "2 cups milk"), from the library.
+pub fn suggest_items(state: &Shared, text: String) -> Result<Vec<String>, String> {
+    Ok(groceries::suggest(&state.lock().unwrap().lib, &text, 2))
+}
+
 pub fn groceries(state: &Shared, list: u64) -> Result<Groceries, String> {
     // There's always at least one list (the classic app makes it when the screen opens).
     if state.lock().unwrap().lib.grocery_lists.is_empty() {
