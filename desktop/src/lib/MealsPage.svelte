@@ -8,6 +8,7 @@
   import ApplyMenuDialog from './ApplyMenuDialog.svelte';
   import PlanRecipeDialog from './PlanRecipeDialog.svelte';
   import * as api from './api';
+  import { copyRich, dayName, mealPlanText } from './copy';
   import type { Card, Category, Meal, MealType, MenuOut } from './api';
 
   let { today, categories, onopen, onplan, onerror, onnote }: {
@@ -184,6 +185,14 @@
     shift(m, d);
   }
 
+  async function copyOut(t: { plain: string; html: string }, what: string) {
+    try {
+      await copyRich(t.plain, t.html);
+      onnote(`Copied ${what}`);
+    } catch (e) {
+      onerror(`Couldn't copy: ${String(e)}`);
+    }
+  }
   function moreMenu(e: MouseEvent) {
     const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
     const [f, t] = shown;
@@ -193,6 +202,7 @@
       items: [
         { label: 'Add a Menu…', icon: 'menu', run: () => api.menus().then((m) => { if (m.length) applying = { menus: m, start: Math.max(f, today) }; else onnote('Make a menu on the Menus page first'); }, (e) => onerror(String(e))) },
         { label: 'Make a Grocery List for These Days…', icon: 'cart', run: () => onplan(f, t) },
+        { label: `Copy ${view === 'day' ? 'This Day' : view === 'week' ? 'This Week' : 'This Month'}`, icon: 'copy', run: () => { const title = f === t ? `Meal Plan: ${dayName(f)}` : `Meal Plan: ${dayName(f)} – ${dayName(t)}`; copyOut(mealPlanText(title, meals, f, t), 'the meal plan'); } },
         'sep',
         { label: `Clear ${view === 'day' ? 'This Day' : view === 'week' ? 'This Week' : 'This Month'}`, icon: 'trash', danger: true, run: () => remove([], f, t) },
       ],

@@ -6,6 +6,7 @@
   import Menu, { type MenuItem } from './Menu.svelte';
   import Dialog from './Dialog.svelte';
   import * as api from './api';
+  import { copyRich, dayName, listText } from './copy';
   import { holdsUnsaved } from './updates.svelte';
   import type { Pantry, PantryEdit, PantryItem } from './api';
 
@@ -132,6 +133,19 @@
       ],
     };
   }
+  async function copyOut(t: { plain: string; html: string }, what: string) {
+    try {
+      await copyRich(t.plain, t.html);
+      onnote(`Copied ${what}`);
+    } catch (e) {
+      onerror(`Couldn't copy: ${String(e)}`);
+    }
+  }
+  /** the pantry as shown: the same search, sort and groups */
+  function copyPantry() {
+    const line = (i: PantryItem) => [i.quantity, i.name].filter(Boolean).join(' ') + (i.in_stock ? '' : ' (out of stock)') + (i.expires != null ? ` (expires ${dayName(i.expires)})` : '');
+    copyOut(listText('Pantry', groups.map((g) => [g.name, g.items.map(line)]), 'The pantry is empty.'), 'the pantry');
+  }
   function moreMenu(e: MouseEvent) {
     const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
     menu = {
@@ -141,6 +155,8 @@
         { label: 'Add Out of Stock Items to a Grocery List…', icon: 'cart', disabled: !outCount, run: openChooser },
         { label: 'Remove Out of Stock Items', icon: 'jar', disabled: !outCount, run: () => run(api.removeOutOfStock(), 'Nothing is marked out of stock', true) },
         { label: 'Remove Expired Items', icon: 'clock', run: () => run(api.removeExpired(), 'Nothing has expired', true) },
+        'sep',
+        { label: 'Copy Pantry List', icon: 'copy', disabled: !p?.items.length, run: copyPantry },
         'sep',
         { label: 'Clear All Items…', icon: 'trash', danger: true, disabled: !p?.items.length, run: () => (confirmClear = true) },
       ],

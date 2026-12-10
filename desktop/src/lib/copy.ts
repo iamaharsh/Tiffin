@@ -1,6 +1,6 @@
 // Copy a recipe, a grocery list or a diary day as formatted text: HTML for apps that keep formatting (notes, mail,
 // documents) and plain text for everything else, from what is on screen (so a scaled recipe copies scaled).
-import type { DayView, Detail, GroceryItem } from './api';
+import { dayLabel, type DayView, type Detail, type GroceryItem, type Meal, type MenuOut } from './api';
 
 /** Imported recipes are untrusted: every value is escaped before it goes into the HTML. */
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
@@ -115,4 +115,44 @@ export function dayText(title: string, v: DayView): { plain: string; html: strin
   p.push('', total);
   h.push(`<p><strong>${esc(total)}</strong></p>`);
   return { plain: p.join('\n') + '\n', html: h.join('') };
+}
+
+/** A title, then headed groups of lines (a group with an empty heading has none). Shared by the pantry, menus and meal plan. */
+export function listText(title: string, groups: [string, string[]][], empty = 'Nothing here yet.'): { plain: string; html: string } {
+  const p: string[] = [title];
+  const h: string[] = [`<h2>${esc(title)}</h2>`];
+  const kept = groups.filter(([, lines]) => lines.length);
+  if (!kept.length) return { plain: `${title}\n${empty}\n`, html: `<h2>${esc(title)}</h2><p>${esc(empty)}</p>` };
+  for (const [heading, lines] of kept) {
+    p.push('');
+    if (heading) { p.push(heading); h.push(`<h3>${esc(heading)}</h3>`); }
+    h.push('<ul>');
+    for (const l of lines) { p.push(`- ${l}`); h.push(`<li>${esc(l)}</li>`); }
+    h.push('</ul>');
+  }
+  return { plain: p.join('\n') + '\n', html: h.join('') };
+}
+
+const MEAL_ORDER = ['Breakfast', 'Lunch', 'Dinner', 'Snack'];
+/** a calendar day (days since 1970-01-01) as "Thu, Dec 10" */
+export const dayName = (day: number) => dayLabel(day);
+
+/** The menu's days in order, each with its meals in meal order; recipes past the menu's length are hidden, as on screen. */
+export function menuText(m: MenuOut): { plain: string; html: string } {
+  const groups: [string, string[]][] = [];
+  for (let d = 1; d <= m.days; d++) {
+    const es = m.entries.filter((e) => e.day === d).sort((a, b) => MEAL_ORDER.indexOf(a.kind) - MEAL_ORDER.indexOf(b.kind));
+    groups.push([`Day ${d}`, es.map((e) => `${e.kind}: ${e.name}`)]);
+  }
+  return listText(m.name, groups, 'No recipes on this menu yet.');
+}
+
+/** The planned meals from `from` to `to` (calendar days), a heading per day. */
+export function mealPlanText(title: string, meals: Meal[], from: number, to: number): { plain: string; html: string } {
+  const groups: [string, string[]][] = [];
+  for (let d = from; d <= to; d++) {
+    const ms = meals.filter((m) => m.day === d).sort((a, b) => MEAL_ORDER.indexOf(a.kind) - MEAL_ORDER.indexOf(b.kind));
+    groups.push([dayName(d), ms.map((m) => `${m.kind}: ${m.name}`)]);
+  }
+  return listText(title, groups, 'Nothing planned.');
 }
