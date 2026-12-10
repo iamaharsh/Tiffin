@@ -176,6 +176,7 @@
   .flag { color: var(--warn); display: grid; }
   .line .time { text-align: right; }
   .line > :global(.stars) { justify-self: end; }
+  @media (max-width: 720px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 14px; } }
   @media (max-width: 900px) {
     .line { grid-template-columns: 48px minmax(0, 1fr) 16px 16px 76px; }
     .line .chip, .line .time { display: none; }

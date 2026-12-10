@@ -338,6 +338,21 @@ pub fn set_favorite(state: &Shared, id: u64, on: bool) -> Result<(), String> {
     change(&state, id, |r| r.favorite = on)
 }
 
+/// A new, empty category at the top or under `parent`; returns its path.
+pub fn add_category(state: &Shared, parent: Option<String>, name: String) -> Result<String, String> {
+    mutate(state, |st| model::add_category(&mut st.lib, parent.as_deref(), &name))
+}
+
+/// Rename a category (its subcategories and recipes follow); returns the new path.
+pub fn rename_category(state: &Shared, path: String, name: String) -> Result<String, String> {
+    mutate(state, |st| model::rename_category(&mut st.lib, &path, &name))
+}
+
+/// Delete a category and its subcategories; its recipes stay. Returns how many recipes had it.
+pub fn delete_category(state: &Shared, path: String) -> Result<usize, String> {
+    mutate(state, |st| model::delete_category(&mut st.lib, &path))
+}
+
 pub fn set_rating(state: &Shared, id: u64, rating: u8) -> Result<(), String> {
     change(&state, id, |r| r.rating = rating.min(5))
 }
@@ -432,8 +447,9 @@ pub fn duplicate(state: &Shared, id: u64) -> Result<u64, String> {
 }
 
 /// Nutrition typed in by hand (per serving), or `None` to go back to the calculated estimate.
+/// A form with every box blank counts as `None`: it would otherwise lock the recipe to a total of nothing.
 pub fn set_nutrition(state: &Shared, id: u64, per_serving: Option<Nutrients>) -> Result<(), String> {
-    change(&state, id, |r| match per_serving {
+    change(&state, id, |r| match per_serving.filter(|n| !nutrition::hand_typed(n, 1.0).is_blank()) {
         Some(n) => {
             r.nutrition = Some(nutrition::hand_typed(&n, r.servings_count()));
             r.nutrition_edited = true;
@@ -516,5 +532,20 @@ mod tests {
         let _ = std::fs::remove_dir_all(&dir);
         let _ = std::fs::remove_dir_all(&bad_dir);
     }
-}
 
+    #[test]
+    fn a_blank_nutrition_form_goes_back_to_the_estimate() {
+        let dir = crate::scratch_dir().join(format!("tiffin-commands-blank-nutrition-{}", crate::test_pid()));
+        let _ = std::fs::remove_dir_all(&dir);
+        let state = Mutex::new(load_state(dir.clone()));
+        let id = state.lock().unwrap().lib.add_recipe(Recipe { name: "Soup".into(), servings: "2".into(), ..Default::default() });
+
+        let typed = Nutrients { calories: Some(300.0), ..Default::default() };
+        set_nutrition(&state, id, Some(typed)).unwrap();
+        assert!(state.lock().unwrap().lib.recipe(id).unwrap().nutrition_edited);
+
+        set_nutrition(&state, id, Some(Nutrients::default())).unwrap();
+        assert!(!state.lock().unwrap().lib.recipe(id).unwrap().nutrition_edited, "blank form must not lock the recipe");
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+}

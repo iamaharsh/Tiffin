@@ -42,12 +42,12 @@ fn norm(text: &str) -> String {
     };
     let lines = text.split('\n').map(|line| {
         let words: Vec<&str> = line.split(|c: char| c.is_whitespace() || c == '|').filter(|w| !w.is_empty()).collect();
-        // photos: text recognition reads "1g" as "lg", "0g" as "og" and a lone "0" as the letter "o"
+        // photos: text recognition reads "1g" as "lg", "0g" as "og" and a lone "0" as the letter "o" (its "g" also as "9")
         words
             .iter()
             .enumerate()
             .map(|(i, &w)| {
-                if w == "o" && matches!(words.get(i + 1), None | Some(&"g") | Some(&"mg")) {
+                if w == "o" && matches!(words.get(i + 1), None | Some(&"g") | Some(&"mg") | Some(&"9")) {
                     return "0".to_string();
                 }
                 let (head, unit) = if let Some(h) = w.strip_suffix("mg") { (h, "mg") } else if let Some(h) = w.strip_suffix('g') { (h, "g") } else { (w, "") };
@@ -55,7 +55,12 @@ fn norm(text: &str) -> String {
                     let digits: String = head.chars().map(|c| if c == 'o' { '0' } else { '1' }).collect();
                     format!("{}{}", digits, unit)
                 } else {
-                    w.to_string()
+                    // "sucres09" is "sucres 0g": no amount starts with a 0 followed by a digit
+                    let w = match w.strip_suffix("09") {
+                        Some(h) if !h.ends_with(|c: char| c.is_ascii_digit() || c == '.') && !matches!(words.get(i + 1), Some(&"g") | Some(&"mg")) => format!("{}0g", h),
+                        _ => w.to_string(),
+                    };
+                    fix_slips(&w)
                 }
             })
             .collect::<Vec<_>>()
@@ -126,6 +131,37 @@ fn in_word(c: char) -> bool {
 
 fn name_group(word: &str) -> Option<usize> {
     LINE_NAMES.iter().position(|names| names.iter().any(|n| if n.len() <= 3 { word == *n } else { word.starts_with(n) }))
+}
+
+/// A word that isn't a nutrient name but becomes one by swapping one letter phone text recognition often misreads
+/// ("galories", "lipldes", "giucides", "fet": "c" read as "g" at the start, "i" and "l" mixed up, "a" read as "e").
+fn name_slip(word: &str) -> Option<String> {
+    if word.len() < 3 || name_group(word).is_some() {
+        return None;
+    }
+    let swapped = |i: usize, c: char| format!("{}{}{}", &word[..i], c, &word[i + 1..]);
+    let first = word.starts_with('g').then(|| swapped(0, 'c'));
+    let inner = word.char_indices().filter_map(|(i, c)| match c {
+        'l' => Some(swapped(i, 'i')),
+        'i' => Some(swapped(i, 'l')),
+        'e' => Some(swapped(i, 'a')),
+        _ => None,
+    });
+    first.into_iter().chain(inner).find(|t| name_group(t).is_some())
+}
+
+/// `name_slip` on each run of letters in a word ("fet|", "/lpldes", "sugres09").
+fn fix_slips(w: &str) -> String {
+    let mut out = String::with_capacity(w.len());
+    let mut rest = w;
+    while let Some(start) = rest.find(in_word) {
+        out.push_str(&rest[..start]);
+        let run = &rest[start..];
+        let run = &run[..run.find(|c: char| !in_word(c)).unwrap_or(run.len())];
+        out.push_str(&name_slip(run).unwrap_or_else(|| run.to_string()));
+        rest = &rest[start + run.len()..];
+    }
+    out + rest
 }
 
 /// Where the name of a different line starts in `s`.
@@ -642,6 +678,75 @@ fn ocr_png(png: &std::path::Path) -> Result<String, String> {
     Ok(String::from_utf8_lossy(&out.stdout).to_string())
 }
 
+/// The four numbers the diary needs are all there and the calories fit them (4 / 4 / 9 kcal per gram, within 10% or 8 kcal).
+/// Anything less and a slower reader is worth a try.
+pub fn is_complete(g: &LabelGuess) -> bool {
+    let n = &g.food.per_serving;
+    let (Some(k), Some(p), Some(f), Some(c)) = (n.calories, n.protein_g, n.fat_g, n.carbs_g) else { return false };
+    (4.0 * p + 4.0 * c + 9.0 * f - k).abs() <= (0.1 * k).max(8.0)
+}
+
+/// The careful reader's folder inside the data folder: a llama.cpp build (`llama-mtmd-cli`) next to the two PaddleOCR-VL files.
+/// Nothing is bundled or downloaded; it exists only if the person put it there.
+pub const READER_MODEL: &str = "PaddleOCR-VL-1.6-GGUF.gguf";
+pub const READER_PROJECTOR: &str = "PaddleOCR-VL-1.6-GGUF-mmproj.gguf";
+const READER_EXE: &str = if cfg!(windows) { "llama-mtmd-cli.exe" } else { "llama-mtmd-cli" };
+
+pub fn reader_ready(dir: &std::path::Path) -> bool {
+    [READER_EXE, READER_MODEL, READER_PROJECTOR].iter().all(|f| dir.join(f).is_file())
+}
+
+/// Slower second reading of a label photo by a small local vision model, run as a separate program with no network.
+/// The picture is shrunk to 768 px (smaller than that loses digits, bigger only costs time).
+#[cfg(feature = "native")]
+pub fn from_photo_careful(path: &std::path::Path, dir: &std::path::Path) -> Result<LabelGuess, String> {
+    const GIVE_UP: std::time::Duration = std::time::Duration::from_secs(120);
+    if !reader_ready(dir) {
+        return Err("The careful reader isn't installed.".into());
+    }
+    let img = open_upright(path)?;
+    let img = img.resize(768, 768, image::imageops::FilterType::Lanczos3);
+    let stamp = crate::importer::unique_stamp();
+    let (pic, out) = (std::env::temp_dir().join(format!("recipebox-reader-{stamp}.jpg")), std::env::temp_dir().join(format!("recipebox-reader-{stamp}.txt")));
+    let run = || -> Result<String, String> {
+        img.to_rgb8().save(&pic).map_err(|e| e.to_string())?;
+        let mut cmd = std::process::Command::new(dir.join(READER_EXE));
+        cmd.current_dir(dir)
+            .args(["-m", READER_MODEL, "--mmproj", READER_PROJECTOR, "--jinja", "--temp", "0", "-n", "700", "-p", "OCR:", "--image"])
+            .arg(&pic)
+            .stdout(std::fs::File::create(&out).map_err(|e| e.to_string())?)
+            .stderr(std::process::Stdio::null());
+        #[cfg(windows)]
+        {
+            use std::os::windows::process::CommandExt;
+            cmd.creation_flags(0x0800_0000);
+        }
+        let mut child = cmd.spawn().map_err(|e| format!("Couldn't start the careful reader: {e}"))?;
+        let started = std::time::Instant::now();
+        loop {
+            match child.try_wait().map_err(|e| e.to_string())? {
+                Some(s) if s.success() => break,
+                Some(_) => return Err("The careful reader stopped before it finished.".into()),
+                None if started.elapsed() > GIVE_UP => {
+                    let _ = child.kill();
+                    return Err("The careful reader took too long.".into());
+                }
+                None => std::thread::sleep(std::time::Duration::from_millis(100)),
+            }
+        }
+        std::fs::read_to_string(&out).map_err(|e| e.to_string())
+    };
+    let text = run();
+    let _ = (std::fs::remove_file(&pic), std::fs::remove_file(&out));
+    from_texts(&[text?], &path.file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_default())
+}
+
+/// The phone and browser builds have no careful reader (yet).
+#[cfg(not(feature = "native"))]
+pub fn from_photo_careful(_path: &std::path::Path, _dir: &std::path::Path) -> Result<LabelGuess, String> {
+    Err("The careful reader isn't available here.".into())
+}
+
 /// Photo of a nutrition label → numbers.
 pub fn from_photo(path: &std::path::Path) -> Result<LabelGuess, String> {
     let name = path.file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_default();
@@ -651,6 +756,16 @@ pub fn from_photo(path: &std::path::Path) -> Result<LabelGuess, String> {
 /// Raw picture bytes of a nutrition label → numbers (no temp file; used by the web shell).
 pub fn from_photo_bytes(bytes: &[u8], name: &str) -> Result<LabelGuess, String> {
     from_photo_image(&open_upright_bytes(bytes)?, name)
+}
+
+/// Text a phone read from a label photo (each try, one per way up) → numbers. The phone's own recognizer does the
+/// reading; this is the same parsing as a Windows photo.
+pub fn from_texts(texts: &[String], name: &str) -> Result<LabelGuess, String> {
+    let mut g = texts.iter().find_map(|t| parse_label_text(t)).ok_or_else(|| {
+        "Couldn't find the nutrition numbers in that photo. Try a sharper, straight-on photo of just the Nutrition Facts panel.".to_string()
+    })?;
+    g.source = format!("Photo of the label ({})", name);
+    Ok(g)
 }
 
 fn from_photo_image(img: &image::DynamicImage, name: &str) -> Result<LabelGuess, String> {
@@ -760,6 +875,15 @@ mod tests {
     }
 
     #[test]
+    fn phone_text_tries_each_reading_and_names_the_photo() {
+        let good = "Nutrition Facts\nServing size 1 bar (40g)\nCalories 150\nTotal Fat 5g\nTotal Carbohydrate 20g\nProtein 6g\nSodium 90mg".to_string();
+        let g = from_texts(&["xqz upside down".to_string(), good], "bar.jpg").unwrap();
+        assert_eq!(g.food.per_serving.calories, Some(150.0));
+        assert_eq!(g.source, "Photo of the label (bar.jpg)");
+        assert!(from_texts(&["nothing here".to_string()], "x").unwrap_err().starts_with("Couldn't find the nutrition numbers"));
+    }
+
+    #[test]
     fn a_value_the_label_lacks_stays_unknown() {
         let g = parse_label_text("Nutrition Facts\nServing size 1 bar (40g)\nCalories 150\nTotal Fat 5g\nTotal Carbohydrate 20g\nProtein 6g\nSodium 90mg").unwrap();
         assert_eq!((g.food.per_serving.sugar_g, g.food.per_serving.fiber_g), (None, None));
@@ -789,6 +913,21 @@ Protein 25g";
         assert_eq!((n.calories, n.fat_g, n.carbs_g, n.fiber_g, n.sugar_g, n.protein_g, n.sodium_mg), (Some(130.0), Some(2.0), Some(4.0), Some(1.0), Some(2.0), Some(25.0), Some(150.0)));
         assert_eq!(g.food.serving_g, 32.0);
         assert!(g.missing.is_empty());
+    }
+
+    #[test]
+    fn text_read_by_the_phone() {
+        // as ML Kit returned it on a phone for real packs: "c" read as "g", "i" and "l" swapped, "a" as "e", "g" as "9"
+        let ghee = "|Nutrition Facts\nlaleur nutritive\nPer 2 tsp (10 g)\npar 2 tsp (10 o)\nGalories 90\nFet| Lipldes 10 9\nSaturated / saturés 6 9\nTrans I trans O O\nGaraohydrate Glucides 0 g\nFlbre / Fbres O g\n% Daily Value*\n% valeur quotidienne\nSugarsI SuGres09\nProteinI Protbines O 9\nGholesaro I Gholestérol 25 mg\nSodur0 mg";
+        let n = parse_label_text(ghee).unwrap().food.per_serving;
+        assert_eq!((n.calories, n.fat_g, n.carbs_g, n.fiber_g, n.sugar_g, n.protein_g, n.sodium_mg), (Some(90.0), Some(10.0), Some(0.0), Some(0.0), Some(0.0), Some(0.0), None));
+        let seeds = "Nutrition Facts\nValeur nutritive\nPer 3 tbsp (30 o)\nCalories 180\nFet /Lpldes 15 g\nProteln /Protéines 10 g\nSetureted /saturés 1.5 9\n+ Trans /trans Og\nMonounsaturated / monolnsaturés 2 9\nurbohydrate / Glucldes 2 g\nFlbre / Fibres 1 g\nSugars/Sucres 1 g\nSodium 0 mg";
+        let n = parse_label_text(seeds).unwrap().food.per_serving;
+        assert_eq!((n.calories, n.fat_g, n.carbs_g, n.fiber_g, n.sugar_g, n.protein_g, n.sodium_mg), (Some(180.0), Some(15.0), Some(2.0), Some(1.0), Some(1.0), Some(10.0), Some(0.0)));
+        let curry = "Nutrition Facs\nValeur nutritive\nFat/ Ligides 1.5g\nCarbahyrate Giucides 3\nFibre Fores 2g\nSugars Sucres\nPer 1 tsp (5g) /\nCalories 20";
+        assert_eq!(parse_label_text(curry).unwrap().food.per_serving.carbs_g, Some(3.0));
+        // a swap only counts when it makes a nutrient name: other words are left as read
+        assert_eq!(norm("Galories Fet Lipldes Giucides gel feet pie"), "calories fat lipides glucides gel feet pie");
     }
 
     #[test]
@@ -1222,5 +1361,42 @@ Protein 25g";
         assert_eq!(g.source, "Open Food Facts, barcode 4006381333931");
         assert!((g.food.per_serving.calories.unwrap() - 100.3).abs() < 0.01);
         assert!((g.food.per_serving.protein_g.unwrap() - 17.0).abs() < 0.01);
+    }
+    fn guess(kcal: Option<f32>, p: Option<f32>, f: Option<f32>, c: Option<f32>) -> LabelGuess {
+        let per_serving = Nutrients { calories: kcal, protein_g: p, fat_g: f, carbs_g: c, ..Default::default() };
+        LabelGuess { food: MyFood { per_serving, ..Default::default() }, source: String::new(), missing: vec![], check: vec![] }
+    }
+
+    #[test]
+    fn a_reading_is_complete_only_if_the_four_numbers_are_there_and_fit() {
+        assert!(is_complete(&guess(Some(240.0), Some(3.0), Some(12.0), Some(31.0))));
+        assert!(is_complete(&guess(Some(0.0), Some(0.0), Some(0.0), Some(0.0))));
+        // fat missing (a real miss on a chips bag), and a protein misread as 2.0 instead of 0.2 on a 35 kcal jar
+        assert!(!is_complete(&guess(Some(240.0), Some(3.0), None, Some(31.0))));
+        assert!(!is_complete(&guess(Some(35.0), Some(2.0), Some(3.5), Some(1.0))));
+        assert!(is_complete(&guess(Some(35.0), Some(0.2), Some(3.5), Some(1.0))));
+    }
+
+    #[test]
+    fn the_careful_reader_needs_all_three_files() {
+        let dir = std::env::temp_dir().join(format!("rb-reader-{}", crate::importer::unique_stamp()));
+        std::fs::create_dir_all(&dir).unwrap();
+        assert!(!reader_ready(&dir));
+        for f in [READER_EXE, READER_MODEL, READER_PROJECTOR] {
+            std::fs::write(dir.join(f), b"x").unwrap();
+        }
+        assert!(reader_ready(&dir));
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    /// Needs the reader files in LABEL_READER_DIR and a photo in LABEL_PHOTO; run by hand: `cargo test --features native careful -- --ignored`.
+    #[cfg(feature = "native")]
+    #[test]
+    #[ignore]
+    fn careful_reader_reads_a_real_photo() {
+        let dir = std::path::PathBuf::from(std::env::var("LABEL_READER_DIR").unwrap());
+        let g = from_photo_careful(std::path::Path::new(&std::env::var("LABEL_PHOTO").unwrap()), &dir).unwrap();
+        println!("{:?}", g.food.per_serving);
+        assert!(is_complete(&g));
     }
 }

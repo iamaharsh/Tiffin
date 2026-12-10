@@ -10,7 +10,7 @@ pub const SERVICES: &[&str] = &["Cronometer", "MyFitnessPal", "Other (JSON file)
 
 /// The tracker exports folder in use now: the old one while it still holds files, else the Tiffin one.
 fn exports_root() -> PathBuf {
-    let (_, old, new) = crate::storage::MOVED_FOLDERS[1];
+    let (_, old, new) = crate::storage::MOVED_FOLDERS[crate::storage::TRACKER_EXPORTS];
     crate::storage::pick_folder(&crate::storage::documents_dir(), old, new)
 }
 
@@ -24,7 +24,7 @@ pub fn folder_for(service: &str, folder: &str) -> PathBuf {
     if folder.trim().is_empty() {
         return default_folder(service);
     }
-    let old = crate::storage::documents_dir().join(crate::storage::MOVED_FOLDERS[1].1);
+    let old = crate::storage::documents_dir().join(crate::storage::MOVED_FOLDERS[crate::storage::TRACKER_EXPORTS].1);
     remap(folder, &old, &exports_root())
 }
 

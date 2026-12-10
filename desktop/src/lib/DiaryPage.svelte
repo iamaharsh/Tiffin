@@ -1,17 +1,20 @@
 <script lang="ts">
   import { tick, untrack } from 'svelte';
   import Icon from './Icon.svelte';
+  import Calendar from './Calendar.svelte';
   import SourceTag from './SourceTag.svelte';
   import AddFoodDialog from './AddFoodDialog.svelte';
   import EditEntryDialog from './EditEntryDialog.svelte';
   import PlannedMealsDialog from './PlannedMealsDialog.svelte';
-  import Menu, { type MenuItem } from './Menu.svelte';
+  import Menu, { menuAt, type MenuItem } from './Menu.svelte';
   import Meter from './Meter.svelte';
   import AddExerciseDialog from './AddExerciseDialog.svelte';
   import LogWeightDialog from './LogWeightDialog.svelte';
   import EditExerciseDialog from './EditExerciseDialog.svelte';
   import * as api from './api';
-  import type { DayView, EntryView, ExerciseView, MacroGoal, MealType, Section, Totals } from './api';
+  import { copyRich, dayText } from './copy';
+  import { hasPhoneHealth, phoneDay, type PhoneDay } from './phoneHealth';
+  import type { DayView, EntryView, ExerciseView, MacroGoal, MealType, Section, SlotView, Totals } from './api';
 
   // One scrolling day: four meals, a summary bar that stays in view. The page does no nutrition
   // maths; every figure is printed as the crate returned it, only grouped "2,670" as the crate's own texts are.
@@ -30,7 +33,8 @@
   let view: DayView | null = $state(null);
   let busy = $state(false);
   let loadError = $state('');
-  let picker: HTMLInputElement | undefined = $state();
+  let calOpen = $state(false);
+  let dateBtn: HTMLButtonElement | undefined = $state();
   let seq = 0;
   /** the meal whose Add Food dialog is open, and the button to give focus back to */
   let adding: { slot: MealType; label: string; opener: HTMLElement } | null = $state(null);
@@ -155,12 +159,65 @@
 
   let menu: { x: number; y: number; items: MenuItem[] } | null = $state(null);
   let planning = $state(false);
+  async function copyDay(v: DayView) {
+    try {
+      const t = dayText(dateText, v);
+      await copyRich(t.plain, t.html);
+      onnote(`Copied ${dateText}`);
+    } catch (e) {
+      onerror(`Couldn't copy the day: ${String(e)}`);
+    }
+  }
+  function moreItems(v: DayView): MenuItem[] {
+    const items: MenuItem[] = [{ label: v.is_today ? 'Copy Yesterday' : 'Copy the Previous Day', icon: 'copy', disabled: v.previous_day_count === 0, run: copyPrevious }];
+    if (v.is_today && v.planned_count > 0) items.push({ label: "Log Today's Planned Meals…", icon: 'calendar', run: () => (planning = true) });
+    items.push('sep', { label: 'Copy This Day', icon: 'copy', run: () => copyDay(v) });
+    return items;
+  }
   function more(e: MouseEvent) {
     if (!view) return;
     const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
-    const items: MenuItem[] = [{ label: view.is_today ? 'Copy Yesterday' : 'Copy the Previous Day', icon: 'copy', disabled: view.previous_day_count === 0, run: copyPrevious }];
-    if (view.is_today && view.planned_count > 0) items.push({ label: "Log Today's Planned Meals…", icon: 'calendar', run: () => (planning = true) });
-    menu = { x: r.right - 260, y: r.bottom + 8, items };
+    menu = { x: r.right - 260, y: r.bottom + 8, items: moreItems(view) };
+  }
+  // Right-click menus: the day (header), a meal, a food or an exercise row. Each offers what its buttons already do.
+  function dayMenu(e: MouseEvent) {
+    if (!view) return;
+    const v = view;
+    const items: MenuItem[] = [
+      { label: 'Previous Day', icon: 'back', run: () => (day = v.prev) },
+      { label: 'Next Day', run: () => (day = v.next) },
+      { label: 'Show Today', icon: 'calendar', disabled: day === today, run: () => (day = today) },
+      'sep',
+      { label: 'Log Weight…', icon: 'trend', run: () => (loggingWeight = { opener: e.currentTarget as HTMLElement }) },
+      { label: v.complete ? 'Mark Day Not Complete' : 'Mark Day Complete', icon: 'check', run: toggleComplete },
+      'sep',
+      ...moreItems(v),
+    ];
+    const at = menuAt(e);
+    if (at) menu = { ...at, items };
+  }
+  function mealMenu(e: MouseEvent, s: SlotView) {
+    if (!view) return;
+    const opener = (e.currentTarget as HTMLElement).querySelector<HTMLElement>('[data-add]') ?? (e.currentTarget as HTMLElement);
+    const items: MenuItem[] = [{ label: `Add Food to ${s.label}…`, icon: 'plus', run: () => openAdd(s, opener) }];
+    if (!view.is_today && s.entries.length) items.push({ label: `Copy ${s.label} to Today`, icon: 'copy', run: () => copyMeal(s) });
+    const at = menuAt(e);
+    if (at) menu = { ...at, items };
+  }
+  function entryMenu(e: MouseEvent, s: SlotView, entry: EntryView) {
+    const opener = e.currentTarget as HTMLElement;
+    const at = menuAt(e);
+    if (at) menu = { ...at, items: [
+      { label: 'Edit…', icon: 'pencil', run: () => (editing = { entry, slot: s.slot, opener }) },
+      { label: 'Delete', icon: 'trash', danger: true, run: () => remove(s.slot, entry.uid) },
+    ] };
+  }
+  function exerciseMenu(e: MouseEvent, x: ExerciseView) {
+    const at = menuAt(e);
+    if (at) menu = { ...at, items: [
+      { label: 'Edit…', icon: 'pencil', run: () => (editingExercise = { entry: x }) },
+      { label: 'Delete', icon: 'trash', danger: true, run: () => removeExercise(x.uid) },
+    ] };
   }
 
   async function load() {
@@ -209,14 +266,17 @@
   const NO_TARGET_YET = "Set a daily calorie target to see what's left each day.";
   const NO_BUDGET = "Your targets can't be read right now, so the daily budget isn't shown.";
 
-  // shortcut: native date picker; swap for a small month picker if WebView2 anchors the popup badly, when a user reports it
-  function choose() {
-    try {
-      picker?.showPicker();
-    } catch { /* showPicker refuses outside a click; there is nothing else to open */ }
+  // the calendar hangs under the date, moved left as far as it must be to stay on a narrow screen
+  let calShift = $state(0);
+  function openCal() {
+    calOpen = !calOpen;
+    const h1 = dateBtn?.parentElement?.getBoundingClientRect();
+    if (h1) calShift = Math.min(0, innerWidth - 16 - Math.min(320, innerWidth - 32) - h1.left);
   }
-  function picked(e: Event & { currentTarget: HTMLInputElement }) {
-    if (e.currentTarget.value) day = e.currentTarget.value;
+  function picked(d: string | null) {
+    calOpen = false;
+    if (d) day = d;
+    dateBtn?.focus();
   }
   /** Alt+Left and Alt+Right move a day, Ctrl+Z runs the pending undo; neither while a dialog is open or a field has the keys */
   function keys(e: KeyboardEvent) {
@@ -251,6 +311,24 @@
     adding = null;
     queueMicrotask(() => back?.focus());
   }
+  /** Steps and active calories Health Connect holds for the viewed day (phone only). Information: never part of the budget. */
+  const phoneHealth = hasPhoneHealth();
+  let phone: PhoneDay | null = $state(null);
+  let phoneSeq = 0;
+  async function loadPhone(ask: boolean) {
+    const mine = ++phoneSeq; // a slower older answer never replaces a newer one
+    try {
+      const r = await phoneDay(day, ask);
+      if (mine === phoneSeq) phone = r;
+    } catch (e) {
+      if (mine === phoneSeq) phone = null;
+      if (ask) onnote(String(e));
+    }
+  }
+  $effect(() => {
+    day;
+    if (phoneHealth) untrack(() => loadPhone(false));
+  });
   /** the button that opened Add Exercise, to give focus back to */
   let addingExercise: { opener: HTMLElement } | null = $state(null);
   /** the workout whose Edit Exercise dialog is open, and the row to give focus back to */
@@ -287,12 +365,14 @@
 
 <div class="diary">
   <div class="head">
-    <header class="nav">
+    <header class="nav" role="group" aria-label="Day" oncontextmenu={dayMenu}>
       <button type="button" class="arrow" aria-label="Previous day" title="Previous day (Alt+Left)" onclick={() => view && (day = view.prev)}><Icon name="back" size={18} /></button>
       <button type="button" class="arrow flip" aria-label="Next day" title="Next day (Alt+Right)" onclick={() => view && (day = view.next)}><Icon name="back" size={18} /></button>
       <h1>
-        <button type="button" class="datebtn" onclick={choose}>{dateText}{#if view?.complete}<span class="done"><Icon name="check" size={16} /></span>{/if}<span class="chev"><Icon name="chevron" size={14} /></span><span class="sr">{view?.complete ? ', day complete' : ''}. Choose a date</span></button>
-        <input bind:this={picker} class="picker" type="date" min="2000-01-01" value={day} onchange={picked} tabindex="-1" aria-hidden="true" />
+        <button type="button" class="datebtn" bind:this={dateBtn} aria-expanded={calOpen} aria-controls="diary-cal" onclick={openCal}>{dateText}{#if view?.complete}<span class="done"><Icon name="check" size={16} /></span>{/if}<span class="chev"><Icon name="chevron" size={14} /></span><span class="sr">{view?.complete ? ', day complete' : ''}. Choose a date</span></button>
+        {#if calOpen}
+          <div class="calpop" style:left="{calShift}px"><Calendar id="diary-cal" value={day} min="2000-01-01" anchor={dateBtn} onpick={picked} onclose={(byKey) => { calOpen = false; if (byKey) dateBtn?.focus(); }} /></div>
+        {/if}
       </h1>
       {#if day !== today}<button type="button" class="chip" onclick={() => (day = today)}>Show Today</button>{/if}
       {#if view}
@@ -378,7 +458,7 @@
       <div class="meals">
         {#each view.slots as s (s.slot)}
           <section aria-labelledby="meal-{s.slot}">
-            <div class="mhead">
+            <div class="mhead" role="group" aria-label={s.label} oncontextmenu={(e) => mealMenu(e, s)}>
               <h2 id="meal-{s.slot}" class="caps">{s.label}</h2>
               {#if s.entries.length}
                 <p class="sub">
@@ -397,7 +477,7 @@
               <ul class="entries">
                 {#each s.entries as e (e.uid)}
                   <li>
-                    <button type="button" class="entry" data-uid={e.uid} onclick={(ev) => (editing = { entry: e, slot: s.slot, opener: ev.currentTarget })} onkeydown={(k) => { if (k.key === 'Delete') { k.preventDefault(); remove(s.slot, e.uid); } }}>
+                    <button type="button" class="entry" data-uid={e.uid} onclick={(ev) => (editing = { entry: e, slot: s.slot, opener: ev.currentTarget })} oncontextmenu={(ev) => entryMenu(ev, s, e)} onkeydown={(k) => { if (k.key === 'Delete') { k.preventDefault(); remove(s.slot, e.uid); } }}>
                     <span class="l1">
                       <span class="name" title={e.name}>{e.name}</span>
                       <SourceTag tag={e.tag} />
@@ -434,7 +514,7 @@
             <ul class="entries">
               {#each ex.entries as x (x.uid)}
                 <li>
-                  <button type="button" class="entry" data-uid={x.uid} onclick={() => (editingExercise = { entry: x })} onkeydown={(k) => { if (k.key === 'Delete') { k.preventDefault(); removeExercise(x.uid); } }}>
+                  <button type="button" class="entry" data-uid={x.uid} onclick={() => (editingExercise = { entry: x })} oncontextmenu={(ev) => exerciseMenu(ev, x)} onkeydown={(k) => { if (k.key === 'Delete') { k.preventDefault(); removeExercise(x.uid); } }}>
                     <span class="l1">
                       <span class="name" title={x.name}>{x.name}</span>
                       <SourceTag tag={x.tag} />
@@ -452,6 +532,16 @@
             </ul>
           {:else}
             <p class="none">No exercise logged yet.</p>
+          {/if}
+          {#if phoneHealth && phone && phone.state !== 'unavailable'}
+            {#if phone.state === 'ok'}
+              <p class="fine phone">
+                From your phone:
+                {#if phone.steps == null && phone.kcal == null}no steps or activity recorded for this day.{:else}{phone.steps == null ? 'steps unknown' : `${phone.steps.toLocaleString()} steps`} · {phone.kcal == null ? 'active calories unknown' : `${Math.round(phone.kcal).toLocaleString()} active kcal`}. Shown for information; they are not added to your budget.{/if}
+              </p>
+            {:else}
+              <button type="button" class="btn ghost" onclick={() => loadPhone(true)}>Show steps and active calories from Health Connect</button>
+            {/if}
           {/if}
         </section>
         {/if}
@@ -566,7 +656,8 @@
   .datebtn { display: inline-flex; align-items: center; gap: 8px; padding: 0 8px; border-radius: 9px; font: inherit; letter-spacing: inherit; color: inherit; white-space: nowrap; }
   .datebtn:hover { background: var(--well); }
   .chev { display: inline-grid; transform: rotate(90deg); }
-  .picker { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; pointer-events: none; }
+  /* the calendar hangs under the date; it sits in the h1, so it takes back the body text style */
+  .calpop { position: absolute; top: calc(100% + 6px); left: 0; z-index: 30; width: min(320px, calc(100vw - 32px)); font: 14.5px/1.45 var(--font-text); letter-spacing: normal; color: var(--ink); }
   .right { display: flex; align-items: center; gap: 8px; margin-left: auto; }
   .icon { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 9px; color: var(--accent-text); }
   .icon:hover { background: var(--accent-wash); }
@@ -623,6 +714,7 @@
   .kc { flex: none; font-weight: 600; }
   .kc .fine { font-weight: 400; }
   .l2 { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; }
+  .phone { margin: 0; padding: 12px 16px; line-height: 1.4; border-top: 1px solid var(--rule); }
   .none { display: flex; align-items: center; min-height: 48px; margin: 0; padding: 0 16px; font-size: 13px; line-height: 1.4; color: var(--ink-3); border-top: 1px solid var(--rule); }
 
   /* under 640 px of column the date and arrows scroll away and only the totals stay, as 3 x 2 */

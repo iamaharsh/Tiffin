@@ -165,7 +165,7 @@
 </Dialog>
 
 <style>
-  .pick { display: flex; flex-direction: column; height: min(440px, calc(100vh - 220px)); min-height: 0; }
+  .pick { display: flex; flex-direction: column; height: min(440px, calc(100dvh - 220px)); min-height: 0; }
   .fine { font-size: 13px; line-height: 1.4; color: var(--ink-2); }
   .bar { display: flex; align-items: center; gap: 8px; height: 48px; margin-top: 4px; padding: 0 8px 0 16px; border-radius: 12px; background: var(--card); color: var(--ink-3); box-shadow: var(--shadow-card), inset 0 0 0 1px var(--rule); }
   .bar:focus-within { box-shadow: 0 0 0 3px var(--focus), inset 0 0 0 1px var(--accent); }

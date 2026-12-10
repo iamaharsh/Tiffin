@@ -268,7 +268,7 @@ pub fn delete(j: &mut Journal, day: &str, uid: &str, now: u64) -> Result<(String
     Ok((before.name.clone(), DiaryUndo { day: d.as_str().into(), before: vec![before], ..Default::default() }))
 }
 
-/// Put back what `u` replaced and remove what it added. A restored entry gets a new `modified`, so a later sync merge sees it as the newest.
+/// Put back what `u` replaced and delete what it added (the soft way, so a sync merge doesn't bring it back). A restored entry gets a new `modified`, so a later sync merge sees it as the newest.
 pub fn undo(j: &mut Journal, u: &DiaryUndo, now: u64) -> Result<(), String> {
     let d = Day::parse(&u.day)?;
     let month = j.month_mut(d.month())?;
@@ -279,7 +279,7 @@ pub fn undo(j: &mut Journal, u: &DiaryUndo, now: u64) -> Result<(), String> {
             None => month.entries.push(back),
         }
     }
-    month.entries.retain(|e| !u.added.contains(&e.uid));
+    month.entries.iter_mut().filter(|e| u.added.contains(&e.uid)).for_each(|e| (e.deleted_at, e.modified) = (Some(now), now));
     // exercise and body ride in the same step and the same month write, so one undo covers them all
     for b in &u.before_exercise {
         let back = ExerciseEntry { modified: now, ..b.clone() };
@@ -288,7 +288,7 @@ pub fn undo(j: &mut Journal, u: &DiaryUndo, now: u64) -> Result<(), String> {
             None => month.exercise.push(back),
         }
     }
-    month.exercise.retain(|e| !u.added_exercise.contains(&e.uid));
+    month.exercise.iter_mut().filter(|e| u.added_exercise.contains(&e.uid)).for_each(|e| (e.deleted_at, e.modified) = (Some(now), now));
     for b in &u.before_body {
         let back = BodyEntry { modified: now, ..b.clone() };
         match month.body.iter_mut().find(|e| e.uid == back.uid) {
@@ -296,7 +296,7 @@ pub fn undo(j: &mut Journal, u: &DiaryUndo, now: u64) -> Result<(), String> {
             None => month.body.push(back),
         }
     }
-    month.body.retain(|e| !u.added_body.contains(&e.uid));
+    month.body.iter_mut().filter(|e| u.added_body.contains(&e.uid)).for_each(|e| (e.deleted_at, e.modified) = (Some(now), now));
     Ok(())
 }
 
@@ -714,25 +714,7 @@ pub(crate) const HISTORY_DAYS: i32 = 60;
 /// Recent foods (most recently logged first) and frequent foods (most entries, minus the recent ones) over the last 60 days up to
 /// `today`. Deleted entries, quick adds and foods that no longer resolve are left out. A month that won't open is skipped.
 pub fn history(j: &mut Journal, today: &str, mine: &[MyFood], online: &[OnlineFood], recipes: &[RecipeFood]) -> Result<History, String> {
-    let end = Day::parse(today)?;
-    let start = Day::parse(&shift(&end, 1 - HISTORY_DAYS))?;
-    let mut months: Vec<String> = vec![];
-    for i in 0..HISTORY_DAYS {
-        let m = shift(&start, i)[..7].to_string();
-        if !months.contains(&m) {
-            months.push(m);
-        }
-    }
-    let mut seen: Vec<(u64, usize, DiaryEntry)> = vec![];
-    for m in &months {
-        let Ok(month) = j.month(m) else { continue };
-        for e in &month.entries {
-            if e.deleted_at.is_none() && e.source != FoodRef::Custom && e.day.as_str() >= start.as_str() && e.day.as_str() <= end.as_str() {
-                seen.push((e.logged_at, seen.len(), e.clone()));
-            }
-        }
-    }
-    seen.sort_by(|a, b| (b.0, b.1).cmp(&(a.0, a.1)));
+    let seen = window(j, today, |e| e.source != FoodRef::Custom)?;
     // each source is looked up once; one that no longer resolves is dropped, and sources that resolve to the same food count together
     let mut by_source: HashMap<String, Option<FoodRow>> = HashMap::new();
     let mut rows: HashMap<String, FoodRow> = HashMap::new();
@@ -752,6 +734,60 @@ pub fn history(j: &mut Journal, today: &str, mine: &[MyFood], online: &[OnlineFo
     let mut rest: Vec<&String> = order.iter().filter(|k| !recent.contains(k)).collect();
     rest.sort_by_key(|k| std::cmp::Reverse(counts[*k]));
     Ok(History { recent: recent.into_iter().map(|k| rows[k].clone()).collect(), frequent: rest.into_iter().take(HISTORY_ROWS).map(|k| rows[k].clone()).collect() })
+}
+
+/// The entries of the last 60 days up to `today` that `keep` takes, deleted ones left out, newest logged first, each
+/// with its place in the month files (a tie-break that keeps the order stable). A month that won't open is skipped.
+fn window(j: &mut Journal, today: &str, keep: impl Fn(&DiaryEntry) -> bool) -> Result<Vec<(u64, usize, DiaryEntry)>, String> {
+    let end = Day::parse(today)?;
+    let start = Day::parse(&shift(&end, 1 - HISTORY_DAYS))?;
+    let mut months: Vec<String> = vec![];
+    for i in 0..HISTORY_DAYS {
+        let m = shift(&start, i)[..7].to_string();
+        if !months.contains(&m) {
+            months.push(m);
+        }
+    }
+    let mut seen: Vec<(u64, usize, DiaryEntry)> = vec![];
+    for m in &months {
+        let Ok(month) = j.month(m) else { continue };
+        for e in &month.entries {
+            if e.deleted_at.is_none() && keep(e) && e.day.as_str() >= start.as_str() && e.day.as_str() <= end.as_str() {
+                seen.push((e.logged_at, seen.len(), e.clone()));
+            }
+        }
+    }
+    seen.sort_by(|a, b| (b.0, b.1).cmp(&(a.0, a.1)));
+    Ok(seen)
+}
+
+/// Labels of earlier quick adds (last 60 days) that complete what is being typed: the start of the label or of one of
+/// its words, case ignored. Labels starting with it come first, then the most used, then the newest. The text typed
+/// exactly, and unnamed quick adds, are not offered.
+pub fn quick_labels(j: &mut Journal, today: &str, text: &str, limit: usize) -> Result<Vec<String>, String> {
+    let t = text.trim().to_lowercase();
+    if t.chars().count() < 2 {
+        return Ok(vec![]);
+    }
+    let seen = window(j, today, |e| e.source == FoodRef::Custom && e.name != "Quick Add")?;
+    // newest first, so the first spelling met is the one kept
+    let mut found: Vec<(String, bool, usize)> = vec![];
+    for (_, _, e) in &seen {
+        let low = e.name.to_lowercase();
+        if low == t {
+            continue;
+        }
+        let starts = low.starts_with(&t);
+        if !starts && !low.split_whitespace().any(|w| w.starts_with(&t)) {
+            continue;
+        }
+        match found.iter_mut().find(|f| f.0.to_lowercase() == low) {
+            Some(f) => f.2 += 1,
+            None => found.push((e.name.clone(), starts, 1)),
+        }
+    }
+    found.sort_by(|a, b| b.1.cmp(&a.1).then(b.2.cmp(&a.2))); // stable: a tie keeps the newer one first
+    Ok(found.into_iter().take(limit).map(|f| f.0).collect())
 }
 
 /// The row for a logged food's source today, or None when the food is gone.
@@ -995,6 +1031,25 @@ mod tests {
         let _ = fs::remove_dir_all(&d);
     }
 
+    #[test]
+    fn earlier_quick_add_labels_complete_what_is_typed() {
+        let d = tdir("quick-labels");
+        let mut j = Journal::open(d.clone());
+        let q = |j: &mut Journal, day: &str, label: &str, at: u64| { add(j, day, MealType::Snack, quick(label, Some(300.0), None, None, None).unwrap(), at).unwrap(); };
+        q(&mut j, "2026-11-01", "Office cake", 1);
+        q(&mut j, "2026-11-02", "office cake", 2);
+        q(&mut j, "2026-11-03", "Carrot cake", 3);
+        q(&mut j, "2026-11-04", "Coffee", 4);
+        q(&mut j, "2026-11-05", "", 5); // unnamed: "Quick Add"
+        q(&mut j, "2026-08-01", "Old cookie", 6); // too old
+        put(&mut j, "2026-11-05", "Cake mix", 7); // not a quick add
+        assert_eq!(quick_labels(&mut j, "2026-11-15", "ca", 5).unwrap(), ["Carrot cake", "office cake"], "start of the label first, then a word start");
+        assert_eq!(quick_labels(&mut j, "2026-11-15", "OF", 5).unwrap(), ["office cake"], "case ignored, newest spelling kept, Coffee's middle not matched");
+        assert!(quick_labels(&mut j, "2026-11-15", "coffee", 5).unwrap().is_empty(), "the text typed exactly isn't offered");
+        assert!(quick_labels(&mut j, "2026-11-15", "qu", 5).unwrap().is_empty() && quick_labels(&mut j, "2026-11-15", "ol", 5).unwrap().is_empty());
+        let _ = fs::remove_dir_all(&d);
+    }
+
     fn eat(j: &mut Journal, day: &str, slot: MealType, uid: &str, at: u64) -> String {
         let e = NewEntry { name: uid.into(), source: FoodRef::Recipe(uid.into()), grams: None, amount: 1.0, unit: "serving".into(), basis: Nutrients::default(), per_100g: false };
         add(j, day, slot, e, at).unwrap()
@@ -1087,8 +1142,9 @@ mod tests {
         let a = log(&mut j, "2026-03-10", MealType::Lunch, &f, 100.0, "g");
         let b = log(&mut j, "2026-03-10", MealType::Dinner, &f, 100.0, "g");
         undo(&mut j, &DiaryUndo { day: "2026-03-10".into(), added: vec![a, b], ..Default::default() }, 9).unwrap();
-        let left: Vec<&str> = j.month("2026-03").unwrap().entries.iter().map(|e| e.uid.as_str()).collect();
+        let left: Vec<&str> = j.month("2026-03").unwrap().entries.iter().filter(|e| e.deleted_at.is_none()).map(|e| e.uid.as_str()).collect();
         assert_eq!(left, [keep.as_str()]);
+        assert_eq!(j.month("2026-03").unwrap().entries.len(), 3, "the undone ones stay as deletions, so sync can't bring them back");
         let _ = fs::remove_dir_all(&d);
     }
 
@@ -1701,7 +1757,7 @@ mod tests {
             ..Default::default()
         };
         undo(&mut j, &u, 55).unwrap();
-        let body: Vec<(String, f64, u64)> = j.month("2026-11").unwrap().body.iter().map(|b| (b.uid.clone(), b.value, b.modified)).collect();
+        let body: Vec<(String, f64, u64)> = j.month("2026-11").unwrap().body.iter().filter(|b| b.deleted_at.is_none()).map(|b| (b.uid.clone(), b.value, b.modified)).collect();
         assert_eq!(body, [("b1".to_string(), 79.0, 55), ("b3".to_string(), 82.0, 55)], "b1 put back, b3 put back (it had been deleted away), b2 removed");
         let ex = live_exercise(&mut j, "2026-11-15");
         assert_eq!((ex.len(), ex[0].uid.as_str(), ex[0].minutes, ex[0].modified), (1, "x1", 20.0, 55));

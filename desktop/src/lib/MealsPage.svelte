@@ -8,6 +8,7 @@
   import ApplyMenuDialog from './ApplyMenuDialog.svelte';
   import PlanRecipeDialog from './PlanRecipeDialog.svelte';
   import * as api from './api';
+  import { copyRich, dayName, mealPlanText } from './copy';
   import type { Card, Category, Meal, MealType, MenuOut } from './api';
 
   let { today, categories, onopen, onplan, onerror, onnote }: {
@@ -184,6 +185,14 @@
     shift(m, d);
   }
 
+  async function copyOut(t: { plain: string; html: string }, what: string) {
+    try {
+      await copyRich(t.plain, t.html);
+      onnote(`Copied ${what}`);
+    } catch (e) {
+      onerror(`Couldn't copy: ${String(e)}`);
+    }
+  }
   function moreMenu(e: MouseEvent) {
     const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
     const [f, t] = shown;
@@ -193,6 +202,7 @@
       items: [
         { label: 'Add a Menu…', icon: 'menu', run: () => api.menus().then((m) => { if (m.length) applying = { menus: m, start: Math.max(f, today) }; else onnote('Make a menu on the Menus page first'); }, (e) => onerror(String(e))) },
         { label: 'Make a Grocery List for These Days…', icon: 'cart', run: () => onplan(f, t) },
+        { label: `Copy ${view === 'day' ? 'This Day' : view === 'week' ? 'This Week' : 'This Month'}`, icon: 'copy', run: () => { const title = f === t ? `Meal Plan: ${dayName(f)}` : `Meal Plan: ${dayName(f)} – ${dayName(t)}`; copyOut(mealPlanText(title, meals, f, t), 'the meal plan'); } },
         'sep',
         { label: `Clear ${view === 'day' ? 'This Day' : view === 'week' ? 'This Week' : 'This Month'}`, icon: 'trash', danger: true, run: () => remove([], f, t) },
       ],
@@ -487,7 +497,7 @@
     align-self: flex-start;
     width: 260px;
     flex: none;
-    height: 100vh;
+    height: 100dvh;
     display: flex;
     flex-direction: column;
     gap: 8px;
@@ -516,5 +526,18 @@
     .cal { padding: 0 14px 20px 20px; }
     .week { gap: 4px; }
     .col { padding: 6px 4px; }
+  }
+  /* phone: no recipe shelf (meals are added from each day), and the week is one day per row */
+  @media (max-width: 720px) {
+    .picker { display: none; }
+    .cal { padding: 0 14px 20px; }
+    .week { grid-template-columns: minmax(0, 1fr); }
+    /* the title gets its own row width and the view switch drops under it, so neither is cut off */
+    .nav { flex: 1 1 100%; }
+    h1 { font-size: 22px; }
+    /* one day per row, so a meal is a compact row with a small photo, not a full-width picture */
+    .week .meal.big { flex-direction: row; align-items: center; gap: 10px; padding: 6px 10px 6px 6px; }
+    .week .thumb { width: 48px; height: 48px; aspect-ratio: auto; border-radius: 8px; }
+    .week .mname { font-size: 14px; padding: 0; }
   }
 </style>

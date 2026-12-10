@@ -5,7 +5,9 @@
 use crate::{mutate, Shared};
 use recipe_box::model::{self, Library, MyFood};
 use recipe_box::tracker::journal;
-use recipe_box::{cooking, health, inbox, labels, nutrition, storage};
+use recipe_box::{cooking, health, labels, nutrition, storage};
+#[cfg(desktop)]
+use recipe_box::inbox;
 use serde::Serialize;
 use std::path::Path;
 pub(crate) use tiffin_commands::settings::backup_parts;
@@ -15,15 +17,21 @@ use tiffin_commands::settings::{delete_health_data_in, run_self_tests, settings_
 pub(crate) fn settings_info(state: tauri::State<Shared>) -> Info {
     let onedrive = ["OneDrive", "OneDriveConsumer"].iter().find_map(|v| std::env::var(v).ok()).map(|p| Path::new(&p).join("Tiffin").display().to_string());
     let dropbox = storage::documents_dir().parent().map(|h| h.join("Dropbox")).filter(|d| d.exists()).map(|d| d.join("Tiffin").display().to_string());
-    let dir = inbox::inbox_dir();
+    #[cfg(desktop)]
+    let (inbox_dir, inbox_ready, instructions) = {
+        let dir = inbox::inbox_dir();
+        (dir.display().to_string(), inbox::is_set_up(&dir), inbox::agent_instructions())
+    };
+    #[cfg(not(desktop))]
+    let (inbox_dir, inbox_ready, instructions) = (String::new(), false, String::new());
     settings_info_in(
         &state,
         DesktopInfo {
             onedrive,
             dropbox,
-            inbox_ready: dir.join(inbox::README_NAME).exists(),
-            inbox_dir: dir.display().to_string(),
-            instructions: inbox::claude_instructions(),
+            inbox_ready,
+            inbox_dir,
+            instructions,
         },
     )
 }
@@ -132,6 +140,7 @@ fn export_each(recipes: Vec<model::Recipe>, mine: &[MyFood], svc: &str, folder: 
     done
 }
 
+#[cfg(desktop)]
 #[tauri::command]
 pub(crate) fn setup_inbox() -> Result<String, String> {
     inbox::setup_inbox().map(|d| format!("Inbox ready: {}", d.display()))
@@ -141,6 +150,7 @@ pub(crate) fn setup_inbox() -> Result<String, String> {
 #[tauri::command]
 pub(crate) fn open_folder(state: tauri::State<Shared>, which: String) -> Result<(), String> {
     let dir = match which.as_str() {
+        #[cfg(desktop)]
         "inbox" => inbox::inbox_dir(),
         "backups" => storage::backups_dir(&state.lock().unwrap().store.dir),
         "tracker" => {
@@ -163,11 +173,14 @@ pub(crate) struct Guess {
     missing: Vec<&'static str>,
     /// Sentences to check against the pack before saving (a misread-looking value, a weight worked out from ml).
     check: Vec<&'static str>,
+    /// Calories, protein, fat and carbs all read, and the calories fit them; if not, a slower reader is worth trying.
+    complete: bool,
 }
 
 impl From<labels::LabelGuess> for Guess {
     fn from(g: labels::LabelGuess) -> Self {
-        Guess { food: g.food, source: g.source, missing: g.missing, check: g.check }
+        let complete = labels::is_complete(&g);
+        Guess { food: g.food, source: g.source, missing: g.missing, check: g.check, complete }
     }
 }
 
@@ -178,19 +191,42 @@ pub(crate) async fn label_lookup(state: tauri::State<'_, Shared>, input: String)
     tauri::async_runtime::spawn_blocking(move || labels::lookup(input.trim(), &email).map(Guess::from)).await.map_err(|e| e.to_string())?
 }
 
+/// Text the phone's recognizer read from a label photo (one reading per way up) → label numbers.
+#[tauri::command]
+pub(crate) fn label_text(texts: Vec<String>, name: String) -> Result<Guess, String> {
+    let name: String = name.chars().filter(|c| c.is_alphanumeric() || " .-_".contains(*c)).take(60).collect();
+    labels::from_texts(&texts, &name).map(Guess::from)
+}
+
 /// A photo of the Nutrition Facts panel (raw bytes, `name` header) → label numbers, read
-/// offline with Windows' own text recognition.
+/// offline with Windows' own text recognition. Fast: the careful reader is a separate call.
 #[tauri::command]
 pub(crate) async fn label_photo(request: tauri::ipc::Request<'_>) -> Result<Guess, String> {
-    let tauri::ipc::InvokeBody::Raw(bytes) = request.body() else {
-        return Err("No picture was sent.".into());
-    };
-    let name: String = request.headers().get("name").and_then(|v| v.to_str().ok()).unwrap_or("label").chars().filter(|c| c.is_alphanumeric() || " .-_".contains(*c)).take(60).collect();
+    read_photo(&request, |tmp| labels::from_photo(tmp)).await
+}
+
+/// Is the slower, more accurate reader installed (its folder is inside the data folder; nothing is bundled)?
+#[tauri::command]
+pub(crate) fn label_reader_ready(state: tauri::State<Shared>) -> bool {
+    labels::reader_ready(&state.lock().unwrap().store.dir.join("reader"))
+}
+
+/// The same photo read by a small local vision model: about 5 to 10 s, for when the fast reading left something out.
+#[tauri::command]
+pub(crate) async fn label_photo_careful(state: tauri::State<'_, Shared>, request: tauri::ipc::Request<'_>) -> Result<Guess, String> {
+    let dir = state.lock().unwrap().store.dir.join("reader");
+    read_photo(&request, move |tmp| labels::from_photo_careful(tmp, &dir)).await
+}
+
+/// Raw photo bytes from a request → temp file → `read` on a worker thread → the label numbers.
+async fn read_photo(request: &tauri::ipc::Request<'_>, read: impl FnOnce(&Path) -> Result<labels::LabelGuess, String> + Send + 'static) -> Result<Guess, String> {
+    let bytes = crate::picture(request.body())?;
+    let name: String = crate::picture_header(request, "name").unwrap_or("label").chars().filter(|c| c.is_alphanumeric() || " .-_".contains(*c)).take(60).collect();
     let tmp = std::env::temp_dir().join(format!("recipebox-label-in-{}", std::process::id()));
     std::fs::write(&tmp, bytes).map_err(|e| e.to_string())?;
     let res = tauri::async_runtime::spawn_blocking({
         let tmp = tmp.clone();
-        move || labels::from_photo(&tmp)
+        move || read(&tmp)
     })
     .await
     .map_err(|e| e.to_string())?;

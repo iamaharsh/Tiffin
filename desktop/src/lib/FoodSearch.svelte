@@ -6,13 +6,14 @@
   import OffEmailDialog from './OffEmailDialog.svelte';
   import BarcodeCamera from './BarcodeCamera.svelte';
   import SourceTag from './SourceTag.svelte';
+  import Menu, { menuAt, type MenuItem } from './Menu.svelte';
   import * as api from './api';
   import type { FoodDetail as Info, FoodRow, MealType, OnlineResult } from './api';
 
   // The one food search: local results on every keystroke, Open Food Facts only when asked.
   // `layout="page"` is the Foods page; `layout="dialog"` is the diary's Add Food dialog: planned, recent and
   // frequent foods before typing, and two panes or a stacked list by its own width (never a nested sheet).
-  let { us, onerror, onadd, actions: extra, onenter, layout = 'page', today = '', day = '', mealSlot = 'Breakfast' }: {
+  let { us, onerror, onadd, actions: extra, onenter, layout = 'page', today = '', day = '', mealSlot = 'Breakfast', rowitems }: {
     us: boolean;
     onerror: (m: string) => void;
     /** add a food: a typed name, or the barcode of a query that is one (so scanning it again finds the food) */
@@ -27,7 +28,10 @@
     day?: string;
     /** the meal being added to: its planned recipes come first (dialog layout). Not `slot`: Svelte reserves that attribute on components. */
     mealSlot?: MealType;
+    /** right-click on a result: Open, then these (a host without them gets no row menu) */
+    rowitems?: (r: FoodRow) => MenuItem[];
   } = $props();
+  let rowMenu: { x: number; y: number; items: MenuItem[] } | null = $state(null);
   const dialog = $derived(layout === 'dialog');
 
   let q = $state('');
@@ -119,7 +123,7 @@
   let barcodeFile: HTMLInputElement | undefined = $state();
   let scanning = $state(false);
   let cameraOpen = $state(false);
-  const canCamera = api.isWeb && typeof navigator !== 'undefined' && typeof navigator.mediaDevices?.getUserMedia === 'function';
+  const canCamera = api.noDesktop && typeof navigator !== 'undefined' && typeof navigator.mediaDevices?.getUserMedia === 'function';
 
   /** Apply a barcode read from a photo or the camera: search locally, and look up online if not saved yet. */
   async function applyScannedCode(read: string) {
@@ -150,9 +154,9 @@
           await search('');
         }
         status = {
-          text: api.isWeb
-            ? 'No barcode found in that photo. Type the number printed under the bars, or add the food by hand.'
-            : 'No barcode found in that photo. Type the number printed under the bars, or add the food from a photo of its label.',
+          text: api.canReadLabels
+            ? 'No barcode found in that photo. Type the number printed under the bars, or add the food from a photo of its label.'
+            : 'No barcode found in that photo. Type the number printed under the bars, or add the food by hand.',
           warn: true,
         };
         await tick();
@@ -194,14 +198,14 @@
     switch (r.status) {
       case 'ok': return { text: `Added ${r.added} online result${r.added === 1 ? '' : 's'} from Open Food Facts.`, warn: false };
       case 'empty': return { text: `Open Food Facts has nothing for “${text}”. Your own results are still listed.`, warn: false };
-      case 'offline': return { text: `Online results unavailable: ${api.isWeb ? 'this browser' : 'this PC'} can't reach Open Food Facts. Search ${api.isWeb ? 'in this browser' : 'on this PC'} still works.`, warn: true };
-      case 'slow': return { text: `Open Food Facts didn't answer. Try again in a moment. Search ${api.isWeb ? 'in this browser' : 'on this PC'} still works.`, warn: true };
+      case 'offline': return { text: `Online results unavailable: ${api.isWeb ? 'this browser' : 'this device'} can't reach Open Food Facts. Search ${api.isWeb ? 'in this browser' : 'on this device'} still works.`, warn: true };
+      case 'slow': return { text: `Open Food Facts didn't answer. Try again in a moment. Search ${api.isWeb ? 'in this browser' : 'on this device'} still works.`, warn: true };
       case 'limited': return { text: `Open Food Facts asked us to slow down. Online search will be ready in ${r.retry_in} s.`, warn: true };
       case 'bad_barcode': return { text: `The barcode ${text.trim()} doesn’t add up, so nothing was sent. Check the digits against the pack.`, warn: true };
       case 'no_product': return {
-        text: api.isWeb
-          ? `Open Food Facts doesn’t list barcode ${text.trim()}. Add the food by hand.`
-          : `Open Food Facts doesn’t list barcode ${text.trim()}. Add the food from a photo of its label.`,
+        text: api.canReadLabels
+          ? `Open Food Facts doesn’t list barcode ${text.trim()}. Add the food from a photo of its label.`
+          : `Open Food Facts doesn’t list barcode ${text.trim()}. Add the food by hand.`,
         warn: true,
       };
       default: return null;
@@ -318,6 +322,8 @@
 
 <svelte:window onkeydown={windowKeys} />
 
+{#if rowMenu}<Menu x={rowMenu.x} y={rowMenu.y} items={rowMenu.items} onclose={() => (rowMenu = null)} />{/if}
+
 {#if askEmail}
   <OffEmailDialog onsaved={() => { askEmail = false; searchOnline(); }} oncancel={() => (askEmail = false)} />
 {/if}
@@ -332,6 +338,7 @@
       data-key={r.key}
       aria-current={open?.key === r.key ? 'true' : undefined}
       onclick={() => openRow(r)}
+      oncontextmenu={rowitems ? (e) => { const at = menuAt(e); if (at) rowMenu = { ...at, items: [{ label: 'Open', run: () => openRow(r) }, ...rowitems(r)] }; } : undefined}
       onkeydown={rowKeys}
     >
       <span class="l1">
@@ -382,25 +389,25 @@
       {#if trimmed && barcode && !code}
         <div class="empty">
           <h2>Barcode {trimmed} doesn’t add up</h2>
-          <p>Check the digits against the pack, or add the food {api.isWeb ? 'by hand' : 'from a photo of its label'}.</p>
-          {#if onadd}<button type="button" class="add ghost" onclick={() => onadd()}>{api.isWeb ? 'Add a Food' : 'Add a Food from Its Label'}</button>{/if}
+          <p>Check the digits against the pack, or add the food {api.canReadLabels ? 'from a photo of its label' : 'by hand'}.</p>
+          {#if onadd}<button type="button" class="add ghost" onclick={() => onadd()}>{api.canReadLabels ? 'Add a Food from Its Label' : 'Add a Food'}</button>{/if}
         </div>
       {:else if trimmed && barcode}
         <div class="empty">
           <h2>No saved product with barcode {trimmed}</h2>
-          <p>Press Search Online to look it up on Open Food Facts, or add the food {api.isWeb ? 'by hand' : 'from a photo of its label'}.</p>
-          {#if onadd}<button type="button" class="add ghost" onclick={() => onadd(undefined, code ?? undefined)}>{api.isWeb ? 'Add a Food' : 'Add a Food from Its Label'}</button>{/if}
+          <p>Press Search Online to look it up on Open Food Facts, or add the food {api.canReadLabels ? 'from a photo of its label' : 'by hand'}.</p>
+          {#if onadd}<button type="button" class="add ghost" onclick={() => onadd(undefined, code ?? undefined)}>{api.canReadLabels ? 'Add a Food from Its Label' : 'Add a Food'}</button>{/if}
         </div>
       {:else if trimmed}
         <div class="empty">
           <h2>No foods match “{trimmed}”</h2>
-          <p>Check the spelling, try a shorter word, or press Search Online for packaged foods. Still nothing? Scan its barcode, or add it yourself {api.isWeb ? 'by hand' : 'from its label or by hand'}.</p>
+          <p>Check the spelling, try a shorter word, or press Search Online for packaged foods. Still nothing? Scan its barcode, or add it yourself {api.canReadLabels ? 'from its label or by hand' : 'by hand'}.</p>
           {#if onadd}<button type="button" class="add ghost" onclick={() => onadd(trimmed)}>Add “{trimmed}” as a Food</button>{/if}
         </div>
       {:else}
         <div class="empty">
           <h2>Look up any food</h2>
-          <p>Search about 18,000 foods stored {api.isWeb ? 'in this browser' : 'on this PC'}, or add one {api.isWeb ? 'by hand' : 'from its label'}. Nothing is sent anywhere until you press Search Online.</p>
+          <p>Search about 18,000 foods stored {api.isWeb ? 'in this browser' : 'on this device'}, or add one {api.canReadLabels ? 'from its label' : 'by hand'}. Nothing is sent anywhere until you press Search Online.</p>
           {#if onadd}<button type="button" class="add primary" onclick={() => onadd()}>Add a Food</button>{/if}
         </div>
       {/if}
@@ -436,7 +443,7 @@
       class="online scan"
       aria-busy={scanning}
       aria-disabled={scanning}
-      title="Read the barcode from a photo of the pack, {api.isWeb ? 'in this browser' : 'on this PC'}. You can also drop the photo here."
+      title="Read the barcode from a photo of the pack, {api.isWeb ? 'in this browser' : 'on this device'}. You can also drop the photo here."
       onclick={() => { if (!scanning) barcodeFile?.click(); }}
     >
       <Icon name="photo" size={16} />
@@ -658,7 +665,7 @@
   .panel {
     position: sticky;
     top: 80px;
-    max-height: calc(100vh - 96px);
+    max-height: calc(100dvh - 96px);
     overflow-y: auto;
     padding: 24px;
     border-radius: 14px;

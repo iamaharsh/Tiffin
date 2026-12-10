@@ -4,6 +4,7 @@
 
 use crate::{mutate_journal, Shared};
 use recipe_box::model;
+use recipe_box::tracker::goals;
 use recipe_box::tracker::targets::{self, TargetsDraft, TargetsResult, TargetsView};
 use serde::Serialize;
 
@@ -43,6 +44,11 @@ pub fn accept(shared: &Shared, today: &str) -> Result<TargetsView, String> {
 
 pub fn targets_view(state: &Shared, today: String) -> Result<TargetsView, String> {
     Ok(view_of(&state, &today))
+}
+
+/// The macro rows after one is set by hand: the untouched ones fill the rest, or a fix is offered (goals::rebalance).
+pub fn rebalance_macros(spec: goals::MacroSpec, order: Vec<usize>, kcal: i32, basis_kg: Option<f64>, unit: goals::MassUnit) -> Result<goals::Rebalanced, String> {
+    Ok(goals::rebalance(&spec, &order, kcal, basis_kg, unit))
 }
 
 pub fn targets_preview(state: &Shared, draft: TargetsDraft, today: String) -> Result<TargetsResult, String> {

@@ -2,6 +2,7 @@
   import Dialog from './Dialog.svelte';
   import Icon from './Icon.svelte';
   import * as api from './api';
+  import { retailDetector, type Detector } from './barcodeDetector';
 
   let { onfound, onclose }: {
     onfound: (code: string) => void;
@@ -55,9 +56,19 @@
       if (videoEl) videoEl.srcObject = null;
     };
 
+    // the browser's own barcode reader where there is one (Android: picture bytes can't reach Rust there); set before scanning
+    let reader: Detector | null = null;
+
     const scheduleNext = () => {
       if (closed) return;
-      timer = window.setTimeout(scanFrame, 600);
+      // the browser's reader takes a frame in milliseconds; the crate's needs each frame sent as a picture
+      timer = window.setTimeout(scanFrame, reader ? 200 : 600);
+    };
+
+    const found = (code: string) => {
+      stopAll();
+      closed = true;
+      onfound(code);
     };
 
     const scanFrame = async () => {
@@ -67,6 +78,13 @@
         return;
       }
       try {
+        if (reader) {
+          const code = await api.readBarcode(reader, videoEl);
+          if (closed) return;
+          if (code) return found(code);
+          scheduleNext();
+          return;
+        }
         const maxSide = 1280;
         const longest = Math.max(videoEl.videoWidth, videoEl.videoHeight);
         const scale = longest > maxSide ? maxSide / longest : 1;
@@ -81,12 +99,7 @@
           if (closed) return;
           const code = await api.barcodeBytes(bytes);
           if (closed) return;
-          if (code) {
-            stopAll();
-            closed = true;
-            onfound(code);
-            return;
-          }
+          if (code) return found(code);
         }
       } catch {
         // Transient frame error: try the next frame.
@@ -95,13 +108,39 @@
     };
 
     const onVisibility = () => {
-      if (document.hidden && !closed) {
+      // not while the camera is still starting: Android's permission prompt hides the page for a moment
+      if (document.hidden && !closed && phase !== 'starting') {
         stopAll();
         closed = true;
         onclose();
       }
     };
     document.addEventListener('visibilitychange', onVisibility);
+
+    const open = (pick: MediaTrackConstraints) =>
+      navigator.mediaDevices.getUserMedia({ video: { ...pick, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false });
+    const focusModes = (s: MediaStream) =>
+      (s.getVideoTracks()[0]?.getCapabilities?.() as (MediaTrackCapabilities & { focusMode?: string[] }) | undefined)?.focusMode;
+
+    // Phones with several back cameras (Samsung) give the ultra-wide one for 'environment', and it can't focus, so a
+    // barcode held close is never sharp. When the camera says it has no autofocus, use another back camera that has.
+    // Browsers that don't report focus (desktop, iPhone) keep the first camera.
+    const focusing = async (first: MediaStream): Promise<MediaStream> => {
+      const modes = focusModes(first);
+      if (!modes || modes.includes('continuous')) return first;
+      const current = first.getVideoTracks()[0]?.getSettings().deviceId;
+      const others = (await navigator.mediaDevices.enumerateDevices()).filter(
+        (d) => d.kind === 'videoinput' && d.deviceId !== current && (d as InputDeviceInfo).getCapabilities?.().facingMode?.includes('environment'),
+      );
+      if (!others.length) return first;
+      for (const t of first.getTracks()) t.stop(); // a phone opens one camera at a time
+      for (const d of others) {
+        const s = await open({ deviceId: { exact: d.deviceId } }).catch(() => null);
+        if (s && focusModes(s)?.includes('continuous')) return s;
+        if (s) for (const t of s.getTracks()) t.stop();
+      }
+      return open(current ? { deviceId: { exact: current } } : { facingMode: { ideal: 'environment' } });
+    };
 
     (async () => {
       if (!navigator.mediaDevices?.getUserMedia || !ctx) {
@@ -110,10 +149,7 @@
         return;
       }
       try {
-        const s = await navigator.mediaDevices.getUserMedia({
-          video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } },
-          audio: false,
-        });
+        const s = await focusing(await open({ facingMode: { ideal: 'environment' } }));
         if (closed) {
           for (const t of s.getTracks()) t.stop();
           return;
@@ -125,6 +161,7 @@
           videoEl.srcObject = s;
           await videoEl.play().catch(() => {});
         }
+        reader = await retailDetector();
         if (closed) {
           stopAll();
           return;

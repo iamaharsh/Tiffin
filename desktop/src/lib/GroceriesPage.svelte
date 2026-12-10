@@ -6,6 +6,8 @@
   import Menu, { type MenuItem } from './Menu.svelte';
   import Dialog from './Dialog.svelte';
   import * as api from './api';
+  import Suggest from './Suggest.svelte';
+  import { copyRich, groceryText } from './copy';
   import { holdsUnsaved } from './updates.svelte';
   import type { Groceries, GroceryItem, Preview } from './api';
 
@@ -27,7 +29,7 @@
   let recipeFilter = $state('');
   let quick = $state('');
   holdsUnsaved(() => quick.trim() !== '');
-  let quickBox: HTMLInputElement;
+  let quickBox: HTMLInputElement | undefined = $state();
   let menu: { x: number; y: number; items: MenuItem[] } | null = $state(null);
   let dialog: null | { kind: 'clear'; all: boolean; pantry: boolean; which: number } | { kind: 'name'; id: number; name: string } | { kind: 'plan'; from: number; to: number; skip: boolean } | { kind: 'aisle'; item: GroceryItem; aisle: string } = $state(null);
   let planPreview: Preview | null = $state(null);
@@ -123,11 +125,25 @@
     };
   }
 
+  /** the list's items still to buy, formatted; another list than the open one is read first */
+  async function copyList(id: number, name: string) {
+    try {
+      const items = id === listId && g ? g.items : (await api.groceries(id)).items;
+      const t = groceryText(name, items);
+      await copyRich(t.plain, t.html);
+      onnote(`Copied ${name}`);
+    } catch (e) {
+      onerror(`Couldn't copy the list: ${String(e)}`);
+    }
+  }
+
   function listMenu(x: number, y: number, id: number, name: string) {
     menu = {
       x,
       y,
       items: [
+        { label: 'Copy List', icon: 'copy', run: () => copyList(id, name) },
+        'sep',
         { label: 'Rename…', icon: 'pencil', run: () => (dialog = { kind: 'name', id, name }) },
         { label: 'Delete List', icon: 'trash', danger: true, disabled: (g?.lists.length ?? 0) < 2, run: () => run(api.deleteList(id), '', true).then(() => { if (listId === id) { listId = 0; load(); } }) },
       ],
@@ -148,6 +164,7 @@
         { label: 'Clear Bought Items…', icon: 'check', run: () => (dialog = { kind: 'clear', all: false, pantry: false, which: 1 }) },
         { label: 'Clear All Items…', icon: 'trash', run: () => (dialog = { kind: 'clear', all: false, pantry: false, which: 0 }) },
         'sep',
+        { label: 'Copy This List', icon: 'copy', run: () => copyList(listId, list?.name ?? 'Grocery List') },
         { label: 'Rename This List…', icon: 'pencil', run: () => (dialog = { kind: 'name', id: listId, name: list?.name ?? '' }) },
         { label: 'Delete This List', icon: 'trash', danger: true, disabled: (g?.lists.length ?? 0) < 2, run: () => run(api.deleteList(listId), '', true).then(() => { listId = 0; load(); }) },
       ],
@@ -233,6 +250,7 @@
       <input bind:this={quickBox} bind:value={quick} placeholder="Add an item, like “2 cups milk”" aria-label="Add an item" autocomplete="off" />
       {#if quick.trim()}<button class="addbtn" transition:fade={{ duration: 120 }}>Add</button>{/if}
     </form>
+    <Suggest input={quickBox} value={quick} onpick={(v) => (quick = v)} />
 
     {#if g && !items.length}
       <div class="empty">
@@ -343,7 +361,7 @@
     align-self: flex-start;
     width: 220px;
     flex: none;
-    height: 100vh;
+    height: 100dvh;
     padding: 18px 10px;
     border-right: 1px solid var(--rule);
     overflow-y: auto;
@@ -446,5 +464,16 @@
   @media (max-width: 900px) {
     .lists { width: 170px; }
     .main { padding: 0 18px 48px; }
+  }
+  /* phone: the lists sit above the page instead of beside it */
+  @media (max-width: 720px) {
+    .groceries { flex-direction: column; }
+    /* stretch: the sidebar's flex-start would shrink the stacked pane to its content's width */
+    .lists { position: static; align-self: stretch; width: auto; height: auto; max-height: 34dvh; border-right: 0; border-bottom: 1px solid var(--rule); }
+    .main { padding: 0 max(14px, env(safe-area-inset-right)) 32px max(14px, env(safe-area-inset-left)); }
+  }
+  /* a finger needs the same 44px target as the app's other controls (app.css) */
+  @media (pointer: coarse) {
+    .lrow { height: 44px; }
   }
 </style>

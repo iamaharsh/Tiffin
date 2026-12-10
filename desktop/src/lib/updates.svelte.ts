@@ -36,7 +36,7 @@ export function holdsUnsaved(dirty: () => boolean) {
 
 /** `manual` shows progress and failures (Settings > About); the launch check stays silent unless a release is found. */
 export async function checkForUpdate(manual: boolean) {
-  if (api.isWeb || update.status === 'installing') return;
+  if (api.noDesktop || update.status === 'installing') return;
   if (manual) update.status = 'checking';
   try {
     const info = await api.checkUpdate();
@@ -55,7 +55,13 @@ export async function checkForUpdate(manual: boolean) {
 
 /** Snapshot first, then install; Rust refuses while a page holds unsaved input. On Windows the app exits when the installer starts. */
 export async function installUpdate() {
-  if (api.isWeb || update.unsaved || update.status === 'installing') return;
+  if (api.noDesktop || update.status === 'installing') return;
+  if (update.unsaved) {
+    // the same sentence Rust gives, so "Try again" says why it waits instead of doing nothing
+    update.reason = 'an edit is still open, so nothing was changed';
+    update.status = 'failed';
+    return;
+  }
   update.status = 'installing';
   try {
     await api.installUpdate();

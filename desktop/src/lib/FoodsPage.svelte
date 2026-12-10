@@ -2,9 +2,11 @@
   import Segmented from './Segmented.svelte';
   import FoodSearch from './FoodSearch.svelte';
   import FoodForm from './FoodForm.svelte';
+  import Dialog from './Dialog.svelte';
+  import type { MenuItem } from './Menu.svelte';
   import * as api from './api';
   import { holdsUnsaved } from './updates.svelte';
-  import type { FoodDetail, MyFood } from './api';
+  import type { FoodDetail, FoodRow, MyFood } from './api';
 
   let { units = $bindable('metric'), onchanged, onerror, onnote }: {
     units?: 'metric' | 'us';
@@ -44,7 +46,7 @@
   }
 
   /** Online result to My Foods: saved at once when the draft is ready and the name is free, else the form opens prefilled. */
-  async function saveOnline(d: FoodDetail) {
+  async function saveOnline(d: { key: string }) {
     if (saving) return;
     saving = true;
     try {
@@ -66,6 +68,27 @@
       saving = false;
     }
   }
+
+  // Right-click a result: what its detail's buttons do, and Delete Food (asked first, as in the form: it can't be undone).
+  let askDelete: MyFood | null = $state(null);
+  function rowitems(r: FoodRow): MenuItem[] {
+    if (r.key.startsWith('off:')) return [{ label: 'Save to My Foods', icon: 'plus', run: () => saveOnline(r) }];
+    if (!r.key.startsWith('my:')) return [];
+    const mine = (f: MyFood) => `my:${f.id}` === r.key;
+    return [
+      { label: 'Edit Food…', icon: 'pencil', run: () => edit(mine) },
+      { label: 'Delete Food…', icon: 'trash', danger: true, run: async () => { try { askDelete = (await api.myFoods()).find(mine) ?? null; } catch (e) { onerror(String(e)); } } },
+    ];
+  }
+  async function removeFood(f: MyFood) {
+    askDelete = null;
+    try {
+      await api.deleteMyFood(f.id);
+      deleted(f);
+    } catch (e) {
+      onerror(String(e));
+    }
+  }
 </script>
 
 {#snippet actions(d: FoodDetail)}
@@ -83,13 +106,25 @@
       {#snippet item(v)}{v === 'us' ? 'US' : 'Metric'}{/snippet}
     </Segmented>
   </header>
-  <FoodSearch bind:this={search} us={units === 'us'} {onerror} {actions} onadd={(name, barcode) => (editing = { ...api.blankFood(name), barcode: barcode ?? '' })} />
+  <FoodSearch bind:this={search} us={units === 'us'} {onerror} {actions} {rowitems} onadd={(name, barcode) => (editing = { ...api.blankFood(name), barcode: barcode ?? '' })} />
 </div>
 
 {#if editing}
   {#key editing}
     <FoodForm food={editing} onsaved={saved} onclose={() => (editing = null)} {onerror} ondelete={deleted} />
   {/key}
+{/if}
+
+
+{#if askDelete}
+  {@const f = askDelete}
+  <Dialog title="Delete Food" onclose={() => (askDelete = null)}>
+    <p>Delete “{f.name}”? Recipes that use it are re-estimated from the food database. This can't be undone.</p>
+    {#snippet actions()}
+      <button type="button" class="btn" onclick={() => (askDelete = null)}>Keep Food</button>
+      <button type="button" class="btn danger" onclick={() => removeFood(f)}>Delete Food</button>
+    {/snippet}
+  </Dialog>
 {/if}
 
 <style>

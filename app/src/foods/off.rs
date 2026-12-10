@@ -289,7 +289,7 @@ pub fn cache_path(data_dir: &std::path::Path) -> PathBuf {
 }
 
 /// UPC-E (8 digits with zeros squeezed out) → the 12-digit UPC-A it stands for.
-pub(crate) fn upc_e_to_a(e: &str) -> Option<String> {
+pub fn upc_e_to_a(e: &str) -> Option<String> {
     if e.len() != 8 || !e.bytes().all(|b| b.is_ascii_digit()) || !matches!(&e[0..1], "0" | "1") {
         return None;
     }

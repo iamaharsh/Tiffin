@@ -4,10 +4,13 @@
 mod foods_online;
 mod importing;
 mod settings;
+#[cfg(desktop)]
 mod update;
 
 use recipe_box::model;
-use recipe_box::{cooking, inbox, ingredients, selftest, shortcut, storage};
+use recipe_box::{cooking, ingredients, selftest, storage};
+#[cfg(desktop)]
+use recipe_box::{inbox, shortcut};
 use tauri::Manager;
 use std::path::PathBuf;
 use std::sync::Mutex;
@@ -23,11 +26,32 @@ pub(crate) use tiffin_commands::mutate_journal;
 /// header names the file. Returns the new file name in the photos folder.
 #[tauri::command]
 async fn add_photo(state: tauri::State<'_, Shared>, request: tauri::ipc::Request<'_>) -> Result<String, String> {
-    let tauri::ipc::InvokeBody::Raw(bytes) = request.body() else {
-        return Err("No picture was sent.".into());
-    };
-    let stem = request.headers().get("stem").and_then(|v| v.to_str().ok()).unwrap_or("photo");
-    tiffin_commands::recipes::add_photo_bytes(&state, bytes, stem)
+    let bytes = picture(request.body())?;
+    let stem = picture_header(&request, "stem").unwrap_or("photo");
+    tiffin_commands::recipes::add_photo_bytes(&state, &bytes, stem)
+}
+
+/// The picture sent to a command: the raw request body, or on Android, where Tauri can't read a request
+/// body, `{"base64": …}` in JSON (see `invoke` in desktop/src/lib/transport.ts).
+pub(crate) fn picture(body: &tauri::ipc::InvokeBody) -> Result<std::borrow::Cow<'_, [u8]>, String> {
+    use base64::Engine;
+    match body {
+        tauri::ipc::InvokeBody::Raw(bytes) => Ok(std::borrow::Cow::Borrowed(bytes)),
+        tauri::ipc::InvokeBody::Json(v) => v
+            .get("base64")
+            .and_then(|b| b.as_str())
+            .and_then(|b| base64::engine::general_purpose::STANDARD.decode(b).ok())
+            .map(std::borrow::Cow::Owned)
+            .ok_or_else(|| "No picture was sent.".to_string()),
+    }
+}
+
+/// A header sent with a picture; on Android it comes beside the base64 in the JSON.
+pub(crate) fn picture_header<'a>(request: &'a tauri::ipc::Request<'_>, name: &str) -> Option<&'a str> {
+    request.headers().get(name).and_then(|v| v.to_str().ok()).or_else(|| match request.body() {
+        tauri::ipc::InvokeBody::Json(v) => v.get(name).and_then(|x| x.as_str()),
+        tauri::ipc::InvokeBody::Raw(_) => None,
+    })
 }
 
 /// Whether Mica went on behind the window in `setup` (it can't on older Windows).
@@ -113,6 +137,11 @@ fn opened_with(args: &[String]) -> Vec<&String> {
     out
 }
 
+// shortcut: no inbox on the phone (recipes arrive by share or paste later); revisit in the phone-UI phase.
+#[cfg(not(desktop))]
+fn send_opened(_: &[String]) {}
+
+#[cfg(desktop)]
 fn send_opened(args: &[String]) {
     if let [one] = opened_with(args)[..] {
         let _ = inbox::send_to_inbox(one);
@@ -136,6 +165,7 @@ pub fn run() {
         return;
     }
     // `--import <file|link>`: drop it in the inbox for the open window (or the next start) and quit.
+    #[cfg(desktop)]
     if let Some(i) = args.iter().position(|a| a == "--import") {
         match args.get(i + 1).map(|a| inbox::send_to_inbox(a)) {
             Some(Ok(p)) => println!("Sent to the Tiffin inbox: {}", p.display()),
@@ -155,13 +185,14 @@ pub fn run() {
     send_opened(&args);
     // dev builds and test copies never move the owner's folders or remove an installed app
     let notes = std::sync::Arc::new(Mutex::new(Vec::<String>::new()));
+    #[cfg(desktop)]
     if !cfg!(debug_assertions) && !args.iter().any(|a| a == "--data-dir") {
         // the inbox moves before the window opens, so the inbox poll never races it
         if let Err(m) = storage::move_old_folder("Inbox") {
             notes.lock().unwrap().push(m);
         }
         // the README is refreshed only once the old inbox is gone, so a retried move never meets a different copy
-        if inbox::inbox_dir().join(inbox::README_NAME).exists() && !inbox::old_inbox_dir().exists() {
+        if inbox::is_set_up(&inbox::inbox_dir()) && !inbox::old_inbox_dir().exists() {
             let _ = inbox::setup_inbox();
         }
         // PowerShell and the uninstaller are slow, so they never hold up the window
@@ -176,8 +207,10 @@ pub fn run() {
     // build the food index now, so the first keystroke on the Foods page doesn't pay for it
     std::thread::spawn(recipe_box::foods::warm);
     let photos = storage::photos_dir(&data_dir);
-    tauri::Builder::default()
-        // One window per user: a second launch hands over what it was opened with and brings this one forward.
+    let builder = tauri::Builder::default();
+    // One window per user: a second launch hands over what it was opened with and brings this one forward.
+    #[cfg(desktop)]
+    let builder = builder
         .plugin(tauri_plugin_single_instance::init(|app, argv, _cwd| {
             send_opened(&argv);
             if let Some(w) = app.get_webview_window("main") {
@@ -186,7 +219,8 @@ pub fn run() {
                 let _ = w.set_focus();
             }
         }))
-        .plugin(tauri_plugin_updater::Builder::new().build())
+        .plugin(tauri_plugin_updater::Builder::new().build());
+    builder
         .manage(LaunchNotes(notes))
         .manage(tiffin_commands::foods::OffState::new(&data_dir))
         .manage(Mutex::new(load_state(data_dir)))
@@ -234,11 +268,15 @@ pub fn run() {
             mica,
             launch_notes,
             show_window,
+            #[cfg(desktop)]
             update::check_update,
+            #[cfg(desktop)]
             update::install_update,
+            #[cfg(desktop)]
             update::set_unsaved,
             importing::import_url,
             importing::save_review,
+            #[cfg(desktop)]
             importing::take_inbox,
             importing::rules_overview,
             importing::rules_from_sync,
@@ -248,10 +286,14 @@ pub fn run() {
             settings::backup_now,
             settings::delete_health_data,
             settings::send_all_to_tracker,
+            #[cfg(desktop)]
             settings::setup_inbox,
             settings::open_folder,
             settings::label_lookup,
             settings::label_photo,
+            settings::label_reader_ready,
+            settings::label_photo_careful,
+            settings::label_text,
             settings::self_tests,
             ]);
             move |invoke: Invoke| if tiffin_commands::NAMES.contains(&invoke.message.command()) { shared(invoke) } else { local(invoke) }
@@ -268,6 +310,19 @@ mod tests {
     use recipe_box::{nutrition, tracker};
     use tiffin_commands::diary::{log_planned_in, planned_for, Pick};
     use recipe_box::tracker::diary;
+
+    #[test]
+    fn a_picture_arrives_raw_or_as_base64() {
+        use tauri::ipc::InvokeBody;
+        // desktop: the request body itself
+        assert_eq!(picture(&InvokeBody::Raw(vec![1, 2, 3])).unwrap().as_ref(), [1, 2, 3]);
+        // Android: base64 in JSON, the header values beside it
+        assert_eq!(picture(&InvokeBody::Json(serde_json::json!({ "base64": "AQID", "stem": "soup" }))).unwrap().as_ref(), [1, 2, 3]);
+        // no picture, or bad base64, is refused with the same sentence as before
+        for body in [serde_json::json!([1, 2, 3]), serde_json::json!({ "base64": "not base64!" }), serde_json::json!({})] {
+            assert_eq!(picture(&InvokeBody::Json(body)).unwrap_err(), "No picture was sent.");
+        }
+    }
 
     #[test]
     fn load_state_takes_the_turn_until_the_test_ends() {

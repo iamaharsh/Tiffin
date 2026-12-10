@@ -2,7 +2,7 @@ import { mount } from 'svelte'
 import { invoke } from './lib/transport'
 import './app.css'
 import App from './App.svelte'
-import { applyTheme, savedTheme } from './lib/theme'
+import { applyTheme, savedTheme } from './lib/theme.svelte'
 
 // Windows 11: Rust put Mica behind the window; let the sidebar show it (see app.css).
 const micaAnswer = invoke<boolean>('mica').then((on) => { if (on) document.documentElement.classList.add('mica') }, () => {})

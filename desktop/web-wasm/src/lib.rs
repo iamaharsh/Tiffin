@@ -72,7 +72,7 @@ impl From<labels::LabelGuess> for Guess {
     }
 }
 
-/// Dispatch one JSON command by name: the 106 shared commands in `tiffin_commands::dispatch`, the
+/// Dispatch one JSON command by name: the 107 shared commands in `tiffin_commands::dispatch`, the
 /// offline cores (`settings_info`, `rules_overview`, `delete_health_data`, `self_tests`,
 /// `save_review`/`web_save_review`, `backup_now`/`web_backup_export`), the web network bridge
 /// step commands (`web_prepare_import_url`, `web_finish_import_url`, `web_off_prepare`,

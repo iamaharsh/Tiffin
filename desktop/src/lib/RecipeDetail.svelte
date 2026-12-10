@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { menuAt } from './Menu.svelte';
   import { fade } from 'svelte/transition';
   import Photo from './Photo.svelte';
   import Stars from './Stars.svelte';
@@ -8,11 +9,13 @@
   import { holdsUnsaved } from './updates.svelte';
   import type { Detail, Nutrients, Units } from './api';
   import { startTimer } from './timers.svelte';
+  import { copyRich, recipeText } from './copy';
 
   let {
     initial,
     onchanged,
     onerror,
+    onnote,
     onedit,
     oncook,
     onmenu,
@@ -23,6 +26,7 @@
     initial: Detail;
     onchanged: () => void;
     onerror: (m: string) => void;
+    onnote: (m: string) => void;
     onedit: () => void;
     oncook: (d: Detail) => void;
     onmenu: (x: number, y: number) => void;
@@ -51,6 +55,21 @@
   function more(e: MouseEvent) {
     const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
     onmenu(r.left, r.bottom + 6);
+  }
+  async function copy() {
+    try {
+      const t = recipeText(d);
+      await copyRich(t.plain, t.html);
+      onnote(`Copied ${d.card.name}`);
+    } catch (e) {
+      onerror(`Couldn't copy the recipe: ${String(e)}`);
+    }
+  }
+  /** right-click on the recipe's header opens the same menu (selected text keeps the browser's Copy menu, see menuAt) */
+  function context(e: MouseEvent) {
+    const at = menuAt(e);
+    if (!at) return;
+    onmenu(at.x, at.y);
   }
 
   // svelte-ignore state_referenced_locally -- the parent remounts this page per recipe
@@ -127,7 +146,7 @@
 {#snippet val(x: number | null | undefined, show: (v: number) => string | number)}{#if x == null}<span aria-hidden="true">–</span><span class="sr">not reported</span>{:else}{show(x)}{/if}{/snippet}
 
 <article class="detail label-scope" style:--l={api.labelVar(c.label_index)}>
-  <header class="hero">
+  <header class="hero" role="group" aria-label="Recipe" oncontextmenu={context}>
     <div class="photo" style:view-transition-name="hero"><Photo photo={c.photo} seed={c.seed} /></div>
     <div class="head">
       <span class="chip caps">{c.label}</span>
@@ -146,6 +165,7 @@
           <span>{c.favorite ? 'Favorite' : 'Add to Favorites'}</span>
         </button>
         <button class="pill" onclick={onedit}><Icon name="pencil" size={16} /> Edit</button>
+        <button class="pill" onclick={copy} title="Copy the recipe as shown, to paste into notes, mail or a document"><Icon name="copy" size={16} /> Copy</button>
         <button class="pill round" onclick={more} aria-label="More actions" aria-haspopup="menu"><Icon name="more" size={17} /></button>
       </div>
       {#if facts.length}
@@ -321,7 +341,7 @@
     text-wrap: balance;
     overflow-wrap: anywhere;
   }
-  .actions { display: flex; align-items: center; gap: 14px; margin-left: -3px; }
+  .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-left: -3px; }
   .heart {
     display: inline-flex;
     align-items: center;

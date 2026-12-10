@@ -1,4 +1,4 @@
-//! Recipe inbox: Claude (or any other app or script) can send recipes to Tiffin by dropping a
+//! Recipe inbox: an AI agent (Claude, ChatGPT, Gemini, Copilot...) or any other app or script can send recipes to Tiffin by dropping a
 //! file into the inbox folder, or by running `tiffin --import <file-or-web-address>`.
 //!
 //! Accepted files:
@@ -16,28 +16,37 @@ use std::path::{Path, PathBuf};
 
 /// Always the new folder: the README and `--import` go here.
 pub fn inbox_dir() -> PathBuf {
-    crate::storage::documents_dir().join(crate::storage::MOVED_FOLDERS[2].2)
+    crate::storage::documents_dir().join(crate::storage::MOVED_FOLDERS[crate::storage::INBOX].2)
 }
 
 /// The folder from before the rename; an old copy of the Claude skill may still drop files there.
 pub fn old_inbox_dir() -> PathBuf {
-    crate::storage::documents_dir().join(crate::storage::MOVED_FOLDERS[2].1)
+    crate::storage::documents_dir().join(crate::storage::MOVED_FOLDERS[crate::storage::INBOX].1)
 }
 
 /// Waiting items from the inbox and, while it exists, the old inbox.
 pub fn take_waiting() -> Vec<(String, InboxItem)> {
-    let mut out = take_items(&inbox_dir());
+    let new = inbox_dir();
+    let mut out = take_items(&new);
     let old = old_inbox_dir();
     if old.exists() {
-        out.extend(take_items(&old));
+        // a move that stopped half way leaves a copy in both folders; the old one is not imported twice
+        out.extend(take_items_unless(&old, |name, bytes| [new.join(name), new.join("Imported").join(name)].iter().any(|c| fs::read(c).map(|d| d == bytes).unwrap_or(false))));
     }
     out
 }
 
-pub const README_NAME: &str = "README - how to send recipes (for Claude).md";
+pub const README_NAME: &str = "README - how to send recipes (for AI agents).md";
+/// The note's name before it was for any agent: still skipped, and replaced on the next setup.
+const OLD_README_NAME: &str = "README - how to send recipes (for Claude).md";
 
-/// The message the person pastes into Claude, with this computer's real paths filled in.
-pub fn claude_instructions() -> String {
+/// The inbox has its note (under either name), so agents can find the instructions there.
+pub fn is_set_up(dir: &Path) -> bool {
+    dir.join(README_NAME).exists() || dir.join(OLD_README_NAME).exists()
+}
+
+/// The message the person pastes into their AI agent, with this computer's real paths filled in.
+pub fn agent_instructions() -> String {
     let dir = inbox_dir();
     let exe = std::env::current_exe().map(|p| p.display().to_string()).unwrap_or_else(|_| "tiffin".into());
     format!(
@@ -84,11 +93,13 @@ To send a recipe that is on a web page, the preferred way is a .url file contain
     )
 }
 
-/// Create the inbox folder and leave a note in it that Claude can read when it looks there.
+/// Create the inbox folder and leave a note in it that an AI agent can read when it looks there.
 pub fn setup_inbox() -> Result<PathBuf, String> {
     let dir = inbox_dir();
     fs::create_dir_all(&dir).map_err(|e| format!("Couldn't create {}: {}", dir.display(), e))?;
-    crate::storage::write_atomic(&dir.join(README_NAME), claude_instructions().as_bytes(), false)?;
+    crate::storage::write_atomic(&dir.join(README_NAME), agent_instructions().as_bytes(), false)?;
+    // our own note under its old name; the new one above holds the same instructions
+    let _ = fs::remove_file(dir.join(OLD_README_NAME));
     Ok(dir)
 }
 
@@ -216,16 +227,24 @@ pub fn read_item(path: &Path) -> Option<InboxItem> {
 
 /// Collect waiting items and move their files to Imported/.
 pub fn take_items(dir: &Path) -> Vec<(String, InboxItem)> {
+    take_items_unless(dir, |_, _| false)
+}
+
+/// Like [`take_items`], but a file for which `skip(name, bytes)` is true is left where it is.
+fn take_items_unless(dir: &Path, skip: impl Fn(&str, &[u8]) -> bool) -> Vec<(String, InboxItem)> {
     let mut out = vec![];
     let Ok(rd) = fs::read_dir(dir) else { return out };
     let done = dir.join("Imported");
     for e in rd.flatten() {
         let p = e.path();
-        if !p.is_file() || p.file_name().map(|n| n == README_NAME).unwrap_or(false) {
+        if !p.is_file() || p.file_name().map(|n| n == README_NAME || n == OLD_README_NAME).unwrap_or(false) {
+            continue;
+        }
+        let name = p.file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_default();
+        if fs::read(&p).map(|b| skip(&name, &b)).unwrap_or(false) {
             continue;
         }
         if let Some(item) = read_item(&p) {
-            let name = p.file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_default();
             let _ = fs::create_dir_all(&done);
             if fs::rename(&p, done.join(&name)).is_ok() {
                 out.push((name, item));
@@ -256,17 +275,39 @@ pub fn send_to_inbox(arg: &str) -> Result<PathBuf, String> {
 mod tests {
     use super::*;
     #[test]
-    fn inbox_skips_its_note_and_imports_claude_json() {
+    fn inbox_skips_its_note_and_imports_agent_json() {
         let dir = crate::scratch_dir().join(format!("rb-inbox-{}", crate::test_pid()));
         fs::create_dir_all(&dir).unwrap();
-        fs::write(dir.join(README_NAME), claude_instructions()).unwrap();
+        fs::write(dir.join(README_NAME), agent_instructions()).unwrap();
+        // an inbox set up before the note was renamed: the old note is never imported as a recipe
+        fs::write(dir.join(OLD_README_NAME), "# old note").unwrap();
+        assert!(is_set_up(&dir));
         fs::write(dir.join("chili.json"), r#"{"name":"Chili","ingredients":["1 lb beef"],"directions":["Cook."]}"#).unwrap();
         let items = take_items(&dir);
         assert_eq!(items.len(), 1);
         assert_eq!(items[0].0, "chili.json");
         assert!(dir.join(README_NAME).exists());
-        assert!(claude_instructions().contains("\"ingredients\""));
+        assert!(agent_instructions().contains("\"ingredients\""));
         let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn a_half_moved_inbox_imports_each_file_once() {
+        let root = crate::scratch_dir().join(format!("rb-inbox-half-{}", crate::test_pid()));
+        let (new, old) = (root.join("new"), root.join("old"));
+        fs::create_dir_all(&new).unwrap();
+        fs::create_dir_all(&old).unwrap();
+        let j = r#"{"name":"Chili","ingredients":["1 lb beef"],"directions":["Cook."]}"#;
+        fs::write(new.join("chili.json"), j).unwrap();
+        fs::write(old.join("chili.json"), j).unwrap();
+        fs::write(old.join("soup.json"), r#"{"name":"Soup","ingredients":["1 onion"],"directions":["Boil."]}"#).unwrap();
+        let first = take_items(&new);
+        let same = |name: &str, b: &[u8]| [new.join(name), new.join("Imported").join(name)].iter().any(|c| fs::read(c).map(|d| d == b).unwrap_or(false));
+        let second = take_items_unless(&old, same);
+        assert_eq!(first.len(), 1);
+        assert_eq!(second.iter().map(|i| i.0.as_str()).collect::<Vec<_>>(), ["soup.json"]);
+        assert!(old.join("chili.json").exists(), "the duplicate stays for the move to finish");
+        let _ = fs::remove_dir_all(&root);
     }
 
     #[test]
@@ -289,7 +330,7 @@ mod tests {
         assert_eq!(f.serving_g, 31.0);
         assert_eq!((f.per_serving.sodium_mg, f.per_serving.fiber_g, f.per_serving.sugar_g), (Some(130.0), None, None));
         assert!(json_to_item(r#"{"type":"food","name":"No weight"}"#).is_none());
-        assert!(claude_instructions().contains("\"type\": \"food\""));
+        assert!(agent_instructions().contains("\"type\": \"food\""));
     }
 
     #[test]

@@ -1,6 +1,7 @@
 <script lang="ts">
   import Dialog from './Dialog.svelte';
   import Icon from './Icon.svelte';
+  import Suggest from './Suggest.svelte';
   import * as api from './api';
   import type { DayView, MealType } from './api';
 
@@ -24,6 +25,7 @@
   let fat: number | null = $state(null);
   let name = $state('');
   let calBox: HTMLInputElement | undefined = $state();
+  let labelBox: HTMLInputElement | undefined = $state();
   let missing = $state(false);
   let warning = $state('');
   let failure = $state('');
@@ -97,8 +99,10 @@
 
     <label class="f">
       <span>Label (optional)</span>
-      <input bind:value={name} maxlength="80" autocomplete="off" placeholder="Office cake" />
+      <input bind:this={labelBox} bind:value={name} maxlength="80" autocomplete="off" placeholder="Office cake" />
     </label>
+    <!-- earlier quick-add labels -->
+    <Suggest input={labelBox} value={name} onpick={(v) => (name = v)} source={(t) => api.quickLabels(t, today)} />
   </form>
   {#if failure}
     <p class="notice" role="alert"><Icon name="warn" size={16} />{failure}</p>

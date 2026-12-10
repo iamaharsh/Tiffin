@@ -259,6 +259,154 @@ impl Default for Profile {
     }
 }
 
+// ---------------- merging two copies of the journal (sync) ----------------
+
+/// A record's last change: an edit or a deletion, whichever is later.
+fn stamp(modified: u64, deleted_at: Option<u64>) -> u64 {
+    modified.max(deleted_at.unwrap_or(0))
+}
+
+/// Merge records by uid, never dropping one: a record only we have stays, one only they have is added, and for a
+/// record both have the later change wins (a deletion is a change, kept as `deleted_at`). A tie keeps the one whose
+/// JSON sorts first, so two devices merging each other's file end up identical.
+fn merge_records<T: Clone + Serialize>(mine: &mut Vec<T>, theirs: &[T], uid: impl Fn(&T) -> &str, at: impl Fn(&T) -> u64) -> usize {
+    let mut changed = 0;
+    for t in theirs {
+        match mine.iter().position(|m| uid(m) == uid(t)) {
+            None => {
+                mine.push(t.clone());
+                changed += 1;
+            }
+            Some(i) => {
+                let wins = at(t) > at(&mine[i]) || (at(t) == at(&mine[i]) && serde_json::to_string(t).ok() < serde_json::to_string(&mine[i]).ok());
+                if wins && serde_json::to_string(t).ok() != serde_json::to_string(&mine[i]).ok() {
+                    mine[i] = t.clone();
+                    changed += 1;
+                }
+            }
+        }
+    }
+    changed
+}
+
+/// Merge another copy of the same month into this one. Nothing is lost: entries are unioned by uid, the later change
+/// to an entry wins, and days marked complete are unioned. There is one live body measurement per (day, measure), so
+/// when two devices each logged one, the later stays and the other is deleted the soft way. Returns how many records
+/// changed here.
+pub fn merge_month(mine: &mut JournalMonth, theirs: &JournalMonth) -> usize {
+    let mut n = merge_records(&mut mine.entries, &theirs.entries, |e| &e.uid, |e| stamp(e.modified, e.deleted_at));
+    n += merge_records(&mut mine.exercise, &theirs.exercise, |e| &e.uid, |e| stamp(e.modified, e.deleted_at));
+    n += merge_records(&mut mine.body, &theirs.body, |e| &e.uid, |e| stamp(e.modified, e.deleted_at));
+    for d in &theirs.complete {
+        n += mine.complete.insert(d.clone()) as usize;
+    }
+    // the winner is the later (then the greater uid), the same on both devices; the loser is deleted at the winner's time
+    let live: Vec<(String, String, u64, String)> = mine.body.iter().filter(|e| e.deleted_at.is_none()).map(|e| (e.day.clone(), e.measure.clone(), e.modified, e.uid.clone())).collect();
+    for (day, measure, at, uid) in &live {
+        let beaten = live.iter().find(|(d, m, a, u)| d == day && m == measure && (a, u) > (at, uid));
+        if let Some((_, _, win_at, _)) = beaten {
+            if let Some(e) = mine.body.iter_mut().find(|e| e.uid == *uid) {
+                e.deleted_at = Some(*win_at);
+                e.modified = *win_at;
+                n += 1;
+            }
+        }
+    }
+    mine.format = mine.format.max(theirs.format);
+    n
+}
+
+/// Merge another copy of the profile. The body details, goal, targets and units are one person's settings with no
+/// edit time, so ours stay (a first sync onto an empty profile takes theirs); the custom activities and measures are
+/// unioned by uid, so a record logged against one never loses its name.
+pub fn merge_profile(mine: &mut Profile, theirs: &Profile) -> usize {
+    if *mine == Profile::default() && *theirs != Profile::default() {
+        *mine = theirs.clone();
+        return 1;
+    }
+    let mut n = 0;
+    for a in &theirs.activities {
+        if !mine.activities.iter().any(|m| m.uid == a.uid) {
+            mine.activities.push(a.clone());
+            n += 1;
+        }
+    }
+    for c in &theirs.measures {
+        if !mine.measures.iter().any(|m| m.uid == c.uid) {
+            mine.measures.push(c.clone());
+            n += 1;
+        }
+    }
+    mine.format = mine.format.max(theirs.format);
+    n
+}
+
+/// Bring this journal and a shared journal folder (a `journal` folder inside a sync folder) in step: every month and the
+/// profile are merged both ways with [`merge_month`] and [`merge_profile`], and each side is written only when it changed.
+/// A file on either side that can't be read, is too new, or is locked is left exactly as it is and named in the result
+/// (the rest still sync). Err only when the journal can't be saved.
+pub fn sync_with_folder(j: &mut Journal, shared: &Path) -> Result<Vec<String>, String> {
+    fs::create_dir_all(shared).map_err(|e| format!("Can't use the sync folder: {e}"))?;
+    let mut keys: BTreeSet<String> = j.months_on_disk().into_iter().collect();
+    for f in fs::read_dir(shared).map_err(|e| e.to_string())?.flatten() {
+        let name = f.file_name().to_string_lossy().to_string();
+        if let Some(k) = name.strip_suffix(".json").filter(|k| is_month_key(k)) {
+            keys.insert(k.to_string());
+        }
+    }
+    let mut skipped = vec![];
+    for m in keys {
+        let path = shared.join(format!("{m}.json"));
+        let theirs = match read_file::<JournalMonth>(&path, JOURNAL_FORMAT) {
+            FileRead::Ok(t) => Some(t),
+            FileRead::Missing => None,
+            _ => {
+                skipped.push(m);
+                continue;
+            }
+        };
+        let Ok(mine) = j.month(&m).cloned() else {
+            skipped.push(m);
+            continue;
+        };
+        let mut merged = mine.clone();
+        if let Some(t) = &theirs {
+            merge_month(&mut merged, t);
+        }
+        merged.month = m.clone();
+        if merged != mine {
+            *j.month_mut(&m)? = merged.clone();
+        }
+        if theirs.as_ref() != Some(&merged) && !(merged.entries.is_empty() && merged.exercise.is_empty() && merged.body.is_empty() && merged.complete.is_empty()) {
+            let text = serde_json::to_string_pretty(&merged).map_err(|e| e.to_string())?;
+            storage::write_atomic(&path, text.as_bytes(), true)?;
+        }
+    }
+    let path = shared.join("profile.json");
+    let theirs = match read_file::<Profile>(&path, PROFILE_FORMAT) {
+        FileRead::Ok(t) => Ok(Some(t)),
+        FileRead::Missing => Ok(None),
+        _ => Err(()),
+    };
+    match (theirs, j.profile().cloned()) {
+        (Ok(theirs), Ok(mine)) => {
+            let mut merged = mine.clone();
+            if let Some(t) = &theirs {
+                merge_profile(&mut merged, t);
+            }
+            if merged != mine {
+                *j.profile_mut()? = merged.clone();
+            }
+            if theirs.as_ref() != Some(&merged) && merged != Profile::default() {
+                storage::write_atomic(&path, serde_json::to_string_pretty(&merged).map_err(|e| e.to_string())?.as_bytes(), true)?;
+            }
+        }
+        _ => skipped.push("profile".into()),
+    }
+    j.save_dirty()?;
+    Ok(skipped)
+}
+
 /// The journal folder inside a data folder.
 pub fn journal_dir(data_dir: &Path) -> PathBuf {
     data_dir.join("journal")
@@ -698,6 +846,70 @@ pub fn delete_all(dir: &Path, backup_dirs: &[PathBuf]) -> Result<String, String>
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn merging_months_keeps_everything_and_both_sides_agree() {
+        let e = |uid: &str, modified: u64, deleted: Option<u64>| DiaryEntry { uid: uid.into(), day: "2026-11-02".into(), modified, deleted_at: deleted, name: format!("{uid}@{modified}"), ..Default::default() };
+        let b = |uid: &str, at: u64, v: f64| BodyEntry { uid: uid.into(), day: "2026-11-02".into(), measure: "weight".into(), modified: at, value: v, ..Default::default() };
+        let mut a = JournalMonth { month: "2026-11".into(), entries: vec![e("only-a", 5, None), e("both", 5, None), e("gone", 5, None)], body: vec![b("w1", 5, 80.0)], ..Default::default() };
+        a.complete.insert("2026-11-01".into());
+        let mut t = JournalMonth { month: "2026-11".into(), entries: vec![e("only-t", 6, None), e("both", 9, None), e("gone", 7, Some(7))], body: vec![b("w2", 8, 79.0)], ..Default::default() };
+        t.complete.insert("2026-11-02".into());
+        let (mut a2, mut t2) = (a.clone(), t.clone());
+        merge_month(&mut a2, &t);
+        merge_month(&mut t2, &a);
+        let find = |m: &JournalMonth, u: &str| m.entries.iter().find(|x| x.uid == u).cloned().unwrap();
+        assert_eq!(a2.entries.len(), 4, "nothing is lost");
+        assert_eq!(find(&a2, "both").modified, 9, "the later edit wins");
+        assert!(find(&a2, "gone").deleted_at.is_some(), "a deletion travels");
+        assert_eq!(a2.complete.len(), 2);
+        let live: Vec<&str> = a2.body.iter().filter(|x| x.deleted_at.is_none()).map(|x| x.uid.as_str()).collect();
+        assert_eq!(live, ["w2"], "one live body measurement per day and measure");
+        let sorted = |m: &JournalMonth| { let mut v = m.entries.clone(); v.sort_by(|x, y| x.uid.cmp(&y.uid)); let mut w = m.body.clone(); w.sort_by(|x, y| x.uid.cmp(&y.uid)); (v, w, m.complete.clone()) };
+        assert_eq!(sorted(&a2), sorted(&t2), "both devices end up the same");
+        assert_eq!(merge_month(&mut a2, &t), 0, "merging again changes nothing");
+    }
+
+    #[test]
+    fn merging_profiles_keeps_ours_and_unions_custom_lists() {
+        let mut a = Profile { height_cm: Some(170.0), activities: vec![CustomActivity { uid: "x".into(), ..Default::default() }], ..Default::default() };
+        let t = Profile { height_cm: Some(180.0), activities: vec![CustomActivity { uid: "y".into(), ..Default::default() }], ..Default::default() };
+        merge_profile(&mut a, &t);
+        assert_eq!((a.height_cm, a.activities.len()), (Some(170.0), 2));
+        let mut empty = Profile::default();
+        merge_profile(&mut empty, &t);
+        assert_eq!(empty.height_cm, Some(180.0));
+    }
+
+    #[test]
+    fn syncing_with_a_folder_merges_both_ways_and_leaves_bad_files_alone() {
+        let (a_dir, b_dir, shared) = (tdir("sync-a"), tdir("sync-b"), tdir("sync-shared"));
+        let e = |uid: &str| DiaryEntry { uid: uid.into(), day: "2026-11-02".into(), modified: 5, name: uid.into(), ..Default::default() };
+        let (mut a, mut b) = (Journal::open(a_dir.clone()), Journal::open(b_dir.clone()));
+        a.month_mut("2026-11").unwrap().entries.push(e("from-a"));
+        a.save_dirty().unwrap();
+        b.month_mut("2026-11").unwrap().entries.push(e("from-b"));
+        b.month_mut("2026-10").unwrap().entries.push(e("oct-b"));
+        b.save_dirty().unwrap();
+        assert!(sync_with_folder(&mut a, &shared).unwrap().is_empty());
+        assert!(sync_with_folder(&mut b, &shared).unwrap().is_empty());
+        assert!(sync_with_folder(&mut a, &shared).unwrap().is_empty());
+        for j in [&mut a, &mut b] {
+            assert_eq!(j.month("2026-11").unwrap().entries.len(), 2);
+            assert_eq!(j.month("2026-10").unwrap().entries.len(), 1);
+        }
+        // a damaged shared file is never overwritten, and the other months still sync
+        fs::write(shared.join("2026-10.json"), b"{ not json").unwrap();
+        b.month_mut("2026-11").unwrap().entries.push(e("later"));
+        b.save_dirty().unwrap();
+        assert_eq!(sync_with_folder(&mut b, &shared).unwrap(), ["2026-10"]);
+        assert_eq!(fs::read(shared.join("2026-10.json")).unwrap(), b"{ not json");
+        assert_eq!(sync_with_folder(&mut a, &shared).unwrap(), ["2026-10"]);
+        assert_eq!(a.month("2026-11").unwrap().entries.len(), 3);
+        for d in [a_dir, b_dir, shared] {
+            let _ = fs::remove_dir_all(&d);
+        }
+    }
 
     fn tdir(name: &str) -> PathBuf {
         let d = crate::scratch_dir().join(format!("rb-journal-{}-{}", name, crate::test_pid()));

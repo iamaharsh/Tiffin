@@ -21,7 +21,7 @@ export function discard() {
 }
 
 // shortcut: a macro box left empty is sent as -1 and an unusable calorie change as 1,000,000, so the crate answers with
-// its own sentence ("Enter a number of 0 or more for protein.", "Enter a change from -2,000 to 2,000 kcal.") instead of
+// its own sentence ("Enter a number above 0 for protein.", "Enter a change from -2,000 to 2,000 kcal.") instead of
 // the page inventing one; the wire type has no way to say "empty". Replace with an optional field when the crate grows one.
 export const EMPTY = -1;
 export const BAD_OFFSET = 1_000_000;

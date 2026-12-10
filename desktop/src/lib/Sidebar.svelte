@@ -1,17 +1,21 @@
 <script lang="ts">
   import { tick } from 'svelte';
   import Icon from './Icon.svelte';
-  import Menu, { type MenuItem } from './Menu.svelte';
-  import { labelVar, type Overview, type Section } from './api';
+  import Menu, { menuAt, type MenuItem } from './Menu.svelte';
+  import Dialog from './Dialog.svelte';
+  import { labelVar, isWeb, type Overview, type Section } from './api';
+  import { look, flipTheme } from './theme.svelte';
 
   let {
-    ov, section, view, waiting = 0, onsection, onview, onpinned, onorder, onlaunch,
+    ov, section, view, waiting = 0, drawer = false, onsection, onview, onpinned, onorder, onlaunch, onaddcategory, onrenamecategory, ondeletecategory, onpinnedmenu, onnewrecipe,
   }: {
     ov: Overview | null;
     section: Section;
     view: string;
     /** imported recipes waiting for review (badge on Browser) */
     waiting?: number;
+    /** phone width: the sidebar is a drawer, and this is whether it is showing */
+    drawer?: boolean;
     onsection: (s: Section) => void;
     onview: (v: string) => void;
     onpinned: (id: number) => void;
@@ -19,6 +23,14 @@
     onorder: (order: Section[]) => Promise<void>;
     /** make a tab the one Tiffin opens on */
     onlaunch: (tab: Section) => void;
+    /** add an empty category (top level when `parent` is null); resolves to null, or the reason it failed (the name stays for another try) */
+    onaddcategory: (parent: string | null, name: string) => Promise<string | null>;
+    /** rename a category; resolves to the new path, or the reason it failed */
+    onrenamecategory: (path: string, name: string) => Promise<{ path: string } | { error: string }>;
+    ondeletecategory: (path: string) => void;
+    /** right-click a pinned recipe: the recipe's own menu at that point */
+    onpinnedmenu: (id: number, x: number, y: number) => void;
+    onnewrecipe: () => void;
   } = $props();
 
   const sections: [Section, string, string][] = [
@@ -185,7 +197,58 @@
     onsection(id);
   }
 
+  const nextLook = $derived(look.dark ? 'light' : 'dark');
   let open: Record<string, boolean> = $state({});
+  const inRecipes = $derived(section === 'recipes');
+
+  // Right-click a category: a subcategory goes under the top-level one clicked (or the clicked one's parent, as the sidebar
+  // shows two levels); right-click anywhere else in Categories offers a new top-level one.
+  let catMenu: { x: number; y: number; items: MenuItem[] } | null = $state(null);
+  // `renaming` is the path being renamed; without it the dialog makes a new category under `parent`
+  let naming: { parent: string | null; name: string; renaming?: string; error?: string } | null = $state(null);
+  let deleting: { path: string; name: string; count: number; kids: number } | null = $state(null);
+  let savingName = $state(false);
+  function categoryMenu(path: string | null, e: MouseEvent) {
+    e.preventDefault();
+    e.stopPropagation();
+    const top = path?.split('/')[0] ?? null;
+    const items: MenuItem[] = [];
+    if (top) items.push({ label: `New Subcategory in ${top}…`, icon: 'plus', run: () => (naming = { parent: top, name: '' }) });
+    items.push({ label: 'New Category…', icon: 'plus', run: () => (naming = { parent: null, name: '' }) });
+    const c = path ? ov?.categories.find((x) => x.path === path) : undefined;
+    if (c) {
+      items.push({ label: 'Rename…', run: () => (naming = { parent: null, name: c.name, renaming: c.path }) });
+      const kids = ov?.categories.filter((x) => x.path.startsWith(c.path + '/')).length ?? 0;
+      items.push({ label: 'Delete…', icon: 'trash', danger: true, run: () => (deleting = { path: c.path, name: c.name, count: c.count, kids }) });
+    }
+    // the keyboard's menu key reports 0,0: open under the element instead
+    const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
+    catMenu = e.clientX === 0 && e.clientY === 0 ? { x: r.left + 24, y: r.top + 28, items } : { x: e.clientX, y: e.clientY, items };
+  }
+  function viewMenu(e: MouseEvent, id: string) {
+    const at = menuAt(e);
+    if (at) catMenu = { ...at, items: [
+      { label: 'Open', run: () => onview(id) },
+      { label: 'New Recipe', icon: 'plus', run: onnewrecipe },
+    ] };
+  }
+  async function saveName() {
+    if (!naming || !naming.name.trim() || savingName) return;
+    const { parent, name, renaming } = naming;
+    savingName = true;
+    let error: string | null;
+    if (renaming) {
+      const r = await onrenamecategory(renaming, name);
+      error = 'error' in r ? r.error : null;
+      if ('path' in r && open[renaming]) open[r.path] = true; // a renamed group stays open
+    } else {
+      error = await onaddcategory(parent, name);
+    }
+    savingName = false;
+    if (error) { if (naming) naming.error = error; return; }
+    if (parent) open[parent] = true;
+    naming = null;
+  }
   const tops = $derived(ov?.categories.filter((c) => c.depth === 0) ?? []);
   const children = (path: string) => ov?.categories.filter((c) => c.depth === 1 && c.path.startsWith(path + '/')) ?? [];
 </script>
@@ -198,7 +261,7 @@
   onblur={() => { if (dragging) cancelPress(); }}
   onkeydown={(e) => { if (e.key === 'Escape' && dragging) { e.preventDefault(); cancelPress(); } }} />
 
-<nav class="sidebar" aria-label="Main">
+<nav class="sidebar" class:open={drawer} aria-label="Main">
   <ul class="sections" class:dragging={dragging != null} bind:this={list}>
     {#each shown as id (id)}
       {@const m = meta.get(id)}
@@ -226,13 +289,14 @@
   </ul>
   <span class="sr" role="status">{said}</span>
 
-  {#if section === 'recipes' && ov}
+  <!-- the recipe library under every tab (picking one opens Recipes), so the sidebar is never an empty column -->
+  {#if ov}
     <div class="scroll">
       <h2 class="caps">Library</h2>
       <ul>
         {#each library as [id, name, icon, ci]}
           <li>
-            <button class="row" class:sel={view === id} aria-current={view === id ? 'page' : undefined} onclick={() => onview(id)}>
+            <button class="row" class:sel={inRecipes && view === id} aria-current={inRecipes && view === id ? 'page' : undefined} onclick={() => onview(id)} oncontextmenu={(e) => viewMenu(e, id)}>
               <span class="glyph"><Icon name={icon} size={17} /></span>
               <span class="name">{name}</span>
               {#if ov.counts[ci] && id !== 'recent'}<span class="count num">{ov.counts[ci]}</span>{/if}
@@ -246,7 +310,7 @@
         <ul>
           {#each ov.pinned as p (p.id)}
             <li>
-              <button class="row" onclick={() => onpinned(p.id)}>
+              <button class="row" onclick={() => onpinned(p.id)} oncontextmenu={(e) => { const at = menuAt(e); if (at) onpinnedmenu(p.id, at.x, at.y); }}>
                 <span class="glyph"><Icon name="pin" size={15} /></span>
                 <span class="name">{p.name}</span>
               </button>
@@ -255,8 +319,17 @@
         </ul>
       {/if}
 
-      {#if tops.length}
-        <h2 class="caps">Categories</h2>
+      <div class="cats" oncontextmenu={(e) => categoryMenu(null, e)} role="group" aria-label="Categories">
+        <div class="cats-head">
+          <h2 class="caps">Categories</h2>
+          <button type="button" class="add" aria-label="New category" title="New category" onclick={() => (naming = { parent: null, name: '' })}><Icon name="plus" size={14} /></button>
+        </div>
+        {#if !tops.length}
+          <div class="empty">
+            <p>Sort your recipes into categories, such as Dinners or Baking.</p>
+            <button type="button" class="empty-add" onclick={() => (naming = { parent: null, name: '' })}><Icon name="plus" size={14} />New Category</button>
+          </div>
+        {/if}
         <ul>
           {#each tops as c (c.path)}
             {@const kids = children(c.path)}
@@ -271,7 +344,7 @@
                     onclick={() => (open[c.path] = !open[c.path])}><Icon name="chevron" size={12} /></button
                   >
                 {/if}
-                <button class="row" class:sel={view === 'cat:' + c.path} aria-current={view === 'cat:' + c.path ? 'page' : undefined} onclick={() => onview('cat:' + c.path)}>
+                <button class="row" class:sel={inRecipes && view === 'cat:' + c.path} aria-current={inRecipes && view === 'cat:' + c.path ? 'page' : undefined} onclick={() => onview('cat:' + c.path)} oncontextmenu={(e) => categoryMenu(c.path, e)}>
                   <span class="glyph"><span class="swatch" style:background={labelVar(c.label)}></span></span>
                   <span class="name">{c.name}</span>
                   {#if c.count}<span class="count num">{c.count}</span>{/if}
@@ -282,7 +355,7 @@
                   <ul class="kids-inner">
                     {#each kids as k (k.path)}
                       <li>
-                        <button class="row sub" class:sel={view === 'cat:' + k.path} onclick={() => onview('cat:' + k.path)}>
+                        <button class="row sub" class:sel={inRecipes && view === 'cat:' + k.path} onclick={() => onview('cat:' + k.path)} oncontextmenu={(e) => categoryMenu(k.path, e)}>
                           <span class="name">{k.name}</span>
                           {#if k.count}<span class="count num">{k.count}</span>{/if}
                         </button>
@@ -294,15 +367,27 @@
             </li>
           {/each}
         </ul>
-      {/if}
+      </div>
     </div>
   {/if}
 
   <div class="foot">
-    <button class="row" class:sel={section === 'settings'} aria-current={section === 'settings' ? 'page' : undefined} onclick={() => onsection('settings')}>
-      <span class="glyph"><Icon name="gear" size={17} /></span>
-      <span class="name">Settings</span>
-    </button>
+    <!-- the website offers the Windows app; not on a phone's browser, where it can't run -->
+    {#if isWeb && !/Android|iPhone|iPad/i.test(navigator.userAgent)}
+      <a class="row" href="https://github.com/iamaharsh/Tiffin/releases/latest" target="_blank" rel="noopener noreferrer">
+        <span class="glyph"><Icon name="download" size={17} /></span>
+        <span class="name">Download for Windows</span>
+      </a>
+    {/if}
+    <div class="foot-row">
+      <button class="row" class:sel={section === 'settings'} aria-current={section === 'settings' ? 'page' : undefined} onclick={() => onsection('settings')}>
+        <span class="glyph"><Icon name="gear" size={17} /></span>
+        <span class="name">Settings</span>
+      </button>
+      <button type="button" class="mode" aria-label="Switch to {nextLook} mode" title="Switch to {nextLook} mode" onclick={flipTheme}>
+        <Icon name={look.dark ? 'sun' : 'moon'} size={17} />
+      </button>
+    </div>
   </div>
 
   {#if ov?.locked}
@@ -312,6 +397,36 @@
 <!-- outside the nav: the sidebar is its own layer (view-transition-name), so a menu inside it would sit under the page -->
 {#if tabMenu}
   <Menu x={tabMenu.x} y={tabMenu.y} items={tabMenu.items} onclose={() => (tabMenu = null)} />
+{/if}
+{#if catMenu}
+  <Menu x={catMenu.x} y={catMenu.y} items={catMenu.items} onclose={() => (catMenu = null)} />
+{/if}
+{#if naming}
+  {@const n = naming}
+  <Dialog title={n.renaming ? 'Rename Category' : n.parent ? `New Subcategory in ${n.parent}` : 'New Category'} onclose={() => (naming = null)}>
+    <form id="category-form" onsubmit={(e) => { e.preventDefault(); saveName(); }}>
+      <!-- svelte-ignore a11y_autofocus -->
+      <input bind:value={n.name} oninput={() => (n.error = undefined)} placeholder={n.parent ? 'Cakes' : 'Desserts'} aria-label="Category name" aria-invalid={!!n.error} aria-describedby={n.error ? 'category-error' : undefined} autofocus />
+      {#if n.error}<p class="name-error" id="category-error" role="alert">{n.error}</p>{/if}
+    </form>
+    {#snippet actions()}
+      <button class="btn" onclick={() => (naming = null)}>Cancel</button>
+      <button class="btn primary" form="category-form" disabled={!n.name.trim() || savingName}>{n.renaming ? 'Rename' : 'Create'}</button>
+    {/snippet}
+  </Dialog>
+{/if}
+{#if deleting}
+  {@const d = deleting}
+  <Dialog title="Delete “{d.name}”?" onclose={() => (deleting = null)}>
+    <p class="confirm">
+      {#if d.kids}Its {d.kids} {d.kids === 1 ? 'subcategory goes' : 'subcategories go'} too. {/if}
+      {#if d.count}The {d.count === 1 ? 'recipe' : `${d.count} recipes`} in it {d.count === 1 ? 'stays' : 'stay'} in your library, just without this category.{:else}It has no recipes.{/if}
+    </p>
+    {#snippet actions()}
+      <button class="btn" onclick={() => (deleting = null)}>Cancel</button>
+      <button class="btn danger" onclick={() => { ondeletecategory(d.path); deleting = null; }}>Delete Category</button>
+    {/snippet}
+  </Dialog>
 {/if}
 
 <style>
@@ -326,6 +441,23 @@
     border-right: 1px solid var(--rule);
     padding: 10px 0 0;
   }
+  /* phone: an off-canvas drawer over the page, opened from More in the bottom bar */
+  @media (max-width: 720px) {
+    .sidebar {
+      position: fixed;
+      inset: 0 auto 0 0;
+      z-index: 30;
+      width: min(320px, 86vw);
+      height: 100dvh;
+      padding-top: calc(10px + env(safe-area-inset-top));
+      padding-left: env(safe-area-inset-left);
+      transform: translateX(-100%);
+      visibility: hidden;
+      transition: transform 220ms var(--ease-out), visibility 0s linear 220ms;
+    }
+    .sidebar.open { transform: none; visibility: visible; transition-delay: 0s; box-shadow: var(--shadow-float); }
+  }
+  @media (max-width: 720px) and (prefers-reduced-motion: reduce) { .sidebar { transition: none; } }
   @media not (prefers-reduced-transparency: reduce) {
     :global(html.mica) .sidebar { background: color-mix(in srgb, var(--sidebar) 62%, transparent); }
   }
@@ -401,6 +533,17 @@
   }
   @keyframes badge-in { from { transform: scale(0.4); opacity: 0; } }
   .cat { position: relative; }
+  .cats-head { display: flex; align-items: center; justify-content: space-between; margin: 16px 14px 4px 0; }
+  .cats-head h2 { margin: 0 0 0 20px; }
+  .add { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 6px; color: var(--ink-3); }
+  .add:hover { background: var(--sidebar-hover); color: var(--ink); }
+  @media (pointer: coarse) { .add { width: 44px; height: 44px; } }
+  .empty { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; margin: 4px 12px; padding: 12px; border-radius: 10px; border: 1px dashed var(--rule); font-size: 13px; line-height: 1.4; color: var(--ink-3); }
+  .empty p { margin: 0; }
+  .empty-add { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 7px; font-size: 13px; font-weight: 600; color: var(--accent); background: var(--well); }
+  .empty-add:hover { background: var(--sidebar-hover); }
+  .name-error { margin: 8px 0 0; font-size: 13px; color: var(--warn); }
+  .confirm { margin: 0; font-size: 14px; line-height: 1.45; color: var(--ink-2); }
   .disclose {
     position: absolute;
     left: -8px;
@@ -430,6 +573,12 @@
   .sub { padding-left: 40px; height: 28px; font-size: 13.5px; }
   .foot { margin-top: auto; padding: 8px 10px; border-top: 1px solid var(--rule); }
   .foot .row.sel { background: var(--card); color: var(--ink); box-shadow: var(--shadow-card); }
+  .foot a.row { text-decoration: none; }
+  .foot-row { display: flex; gap: 4px; }
+  .mode { display: grid; place-items: center; flex: none; width: 32px; height: 32px; border-radius: 8px; color: var(--ink-2); transition: background-color 120ms ease-out; }
+  .mode:hover { background: var(--sidebar-hover); color: var(--ink); }
+  .mode:active { background: var(--rule-strong); }
+  @media (pointer: coarse) { .foot .row, .mode { height: 44px; } .mode { width: 44px; } }
   .note {
     display: flex;
     gap: 8px;

@@ -5,13 +5,13 @@
   import Dialog from './Dialog.svelte';
   import Logo from './Logo.svelte';
   import Segmented from './Segmented.svelte';
-  import { chooseTheme, savedTheme, type Theme } from './theme';
+  import { chooseTheme, look, type Theme } from './theme.svelte';
   import * as api from './api';
   import { update, checkForUpdate, installUpdate, downloadByHand, holdsUnsaved } from './updates.svelte';
   import type { SavedVersion, SettingsInfo } from './api';
 
-  type Tab = 'sync' | 'backup' | 'history' | 'trackers' | 'online' | 'claude' | 'appearance' | 'about';
-  let { tab = $bindable(api.isWeb ? 'backup' : 'sync'), onchanged, onbackup, onerror, onnote }: {
+  type Tab = 'sync' | 'backup' | 'history' | 'trackers' | 'online' | 'agent' | 'appearance' | 'about';
+  let { tab = $bindable(api.noDesktop ? 'backup' : 'sync'), onchanged, onbackup, onerror, onnote }: {
     tab?: Tab;
     /** the library itself changed (restore, rollback, sync) */
     onchanged: () => void;
@@ -21,20 +21,19 @@
     onnote: (m: string) => void;
   } = $props();
 
-  const DESKTOP_ONLY_TABS = new Set<Tab>(['sync', 'trackers', 'claude']);
+  const DESKTOP_ONLY_TABS = new Set<Tab>(['sync', 'trackers', 'agent']);
   const allTabs: [Tab, string, string][] = [
     ['sync', 'Sync', 'refresh'],
     ['backup', 'Backup & Restore', 'tray'],
     ['history', 'Version History', 'clock'],
     ['trackers', 'Health Trackers', 'heart'],
     ['online', 'Online Food Search', 'globe'],
-    ['claude', 'Send from Claude', 'out'],
+    ['agent', 'Send from an AI Agent', 'out'],
     ['appearance', 'Appearance', 'moon'],
     ['about', 'About', 'book'],
   ];
-  const tabs = api.isWeb ? allTabs.filter(([id]) => !DESKTOP_ONLY_TABS.has(id)) : allTabs;
-  let look: Theme = $state(savedTheme());
-  const looks: Record<Theme, string> = { system: api.isWeb ? 'Follow System' : 'Follow Windows', light: 'Light', dark: 'Dark' };
+  const tabs = api.noDesktop ? allTabs.filter(([id]) => !DESKTOP_ONLY_TABS.has(id)) : allTabs;
+  const looks: Record<Theme, string> = { system: api.noDesktop ? 'Follow System' : 'Follow Windows', light: 'Light', dark: 'Dark' };
   let storage: api.StorageStatus | null = $state(null);
   let canInstall = $state(false);
   let installingApp = $state(false);
@@ -87,7 +86,7 @@
   }
 
   $effect(() => {
-    if (api.isWeb && DESKTOP_ONLY_TABS.has(tab)) tab = 'backup';
+    if (api.noDesktop && DESKTOP_ONLY_TABS.has(tab)) tab = 'backup';
   });
   $effect(() => { untrack(load); });
   $effect(() => {
@@ -190,7 +189,7 @@
     try {
       if (!info?.inbox_ready) await api.setupInbox();
       await navigator.clipboard.writeText(info!.instructions);
-      onnote('Copied. Paste it into Claude.');
+      onnote('Copied. Paste it into your AI agent.');
     } catch (e) {
       onerror(String(e));
     }
@@ -212,11 +211,11 @@
     {@const i = info}
     {#key tab}
       <section class="pane" in:fade={{ duration: 160 }}>
-        {#if tab === 'sync' && !api.isWeb}
+        {#if tab === 'sync' && !api.noDesktop}
           <h2>Keep your library the same on every device</h2>
           <p class="lead">Choose a folder your devices share (OneDrive, Dropbox, iCloud Drive or a network folder). Tiffin keeps one sync file there and merges changes both ways: the newest edit of each recipe wins, and favorites, ratings and categories travel with their recipe. Deleted recipes stay deleted. A snapshot is taken before every sync.</p>
           <div class="note">
-            <span class="caps">Stays on this PC</span>
+            <span class="caps">Stays on this device</span>
             <p>Your food diary, exercise, body measurements and profile are never put in the sync folder, so they don’t reach your other devices. Use Back Up Now to keep a copy of them. Recipes, photos, pantry, meal plan and settings sync as before.</p>
           </div>
           <label class="field">Sync folder
@@ -262,7 +261,7 @@
           {/if}
           <div class="row">
             <button class="btn primary" disabled={busy === 'backup'} onclick={() => run('backup', api.backupNow, () => { api.backups().then((l) => (list = l)); loadStorage(); onbackup?.(); })}>{busy === 'backup' ? 'Backing Up…' : 'Back Up Now'}</button>
-            {#if !api.isWeb}<button class="btn" onclick={() => api.openFolder('backups').catch((e) => onerror(String(e)))}>Open Folder</button>{/if}
+            {#if !api.noDesktop}<button class="btn" onclick={() => api.openFolder('backups').catch((e) => onerror(String(e)))}>Open Folder</button>{/if}
           </div>
           <h2 class="sub">Restore on this or a new device</h2>
           <p class="lead">{api.isWeb ? 'Pick a saved backup below or choose a .recipebox file from your device.' : 'Pick a backup below or choose a backup file (from a USB stick, say).'} Your current library is saved to Version History first, so a restore can be undone.</p>
@@ -277,7 +276,7 @@
             {#if api.isWeb}
               Removes your food diary, exercise, body measurements and profile from this browser, with their snapshots, and takes them out of backups kept in this browser (files you already downloaded aren’t affected). Recipes, photos, My Foods and settings stay.
             {:else}
-              Removes your food diary, exercise, body measurements and profile from this PC, with their snapshots, and takes them out of your backups. Recipes, photos, My Foods and settings stay.
+              Removes your food diary, exercise, body measurements and profile from this device, with their snapshots, and takes them out of your backups. Recipes, photos, My Foods and settings stay.
             {/if}
           </p>
           <div class="row"><button class="btn danger" disabled={busy !== ''} onclick={() => (askErase = true)}>{busy === 'erase' ? 'Deleting…' : 'Delete All Health Data…'}</button></div>
@@ -290,7 +289,7 @@
             <div class="tr now"><span><strong>Now</strong><em>your library as it is</em></span><span class="num">{i.recipes} recipes, {i.favorites} favorites</span><span class="cur">Current</span></div>
           </div>
           {@render versions('history')}
-        {:else if tab === 'trackers' && !api.isWeb}
+        {:else if tab === 'trackers' && !api.noDesktop}
           <h2>Send recipes to a health tracker</h2>
           <p class="lead">Tiffin writes each recipe’s per-serving nutrition (and its ingredient list) as a file your tracker can import. In Cronometer, add it as a Custom Food or paste the ingredient list into its recipe importer.</p>
           <div class="two">
@@ -309,7 +308,7 @@
           </div>
         {:else if tab === 'online'}
           <h2>Search more foods online</h2>
-          <p class="lead">Tiffin searches the foods stored {api.isWeb ? 'in this browser' : 'on this PC'} first. Search Online and barcode lookups also ask Open Food Facts, which asks apps to include a contact email. Tiffin sends it only to Open Food Facts, and only when you search online. If you remove it, Tiffin asks again the next time you search online.</p>
+          <p class="lead">Tiffin searches the foods stored {api.isWeb ? 'in this browser' : 'on this device'} first. Search Online and barcode lookups also ask Open Food Facts, which asks apps to include a contact email. Tiffin sends it only to Open Food Facts, and only when you search online. If you remove it, Tiffin asks again the next time you search online.</p>
           <form class="stack" novalidate onsubmit={(e) => { e.preventDefault(); saveEmail(email); }}>
             <label class="field narrow">Contact email
               <input bind:value={email} name="email" type="email" autocomplete="email" spellcheck="false" placeholder="you@example.com" aria-invalid={emailProblem ? 'true' : undefined} aria-describedby={emailProblem ? 'off-email-problem' : undefined} />
@@ -320,9 +319,9 @@
               <button type="button" class="btn" disabled={!i.off_email} onclick={() => saveEmail('')}>Remove email</button>
             </div>
           </form>
-        {:else if tab === 'claude' && !api.isWeb}
-          <h2>Send recipes from Claude</h2>
-          <p class="lead">Ask Claude for a recipe, then say “save it to Tiffin”. Claude drops it in a folder this app watches, and it shows up for a quick review within seconds.</p>
+        {:else if tab === 'agent' && !api.noDesktop}
+          <h2>Send recipes from an AI agent</h2>
+          <p class="lead">Ask your AI agent (Claude, ChatGPT, Gemini, Copilot or another) for a recipe, then say “save it to Tiffin”. The agent drops it in a folder this app watches, and it shows up for a quick review within seconds.</p>
           <ol class="steps">
             <li class:done={i.inbox_ready}>
               <span class="n">{#if i.inbox_ready}<Icon name="check" size={14} />{:else}1{/if}</span>
@@ -338,12 +337,12 @@
             <li>
               <span class="n">2</span>
               <div>
-                <strong>Tell Claude how to reach it</strong>
-                <div class="row"><button class="btn" class:primary={i.inbox_ready} onclick={copyInstructions}>Copy Instructions for Claude</button></div>
+                <strong>Tell your agent how to reach it</strong>
+                <div class="row"><button class="btn" class:primary={i.inbox_ready} onclick={copyInstructions}>Copy Instructions for Your Agent</button></div>
                 <ul class="how">
-                  <li><b>Claude Code:</b> paste them into a chat, or into your CLAUDE.md so it always knows. Claude Code writes the file itself.</li>
-                  <li><b>Claude desktop app:</b> turn on a file-access connector (for example Filesystem), allow the inbox folder, then paste the instructions into a project or chat.</li>
-                  <li><b>Claude on the web or phone</b> can’t reach your computer: ask for the recipe as JSON, copy the reply, and paste it on the Browser page.</li>
+                  <li><b>Coding agents that work on your files</b> (Claude Code, Codex, Gemini CLI, GitHub Copilot, Cursor and others): paste them into a chat, or into the agent’s instructions file (such as CLAUDE.md or AGENTS.md) so it always knows. The agent writes the file itself.</li>
+                  <li><b>Desktop chat apps</b> (Claude, ChatGPT and others): turn on file access (for example a Filesystem connector or MCP server), allow the inbox folder, then paste the instructions into a project or chat.</li>
+                  <li><b>Chat on the web or phone</b> can’t reach your computer: ask for the recipe as JSON, copy the reply, and paste it on the Browser page.</li>
                 </ul>
               </div>
             </li>
@@ -355,9 +354,9 @@
           <details><summary>What the instructions say</summary><pre class="selectable">{i.instructions}</pre></details>
         {:else if tab === 'appearance'}
           <h2>Choose how Tiffin looks</h2>
-          <p class="lead">{api.isWeb ? 'Follow System switches between light and dark with your device. Your choice is kept in this browser.' : 'Follow Windows switches between light and dark when Windows does. Your choice is kept on this computer.'}</p>
+          <p class="lead">{api.noDesktop ? `Follow System switches between light and dark with your device. Your choice is kept ${api.isWeb ? 'in this browser' : 'on this device'}.` : 'Follow Windows switches between light and dark when Windows does. Your choice is kept on this computer.'}</p>
           <div class="row">
-            <Segmented label="Appearance" options={['system', 'light', 'dark'] as Theme[]} value={look} onchange={(t) => { look = t; chooseTheme(t); }}>
+            <Segmented label="Appearance" options={['system', 'light', 'dark'] as Theme[]} value={look.choice} onchange={(t) => chooseTheme(t)}>
               {#snippet item(t)}{looks[t]}{/snippet}
             </Segmented>
           </div>
@@ -384,7 +383,7 @@
               </div>
             {/if}
             <h2 class="sub">Desktop app</h2>
-            <p class="lead">Prefer a native Windows app with folder sync, label OCR, and a Claude inbox? Move your library between desktop and web anytime with a <code>.recipebox</code> backup file.</p>
+            <p class="lead">Prefer a native Windows app with folder sync, label OCR, and an inbox AI agents can send recipes to? Move your library between desktop and web anytime with a <code>.recipebox</code> backup file.</p>
             <div class="row">
               <a class="btn" href="https://github.com/iamaharsh/Tiffin/releases/latest" target="_blank" rel="noopener noreferrer">Download for Windows <Icon name="out" size={13} /></a>
             </div>
@@ -396,6 +395,7 @@
               <button type="button" class="btn" onclick={() => api.openLink('https://tiffin.fyi').catch((e) => onerror(String(e)))}>Open tiffin.fyi <Icon name="out" size={13} /></button>
               <button type="button" class="btn ghost" onclick={() => api.openLink('https://tiffin.fyi/privacy/').catch((e) => onerror(String(e)))}>Privacy policy <Icon name="out" size={13} /></button>
             </div>
+            {#if !api.isMobile}<!-- the phone is updated by its store -->
             <h2 class="sub">Updates</h2>
             <div class="upd" role="status">
               {#if update.status === 'checking'}
@@ -431,6 +431,7 @@
                 <button class="btn" disabled={update.status === 'checking'} onclick={() => checkForUpdate(true)}>Check for updates</button>
               {/if}
             </div>
+            {/if}
           {/if}
           <h2 class="sub">Data sources</h2>
           <p class="lead">Food, nutrient and activity data in Tiffin comes from these sources, credited as each one asks.</p>
@@ -488,7 +489,7 @@
     {#if c.kind === 'backup' && c.diary}
       <p style="margin:0;color:var(--ink)">Restore {c.label}. What should come back?</p>
       <div class="opts" role="radiogroup" aria-label="What to restore">
-        <label class="check opt"><input type="radio" name="scope" value="recipes" bind:group={scope} /> <span><b>Recipes and library only</b><span class="fine">Recipes, photos, meal plan, pantry and settings. Your food diary, exercise and body data {api.isWeb ? 'in this browser' : 'on this PC'} are not touched.</span></span></label>
+        <label class="check opt"><input type="radio" name="scope" value="recipes" bind:group={scope} /> <span><b>Recipes and library only</b><span class="fine">Recipes, photos, meal plan, pantry and settings. Your food diary, exercise and body data {api.isWeb ? 'in this browser' : 'on this device'} are not touched.</span></span></label>
         <label class="check opt"><input type="radio" name="scope" value="everything" bind:group={scope} /> <span><b>Everything, including the food diary</b><span class="fine">Also replaces your diary, exercise, body measurements and profile with the ones in this backup. Your current diary is kept first, so you can switch back.</span></span></label>
       </div>
       <p class="fine">Your current library is saved to Version History first, so you can switch back.</p>
@@ -517,7 +518,7 @@
     {#if api.isWeb}
       <p style="margin:0;color:var(--ink)">Your food diary, exercise, body measurements and profile are deleted from this browser, with their snapshots, and taken out of backups kept in this browser (files you already downloaded aren’t affected).</p>
     {:else}
-      <p style="margin:0;color:var(--ink)">Your food diary, exercise, body measurements and profile are deleted from this PC, with their snapshots, and taken out of every backup in <code>{info?.backups_dir}</code>.</p>
+      <p style="margin:0;color:var(--ink)">Your food diary, exercise, body measurements and profile are deleted from this device, with their snapshots, and taken out of every backup in <code>{info?.backups_dir}</code>.</p>
     {/if}
     <p class="fine">This can’t be undone. Recipes, photos, My Foods and settings stay, in the library and in the backups.</p>
     {#snippet actions()}
@@ -529,7 +530,7 @@
 
 <style>
   .settings { display: flex; min-height: 100%; }
-  .tabs { position: sticky; top: 0; align-self: flex-start; width: 230px; flex: none; height: 100vh; padding: 22px 10px; border-right: 1px solid var(--rule); display: flex; flex-direction: column; gap: 2px; }
+  .tabs { position: sticky; top: 0; align-self: flex-start; width: 230px; flex: none; height: 100dvh; padding: 22px 10px; border-right: 1px solid var(--rule); display: flex; flex-direction: column; gap: 2px; }
   h1 { margin: 0 10px 14px; font: 700 26px var(--font-display); letter-spacing: -0.02em; }
   .tab { display: flex; align-items: center; gap: 10px; height: 34px; padding: 0 10px; border-radius: 9px; text-align: left; font-weight: 500; transition: background-color 120ms ease-out; }
   .tab:hover { background: var(--sidebar-hover); }
@@ -626,5 +627,13 @@
     .tabs { width: 190px; }
     .pane { padding: 22px 20px 48px; }
     .two { grid-template-columns: 1fr; }
+  }
+  /* phone: the tab list becomes a strip above the pane */
+  @media (max-width: 720px) {
+    .settings { flex-direction: column; }
+    .tabs { position: static; align-self: stretch; width: auto; height: auto; flex-direction: row; align-items: center; overflow-x: auto; padding: calc(10px + env(safe-area-inset-top)) 12px 8px; border-right: 0; border-bottom: 1px solid var(--rule); scrollbar-width: none; }
+    h1 { display: none; }
+    .tab { flex: none; height: 44px; }
+    .pane { padding: 18px max(16px, env(safe-area-inset-right)) 32px max(16px, env(safe-area-inset-left)); }
   }
 </style>

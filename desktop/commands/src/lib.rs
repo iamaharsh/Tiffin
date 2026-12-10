@@ -130,7 +130,9 @@ pub fn mutate_keeping_undo<T>(state: &Shared, f: impl FnOnce(&mut AppState) -> R
     let mut guard = state.lock().unwrap();
     let st = &mut *guard;
     st.store.check_unlocked()?;
+    let kept = st.lib.item_keys();
     let out = f(st)?;
+    st.lib.track_removals(&kept); // a removed pantry item, list, meal, menu or My Food leaves a tombstone, so sync doesn't bring it back
     st.store.save(&st.lib)?;
     Ok(out)
 }
@@ -265,6 +267,7 @@ commands! {
         menus::apply_menu(id: u64, start: i32) -> usize;
         reports::report_view(range: tracker::body::BodyRange, today: String) -> tracker::reports::Report;
         grocery::groceries(list: u64) -> grocery::Groceries;
+        grocery::suggest_items(text: String) -> Vec<String>;
         grocery::grocery_preview(id: u64, times: u32, skip: bool) -> grocery::Preview;
         grocery::add_recipe_to_list(id: u64, list: u64, times: u32, skip: bool) -> String;
         grocery::plan_preview(from: i32, to: i32, skip: bool) -> grocery::Preview;
@@ -290,6 +293,7 @@ commands! {
         pantry::set_pantry_sort(sort: u8) -> ();
         diary::diary_day(day: String, today: String) -> tracker::diary::DayView;
         diary::quick_add(day: String, today: String, slot: MealType, label: String, calories: Option<f32>, protein: Option<f32>, carbs: Option<f32>, fat: Option<f32>) -> diary::Logged;
+        diary::quick_labels(text: String, today: String) -> Vec<String>;
         diary::copy_entries(from: String, day: String, today: String, slot: Option<MealType>) -> diary::Copied;
         diary::set_day_complete(day: String, today: String, complete: bool) -> tracker::diary::DayView;
         diary::planned_meals(today: String) -> Vec<tracker::diary::PlannedMeal>;
@@ -322,6 +326,9 @@ commands! {
         recipes::recipe(id: u64, scale: f64, units: String) -> recipes::Detail;
         recipes::set_favorite(id: u64, on: bool) -> ();
         recipes::set_rating(id: u64, rating: u8) -> ();
+        recipes::add_category(parent: Option<String>, name: String) -> String;
+        recipes::rename_category(path: String, name: String) -> String;
+        recipes::delete_category(path: String) -> usize;
         recipes::draft(id: u64) -> recipes::Draft;
         recipes::tidy(draft: recipes::Draft) -> (recipes::Draft, Vec<String>);
         recipes::save_recipe(id: u64, draft: recipes::Draft) -> u64;
@@ -364,6 +371,8 @@ commands! {
     }
     pure {
         diary::quick_add_check(calories: Option<f32>) -> Option<String>;
+        foods::upc_a_of(code: String) -> Option<String>;
+        goals::rebalance_macros(spec: recipe_box::tracker::goals::MacroSpec, order: Vec<usize>, kcal: i32, basis_kg: Option<f64>, unit: recipe_box::tracker::goals::MassUnit) -> recipe_box::tracker::goals::Rebalanced;
         importing::check_lines(ing: Vec<String>, steps: Vec<String>) -> importing::Checks;
     }
 }

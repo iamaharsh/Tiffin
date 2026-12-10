@@ -7,6 +7,7 @@
   import Menu, { type MenuItem } from './Menu.svelte';
   import ApplyMenuDialog from './ApplyMenuDialog.svelte';
   import * as api from './api';
+  import { copyRich, menuText } from './copy';
   import type { Card, MealType, MenuEntry, MenuOut } from './api';
 
   let { today, onopen, onerror, onnote }: {
@@ -78,9 +79,17 @@
     await load();
   }
 
+  async function copyOut(t: { plain: string; html: string }, what: string) {
+    try {
+      await copyRich(t.plain, t.html);
+      onnote(`Copied ${what}`);
+    } catch (e) {
+      onerror(`Couldn't copy: ${String(e)}`);
+    }
+  }
   function listMenu(e: MouseEvent, x: MenuOut) {
     e.preventDefault();
-    menu = { x: e.clientX, y: e.clientY, items: [{ label: 'Delete Menu', icon: 'trash', danger: true, run: () => del(x.id) }] };
+    menu = { x: e.clientX, y: e.clientY, items: [{ label: 'Copy Menu', icon: 'copy', run: () => copyOut(menuText(x), x.name) }, 'sep', { label: 'Delete Menu', icon: 'trash', danger: true, run: () => del(x.id) }] };
   }
 
   // ---- adding a recipe to a day ----
@@ -165,7 +174,7 @@
           <button aria-label="More days" disabled={m.days >= 28} onclick={() => save(undefined, m.days + 1)}>+</button>
         </div>
         <button class="primary" onclick={() => (applying = true)} disabled={!m.entries.some((e) => e.day <= m.days)}><Icon name="calendar" size={16} /> Add to Meal Plan…</button>
-        <button class="icon" aria-label="More menu actions" aria-haspopup="menu" onclick={(e) => { const r = e.currentTarget.getBoundingClientRect(); menu = { x: r.right - 200, y: r.bottom + 6, items: [{ label: 'Delete Menu', icon: 'trash', danger: true, run: () => del(m.id) }] }; }}><Icon name="more" size={18} /></button>
+        <button class="icon" aria-label="More menu actions" aria-haspopup="menu" onclick={(e) => { const r = e.currentTarget.getBoundingClientRect(); menu = { x: r.right - 200, y: r.bottom + 6, items: [{ label: 'Copy Menu', icon: 'copy', run: () => copyOut(menuText(m), m.name) }, 'sep', { label: 'Delete Menu', icon: 'trash', danger: true, run: () => del(m.id) }] }; }}><Icon name="more" size={18} /></button>
       </header>
 
       {#if hidden}
@@ -243,7 +252,7 @@
     display: flex;
     min-height: 100%;
   }
-  .lists { position: sticky; top: 0; align-self: flex-start; width: 220px; flex: none; height: 100vh; padding: 18px 10px; border-right: 1px solid var(--rule); overflow-y: auto; }
+  .lists { position: sticky; top: 0; align-self: flex-start; width: 220px; flex: none; height: 100dvh; padding: 18px 10px; border-right: 1px solid var(--rule); overflow-y: auto; }
   .lhead { display: flex; align-items: center; justify-content: space-between; padding: 0 6px 0 10px; margin-bottom: 8px; }
   .lhead h2 { margin: 0; font: 700 15px var(--font-display); color: var(--ink-2); }
   ul { list-style: none; margin: 0; padding: 0; }
@@ -329,5 +338,11 @@
   @media (max-width: 900px) {
     .lists { width: 170px; }
     .main { padding: 0 18px 48px; }
+  }
+  /* phone: the lists sit above the page instead of beside it */
+  @media (max-width: 720px) {
+    .menus { flex-direction: column; }
+    .lists { position: static; width: auto; height: auto; max-height: 34dvh; border-right: 0; border-bottom: 1px solid var(--rule); }
+    .main { padding: 0 max(14px, env(safe-area-inset-right)) 32px max(14px, env(safe-area-inset-left)); }
   }
 </style>

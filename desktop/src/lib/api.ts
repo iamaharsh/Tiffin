@@ -1,5 +1,11 @@
-import { invoke, isWeb, photoUrl, loadPhotoUrl, storageStatus, requestPersistentStorage, subscribeInstall, triggerInstall, type StorageStatus, type InstallOutcome } from './transport';
-export { isWeb, storageStatus, requestPersistentStorage, subscribeInstall, triggerInstall, type StorageStatus, type InstallOutcome };
+import { hasPhoneOcr, photoTexts } from './phoneOcr';
+import { retailDetector, type Detector } from './barcodeDetector';
+import { invoke, isWeb, isMobile, photoUrl, loadPhotoUrl, storageStatus, requestPersistentStorage, subscribeInstall, triggerInstall, type StorageStatus, type InstallOutcome } from './transport';
+/** true where the desktop-only features (inbox, updater, shared-folder sync, Explorer) don't exist: the web build and the phone */
+export const noDesktop = isWeb || isMobile;
+/** true where a label photo can be read: Windows' text recognition on the desktop, ML Kit on the phone */
+export const canReadLabels = !noDesktop || hasPhoneOcr();
+export { isWeb, isMobile, storageStatus, requestPersistentStorage, subscribeInstall, triggerInstall, type StorageStatus, type InstallOutcome };
 
 export type Category = { path: string; name: string; depth: number; label: number | null; count: number };
 export type Overview = {
@@ -59,6 +65,10 @@ export const list = (view: string, search: string, sort: number) => invoke<Card[
 export const recipe = (id: number, scale: number, units: Units) => invoke<Detail>('recipe', { id, scale, units });
 export const setFavorite = (id: number, on: boolean) => invoke<void>('set_favorite', { id, on });
 export const setRating = (id: number, rating: number) => invoke<void>('set_rating', { id, rating });
+/** a new, empty category at the top (`parent` null) or under a top-level one; resolves to its path */
+export const addCategory = (parent: string | null, name: string) => invoke<string>('add_category', { parent, name });
+export const renameCategory = (path: string, name: string) => invoke<string>('rename_category', { path, name });
+export const deleteCategory = (path: string) => invoke<number>('delete_category', { path });
 
 export const draft = (id: number) => invoke<Draft>('draft', { id });
 export const tidy = (draft: Draft) => invoke<[Draft, string[]]>('tidy', { draft });
@@ -117,6 +127,8 @@ export type Groceries = {
 export type Preview = { items: number; in_pantry: string[]; recipes: number };
 export type ItemChange = { purchased?: boolean; aisle?: string; step?: number; name?: string; quantity?: string };
 export const groceries = (list: number) => invoke<Groceries>('groceries', { list });
+/** one or two completions for an item name being typed ("2 cups mi" -> "2 cups milk") */
+export const suggestItems = (text: string) => invoke<string[]>('suggest_items', { text });
 export const groceryPreview = (id: number, times: number, skip: boolean) => invoke<Preview>('grocery_preview', { id, times, skip });
 export const addRecipeToList = (id: number, list: number, times: number, skip: boolean) => invoke<string>('add_recipe_to_list', { id, list, times, skip });
 export const planPreview = (from: number, to: number, skip: boolean) => invoke<Preview>('plan_preview', { from, to, skip });
@@ -176,7 +188,7 @@ export const myFoods = () => invoke<MyFood[]>('my_foods');
 export const saveMyFood = (food: MyFood) => invoke<void>('save_my_food', { food });
 export const deleteMyFood = (id: number) => invoke<void>('delete_my_food', { id });
 /** What a product link, barcode or label photo filled in. */
-export type LabelGuess = { food: MyFood; source: string; missing: string[]; check: string[] };
+export type LabelGuess = { food: MyFood; source: string; missing: string[]; check: string[]; complete?: boolean };
 export const labelLookup = (input: string) => invoke<LabelGuess>('label_lookup', { input });
 /** The error a barcode lookup rejects with when no contact email is saved (mirrors `foods::off::NEEDS_EMAIL`). */
 export const NEEDS_EMAIL = 'needs_email';
@@ -184,7 +196,14 @@ export const NEEDS_EMAIL = 'needs_email';
 export const setOffEmail = (email: string) => invoke<void>('set_off_email', { email });
 /** Sends the photo as raw bytes; read offline with Windows' text recognition. */
 export const labelPhoto = async (file: File) =>
-  invoke<LabelGuess>('label_photo', new Uint8Array(await file.arrayBuffer()), { headers: { name: file.name.replace(/[^\w .-]/g, '').slice(0, 60) || 'label' } });
+  hasPhoneOcr()
+    ? invoke<LabelGuess>('label_text', { texts: await photoTexts(file), name: file.name.replace(/[^\w .-]/g, '').slice(0, 60) || 'label' })
+    : invoke<LabelGuess>('label_photo', new Uint8Array(await file.arrayBuffer()), { headers: { name: file.name.replace(/[^\w .-]/g, '').slice(0, 60) || 'label' } });
+/** Is the slower, more accurate label reader installed? Desktop only; false anywhere else. */
+export const labelReaderReady = () => (noDesktop || hasPhoneOcr() ? Promise.resolve(false) : invoke<boolean>('label_reader_ready').catch(() => false));
+/** The same photo read by a small local vision model: slower (about 5 to 10 s), for when the fast reading left something out. */
+export const labelPhotoCareful = async (file: File) =>
+  invoke<LabelGuess>('label_photo_careful', new Uint8Array(await file.arrayBuffer()), { headers: { name: file.name.replace(/[^\w .-]/g, '').slice(0, 60) || 'label' } });
 export type Check = { group: string; name: string; passed: boolean; detail: string };
 export const selfTests = () => invoke<Check[]>('self_tests');
 export const mergeDuplicates = () => invoke<string>('merge_duplicates');
@@ -216,7 +235,25 @@ export const onlineFoodDraft = (code: string) => invoke<{ food: MyFood; ready: b
 /** Online search: only when the person presses Search Online, never while typing. */
 export const offSearch = (q: string) => invoke<OnlineResult>('off_search', { q });
 /** The code read from a photo of a barcode, or null when none could be read. Offline. */
-export const barcodePhoto = async (file: File) => invoke<string | null>('barcode_photo', new Uint8Array(await file.arrayBuffer()));
+export const barcodePhoto = async (file: File) => {
+  const reader = await retailDetector();
+  if (!reader) return invoke<string | null>('barcode_photo', new Uint8Array(await file.arrayBuffer()));
+  const picture = await createImageBitmap(file, { imageOrientation: 'from-image' });
+  try {
+    return await readBarcode(reader, picture);
+  } finally {
+    picture.close();
+  }
+};
+/** A UPC-E read by the browser's own reader, as the UPC-A it stands for; null when it isn't a valid UPC-E. */
+export const upcAOf = (code: string) => invoke<string | null>('upc_a_of', { code });
+/** The grocery code the browser's own reader finds in a picture or video frame, or null. A UPC-E comes back as its
+ *  UPC-A, as from the crate's reader, since the digits alone can't tell it from an EAN-8. */
+export async function readBarcode(reader: Detector, source: ImageBitmapSource): Promise<string | null> {
+  const hit = (await reader.detect(source))[0];
+  if (!hit) return null;
+  return hit.format === 'upc_e' ? ((await upcAOf(hit.rawValue)) ?? hit.rawValue) : hit.rawValue;
+}
 /** The code read from raw image bytes (for example a camera frame), or null when none could be read. Offline. */
 export const barcodeBytes = (bytes: Uint8Array) => invoke<string | null>('barcode_photo', bytes);
 
@@ -271,6 +308,7 @@ export type DiaryFoods = { planned: FoodRow[]; recent: FoodRow[]; frequent: Food
 export const diaryFoods = (q: string, today: string, day: string, slot: MealType) => invoke<DiaryFoods>('diary_foods', { q, today, day, slot });
 export const quickAdd = (day: string, today: string, slot: MealType, label: string, calories: number | null, protein: number | null, carbs: number | null, fat: number | null) => invoke<Logged>('quick_add', { day, today, slot, label, calories, protein, carbs, fat });
 /** A sentence when the calories look too large to be right (never blocks the add), else null. */
+export const quickLabels = (text: string, today: string) => invoke<string[]>('quick_labels', { text, today });
 export const quickAddCheck = (calories: number | null) => invoke<string | null>('quick_add_check', { calories });
 
 // ---- exercise ----
@@ -322,7 +360,12 @@ export type Problem = { field: string; text: string };
 export type Line = { label: string; value: string };
 export type Adjustment = { kind: 'age' | 'bmi_guard' | 'rate_cap' | 'floor' | 'manual'; original: string; adjusted: string; reason: string };
 export type MacroRow = { name: string; grams: number; pct: number; kcal: number; readout: string; said: string; problem: string | null };
-export type MacroResult = { rows: MacroRow[]; total_text: string; problems: Problem[] };
+export type MacroResult = { rows: MacroRow[]; total_text: string; problems: Problem[]; notes: string[]; kcal: number; basis_kg: number | null };
+/** the plan after a change; `fix` offers a change when the plan can't balance by itself (no `spec`: only the person can choose) */
+export type Rebalanced = { spec: MacroSpec; fix: { text: string; spec: MacroSpec | null } | null };
+/** after macros `order` (0 protein, 1 carbs, 2 fat; first set first) are set by hand, the untouched ones fill the rest */
+export const rebalanceMacros = (spec: MacroSpec, order: number[], kcal: number, basisKg: number | null, unit: MassUnit) =>
+  invoke<Rebalanced>('rebalance_macros', { spec, order, kcal, basisKg, unit });
 export type WeekRow = { label: string; template: number | null; template_name: string | null; kcal_text: string; note: string | null };
 export type TemplateRow = { id: number; name: string; offset_text: string; day_text: string; macros_text: string; macros: MacroResult };
 export type EarlierRow = { date_text: string; kcal_text: string; macros_text: string };

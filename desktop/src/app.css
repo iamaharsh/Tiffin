@@ -202,6 +202,13 @@ button {
 
 /* a recipe's own text can be selected and copied */
 .selectable { -webkit-user-select: text; user-select: text; cursor: auto; }
+/* What a page shows can be highlighted and copied; its controls can't, so a double-click or a drag on them never paints a
+   selection (the sidebar, the bottom bar and the window chrome stay as before). */
+main { -webkit-user-select: text; user-select: text; }
+main :is(button, [role='button'], [role='tab'], [role='menuitem'], [role='checkbox'], [role='switch'], [role='radio'], [role='radiogroup'], summary, label, select, [draggable='true']) {
+  -webkit-user-select: none;
+  user-select: none;
+}
 
 /* Label colour for anything inside: set --l on the element. Text uses the lifted version so it
    keeps contrast on the dark theme; fills keep the stored colour. */
@@ -240,4 +247,13 @@ button {
     animation-duration: 1ms !important;
     transition-duration: 1ms !important;
   }
+}
+
+/* Touch screens: fingertip-sized controls, and 16px text in fields so the phone doesn't zoom in on focus. */
+@media (pointer: coarse) {
+  .btn { min-height: 44px; }
+  /* icon-only buttons (the "more" dots, previous/next arrows): a 44px target, and bolder dots so they can be seen */
+  button.icon, button.arrow { min-width: 44px; min-height: 44px; }
+  button.icon svg { stroke-width: 2.6; }
+  input:not([type='checkbox'], [type='radio'], [type='range']), select, textarea { min-height: 44px; font-size: 16px; }
 }

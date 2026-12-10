@@ -107,8 +107,8 @@
 
   /** Fill the form from a product link, a barcode or a label photo. */
   /** `byLookup`: the numbers came from a barcode or link, so the food's barcode becomes that one (or none); a label photo keeps it */
-  async function fill(job: () => Promise<api.LabelGuess>, byLookup = false) {
-    labelNote = { text: 'Looking it up…', warn: false };
+  async function fill(job: () => Promise<api.LabelGuess>, byLookup = false, note = 'Looking it up…'): Promise<api.LabelGuess | null> {
+    labelNote = { text: note, warn: false };
     busy = true;
     try {
       const g = await job();
@@ -125,6 +125,7 @@
       if (g.food.serving_g <= 0) text += ' Type in the serving’s weight in grams.';
       for (const c of g.check) text += ` ${c}`;
       labelNote = { text, warn: g.missing.length > 0 || g.food.serving_g <= 0 || g.check.length > 0 };
+      return g;
     } catch (e) {
       if (String(e) === api.NEEDS_EMAIL) {
         labelNote = null; // nothing was sent
@@ -133,11 +134,19 @@
     } finally {
       busy = false;
     }
+    return null;
   }
+  const complete = (g: api.LabelGuess | null) => !!g && g.complete !== false;
   async function labelPhoto(e: Event) {
     const file = (e.currentTarget as HTMLInputElement).files?.[0];
     (e.currentTarget as HTMLInputElement).value = '';
-    if (file) await fill(() => api.labelPhoto(file));
+    if (!file) return;
+    const quick = await fill(() => api.labelPhoto(file));
+    // the quick reading is on screen already; if it left something out, a slower reader (if installed) tries again and replaces it only if better
+    if (complete(quick) || !(await api.labelReaderReady())) return;
+    const careful = await fill(() => api.labelPhotoCareful(file), false, 'Reading more carefully…');
+    // the careful reader failed or found less: put the quick reading back
+    if (quick && (!careful || careful.missing.length > quick.missing.length)) await fill(() => Promise.resolve(quick));
   }
 
   /** aria attributes for the box the crate named */
@@ -156,9 +165,9 @@
     <span class="fillrow">
       <input id="food-lookup" name="lookup" bind:value={lookup} placeholder="https://… or 0123456789012" spellcheck="false" autocomplete="off" inputmode="url" />
       <button class="btn" disabled={!lookup.trim() || busy}>Look Up</button>
-      {#if !api.isWeb}<button type="button" class="btn" disabled={busy} onclick={() => labelFile?.click()}>Read a Label Photo…</button>{/if}
+      {#if api.canReadLabels}<button type="button" class="btn" disabled={busy} onclick={() => labelFile?.click()}>Read a Label Photo…</button>{/if}
     </span>
-    {#if !api.isWeb}<input bind:this={labelFile} type="file" accept="image/*" hidden onchange={labelPhoto} />{/if}
+    {#if api.canReadLabels}<input bind:this={labelFile} type="file" accept="image/*" hidden onchange={labelPhoto} />{/if}
     <p class="fine" class:warn={labelNote?.warn} role="status">{labelNote?.text ?? ''}</p>
     {#if draft.barcode}
       <p class="fine barcode">Barcode {draft.barcode}. Once saved, scanning it finds this food.
@@ -274,6 +283,6 @@
   .nut { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 10px; }
   .warn { color: var(--warn); }
   .err { display: inline-flex; gap: 4px; align-items: center; }
-  .scroll { display: flex; flex-direction: column; gap: 12px; max-height: calc(100vh - 210px); overflow-y: auto; padding: 4px; margin: -4px; }
+  .scroll { display: flex; flex-direction: column; gap: 12px; max-height: calc(100dvh - 210px); overflow-y: auto; padding: 4px; margin: -4px; }
   input[aria-invalid='true']:not(:focus) { box-shadow: inset 0 0 0 1.5px var(--warn); }
 </style>

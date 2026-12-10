@@ -221,6 +221,11 @@ impl Nutrients {
     /// Every value known and 0: where a total starts.
     pub const ZERO: Nutrients = Nutrients { calories: Some(0.0), protein_g: Some(0.0), fat_g: Some(0.0), carbs_g: Some(0.0), fiber_g: Some(0.0), sugar_g: Some(0.0), sodium_mg: Some(0.0) };
 
+    /// True when no value is known.
+    pub fn is_blank(&self) -> bool {
+        [self.calories, self.protein_g, self.fat_g, self.carbs_g, self.fiber_g, self.sugar_g, self.sodium_mg].iter().all(Option::is_none)
+    }
+
     /// Every known value times `k`; unknown stays unknown.
     pub fn scaled(&self, k: f32) -> Nutrients {
         let s = |v: Option<f32>| v.map(|v| v * k);
@@ -590,16 +595,31 @@ impl Library {
         id
     }
 
+    /// Sync identity of every pantry item, grocery list, meal, menu and My Food (they have no uid). A
+    /// removed one is recorded as a tombstone under the same key, so a sync doesn't bring it back.
+    pub fn item_keys(&self) -> std::collections::HashSet<String> {
+        let k = self.pantry.iter().map(pantry_key).chain(self.grocery_lists.iter().map(list_key)).chain(self.meals.iter().map(meal_key));
+        k.chain(self.menus.iter().map(menu_key)).chain(self.my_foods.iter().map(food_key)).collect()
+    }
+
+    /// Call after a change with the keys from before it: what vanished gets a tombstone, what came back (Undo, re-added) loses it.
+    pub fn track_removals(&mut self, before: &std::collections::HashSet<String>) {
+        let now = self.item_keys();
+        self.tombstones.retain(|(u, _)| !now.contains(u));
+        let t = now_secs();
+        self.tombstones.extend(before.difference(&now).map(|k| (k.clone(), t)));
+    }
+
     pub fn new_uid(&mut self) -> String {
         let id = self.new_id();
         format!("{:x}-{:x}-{}", now_secs(), id, self.settings.device_name.len())
     }
 
-    /// Add the "Cuisines" group and its sub-categories if missing (also run on older libraries).
+    /// Add the "Cuisines" group and its sub-categories if missing (also run on older libraries), except ones deleted.
     pub fn ensure_cuisines(&mut self) -> bool {
         let mut changed = false;
         for c in std::iter::once(CUISINES_PARENT.to_string()).chain(CUISINES.iter().map(|c| format!("{}/{}", CUISINES_PARENT, c))) {
-            if !self.categories.contains(&c) {
+            if !self.categories.contains(&c) && !category_deleted(&self.tombstones, &c) {
                 self.categories.push(c);
                 changed = true;
             }
@@ -625,6 +645,7 @@ impl Library {
         for c in &r.categories {
             if !self.categories.contains(c) {
                 self.categories.push(c.clone());
+                stamp_category(self, false, c); // saving a recipe in a deleted category brings it back
             }
         }
         let id = r.id;
@@ -857,6 +878,146 @@ pub fn label_index(colors: &[(String, u8)], category: &str) -> Option<usize> {
     colors.iter().find(|(c, _)| *c == top).map(|(_, i)| *i as usize % LABEL_COUNT)
 }
 
+// Category deletions and re-adds travel in `tombstones` as "cat:<path>" (deleted at) and "cat+:<path>" (added at), the
+// path lowercased, so a sync can't bring a deleted category back and a later re-add still wins. Older builds keep both
+// keys as they are: they only match tombstones against recipe uids and item keys ("pantry:", "list:", ...).
+// shortcut: a device on an older build still shows a deleted category on its own screen, and an edit there can put it back
+// on that one recipe (not in the sidebar); fine once every device updates.
+
+/// Record that `path` was deleted (or added) now, always after its opposite mark so the latest action wins even within a second.
+fn stamp_category(lib: &mut Library, deleted: bool, path: &str) {
+    let p = path.to_lowercase();
+    let (mine, other) = if deleted { (format!("cat:{p}"), format!("cat+:{p}")) } else { (format!("cat+:{p}"), format!("cat:{p}")) };
+    let after = lib.tombstones.iter().find(|(k, _)| *k == other).map_or(0, |(_, t)| t + 1);
+    let t = now_secs().max(after);
+    match lib.tombstones.iter_mut().find(|(k, _)| *k == mine) {
+        Some(e) => e.1 = t,
+        None => lib.tombstones.push((mine, t)),
+    }
+}
+
+/// True when `path` was deleted and not added again since (on any device that has synced).
+pub fn category_deleted(tombstones: &[(String, u64)], path: &str) -> bool {
+    let p = path.to_lowercase();
+    let at = |k: String| tombstones.iter().find(|(x, _)| *x == k).map(|(_, t)| *t);
+    at(format!("cat:{p}")).is_some_and(|d| at(format!("cat+:{p}")).is_none_or(|a| d >= a))
+}
+
+/// A category name as typed, trimmed, or why it can't be one.
+fn category_name(name: &str) -> Result<&str, String> {
+    let name = name.trim();
+    if name.is_empty() {
+        return Err("Type a name for the category.".into());
+    }
+    if name.contains('/') {
+        return Err("A category name can't contain \"/\".".into());
+    }
+    Ok(name)
+}
+
+/// `c` is `path` or one of its subcategories
+fn in_path(c: &str, path: &str) -> bool {
+    c == path || c.strip_prefix(path).is_some_and(|rest| rest.starts_with('/'))
+}
+
+/// Add an empty category, top level or under `parent` (two levels only, as the sidebar shows). Returns its path.
+pub fn add_category(lib: &mut Library, parent: Option<&str>, name: &str) -> Result<String, String> {
+    let name = category_name(name)?;
+    let path = match parent {
+        Some(p) if p.contains('/') => return Err("Subcategories can't have their own subcategories.".into()),
+        Some(p) if !lib.categories.iter().any(|c| c == p) => return Err(format!("The category \"{p}\" no longer exists.")),
+        Some(p) => format!("{p}/{name}"),
+        None => name.to_string(),
+    };
+    if lib.categories.iter().any(|c| c.to_lowercase() == path.to_lowercase()) {
+        return Err(format!("There's already a category called \"{name}\" there."));
+    }
+    lib.categories.push(path.clone());
+    stamp_category(lib, false, &path);
+    assign_label_colors(lib);
+    Ok(path)
+}
+
+/// Delete a category and its subcategories. Its recipes stay; they just lose the category. Returns how many recipes
+/// had it (the trash included).
+pub fn delete_category(lib: &mut Library, path: &str) -> Result<usize, String> {
+    if !lib.categories.iter().any(|c| c == path) {
+        return Err(format!("The category \"{path}\" no longer exists."));
+    }
+    let gone: Vec<String> = lib.categories.iter().filter(|c| in_path(c, path)).cloned().collect();
+    lib.categories.retain(|c| !in_path(c, path));
+    for c in &gone {
+        stamp_category(lib, true, c);
+    }
+    let now = now_secs();
+    let mut touched = 0;
+    for r in &mut lib.recipes {
+        let before = r.categories.len();
+        r.categories.retain(|c| !in_path(c, path));
+        if r.categories.len() != before {
+            r.modified = now; // so a sync carries the change with the recipe
+            touched += 1;
+        }
+    }
+    Ok(touched)
+}
+
+/// Rename a category in place (its subcategories and recipes follow, and a top-level one keeps its colour). Returns
+/// the new path.
+pub fn rename_category(lib: &mut Library, path: &str, name: &str) -> Result<String, String> {
+    let name = category_name(name)?;
+    if !lib.categories.iter().any(|c| c == path) {
+        return Err(format!("The category \"{path}\" no longer exists."));
+    }
+    let new = match path.rsplit_once('/') {
+        Some((parent, _)) => format!("{parent}/{name}"),
+        None => name.to_string(),
+    };
+    if new == path {
+        return Ok(new);
+    }
+    if lib.categories.iter().any(|c| c != path && c.to_lowercase() == new.to_lowercase()) {
+        return Err(format!("There's already a category called \"{name}\" there."));
+    }
+    let moved = |c: &str| if in_path(c, path) { Some(format!("{new}{}", &c[path.len()..])) } else { None };
+    let pairs: Vec<(String, String)> = lib.categories.iter().filter_map(|c| moved(c).map(|n| (c.clone(), n))).collect();
+    for c in &mut lib.categories {
+        if let Some(n) = moved(c) {
+            *c = n;
+        }
+    }
+    // only the case changed: the same category, nothing to mark
+    if new.to_lowercase() != path.to_lowercase() {
+        for (old, n) in &pairs {
+            stamp_category(lib, true, old);
+            stamp_category(lib, false, n);
+        }
+    }
+    let now = now_secs();
+    for r in &mut lib.recipes {
+        let mut changed = false;
+        for c in &mut r.categories {
+            if let Some(n) = moved(c) {
+                *c = n;
+                changed = true;
+            }
+        }
+        if changed {
+            r.modified = now;
+        }
+    }
+    if !path.contains('/') {
+        let (from, to) = (top_of(path), top_of(&new));
+        if !lib.label_colors.iter().any(|(c, _)| *c == to) {
+            if let Some(e) = lib.label_colors.iter_mut().find(|(c, _)| *c == from) {
+                e.0 = to;
+            }
+        }
+    }
+    assign_label_colors(lib);
+    Ok(new)
+}
+
 /// Give every top-level category without a colour the least-used one. Returns true if any changed.
 pub fn assign_label_colors(lib: &mut Library) -> bool {
     let mut changed = false;
@@ -891,9 +1052,89 @@ pub fn recipe_label(colors: &[(String, u8)], categories: &[String]) -> (String, 
     }
 }
 
+pub fn pantry_key(p: &PantryItem) -> String {
+    format!("pantry:{}", p.name.to_lowercase())
+}
+pub fn list_key(g: &GroceryList) -> String {
+    format!("list:{}", g.name)
+}
+pub fn meal_key(m: &Meal) -> String {
+    format!("meal:{}:{}:{}", m.day, m.kind as u8, m.name)
+}
+pub fn menu_key(m: &Menu) -> String {
+    format!("menu:{}", m.name)
+}
+pub fn food_key(f: &MyFood) -> String {
+    format!("food:{}", f.name.to_lowercase())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_category_is_renamed_or_deleted_with_its_subcategories_and_recipes() {
+        let mut lib = Library::default();
+        for c in ["Desserts", "Desserts/Cakes", "Soups"] {
+            lib.categories.push(c.into());
+        }
+        assign_label_colors(&mut lib);
+        let colour = label_index(&lib.label_colors, "Desserts");
+        let id = lib.add_recipe(Recipe { name: "Torte".into(), categories: vec!["Desserts/Cakes".into(), "Soups".into()], ..Default::default() });
+        lib.recipe_mut(id).unwrap().modified = 0;
+        assert_eq!(rename_category(&mut lib, "Desserts", "Sweets").unwrap(), "Sweets");
+        assert_eq!(lib.categories, ["Sweets", "Sweets/Cakes", "Soups"]);
+        assert_eq!(lib.recipe(id).unwrap().categories, ["Sweets/Cakes", "Soups"]);
+        assert!(lib.recipe(id).unwrap().modified > 0, "bumped so a sync carries it");
+        assert_eq!(label_index(&lib.label_colors, "Sweets"), colour, "keeps its colour");
+        assert!(rename_category(&mut lib, "Sweets", "soups").is_err(), "no clash, case ignored");
+        assert_eq!(rename_category(&mut lib, "Sweets", "sweets").unwrap(), "sweets", "a case-only rename is fine");
+        assert_eq!(rename_category(&mut lib, "sweets/Cakes", "Tortes").unwrap(), "sweets/Tortes");
+        assert_eq!(delete_category(&mut lib, "sweets").unwrap(), 1);
+        assert_eq!(lib.categories, ["Soups"]);
+        assert_eq!(lib.recipe(id).unwrap().categories, ["Soups"], "the recipe stays, without the category");
+        assert!(category_deleted(&lib.tombstones, "Sweets/Tortes") && category_deleted(&lib.tombstones, "DESSERTS"));
+        assert!(delete_category(&mut lib, "Nope").is_err());
+    }
+
+    #[test]
+    fn a_deleted_category_stays_deleted_through_sync_until_added_again() {
+        let mut a = Library::default();
+        a.categories = vec!["Dinners".into(), "Cuisines".into(), "Cuisines/Thai".into()];
+        let b = a.clone(); // an older device: still has them, no tombstones
+        delete_category(&mut a, "Dinners").unwrap();
+        delete_category(&mut a, "Cuisines/Thai").unwrap();
+        crate::storage::merge_libraries(&mut a, &b);
+        assert_eq!(a.categories, ["Cuisines"], "the other side's copy doesn't bring them back");
+        a.ensure_cuisines();
+        assert!(!a.categories.contains(&"Cuisines/Thai".to_string()), "nor does the Cuisines check");
+        // the other device takes the deletions, then adds Dinners again (within the same second)
+        let mut b = b;
+        crate::storage::merge_libraries(&mut b, &a);
+        assert!(!b.categories.contains(&"Dinners".to_string()));
+        add_category(&mut b, None, "Dinners").unwrap();
+        crate::storage::merge_libraries(&mut a, &b);
+        assert!(a.categories.contains(&"Dinners".to_string()), "a later add wins");
+        // and deleting it again right away wins over that add
+        delete_category(&mut a, "Dinners").unwrap();
+        crate::storage::merge_libraries(&mut b, &a);
+        assert!(!b.categories.contains(&"Dinners".to_string()));
+    }
+
+    #[test]
+    fn a_category_is_added_at_the_top_or_under_a_top_level_one() {
+        let mut lib = Library::default();
+        assert_eq!(add_category(&mut lib, None, "  Desserts ").unwrap(), "Desserts");
+        assert!(label_index(&lib.label_colors, "Desserts").is_some(), "a new top level gets a colour");
+        assert_eq!(add_category(&mut lib, Some("Desserts"), "Cakes").unwrap(), "Desserts/Cakes");
+        assert!(add_category(&mut lib, None, "desserts").is_err(), "same name in another case");
+        assert!(add_category(&mut lib, Some("Desserts"), "cakes").is_err());
+        assert!(add_category(&mut lib, Some("Desserts/Cakes"), "Sponge").is_err(), "no third level");
+        assert!(add_category(&mut lib, Some("Gone"), "X").is_err());
+        assert!(add_category(&mut lib, None, " ").is_err());
+        assert!(add_category(&mut lib, None, "A/B").is_err());
+        assert_eq!(lib.categories, ["Desserts", "Desserts/Cakes"]);
+    }
 
     #[test]
     fn nutrients_unknown_is_omitted_and_sums_stay_unknown() {

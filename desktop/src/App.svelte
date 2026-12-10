@@ -3,6 +3,7 @@
   import { fly } from 'svelte/transition';
   import { prefersReducedMotion } from 'svelte/motion';
   import Sidebar from './lib/Sidebar.svelte';
+  import BottomNav from './lib/BottomNav.svelte';
   import RecipeList from './lib/RecipeList.svelte';
   import RecipeDetail from './lib/RecipeDetail.svelte';
   import RecipeEditor from './lib/RecipeEditor.svelte';
@@ -32,6 +33,7 @@
   import BackupBanner from './lib/BackupBanner.svelte';
   import { update, checkForUpdate, holdsUnsaved } from './lib/updates.svelte';
   import * as api from './lib/api';
+  import { copyRich, recipeText } from './lib/copy';
   import type { Card, Detail, Draft, Overview, Review, Section } from './lib/api';
 
   // Per-viewer conveniences only; the library itself lives in Rust.
@@ -41,7 +43,7 @@
   let ov: Overview | null = $state(null);
   let section: Section = $state('home');
   /** which Settings tab opens (another page can ask for one) */
-  let settingsTab: 'sync' | 'backup' | 'history' | 'trackers' | 'online' | 'claude' | 'appearance' | 'about' = $state(api.isWeb ? 'backup' : 'sync');
+  let settingsTab: 'sync' | 'backup' | 'history' | 'trackers' | 'online' | 'agent' | 'appearance' | 'about' = $state(api.noDesktop ? 'backup' : 'sync');
   let backupBanner: { refreshStatus: () => Promise<void> } | undefined = $state();
   let view = $state('all');
   let search = $state('');
@@ -54,6 +56,7 @@
   let heroId: number | null = $state(null);
   let editing: { id: number; draft: Draft } | null = $state(null);
   let cooking: Detail | null = $state(null);
+  let navOpen = $state(false); // the sidebar drawer, at phone width
   let toast = $state('');
   let toastOk = $state(false);
   let toastAction: { label: string; run: () => void } | null = $state(null);
@@ -199,6 +202,17 @@
     await refresh();
   }
 
+  /** A recipe as formatted text, at its saved servings and units (the open recipe's own Copy button copies it as shown). */
+  async function copyRecipe(id: number) {
+    try {
+      const t = recipeText(await api.recipe(id, 1, 'original'));
+      await copyRich(t.plain, t.html);
+      note('Copied the recipe');
+    } catch (e) {
+      fail(`Couldn't copy the recipe: ${String(e)}`);
+    }
+  }
+
   /** The right-click menu for a recipe (the classic app's, in its order). */
   function recipeMenu(c: Card, x: number, y: number) {
     const items: MenuItem[] = c.in_trash
@@ -211,6 +225,7 @@
           ...(open?.card.id === c.id ? [] : [{ label: 'Open', run: () => openById(c.id) }]),
           { label: 'Edit', icon: 'pencil', run: () => startEdit(c.id) },
           'sep',
+          { label: 'Copy Recipe', icon: 'copy', run: () => copyRecipe(c.id) },
           { label: 'Duplicate', icon: 'copy', run: () => act(api.duplicate(c.id), `Made a copy of “${c.name}”`) },
           'sep',
           { label: 'Add to Grocery List…', icon: 'cart', run: () => (groceryFor = { id: c.id, name: c.name }) },
@@ -286,7 +301,7 @@
     }
   }
   $effect(() => {
-    if (api.isWeb) return;
+    if (api.noDesktop) return;
     const t = window.setInterval(pollInbox, 3000);
     return () => clearInterval(t);
   });
@@ -307,7 +322,7 @@
     }
   }
   $effect(() => {
-    if (api.isWeb) return;
+    if (api.noDesktop) return;
     autoSync();
     const t = window.setInterval(autoSync, 5 * 60_000);
     return () => clearInterval(t);
@@ -315,7 +330,7 @@
 
   // A quiet update check 5 s after launch; a failure shows nothing and the next launch tries again.
   $effect(() => {
-    if (api.isWeb) return;
+    if (api.noDesktop) return;
     const t = setTimeout(() => checkForUpdate(false), 5000);
     return () => clearTimeout(t);
   });
@@ -325,7 +340,7 @@
   holdsUnsaved(targetsDirty);
   // Rust enforces it where the install runs; this also runs on mount, so a reload clears a stale value.
   $effect(() => {
-    if (api.isWeb) return;
+    if (api.noDesktop) return;
     api.setUnsaved(update.unsaved).catch((e) => fail(String(e)));
   });
 
@@ -401,7 +416,40 @@
     heroId = null;
   }
 
+  // Phone: Android's back gesture is one step back in the page history. A layer on top (the menu drawer, an open
+  // recipe, Cook mode, the editor) takes one history entry, so back closes it instead of leaving the app.
+  let pushed = $state(false);
+  $effect(() => {
+    const layered = navOpen || open !== null || editing !== null || cooking !== null;
+    if (!matchMedia('(max-width: 720px)').matches) return;
+    if (layered && !pushed) {
+      history.pushState({ layer: 1 }, '');
+      pushed = true;
+    } else if (!layered && pushed) {
+      pushed = false;
+      if (history.state?.layer) history.back();
+    }
+  });
+  // Phone: the on-screen keyboard takes half the screen, so the tab bar steps aside while a field has focus.
+  $effect(() => {
+    const field = (e: Event) => e.target instanceof HTMLElement && e.target.matches('input:not([type=checkbox],[type=radio],[type=range]), textarea');
+    const on = (e: Event) => { if (field(e)) document.documentElement.classList.add('typing'); };
+    const off = () => document.documentElement.classList.remove('typing');
+    document.addEventListener('focusin', on);
+    document.addEventListener('focusout', off);
+    return () => { document.removeEventListener('focusin', on); document.removeEventListener('focusout', off); };
+  });
+  function popped() {
+    if (!pushed) return;
+    pushed = false;
+    if (navOpen) navOpen = false;
+    else if (cooking) cooking = null;
+    else if (editing) window.dispatchEvent(new Event('tiffinback')); // the editor asks before discarding
+    else if (open) back(false);
+  }
+
   function keys(e: KeyboardEvent) {
+    if (e.key === 'Escape' && navOpen) { navOpen = false; return; }
     if (editing || cooking || review || menu || section !== 'recipes') return; // those pages handle their own keys
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'n' && section === 'recipes') {
       e.preventDefault();
@@ -424,7 +472,7 @@
   setTimeout(() => (entering = false), 900);
 </script>
 
-<svelte:window onkeydown={keys} onmouseup={(e) => { if (e.button === 3 && !editing && !cooking) back(); }} />
+<svelte:window onpopstate={popped} onkeydown={keys} onmouseup={(e) => { if (e.button === 3 && !editing && !cooking) back(); }} />
 
 <div class="app">
   <Sidebar
@@ -432,11 +480,37 @@
     {section}
     {view}
     waiting={queue.length + (review ? 1 : 0)}
-    onsection={(s) => { if (!busyEditing()) { parkReview(); planFor = null; section = s; scroller.scrollTop = 0; } }}
-    onview={chooseView}
-    onpinned={openById}
+    drawer={navOpen}
+    onsection={(s) => { if (!busyEditing()) { parkReview(); planFor = null; section = s; scroller.scrollTop = 0; navOpen = false; } }}
+    onview={(v) => { navOpen = false; chooseView(v); }}
+    onpinned={(id) => { navOpen = false; openById(id); }}
     onorder={async (order) => { try { await api.setSidebarOrder(order); ov = await api.overview(); } catch (e) { fail(String(e)); } }}
     onlaunch={async (tab) => { try { await api.setLaunchPage(tab); ov = await api.overview(); note(`Tiffin will open on ${api.tabNames[tab]}.`); } catch (e) { fail(String(e)); } }}
+    onpinnedmenu={async (id, x, y) => { try { recipeMenu((await api.recipe(id, 1, 'original')).card, x, y); } catch (e) { fail(String(e)); } }}
+    onnewrecipe={() => { if (busyEditing()) return; parkReview(); navOpen = false; section = 'recipes'; startEdit(0); }}
+    onaddcategory={async (parent, name) => { try { await api.addCategory(parent, name); ov = await api.overview(); return null; } catch (e) { return String(e); } }}
+    onrenamecategory={async (path, name) => {
+      try {
+        const p = await api.renameCategory(path, name);
+        if (view === 'cat:' + path || view.startsWith('cat:' + path + '/')) view = 'cat:' + p + view.slice(4 + path.length);
+        ov = await api.overview();
+        await load();
+        return { path: p };
+      } catch (e) {
+        return { error: String(e) };
+      }
+    }}
+    ondeletecategory={async (path) => {
+      try {
+        await api.deleteCategory(path);
+        if (view === 'cat:' + path || view.startsWith('cat:' + path + '/')) view = 'all';
+        ov = await api.overview();
+        await load();
+        note('Category deleted. Its recipes are still in your library.');
+      } catch (e) {
+        fail(String(e));
+      }
+    }}
   />
 
   <main bind:this={scroller} onscroll={() => (scrolled = scroller.scrollTop > 4)}>
@@ -485,7 +559,7 @@
           {queue}
           onreview={(rv) => queueReview(rv, true)}
           onopen={(i) => { review = queue[i]; queue = queue.filter((_, j) => j !== i); scroller.scrollTop = 0; }}
-          onsetupclaude={() => { settingsTab = 'claude'; section = 'settings'; scroller.scrollTop = 0; }}
+          onsetupagent={() => { settingsTab = 'agent'; section = 'settings'; scroller.scrollTop = 0; }}
           onerror={fail}
           onnote={note}
         />
@@ -559,6 +633,7 @@
               initial={open}
               onchanged={refresh}
               onerror={fail}
+              onnote={(m) => note(m)}
               onedit={() => startEdit(open!.card.id)}
               oncook={(d) => (cooking = d)}
               onmenu={(x, y) => recipeMenu(open!.card, x, y)}
@@ -578,6 +653,9 @@
       </div>
     {/if}
   </main>
+
+  <BottomNav {section} onsection={(s) => { if (!busyEditing()) { parkReview(); planFor = null; section = s; scroller.scrollTop = 0; navOpen = false; } }} onmore={() => (navOpen = true)} />
+  {#if navOpen}<button class="scrim" aria-label="Close menu" onclick={() => (navOpen = false)}></button>{/if}
 </div>
 
 {#if cooking}
@@ -597,7 +675,7 @@
   {@const c = confirmDelete}
   <Dialog title="Delete Forever?" onclose={() => (confirmDelete = null)}>
     <p style="margin:0;color:var(--ink)">Delete {c.what} for good?</p>
-    <p class="fine">{api.isWeb ? '' : 'They’ll be removed from every synced device. '}If you change your mind, Version History in Settings can still roll back.</p>
+    <p class="fine">{api.noDesktop ? '' : 'They’ll be removed from every synced device. '}If you change your mind, Version History in Settings can still roll back.</p>
     {#snippet actions()}
       <button class="btn" onclick={() => (confirmDelete = null)}>Cancel</button>
       <button class="btn danger" onclick={() => deleteForever(c.ids)}>Delete Forever</button>
@@ -667,6 +745,17 @@
   .choices { display: flex; flex-direction: column; gap: 8px; }
   .choices .btn { justify-content: flex-start; width: 100%; height: auto; min-height: 34px; padding-block: 7px; text-align: left; }
   .app { display: flex; height: 100%; }
+  .scrim { display: none; }
+  /* phone: tabs along the bottom, the sidebar is a drawer (see Sidebar.svelte) */
+  @media (max-width: 720px) {
+    .app { flex-direction: column; height: 100dvh; }
+    main { scrollbar-gutter: auto; }
+    .toolbar { padding: calc(8px + env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) 8px max(16px, env(safe-area-inset-left)); min-height: 56px; gap: 10px; }
+    .toast { bottom: calc(72px + env(safe-area-inset-bottom)); }
+    .toolbar { flex-wrap: wrap; row-gap: 4px; }
+    .toolbar .tools { flex-basis: 100%; justify-content: flex-start; }
+    .scrim { display: block; position: fixed; inset: 0; z-index: 25; background: rgba(20, 14, 8, 0.45); }
+  }
   main { flex: 1; min-width: 0; overflow-y: auto; position: relative; scrollbar-gutter: stable; background: var(--page); }
 
   /* the toolbar is a material: content scrolls under it, blurred */

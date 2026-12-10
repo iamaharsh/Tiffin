@@ -10,6 +10,7 @@ import { initPwa, subscribeInstall, triggerInstall, type InstallOutcome } from '
 initPwa();
 
 export const isWeb = true;
+export const isMobile = false;
 export { subscribeInstall, triggerInstall, type InstallOutcome };
 
 export type StorageStatus = { persisted: boolean | null; lastBackupAt: number | null };

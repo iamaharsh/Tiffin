@@ -1,0 +1,7 @@
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <!-- Base application theme. -->
+    <style name="Theme.tiffin" parent="Theme.Material3.DayNight.NoActionBar">
+        <!-- behind the status and gesture bars: the sidebar colour, so the bottom tabs run into the edge -->
+        <item name="android:windowBackground">@color/tiffin_edge</item>
+    </style>
+</resources>

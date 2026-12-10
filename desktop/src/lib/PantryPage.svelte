@@ -5,7 +5,10 @@
   import Segmented from './Segmented.svelte';
   import Menu, { type MenuItem } from './Menu.svelte';
   import Dialog from './Dialog.svelte';
+  import DateField from './DateField.svelte';
   import * as api from './api';
+  import Suggest from './Suggest.svelte';
+  import { copyRich, dayName, listText } from './copy';
   import { holdsUnsaved } from './updates.svelte';
   import type { Pantry, PantryEdit, PantryItem } from './api';
 
@@ -18,8 +21,9 @@
   /** one line per item: dates and tags hidden (remembered on this computer) */
   let compact = $state(remembered('pantry-compact') === '1');
   let quick = $state('');
-  holdsUnsaved(() => quick.trim() !== '');
-  let quickBox: HTMLInputElement;
+  holdsUnsaved(() => quick.trim() !== '' || edit !== null);
+  let quickBox: HTMLInputElement | undefined = $state();
+  let nameBox: HTMLInputElement | undefined = $state();
   let menu: { x: number; y: number; items: MenuItem[] } | null = $state(null);
   let edit: PantryEdit | null = $state(null);
   let choose: { picks: Record<number, boolean>; list: number } | null = $state(null);
@@ -132,6 +136,19 @@
       ],
     };
   }
+  async function copyOut(t: { plain: string; html: string }, what: string) {
+    try {
+      await copyRich(t.plain, t.html);
+      onnote(`Copied ${what}`);
+    } catch (e) {
+      onerror(`Couldn't copy: ${String(e)}`);
+    }
+  }
+  /** the pantry as shown: the same search, sort and groups */
+  function copyPantry() {
+    const line = (i: PantryItem) => [i.quantity, i.name].filter(Boolean).join(' ') + (i.in_stock ? '' : ' (out of stock)') + (i.expires != null ? ` (expires ${dayName(i.expires)})` : '');
+    copyOut(listText('Pantry', groups.map((g) => [g.name, g.items.map(line)]), 'The pantry is empty.'), 'the pantry');
+  }
   function moreMenu(e: MouseEvent) {
     const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
     menu = {
@@ -141,6 +158,8 @@
         { label: 'Add Out of Stock Items to a Grocery List…', icon: 'cart', disabled: !outCount, run: openChooser },
         { label: 'Remove Out of Stock Items', icon: 'jar', disabled: !outCount, run: () => run(api.removeOutOfStock(), 'Nothing is marked out of stock', true) },
         { label: 'Remove Expired Items', icon: 'clock', run: () => run(api.removeExpired(), 'Nothing has expired', true) },
+        'sep',
+        { label: 'Copy Pantry List', icon: 'copy', disabled: !p?.items.length, run: copyPantry },
         'sep',
         { label: 'Clear All Items…', icon: 'trash', danger: true, disabled: !p?.items.length, run: () => (confirmClear = true) },
       ],
@@ -183,6 +202,7 @@
     <input bind:this={quickBox} bind:value={quick} placeholder="Add what you have, like “2 lbs flour”" aria-label="Add a pantry item" autocomplete="off" />
     {#if quick.trim()}<button class="addbtn" transition:fade={{ duration: 120 }}>Add</button>{/if}
   </form>
+  <Suggest input={quickBox} value={quick} onpick={(v) => (quick = v)} />
 
   {#if soon.length && show !== 'out'}
     <section class="soon" transition:slide={{ duration: 200 }} aria-label="Use soon">
@@ -237,18 +257,19 @@
   {@const plus = (n: number) => (e.expires = p!.today + n)}
   <Dialog title="Pantry Item" onclose={() => (edit = null)}>
     <form id="pantry-form" class="form" onsubmit={(ev) => { ev.preventDefault(); saveEdit(e); }}>
-      <label class="label">Name<input bind:value={e.name} autocomplete="off" /></label>
+      <label class="label">Name<input bind:this={nameBox} bind:value={e.name} autocomplete="off" /></label>
+      <Suggest input={nameBox} value={e.name} onpick={(v) => (e.name = v)} />
       <div class="two">
         <label class="label">Amount<input bind:value={e.quantity} placeholder="2 lbs" autocomplete="off" /></label>
         <label class="label">Section<select bind:value={e.aisle}>{#each p.aisles as a}<option value={a}>{a}</option>{/each}</select></label>
       </div>
       <div class="two">
-        <label class="label">Bought
-          <input type="date" value={api.dayToIso(e.bought)} onchange={(ev) => (e.bought = api.isoToDay(ev.currentTarget.value))} />
-        </label>
-        <label class="label">Expires
-          <input type="date" value={api.dayToIso(e.expires)} onchange={(ev) => (e.expires = api.isoToDay(ev.currentTarget.value))} />
-        </label>
+        <div class="label">Bought
+          <DateField label="Bought" value={api.dayToIso(e.bought) || null} onchange={(v) => (e.bought = v ? api.isoToDay(v) : null)} />
+        </div>
+        <div class="label">Expires
+          <DateField label="Expires" value={api.dayToIso(e.expires) || null} onchange={(v) => (e.expires = v ? api.isoToDay(v) : null)} />
+        </div>
       </div>
       <div class="quickdates" aria-label="Expiry shortcuts">
         <span>Expires in</span>
