@@ -6,20 +6,22 @@ definitions decide; when unsure, declare more rather than less (under-declaring 
 
 ## 0. Decide before the first upload: the package name
 
-The Android package name is `fyi.tiffin.desktop` (from `identifier` in `desktop/src-tauri/tauri.conf.json`). Google Play
-never allows changing it after the first upload. To use another name for Android only, override `applicationId` in
-`desktop/src-tauri/gen/android/app/build.gradle.kts` and keep `namespace` (the Kotlin code and the native lookups stay
-put). A new name is a separate app from the debug build already on the phone.
+Decided 2026-12-09: the Play package name is `fyi.tiffin` (`applicationId` in
+`desktop/src-tauri/gen/android/app/build.gradle.kts`; `namespace` stays `fyi.tiffin.desktop`, so the Kotlin code and the
+native lookups stay put). Google Play never allows changing it after the first upload. It is a separate app from the
+debug build already on the phone.
 
 ## 1. Before you press submit (blocking)
 
-- [ ] **Health Connect privacy screen.** Health Connect opens the app with `ACTION_SHOW_PERMISSIONS_RATIONALE` (Android 13
-      and older) or the `VIEW_PERMISSION_USAGE` alias (14 and newer) to show why it reads health data. Google requires that
-      to show the privacy policy; today it only opens the app's home screen. Fix in `MainActivity` first.
+- [x] **Health Connect privacy screen.** Done 2026-12-09: Health Connect's rationale action (Android 13 and older) and
+      the `VIEW_PERMISSION_USAGE` alias (14 and newer) open `PrivacyActivity`, which opens `https://tiffin.fyi/privacy/`
+      and closes without starting the app. Checked in a release build on the emulator.
 - [ ] **Privacy page live.** The Android section of `desktop/src/web/privacy.html` reaches `https://tiffin.fyi/privacy/`
       only with the next web release (owner's go-ahead). The policy link must work when Google reviews.
-- [ ] **Release build tested on the emulator** (not the phone: a differently signed build can't install over the debug
-      app without deleting its data): label photo reads, the Diary's steps line works. Release builds shrink code; the
+- [ ] **Release build tested on the emulator** (partly done 2026-12-09: signed by the release config, package
+      `fyi.tiffin`, bridge methods kept after shrinking, app starts; still to check: a label photo reads and the Diary's
+      steps line works). Test on the emulator, not the phone: a differently signed build can't install over the debug
+      app without deleting its data. Release builds shrink code; the
       keep rule in `gen/android/app/proguard-rules.pro` protects the label and Health Connect bridges.
 - [ ] **Closed testing.** Google has required new personal accounts to run a closed test with a group of testers for a
       period before a production release; check the current rule when signing up.
