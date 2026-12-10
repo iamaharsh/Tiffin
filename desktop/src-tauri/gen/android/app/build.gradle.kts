@@ -38,7 +38,9 @@ android {
     }
     defaultConfig {
         manifestPlaceholders["usesCleartextTraffic"] = "false"
-        applicationId = "fyi.tiffin.desktop"
+        // the Play package name, fixed for good once uploaded (owner's choice 2026-12-09); `namespace` stays, so the
+        // Kotlin package and the native code that looks it up don't move
+        applicationId = "fyi.tiffin"
         minSdk = 24
         targetSdk = 37
         versionCode = tauriProperties.getProperty("tauri.android.versionCode", "1").toInt()
