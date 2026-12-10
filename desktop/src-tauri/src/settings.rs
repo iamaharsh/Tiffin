@@ -220,10 +220,8 @@ pub(crate) async fn label_photo_careful(state: tauri::State<'_, Shared>, request
 
 /// Raw photo bytes from a request → temp file → `read` on a worker thread → the label numbers.
 async fn read_photo(request: &tauri::ipc::Request<'_>, read: impl FnOnce(&Path) -> Result<labels::LabelGuess, String> + Send + 'static) -> Result<Guess, String> {
-    let tauri::ipc::InvokeBody::Raw(bytes) = request.body() else {
-        return Err("No picture was sent.".into());
-    };
-    let name: String = request.headers().get("name").and_then(|v| v.to_str().ok()).unwrap_or("label").chars().filter(|c| c.is_alphanumeric() || " .-_".contains(*c)).take(60).collect();
+    let bytes = crate::picture(request.body())?;
+    let name: String = crate::picture_header(request, "name").unwrap_or("label").chars().filter(|c| c.is_alphanumeric() || " .-_".contains(*c)).take(60).collect();
     let tmp = std::env::temp_dir().join(format!("recipebox-label-in-{}", std::process::id()));
     std::fs::write(&tmp, bytes).map_err(|e| e.to_string())?;
     let res = tauri::async_runtime::spawn_blocking({

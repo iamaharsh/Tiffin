@@ -4647,6 +4647,7 @@ dependencies = [
 name = "tiffin"
 version = "0.5.7"
 dependencies = [
+ "base64 0.22.1",
  "recipe_box",
  "serde",
  "serde_json",

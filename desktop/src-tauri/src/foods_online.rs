@@ -41,9 +41,7 @@ pub(crate) async fn off_search(state: tauri::State<'_, Shared>, off: tauri::Stat
 /// A photo of a product's barcode (raw bytes) → the code printed on it, or `None` when none can be read. Offline.
 #[tauri::command]
 pub(crate) async fn barcode_photo(request: tauri::ipc::Request<'_>) -> Result<Option<String>, String> {
-    let tauri::ipc::InvokeBody::Raw(bytes) = request.body() else {
-        return Err("No picture was sent.".into());
-    };
+    let bytes = crate::picture(request.body())?;
     // one file per call, so two scans at once can't read each other's picture
     let stamp = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_nanos()).unwrap_or(0);
     let tmp = std::env::temp_dir().join(format!("recipebox-barcode-in-{}-{stamp}", std::process::id()));

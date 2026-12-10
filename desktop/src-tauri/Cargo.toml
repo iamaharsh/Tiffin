@@ -21,6 +21,8 @@ recipe_box = { path = "../../app", default-features = false }
 tiffin-commands = { path = "../commands", features = ["tauri"] }
 # tauri::generate_context! emits serde_json for the plugins config (updater); tests also use it
 serde_json = "1"
+# pictures from the Android app arrive as base64 (Tauri can't read a request body there); already in the build via recipe_box
+base64 = "0.22"
 
 [profile.dev.package."*"]
 opt-level = 2

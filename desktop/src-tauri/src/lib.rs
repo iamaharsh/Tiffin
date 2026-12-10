@@ -26,11 +26,32 @@ pub(crate) use tiffin_commands::mutate_journal;
 /// header names the file. Returns the new file name in the photos folder.
 #[tauri::command]
 async fn add_photo(state: tauri::State<'_, Shared>, request: tauri::ipc::Request<'_>) -> Result<String, String> {
-    let tauri::ipc::InvokeBody::Raw(bytes) = request.body() else {
-        return Err("No picture was sent.".into());
-    };
-    let stem = request.headers().get("stem").and_then(|v| v.to_str().ok()).unwrap_or("photo");
-    tiffin_commands::recipes::add_photo_bytes(&state, bytes, stem)
+    let bytes = picture(request.body())?;
+    let stem = picture_header(&request, "stem").unwrap_or("photo");
+    tiffin_commands::recipes::add_photo_bytes(&state, &bytes, stem)
+}
+
+/// The picture sent to a command: the raw request body, or on Android, where Tauri can't read a request
+/// body, `{"base64": …}` in JSON (see `invoke` in desktop/src/lib/transport.ts).
+pub(crate) fn picture(body: &tauri::ipc::InvokeBody) -> Result<std::borrow::Cow<'_, [u8]>, String> {
+    use base64::Engine;
+    match body {
+        tauri::ipc::InvokeBody::Raw(bytes) => Ok(std::borrow::Cow::Borrowed(bytes)),
+        tauri::ipc::InvokeBody::Json(v) => v
+            .get("base64")
+            .and_then(|b| b.as_str())
+            .and_then(|b| base64::engine::general_purpose::STANDARD.decode(b).ok())
+            .map(std::borrow::Cow::Owned)
+            .ok_or_else(|| "No picture was sent.".to_string()),
+    }
+}
+
+/// A header sent with a picture; on Android it comes beside the base64 in the JSON.
+pub(crate) fn picture_header<'a>(request: &'a tauri::ipc::Request<'_>, name: &str) -> Option<&'a str> {
+    request.headers().get(name).and_then(|v| v.to_str().ok()).or_else(|| match request.body() {
+        tauri::ipc::InvokeBody::Json(v) => v.get(name).and_then(|x| x.as_str()),
+        tauri::ipc::InvokeBody::Raw(_) => None,
+    })
 }
 
 /// Whether Mica went on behind the window in `setup` (it can't on older Windows).
@@ -289,6 +310,19 @@ mod tests {
     use recipe_box::{nutrition, tracker};
     use tiffin_commands::diary::{log_planned_in, planned_for, Pick};
     use recipe_box::tracker::diary;
+
+    #[test]
+    fn a_picture_arrives_raw_or_as_base64() {
+        use tauri::ipc::InvokeBody;
+        // desktop: the request body itself
+        assert_eq!(picture(&InvokeBody::Raw(vec![1, 2, 3])).unwrap().as_ref(), [1, 2, 3]);
+        // Android: base64 in JSON, the header values beside it
+        assert_eq!(picture(&InvokeBody::Json(serde_json::json!({ "base64": "AQID", "stem": "soup" }))).unwrap().as_ref(), [1, 2, 3]);
+        // no picture, or bad base64, is refused with the same sentence as before
+        for body in [serde_json::json!([1, 2, 3]), serde_json::json!({ "base64": "not base64!" }), serde_json::json!({})] {
+            assert_eq!(picture(&InvokeBody::Json(body)).unwrap_err(), "No picture was sent.");
+        }
+    }
 
     #[test]
     fn load_state_takes_the_turn_until_the_test_ends() {
