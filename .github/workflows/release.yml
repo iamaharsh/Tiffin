@@ -194,7 +194,7 @@ jobs:
           node desktop/tools/direct-feed-urls.mjs feed/latest.json feed/release.json "$GITHUB_REPOSITORY" "$TAG"
           gh release upload "$TAG" feed/latest.json --repo "$GITHUB_REPOSITORY" --clobber
 
-  # The Play Store bundle (.planning/PLAY-STORE.md), signed with the upload key and attached to the release the job above made.
+  # The Play Store bundle (.planning/PLAY-STORE.md) and an installable APK, signed with the upload key and attached to the release the job above made.
   # Runs after it, so the version check and test gate already passed; a failure here never holds back the desktop release.
   android:
     needs: release
@@ -265,18 +265,23 @@ jobs:
         run: npm ci
         working-directory: desktop
 
-      - name: Build the signed Play bundle
+      # The .aab is for Play; the .apk installs directly (sideloading). Both are signed with the upload key, so a sideloaded
+      # copy can't update a Play-installed one (Play re-signs with its own key), or the other way round.
+      - name: Build the signed Play bundle and APK
         if: steps.keys.outputs.ready == 'true'
-        run: npx tauri android build --aab --target aarch64
+        run: npx tauri android build --aab --apk --target aarch64
         working-directory: desktop
 
-      - name: Attach the bundle to the release
+      - name: Attach the bundle and APK to the release
         if: steps.keys.outputs.ready == 'true'
         shell: bash
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAG: ${{ github.ref_name }}
         run: |
-          out="$RUNNER_TEMP/Tiffin_${TAG#v}_android.aab"
-          cp desktop/src-tauri/gen/android/app/build/outputs/bundle/universalRelease/app-universal-release.aab "$out"
-          gh release upload "$TAG" "$out" --repo "$GITHUB_REPOSITORY" --clobber
+          outputs=desktop/src-tauri/gen/android/app/build/outputs
+          aab="$RUNNER_TEMP/Tiffin_${TAG#v}_android.aab"
+          apk="$RUNNER_TEMP/Tiffin_${TAG#v}_android.apk"
+          cp "$outputs/bundle/universalRelease/app-universal-release.aab" "$aab"
+          cp "$outputs/apk/universal/release/app-universal-release.apk" "$apk"
+          gh release upload "$TAG" "$aab" "$apk" --repo "$GITHUB_REPOSITORY" --clobber
