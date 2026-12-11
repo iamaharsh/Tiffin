@@ -1,6 +1,6 @@
 [package]
 name = "tiffin"
-version = "0.5.9"
+version = "0.5.10"
 description = "Tiffin: the desktop app (Tauri)"
 edition = "2021"
 
