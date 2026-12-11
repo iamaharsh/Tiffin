@@ -238,12 +238,12 @@ jobs:
         with:
           workspaces: desktop/src-tauri -> target
 
-      # The runner image ships the SDK, an NDK and JDK 21 (AGP 9 needs 17+); only the compileSdk platform may be missing.
+      # The runner image ships the SDK, an NDK and JDK 21 (AGP 9 needs 17+); only the compileSdk platform may be missing (Android 37 is named with its minor version, 37.0).
       - name: Android SDK, NDK and JDK
         if: steps.keys.outputs.ready == 'true'
         shell: bash
         run: |
-          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "platforms;android-37" > /dev/null
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "platforms;android-37.0" > /dev/null
           echo "NDK_HOME=$ANDROID_NDK_LATEST_HOME" >> "$GITHUB_ENV"
           echo "JAVA_HOME=$JAVA_HOME_21_X64" >> "$GITHUB_ENV"
 
