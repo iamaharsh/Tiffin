@@ -192,3 +192,90 @@ jobs:
           gh api "repos/$GITHUB_REPOSITORY/releases/tags/$TAG" > feed/release.json
           node desktop/tools/direct-feed-urls.mjs feed/latest.json feed/release.json "$GITHUB_REPOSITORY" "$TAG"
           gh release upload "$TAG" feed/latest.json --repo "$GITHUB_REPOSITORY" --clobber
+
+  # The Play Store bundle (.planning/PLAY-STORE.md), signed with the upload key and attached to the release the job above made.
+  # Runs after it, so the version check and test gate already passed; a failure here never holds back the desktop release.
+  android:
+    needs: release
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Check Android signing secrets
+        id: keys
+        shell: bash
+        env:
+          KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          if [ -n "$KEYSTORE" ] && [ -n "$PASSWORD" ]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          elif [ -n "$KEYSTORE" ] || [ -n "$PASSWORD" ]; then
+            echo "::error::Both ANDROID_KEYSTORE_BASE64 and ANDROID_KEYSTORE_PASSWORD must be set to sign the Android bundle."
+            exit 1
+          else
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "Android signing secrets not configured; skipping the Play bundle."
+          fi
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        if: steps.keys.outputs.ready == 'true'
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        if: steps.keys.outputs.ready == 'true'
+        with:
+          node-version: lts/*
+          cache: npm
+          cache-dependency-path: desktop/package-lock.json
+
+      - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
+        if: steps.keys.outputs.ready == 'true'
+        with:
+          targets: aarch64-linux-android
+
+      - uses: swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
+        if: steps.keys.outputs.ready == 'true'
+        with:
+          workspaces: desktop/src-tauri -> target
+
+      # The runner image ships the SDK, an NDK and JDK 21 (AGP 9 needs 17+); only the compileSdk platform may be missing.
+      - name: Android SDK, NDK and JDK
+        if: steps.keys.outputs.ready == 'true'
+        shell: bash
+        run: |
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "platforms;android-37" > /dev/null
+          echo "NDK_HOME=$ANDROID_NDK_LATEST_HOME" >> "$GITHUB_ENV"
+          echo "JAVA_HOME=$JAVA_HOME_21_X64" >> "$GITHUB_ENV"
+
+      # The same git-ignored keystore.properties build.gradle.kts reads on the owner's PC, written for this run only.
+      - name: Upload key for this run
+        if: steps.keys.outputs.ready == 'true'
+        shell: bash
+        env:
+          KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          echo "$KEYSTORE" | base64 -d > "$RUNNER_TEMP/tiffin-upload.jks"
+          printf 'storeFile=%s\nkeyAlias=upload\npassword=%s\n' "$RUNNER_TEMP/tiffin-upload.jks" "$PASSWORD" \
+            > desktop/src-tauri/gen/android/keystore.properties
+
+      - name: Install front end packages
+        if: steps.keys.outputs.ready == 'true'
+        run: npm ci
+        working-directory: desktop
+
+      - name: Build the signed Play bundle
+        if: steps.keys.outputs.ready == 'true'
+        run: npx tauri android build --aab --target aarch64
+        working-directory: desktop
+
+      - name: Attach the bundle to the release
+        if: steps.keys.outputs.ready == 'true'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          out="$RUNNER_TEMP/Tiffin_${TAG#v}_android.aab"
+          cp desktop/src-tauri/gen/android/app/build/outputs/bundle/universalRelease/app-universal-release.aab "$out"
+          gh release upload "$TAG" "$out" --repo "$GITHUB_REPOSITORY" --clobber
