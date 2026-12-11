@@ -256,7 +256,7 @@ jobs:
           PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
         run: |
           echo "$KEYSTORE" | base64 -d > "$RUNNER_TEMP/tiffin-upload.jks"
-          printf 'storeFile=%s\nkeyAlias=upload\npassword=%s\n' "$RUNNER_TEMP/tiffin-upload.jks" "$PASSWORD" \
+          printf 'storeFile=%s\nkeyAlias=tiffin\npassword=%s\n' "$RUNNER_TEMP/tiffin-upload.jks" "$PASSWORD" \
             > desktop/src-tauri/gen/android/keystore.properties
 
       - name: Install front end packages

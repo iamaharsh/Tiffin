@@ -42,10 +42,15 @@ debug build already on the phone.
    App Signing (the default) Google keeps the key that signs the app for users; a lost upload key can be reset through
    Play support.
 
-4. For the release workflow's `android` job, add two repository secrets (Settings > Secrets and variables > Actions):
-   `ANDROID_KEYSTORE_BASE64` = the `.jks` as base64 (PowerShell:
-   `[Convert]::ToBase64String([IO.File]::ReadAllBytes("$env:USERPROFILE\.android-keys\tiffin-upload.jks")) | Set-Clipboard`)
-   and `ANDROID_KEYSTORE_PASSWORD` = the password. Without both, the job skips the bundle.
+   The key actually made (2026-12-10): `C:\Users\Harsh\Documents\Tiffin Signing Key\tiffin-release.jks`, alias
+   `tiffin` (the release workflow writes that alias). The steps above show the generic names.
+
+4. For the release workflow's `android` job, add two repository secrets: `ANDROID_KEYSTORE_BASE64` (the `.jks` as
+   base64) and `ANDROID_KEYSTORE_PASSWORD`. Without both, the job skips the bundle. From Git Bash, with `gh` logged in:
+   ```
+   base64 -w0 "/c/Users/Harsh/Documents/Tiffin Signing Key/tiffin-release.jks" | gh secret set ANDROID_KEYSTORE_BASE64 --repo iamaharsh/Tiffin
+   grep '^password=' desktop/src-tauri/gen/android/keystore.properties | cut -d= -f2- | tr -d '\r\n' | gh secret set ANDROID_KEYSTORE_PASSWORD --repo iamaharsh/Tiffin
+   ```
 
 Without `keystore.properties` a release build is unsigned and debug builds are unaffected (`build.gradle.kts`).
 
