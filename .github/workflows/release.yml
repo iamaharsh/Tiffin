@@ -155,7 +155,8 @@ jobs:
           cd "$RUNNER_TEMP"
           curl -sSfL -o wasmtime.zip https://github.com/bytecodealliance/wasmtime/releases/download/v51.0.0/wasmtime-v51.0.0-x86_64-windows.zip
           echo "d2f5853a1cded9b1256b45cd57686b6855e69049ef07fd4ad78feb78dfa3aada  wasmtime.zip" | sha256sum -c -
-          unzip -q wasmtime.zip
+          # Windows' own tar reads zip files; the runner image dropped unzip from Git Bash (v0.5.10 run).
+          /c/Windows/System32/tar.exe -xf wasmtime.zip
           mkdir -p wasi-tmp
           export CARGO_TARGET_WASM32_WASIP1_RUNNER="$(pwd -W)/wasmtime-v51.0.0-x86_64-windows/wasmtime.exe run --dir=$(pwd -W)/wasi-tmp::/tmp"
           cd "$GITHUB_WORKSPACE"
