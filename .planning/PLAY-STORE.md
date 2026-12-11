@@ -42,6 +42,11 @@ debug build already on the phone.
    App Signing (the default) Google keeps the key that signs the app for users; a lost upload key can be reset through
    Play support.
 
+4. For the release workflow's `android` job, add two repository secrets (Settings > Secrets and variables > Actions):
+   `ANDROID_KEYSTORE_BASE64` = the `.jks` as base64 (PowerShell:
+   `[Convert]::ToBase64String([IO.File]::ReadAllBytes("$env:USERPROFILE\.android-keys\tiffin-upload.jks")) | Set-Clipboard`)
+   and `ANDROID_KEYSTORE_PASSWORD` = the password. Without both, the job skips the bundle.
+
 Without `keystore.properties` a release build is unsigned and debug builds are unaffected (`build.gradle.kts`).
 
 ## 3. Build the bundle
