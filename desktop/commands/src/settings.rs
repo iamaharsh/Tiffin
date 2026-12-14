@@ -85,6 +85,9 @@ pub fn delete_health_data_in(state: &Shared) -> Result<String, String> {
     let out = journal::delete_all(&dir, &storage::backup_dirs(&st.store.dir, &sync_dirs(&st.lib)));
     // a fresh journal either way: it reads what is left on disk and drops the undo
     st.journal = journal::Journal::open(dir);
+    if out.is_ok() {
+        crate::sync::note_wipe(&st.store.dir)?;
+    }
     out
 }
 

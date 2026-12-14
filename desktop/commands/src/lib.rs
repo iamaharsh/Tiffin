@@ -16,6 +16,7 @@ pub mod pantry;
 pub mod recipes;
 pub mod reports;
 pub mod settings;
+pub mod sync;
 
 use recipe_box::model::{self, GroceryList, Library, MealType, PantryItem};
 use recipe_box::{nutrition, storage, tracker};
@@ -357,6 +358,16 @@ commands! {
         settings::save_my_food(food: model::MyFood) -> ();
         settings::delete_my_food(id: u64) -> ();
         settings::merge_duplicates() -> String;
+        sync::sync_status() -> Option<sync::Status>;
+        sync::sync_join(email: String, token: String, keys: String, recovery: String) -> ();
+        sync::sync_recovery_key() -> String;
+        sync::sync_forget() -> ();
+        sync::sync_wanted(list: Vec<recipe_box::sync::Rev>) -> Vec<String>;
+        sync::sync_take(id: String, rev: u64, bytes: String) -> Option<String>;
+        sync::sync_plan(list: Vec<recipe_box::sync::Rev>) -> recipe_box::sync::Plan;
+        sync::sync_seal(id: String) -> sync::Sealed;
+        sync::sync_sent(id: String, rev: u64, seen: recipe_box::sync::Seen) -> ();
+        sync::sync_deleted(id: String) -> ();
     }
     off {
         foods::off_open(code: String) -> ();
@@ -374,6 +385,7 @@ commands! {
         foods::upc_a_of(code: String) -> Option<String>;
         goals::rebalance_macros(spec: recipe_box::tracker::goals::MacroSpec, order: Vec<usize>, kcal: i32, basis_kg: Option<f64>, unit: recipe_box::tracker::goals::MassUnit) -> recipe_box::tracker::goals::Rebalanced;
         importing::check_lines(ing: Vec<String>, steps: Vec<String>) -> importing::Checks;
+        sync::sync_new_keys() -> sync::NewKeys;
     }
 }
 

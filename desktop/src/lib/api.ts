@@ -168,6 +168,24 @@ export const syncNow = () => invoke<string>('sync_now');
 /** Returns null when sync isn't set up or the library can't be changed. */
 export const autoSync = () => invoke<string | null>('auto_sync');
 export const backupNow = () => invoke<string>('backup_now');
+
+// ---- sync with a Tiffin account (the steps sync.svelte.ts runs; bytes travel as base64) ----
+export type SyncAccount = { email: string; token: string; last_sync: string | null };
+export type SyncRev = { id: string; rev: number };
+/** handed back unchanged with syncSent */
+export type SyncSeen = Record<string, unknown>;
+export const syncStatus = () => invoke<SyncAccount | null>('sync_status');
+export const syncNewKeys = () => invoke<{ keys: string; recovery: string }>('sync_new_keys');
+export const syncJoin = (email: string, token: string, keys: string, recovery: string) => invoke<void>('sync_join', { email, token, keys, recovery });
+export const syncRecoveryKey = () => invoke<string>('sync_recovery_key');
+export const syncForget = () => invoke<void>('sync_forget');
+export const syncWanted = (list: SyncRev[]) => invoke<string[]>('sync_wanted', { list });
+/** Merges one downloaded item; answers why it was left alone, if it was. */
+export const syncTake = (id: string, rev: number, bytes: string) => invoke<string | null>('sync_take', { id, rev, bytes });
+export const syncPlan = (list: SyncRev[]) => invoke<{ uploads: SyncRev[]; deletions: SyncRev[] }>('sync_plan', { list });
+export const syncSeal = (id: string) => invoke<{ bytes: string; seen: SyncSeen }>('sync_seal', { id });
+export const syncSent = (id: string, rev: number, seen: SyncSeen) => invoke<void>('sync_sent', { id, rev, seen });
+export const syncDeleted = (id: string) => invoke<void>('sync_deleted', { id });
 /** Deletes the journal folder and the diary in every backup; returns the sentence to show. */
 export const deleteHealthData = () => invoke<string>('delete_health_data');
 export const backups = () => invoke<SavedVersion[]>('backups');

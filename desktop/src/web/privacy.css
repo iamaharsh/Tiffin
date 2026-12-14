@@ -208,13 +208,18 @@ code {
   color: var(--ink-2);
 }
 
-ul {
+ul,
+ol {
   margin: 0;
   padding-left: 20px;
   display: flex;
   flex-direction: column;
   gap: 10px;
   color: var(--ink-2);
+}
+
+ol {
+  margin-bottom: 14px;
 }
 
 a {

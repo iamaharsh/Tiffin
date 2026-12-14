@@ -59,7 +59,7 @@
 
 	# Fallback defaults ("?" only sets the header when no route matcher above set it).
 	header {
-		?Content-Security-Policy "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; font-src 'self'; connect-src 'self' https://world.openfoodfacts.org https://{$TIFFIN_HELPER_DOMAIN:helper.tiffin.fyi}; manifest-src 'self'; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; frame-ancestors 'none'; upgrade-insecure-requests"
+		?Content-Security-Policy "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; font-src 'self'; connect-src 'self' https://world.openfoodfacts.org https://sync.tiffin.fyi https://{$TIFFIN_HELPER_DOMAIN:helper.tiffin.fyi}; manifest-src 'self'; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; frame-ancestors 'none'; upgrade-insecure-requests"
 		?Permissions-Policy "camera=(self), screen-wake-lock=(self), microphone=(), geolocation=(), payment=(), usb=()"
 		?Cache-Control "no-cache"
 	}

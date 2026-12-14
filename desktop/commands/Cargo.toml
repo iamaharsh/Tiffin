@@ -9,6 +9,7 @@ publish = false
 # default-features off: the desktop shell turns `native` on through its own dependency on recipe_box
 recipe_box = { path = "../../app", default-features = false }
 serde = { version = "1", features = ["derive"] }
+base64 = "0.22"
 serde_json = "1"
 tauri = { version = "2.12.5", optional = true }
 

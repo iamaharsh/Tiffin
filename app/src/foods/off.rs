@@ -74,7 +74,12 @@ fn search_at(url: &str, text: &str, email: &str) -> OffAnswer {
         Ok(v) => v,
         Err(answer) => return answer,
     };
-    found_or_empty(parse_hits(&v))
+    parse_search(&v)
+}
+
+/// A name search response as an answer.
+pub fn parse_search(v: &Value) -> OffAnswer {
+    found_or_empty(parse_hits(v))
 }
 
 const FIELDS: &str = "code,product_name,brands,serving_size,serving_quantity,nutriments";

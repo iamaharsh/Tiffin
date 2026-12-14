@@ -57,8 +57,8 @@ function checkAppCsp(label, raw, requireUpgrade) {
     `${label}: locks down object/base/form/frame/frame-ancestors to 'none'`,
   );
   const conn = (csp.get('connect-src') ?? '').split(/\s+/).filter(Boolean);
-  check(conn.includes("'self'") && conn.includes('https://world.openfoodfacts.org') && conn.length === 3, `${label}: connect-src allows 'self', Open Food Facts, and one helper origin`);
-  const helperTok = conn.find((t) => t !== "'self'" && t !== 'https://world.openfoodfacts.org') ?? '';
+  check(conn.includes("'self'") && conn.includes('https://world.openfoodfacts.org') && conn.includes('https://sync.tiffin.fyi') && conn.length === 4, `${label}: connect-src allows 'self', Open Food Facts, the sync service, and one helper origin`);
+  const helperTok = conn.find((t) => t !== "'self'" && t !== 'https://world.openfoodfacts.org' && t !== 'https://sync.tiffin.fyi') ?? '';
   check(/^https?:\/\/\S+$/.test(helperTok), `${label}: connect-src includes a concrete helper origin (${helperTok || 'missing'})`);
   if (requireUpgrade) {
     check(csp.has('upgrade-insecure-requests'), `${label}: enforces upgrade-insecure-requests`);

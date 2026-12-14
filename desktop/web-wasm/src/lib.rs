@@ -188,6 +188,17 @@ pub fn handle_json(app: &Services, name: &str, args: Value) -> Result<Value, Str
             let res = foods_cmd::named(foods_cmd::finish(&app.state, &app.off, &q, answer, model::now_secs()), barcode);
             reply(as_sent(res))
         }
+        // the raw search response, as the Cloudflare helper passes it on
+        "web_off_finish_search" => {
+            #[derive(serde::Deserialize)]
+            struct Args {
+                q: String,
+                body: Value,
+            }
+            let Args { q, body } = serde_json::from_value(args).map_err(bad)?;
+            let res = foods_cmd::named(foods_cmd::finish(&app.state, &app.off, &q, off::parse_search(&body), model::now_secs()), false);
+            reply(as_sent(res))
+        }
         "web_off_finish_product" => {
             #[derive(serde::Deserialize)]
             struct Args {
@@ -809,6 +820,12 @@ mod tests {
         assert_eq!(empty_bc["status"], "no_product");
         let bad_ans = handle_json(&app, "web_off_finish", json!({ "q": "oats", "barcode": false, "answer": { "answer": "bogus", "value": -1 } })).unwrap();
         assert_eq!(bad_ans["status"], "slow");
+
+        let raw = handle_json(&app, "web_off_finish_search", json!({ "q": "pretzel", "body": { "hits": [{ "code": "4006381333931", "product_name": "Pretzel" }] } })).unwrap();
+        assert_eq!(raw["status"], "ok");
+        assert_eq!(raw["added"], 1);
+        let none = handle_json(&app, "web_off_finish_search", json!({ "q": "zzzz", "body": { "hits": [] } })).unwrap();
+        assert_eq!(none["status"], "empty");
 
         // text search prepare + finish (including Limited blocking the next prepare)
         let srch = handle_json(&app, "web_off_prepare", json!({ "q": "  oats " })).unwrap();

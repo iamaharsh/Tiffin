@@ -164,9 +164,11 @@
           <Icon name="heart" size={18} />
           <span>{c.favorite ? 'Favorite' : 'Add to Favorites'}</span>
         </button>
-        <button class="pill" onclick={onedit}><Icon name="pencil" size={16} /> Edit</button>
-        <button class="pill" onclick={copy} title="Copy the recipe as shown, to paste into notes, mail or a document"><Icon name="copy" size={16} /> Copy</button>
-        <button class="pill round" onclick={more} aria-label="More actions" aria-haspopup="menu"><Icon name="more" size={17} /></button>
+        <span class="tools">
+          <button class="pill" onclick={onedit}><Icon name="pencil" size={16} /> Edit</button>
+          <button class="pill" onclick={copy} title="Copy the recipe as shown, to paste into notes, mail or a document"><Icon name="copy" size={16} /> Copy</button>
+          <button class="pill round" onclick={more} aria-label="More actions" aria-haspopup="menu"><Icon name="more" size={17} /></button>
+        </span>
       </div>
       {#if facts.length}
         <dl class="facts">
@@ -342,6 +344,8 @@
     overflow-wrap: anywhere;
   }
   .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-left: -3px; }
+  /* Edit, Copy and the dots wrap as one unit, so the dots never sit alone on a row */
+  .tools { display: flex; align-items: center; gap: 14px; }
   .heart {
     display: inline-flex;
     align-items: center;

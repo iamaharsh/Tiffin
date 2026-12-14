@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { untrack } from 'svelte';
+  import { tick, untrack } from 'svelte';
   import { fade } from 'svelte/transition';
   import Icon from './Icon.svelte';
   import Dialog from './Dialog.svelte';
@@ -8,10 +8,11 @@
   import { chooseTheme, look, type Theme } from './theme.svelte';
   import * as api from './api';
   import { update, checkForUpdate, installUpdate, downloadByHand, holdsUnsaved } from './updates.svelte';
+  import { cloud, sendCode, verify, createAccount, join, dropSession, signOut, deleteAccount, syncAccount } from './sync.svelte';
   import type { SavedVersion, SettingsInfo } from './api';
 
   type Tab = 'sync' | 'backup' | 'history' | 'trackers' | 'online' | 'agent' | 'appearance' | 'about';
-  let { tab = $bindable(api.noDesktop ? 'backup' : 'sync'), onchanged, onbackup, onerror, onnote }: {
+  let { tab = $bindable('sync'), onchanged, onbackup, onerror, onnote }: {
     tab?: Tab;
     /** the library itself changed (restore, rollback, sync) */
     onchanged: () => void;
@@ -21,7 +22,7 @@
     onnote: (m: string) => void;
   } = $props();
 
-  const DESKTOP_ONLY_TABS = new Set<Tab>(['sync', 'trackers', 'agent']);
+  const DESKTOP_ONLY_TABS = new Set<Tab>(['trackers', 'agent']);
   const allTabs: [Tab, string, string][] = [
     ['sync', 'Sync', 'refresh'],
     ['backup', 'Backup & Restore', 'tray'],
@@ -53,6 +54,17 @@
   let backupFile: HTMLInputElement | undefined = $state();
   let checks: api.Check[] | null = $state(null);
   let askErase = $state(false);
+  // signing in to sync: the email, then the emailed code, then (for an account another device made) its recovery key
+  let syncEmail = $state('');
+  let syncCode = $state('');
+  let codeSent = $state(false);
+  let codeBox: HTMLInputElement | undefined = $state();
+  let unlocking: { email: string; token: string; keys: string } | null = $state(null);
+  let typedKey = $state('');
+  let signProblem = $state('');
+  /** the recovery key on screen: just made (fresh), or shown again on request */
+  let recovery: { key: string; fresh: boolean } | null = $state(null);
+  let askDeleteAccount = $state(false);
 
   async function load() {
     try {
@@ -185,6 +197,100 @@
     });
   }
 
+  async function syncNow() {
+    try {
+      if (await syncAccount()) onchanged();
+    } catch {
+      /* shown under the account (cloud.problem) */
+    }
+  }
+
+  async function signIn(e: SubmitEvent) {
+    e.preventDefault();
+    signProblem = '';
+    busy = 'signin';
+    const email = syncEmail.trim().toLowerCase(); // as the sync service keys accounts
+    try {
+      if (!codeSent) {
+        await sendCode(email);
+        codeSent = true;
+        await tick();
+        codeBox?.focus();
+      } else {
+        const v = await verify(email, syncCode.trim());
+        const made = v.keys === null ? await createAccount(email, v.token) : { keys: v.keys };
+        codeSent = false;
+        syncCode = '';
+        if ('recovery' in made) {
+          recovery = { key: made.recovery, fresh: true };
+          syncNow();
+        } else unlocking = { email, token: v.token, keys: made.keys };
+      }
+    } catch (err) {
+      signProblem = String(err);
+    }
+    busy = '';
+  }
+
+  async function unlock(e: SubmitEvent) {
+    e.preventDefault();
+    signProblem = '';
+    busy = 'unlock';
+    try {
+      const u = unlocking!;
+      await join(u.email, u.token, u.keys, typedKey);
+      unlocking = null;
+      typedKey = '';
+      syncNow();
+    } catch (err) {
+      signProblem = String(err);
+    }
+    busy = '';
+  }
+
+  function cancelUnlock() {
+    dropSession(unlocking!.token);
+    unlocking = null;
+    typedKey = '';
+    signProblem = '';
+  }
+
+  async function showRecovery() {
+    try {
+      recovery = { key: await api.syncRecoveryKey(), fresh: false };
+    } catch (e) {
+      onerror(String(e));
+    }
+  }
+
+  async function copyRecovery() {
+    try {
+      await navigator.clipboard.writeText(recovery!.key);
+      onnote('Recovery key copied.');
+    } catch (e) {
+      onerror(String(e));
+    }
+  }
+
+  const leave = () => run('signout', async () => {
+    await signOut();
+    recovery = null;
+    return 'Signed out of sync. Your recipes and diary stay on this device.';
+  });
+
+  function removeAccount() {
+    askDeleteAccount = false;
+    const lost = unlocking; // signed in by the emailed code only: the recovery key was lost
+    run('delacct', async () => {
+      await deleteAccount(lost?.token);
+      unlocking = null;
+      typedKey = '';
+      signProblem = '';
+      recovery = null;
+      return 'Your sync account is deleted and every device is signed out. Your data stays on each device.';
+    });
+  }
+
   async function copyInstructions() {
     try {
       if (!info?.inbox_ready) await api.setupInbox();
@@ -211,12 +317,80 @@
     {@const i = info}
     {#key tab}
       <section class="pane" in:fade={{ duration: 160 }}>
-        {#if tab === 'sync' && !api.noDesktop}
-          <h2>Keep your library the same on every device</h2>
+        {#if tab === 'sync'}
+          <h2>Keep everything the same on every device</h2>
+          {#if cloud.account}
+            {@const a = cloud.account}
+            <p class="lead">Recipes, photos, meal plans, groceries, pantry, My Foods and your food diary sync with every device signed in as <strong>{a.email}</strong>. They’re encrypted on this device before they’re sent, with a key only your devices have, so the sync service can’t read them.</p>
+            <div class="note">
+              <p class="st" role="status">
+                {#if cloud.busy}<span class="spin"><Icon name="refresh" size={16} /></span> Syncing…{:else}<Icon name="check" size={16} /> Last synced: {a.last_sync ?? 'not yet'}{/if}
+              </p>
+              {#if cloud.problem}<p class="problem" role="alert"><Icon name="warn" size={14} />{cloud.problem}</p>{/if}
+              <div class="row">
+                <button class="btn" disabled={cloud.busy} onclick={syncNow}>Sync Now</button>
+                <button class="btn" onclick={showRecovery}>Show Recovery Key</button>
+                <button class="btn" disabled={busy === 'signout'} onclick={leave}>{busy === 'signout' ? 'Signing Out…' : 'Sign Out'}</button>
+              </div>
+            </div>
+            {#if recovery}
+              {@const r = recovery}
+              <div class="note">
+                <span class="caps">{r.fresh ? 'Save your recovery key' : 'Your recovery key'}</span>
+                <p>Each new device asks for it once, after the emailed code. Keep it in a password manager or on paper. If you lose it and every signed-in device, your synced copy can’t be opened, and no one can reset it.</p>
+                <code class="key selectable">{r.key}</code>
+                <div class="row">
+                  <button class="btn" onclick={copyRecovery}>Copy</button>
+                  <button class="btn" class:primary={r.fresh} onclick={() => (recovery = null)}>{r.fresh ? 'I’ve Saved It' : 'Hide'}</button>
+                </div>
+              </div>
+            {/if}
+          {:else if unlocking}
+            <form class="stack" novalidate onsubmit={unlock}>
+              <p class="lead"><strong>{unlocking.email}</strong> already syncs from another device. Enter its recovery key to unlock your data here. On that device, it’s in Settings › Sync › Show Recovery Key.</p>
+              <label class="field">Recovery key
+                <input class="key-in" bind:value={typedKey} name="recovery-key" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX-XXXX-XXXX-XXXX-XXXX-XXXX-XXXX" aria-invalid={signProblem ? 'true' : undefined} aria-describedby={signProblem ? 'sign-problem' : undefined} />
+              </label>
+              <p class="problem" id="sign-problem" role="alert">{#if signProblem}<Icon name="warn" size={14} />{signProblem}{/if}</p>
+              <div class="row">
+                <button class="btn primary" disabled={!typedKey.trim() || busy === 'unlock'}>{busy === 'unlock' ? 'Unlocking…' : 'Unlock and Sync'}</button>
+                <button type="button" class="btn" onclick={cancelUnlock}>Cancel</button>
+              </div>
+              <p class="fine">Lost the recovery key and every signed-in device? The synced copy can’t be opened without it, but you can still delete it. <button type="button" class="link" disabled={busy !== ''} onclick={() => (askDeleteAccount = true)}>Delete This Account…</button></p>
+            </form>
+          {:else}
+            <p class="lead">Sign in with your email to sync recipes, photos, meal plans, groceries and your food diary between your computer, your phone and the web. Everything is encrypted on this device before it’s sent, with a key only your devices have, so the sync service can’t read it. There’s no password: Tiffin emails you a code each time you sign in.</p>
+            {#if cloud.problem}<p class="problem" role="alert"><Icon name="warn" size={14} />{cloud.problem}</p>{/if}
+            <form class="stack" novalidate onsubmit={signIn}>
+              <label class="field narrow">Email
+                <input bind:value={syncEmail} name="sync-email" type="email" autocomplete="email" spellcheck="false" placeholder="you@example.com" readonly={codeSent} aria-invalid={signProblem && !codeSent ? 'true' : undefined} aria-describedby={signProblem ? 'sign-problem' : undefined} />
+              </label>
+              {#if codeSent}
+                <p class="fine" id="code-hint">Enter the 6-digit code Tiffin sent to {syncEmail.trim()}. It works for 10 minutes. If it isn’t in your inbox, look in your junk folder.</p>
+                <label class="field narrow">Code
+                  <input class="code-in" bind:this={codeBox} bind:value={syncCode} name="code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" spellcheck="false" aria-describedby={signProblem ? 'code-hint sign-problem' : 'code-hint'} aria-invalid={signProblem ? 'true' : undefined} />
+                </label>
+              {/if}
+              <p class="problem" id="sign-problem" role="alert">{#if signProblem}<Icon name="warn" size={14} />{signProblem}{/if}</p>
+              <div class="row">
+                <button class="btn primary" disabled={busy === 'signin' || !syncEmail.trim() || (codeSent && syncCode.trim().length !== 6)}>
+                  {#if busy === 'signin'}{codeSent ? 'Signing In…' : 'Sending…'}{:else}{codeSent ? 'Sign In' : 'Email Me a Code'}{/if}
+                </button>
+                {#if codeSent}<button type="button" class="btn ghost" onclick={() => { codeSent = false; syncCode = ''; signProblem = ''; }}>Use Another Email</button>{/if}
+              </div>
+            </form>
+          {/if}
+          {#if cloud.account}
+            <h2 class="sub">Delete your sync account</h2>
+            <p class="lead">Deletes everything this account keeps on the sync service and signs out every device. What’s on each device stays there.</p>
+            <div class="row"><button class="btn danger" disabled={busy !== ''} onclick={() => (askDeleteAccount = true)}>{busy === 'delacct' ? 'Deleting…' : 'Delete Account…'}</button></div>
+          {/if}
+          {#if !api.noDesktop}
+          <h2 class="sub">Or sync recipes through a shared folder</h2>
           <p class="lead">Choose a folder your devices share (OneDrive, Dropbox, iCloud Drive or a network folder). Tiffin keeps one sync file there and merges changes both ways: the newest edit of each recipe wins, and favorites, ratings and categories travel with their recipe. Deleted recipes stay deleted. A snapshot is taken before every sync.</p>
           <div class="note">
             <span class="caps">Stays on this device</span>
-            <p>Your food diary, exercise, body measurements and profile are never put in the sync folder, so they don’t reach your other devices. Use Back Up Now to keep a copy of them. Recipes, photos, pantry, meal plan and settings sync as before.</p>
+            <p>Your food diary, exercise, body measurements and profile are never put in the sync folder, so they don’t reach your other devices that way. To sync them too, sign in above: they’re encrypted before they leave this device. Recipes, photos, pantry, meal plan and settings sync through the folder as before.</p>
           </div>
           <label class="field">Sync folder
             <input bind:value={folder} name="sync-folder" autocomplete="off" placeholder="C:\Users\you\OneDrive\Tiffin" spellcheck="false" />
@@ -236,6 +410,7 @@
             <input bind:value={device} onblur={() => { if (device.trim() && device !== i.device_name) set({ device_name: device }); }} />
           </label>
           <p class="fine">Last synced: {i.last_sync ?? 'never'}</p>
+          {/if}
         {:else if tab === 'backup'}
           <h2>Back up everything in one file</h2>
           {#if api.isWeb}
@@ -364,7 +539,7 @@
           <div class="about-logo"><Logo width={160} /></div>
           <h2 class="about-h">Tiffin {i.version}</h2>
           {#if api.isWeb}
-            <p class="lead">Your library and food diary live in this browser’s private storage on your device — never on a Tiffin server. Snapshots are kept automatically, and you can download a full backup file anytime.</p>
+            <p class="lead">Your library and food diary live in this browser’s private storage on your device. If you sign in to sync, an encrypted copy that only your devices can read is kept on Tiffin’s sync service. Snapshots are kept automatically, and you can download a full backup file anytime.</p>
             <div class="row">
               <a class="btn" href="/privacy/" target="_blank" rel="noopener">Read Privacy Policy <Icon name="out" size={13} /></a>
             </div>
@@ -520,10 +695,22 @@
     {:else}
       <p style="margin:0;color:var(--ink)">Your food diary, exercise, body measurements and profile are deleted from this device, with their snapshots, and taken out of every backup in <code>{info?.backups_dir}</code>.</p>
     {/if}
+    {#if cloud.account}<p class="fine">You’re signed in to sync, so it’s also deleted from your sync account and from each of your other devices the next time it syncs.</p>{/if}
     <p class="fine">This can’t be undone. Recipes, photos, My Foods and settings stay, in the library and in the backups.</p>
     {#snippet actions()}
       <button class="btn" onclick={() => (askErase = false)}>Cancel</button>
-      <button class="btn danger" onclick={() => { askErase = false; run('erase', api.deleteHealthData, () => { onchanged(); api.backups().then((l) => (list = l), (e) => onerror(String(e))); }); }}>Delete Health Data</button>
+      <button class="btn danger" onclick={() => { askErase = false; run('erase', api.deleteHealthData, () => { onchanged(); api.backups().then((l) => (list = l), (e) => onerror(String(e))); syncNow(); }); }}>Delete Health Data</button>
+    {/snippet}
+  </Dialog>
+{/if}
+
+{#if askDeleteAccount}
+  <Dialog title="Delete Your Sync Account?" onclose={() => (askDeleteAccount = false)}>
+    <p style="margin:0;color:var(--ink)">Everything <strong>{cloud.account?.email ?? unlocking?.email}</strong> keeps on the sync service is deleted, and every device is signed out.</p>
+    <p class="fine">Recipes, photos and your diary stay on each device. Signing in again starts a new sync account with a new recovery key.</p>
+    {#snippet actions()}
+      <button class="btn" onclick={() => (askDeleteAccount = false)}>Cancel</button>
+      <button class="btn danger" onclick={removeAccount}>Delete Account</button>
     {/snippet}
   </Dialog>
 {/if}
@@ -572,6 +759,13 @@
   .check.opt input { margin-top: 2px; }
   code { font-size: 12.5px; padding: 1px 5px; border-radius: 5px; background: var(--well); overflow-wrap: anywhere; -webkit-user-select: text; user-select: text; }
   .stack { display: flex; flex-direction: column; gap: 10px; }
+  /* the recovery key is copied by hand onto paper: big and monospaced, and on a narrow screen it wraps only at a dash */
+  .key { align-self: flex-start; padding: 10px 14px; font: 600 19px/1.4 ui-monospace, 'Cascadia Mono', Consolas, monospace; letter-spacing: 0.06em; overflow-wrap: normal; color: var(--ink); background: var(--card); }
+  .field .key-in { font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace; text-transform: uppercase; letter-spacing: 0.04em; max-width: 520px; }
+  .field .key-in::placeholder { text-transform: none; }
+  .link { padding: 0; font: inherit; color: var(--accent-text); text-decoration: underline; text-underline-offset: 2px; }
+  .link:disabled { opacity: 0.55; }
+  .field .code-in { max-width: 160px; font-size: 19px; letter-spacing: 0.3em; font-variant-numeric: tabular-nums; }
   .problem { display: flex; align-items: flex-start; gap: 6px; min-height: 18px; margin: 0; font-size: 12.5px; color: var(--warn); }
   .problem :global(svg) { flex: none; margin-top: 1px; }
   .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }

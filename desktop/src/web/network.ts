@@ -239,6 +239,7 @@ export async function offSearchWeb<T>(call: WorkerCaller, q: string): Promise<T>
   // Name search through tiffin-helper (/off)
   const helper = helperBase();
   let answer: OffAnswerWire = { answer: 'offline' };
+  let raw: object | null = null; // the Cloudflare helper passes found products on unread
   if (helper) {
     const endpoint = `${helper}/off?q=${encodeURIComponent(prep.text)}&email=${encodeURIComponent(prep.email)}`;
     try {
@@ -253,7 +254,9 @@ export async function offSearchWeb<T>(call: WorkerCaller, q: string): Promise<T>
         }
         const bytes = await readBytesCapped(res, OFF_MAX_BYTES, 'too big');
         const parsed: unknown = JSON.parse(decoder.decode(bytes));
-        return isOffAnswer(parsed) ? parsed : { answer: 'slow' };
+        if (isOffAnswer(parsed)) return parsed;
+        if (Array.isArray((parsed as { hits?: unknown } | null)?.hits)) raw = parsed as object;
+        return { answer: 'slow' };
       });
     } catch (e) {
       if (e instanceof TooBigError || e instanceof SyntaxError || isAbortError(e)) {
@@ -263,6 +266,7 @@ export async function offSearchWeb<T>(call: WorkerCaller, q: string): Promise<T>
       }
     }
   }
+  if (raw) return await call<T>('web_off_finish_search', { q, body: raw });
   return await call<T>('web_off_finish', { q, barcode: false, answer });
 }
 

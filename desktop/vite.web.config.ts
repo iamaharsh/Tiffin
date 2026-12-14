@@ -13,6 +13,7 @@ const norm = (p: string) => p.replace(/\\/g, '/')
 // which the OPFS sync bridge (src/web/wasi-opfs.ts) runs on.
 const DEFAULT_HELPER_ORIGIN = 'https://helper.tiffin.fyi'
 const OFF_PRODUCT_ORIGIN = 'https://world.openfoodfacts.org'
+const SYNC_ORIGIN = 'https://sync.tiffin.fyi' // the sync service (sync-server/); a dev build may point elsewhere with VITE_SYNC_URL
 const HSTS_POLICY = 'max-age=31536000; includeSubDomains'
 const APP_PERMISSIONS_POLICY = 'camera=(self), screen-wake-lock=(self), microphone=(), geolocation=(), payment=(), usb=()'
 const PRIVACY_PERMISSIONS_POLICY = 'camera=(), screen-wake-lock=(), microphone=(), geolocation=(), payment=(), usb=()'
@@ -54,7 +55,7 @@ function buildAppCsp(helperOrigin: string, upgradeInsecure: boolean): string {
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' blob: data:",
     "font-src 'self'",
-    `connect-src 'self' ${OFF_PRODUCT_ORIGIN} ${helperOrigin}`,
+    `connect-src 'self' ${OFF_PRODUCT_ORIGIN} ${SYNC_ORIGIN} ${helperOrigin}`,
     "manifest-src 'self'",
     "media-src 'self' blob:",
     "object-src 'none'",

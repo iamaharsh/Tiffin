@@ -612,7 +612,8 @@ impl Library {
 
     pub fn new_uid(&mut self) -> String {
         let id = self.new_id();
-        format!("{:x}-{:x}-{}", now_secs(), id, self.settings.device_name.len())
+        // the random part keeps two devices' recipes apart when both make one in the same second (sync joins recipes by uid)
+        format!("{:x}-{:x}-{}", now_secs(), id, &crate::tracker::diary::new_uid()[..16])
     }
 
     /// Add the "Cuisines" group and its sub-categories if missing (also run on older libraries), except ones deleted.
@@ -731,6 +732,9 @@ pub fn sample_library(today: i32) -> Library {
             prep_time: s.prep.into(),
             cook_time: s.cook.into(),
             source: "Family Recipes".into(),
+            // the same on every install, so sync merges two devices' samples instead of keeping both; from the name,
+            // so a sample added or reordered in a later version is never taken for another
+            uid: format!("sample-{}", s.name.to_lowercase().split(|c: char| !c.is_alphanumeric()).filter(|w| !w.is_empty()).collect::<Vec<_>>().join("-")),
             difficulty: if i % 3 == 0 { "Easy".into() } else { "Medium".into() },
             favorite: i % 4 == 1,
             pinned: i == 7 || i == 18,
@@ -1071,6 +1075,26 @@ pub fn food_key(f: &MyFood) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn two_installs_samples_merge_instead_of_doubling() {
+        let mut a = sample_library(20_000);
+        let b = sample_library(20_100); // installed another week
+        let uids: std::collections::HashSet<&str> = a.recipes.iter().map(|r| r.uid.as_str()).collect();
+        assert_eq!(uids.len(), a.recipes.len(), "each sample has its own uid");
+        assert!(a.recipes.iter().zip(&b.recipes).all(|(x, y)| x.uid == y.uid), "the same uids on every install");
+        assert!(uids.contains("sample-vanilla-bean-crème-brûlée"), "{uids:?}");
+        let n = a.recipes.len();
+        crate::storage::merge_libraries(&mut a, &b);
+        assert_eq!(a.recipes.len(), n, "merged, not doubled");
+        // a sample deleted on one device now goes from the other too
+        let gone = b.recipes[0].uid.clone();
+        let mut c = b.clone();
+        c.recipes.remove(0);
+        c.tombstones.push((gone.clone(), now_secs()));
+        crate::storage::merge_libraries(&mut a, &c);
+        assert!(!a.recipes.iter().any(|r| r.uid == gone));
+    }
 
     #[test]
     fn a_category_is_renamed_or_deleted_with_its_subcategories_and_recipes() {

@@ -1,6 +1,6 @@
 [package]
 name = "recipe_box"
-version = "0.5.11"
+version = "0.6.0"
 edition = "2021"
 description = "Tiffin: a desktop recipe manager with a careful importer, safe backups, nutrition and meal planning."
 
@@ -19,6 +19,10 @@ ureq = { version = "2", default-features = false, features = ["gzip"] }
 native-tls = { version = "0.2", optional = true }
 strsim = "0.11"
 rxing = { version = "0.9", default-features = false, features = ["image", "encoding_rs", "oned", "decoders"] }
+chacha20poly1305 = "0.11"
+hmac = "0.13"
+sha2 = "0.11"
+getrandom = "0.4"
 
 [features]
 default = ["native"]

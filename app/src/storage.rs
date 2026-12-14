@@ -256,7 +256,7 @@ fn needs_format(lib: &Library) -> u32 {
 /// The version that wrote a library file this build must not edit, if there is one. Only a file this build parses can be
 /// opened as editable on the strength of its `min_reader`: one that doesn't parse (or isn't an object) stays locked
 /// whatever it claims. Journal files never use `min_reader` (see `newer_than`).
-fn too_new(bytes: &[u8]) -> Option<String> {
+pub(crate) fn too_new(bytes: &[u8]) -> Option<String> {
     let found = newer_than(bytes, LIBRARY_FORMAT)?;
     match serde_json::from_slice::<Library>(bytes) {
         Ok(lib) if needs_format(&lib) <= LIBRARY_FORMAT => None,

@@ -25,21 +25,24 @@
 
     <main class="wrap">
       <article class="doc">
-        <h1>Your data stays on your device.</h1>
+        <h1>Your data stays on your devices.</h1>
         <p class="lead">
-          Tiffin has no accounts, no cloud database, no analytics of its own, no ads, and no tracking cookies.
-          Your recipes, photos, meal plans, groceries, pantry, food diary, calorie targets, exercise logs,
-          and body measurements live in your browser’s private storage (OPFS) on your device, or in the Android
-          app’s private storage on your phone — never on a Tiffin server.
+          Tiffin works without an account, and has no analytics of its own, no ads and no tracking cookies.
+          Your recipes, photos, meal plans, groceries, pantry, food diary, calorie targets, exercise logs
+          and body measurements live on your device: in your browser’s private storage (OPFS), or in the
+          Android app’s private storage on your phone. If you choose to sync, an encrypted copy is kept on
+          Tiffin’s sync service so your other devices can fetch it. It’s locked with a key only your devices
+          have, so Tiffin can’t read it.
           Small display preferences (such as theme, layout, and last backup time) stay in local browser storage on the same device.
-          The Android app has its own section below.
+          The Android app and sync have their own sections below.
         </p>
+        <p>Last updated 14 December 2026.</p>
 
         <section aria-labelledby="when-heading">
           <h2 id="when-heading">The only times anything leaves this device</h2>
           <p>
-            Once loaded, Tiffin runs offline in WebAssembly. It makes an outside network request only when you
-            trigger one of the four actions below:
+            Once loaded, Tiffin runs offline in WebAssembly. It makes an outside network request only for one
+            of the actions below:
           </p>
 
           <dl class="cases">
@@ -85,17 +88,95 @@
                 tab (<code>noopener, noreferrer</code>).
               </dd>
             </div>
+
+            <div>
+              <dt>5. Syncing, if you sign in</dt>
+              <dd>
+                Sync is off until you sign in with your email in <strong>Settings → Sync</strong>. While you’re
+                signed in, Tiffin syncs when it opens, every 5 minutes, and when you switch to or away from it.
+                Only encrypted data is sent. See <a href="#sync">Sync with a Tiffin account</a> below.
+              </dd>
+            </div>
           </dl>
+        </section>
+
+        <section aria-labelledby="sync">
+          <h2 id="sync">Sync with a Tiffin account</h2>
+          <p>
+            Sync is optional and works the same way in the browser, the Android app and the Windows app. It keeps
+            your recipes, photos, meal plans, groceries, pantry, My Foods, food diary, exercise, body measurements
+            and profile the same on every device you sign in on. Each device’s own settings aren’t synced.
+          </p>
+          <ul>
+            <li>
+              <strong>Your email address:</strong> to sign in, you enter your email and the 6-digit code Tiffin
+              sends to it. Your address goes to Tiffin’s sync service (<code>sync.tiffin.fyi</code>), which passes
+              it to <a href="https://resend.com/legal/privacy-policy">Resend</a>, the email service that delivers the
+              code. Resend keeps a copy of each email it sends, with your address and the code, for 30 days. The
+              sync service doesn’t store your address: it finds your account by a one-way hash (SHA-256) of it.
+              Your address is used only to send sign-in codes, never for marketing or newsletters.
+            </li>
+            <li>
+              <strong>Your data is encrypted before it leaves your device:</strong> each item is encrypted on your
+              device (XChaCha20-Poly1305) with a 256-bit key made on your first device. Item names are hidden too.
+              The sync service holds only that encrypted data and a copy of the key that is itself locked by your
+              <strong>recovery key</strong>. The recovery key stays on your devices and is never sent. Tiffin can’t
+              read your data, and can’t reset your recovery key. If you lose the recovery key and every signed-in
+              device, your synced copy can’t be opened (you can still delete it).
+            </li>
+            <li>
+              <strong>What the sync service can see:</strong> how many items your account holds, their sizes, and
+              when they change; a hash of each signed-in device’s session token and when it signed in; and, to limit
+              sign-in emails, a hash of your latest code and the times of your recent code requests.
+            </li>
+            <li>
+              <strong>Where it runs:</strong> the sync service runs on
+              <a href="https://www.cloudflare.com/privacypolicy/">Cloudflare</a>, which stores each account’s
+              encrypted data in one of its data centers, possibly outside your country. Cloudflare handles your IP
+              address to deliver each request, as any web host does. The sync service itself keeps no request logs.
+              Everything travels over HTTPS.
+            </li>
+            <li>
+              <strong>Deleting health data:</strong> <strong>Delete All Health Data</strong> while you’re signed in
+              also deletes your food diary, exercise, body measurements and profile from your sync account, and from
+              each of your other devices the next time it syncs.
+            </li>
+            <li>
+              <strong>Signing out:</strong> <strong>Sign Out</strong> in <strong>Settings → Sync</strong> removes the
+              session and the key from that device. Its data stays on it, and your synced copy stays on the service.
+            </li>
+          </ul>
+        </section>
+
+        <section aria-labelledby="delete-account">
+          <h2 id="delete-account">Delete your Tiffin sync account</h2>
+          <p>You can delete your sync account and everything it holds at any time, from any device:</p>
+          <ol>
+            <li>Open Tiffin: the app on your phone or computer, or <a href="/">tiffin.fyi</a> in any browser.</li>
+            <li>
+              Go to <strong>Settings → Sync</strong>. If you aren’t signed in there, enter your email and the code
+              Tiffin sends you. If it then asks for a recovery key you no longer have, choose
+              <strong>Delete This Account…</strong> instead.
+            </li>
+            <li>Choose <strong>Delete Account…</strong> and confirm.</li>
+          </ol>
+          <p>
+            This deletes your account, every device’s session and all your synced data from the sync service at once,
+            and signs out every device. Cloudflare’s recovery history may keep the deleted data, still encrypted,
+            for up to 30 days, and Resend’s copies of sign-in emails expire after 30 days. Recipes and your diary on
+            each device stay there until you delete them on that device.
+          </p>
         </section>
 
         <section aria-labelledby="android-heading">
           <h2 id="android-heading">In the Android app</h2>
           <p>
-            The Android app keeps everything in its private storage on your phone; uninstalling it deletes it all, and
+            The Android app keeps everything in its private storage on your phone, and uninstalling it deletes all of
+            that (a synced copy stays on the sync service until you delete your sync account).
             <strong>Delete All Health Data</strong> in Settings works as it does in the browser. The app doesn’t use
             Tiffin’s helper server. Only when you ask does the phone itself download the recipe page or picture you chose,
             or ask Open Food Facts about a food or barcode, sending your search text or the barcode and the contact email
-            you entered (in its <code>User-Agent</code>), as Open Food Facts asks.
+            you entered (in its <code>User-Agent</code>), as Open Food Facts asks. Sync works as described above.
           </p>
           <ul>
             <li>
@@ -112,8 +193,8 @@
             <li>
               <strong>Health Connect:</strong> if you allow it, Tiffin reads today’s steps and active calories from
               Health Connect to show them on the Diary day. It only reads them: it doesn’t store them, doesn’t add them
-              to your calorie budget, and never sends them anywhere. You can withdraw the permission in Health Connect at
-              any time.
+              to your calorie budget, and never sends them anywhere, sync included. You can withdraw the permission in
+              Health Connect at any time.
             </li>
           </ul>
         </section>
@@ -146,11 +227,13 @@
               <strong>Settings → Backup &amp; Restore</strong>, <strong>Delete All Health Data</strong> removes
               your food diary, exercise logs, body measurements, profile, their snapshots, and health data inside
               in-browser backups (leaving your recipes and any <code>.recipebox</code> files you already
-              downloaded intact).
+              downloaded intact). If you’re signed in to sync, it’s removed from your sync account and your other
+              devices too.
             </li>
             <li>
               <strong>Remove everything:</strong> Clear site data for <code>tiffin.fyi</code> in your browser’s
-              site settings at any time to erase all local files, preferences, and offline caches.
+              site settings at any time to erase all local files, preferences, and offline caches. If you synced,
+              also <a href="#delete-account">delete your sync account</a>.
             </li>
           </ul>
         </section>
@@ -158,7 +241,8 @@
         <section aria-labelledby="sources-heading">
           <h2 id="sources-heading">Self-hosting and data sources</h2>
           <p>
-            The helper server is a single stateless Rust program you can run on your own server if you prefer.
+            The helper server on tiffin.fyi runs on Cloudflare, which handles your IP address to deliver the request. The
+            same helper is also a single stateless Rust program you can run on your own server if you prefer.
             Bundled nutrition data comes from USDA FoodData Central (public domain) and Health Canada’s Canadian
             Nutrient File (Open Government Licence — Canada); online product lookups come from Open Food Facts
             (ODbL).
@@ -167,6 +251,14 @@
             Exercise values come from the 2024 Adult Compendium of Physical Activities (Herrmann SD, Willis EA,
             Ainsworth BE, et al., J Sport Health Sci 2024;13(1):6-12). That table is not covered by Tiffin’s MIT
             licence.
+          </p>
+        </section>
+
+        <section aria-labelledby="contact-heading">
+          <h2 id="contact-heading">Questions</h2>
+          <p>
+            Write to <a href="mailto:privacy@tiffin.fyi">privacy@tiffin.fyi</a> with any question about your data
+            or this page. If this page changes, the date at the top changes with it.
           </p>
         </section>
       </article>

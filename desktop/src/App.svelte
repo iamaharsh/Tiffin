@@ -32,6 +32,7 @@
   import UpdateBanner from './lib/UpdateBanner.svelte';
   import BackupBanner from './lib/BackupBanner.svelte';
   import { update, checkForUpdate, holdsUnsaved } from './lib/updates.svelte';
+  import { loadAccount, syncAccount } from './lib/sync.svelte';
   import * as api from './lib/api';
   import { copyRich, recipeText } from './lib/copy';
   import type { Card, Detail, Draft, Overview, Review, Section } from './lib/api';
@@ -43,7 +44,7 @@
   let ov: Overview | null = $state(null);
   let section: Section = $state('home');
   /** which Settings tab opens (another page can ask for one) */
-  let settingsTab: 'sync' | 'backup' | 'history' | 'trackers' | 'online' | 'agent' | 'appearance' | 'about' = $state(api.noDesktop ? 'backup' : 'sync');
+  let settingsTab: 'sync' | 'backup' | 'history' | 'trackers' | 'online' | 'agent' | 'appearance' | 'about' = $state('sync');
   let backupBanner: { refreshStatus: () => Promise<void> } | undefined = $state();
   let view = $state('all');
   let search = $state('');
@@ -326,6 +327,25 @@
     autoSync();
     const t = window.setInterval(autoSync, 5 * 60_000);
     return () => clearInterval(t);
+  });
+
+  // Sync with a Tiffin account when the app opens, every 5 minutes, and whenever the window is shown or hidden (so a
+  // change made here is sent before the person picks up another device). Nothing happens while signed out.
+  let accountFailed = false;
+  async function accountSync() {
+    try {
+      if (await syncAccount()) await refresh();
+      accountFailed = false;
+    } catch (e) {
+      if (!accountFailed) fail(`Sync didn’t work: ${e}`);
+      accountFailed = true;
+    }
+  }
+  $effect(() => {
+    loadAccount().then(accountSync);
+    const t = window.setInterval(accountSync, 5 * 60_000);
+    document.addEventListener('visibilitychange', accountSync);
+    return () => { clearInterval(t); document.removeEventListener('visibilitychange', accountSync); };
   });
 
   // A quiet update check 5 s after launch; a failure shows nothing and the next launch tries again.

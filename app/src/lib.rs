@@ -17,6 +17,7 @@ pub mod selftest;
 pub mod shortcut;
 pub mod sidebar;
 pub mod storage;
+pub mod sync;
 pub mod tracker;
 
 /// A folder tests may write in: the system temp folder, or `/tmp` under WASI, where

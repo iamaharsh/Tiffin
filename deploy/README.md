@@ -51,21 +51,21 @@ npx wrangler deploy --config deploy/wrangler.json
 - **Headers:** Cloudflare Workers Static Assets automatically reads `desktop/dist-web/_headers`, applying COOP, COEP, CORP, strict CSP (with an even stricter zero-JS CSP on `/privacy` and `/privacy/*`), `Permissions-Policy`, HSTS, and immutable caching on `/assets/*`, while blocking `/_headers` with `404`.
 - **Custom domain:** attach `tiffin.fyi` to the `tiffin` Worker in the Cloudflare dashboard (`deploy/wrangler.json` intentionally omits `routes` so dashboard-managed custom domains stay intact, and disables `workers_dev` and `preview_urls`).
 
-### `tiffin-helper` container (Fly.io or any container host)
+### `tiffin-helper` as a Cloudflare Worker (`helper-worker/`)
 
-A ready-to-use Fly.io config lives at `deploy/fly.toml`. Always deploy from a **clean release snapshot** (e.g. a clone of `iamaharsh/Tiffin` `main`):
+helper.tiffin.fyi runs as a Worker (the Fly.io app it replaced stopped when its trial credit ran out). CI does not deploy it:
 
 ```sh
-fly apps create tiffin-helper   # pick a unique name if taken, and match it in deploy/fly.toml
-fly ips allocate-v4 --shared --config deploy/fly.toml   # free shared IPv4 (omit --shared only if you want a paid dedicated IPv4)
-fly ips allocate-v6 --config deploy/fly.toml            # free IPv6
-fly deploy . --config deploy/fly.toml --ha=false
-fly certs add helper.tiffin.fyi --config deploy/fly.toml
+cd helper-worker
+npm ci && npm test && npm run check
+npm run deploy
 ```
 
-Use `--ha=false` so one Machine holds the in-memory rate-limit counters and Open Food Facts backoff window (and keeps idle cost near zero). Apps created with `fly apps create` (instead of `fly launch`) need the two `fly ips allocate-*` lines so `<app>.fly.dev` resolves publicly. Then add the `CNAME` / `A` / `AAAA`, ACME DNS Challenge `CNAME`, and Ownership `TXT` records Fly prints for `helper.tiffin.fyi` (view anytime with `fly certs check helper.tiffin.fyi --config deploy/fly.toml`) in Cloudflare DNS with **Proxy status = DNS only (grey cloud)** so Fly Proxy terminates TLS and populates `Fly-Client-IP` with the real visitor IP (`TIFFIN_CLIENT_IP_HEADER=fly-client-ip`). Note that Fly Proxy does not log normal HTTP requests, though upstream/proxy error logs (e.g., 502/cold-start failures) can briefly record request URLs in Fly's short-term log buffer; moving to the self-hosted Caddy stack below eliminates edge error logging completely.
+The same routes, self-hosted, are the Rust binary in `helper/`. A change to a refusal or a limit goes in both.
 
-On another container host behind a reverse proxy, run `helper/Dockerfile` with:
+### `tiffin-helper` container (any container host)
+
+Behind a reverse proxy, run `helper/Dockerfile` with:
 
 - `TIFFIN_ORIGIN=https://tiffin.fyi`
 - `TIFFIN_BEHIND_PROXY=1` (plus `TIFFIN_CLIENT_IP_HEADER=...` if your proxy puts the visitor IP in a dedicated header instead of the last `X-Forwarded-For` entry)
