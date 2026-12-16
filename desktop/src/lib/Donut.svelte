@@ -54,9 +54,9 @@
   .protein { stroke: var(--protein); }
   .carbs { stroke: var(--carbs); }
   .fat { stroke: var(--fat); }
-  .mid { fill: var(--ink); font: 700 20px var(--font-display); }
-  .sub { fill: var(--ink-2); font-size: 12px; }
-  .legend { display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 0; list-style: none; font-size: 14px; }
+  .mid { fill: var(--ink); font: var(--w-bold) 1.25rem var(--font-display); }
+  .sub { fill: var(--ink-2); font-size: 0.75rem; }
+  .legend { display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 0; list-style: none; font-size: 0.875rem; }
   .legend li { display: flex; align-items: center; gap: 8px; }
   .key { display: inline-block; width: 10px; height: 10px; border-radius: 3px; flex: none; }
   .key.protein { background: var(--protein); }

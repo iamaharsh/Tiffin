@@ -11,6 +11,16 @@ const real = (y: number, m: number, d: number) => {
 export const showDate = (s: string | null) =>
   s ? new Date(s + 'T00:00:00Z').toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC' }) : '';
 
+/** "03/05/1990" or "05/03/1990": numeric, in the reader's order and separator, for typing into a box */
+export const showNumericDate = (s: string | null) =>
+  s ? new Date(s + 'T00:00:00Z').toLocaleDateString(undefined, { year: 'numeric', month: '2-digit', day: '2-digit', timeZone: 'UTC' }) : '';
+
+/** the same pattern as a hint: "dd/mm/yyyy" or "mm/dd/yyyy" */
+export const numericHint = new Intl.DateTimeFormat(undefined, { year: 'numeric', month: '2-digit', day: '2-digit' })
+  .formatToParts(new Date(Date.UTC(2001, 10, 22)))
+  .map((p) => ({ day: 'dd', month: 'mm', year: 'yyyy' } as Record<string, string>)[p.type] ?? p.value)
+  .join('');
+
 /** the reader's order for numeric dates: true when the day comes first (3/5/1990 is 3 May) */
 const dayFirst = (() => {
   const parts = new Intl.DateTimeFormat(undefined, { year: 'numeric', month: 'numeric', day: 'numeric' }).formatToParts(new Date(Date.UTC(2001, 10, 22)));

@@ -63,13 +63,13 @@
 </Dialog>
 
 <style>
-  .what { margin: -4px 0 0; font-size: 15px; font-weight: 600; color: var(--ink); }
+  .what { margin: -4px 0 0; font-size: 0.9375rem; font-weight: var(--w-semi); color: var(--ink); }
   .times { display: flex; align-items: center; justify-content: space-between; color: var(--ink); }
   .stepper { display: flex; align-items: center; gap: 2px; padding: 2px; border-radius: 10px; background: var(--well); box-shadow: inset 0 0 0 1px var(--rule); }
-  .stepper button { width: 30px; height: 28px; border-radius: 8px; font-size: 17px; }
+  .stepper button { width: 30px; height: 28px; border-radius: 8px; font-size: 1.0625rem; }
   .stepper button:hover:not(:disabled) { background: var(--card); box-shadow: var(--shadow-card); }
   .stepper button:disabled { color: var(--ink-3); }
-  .stepper .num { min-width: 40px; text-align: center; font-size: 18px; color: var(--ink); }
+  .stepper .num { min-width: 40px; text-align: center; font-size: 1.125rem; color: var(--ink); }
   .sum { margin: 0; color: var(--ink); }
-  .sum strong { font-size: 18px; color: var(--tile-groceries); }
+  .sum strong { font-size: 1.125rem; color: var(--tile-groceries); }
 </style>

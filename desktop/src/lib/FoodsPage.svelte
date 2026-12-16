@@ -143,9 +143,9 @@
     background: var(--toolbar);
     backdrop-filter: blur(20px) saturate(170%);
   }
-  .act { display: inline-flex; align-items: center; justify-content: center; height: 34px; padding: 0 16px; border-radius: 9px; font-size: 14px; font-weight: 500; background: var(--well); color: var(--ink); box-shadow: inset 0 0 0 1px var(--rule); }
+  .act { display: inline-flex; align-items: center; justify-content: center; min-height: 34px; padding: 0 16px; border-radius: 9px; font-size: 0.875rem; font-weight: var(--w-med); background: var(--well); color: var(--ink); box-shadow: inset 0 0 0 1px var(--rule); }
   .act:hover { background: var(--rule); }
   .act.primary { background: var(--accent); color: white; box-shadow: inset 0 -1px 0 rgba(0, 0, 0, 0.15); }
   .act.primary:hover { background: var(--accent-press); }
-  h1 { margin: 0; font: 700 24px var(--font-display); letter-spacing: -0.018em; color: color-mix(in srgb, var(--tile-foods), var(--ink) 35%); }
+  h1 { margin: 0; font: var(--w-bold) 1.5rem var(--font-display); letter-spacing: -0.018em; color: color-mix(in srgb, var(--tile-foods), var(--ink) 35%); }
 </style>

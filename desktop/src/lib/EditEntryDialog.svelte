@@ -94,9 +94,9 @@
 </Dialog>
 
 <style>
-  .note { margin: 0; font-size: 13px; line-height: 1.4; color: var(--ink-2); }
+  .note { margin: 0; font-size: 0.8125rem; line-height: 1.4; color: var(--ink-2); }
   .meal { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
-  .lab { font-size: 13px; line-height: 1.4; color: var(--ink-2); }
+  .lab { font-size: 0.8125rem; line-height: 1.4; color: var(--ink-2); }
   .btn.ghost.del { margin-right: auto; color: var(--heart); }
   .btn.ghost.del:hover { background: color-mix(in srgb, var(--heart) 10%, transparent); text-decoration: none; }
   .notice { display: flex; align-items: flex-start; gap: 8px; margin: 0; padding: 8px 16px; border-radius: 9px; background: var(--warn-wash); color: var(--warn); }

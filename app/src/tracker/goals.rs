@@ -123,6 +123,14 @@ impl Default for MacroSpec {
     }
 }
 
+/// The unit the three macro rows are written in together: the two every macro can use.
+#[derive(Clone, Copy, Serialize, Deserialize, Debug, PartialEq)]
+#[serde(rename_all = "snake_case")]
+pub enum MacroUnit {
+    Grams,
+    Percent,
+}
+
 /// A named kind of day: a calorie offset from the base target and its own macros (D-11).
 #[derive(Clone, Serialize, Deserialize, Debug, PartialEq, Default)]
 #[serde(default)]
@@ -575,6 +583,10 @@ pub struct MacroRow {
     pub kcal: f64,
     /// "100 g · 20% · 400 kcal"
     pub readout: String,
+    /// The three pieces of `readout`, for a page that sets one of them apart: "100 g", "20%", "400 kcal".
+    pub grams_text: String,
+    pub pct_text: String,
+    pub kcal_text: String,
     /// The screen-reader text, "100 g protein".
     pub said: String,
     pub problem: Option<String>,
@@ -710,14 +722,20 @@ pub fn resolve_macros(spec: &MacroSpec, kcal: i32, basis_kg: Option<f64>) -> Mac
         .filter(|&i| total > 0.0 && bad[i].is_none() && pcts[i] < LOW_PCT - 1e-9)
         .map(|i| format!("{} {} under {LOW_PCT}% of your calories, which is very low. Most plans keep each macro at {LOW_PCT}% or more.", MACRO_NAMES[i], if i == 0 { "is" } else { "are" }))
         .collect();
-    let rows = std::array::from_fn(|i| MacroRow {
-        name: MACRO_NAMES[i],
-        grams: grams[i],
-        pct: pcts[i],
-        kcal: kcals[i],
-        readout: format!("{} g · {:.0}% · {} kcal", grams[i].round(), pcts[i], kcal_text(kcals[i].round() as i32)),
-        said: format!("{} g {}", grams[i].round(), lower(i)),
-        problem: bad[i].clone(),
+    let rows = std::array::from_fn(|i| {
+        let (g, p, k) = (format!("{} g", grams[i].round()), format!("{:.0}%", pcts[i]), format!("{} kcal", kcal_text(kcals[i].round() as i32)));
+        MacroRow {
+            name: MACRO_NAMES[i],
+            grams: grams[i],
+            pct: pcts[i],
+            kcal: kcals[i],
+            readout: format!("{g} · {p} · {k}"),
+            grams_text: g,
+            pct_text: p,
+            kcal_text: k,
+            said: format!("{} g {}", grams[i].round(), lower(i)),
+            problem: bad[i].clone(),
+        }
     });
     MacroResult { rows, total_text: format!("Total {} kcal · {:.0}%", kcal_text(kcals.iter().sum::<f64>().round() as i32), pcts.iter().sum::<f64>()), problems, notes, kcal, basis_kg }
 }
@@ -825,6 +843,73 @@ pub fn rebalance(spec: &MacroSpec, order: &[usize], kcal: i32, basis_kg: Option<
     };
     let text = format!("These add up to {sum}%. Set {said} to make 100%.");
     Rebalanced { spec: *spec, fix: Some(MacroFix { text, spec: Some(out) }) }
+}
+
+/// Write the plan in one unit without changing what it means, for when the person picks Grams or Percent on one row:
+/// every macro is written in `to`, each carrying the number the plan works out to now (grams and percent to a tenth, so
+/// switching there and back lands on the same plan), so the three read in one unit and still add up. Grams per kg and
+/// Fills the rest are converted too, so the three rows really do change together.
+/// `pick` (0 protein, 1 carbs, 2 fat) is the row the unit was chosen on.
+/// A row that filled the rest has no number of its own: its grams are what the other two leave, so it is converted only
+/// when the whole plan worked out. Otherwise (a per-weight row with no weight, say, leaves it 350 g it was never given)
+/// it keeps filling the rest, or, if it is `pick`, becomes an empty box.
+/// A row whose box is empty or wrong stays wrong in the new unit, so it is still flagged. A per-weight row with no weight
+/// to work from stays as it is. With no calories nothing can be worked out, so only `pick` changes (to an empty box).
+pub fn switch_unit(spec: &MacroSpec, kcal: i32, basis_kg: Option<f64>, unit: MassUnit, to: MacroUnit, pick: usize) -> MacroSpec {
+    let modes = [spec.protein, spec.carbs, spec.fat];
+    // the weight in the unit a per-weight box is written in, as `rebalance` has it
+    let basis = basis_kg.map(|w| if unit == MassUnit::Lb { w / KG_PER_LB } else { w });
+    let weight = basis.filter(|w| w.is_finite() && *w > 0.0);
+    let r = resolve_macros(spec, kcal, basis);
+    let as_to = |v: f64| match to {
+        MacroUnit::Grams => MacroMode::Grams(v),
+        MacroUnit::Percent => MacroMode::Percent(v),
+    };
+    // a box that holds a number the plan can use (a per-weight one also needs a weight)
+    let sound = |m: &MacroMode| match m {
+        MacroMode::Grams(v) | MacroMode::Percent(v) => v.is_finite() && *v > 0.0,
+        MacroMode::PerKg(v) => v.is_finite() && *v > 0.0 && weight.is_some(),
+        MacroMode::Rest => false,
+    };
+    let write = |i: usize| -> MacroMode {
+        let m = modes[i];
+        if kcal <= 0 {
+            return if i == pick { as_to(0.0) } else { m };
+        }
+        let row = &r.rows[i];
+        let worked_out = if m == MacroMode::Rest { r.problems.is_empty() } else { sound(&m) };
+        if worked_out {
+            return match to {
+                MacroUnit::Grams => {
+                    // to a tenth of a gram, so a plan in percent comes back to the same percent; fat sitting on its 20% floor
+                    // must not be rounded under it (percent to a tenth never dips below a whole 20)
+                    let under = |g: f64| g * KCAL_PER_G[i] / kcal as f64 * 100.0 < 20.0 - 1e-9;
+                    let g = (row.grams * 10.0).round() / 10.0;
+                    MacroMode::Grams(if i == 2 && under(g) && !under(row.grams) { (row.grams * 10.0).ceil() / 10.0 } else { g })
+                }
+                MacroUnit::Percent => MacroMode::Percent((row.pct * 10.0).round() / 10.0),
+            };
+        }
+        match m {
+            MacroMode::Grams(v) | MacroMode::Percent(v) => as_to(v), // a wrong number stays wrong, so it is still flagged
+            _ if i == pick => as_to(0.0),
+            _ => m,
+        }
+    };
+    let out = MacroSpec { protein: write(0), carbs: write(1), fat: write(2) };
+    // rounding three rows can leave a plan that added up a hair off 100%: the biggest row takes the difference
+    if kcal > 0 && r.problems.is_empty() {
+        let done = resolve_macros(&out, kcal, basis);
+        if !done.problems.is_empty() {
+            let big = (0..3).max_by(|&a, &b| done.rows[a].kcal.total_cmp(&done.rows[b].kcal)).unwrap_or(0);
+            let others: Vec<usize> = (0..3).filter(|&i| i != big).collect();
+            let fixed = rebalance(&out, &others, kcal, basis_kg, unit);
+            if fixed.fix.is_none() {
+                return fixed.spec;
+            }
+        }
+    }
+    out
 }
 
 /// One weekday of a record: its template (if the id still exists), the offset, and the day's number raised to the
@@ -1424,6 +1509,111 @@ mod tests {
         assert_eq!((low.rows[0].pct.round(), high.rows[0].pct.round()), (33.0, 25.0));
         let (b_low, b_high) = (resolve_macros(&MacroSpec::default(), 1800, None), resolve_macros(&MacroSpec::default(), 2400, None));
         assert_eq!((b_low.rows[0].grams, b_high.rows[0].grams), (90.0, 120.0), "percent-mode grams rescale with the calories");
+    }
+
+    #[test]
+    fn switching_the_unit_keeps_the_plan() {
+        use MacroMode::{Grams, PerKg, Percent, Rest};
+        let kg = MassUnit::Kg;
+        let pcts = |s: MacroSpec| [s.protein, s.carbs, s.fat].map(|m| if let Percent(v) = m { v } else { f64::NAN });
+        // Balanced at 2,000 kcal written in grams is the same plan, still adding up
+        let grams = switch_unit(&MacroSpec::default(), 2000, None, kg, MacroUnit::Grams, 0);
+        assert_eq!(grams, plan(Grams(100.0), Grams(250.0), Grams(66.7)));
+        assert!(resolve_macros(&grams, 2000, None).problems.is_empty());
+        // and back: the same percentages
+        let back = switch_unit(&grams, 2000, None, kg, MacroUnit::Percent, 2);
+        assert_eq!(pcts(back), [20.0, 50.0, 30.0], "{back:?}");
+        assert!(resolve_macros(&back, 2000, None).problems.is_empty());
+
+        // fills the rest converts too, so the three change together: its grams are what the other two leave
+        let spec = plan(Percent(30.0), Percent(40.0), Rest);
+        for pick in [0, 2] {
+            let all = switch_unit(&spec, 2100, None, kg, MacroUnit::Grams, pick);
+            assert_eq!(all, plan(Grams(157.5), Grams(210.0), Grams(70.0)), "unit picked on row {pick}");
+            assert!(resolve_macros(&all, 2100, None).problems.is_empty());
+        }
+        assert_eq!(switch_unit(&spec, 2100, None, kg, MacroUnit::Percent, 0), plan(Percent(30.0), Percent(40.0), Percent(30.0)));
+
+        // grams per kg is a unit and is converted: 2 g per kg at 80 kg is 160 g (and the carbs that filled the rest 190 g);
+        // 0.9 g per lb is 158.7 g
+        let per_kg = plan(PerKg(2.0), Rest, Percent(30.0));
+        assert_eq!(switch_unit(&per_kg, 2000, Some(80.0), kg, MacroUnit::Grams, 2), plan(Grams(160.0), Grams(190.0), Grams(66.7)));
+        let per_lb = plan(PerKg(0.9), Rest, Percent(30.0));
+        assert_eq!(switch_unit(&per_lb, 2000, Some(80.0), MassUnit::Lb, MacroUnit::Grams, 2), plan(Grams(158.7), Grams(191.3), Grams(66.7)));
+        // with no weight the per-weight row can't be worked out, and the carbs that "fill the rest" are only the 350 g it leaves
+        // unaccounted for: they keep filling the rest instead of being saved as 350 g...
+        assert_eq!(switch_unit(&per_kg, 2000, None, kg, MacroUnit::Grams, 2), plan(PerKg(2.0), Rest, Grams(66.7)));
+        // ...and if they are the row picked they become an empty box, never the 350 g
+        assert_eq!(switch_unit(&per_kg, 2000, None, kg, MacroUnit::Grams, 1), plan(PerKg(2.0), Grams(0.0), Grams(66.7)));
+
+        // an empty or wrong box stays wrong, in the new unit, so it is still flagged
+        let blank = switch_unit(&plan(Percent(-1.0), Percent(50.0), Percent(30.0)), 2000, None, kg, MacroUnit::Grams, 1);
+        assert_eq!(blank, plan(Grams(-1.0), Grams(250.0), Grams(66.7)));
+        assert_eq!(resolve_macros(&blank, 2000, None).problems.iter().map(|p| p.field.as_str()).collect::<Vec<_>>(), ["protein"]);
+        // a plan that didn't add up is re-written as it is, never quietly corrected
+        let off = switch_unit(&plan(Percent(20.0), Percent(50.0), Percent(25.0)), 2000, None, kg, MacroUnit::Grams, 0);
+        assert_eq!(off, plan(Grams(100.0), Grams(250.0), Grams(55.6)));
+        assert!(!resolve_macros(&off, 2000, None).problems.is_empty());
+        // without calories nothing can be worked out: only the picked row changes unit, to an empty box
+        assert_eq!(switch_unit(&MacroSpec::default(), 0, None, kg, MacroUnit::Grams, 1), plan(Percent(20.0), Grams(0.0), Percent(30.0)));
+
+        // grams typed by hand become percent that add up
+        let typed = switch_unit(&plan(Grams(150.0), Grams(200.0), Grams(60.0)), 1940, None, kg, MacroUnit::Percent, 0);
+        assert!(resolve_macros(&typed, 1940, None).problems.is_empty(), "{typed:?}");
+        // every preset, at every calorie level a target can have, still adds up in either unit
+        for (name, preset) in PRESETS {
+            for kcal in (1200..=4000).step_by(7) {
+                let g = switch_unit(&preset, kcal, None, kg, MacroUnit::Grams, 0);
+                let r = resolve_macros(&g, kcal, None);
+                assert!(r.problems.is_empty(), "{name} in grams at {kcal}: {:?} {g:?}", r.problems);
+                let p = switch_unit(&g, kcal, None, kg, MacroUnit::Percent, 1);
+                let r = resolve_macros(&p, kcal, None);
+                assert!(r.problems.is_empty(), "{name} back in percent at {kcal}: {:?} {p:?}", r.problems);
+            }
+        }
+    }
+
+    /// Rounding can leave fat that sat on its 20% floor under it (or, with whole grams, a plan past the 0.5% allowance); a
+    /// switch must never be what makes the page show an error.
+    #[test]
+    fn a_plan_that_added_up_still_does_after_switching_to_grams() {
+        // the plans that showed it: 10/70/20 at 1,222 kcal (fat 27.16 g rounds to 27.2 g, 20.03%, but at 1,230 kcal 27.33 g rounds to 27.3 g, 19.98%)
+        for (p, c, f, kcal) in [(10.0, 70.0, 20.0, 1222), (10.0, 70.0, 20.0, 1230), (10.0, 10.0, 80.0, 1222)] {
+            let spec = plan(MacroMode::Percent(p), MacroMode::Percent(c), MacroMode::Percent(f));
+            assert!(resolve_macros(&spec, kcal, None).problems.is_empty());
+            let g = switch_unit(&spec, kcal, None, MassUnit::Kg, MacroUnit::Grams, 0);
+            assert!(resolve_macros(&g, kcal, None).problems.is_empty(), "{p}/{c}/{f} at {kcal}: {g:?}");
+        }
+        // and every plan in steps of 5% (fat at least 20%) at every 11th calorie level
+        for p in (10..=60).step_by(5) {
+            for c in (5..=70).step_by(5) {
+                let f = 100 - p - c;
+                if f < 20 {
+                    continue;
+                }
+                let spec = plan(MacroMode::Percent(p as f64), MacroMode::Percent(c as f64), MacroMode::Percent(f as f64));
+                // the same plan with fat, then carbs, filling the rest: that row converts too, and the plan still adds up
+                let rest_fat = plan(MacroMode::Percent(p as f64), MacroMode::Percent(c as f64), MacroMode::Rest);
+                let rest_carbs = plan(MacroMode::Percent(p as f64), MacroMode::Rest, MacroMode::Percent(f as f64));
+                for kcal in (1200..=4000).step_by(11) {
+                    for (name, s) in [("percent", spec), ("fat the rest", rest_fat), ("carbs the rest", rest_carbs)] {
+                        let g = switch_unit(&s, kcal, None, MassUnit::Kg, MacroUnit::Grams, 0);
+                        assert!(resolve_macros(&g, kcal, None).problems.is_empty(), "{p}/{c}/{f} {name} at {kcal}: {g:?}");
+                        assert!(![g.protein, g.carbs, g.fat].contains(&MacroMode::Rest), "{p}/{c}/{f} {name} at {kcal}: nothing is left to fill the rest");
+                    }
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn a_row_has_its_percent_and_grams_on_their_own() {
+        let r = resolve_macros(&MacroSpec::default(), 2000, None);
+        assert_eq!((r.rows[0].grams_text.as_str(), r.rows[0].pct_text.as_str(), r.rows[0].kcal_text.as_str()), ("100 g", "20%", "400 kcal"));
+        assert_eq!((r.rows[1].grams_text.as_str(), r.rows[1].pct_text.as_str(), r.rows[1].kcal_text.as_str()), ("250 g", "50%", "1,000 kcal"));
+        for x in &r.rows {
+            assert_eq!(x.readout, format!("{} · {} · {}", x.grams_text, x.pct_text, x.kcal_text));
+        }
     }
 
     fn week_set() -> TargetSet {

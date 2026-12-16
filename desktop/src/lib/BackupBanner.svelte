@@ -157,12 +157,12 @@
     background: var(--well);
     border-bottom: 1px solid var(--rule);
     color: var(--ink);
-    font-size: 13.5px;
+    font-size: 0.84375rem;
   }
   .icon { display: inline-flex; flex: none; color: var(--accent-text); }
   .text { flex: 1 1 260px; min-width: 0; color: var(--ink-2); overflow-wrap: anywhere; }
   .buttons { display: inline-flex; flex-wrap: wrap; gap: 6px; }
-  .small { height: 28px; padding: 0 12px; border-radius: 8px; font-size: 13px; font-weight: 500; }
+  .small { min-height: 28px; padding: 0 12px; border-radius: 8px; font-size: 0.8125rem; font-weight: var(--w-med); }
   .small.ghost { background: transparent; color: var(--accent-text); }
   .small.ghost.later { color: var(--ink-2); }
   .small.ghost:hover { background: var(--rule); }

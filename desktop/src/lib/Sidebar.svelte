@@ -44,7 +44,6 @@
     ['pantry', 'Pantry', 'jar'],
     ['foods', 'Foods', 'flame'],
     ['meals', 'Meal Plan', 'calendar'],
-    ['menus', 'Menus', 'menu'],
     ['browser', 'Browser', 'globe'],
   ];
   const library: [string, string, string, number][] = [
@@ -250,6 +249,13 @@
     naming = null;
   }
   const tops = $derived(ov?.categories.filter((c) => c.depth === 0) ?? []);
+  // With dozens of cuisines the tree is long: a box finds any category, subcategories included, without opening its group.
+  let catQuery = $state('');
+  const catHits = $derived.by(() => {
+    const words = catQuery.toLowerCase().split(/\s+/).filter(Boolean);
+    if (!words.length) return null;
+    return (ov?.categories ?? []).filter((c) => { const t = c.path.split('/').join(' › ').toLowerCase(); return words.every((w) => t.includes(w)); });
+  });
   const children = (path: string) => ov?.categories.filter((c) => c.depth === 1 && c.path.startsWith(path + '/')) ?? [];
 </script>
 
@@ -324,12 +330,34 @@
           <h2 class="caps">Categories</h2>
           <button type="button" class="add" aria-label="New category" title="New category" onclick={() => (naming = { parent: null, name: '' })}><Icon name="plus" size={14} /></button>
         </div>
+        {#if (ov?.categories.length ?? 0) > 12}
+          <label class="cat-find">
+            <Icon name="search" size={14} />
+            <input bind:value={catQuery} placeholder="Find a category" aria-label="Find a category" autocomplete="off" spellcheck="false" />
+            {#if catQuery}<button type="button" class="clear" aria-label="Clear" onclick={() => (catQuery = '')}><Icon name="close" size={12} /></button>{/if}
+          </label>
+        {/if}
         {#if !tops.length}
           <div class="empty">
             <p>Sort your recipes into categories, such as Dinners or Baking.</p>
             <button type="button" class="empty-add" onclick={() => (naming = { parent: null, name: '' })}><Icon name="plus" size={14} />New Category</button>
           </div>
         {/if}
+        {#if catHits}
+          <ul>
+            {#each catHits as k (k.path)}
+              <li>
+                <button class="row found" class:sel={inRecipes && view === 'cat:' + k.path} onclick={() => { onview('cat:' + k.path); catQuery = ''; }} oncontextmenu={(e) => categoryMenu(k.path, e)}>
+                  <span class="glyph"><span class="swatch" style:background={labelVar(k.label)}></span></span>
+                  <span class="name">{k.path.split('/').join(' › ')}</span>
+                  {#if k.count}<span class="count num">{k.count}</span>{/if}
+                </button>
+              </li>
+            {:else}
+              <li class="no-match">No category has “{catQuery.trim()}” in it.</li>
+            {/each}
+          </ul>
+        {:else}
         <ul>
           {#each tops as c (c.path)}
             {@const kids = children(c.path)}
@@ -367,6 +395,7 @@
             </li>
           {/each}
         </ul>
+        {/if}
       </div>
     </div>
   {/if}
@@ -466,7 +495,7 @@
   .scroll { flex: 1; overflow-y: auto; padding-bottom: 16px; scrollbar-width: thin; }
   h2 {
     margin: 16px 20px 4px;
-    font-size: 12.5px;
+    font-size: 0.78125rem;
     color: var(--ink-3);
   }
   .row {
@@ -475,14 +504,14 @@
     align-items: center;
     gap: 10px;
     width: 100%;
-    height: 32px;
+    min-height: 32px;
     padding: 0 10px;
     border-radius: 8px;
     text-align: left;
     color: var(--ink);
     transition: background-color 120ms ease-out;
   }
-  .sections .row { height: 36px; font-weight: 600; padding-right: 36px; -webkit-touch-callout: none; user-select: none; touch-action: none; }
+  .sections .row { min-height: 36px; font-weight: var(--w-semi); padding-right: 36px; -webkit-touch-callout: none; user-select: none; touch-action: none; }
   .sections li { position: relative; }
   /* the tab menu button stays quiet: shown on hover, on keyboard focus anywhere in the row, and while its menu is open */
   .dots { position: absolute; right: 6px; top: 6px; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 6px; color: var(--ink-2); opacity: 0; transition: opacity 120ms ease-out; }
@@ -518,13 +547,13 @@
   .swatch { width: 11px; height: 11px; border-radius: 3px; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.1); }
   .row.sel .swatch { box-shadow: 0 0 0 1.5px #fff; }
   .name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .count { font-size: 14px; color: var(--ink-3); }
+  .count { font-size: 0.875rem; color: var(--ink-3); }
   .badge {
     min-width: 20px;
     height: 20px;
     padding: 0 6px;
     border-radius: 10px;
-    font-size: 13px;
+    font-size: 0.8125rem;
     line-height: 20px;
     text-align: center;
     color: #fff;
@@ -535,15 +564,22 @@
   .cat { position: relative; }
   .cats-head { display: flex; align-items: center; justify-content: space-between; margin: 16px 14px 4px 0; }
   .cats-head h2 { margin: 0 0 0 20px; }
+  .cat-find { display: flex; align-items: center; gap: 8px; min-height: 34px; margin: 4px 12px 6px; padding: 0 4px 0 10px; border-radius: 9px; color: var(--ink-3); background: var(--well); box-shadow: inset 0 0 0 1px var(--rule); }
+  .cat-find:focus-within { background: var(--card); box-shadow: 0 0 0 3px var(--focus), inset 0 0 0 1px var(--accent); }
+  .cat-find input { flex: 1; min-width: 0; min-height: 32px; padding: 0; border: 0; background: transparent; box-shadow: none; color: var(--ink); font: inherit; font-size: 0.84375rem; outline: none; }
+  .cat-find .clear { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 7px; color: var(--ink-3); }
+  .cat-find .clear:hover { color: var(--ink); background: var(--sidebar-hover); }
+  @media (pointer: coarse) { .cat-find { min-height: 44px; } .cat-find input { min-height: 40px; font-size: 1rem; } .cat-find .clear { width: 40px; height: 40px; } }
+  .no-match { margin: 4px 14px; font-size: 0.8125rem; color: var(--ink-3); }
   .add { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 6px; color: var(--ink-3); }
   .add:hover { background: var(--sidebar-hover); color: var(--ink); }
   @media (pointer: coarse) { .add { width: 44px; height: 44px; } }
-  .empty { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; margin: 4px 12px; padding: 12px; border-radius: 10px; border: 1px dashed var(--rule); font-size: 13px; line-height: 1.4; color: var(--ink-3); }
+  .empty { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; margin: 4px 12px; padding: 12px; border-radius: 10px; border: 1px dashed var(--rule); font-size: 0.8125rem; line-height: 1.4; color: var(--ink-3); }
   .empty p { margin: 0; }
-  .empty-add { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 7px; font-size: 13px; font-weight: 600; color: var(--accent); background: var(--well); }
+  .empty-add { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 7px; font-size: 0.8125rem; font-weight: var(--w-semi); color: var(--accent); background: var(--well); }
   .empty-add:hover { background: var(--sidebar-hover); }
-  .name-error { margin: 8px 0 0; font-size: 13px; color: var(--warn); }
-  .confirm { margin: 0; font-size: 14px; line-height: 1.45; color: var(--ink-2); }
+  .name-error { margin: 8px 0 0; font-size: 0.8125rem; color: var(--warn); }
+  .confirm { margin: 0; font-size: 0.875rem; line-height: 1.45; color: var(--ink-2); }
   .disclose {
     position: absolute;
     left: -8px;
@@ -570,7 +606,7 @@
   }
   .kids.open { grid-template-rows: 1fr; opacity: 1; }
   .kids-inner { overflow: hidden; padding: 0; }
-  .sub { padding-left: 40px; height: 28px; font-size: 13.5px; }
+  .sub { padding-left: 40px; min-height: 28px; font-size: 0.84375rem; }
   .foot { margin-top: auto; padding: 8px 10px; border-top: 1px solid var(--rule); }
   .foot .row.sel { background: var(--card); color: var(--ink); box-shadow: var(--shadow-card); }
   .foot a.row { text-decoration: none; }
@@ -578,14 +614,14 @@
   .mode { display: grid; place-items: center; flex: none; width: 32px; height: 32px; border-radius: 8px; color: var(--ink-2); transition: background-color 120ms ease-out; }
   .mode:hover { background: var(--sidebar-hover); color: var(--ink); }
   .mode:active { background: var(--rule-strong); }
-  @media (pointer: coarse) { .foot .row, .mode { height: 44px; } .mode { width: 44px; } }
+  @media (pointer: coarse) { .foot .row, .mode { min-height: 44px; } .mode { width: 44px; } }
   .note {
     display: flex;
     gap: 8px;
     margin: 0;
     padding: 10px 16px;
     border-top: 1px solid var(--rule);
-    font-size: 12.5px;
+    font-size: 0.78125rem;
     color: var(--warn);
     background: var(--warn-wash);
   }

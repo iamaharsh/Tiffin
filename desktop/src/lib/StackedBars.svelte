@@ -154,7 +154,7 @@
 {/if}
 
 <style>
-  .fine { margin: 0; font-size: 13px; line-height: 1.4; color: var(--ink-2); }
+  .fine { margin: 0; font-size: 0.8125rem; line-height: 1.4; color: var(--ink-2); }
   .legend { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 0 0 8px; padding: 0; list-style: none; }
   .legend li { display: flex; align-items: center; gap: 8px; }
   .key { display: inline-block; width: 10px; height: 10px; border-radius: 3px; }
@@ -163,9 +163,9 @@
   .key.fat { background: var(--fat); }
   .key.target { width: 14px; height: 0; border-radius: 0; border-top: 2px dashed var(--ink-2); }
   .wrap { position: relative; width: 100%; }
-  svg { display: block; }
+  svg { display: block; overflow: visible; }
   .grid-line { stroke: var(--rule); stroke-width: 1; }
-  .tick { fill: var(--ink-3); font-size: 13px; }
+  .tick { fill: var(--ink-3); font-size: 0.8125rem; font-weight: var(--w-med); }
   .protein { fill: var(--protein); }
   .carbs { fill: var(--carbs); }
   .fat { fill: var(--fat); }
@@ -188,6 +188,6 @@
   }
   .grid { width: 100%; border-collapse: collapse; }
   .grid th, .grid td { padding: 8px 16px; text-align: right; border-bottom: 1px solid var(--rule); }
-  .grid th:first-child { text-align: left; padding-left: 0; font-weight: 600; }
-  .grid thead th { font-size: 13px; color: var(--ink-2); }
+  .grid th:first-child { text-align: left; padding-left: 0; font-weight: var(--w-semi); }
+  .grid thead th { font-size: 0.8125rem; color: var(--ink-2); }
 </style>

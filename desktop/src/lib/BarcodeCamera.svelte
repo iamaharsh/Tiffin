@@ -16,15 +16,15 @@
   function friendlyCameraError(e: unknown): string {
     const name = typeof e === 'object' && e !== null && 'name' in e ? String((e as { name?: unknown }).name) : '';
     if (name === 'NotAllowedError' || name === 'PermissionDeniedError') {
-      return 'Camera access was declined. Allow camera permission in your browser, or use Scan Barcode… to pick a photo instead.';
+      return 'Camera access was declined. Allow camera permission in your browser, or use Photos to pick a picture instead.';
     }
     if (name === 'NotFoundError' || name === 'DevicesNotFoundError') {
-      return 'No camera was found on this device. Use Scan Barcode… to pick a photo instead.';
+      return 'No camera was found on this device. Use Photos to pick a picture instead.';
     }
     if (name === 'NotReadableError' || name === 'TrackStartError') {
-      return 'Your camera is in use by another app. Close it or use Scan Barcode… to pick a photo instead.';
+      return 'Your camera is in use by another app. Close it or use Photos to pick a picture instead.';
     }
-    return 'Couldn’t open the camera. Use Scan Barcode… to pick a photo instead.';
+    return 'Couldn’t open the camera. Use Photos to pick a picture instead.';
   }
 
   $effect(() => {
@@ -39,7 +39,7 @@
       if (closed) return;
       stopAll();
       phase = 'error';
-      message = 'The camera disconnected. Use Scan Barcode… to pick a photo instead.';
+      message = 'The camera disconnected. Use Photos to pick a picture instead.';
     };
 
     const stopAll = () => {
@@ -145,7 +145,7 @@
     (async () => {
       if (!navigator.mediaDevices?.getUserMedia || !ctx) {
         phase = 'error';
-        message = 'This browser doesn’t support live camera scanning. Use Scan Barcode… to pick a photo instead.';
+        message = 'This browser doesn’t support live camera scanning. Use Photos to pick a picture instead.';
         return;
       }
       try {

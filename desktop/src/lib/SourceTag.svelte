@@ -6,7 +6,7 @@
   let { tag, title }: { tag: FoodTag | string; title?: string } = $props();
 </script>
 
-<span class="tag caps" {title}>{#if tag === 'Open Food Facts'}<Icon name="globe" size={12} />{/if}{tag}</span>
+<span class="tag" {title}>{#if tag === 'Open Food Facts'}<Icon name="globe" size={12} />{/if}{tag}</span>
 
 <style>
   .tag {
@@ -14,12 +14,13 @@
     align-items: center;
     flex: none;
     gap: 4px;
-    height: 20px;
+    min-height: 20px;
     padding: 0 8px;
     border-radius: 5px;
     background: var(--well);
     color: var(--ink-2);
-    font-size: 13px;
+    font-size: 0.8125rem;
+    font-weight: var(--w-semi); /* natural case, not capitals: a wide caps chip took the room a food's name needs */
     white-space: nowrap;
   }
 </style>

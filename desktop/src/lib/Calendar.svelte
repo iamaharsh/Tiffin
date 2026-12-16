@@ -2,6 +2,7 @@
   import { onMount, tick } from 'svelte';
   import Icon from './Icon.svelte';
   import { addDays, monthGrid, weekStart } from './dates';
+  import { pushLayer } from './back';
 
   // A month calendar that opens on the chosen day, with month and year pickers so a birth year is two clicks. Arrow keys
   // move a day or a week, Page Up/Down a month (with Shift a year), Esc closes. A click outside it (and outside `anchor`,
@@ -36,6 +37,7 @@
   onMount(() => {
     moveTo(value ?? now);
   });
+  $effect(() => pushLayer(() => onclose(false))); // the phone's back key closes it (back.ts)
 
   async function moveTo(day: string) {
     focusDay = day < min ? min : day > max ? max : day;
@@ -127,21 +129,21 @@
   @media (prefers-reduced-motion: no-preference) { .panel { animation: pop 160ms var(--ease-out); } }
   @keyframes pop { from { opacity: 0; transform: translateY(-4px) scale(0.98); } }
   .head { display: flex; align-items: center; gap: 6px; margin-bottom: 8px; }
-  .head select { flex: 1; min-width: 104px; height: 32px; padding: 0 6px; border: 0; border-radius: 8px; background: var(--well); color: var(--ink); font: inherit; font-size: 14px; font-weight: 600; letter-spacing: normal; box-shadow: inset 0 0 0 1px var(--rule); }
+  .head select { flex: 1; min-width: 104px; min-height: 32px; padding: 0 6px; border: 0; border-radius: 8px; background: var(--well); color: var(--ink); font: inherit; font-size: 0.875rem; font-weight: var(--w-semi); letter-spacing: normal; box-shadow: inset 0 0 0 1px var(--rule); }
   .head select:last-of-type { flex: 0 0 84px; }
   .nav { display: grid; place-items: center; width: 32px; height: 32px; flex: none; border-radius: 8px; color: var(--ink-2); }
   .nav:hover:not(:disabled) { background: var(--sidebar-hover); color: var(--ink); }
   .nav:disabled { opacity: 0.35; }
   .grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; outline: none; }
-  .wd { display: grid; place-items: center; height: 28px; font-size: 12px; font-weight: 600; color: var(--ink-3); }
-  .day { aspect-ratio: 1; display: grid; place-items: center; border-radius: 50%; font-size: 14px; font-weight: 400; letter-spacing: normal; color: var(--ink); font-variant-numeric: tabular-nums; transition: background-color 120ms ease-out; }
+  .wd { display: grid; place-items: center; min-height: 28px; font-size: 0.75rem; font-weight: var(--w-semi); color: var(--ink-3); }
+  .day { aspect-ratio: 1; display: grid; place-items: center; border-radius: 50%; font-size: 0.875rem; font-weight: var(--w-text); letter-spacing: normal; color: var(--ink); font-variant-numeric: tabular-nums; transition: background-color 120ms ease-out; }
   .day:hover:not(:disabled) { background: var(--sidebar-hover); }
-  .day.today { box-shadow: inset 0 0 0 1.5px var(--accent); color: var(--accent); font-weight: 600; }
-  .day.sel { background: var(--accent); color: #fff; font-weight: 600; box-shadow: none; }
+  .day.today { box-shadow: inset 0 0 0 1.5px var(--accent); color: var(--accent); font-weight: var(--w-semi); }
+  .day.sel { background: var(--accent); color: #fff; font-weight: var(--w-semi); box-shadow: none; }
   .day:disabled { color: var(--ink-3); opacity: 0.4; }
   .foot { display: flex; justify-content: space-between; margin-top: 8px; }
   .foot:empty { display: none; }
-  .link { padding: 4px 8px; border-radius: 6px; font-size: 13.5px; font-weight: 600; color: var(--accent); }
+  .link { padding: 4px 8px; border-radius: 6px; font-size: 0.84375rem; font-weight: var(--w-semi); color: var(--accent); }
   .link:hover { background: var(--sidebar-hover); }
-  @media (pointer: coarse) { .nav { width: 44px; height: 44px; } .head select { height: 44px; } }
+  @media (pointer: coarse) { .nav { width: 44px; height: 44px; } .head select { min-height: 44px; } }
 </style>

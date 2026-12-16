@@ -21,7 +21,7 @@ Ported so far:
   and click a day); drag meals between days; change breakfast/lunch/dinner/snack; remove or
   clear with Undo; make a grocery list for the days shown.
 
-- **Menus**: reusable sets of meals over 1–28 days; add recipes to a day, drag them between
+- **Menus** (the switch at the top of the Meal Plan tab): reusable sets of meals over 1–28 days; add recipes to a day, drag them between
   days, rename, and put the menu on the meal plan from any start date (also from Meals ⋯).
   Deleting a menu has Undo.
 
@@ -66,7 +66,7 @@ Command-line flags (after `--` when started through `tauri dev`; directly on the
 ## Data sources
 
 USDA FoodData Central (public domain), Health Canada Canadian Nutrient File (Open Government Licence - Canada),
-Open Food Facts (ODbL, online lookups), Barlow font (OFL).
+Open Food Facts (ODbL, online lookups), Nunito and Nunito Sans fonts (OFL).
 
 Exercise MET values (`app/data/mets.tsv`) are from the 2024 Adult Compendium of Physical Activities
 (Herrmann SD, Willis EA, Ainsworth BE, et al., J Sport Health Sci 2024;13(1):6-12, pacompendium.com).

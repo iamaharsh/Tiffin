@@ -72,8 +72,8 @@
   .face:hover { background: var(--accent-wash); }
   .face:active { transform: scale(0.92); }
   .text { display: flex; flex-direction: column; flex: 1; min-width: 0; line-height: 1.15; }
-  .time { font-size: 20px; }
-  .label { font-size: 12px; color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 160px; }
+  .time { font-size: 1.25rem; }
+  .label { font-size: 0.75rem; color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 160px; }
   .paused .time { color: var(--ink-3); }
   .x { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 7px; color: var(--ink-3); }
   .x:hover { background: var(--rule); color: var(--ink); }

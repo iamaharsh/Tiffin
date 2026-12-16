@@ -52,13 +52,13 @@ export type Draft = {
   difficulty: string; source: string; source_url: string; video_url: string; categories: string[];
   description: string; ingredients: string; directions: string; notes: string; photo: string; photo_seed: number;
 };
-export type Section = 'home' | 'reports' | 'recipes' | 'browser' | 'groceries' | 'pantry' | 'foods' | 'diary' | 'targets' | 'body' | 'meals' | 'menus' | 'settings';
+export type Section = 'home' | 'reports' | 'recipes' | 'browser' | 'groceries' | 'pantry' | 'foods' | 'diary' | 'targets' | 'body' | 'meals' | 'settings';
 export type Units = 'original' | 'metric' | 'us';
 
 // the local day, so the Meals planner's Today is the diary's today
 export const overview = () => invoke<Overview>('overview', { today: localDay() });
 /** Every sidebar tab's name, in the crate's default order (app/src/sidebar.rs TABS; tools/sidebar-check.mjs keeps the two in step). */
-export const tabNames: Partial<Record<Section, string>> = { home: 'Home', reports: 'Reports', diary: 'Diary', targets: 'Targets', body: 'Body', recipes: 'Recipes', groceries: 'Groceries', pantry: 'Pantry', foods: 'Foods', meals: 'Meal Plan', menus: 'Menus', browser: 'Browser' };
+export const tabNames: Partial<Record<Section, string>> = { home: 'Home', reports: 'Reports', diary: 'Diary', targets: 'Targets', body: 'Body', recipes: 'Recipes', groceries: 'Groceries', pantry: 'Pantry', foods: 'Foods', meals: 'Meal Plan', browser: 'Browser' };
 export const setSidebarOrder = (order: Section[]) => invoke<void>('set_sidebar_order', { order });
 export const setLaunchPage = (page: Section) => invoke<void>('set_launch_page', { page });
 export const list = (view: string, search: string, sort: number) => invoke<Card[]>('list', { view, search, sort });
@@ -311,6 +311,7 @@ export type Copied = { view: DayView; count: number };
 export type PlannedMeal = { meal_id: number; name: string; slot: MealType; slot_label: string; kcal: number | null; kcal_text: string | null; loggable: boolean; note: string | null };
 export type PlannedPick = { meal_id: number; servings: number };
 export const copyEntries = (from: string, day: string, today: string, slot: MealType | null) => invoke<Copied>('copy_entries', { from, day, today, slot });
+// shortcut: no screen calls this since the Mark Day Complete button was removed; the command and the stored flag stay so older days keep it (dropping the flag is a journal format change). Retire all three together.
 export const setDayComplete = (day: string, today: string, complete: boolean) => invoke<DayView>('set_day_complete', { day, today, complete });
 export const plannedMeals = (today: string) => invoke<PlannedMeal[]>('planned_meals', { today });
 export const logPlanned = (today: string, picks: PlannedPick[]) => invoke<Copied>('log_planned', { today, picks });
@@ -377,13 +378,18 @@ export type TargetsInputs = { height: HeightInput; weight: MassInput; rate: Mass
 export type Problem = { field: string; text: string };
 export type Line = { label: string; value: string };
 export type Adjustment = { kind: 'age' | 'bmi_guard' | 'rate_cap' | 'floor' | 'manual'; original: string; adjusted: string; reason: string };
-export type MacroRow = { name: string; grams: number; pct: number; kcal: number; readout: string; said: string; problem: string | null };
+/** `grams_text`, `pct_text` and `kcal_text` are the three pieces of `readout` ("158 g", "30%", "630 kcal") */
+export type MacroRow = { name: string; grams: number; pct: number; kcal: number; readout: string; grams_text: string; pct_text: string; kcal_text: string; said: string; problem: string | null };
 export type MacroResult = { rows: MacroRow[]; total_text: string; problems: Problem[]; notes: string[]; kcal: number; basis_kg: number | null };
 /** the plan after a change; `fix` offers a change when the plan can't balance by itself (no `spec`: only the person can choose) */
 export type Rebalanced = { spec: MacroSpec; fix: { text: string; spec: MacroSpec | null } | null };
 /** after macros `order` (0 protein, 1 carbs, 2 fat; first set first) are set by hand, the untouched ones fill the rest */
 export const rebalanceMacros = (spec: MacroSpec, order: number[], kcal: number, basisKg: number | null, unit: MassUnit) =>
   invoke<Rebalanced>('rebalance_macros', { spec, order, kcal, basisKg, unit });
+export type MacroUnit = 'grams' | 'percent';
+/** after Grams or Percent is picked on row `pick` (0 protein, 1 carbs, 2 fat), every row but a Fills-the-rest one is written in that unit, the plan unchanged */
+export const switchMacroUnit = (spec: MacroSpec, kcal: number, basisKg: number | null, unit: MassUnit, to: MacroUnit, pick: number) =>
+  invoke<MacroSpec>('switch_macro_unit', { spec, kcal, basisKg, unit, to, pick });
 export type WeekRow = { label: string; template: number | null; template_name: string | null; kcal_text: string; note: string | null };
 export type TemplateRow = { id: number; name: string; offset_text: string; day_text: string; macros_text: string; macros: MacroResult };
 export type EarlierRow = { date_text: string; kcal_text: string; macros_text: string };

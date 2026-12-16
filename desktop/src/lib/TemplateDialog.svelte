@@ -142,12 +142,12 @@
 
 <style>
   form { display: flex; flex-direction: column; gap: 16px; }
-  .f { display: flex; flex-direction: column; gap: 4px; font-size: 13px; line-height: 1.4; color: var(--ink-2); }
+  .f { display: flex; flex-direction: column; gap: 4px; font-size: 0.8125rem; line-height: 1.4; color: var(--ink-2); }
   .off { display: flex; align-items: center; gap: 16px; }
-  p.note, .note { margin: 0; font-size: 13px; line-height: 1.4; color: var(--ink-2); }
+  p.note, .note { margin: 0; font-size: 0.8125rem; line-height: 1.4; color: var(--ink-2); }
   p.note.warn { color: var(--warn); }
   /* more specific than the sheet's own field rules, which share their specificity */
-  form .f input { font-size: 14.5px; }
+  form .f input { font-size: 0.90625rem; }
   form .f .off input.num-in { width: 120px; }
   form .f input[aria-invalid='true'] { box-shadow: inset 0 0 0 1px var(--warn); }
   .btn.ghost.del { margin-right: auto; color: var(--heart); }

@@ -19,14 +19,16 @@
 
 <script lang="ts">
   import Icon from './Icon.svelte';
+  import { pushLayer } from './back';
 
   // A context menu at a point (right-click) or under a button. Arrow keys move, Enter picks,
-  // Esc or a click elsewhere closes; focus returns to where it was.
+  // Esc or a click elsewhere closes (so does the phone's back key); focus returns to where it was.
   let { x, y, items, onclose }: { x: number; y: number; items: MenuItem[]; onclose: () => void } = $props();
 
   let el: HTMLDivElement;
   let pos = $state({ left: 0, top: 0 });
   const opener = document.activeElement as HTMLElement | null;
+  $effect(() => pushLayer(() => onclose()));
 
   $effect(() => {
     // keep it inside the window
@@ -87,10 +89,10 @@
     align-items: center;
     gap: 8px;
     width: 100%;
-    height: 28px;
+    min-height: 28px;
     padding: 0 10px 0 6px;
     border-radius: 6px;
-    font-size: 13.5px;
+    font-size: 0.84375rem;
     text-align: left;
     outline: none;
   }

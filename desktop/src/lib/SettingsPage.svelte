@@ -6,6 +6,7 @@
   import Logo from './Logo.svelte';
   import Segmented from './Segmented.svelte';
   import { chooseTheme, look, type Theme } from './theme.svelte';
+  import { text, chooseTextSize, chooseTextWeight, textSizes, textWeights, type TextSize, type TextWeight } from './text.svelte';
   import * as api from './api';
   import { update, checkForUpdate, installUpdate, downloadByHand, holdsUnsaved } from './updates.svelte';
   import { cloud, sendCode, verify, createAccount, join, dropSession, signOut, deleteAccount, syncAccount } from './sync.svelte';
@@ -35,6 +36,8 @@
   ];
   const tabs = api.noDesktop ? allTabs.filter(([id]) => !DESKTOP_ONLY_TABS.has(id)) : allTabs;
   const looks: Record<Theme, string> = { system: api.noDesktop ? 'Follow System' : 'Follow Windows', light: 'Light', dark: 'Dark' };
+  const sizeNames: Record<TextSize, string> = { device: 'Device', large: 'Large', larger: 'Larger', largest: 'Largest' };
+  const weightNames: Record<TextWeight, string> = { standard: 'Standard', bolder: 'Bolder' };
   let storage: api.StorageStatus | null = $state(null);
   let canInstall = $state(false);
   let installingApp = $state(false);
@@ -535,6 +538,19 @@
               {#snippet item(t)}{looks[t]}{/snippet}
             </Segmented>
           </div>
+          <!-- the page restyles as you pick, so each choice previews itself; Device leaves the phone's own text size alone -->
+          <h2 class="sub">Text size</h2>
+          <div class="row">
+            <Segmented label="Text size" options={textSizes} value={text.size} onchange={chooseTextSize}>
+              {#snippet item(s)}{sizeNames[s]}{/snippet}
+            </Segmented>
+          </div>
+          <h2 class="sub">Text weight</h2>
+          <div class="row">
+            <Segmented label="Text weight" options={textWeights} value={text.weight} onchange={chooseTextWeight}>
+              {#snippet item(w)}{weightNames[w]}{/snippet}
+            </Segmented>
+          </div>
         {:else}
           <div class="about-logo"><Logo width={160} /></div>
           <h2 class="about-h">Tiffin {i.version}</h2>
@@ -563,14 +579,14 @@
               <a class="btn" href="https://github.com/iamaharsh/Tiffin/releases/latest" target="_blank" rel="noopener noreferrer">Download for Windows <Icon name="out" size={13} /></a>
             </div>
           {:else}
-            <p class="lead">Your library lives outside the program folder, and a snapshot is taken whenever a new version first opens it, so updates and reinstalls can’t remove your recipes, favorites or collections.</p>
+            <p class="lead">{api.isMobile ? 'A snapshot is taken whenever a new version first opens your library, so updating keeps your recipes, favorites and collections. Removing the app from the phone deletes them.' : 'Your library lives outside the program folder, and a snapshot is taken whenever a new version first opens it, so updates and reinstalls can’t remove your recipes, favorites or collections.'}</p>
             <h2 class="sub">Tiffin on the web</h2>
             <p class="lead">Use Tiffin in any modern browser at <code>tiffin.fyi</code> — same offline rules, kept privately in browser storage, and compatible with your <code>.recipebox</code> backups.</p>
             <div class="row">
               <button type="button" class="btn" onclick={() => api.openLink('https://tiffin.fyi').catch((e) => onerror(String(e)))}>Open tiffin.fyi <Icon name="out" size={13} /></button>
               <button type="button" class="btn ghost" onclick={() => api.openLink('https://tiffin.fyi/privacy/').catch((e) => onerror(String(e)))}>Privacy policy <Icon name="out" size={13} /></button>
             </div>
-            {#if !api.isMobile}<!-- the phone is updated by its store -->
+            {#if !api.isMobile}
             <h2 class="sub">Updates</h2>
             <div class="upd" role="status">
               {#if update.status === 'checking'}
@@ -606,6 +622,14 @@
                 <button class="btn" disabled={update.status === 'checking'} onclick={() => checkForUpdate(true)}>Check for updates</button>
               {/if}
             </div>
+            {:else}
+              <!-- a phone can't install its own update: Play does it for a Play install; a copy from a file is replaced by a newer .apk, which Android spots and updates in place. A phone backup lives in the app's private folder and goes with an uninstall, so the conflict note must not tell anyone to remove the app first (HANDOFF: getting a backup out is not designed yet) -->
+              <h2 class="sub">Updates</h2>
+              <p class="lead">Installed from Google Play? Play updates Tiffin for you. For a copy installed from a file, open the newest <code>.apk</code> on the release page: Android finds the copy you already have, updates it and keeps your recipes.</p>
+              <div class="row">
+                <button type="button" class="btn" onclick={() => api.openLink('https://github.com/iamaharsh/Tiffin/releases/latest').catch((e) => onerror(String(e)))}>Get the Latest Version <Icon name="out" size={13} /></button>
+              </div>
+              <p class="fine">If Android says the new copy conflicts with the one you have, the two were signed differently and can’t update each other. Removing the old one also deletes its recipes and any backup made on the phone, because a phone backup stays inside the app. Only do it once your recipes show up on another device (Settings › Sync).</p>
             {/if}
           {/if}
           <h2 class="sub">Data sources</h2>
@@ -718,17 +742,17 @@
 <style>
   .settings { display: flex; min-height: 100%; }
   .tabs { position: sticky; top: 0; align-self: flex-start; width: 230px; flex: none; height: 100dvh; padding: 22px 10px; border-right: 1px solid var(--rule); display: flex; flex-direction: column; gap: 2px; }
-  h1 { margin: 0 10px 14px; font: 700 26px var(--font-display); letter-spacing: -0.02em; }
-  .tab { display: flex; align-items: center; gap: 10px; height: 34px; padding: 0 10px; border-radius: 9px; text-align: left; font-weight: 500; transition: background-color 120ms ease-out; }
+  h1 { margin: 0 10px 14px; font: var(--w-bold) 1.625rem var(--font-display); letter-spacing: -0.02em; }
+  .tab { display: flex; align-items: center; gap: 10px; min-height: 34px; padding: 0 10px; border-radius: 9px; text-align: left; font-weight: var(--w-med); transition: background-color 120ms ease-out; }
   .tab:hover { background: var(--sidebar-hover); }
   .tab.sel { background: var(--accent); color: #fff; }
   .ti { display: grid; place-items: center; width: 20px; color: var(--ink-2); }
   .tab.sel .ti { color: #fff; }
   .pane { flex: 1; min-width: 0; max-width: 760px; padding: 28px 36px 64px; display: flex; flex-direction: column; gap: 14px; }
-  h2 { margin: 0; font: 700 21px var(--font-display); letter-spacing: -0.012em; }
+  h2 { margin: 0; font: var(--w-bold) 1.3125rem var(--font-display); letter-spacing: -0.012em; }
   h2.sub { margin-top: 18px; }
   .about-logo { margin-bottom: 32px; }
-  .about-h { font-weight: 600; line-height: 1.2; }
+  .about-h { font-weight: var(--w-semi); line-height: 1.2; }
   .upd { display: flex; flex-direction: column; gap: 4px; }
   .st { margin: 0; display: flex; align-items: center; gap: 8px; color: var(--ink); }
   .st.ok { color: var(--olive-text); }
@@ -740,10 +764,10 @@
   @media (prefers-reduced-motion: no-preference) { .spin { animation: turn 1s linear infinite; } }
   @keyframes turn { to { transform: rotate(360deg); } }
   .lead { margin: 0; color: var(--ink-2); max-width: 66ch; }
-  .fine { margin: 0; font-size: 13px; color: var(--ink-2); }
+  .fine { margin: 0; font-size: 0.8125rem; color: var(--ink-2); }
   .sources { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 14px; max-width: 66ch; }
   .sources li { display: flex; flex-direction: column; gap: 2px; }
-  .sources strong { font-weight: 600; }
+  .sources strong { font-weight: var(--w-semi); }
   .credit { font-style: italic; }
   .note { display: flex; flex-direction: column; gap: 6px; padding: 16px; border-radius: 12px; background: var(--well); }
   .note p { margin: 0; color: var(--ink-2); }
@@ -757,34 +781,34 @@
   .check.opt { align-items: flex-start; }
   .check.opt > span { display: flex; flex-direction: column; gap: 2px; }
   .check.opt input { margin-top: 2px; }
-  code { font-size: 12.5px; padding: 1px 5px; border-radius: 5px; background: var(--well); overflow-wrap: anywhere; -webkit-user-select: text; user-select: text; }
+  code { font-size: 0.78125rem; padding: 1px 5px; border-radius: 5px; background: var(--well); overflow-wrap: anywhere; -webkit-user-select: text; user-select: text; }
   .stack { display: flex; flex-direction: column; gap: 10px; }
   /* the recovery key is copied by hand onto paper: big and monospaced, and on a narrow screen it wraps only at a dash */
-  .key { align-self: flex-start; padding: 10px 14px; font: 600 19px/1.4 ui-monospace, 'Cascadia Mono', Consolas, monospace; letter-spacing: 0.06em; overflow-wrap: normal; color: var(--ink); background: var(--card); }
+  .key { align-self: flex-start; padding: 10px 14px; font: var(--w-semi) 1.1875rem/1.4 ui-monospace, 'Cascadia Mono', Consolas, monospace; letter-spacing: 0.06em; overflow-wrap: normal; color: var(--ink); background: var(--card); }
   .field .key-in { font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace; text-transform: uppercase; letter-spacing: 0.04em; max-width: 520px; }
   .field .key-in::placeholder { text-transform: none; }
   .link { padding: 0; font: inherit; color: var(--accent-text); text-decoration: underline; text-underline-offset: 2px; }
   .link:disabled { opacity: 0.55; }
-  .field .code-in { max-width: 160px; font-size: 19px; letter-spacing: 0.3em; font-variant-numeric: tabular-nums; }
-  .problem { display: flex; align-items: flex-start; gap: 6px; min-height: 18px; margin: 0; font-size: 12.5px; color: var(--warn); }
+  .field .code-in { max-width: 160px; font-size: 1.1875rem; letter-spacing: 0.3em; font-variant-numeric: tabular-nums; }
+  .problem { display: flex; align-items: flex-start; gap: 6px; min-height: 18px; margin: 0; font-size: 0.78125rem; color: var(--warn); }
   .problem :global(svg) { flex: none; margin-top: 1px; }
   .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-  .field { display: flex; flex-direction: column; gap: 5px; font-size: 12.5px; color: var(--ink-2); }
+  .field { display: flex; flex-direction: column; gap: 5px; font-size: 0.78125rem; color: var(--ink-2); }
   .field.narrow { max-width: 320px; }
   .field input, .field select {
-    height: 36px; padding: 0 10px; border: 0; border-radius: 9px; background: var(--well); box-shadow: inset 0 0 0 1px var(--rule);
-    color: var(--ink); font: inherit; font-size: 14px; outline: none; -webkit-user-select: text; user-select: text;
+    min-height: 36px; padding: 0 10px; border: 0; border-radius: 9px; background: var(--well); box-shadow: inset 0 0 0 1px var(--rule);
+    color: var(--ink); font: inherit; font-size: 0.875rem; outline: none; -webkit-user-select: text; user-select: text;
   }
   .field input:focus, .field select:focus { background: var(--card); box-shadow: 0 0 0 3px var(--focus), inset 0 0 0 1px var(--accent); }
   .field input::placeholder { color: var(--ink-3); }
   .field select option { color: #1f1b18; background: #fff; }
   .two { display: grid; grid-template-columns: 1fr 2fr; gap: 12px; }
   .chips { display: flex; gap: 6px; }
-  .chip { height: 28px; padding: 0 12px; border-radius: 14px; font-size: 13px; color: var(--accent-text); background: var(--accent-wash); }
+  .chip { min-height: 28px; padding: 0 12px; border-radius: 14px; font-size: 0.8125rem; color: var(--accent-text); background: var(--accent-wash); }
   .chip:hover { filter: brightness(0.97); }
-  .check { display: flex; align-items: flex-start; gap: 9px; font-size: 14px; }
+  .check { display: flex; align-items: flex-start; gap: 9px; font-size: 0.875rem; }
   .check input { accent-color: var(--accent); width: 16px; height: 16px; margin: 2px 0 0; flex: none; }
-  .btn { display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 16px; border-radius: 9px; font-size: 14px; font-weight: 500; color: var(--ink); text-decoration: none; background: var(--well); box-shadow: inset 0 0 0 1px var(--rule); transition: background-color 120ms ease-out, transform 100ms ease-out; }
+  .btn { display: inline-flex; align-items: center; gap: 6px; min-height: 34px; padding: 0 16px; border-radius: 9px; font-size: 0.875rem; font-weight: var(--w-med); color: var(--ink); text-decoration: none; background: var(--well); box-shadow: inset 0 0 0 1px var(--rule); transition: background-color 120ms ease-out, transform 100ms ease-out; }
   .btn:hover:not(:disabled):not([aria-disabled='true']) { background: var(--rule); }
   .btn:active:not(:disabled):not([aria-disabled='true']) { transform: scale(0.97); }
   .btn:disabled { opacity: 0.55; }
@@ -793,29 +817,29 @@
   .btn.danger { color: var(--on-heart); background: var(--heart); box-shadow: none; }
   .btn.danger:hover:not(:disabled) { background: var(--heart); filter: brightness(0.94); }
   .btn.ghost { background: none; box-shadow: none; color: var(--accent-text); }
-  .btn.small { height: 28px; padding: 0 12px; font-size: 13px; }
+  .btn.small { min-height: 28px; padding: 0 12px; font-size: 0.8125rem; }
   .table { border-radius: 12px; overflow: hidden; box-shadow: inset 0 0 0 1px var(--rule); }
-  .tr { display: grid; grid-template-columns: 1.4fr 1fr auto; gap: 12px; align-items: center; padding: 9px 14px; border-top: 1px solid var(--rule); font-size: 13.5px; }
+  .tr { display: grid; grid-template-columns: 1.4fr 1fr auto; gap: 12px; align-items: center; padding: 9px 14px; border-top: 1px solid var(--rule); font-size: 0.84375rem; }
   .tr:first-child { border-top: 0; }
   .tr span { display: flex; flex-direction: column; min-width: 0; }
-  .tr strong { font-weight: 600; }
-  .tr em { font-style: normal; font-size: 12.5px; color: var(--ink-2); }
+  .tr strong { font-weight: var(--w-semi); }
+  .tr em { font-style: normal; font-size: 0.78125rem; color: var(--ink-2); }
   .tr.now { background: var(--accent-wash); }
-  .cur { font-size: 12.5px; color: var(--accent-text); text-align: right; }
+  .cur { font-size: 0.78125rem; color: var(--accent-text); text-align: right; }
   .steps { list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-direction: column; gap: 18px; }
   .steps > li { display: flex; gap: 14px; }
   .steps > li > div { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
-  .n { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; flex: none; font: 600 15px var(--font-label); box-shadow: inset 0 0 0 1.5px var(--ink-3); }
+  .n { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; flex: none; font: var(--w-semi) 0.9375rem var(--font-label); box-shadow: inset 0 0 0 1.5px var(--ink-3); }
   .done .n { color: #fff; background: var(--ok); box-shadow: none; }
   .path { align-self: flex-start; }
-  .how { margin: 0; padding-left: 18px; font-size: 13.5px; color: var(--ink-2); display: flex; flex-direction: column; gap: 4px; }
-  .how b { color: var(--ink); font-weight: 600; }
+  .how { margin: 0; padding-left: 18px; font-size: 0.84375rem; color: var(--ink-2); display: flex; flex-direction: column; gap: 4px; }
+  .how b { color: var(--ink); font-weight: var(--w-semi); }
   details { margin-top: 6px; }
-  summary { font-size: 13.5px; color: var(--accent-text); }
-  pre { max-height: 300px; overflow: auto; padding: 12px; border-radius: 10px; background: var(--well); font-size: 12px; white-space: pre-wrap; }
+  summary { font-size: 0.84375rem; color: var(--accent-text); }
+  pre { max-height: 300px; overflow: auto; padding: 12px; border-radius: 10px; background: var(--well); font-size: 0.75rem; white-space: pre-wrap; }
   .check-row em { overflow-wrap: anywhere; }
   .check-row { grid-template-columns: 70px 1fr; }
-  .res { flex-direction: row !important; align-items: center; gap: 5px; color: var(--ok); font-weight: 600; }
+  .res { flex-direction: row !important; align-items: center; gap: 5px; color: var(--ok); font-weight: var(--w-semi); }
   .res.bad { color: var(--heart); }
   @media (max-width: 900px) {
     .tabs { width: 190px; }
@@ -827,7 +851,7 @@
     .settings { flex-direction: column; }
     .tabs { position: static; align-self: stretch; width: auto; height: auto; flex-direction: row; align-items: center; overflow-x: auto; padding: calc(10px + env(safe-area-inset-top)) 12px 8px; border-right: 0; border-bottom: 1px solid var(--rule); scrollbar-width: none; }
     h1 { display: none; }
-    .tab { flex: none; height: 44px; }
+    .tab { flex: none; min-height: 44px; }
     .pane { padding: 18px max(16px, env(safe-area-inset-right)) 32px max(16px, env(safe-area-inset-left)); }
   }
 </style>

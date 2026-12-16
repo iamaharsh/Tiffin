@@ -168,17 +168,17 @@
     flex-direction: column;
     background: var(--page);
   }
-  header { display: flex; align-items: center; gap: 10px; height: 60px; padding: 0 20px; border-bottom: 1px solid var(--rule); }
-  h1 { flex: 1; min-width: 0; margin: 0 0 0 6px; font: 600 16px var(--font-text); color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  header { display: flex; align-items: center; gap: 10px; min-height: 60px; padding: 0 20px; border-bottom: 1px solid var(--rule); }
+  h1 { flex: 1; min-width: 0; margin: 0 0 0 6px; font: var(--w-semi) 1rem var(--font-text); color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .done, .tool {
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    height: 32px;
+    min-height: 32px;
     padding: 0 12px;
     border-radius: 9px;
-    font-size: 13.5px;
-    font-weight: 500;
+    font-size: 0.84375rem;
+    font-weight: var(--w-med);
     transition: background-color 120ms ease-out, color 120ms ease-out;
   }
   .done { background: var(--well); box-shadow: inset 0 0 0 1px var(--rule); }
@@ -194,13 +194,13 @@
   .seg.past { background: color-mix(in srgb, var(--l) 55%, var(--page)); }
   .seg.now { background: var(--l); }
   .seg:hover:not(.now) { background: color-mix(in srgb, var(--l) 35%, var(--rule-strong)); }
-  .count { margin: 22px 0 0; font-size: 20px; color: var(--l-text); }
+  .count { margin: 22px 0 0; font-size: 1.25rem; color: var(--l-text); }
   .count span { color: var(--ink-3); }
   .stage { display: grid; width: min(820px, 100%); margin-top: 18px; padding-bottom: 32px; }
   .step {
     grid-area: 1 / 1; /* the old and new step share one cell while they cross */
     margin: 0;
-    font: 500 clamp(24px, 3vw, 34px) / 1.4 var(--font-display);
+    font: var(--w-med) clamp(1.5rem, 3vw, 2.125rem) / 1.4 var(--font-display);
     letter-spacing: -0.012em;
     text-wrap: pretty;
   }
@@ -220,28 +220,28 @@
   .time:hover { background: color-mix(in srgb, var(--accent) 22%, var(--page)); }
   .time:active { transform: scale(0.96); }
   .time.on { color: #fff; background: var(--accent); }
-  .none { margin-top: 18vh; font-size: 18px; color: var(--ink-2); }
+  .none { margin-top: 18vh; font-size: 1.125rem; color: var(--ink-2); }
 
   aside { width: 320px; flex: none; overflow-y: auto; padding: 24px 22px; background: var(--sidebar); border-left: 1px solid var(--rule); }
-  h2 { margin: 0 0 10px; font-size: 17px; color: var(--l-text); }
-  ul { list-style: none; margin: 0; padding: 0; font-size: 15px; }
+  h2 { margin: 0 0 10px; font-size: 1.0625rem; color: var(--l-text); }
+  ul { list-style: none; margin: 0; padding: 0; font-size: 0.9375rem; }
   li { display: flex; gap: 10px; padding: 6px 0; border-bottom: 1px solid var(--rule); }
-  .amt { flex: none; min-width: 48px; text-align: right; font-size: 16.5px; color: var(--l-text); }
-  .sub { padding-top: 14px; font-weight: 600; border: 0; }
+  .amt { flex: none; min-width: 48px; text-align: right; font-size: 1.03125rem; color: var(--l-text); }
+  .sub { padding-top: 14px; font-weight: var(--w-semi); border: 0; }
 
   footer { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 16px 28px 22px; }
-  .keys { font-size: 12.5px; color: var(--ink-3); }
+  .keys { font-size: 0.78125rem; color: var(--ink-3); }
   .nav {
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 8px;
     min-width: 160px;
-    height: 52px;
+    min-height: 52px;
     padding: 0 22px;
     border-radius: 14px;
-    font-size: 17px;
-    font-weight: 600;
+    font-size: 1.0625rem;
+    font-weight: var(--w-semi);
     background: var(--well);
     box-shadow: inset 0 0 0 1px var(--rule);
     transition: background-color 140ms ease-out, transform 100ms ease-out, opacity 140ms ease-out;

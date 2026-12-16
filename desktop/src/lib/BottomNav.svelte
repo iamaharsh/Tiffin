@@ -41,8 +41,8 @@
     align-items: center;
     justify-content: center;
     gap: 3px;
-    font-size: 12px;
-    font-weight: 600;
+    font-size: min(0.75rem, 3.4vw); /* labels grow with the text size, but stop before five of them collide (as native tab bars do) */
+    font-weight: var(--w-semi);
     color: var(--ink-2);
   }
   button.on { color: var(--accent-text); }

@@ -7,6 +7,7 @@
   import BarcodeCamera from './BarcodeCamera.svelte';
   import SourceTag from './SourceTag.svelte';
   import Menu, { menuAt, type MenuItem } from './Menu.svelte';
+  import { pushLayer } from './back';
   import * as api from './api';
   import type { FoodDetail as Info, FoodRow, MealType, OnlineResult } from './api';
 
@@ -284,6 +285,9 @@
     await tick();
     if (k) list?.querySelector<HTMLElement>(`[data-key="${CSS.escape(k)}"]`)?.focus();
   }
+  // the phone's back goes from a detail stacked in the Add Food dialog to the results before it closes the dialog (a boolean, so a new `open` doesn't re-register it)
+  const stacked = $derived(dialog && !split && open !== null);
+  $effect(() => { if (stacked) return pushLayer(closeDetail); });
 
   function fieldKeys(e: KeyboardEvent) {
     if (e.key === 'Enter') {
@@ -438,15 +442,16 @@
       autocomplete="off"
       spellcheck="false"
     />
+    <!-- With a camera, Scan Barcode opens it and Photos picks a picture; without one (the Windows app) Scan Barcode picks the picture. -->
     <button
       type="button"
       class="online scan"
       aria-busy={scanning}
       aria-disabled={scanning}
-      title="Read the barcode from a photo of the pack, {api.isWeb ? 'in this browser' : 'on this device'}. You can also drop the photo here."
-      onclick={() => { if (!scanning) barcodeFile?.click(); }}
+      title={canCamera ? 'Scan a barcode with your camera. Frames stay on this device.' : `Read the barcode from a photo of the pack, ${api.isWeb ? 'in this browser' : 'on this device'}. You can also drop the photo here.`}
+      onclick={() => { if (scanning) return; if (canCamera) cameraOpen = true; else barcodeFile?.click(); }}
     >
-      <Icon name="photo" size={16} />
+      <Icon name={canCamera ? 'camera' : 'photo'} size={16} />
       {scanning ? 'Reading…' : 'Scan Barcode…'}
     </button>
     {#if canCamera}
@@ -454,11 +459,11 @@
         type="button"
         class="online cam"
         aria-disabled={scanning}
-        title="Scan a barcode with your camera. Frames stay on this device."
-        onclick={() => { if (!scanning) cameraOpen = true; }}
+        title="Read the barcode from a photo of the pack in your photos, on this device. You can also drop the photo here."
+        onclick={() => { if (!scanning) barcodeFile?.click(); }}
       >
-        <Icon name="camera" size={16} />
-        Camera
+        <Icon name="photo" size={16} />
+        Photos
       </button>
     {/if}
     <input bind:this={barcodeFile} type="file" accept="image/*" hidden onchange={pickedBarcode} />
@@ -550,11 +555,11 @@
 {/if}
 
 <style>
-  .search { font-size: 14.5px; line-height: 1.45; color: var(--ink); }
+  .search { font-size: 0.90625rem; line-height: 1.45; color: var(--ink); }
   /* a steady height, so the dialog does not jump while typing; the two panes scroll on their own */
   .search.dlg { display: flex; flex-direction: column; flex: 1 1 480px; min-height: 480px; }
   .dlg .status { margin: 8px 0; }
-  .fine { font-size: 13px; line-height: 1.4; color: var(--ink-2); }
+  .fine { font-size: 0.8125rem; line-height: 1.4; color: var(--ink-2); }
 
   .bar {
     display: flex;
@@ -572,7 +577,7 @@
   .bar > :global(svg) { flex: none; }
   .bar:focus-within { box-shadow: 0 0 0 3px var(--focus), inset 0 0 0 1px var(--accent); }
   /* input.q out-ranks the dialog's own field styles when this search sits inside a sheet */
-  .bar input.q { flex: 1 1 160px; width: auto; height: 34px; min-width: 120px; padding: 0; border: 0; border-radius: 0; outline: none; background: none; box-shadow: none; color: var(--ink); font: inherit; font-size: 15px; -webkit-user-select: text; user-select: text; }
+  .bar input.q { flex: 1 1 160px; width: auto; min-height: 34px; min-width: 120px; padding: 0; border: 0; border-radius: 0; outline: none; background: none; box-shadow: none; color: var(--ink); font: inherit; font-size: 0.9375rem; -webkit-user-select: text; user-select: text; }
   .bar input.q::placeholder { color: var(--ink-3); }
 
   /* secondary button: the label changes, the width does not, so the bar never shifts */
@@ -583,14 +588,14 @@
     flex: none;
     gap: 6px;
     min-width: 212px;
-    height: 34px;
+    min-height: 34px;
     padding: 0 14px;
     border-radius: 9px;
     background: var(--well);
     color: var(--ink);
     box-shadow: inset 0 0 0 1px var(--rule);
-    font-size: 13.5px;
-    font-weight: 500;
+    font-size: 0.84375rem;
+    font-weight: var(--w-med);
     white-space: nowrap;
   }
   .online:hover { background: var(--rule); }
@@ -637,8 +642,8 @@
   .row:hover { background: var(--well); }
   .row[aria-current='true'] { background: var(--accent-wash); }
   .l1 { display: flex; align-items: center; gap: 4px; min-width: 0; }
-  .title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
-  .brand { font-weight: 400; color: var(--ink-2); }
+  .title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: var(--w-semi); }
+  .brand { font-weight: var(--w-text); color: var(--ink-2); }
   .l2 { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; }
   .m { display: inline-flex; align-items: center; gap: 4px; }
   .dot { width: 8px; height: 8px; border-radius: 50%; flex: none; }
@@ -647,16 +652,16 @@
   .dot.f { background: var(--fat); }
   .more { margin: 12px 16px 0; }
   .minehead { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 8px 0; padding: 0 16px; }
-  .mine { display: flex; align-items: baseline; gap: 8px; margin: 0; font-size: 14.5px; color: var(--ink-2); }
+  .mine { display: flex; align-items: baseline; gap: 8px; margin: 0; font-size: 0.90625rem; color: var(--ink-2); }
   .mine .num { color: var(--ink-3); }
 
   .empty { padding: 32px 16px; text-align: center; color: var(--ink-2); }
-  .empty h2 { margin: 0 0 8px; font: 600 21px/1.2 var(--font-display); color: color-mix(in srgb, var(--tile-foods), var(--ink) 35%); }
+  .empty h2 { margin: 0 0 8px; font: var(--w-semi) 1.3125rem/1.2 var(--font-display); color: color-mix(in srgb, var(--tile-foods), var(--ink) 35%); }
   .empty p { margin: 0 auto; max-width: 52ch; }
-  .add { display: inline-flex; align-items: center; justify-content: center; height: 34px; padding: 0 16px; border-radius: 9px; font-size: 14px; font-weight: 500; }
+  .add { display: inline-flex; align-items: center; justify-content: center; min-height: 34px; padding: 0 16px; border-radius: 9px; font-size: 0.875rem; font-weight: var(--w-med); }
   .add.primary { background: var(--accent); color: white; box-shadow: inset 0 -1px 0 rgba(0, 0, 0, 0.15); }
   .add.primary:hover { background: var(--accent-press); }
-  .add.ghost { color: var(--accent-text); font-weight: 600; }
+  .add.ghost { color: var(--accent-text); font-weight: var(--w-semi); }
   .add.ghost:hover { text-decoration: underline; }
   .empty .add { margin-top: 16px; }
   .notice { display: flex; align-items: center; gap: 16px; margin: 0 0 12px; padding: 12px 16px; border-radius: 12px; background: var(--warn-wash); color: var(--warn); }

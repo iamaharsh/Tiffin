@@ -4,6 +4,7 @@
   import Icon from './Icon.svelte';
   import * as api from './api';
   import Suggest from './Suggest.svelte';
+  import CategoryPicker from './CategoryPicker.svelte';
   import type { Category, Draft } from './api';
   let ingBox: HTMLTextAreaElement | undefined = $state();
 
@@ -106,10 +107,6 @@
     addingPhoto = false;
   }
 
-  function toggleCategory(path: string) {
-    d.categories = d.categories.includes(path) ? d.categories.filter((c) => c !== path) : [...d.categories, path];
-  }
-
   function keys(e: KeyboardEvent) {
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
       e.preventDefault();
@@ -127,10 +124,6 @@
     ['total_time', 'Total time', 'Worked out from prep + cook'],
     ['difficulty', 'Difficulty', 'Easy'],
   ];
-  // one row per top-level category, its subcategories beside it
-  const groups = $derived(
-    categories.filter((c) => c.depth === 0).map((top) => ({ top, subs: categories.filter((c) => c.path.startsWith(top.path + '/')) })),
-  );
   const lineCount = (s: string) => s.split('\n').filter((l) => l.trim()).length;
 
   $effect(() => { if (id === 0) nameBox.focus(); });
@@ -184,19 +177,7 @@
   <fieldset class="group">
     <legend class="caps">Categories</legend>
     {#if categories.length}
-      <div class="groups">
-        {#each groups as g (g.top.path)}
-          <div class="chips">
-            {#each [g.top, ...g.subs] as c (c.path)}
-              {@const on = d.categories.includes(c.path)}
-              <button type="button" class="chip" class:sub={c.depth > 0} class:on style:--l={api.labelVar(g.top.label)} aria-pressed={on} onclick={() => toggleCategory(c.path)}>
-                <span class="tick"><Icon name="check" size={12} /></span>
-                {c.path.slice(g.top.path.length + 1).split('/').join(' › ') || c.name}
-              </button>
-            {/each}
-          </div>
-        {/each}
-      </div>
+      <CategoryPicker {categories} bind:value={d.categories} />
     {:else}
       <p class="hint">No categories yet.</p>
     {/if}
@@ -242,23 +223,23 @@
     display: flex;
     align-items: center;
     gap: 8px;
-    height: 64px;
+    min-height: 64px;
     margin: 0 -32px;
     padding: 0 32px;
     background: var(--toolbar);
     backdrop-filter: blur(20px) saturate(170%);
     border-bottom: 1px solid var(--rule);
   }
-  h1 { flex: 1; margin: 0; font-family: var(--font-display); font-size: 22px; font-weight: 700; letter-spacing: -0.015em; }
+  h1 { flex: 1; margin: 0; font-family: var(--font-display); font-size: 1.375rem; font-weight: var(--w-bold); letter-spacing: -0.015em; }
   .btn {
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    height: 32px;
+    min-height: 32px;
     padding: 0 14px;
     border-radius: 9px;
-    font-size: 13.5px;
-    font-weight: 500;
+    font-size: 0.84375rem;
+    font-weight: var(--w-med);
     background: var(--well);
     box-shadow: inset 0 0 0 1px var(--rule);
     transition: background-color 120ms ease-out, color 120ms ease-out, transform 100ms ease-out;
@@ -284,8 +265,8 @@
     justify-content: center;
     gap: 6px;
     padding: 10px 0 9px;
-    font-size: 13px;
-    font-weight: 600;
+    font-size: 0.8125rem;
+    font-weight: var(--w-semi);
     color: #fff;
     background: linear-gradient(transparent, rgba(0, 0, 0, 0.55));
     opacity: 0;
@@ -293,7 +274,7 @@
     transition: opacity 160ms ease-out, transform 200ms var(--ease-out);
   }
   .photo:hover .over, .photo:focus-visible .over { opacity: 1; transform: none; }
-  .link { font-size: 13px; color: var(--accent-text); }
+  .link { font-size: 0.8125rem; color: var(--accent-text); }
   .link:hover { text-decoration: underline; }
 
   .title { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 12px; }
@@ -305,7 +286,7 @@
     border-radius: 8px;
     background: none;
     color: var(--ink);
-    font: 700 32px/1.15 var(--font-display);
+    font: var(--w-bold) 2rem/1.15 var(--font-display);
     letter-spacing: -0.022em;
     outline: none;
     transition: background-color 150ms ease-out, box-shadow 150ms ease-out;
@@ -313,11 +294,11 @@
   .name:hover { background: var(--well); }
   .name:focus { background: var(--card); box-shadow: 0 0 0 3px var(--focus), inset 0 0 0 1px var(--accent); }
   .name::placeholder { color: var(--ink-3); }
-  .rating { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--ink-2); }
+  .rating { display: flex; align-items: center; gap: 10px; font-size: 0.8125rem; color: var(--ink-2); }
   .facts { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
   .facts .wide { grid-column: span 2; }
 
-  .field { display: flex; flex-direction: column; gap: 4px; font-size: 12.5px; color: var(--ink-2); }
+  .field { display: flex; flex-direction: column; gap: 4px; font-size: 0.78125rem; color: var(--ink-2); }
   input:not(.name), textarea {
     width: 100%;
     padding: 7px 10px;
@@ -327,7 +308,7 @@
     box-shadow: inset 0 0 0 1px var(--rule);
     color: var(--ink);
     font: inherit;
-    font-size: 14.5px;
+    font-size: 0.90625rem;
     outline: none;
     caret-color: var(--accent);
     -webkit-user-select: text;
@@ -340,44 +321,12 @@
   textarea.lines { min-height: 12lh; }
 
   .block { display: flex; flex-direction: column; gap: 8px; }
-  .block > span, legend { font-size: 15px; color: var(--ink-2); }
+  .block > span, legend { font-size: 0.9375rem; color: var(--ink-2); }
   em { font-style: normal; margin-left: 4px; color: var(--ink-3); }
   .two { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 24px; }
 
   .group { margin: 0; padding: 0; border: 0; min-width: 0; }
   legend { padding: 0; margin-bottom: 10px; }
-  .groups { display: flex; flex-direction: column; gap: 10px; }
-  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
-  .chip:not(.sub) { font-weight: 600; margin-right: 6px; }
-  .chip.sub { height: 28px; font-size: 13px; }
-  .chip {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    height: 30px;
-    padding: 0 12px 0 8px;
-    border-radius: 15px;
-    font-size: 13.5px;
-    background: var(--well);
-    box-shadow: inset 0 0 0 1px var(--rule);
-    transition: background-color 160ms ease-out, color 160ms ease-out, box-shadow 160ms ease-out, transform 100ms ease-out;
-  }
-  .chip:hover { box-shadow: inset 0 0 0 1px var(--rule-strong); }
-  .chip:active { transform: scale(0.96); }
-  .tick {
-    display: grid;
-    place-items: center;
-    width: 16px;
-    height: 16px;
-    border-radius: 50%;
-    color: transparent;
-    box-shadow: inset 0 0 0 1.5px var(--l);
-    transition: background-color 160ms ease-out, color 160ms ease-out;
-  }
-  .tick :global(svg) { stroke-width: 2.6; transform: scale(0.4); transition: transform 260ms var(--ease-spring); }
-  .chip.on { background: color-mix(in srgb, var(--l) 14%, var(--card)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--l) 45%, transparent); }
-  .chip.on .tick { background: var(--l); color: #fff; }
-  .chip.on .tick :global(svg) { transform: none; }
   .hint { margin: 0; color: var(--ink-3); }
   .source { display: grid; grid-template-columns: 1fr 1.4fr 1.4fr; gap: 10px; }
   .drop {
@@ -393,7 +342,7 @@
     pointer-events: none;
     animation: drop-in 160ms var(--ease-out);
   }
-  .drop span { display: flex; flex-direction: column; align-items: center; gap: 10px; font: 600 18px var(--font-display); color: var(--accent-text); }
+  .drop span { display: flex; flex-direction: column; align-items: center; gap: 10px; font: var(--w-semi) 1.125rem var(--font-display); color: var(--accent-text); }
   @keyframes drop-in { from { opacity: 0; transform: scale(0.99); } }
   .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
@@ -405,8 +354,8 @@
   /* phone: a title row with the buttons beside it, no room for the Tidy label */
   @media (max-width: 720px) {
     .bar { height: auto; min-height: 56px; margin: 0 -16px; padding: 8px 16px; white-space: nowrap; }
-    h1 { font-size: 20px; }
+    h1 { font-size: 1.25rem; }
     .bar .btn.ghost { padding: 0 8px; font-size: 0; gap: 0; }
-    .bar .btn.ghost :global(svg) { font-size: 14px; }
+    .bar .btn.ghost :global(svg) { font-size: 0.875rem; }
   }
 </style>

@@ -9,7 +9,7 @@
   import type { DayView, FoodDetail as Info, MealType, MyFood } from './api';
 
   // Add Food to {Meal}: the Foods search and detail. Add to {Meal} is the footer's primary button, so it never scrolls away; it logs the
-  // amount and unit chosen in the panel. Done Adding is the secondary. The dialog stays open, so a whole meal goes in during one visit.
+  // amount and unit chosen in the panel. The X in the corner is the way out. The dialog stays open, so a whole meal goes in during one visit.
   let { day, today, slot, label, us, onclose, onlogged, onfailed, onerror }: {
     day: string;
     today: string;
@@ -52,7 +52,8 @@
   }
 </script>
 
-<!-- Esc undoes typed text, then a stacked detail, and only then closes; a click outside and Done Adding close at once -->
+<!-- Esc undoes typed text, then a stacked detail, and only then closes; a click outside and the X close at once.
+     The phone's back closes the stacked detail (FoodSearch), then the dialog. -->
 <Dialog large title="Add Food to {label}" {onclose} oncancel={() => { if (!search?.escape()) onclose(); }}>
   <FoodSearch bind:this={search} layout="dialog" {today} {day} mealSlot={slot} {us} {onerror} onenter={addFood} onadd={(name, barcode) => (adding = { ...api.blankFood(name), barcode: barcode ?? '' })} />
   {#if failure}
@@ -60,7 +61,6 @@
   {/if}
   {#snippet actions()}
     <button type="button" class="btn quick" onclick={() => (quick = true)}>Quick Add…</button>
-    <button type="button" class="btn" onclick={onclose}>Done Adding</button>
     <button
       type="button"
       class="btn primary"

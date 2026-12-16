@@ -14,9 +14,11 @@ const light = hexes(lightBlock);
 const dark = { ...light, ...hexes(darkBlock) }; // dark falls back to light for tokens it does not set
 
 // `--name: color-mix(in srgb, var(--a), var(--b) N%)` is resolved per mode from the hex tokens (sRGB, gamma-encoded, as CSS does).
-const mixes = [...lightBlock.matchAll(/(--[\w-]+):\s*color-mix\(in srgb,\s*var\((--[\w-]+)\),\s*var\((--[\w-]+)\)\s*(\d+)%\)/g)];
-for (const tokens of [light, dark]) {
-  for (const [, name, a, b, pct] of mixes) {
+const mixRe = /(--[\w-]+):\s*color-mix\(in srgb,\s*var\((--[\w-]+)\),\s*var\((--[\w-]+)\)\s*(\d+)%\)/g;
+const mixes = [...lightBlock.matchAll(mixRe)];
+const darkMixes = [...darkBlock.matchAll(mixRe)]; // a mix the dark block sets itself replaces the light one in dark only
+for (const [tokens, list] of [[light, mixes], [dark, [...mixes, ...darkMixes]]]) {
+  for (const [, name, a, b, pct] of list) {
     const at = (hex, i) => parseInt(hex.slice(i, i + 2), 16);
     const mixed = [1, 3, 5].map((i) => Math.round(at(tokens[a], i) * (1 - pct / 100) + at(tokens[b], i) * (pct / 100)));
     tokens[name] = '#' + mixed.map((v) => v.toString(16).padStart(2, '0')).join('');
@@ -43,8 +45,8 @@ const mark = 3;
 const pairs = [];
 const add = (fg, bgs, min, modes = ['light', 'dark']) => bgs.forEach((bg) => pairs.push([fg, bg, min, modes]));
 add('--ink', ['--page', '--card', '--well', '--sidebar'], text);
-add('--ink-2', ['--page', '--well', '--sidebar', '--accent-wash'], text);
-add('--ink-3', ['--page', '--well', '--sidebar', '--accent-wash'], text);
+add('--ink-2', ['--page', '--card', '--well', '--sidebar', '--accent-wash'], text);
+add('--ink-3', ['--page', '--card', '--well', '--sidebar', '--accent-wash'], text);
 add('--accent-text', ['--page', '--card', '--well', '--sidebar', '--accent-wash'], text);
 add(WHITE, ['--accent', '--accent-press'], text);
 add('--olive-text', ['--page', '--sidebar'], text);

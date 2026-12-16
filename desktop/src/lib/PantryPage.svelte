@@ -231,13 +231,12 @@
       <ul>
         {#each grp.items as i (i.id)}
           <li class="item" class:out={!i.in_stock} transition:slide={{ duration: 160 }}>
-            <button class="stock" role="switch" aria-checked={i.in_stock} aria-label="{i.name} in stock" title={i.in_stock ? 'In stock: click when it runs out' : 'Out of stock: click when you have it again'} onclick={() => toggleStock(i)}>
-              <span class="jar"></span>
+            <button class="stock" role="switch" aria-checked={i.in_stock} aria-label="{i.name} in stock" title={i.in_stock ? 'In stock: tap when it runs out' : 'Out of stock: tap when you have it again'} onclick={() => toggleStock(i)}>
+              <span class="pill" aria-hidden="true">{i.in_stock ? 'In stock' : 'Out'}</span>
             </button>
             <button class="body" onclick={() => (edit = asEdit(i))} oncontextmenu={(e) => itemMenu(e, i)}>
               <span class="name">{i.name}{#if i.quantity}<span class="qty">{i.quantity}</span>{/if}</span>
               <span class="meta">
-                {#if !i.in_stock}<span class="tag outtag">Out of stock</span>{/if}
                 {#if i.expires != null}<span class="tag {urgency(i)}">{expiryText(i)}</span>{/if}
                 {#if i.bought != null}<span class="when">Bought {api.dayLabel(i.bought, { month: 'short', day: 'numeric' })}</span>{/if}
               </span>
@@ -346,23 +345,23 @@
     backdrop-filter: blur(20px) saturate(170%);
   }
   .heading { flex: 1; min-width: 180px; display: flex; align-items: baseline; gap: 12px; }
-  h1 { margin: 0; font: 700 26px var(--font-display); letter-spacing: -0.02em; color: var(--pantry-ink); }
-  .count { font-size: 16px; color: var(--ink-3); white-space: nowrap; }
+  h1 { margin: 0; font: var(--w-bold) 1.625rem var(--font-display); letter-spacing: -0.02em; color: var(--pantry-ink); }
+  .count { font-size: 1rem; color: var(--ink-3); white-space: nowrap; }
   .tools { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
   .icon { display: grid; place-items: center; width: 32px; height: 30px; border-radius: 9px; color: var(--accent-text); }
   .icon:hover { background: var(--accent-wash); }
   .icon :global(svg) { stroke-width: 2.6; }
 
-  .quick { display: flex; align-items: center; gap: 10px; height: 46px; margin: 4px 0 18px; padding: 0 6px 0 12px; border-radius: 12px; background: var(--card); box-shadow: var(--shadow-card), inset 0 0 0 1px var(--rule); }
+  .quick { display: flex; align-items: center; gap: 10px; min-height: 46px; margin: 4px 0 18px; padding: 0 6px 0 12px; border-radius: 12px; background: var(--card); box-shadow: var(--shadow-card), inset 0 0 0 1px var(--rule); }
   .quick:focus-within { box-shadow: 0 0 0 3px var(--focus), inset 0 0 0 1px var(--accent); }
   .plus { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; color: #fff; background: var(--pantry-deep); }
   .plus :global(svg) { stroke-width: 2.4; }
-  .quick input { flex: 1; min-width: 0; border: 0; outline: none; background: none; color: var(--ink); font: inherit; font-size: 15px; -webkit-user-select: text; user-select: text; }
+  .quick input { flex: 1; min-width: 0; border: 0; outline: none; background: none; color: var(--ink); font: inherit; font-size: 0.9375rem; -webkit-user-select: text; user-select: text; }
   .quick input::placeholder { color: var(--ink-3); }
-  .addbtn { height: 34px; padding: 0 16px; border-radius: 9px; font-weight: 600; color: #fff; background: var(--pantry-deep); }
+  .addbtn { min-height: 34px; padding: 0 16px; border-radius: 9px; font-weight: var(--w-semi); color: #fff; background: var(--pantry-deep); }
 
   .soon { margin-bottom: 24px; padding: 14px 16px; border-radius: 14px; background: color-mix(in srgb, var(--tile-pantry) 12%, var(--page)); }
-  .soon h2 { display: flex; align-items: center; gap: 6px; margin: 0 0 10px; font-size: 15px; color: var(--pantry-ink); }
+  .soon h2 { display: flex; align-items: center; gap: 6px; margin: 0 0 10px; font-size: 0.9375rem; color: var(--pantry-ink); }
   .chips { display: flex; flex-wrap: wrap; gap: 8px; }
   .soonchip {
     display: flex;
@@ -378,39 +377,46 @@
   }
   .soonchip:hover { transform: translateY(-1px); box-shadow: var(--shadow-lift); }
   .soonchip:active { transform: scale(0.97); }
-  .soonchip strong { font-size: 14px; font-weight: 600; }
-  .soonchip span { font-size: 12px; color: var(--warn); }
+  .soonchip strong { font-size: 0.875rem; font-weight: var(--w-semi); }
+  .soonchip span { font-size: 0.75rem; color: var(--warn); }
   .soonchip.expired span { color: var(--heart); }
 
   .group { margin-bottom: 20px; }
   ul { list-style: none; margin: 0; padding: 0; }
-  .sect { margin: 0 0 4px; padding: 0 0 6px 42px; font-size: 14.5px; color: var(--ink-2); border-bottom: 1px solid var(--rule); }
+  .sect { margin: 0 0 4px; padding: 0 0 6px 4px; font-size: 0.90625rem; color: var(--ink-2); border-bottom: 1px solid var(--rule); }
   .item { display: flex; align-items: center; gap: 4px; min-height: 52px; border-bottom: 1px solid var(--rule); }
   .item:hover { background: color-mix(in srgb, var(--well) 60%, transparent); }
-  .stock { display: grid; place-items: center; width: 40px; height: 46px; flex: none; }
-  /* a jar that's full (in stock) or empty (out) */
-  .jar {
-    width: 16px;
-    height: 20px;
-    border-radius: 4px 4px 5px 5px;
-    box-shadow: inset 0 0 0 1.8px var(--tile-pantry);
-    background: linear-gradient(to top, var(--tile-pantry) 70%, transparent 70%);
-    transition: background-size 260ms var(--ease-out), opacity 200ms ease-out;
-    background-size: 100% 100%;
-    background-repeat: no-repeat;
-    background-position: bottom;
+  .stock { display: grid; place-items: center; width: 78px; height: 46px; flex: none; }
+  /* a switch that says what it does: it fills like a jar being filled when the item is in stock, and drains when it runs out */
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 70px;
+    min-height: 28px;
+    padding: 0 10px;
+    white-space: nowrap;
+    border-radius: 14px;
+    font-size: 0.78125rem;
+    font-weight: var(--w-semi);
+    --stocked: color-mix(in srgb, var(--tile-pantry) 20%, var(--card)); /* set here, not per state, so the fill is still coloured while it drains */
+    color: var(--ink-3);
+    box-shadow: inset 0 0 0 1.5px var(--rule-strong);
+    background: linear-gradient(var(--stocked), var(--stocked)) left / 0% 100% no-repeat;
+    transition: background-size 260ms var(--ease-out), color 200ms ease-out, box-shadow 200ms ease-out, transform 120ms var(--ease-out);
   }
-  .out .jar { background-size: 100% 0%; opacity: 0.7; }
-  .stock:hover .jar { box-shadow: inset 0 0 0 1.8px var(--pantry-ink); }
-  .stock:active .jar { transform: scale(0.9); }
+  .item:not(.out) .pill { color: var(--pantry-ink); background-size: 100% 100%; box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--tile-pantry) 70%, transparent); }
+  .stock:hover .pill { box-shadow: inset 0 0 0 1.5px var(--pantry-ink); }
+  .stock:active .pill { transform: scale(0.94); }
+  @media (prefers-reduced-motion: reduce) { .pill { transition: none; } }
   .body { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 3px; padding: 7px 0; text-align: left; }
-  .name { font-size: 15px; }
-  .qty { margin-left: 8px; color: var(--ink-2); font-size: 14px; }
+  .name { font-size: 0.9375rem; }
+  .qty { margin-left: 8px; color: var(--ink-2); font-size: 0.875rem; }
   .out .name { color: var(--ink-2); }
-  .meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 12.5px; }
+  .meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 0.78125rem; }
   .when { color: var(--ink-3); }
-  .tag { padding: 1px 7px; border-radius: 6px; font-weight: 500; color: var(--ink-2); background: var(--well); }
-  .tag.expired, .tag.outtag { color: var(--heart); background: color-mix(in srgb, var(--heart) 10%, transparent); }
+  .tag { padding: 1px 7px; border-radius: 6px; font-weight: var(--w-med); color: var(--ink-2); background: var(--well); }
+  .tag.expired { color: var(--heart); background: color-mix(in srgb, var(--heart) 10%, transparent); }
   .tag.soon { color: var(--warn); background: var(--warn-wash); }
   .mini { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 8px; color: var(--ink-3); opacity: 0; transition: opacity 120ms ease-out; }
   .item:hover .mini, .mini:focus-visible { opacity: 1; }
@@ -418,26 +424,27 @@
   .icon.on { background: var(--accent-wash); }
   .compact .item { min-height: 36px; }
   .compact .stock { height: 34px; }
+  .compact .pill { min-height: 24px; }
   .compact .body { padding: 3px 0; }
   .compact .when { display: none; }
   .compact .meta { display: contents; }
   .compact .body { flex-direction: row; align-items: center; gap: 8px; }
-  .compact .tag { font-size: 12px; }
+  .compact .tag { font-size: 0.75rem; }
 
   .empty { margin-top: 10vh; text-align: center; color: var(--ink-2); }
   .etile { display: inline-grid; place-items: center; width: 64px; height: 64px; border-radius: 18px; color: #fff; background: var(--tile-pantry); box-shadow: var(--shadow-lift); }
-  .empty h2 { margin: 16px 0 6px; font: 700 20px var(--font-display); color: var(--ink); }
+  .empty h2 { margin: 16px 0 6px; font: var(--w-bold) 1.25rem var(--font-display); color: var(--ink); }
   .empty p { margin: 0 auto; max-width: 46ch; }
 
   .form { display: flex; flex-direction: column; gap: 12px; }
   .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-  .quickdates { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 12.5px; }
-  .quickdates button { height: 26px; padding: 0 10px; border-radius: 13px; font-size: 12.5px; background: var(--well); box-shadow: inset 0 0 0 1px var(--rule); }
+  .quickdates { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 0.78125rem; }
+  .quickdates button { min-height: 26px; padding: 0 10px; border-radius: 13px; font-size: 0.78125rem; background: var(--well); box-shadow: inset 0 0 0 1px var(--rule); }
   .quickdates button:hover { background: var(--rule); }
   :global(.btn.left) { margin-right: auto; }
   .allnone { display: flex; align-items: center; gap: 8px; }
   .allnone span { flex: 1; }
-  .allnone button { font-size: 13px; color: var(--accent-text); }
+  .allnone button { font-size: 0.8125rem; color: var(--accent-text); }
   .picks { display: flex; flex-direction: column; gap: 8px; max-height: 260px; overflow-y: auto; padding: 2px; }
 
   @media (max-width: 760px) {

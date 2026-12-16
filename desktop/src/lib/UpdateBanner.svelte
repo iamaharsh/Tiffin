@@ -86,14 +86,14 @@
     background: var(--accent-wash);
     border-bottom: 1px solid var(--rule-strong);
     color: var(--ink);
-    font-size: 14.5px;
+    font-size: 0.90625rem;
   }
   .banner.failed { background: var(--warn-wash); color: var(--warn); }
   .icon { display: inline-flex; color: var(--accent-text); }
   .failed .icon { color: var(--warn); }
   .text { flex: 1 1 240px; min-width: 0; overflow-wrap: anywhere; }
   .buttons { display: inline-flex; flex-wrap: wrap; gap: 8px; }
-  .small { height: 28px; padding: 0 12px; border-radius: 8px; font-size: 13px; font-weight: 500; }
+  .small { min-height: 28px; padding: 0 12px; border-radius: 8px; font-size: 0.8125rem; font-weight: var(--w-med); }
   .small.ghost { background: transparent; color: var(--accent-text); }
   .small.ghost.later { color: var(--ink-2); }
   .small.ghost:hover { background: var(--rule); }

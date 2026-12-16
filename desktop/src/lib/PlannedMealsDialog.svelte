@@ -87,15 +87,15 @@
 </Dialog>
 
 <style>
-  .note { margin: 0; font-size: 13px; line-height: 1.4; color: var(--ink-2); }
+  .note { margin: 0; font-size: 0.8125rem; line-height: 1.4; color: var(--ink-2); }
   .note.dim { color: var(--ink-3); }
   .list { display: flex; flex-direction: column; }
   .row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto 80px; align-items: center; gap: 16px; min-height: 56px; padding: 8px 0; border-bottom: 1px solid var(--rule); }
   .row.cols { min-height: 0; padding: 0 0 4px; }
   .what { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
-  .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14.5px; font-weight: 600; color: var(--ink); }
-  .tag { display: inline-flex; align-items: center; height: 20px; padding: 0 8px; border-radius: 5px; background: var(--well); color: var(--ink-2); font-size: 13px; white-space: nowrap; }
-  .row .serv { font-size: 14.5px; font-weight: 600; }
+  .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.90625rem; font-weight: var(--w-semi); color: var(--ink); }
+  .tag { display: inline-flex; align-items: center; min-height: 20px; padding: 0 8px; border-radius: 5px; background: var(--well); color: var(--ink-2); font-size: 0.8125rem; white-space: nowrap; }
+  .row .serv { font-size: 0.90625rem; font-weight: var(--w-semi); }
   .btn[aria-disabled='true'] { opacity: 0.5; }
   .notice { display: flex; align-items: flex-start; gap: 8px; margin: 0; padding: 8px 16px; border-radius: 9px; background: var(--warn-wash); color: var(--warn); }
   .notice :global(svg) { flex: none; margin-top: 4px; }

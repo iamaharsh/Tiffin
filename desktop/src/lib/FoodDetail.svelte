@@ -189,11 +189,11 @@
 </div>
 
 <style>
-  .detail { display: flex; flex-direction: column; gap: 16px; font-size: 14.5px; line-height: 1.45; color: var(--ink); }
+  .detail { display: flex; flex-direction: column; gap: 16px; font-size: 0.90625rem; line-height: 1.45; color: var(--ink); }
   header { display: flex; flex-direction: column; gap: 8px; }
   h3 {
     margin: 0;
-    font: 600 21px/1.2 var(--font-display);
+    font: var(--w-semi) 1.3125rem/1.2 var(--font-display);
     display: -webkit-box;
     -webkit-line-clamp: 2;
     line-clamp: 2;
@@ -202,17 +202,17 @@
     overflow-wrap: anywhere;
   }
   .meta { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
-  .fine { font-size: 13px; line-height: 1.4; color: var(--ink-2); }
+  .fine { font-size: 0.8125rem; line-height: 1.4; color: var(--ink-2); }
   .caution { display: flex; align-items: flex-start; gap: 6px; margin: 0; color: var(--warn); }
   .caution :global(svg) { flex: none; margin-top: 2px; }
   .note { margin: 0; }
 
   .amountrow { display: flex; gap: 8px; align-items: flex-end; }
-  .field { display: flex; flex-direction: column; gap: 4px; flex: 1; min-width: 0; font-size: 13px; line-height: 1.4; color: var(--ink-2); }
+  .field { display: flex; flex-direction: column; gap: 4px; flex: 1; min-width: 0; font-size: 0.8125rem; line-height: 1.4; color: var(--ink-2); }
   .field.amt { flex: none; width: 96px; }
   .field input, .field select {
     width: 100%;
-    height: 34px;
+    min-height: 34px;
     padding: 0 10px;
     border: 0;
     border-radius: 9px;
@@ -220,19 +220,19 @@
     box-shadow: inset 0 0 0 1px var(--rule);
     color: var(--ink);
     font: inherit;
-    font-size: 14.5px;
+    font-size: 0.90625rem;
     outline: none;
   }
-  .field input.num { font-size: 14.5px; font-weight: 600; font-family: var(--font-label); }
+  .field input.num { font-size: 0.90625rem; font-weight: var(--w-semi); font-family: var(--font-label); }
   .field input:focus, .field select:focus { box-shadow: 0 0 0 3px var(--focus), inset 0 0 0 1px var(--accent); }
 
   .weight { display: flex; align-items: center; gap: 8px; margin: -4px 0 0; }
-  .ghost { color: var(--accent-text); font-size: 13px; font-weight: 600; }
+  .ghost { color: var(--accent-text); font-size: 0.8125rem; font-weight: var(--w-semi); }
   .ghost:hover { text-decoration: underline; }
 
   .nut { display: flex; flex-direction: column; gap: 12px; }
   .energy { display: flex; align-items: baseline; gap: 6px; margin: 0; }
-  .kcal { font-size: 26px; line-height: 1.1; }
+  .kcal { font-size: 1.625rem; line-height: 1.1; }
   ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
   li { display: flex; align-items: center; gap: 8px; }
   .lab { flex: 1; }

@@ -80,7 +80,7 @@
     {:else}
       <div class="cols">
         <section aria-labelledby="eaten-h">
-          <h2 class="caps" id="eaten-h">Calories Eaten</h2>
+          <h2 class="h-section" id="eaten-h">Calories Eaten</h2>
           {#if r.split.length}
             <Donut slices={r.split} label={r.split_label} center={r.consumed_figure} centerUnit={r.consumed_unit} />
           {:else}
@@ -94,7 +94,7 @@
         <!-- one column, two sections: Remaining is its own region, not a heading inside Burned -->
         <div>
           <section aria-labelledby="burned-h">
-            <h2 class="caps" id="burned-h">Calories Burned</h2>
+            <h2 class="h-section" id="burned-h">Calories Burned</h2>
             {#if r.burned.length}
               <dl class="sum">
                 {#each r.burned as row (row.label)}
@@ -106,7 +106,7 @@
           </section>
 
           <section aria-labelledby="left-h">
-            <h2 class="caps" id="left-h">Remaining</h2>
+            <h2 class="h-section" id="left-h">Remaining</h2>
             <p class="left" class:over={r.remaining_over}>{r.remaining_text}</p>
             {#if r.remaining_note}<p class="fine quiet">{r.remaining_note}</p>{/if}
             {#if !r.remaining_known}<button type="button" class="btn ghost inline" onclick={() => ongoto('targets')}>Set Your Targets</button>{/if}
@@ -115,7 +115,7 @@
       </div>
 
       <section aria-labelledby="macros-h">
-        <h2 class="caps" id="macros-h">Macros Against Targets</h2>
+        <h2 class="h-section" id="macros-h">Macros Against Targets</h2>
         <ul class="macros">
           {#each r.macros as m (m.name)}
             <li>
@@ -129,7 +129,7 @@
       </section>
 
       <section aria-labelledby="nutrients-h">
-        <h2 class="caps" id="nutrients-h">Nutrients, Daily Average</h2>
+        <h2 class="h-section" id="nutrients-h">Nutrients, Daily Average</h2>
         <table>
           <caption class="sr">Nutrients, daily average over {r.range_text}</caption>
           <thead>
@@ -148,15 +148,14 @@
 
 <style>
   /* the column is 840 px of content; the one layout threshold is this column's own width, never the window's */
-  .reports-page { container-type: inline-size; max-width: 904px; margin: 0 auto; padding: 0 32px 64px; font-size: 14.5px; line-height: 1.45; }
-  .fine { margin: 0; font-size: 13px; line-height: 1.4; color: var(--ink-2); }
+  .reports-page { container-type: inline-size; max-width: 904px; margin: 0 auto; padding: 0 32px 64px; font-size: 0.90625rem; line-height: 1.45; }
+  .fine { margin: 0; font-size: 0.875rem; line-height: 1.4; color: var(--ink-2); }
   .quiet { color: var(--ink-3); margin-top: 8px; }
   .title { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 64px; padding-top: 16px; flex-wrap: wrap; }
-  h1 { margin: 0 8px 0 4px; font: 700 24px var(--font-display); letter-spacing: -0.018em; color: var(--reports-ink); }
-  section { margin-top: 32px; }
-  h2.caps { margin: 0 0 16px; font-size: 14.5px; color: var(--ink); }
+  h1 { margin: 0 8px 0 4px; font: var(--w-bold) 1.5rem var(--font-display); letter-spacing: -0.018em; color: var(--reports-ink); }
+  section { margin-top: 40px; }
   p { margin: 0; }
-  .lab { font-size: 13px; color: var(--ink-2); }
+  .lab { font-size: 0.8125rem; color: var(--ink-2); }
 
   .notice { display: flex; align-items: flex-start; gap: 16px; margin: 8px 0 0; padding: 8px 16px; border-radius: 14px; background: var(--warn-wash); color: var(--warn); }
   .notice :global(svg) { flex: none; margin-top: 4px; }
@@ -165,13 +164,13 @@
   .etile { display: inline-grid; place-items: center; width: 64px; height: 64px; margin-bottom: 8px; border-radius: 18px; color: #fff; background: var(--tile-reports); box-shadow: var(--shadow-lift); }
 
   .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 0 32px; }
-  .big, .left { font: 700 22px var(--font-display); line-height: 1.2; color: var(--ink); }
+  .big, .left { font: var(--w-bold) 1.375rem var(--font-display); line-height: 1.2; color: var(--ink); }
   .left.over, .fine.over { color: var(--warn); }
   .sum { margin: 0; border-top: 1px solid var(--rule); }
   .sum div { display: flex; justify-content: space-between; gap: 16px; padding: 8px 0; border-bottom: 1px solid var(--rule); }
   .sum dt { color: var(--ink-2); }
   .sum dd { margin: 0; }
-  .sum .total dt, .sum .total dd { font-weight: 600; color: var(--ink); }
+  .sum .total dt, .sum .total dd { font-weight: var(--w-semi); color: var(--ink); }
   .inline { height: auto; min-height: 0; padding: 0; margin-top: 8px; }
 
   .macros { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin: 0; padding: 0; list-style: none; }
@@ -179,8 +178,8 @@
 
   table { width: 100%; border-collapse: collapse; border-top: 1px solid var(--rule); }
   th, td { padding: 8px 16px 8px 0; text-align: left; border-bottom: 1px solid var(--rule); }
-  th { font-weight: 600; width: 30%; }
-  thead th { font-size: 13px; font-weight: 400; color: var(--ink-2); }
+  th { font-weight: var(--w-semi); width: 30%; }
+  thead th { font-size: 0.8125rem; font-weight: var(--w-text); color: var(--ink-2); }
   td.num { width: 25%; }
 
   @container (max-width: 639px) {

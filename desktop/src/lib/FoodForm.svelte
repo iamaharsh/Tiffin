@@ -277,7 +277,7 @@
   .barcode { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin: 0; }
   .fillrow input { flex: 1 1 220px; min-width: 0; }
   .f { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
-  .f > label { font-size: 12.5px; }
+  .f > label { font-size: 0.78125rem; }
   .req { margin-left: 4px; color: var(--ink-3); }
   .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; }
   .nut { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 10px; }

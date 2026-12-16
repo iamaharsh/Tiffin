@@ -26,9 +26,12 @@ pub type Extra = serde_json::Map<String, serde_json::Value>;
 pub const CUISINES_PARENT: &str = "Cuisines";
 /// World cuisines offered as sub-categories of "Cuisines".
 pub const CUISINES: &[&str] = &[
-    "African", "American", "Brazilian", "British", "Caribbean", "Chinese", "Ethiopian", "Filipino", "French", "German",
-    "Greek", "Indian", "Indonesian", "Italian", "Japanese", "Korean", "Lebanese", "Mexican", "Middle Eastern",
-    "Moroccan", "Peruvian", "Spanish", "Thai", "Turkish", "Vietnamese",
+    "African", "American", "Argentinian", "Australian", "Austrian", "Bangladeshi", "Belgian", "Brazilian", "British", "Cajun and Creole",
+    "Canadian", "Caribbean", "Chinese", "Colombian", "Cuban", "Czech", "Danish", "Dutch", "Egyptian", "Ethiopian", "Filipino", "French",
+    "German", "Greek", "Hawaiian", "Hungarian", "Indian", "Indonesian", "Iranian", "Irish", "Israeli", "Italian", "Jamaican", "Japanese",
+    "Korean", "Lebanese", "Malaysian", "Mexican", "Middle Eastern", "Moroccan", "Nepali", "Nigerian", "Pakistani", "Peruvian", "Polish",
+    "Portuguese", "Russian", "Scandinavian", "Singaporean", "South African", "Spanish", "Sri Lankan", "Swedish", "Swiss", "Taiwanese",
+    "Tex-Mex", "Thai", "Turkish", "Ukrainian", "Venezuelan", "Vietnamese",
 ];
 
 /// Words that point to a cuisine, for filing imported recipes (our own list).
@@ -484,7 +487,7 @@ pub struct Settings {
     pub unit_style_short: bool,
     pub update_remind_after: Option<u64>,
     pub dark_mode: bool,
-    /// Last chosen sorts, restored on the next start (recipes: 0 name, 1 rating, 2 most recent)
+    /// Last chosen sorts, restored on the next start (recipes: 0 name, 1 rating, 2 most recent, 3 oldest)
     pub recipe_sort: u8,
     pub pantry_sort: u8,
     pub grocery_by_recipe: bool,
@@ -1119,6 +1122,15 @@ mod tests {
         assert_eq!(lib.recipe(id).unwrap().categories, ["Soups"], "the recipe stays, without the category");
         assert!(category_deleted(&lib.tombstones, "Sweets/Tortes") && category_deleted(&lib.tombstones, "DESSERTS"));
         assert!(delete_category(&mut lib, "Nope").is_err());
+    }
+
+    #[test]
+    fn every_cuisine_is_a_plain_name_listed_once() {
+        let mut seen = std::collections::HashSet::new();
+        for c in CUISINES {
+            assert!(!c.is_empty() && c.trim() == *c && !c.contains('/'), "{c:?} can't be a category name");
+            assert!(seen.insert(c.to_lowercase()), "{c} is listed twice");
+        }
     }
 
     #[test]

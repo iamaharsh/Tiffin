@@ -78,11 +78,11 @@
 </Dialog>
 
 <style>
-  .what { margin: -4px 0 0; font-size: 15px; font-weight: 600; color: var(--ink); }
+  .what { margin: -4px 0 0; font-size: 0.9375rem; font-weight: var(--w-semi); color: var(--ink); }
   .picks { display: flex; flex-wrap: wrap; gap: 6px; }
-  .pick { height: 28px; padding: 0 12px; border-radius: 14px; font-size: 13px; background: var(--well); box-shadow: inset 0 0 0 1px var(--rule); }
+  .pick { min-height: 28px; padding: 0 12px; border-radius: 14px; font-size: 0.8125rem; background: var(--well); box-shadow: inset 0 0 0 1px var(--rule); }
   .pick:hover { background: var(--rule); }
   .pick.on { color: #fff; background: color-mix(in srgb, var(--tile-meals) 80%, black); box-shadow: none; }
   .sum { margin: 0; color: var(--ink); }
-  .sum strong { font-size: 18px; }
+  .sum strong { font-size: 1.125rem; }
 </style>

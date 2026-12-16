@@ -52,7 +52,7 @@
 </Dialog>
 
 <style>
-  .what { margin: -4px 0 0; font-size: 15px; font-weight: 600; color: var(--ink); }
+  .what { margin: -4px 0 0; font-size: 0.9375rem; font-weight: var(--w-semi); color: var(--ink); }
   .days { display: flex; align-items: stretch; gap: 4px; }
   .day {
     flex: 1;
@@ -68,8 +68,8 @@
   .day:hover { background: var(--rule); }
   .day:active { transform: scale(0.95); }
   .day.on { background: var(--tile-meals); color: #fff; }
-  .wd { font-size: 11.5px; }
-  .n { font-size: 19px; color: var(--ink); }
+  .wd { font-size: 0.71875rem; }
+  .n { font-size: 1.1875rem; color: var(--ink); }
   .day.on .n { color: #fff; }
   .arrow { display: grid; place-items: center; width: 24px; border-radius: 8px; color: var(--ink-2); }
   .arrow:hover { background: var(--well); }

@@ -249,7 +249,7 @@ pub fn overview_of(s: &AppState, today: &str) -> Result<Overview, String> {
 }
 
 /// `view`: all | recent | top | favorites | uncategorized | trash | cat:<path>.
-/// `sort`: 0 name, 1 rating, 2 most recent (the classic app's settings values).
+/// `sort`: 0 name, 1 rating, 2 most recent, 3 oldest (the classic app's settings values, plus 3).
 pub fn list(state: &Shared, view: String, search: String, sort: u8) -> Result<Vec<Card>, String> {
     let s = state.lock().unwrap();
     let words = model::search_words(&search);
@@ -274,6 +274,7 @@ pub fn list(state: &Shared, view: String, search: String, sort: u8) -> Result<Ve
     match sort {
         1 => v.sort_by(|a, b| b.rating.cmp(&a.rating).then(a.name.to_lowercase().cmp(&b.name.to_lowercase()))),
         2 => v.sort_by(|a, b| b.created.cmp(&a.created)),
+        3 => v.sort_by(|a, b| a.created.cmp(&b.created)),
         _ => v.sort_by_key(|r| r.name.to_lowercase()),
     }
     Ok(v.iter().map(|r| card(&s.lib, r)).collect())
@@ -531,6 +532,21 @@ mod tests {
 
         let _ = std::fs::remove_dir_all(&dir);
         let _ = std::fs::remove_dir_all(&bad_dir);
+    }
+
+    #[test]
+    fn oldest_is_newest_the_other_way_round() {
+        let dir = crate::scratch_dir().join(format!("tiffin-commands-oldest-{}", crate::test_pid()));
+        let _ = std::fs::remove_dir_all(&dir);
+        let state = Mutex::new(load_state(dir.clone()));
+        for (name, created) in [("Middle", 200), ("Newest", 300), ("Oldest", 100)] {
+            state.lock().unwrap().lib.add_recipe(Recipe { name: name.into(), created, categories: vec!["Sorting".into()], ..Default::default() });
+        }
+        let names = |sort| list(&state, "cat:Sorting".into(), String::new(), sort).unwrap().into_iter().map(|c| c.name).collect::<Vec<_>>();
+        assert_eq!(names(2), ["Newest", "Middle", "Oldest"]);
+        assert_eq!(names(3), ["Oldest", "Middle", "Newest"]);
+        assert_eq!(names(0), ["Middle", "Newest", "Oldest"], "name order is unchanged");
+        let _ = std::fs::remove_dir_all(&dir);
     }
 
     #[test]

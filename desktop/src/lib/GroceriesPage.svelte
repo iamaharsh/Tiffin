@@ -367,15 +367,15 @@
     overflow-y: auto;
   }
   .lhead { display: flex; align-items: center; justify-content: space-between; padding: 0 6px 0 10px; margin-bottom: 8px; }
-  .lhead h2 { margin: 0; font: 700 15px var(--font-display); color: var(--ink-2); }
+  .lhead h2 { margin: 0; font: var(--w-bold) 0.9375rem var(--font-display); color: var(--ink-2); }
   ul { list-style: none; margin: 0; padding: 0; }
-  .lrow { display: flex; align-items: center; gap: 9px; width: 100%; height: 34px; padding: 0 10px; border-radius: 9px; text-align: left; transition: background-color 120ms ease-out; }
+  .lrow { display: flex; align-items: center; gap: 9px; width: 100%; min-height: 34px; padding: 0 10px; border-radius: 9px; text-align: left; transition: background-color 120ms ease-out; }
   .lrow:hover { background: var(--sidebar-hover); }
   .lrow.sel { background: var(--groc-deep); color: #fff; }
   .ldot { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 6px; color: #fff; background: var(--tile-groceries); flex: none; }
   .lrow.sel .ldot { background: rgba(255, 255, 255, 0.22); }
-  .lname { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 500; }
-  .lcount { font-size: 14px; color: var(--ink-3); }
+  .lname { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: var(--w-med); }
+  .lcount { font-size: 0.875rem; color: var(--ink-3); }
   .lrow.sel .lcount { color: rgba(255, 255, 255, 0.85); }
   .icon { display: grid; place-items: center; width: 32px; height: 30px; border-radius: 9px; color: var(--accent-text); transition: background-color 120ms ease-out; }
   .icon:hover { background: var(--accent-wash); }
@@ -396,24 +396,24 @@
     backdrop-filter: blur(20px) saturate(170%);
   }
   .heading { flex: 1; min-width: 180px; display: flex; align-items: baseline; gap: 12px; }
-  h1 { margin: 0; font: 700 26px var(--font-display); letter-spacing: -0.02em; color: var(--ok); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .count { font-size: 16px; color: var(--ink-3); white-space: nowrap; }
+  h1 { margin: 0; font: var(--w-bold) 1.625rem var(--font-display); letter-spacing: -0.02em; color: var(--ok); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .count { font-size: 1rem; color: var(--ink-3); white-space: nowrap; }
   .tools { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-  .select { max-width: 230px; display: flex; align-items: center; gap: 6px; height: 30px; padding: 0 10px; border-radius: 9px; background: var(--well); box-shadow: inset 0 0 0 1px var(--rule); color: var(--ink-2); }
-  .select select { max-width: 160px; border: 0; background: none; color: var(--ink); font: inherit; font-size: 13px; outline: none; appearance: none; }
+  .select { max-width: 230px; display: flex; align-items: center; gap: 6px; min-height: 30px; padding: 0 10px; border-radius: 9px; background: var(--well); box-shadow: inset 0 0 0 1px var(--rule); color: var(--ink-2); }
+  .select select { max-width: 160px; border: 0; background: none; color: var(--ink); font: inherit; font-size: 0.8125rem; outline: none; appearance: none; }
   .select select option { color: #1f1b18; background: #fff; }
   .select:focus-within { box-shadow: 0 0 0 3px var(--focus), inset 0 0 0 1px var(--accent); }
 
-  .quick { display: flex; align-items: center; gap: 10px; height: 46px; margin: 4px 0 18px; padding: 0 6px 0 12px; border-radius: 12px; background: var(--card); box-shadow: var(--shadow-card), inset 0 0 0 1px var(--rule); }
+  .quick { display: flex; align-items: center; gap: 10px; min-height: 46px; margin: 4px 0 18px; padding: 0 6px 0 12px; border-radius: 12px; background: var(--card); box-shadow: var(--shadow-card), inset 0 0 0 1px var(--rule); }
   .quick:focus-within { box-shadow: 0 0 0 3px var(--focus), inset 0 0 0 1px var(--accent); }
   .plus { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; color: #fff; background: var(--tile-groceries); }
   .plus :global(svg) { stroke-width: 2.4; }
-  .quick input { flex: 1; min-width: 0; border: 0; outline: none; background: none; color: var(--ink); font: inherit; font-size: 15px; -webkit-user-select: text; user-select: text; }
+  .quick input { flex: 1; min-width: 0; border: 0; outline: none; background: none; color: var(--ink); font: inherit; font-size: 0.9375rem; -webkit-user-select: text; user-select: text; }
   .quick input::placeholder { color: var(--ink-3); }
-  .addbtn { height: 34px; padding: 0 16px; border-radius: 9px; font-weight: 600; color: #fff; background: var(--groc-deep); }
+  .addbtn { min-height: 34px; padding: 0 16px; border-radius: 9px; font-weight: var(--w-semi); color: #fff; background: var(--groc-deep); }
 
   .group { margin-bottom: 20px; }
-  .sect { margin: 0 0 4px; padding: 0 0 6px 42px; font-size: 14.5px; color: var(--ink-2); border-bottom: 1px solid var(--rule); }
+  .sect { margin: 0 0 4px; padding: 0 0 6px 42px; font-size: 0.90625rem; color: var(--ink-2); border-bottom: 1px solid var(--rule); }
   .item { position: relative; display: flex; align-items: center; gap: 4px; min-height: 48px; border-bottom: 1px solid var(--rule); }
   .item:hover { background: color-mix(in srgb, var(--well) 60%, transparent); }
   .tick { display: grid; place-items: center; width: 40px; height: 44px; flex: none; }
@@ -433,12 +433,12 @@
   .done .box { background: var(--tile-groceries); color: #fff; box-shadow: none; }
   .done .box :global(svg) { transform: none; }
   .body { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; padding: 6px 0; text-align: left; }
-  .name { font-size: 15px; transition: color 200ms ease-out; }
+  .name { font-size: 0.9375rem; transition: color 200ms ease-out; }
   .note { margin-left: 0.3em; color: var(--ink-2); }
   .done .name { color: var(--ink-3); text-decoration: line-through; text-decoration-color: var(--ink-3); }
-  .from { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--ink-2); font-style: italic; }
+  .from { display: inline-flex; align-items: center; gap: 6px; font-size: 0.78125rem; color: var(--ink-2); font-style: italic; }
   .sw { width: 8px; height: 8px; border-radius: 2px; background: var(--l); }
-  .qty { padding: 0 6px; font-size: 16px; color: var(--ink-2); white-space: nowrap; }
+  .qty { padding: 0 6px; font-size: 1rem; color: var(--ink-2); white-space: nowrap; }
   .done .qty { color: var(--ink-3); }
   .hover { display: flex; gap: 2px; padding-right: 4px; opacity: 0; transition: opacity 120ms ease-out; }
   .item:hover .hover, .item:focus-within .hover { opacity: 1; }
@@ -449,16 +449,16 @@
   .compact .tick { height: 34px; }
   .compact .body { padding: 3px 0; }
   .compact .from, .compact .note { display: none; }
-  .compact .qty { font-size: 14.5px; }
+  .compact .qty { font-size: 0.90625rem; }
 
   .empty { margin-top: 10vh; text-align: center; color: var(--ink-2); }
   .etile { display: inline-grid; place-items: center; width: 64px; height: 64px; border-radius: 18px; color: #fff; background: var(--tile-groceries); box-shadow: var(--shadow-lift); }
-  .empty h2 { margin: 16px 0 6px; font: 700 20px var(--font-display); color: var(--ink); }
+  .empty h2 { margin: 16px 0 6px; font: var(--w-bold) 1.25rem var(--font-display); color: var(--ink); }
   .empty p { margin: 0 auto; max-width: 46ch; }
 
   .which { display: flex; gap: 16px; flex-wrap: wrap; padding-left: 26px; }
   .ranges { display: flex; gap: 6px; }
-  .range { flex: 1; height: 34px; border-radius: 9px; font-size: 13.5px; font-weight: 500; background: var(--well); box-shadow: inset 0 0 0 1px var(--rule); }
+  .range { flex: 1; min-height: 34px; border-radius: 9px; font-size: 0.84375rem; font-weight: var(--w-med); background: var(--well); box-shadow: inset 0 0 0 1px var(--rule); }
   .range.on { background: var(--tile-meals); color: #fff; box-shadow: none; }
 
   @media (max-width: 900px) {
@@ -474,6 +474,6 @@
   }
   /* a finger needs the same 44px target as the app's other controls (app.css) */
   @media (pointer: coarse) {
-    .lrow { height: 44px; }
+    .lrow { min-height: 44px; }
   }
 </style>

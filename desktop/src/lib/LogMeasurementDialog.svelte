@@ -144,12 +144,12 @@
 
 <style>
   form { display: flex; flex-direction: column; gap: 16px; }
-  .f { display: flex; flex-direction: column; gap: 4px; font-size: 13px; line-height: 1.4; color: var(--ink-2); }
+  .f { display: flex; flex-direction: column; gap: 4px; font-size: 0.8125rem; line-height: 1.4; color: var(--ink-2); }
   .row { display: flex; align-items: center; gap: 8px; }
   .row input { flex: 1 1 auto; min-width: 0; }
-  form .f input.num { font-size: 14.5px; }
-  form p.note { margin: 0; font-size: 13px; line-height: 1.4; color: var(--warn); }
-  form p.fine { font-size: 13px; line-height: 1.4; color: var(--ink-2); }
+  form .f input.num { font-size: 0.90625rem; }
+  form p.note { margin: 0; font-size: 0.8125rem; line-height: 1.4; color: var(--warn); }
+  form p.fine { font-size: 0.8125rem; line-height: 1.4; color: var(--ink-2); }
   .notice { display: flex; align-items: flex-start; gap: 8px; margin: 0; padding: 8px 16px; border-radius: 9px; background: var(--warn-wash); color: var(--warn); }
   .notice :global(svg) { flex: none; margin-top: 4px; }
   input[aria-invalid='true'] { box-shadow: inset 0 0 0 1px var(--warn); }

@@ -25,7 +25,10 @@
   const remember = (k: string, v: string) => { try { localStorage.setItem(k, v); } catch { /* private mode */ } };
 
   type View = 'day' | 'week' | 'month';
-  let view: View = $state((remembered('meal-view') as View) || 'week');
+  // A phone opens on the Day view (a week is seven slivers there) and remembers its own choice, apart from the PC's: this page used to store
+  // "week" on its first visit whether anyone chose it or not, so an old value would keep a phone on Week.
+  const viewKey = matchMedia('(max-width: 720px)').matches ? 'meal-view-phone' : 'meal-view';
+  let view: View = $state((remembered(viewKey) as View) || (viewKey === 'meal-view' ? 'week' : 'day'));
   // svelte-ignore state_referenced_locally
   let anchor = $state(today);
   let meals: Meal[] = $state([]);
@@ -78,7 +81,7 @@
     }
   }
   $effect(() => { grid.from; grid.to; untrack(load); });
-  $effect(() => { remember('meal-view', view); });
+  $effect(() => { remember(viewKey, view); });
   $effect(() => {
     const v = shelf, q = search;
     api.list(v, q, 0).then((c) => (recipes = c), (e) => onerror(String(e)));
@@ -200,7 +203,7 @@
       x: r.right - 260,
       y: r.bottom + 6,
       items: [
-        { label: 'Add a Menu…', icon: 'menu', run: () => api.menus().then((m) => { if (m.length) applying = { menus: m, start: Math.max(f, today) }; else onnote('Make a menu on the Menus page first'); }, (e) => onerror(String(e))) },
+        { label: 'Add a Menu…', icon: 'menu', run: () => api.menus().then((m) => { if (m.length) applying = { menus: m, start: Math.max(f, today) }; else onnote('Make a menu first: tap Menus at the top of this page'); }, (e) => onerror(String(e))) },
         { label: 'Make a Grocery List for These Days…', icon: 'cart', run: () => onplan(f, t) },
         { label: `Copy ${view === 'day' ? 'This Day' : view === 'week' ? 'This Week' : 'This Month'}`, icon: 'copy', run: () => { const title = f === t ? `Meal Plan: ${dayName(f)}` : `Meal Plan: ${dayName(f)} – ${dayName(t)}`; copyOut(mealPlanText(title, meals, f, t), 'the meal plan'); } },
         'sep',
@@ -413,19 +416,19 @@
     backdrop-filter: blur(20px) saturate(170%);
   }
   .nav { flex: 1; display: flex; align-items: center; gap: 4px; min-width: 0; }
-  h1 { margin: 0 8px 0 6px; font: 700 26px var(--font-display); letter-spacing: -0.02em; color: var(--meals-ink); white-space: nowrap; }
+  h1 { margin: 0 8px 0 6px; font: var(--w-bold) 1.625rem var(--font-display); letter-spacing: -0.02em; color: var(--meals-ink); white-space: nowrap; }
   .arrow { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 9px; color: var(--ink-2); }
   .arrow:hover { background: var(--well); color: var(--ink); }
   .flip { transform: scaleX(-1); }
-  .today { height: 28px; padding: 0 12px; border-radius: 14px; font-size: 13px; font-weight: 600; color: var(--meals-ink); background: color-mix(in srgb, var(--tile-meals) 12%, transparent); }
+  .today { min-height: 28px; padding: 0 12px; border-radius: 14px; font-size: 0.8125rem; font-weight: var(--w-semi); color: var(--meals-ink); background: color-mix(in srgb, var(--tile-meals) 12%, transparent); }
   .today:hover { background: color-mix(in srgb, var(--tile-meals) 20%, transparent); }
   .tools { display: flex; align-items: center; gap: 8px; }
   .icon { display: grid; place-items: center; width: 32px; height: 30px; border-radius: 9px; color: var(--accent-text); }
   .icon:hover { background: var(--accent-wash); }
   .icon :global(svg) { stroke-width: 2.6; }
-  .hint { display: flex; align-items: center; gap: 8px; margin: 0 0 10px; padding: 8px 12px; border-radius: 10px; font-size: 13.5px; background: color-mix(in srgb, var(--tile-meals) 12%, var(--page)); }
-  .hint strong { font-weight: 600; }
-  .hint button { margin-left: auto; font-weight: 600; color: var(--meals-ink); }
+  .hint { display: flex; align-items: center; gap: 8px; margin: 0 0 10px; padding: 8px 12px; border-radius: 10px; font-size: 0.84375rem; background: color-mix(in srgb, var(--tile-meals) 12%, var(--page)); }
+  .hint strong { font-weight: var(--w-semi); }
+  .hint button { margin-left: auto; font-weight: var(--w-semi); color: var(--meals-ink); }
 
   /* a meal on the calendar: the recipe's label colour, its name, and B/L/D/S */
   .meal {
@@ -434,10 +437,10 @@
     gap: 6px;
     width: 100%;
     min-width: 0;
-    height: 22px;
+    min-height: 22px;
     padding: 0 6px 0 3px;
     border-radius: 6px;
-    font-size: 12.5px;
+    font-size: 0.78125rem;
     text-align: left;
     background: color-mix(in srgb, var(--l) 12%, var(--card));
     transition: background-color 120ms ease-out, transform 100ms ease-out, box-shadow 160ms ease-out;
@@ -446,26 +449,26 @@
   .meal:active { transform: scale(0.98); }
   .bar { width: 3px; height: 14px; border-radius: 2px; background: var(--l); flex: none; }
   .mname { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .kind { font: 600 11px var(--font-label); color: var(--l-text); }
+  .kind { font: var(--w-semi) 0.6875rem var(--font-label); color: var(--l-text); }
   /* the recipe's label colour tints the whole card, as on the month chips */
-  .meal.big { height: auto; padding: 6px 10px 6px 6px; gap: 10px; border-radius: 10px; font-size: 14px; background: color-mix(in srgb, var(--l) 10%, var(--card)); box-shadow: var(--shadow-card); }
+  .meal.big { height: auto; padding: 6px 10px 6px 6px; gap: 10px; border-radius: 10px; font-size: 0.875rem; background: color-mix(in srgb, var(--l) 10%, var(--card)); box-shadow: var(--shadow-card); }
   .meal.big:hover { background: color-mix(in srgb, var(--l) 18%, var(--card)); box-shadow: var(--shadow-lift); transform: translateY(-1px); }
   .meal.big .mname { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; }
   .thumb { width: 36px; height: 36px; border-radius: 8px; overflow: hidden; flex: none; }
   /* in a narrow week column the photo sits on top and the name gets the full width */
   .week .meal.big { flex-direction: column; align-items: stretch; gap: 6px; padding: 5px 5px 8px; }
   .week .thumb { width: 100%; height: auto; aspect-ratio: 16 / 10; border-radius: 7px; }
-  .week .mname { font-size: 13px; line-height: 1.3; padding: 0 3px; -webkit-line-clamp: 3; line-clamp: 3; hyphens: auto; overflow-wrap: anywhere; }
+  .week .mname { font-size: 0.8125rem; line-height: 1.3; padding: 0 3px; -webkit-line-clamp: 3; line-clamp: 3; hyphens: auto; overflow-wrap: anywhere; }
 
   .month { flex: 1; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); grid-template-rows: 28px; grid-auto-rows: minmax(104px, 1fr); border-left: 1px solid var(--rule); border-top: 1px solid var(--rule); }
-  .wd { display: grid; place-items: center; height: 28px; font-size: 13px; color: var(--ink-2); border-right: 1px solid var(--rule); border-bottom: 1px solid var(--rule); background: var(--well); }
+  .wd { display: grid; place-items: center; min-height: 28px; font-size: 0.8125rem; color: var(--ink-2); border-right: 1px solid var(--rule); border-bottom: 1px solid var(--rule); background: var(--well); }
   .cell { position: relative; display: flex; flex-direction: column; gap: 3px; min-width: 0; padding: 26px 4px 4px; border-right: 1px solid var(--rule); border-bottom: 1px solid var(--rule); transition: background-color 120ms ease-out; outline: none; }
   .cell:hover { background: color-mix(in srgb, var(--well) 60%, transparent); }
   .other { background: color-mix(in srgb, var(--well) 50%, transparent); }
   .other .dn { color: var(--ink-3); }
-  .dn { position: absolute; top: 4px; left: 6px; display: grid; place-items: center; min-width: 22px; height: 20px; padding: 0 4px; border-radius: 10px; font-size: 15px; color: var(--ink-2); }
+  .dn { position: absolute; top: 4px; left: 6px; display: grid; place-items: center; min-width: 22px; min-height: 20px; padding: 0 4px; border-radius: 10px; font-size: 0.9375rem; color: var(--ink-2); }
   .now .dn { color: #fff; background: var(--meals-deep); }
-  .more { font-size: 12px; color: var(--ink-2); padding-left: 6px; }
+  .more { font-size: 0.75rem; color: var(--ink-2); padding-left: 6px; }
   .drop { background: color-mix(in srgb, var(--tile-meals) 14%, var(--page)) !important; box-shadow: inset 0 0 0 2px var(--tile-meals); }
   .picking .cell:hover, .picking .col:hover { box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--tile-meals) 60%, transparent); }
 
@@ -474,21 +477,21 @@
   .col.now { background: color-mix(in srgb, var(--tile-meals) 9%, var(--page)); }
   .colhead { display: flex; flex-direction: column; align-items: center; padding: 4px 0 6px; border-radius: 10px; color: var(--ink-2); }
   .colhead:hover { background: var(--well); }
-  .colhead .caps { font-size: 13px; }
-  .colhead .big { font-size: 26px; line-height: 1.05; color: var(--ink); }
+  .colhead .caps { font-size: 0.8125rem; }
+  .colhead .big { font-size: 1.625rem; line-height: 1.05; color: var(--ink); }
   .now .colhead .big { color: var(--meals-ink); }
   .stack { display: flex; flex-direction: column; gap: 8px; flex: 1; }
   .slot { display: flex; flex-direction: column; gap: 3px; }
-  .k { font-size: 11.5px; color: var(--ink-3); padding-left: 4px; }
-  .addzone { display: grid; place-items: center; height: 36px; border-radius: 10px; color: var(--ink-3); border: 1.5px dashed var(--rule-strong); opacity: 0; transition: opacity 140ms ease-out, background-color 120ms ease-out; }
+  .k { font-size: 0.71875rem; color: var(--ink-3); padding-left: 4px; }
+  .addzone { display: grid; place-items: center; min-height: 36px; border-radius: 10px; color: var(--ink-3); border: 1.5px dashed var(--rule-strong); opacity: 0; transition: opacity 140ms ease-out, background-color 120ms ease-out; }
   .col:hover .addzone, .addzone:focus-visible, .picking .addzone, .col.drop .addzone { opacity: 1; }
   .addzone:hover { background: var(--card); color: var(--meals-ink); }
 
   .day { display: flex; flex-direction: column; gap: 18px; max-width: 720px; }
   .kindsec { padding: 12px 14px; border-radius: 14px; background: color-mix(in srgb, var(--well) 55%, transparent); transition: background-color 120ms ease-out; }
-  .kindsec h2 { margin: 0 0 10px; font-size: 15px; color: var(--meals-ink); }
+  .kindsec h2 { margin: 0 0 10px; font-size: 0.9375rem; color: var(--meals-ink); }
   .cards { display: flex; flex-direction: column; gap: 8px; }
-  .dropzone { display: flex; align-items: center; gap: 8px; height: 44px; padding: 0 12px; border-radius: 10px; font-size: 13.5px; color: var(--ink-2); border: 1.5px dashed var(--rule-strong); }
+  .dropzone { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 12px; border-radius: 10px; font-size: 0.84375rem; color: var(--ink-2); border: 1.5px dashed var(--rule-strong); }
   .dropzone:hover { background: var(--card); color: var(--meals-ink); }
 
   .picker {
@@ -506,20 +509,20 @@
     background: var(--sidebar);
   }
   .shelf { position: relative; display: flex; align-items: center; }
-  .shelf select { width: 100%; height: 32px; padding: 0 28px 0 10px; border: 0; border-radius: 9px; appearance: none; background: var(--well); box-shadow: inset 0 0 0 1px var(--rule); color: var(--ink); font: 600 13.5px var(--font-text); outline: none; }
-  .shelf select option { color: #1f1b18; background: #fff; font-weight: 400; }
+  .shelf select { width: 100%; min-height: 32px; padding: 0 28px 0 10px; border: 0; border-radius: 9px; appearance: none; background: var(--well); box-shadow: inset 0 0 0 1px var(--rule); color: var(--ink); font: var(--w-semi) 0.84375rem var(--font-text); outline: none; }
+  .shelf select option { color: #1f1b18; background: #fff; font-weight: var(--w-text); }
   .shelf :global(svg) { position: absolute; right: 10px; transform: rotate(90deg); color: var(--ink-2); pointer-events: none; }
-  .search { display: flex; align-items: center; gap: 6px; height: 32px; padding: 0 10px; border-radius: 9px; background: var(--well); box-shadow: inset 0 0 0 1px var(--rule); color: var(--ink-3); }
+  .search { display: flex; align-items: center; gap: 6px; min-height: 32px; padding: 0 10px; border-radius: 9px; background: var(--well); box-shadow: inset 0 0 0 1px var(--rule); color: var(--ink-3); }
   .search:focus-within, .shelf select:focus { box-shadow: 0 0 0 3px var(--focus), inset 0 0 0 1px var(--accent); }
   .search input::placeholder { color: var(--ink-3); }
-  .search input { flex: 1; min-width: 0; border: 0; outline: none; background: none; color: var(--ink); font: inherit; font-size: 13.5px; -webkit-user-select: text; user-select: text; }
+  .search input { flex: 1; min-width: 0; border: 0; outline: none; background: none; color: var(--ink); font: inherit; font-size: 0.84375rem; -webkit-user-select: text; user-select: text; }
   .picker ul { list-style: none; margin: 0; padding: 0; overflow-y: auto; flex: 1; }
   .rrow { display: flex; align-items: center; gap: 10px; width: 100%; padding: 5px 6px; border-radius: 9px; text-align: left; transition: background-color 120ms ease-out; }
   .rrow:hover { background: var(--sidebar-hover); }
   .rrow.on { background: var(--meals-deep); color: #fff; }
   .rrow:active { cursor: grabbing; }
   .rthumb { width: 32px; height: 32px; border-radius: 8px; overflow: hidden; flex: none; box-shadow: inset 0 0 0 2px var(--l); }
-  .rname { flex: 1; min-width: 0; font-size: 13.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .rname { flex: 1; min-width: 0; font-size: 0.84375rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
   @media (max-width: 1300px) {
     .picker { width: 200px; }
@@ -534,10 +537,10 @@
     .week { grid-template-columns: minmax(0, 1fr); }
     /* the title gets its own row width and the view switch drops under it, so neither is cut off */
     .nav { flex: 1 1 100%; }
-    h1 { font-size: 22px; }
+    h1 { font-size: 1.375rem; }
     /* one day per row, so a meal is a compact row with a small photo, not a full-width picture */
     .week .meal.big { flex-direction: row; align-items: center; gap: 10px; padding: 6px 10px 6px 6px; }
     .week .thumb { width: 48px; height: 48px; aspect-ratio: auto; border-radius: 8px; }
-    .week .mname { font-size: 14px; padding: 0; }
+    .week .mname { font-size: 0.875rem; padding: 0; }
   }
 </style>

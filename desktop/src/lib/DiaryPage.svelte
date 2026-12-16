@@ -18,8 +18,10 @@
 
   // One scrolling day: four meals, a summary bar that stays in view. The page does no nutrition
   // maths; every figure is printed as the crate returned it, only grouped "2,670" as the crate's own texts are.
-  let { units, onerror, onnote, ongoto }: {
+  let { units, onerror, onnote, ongoto, intent = $bindable(null) }: {
     units: 'metric' | 'us';
+    /** set by Home's + button: the dialog to open as soon as today has loaded; cleared once it has */
+    intent?: 'food' | 'exercise' | 'weight' | null;
     /** Set Your Targets opens the Targets page */
     ongoto: (s: Section) => void;
     onerror: (m: string) => void;
@@ -142,20 +144,6 @@
       writing = false;
     }
   }
-  async function toggleComplete() {
-    if (!view || writing) return;
-    const at = day;
-    writing = true;
-    try {
-      const v = await api.setDayComplete(at, today, !view.complete);
-      if (day === at) show(v);
-    } catch (e) {
-      writeFailed(e);
-      load();
-    } finally {
-      writing = false;
-    }
-  }
 
   let menu: { x: number; y: number; items: MenuItem[] } | null = $state(null);
   let planning = $state(false);
@@ -189,7 +177,6 @@
       { label: 'Show Today', icon: 'calendar', disabled: day === today, run: () => (day = today) },
       'sep',
       { label: 'Log Weight…', icon: 'trend', run: () => (loggingWeight = { opener: e.currentTarget as HTMLElement }) },
-      { label: v.complete ? 'Mark Day Not Complete' : 'Mark Day Complete', icon: 'check', run: toggleComplete },
       'sep',
       ...moreItems(v),
     ];
@@ -329,6 +316,17 @@
     day;
     if (phoneHealth) untrack(() => loadPhone(false));
   });
+  $effect(() => {
+    if (!intent || !view) return;
+    const what = intent, opener = (document.activeElement as HTMLElement | null) ?? document.body;
+    intent = null;
+    if (what === 'exercise') addingExercise = { opener };
+    else if (what === 'weight') loggingWeight = { opener };
+    else {
+      const h = new Date().getHours(), slot: MealType = h < 11 ? 'Breakfast' : h < 16 ? 'Lunch' : h < 21 ? 'Dinner' : 'Snack';
+      adding = { slot, label: view.slots.find((s) => s.slot === slot)?.label ?? slot, opener };
+    }
+  });
   /** the button that opened Add Exercise, to give focus back to */
   let addingExercise: { opener: HTMLElement } | null = $state(null);
   /** the workout whose Edit Exercise dialog is open, and the row to give focus back to */
@@ -369,7 +367,7 @@
       <button type="button" class="arrow" aria-label="Previous day" title="Previous day (Alt+Left)" onclick={() => view && (day = view.prev)}><Icon name="back" size={18} /></button>
       <button type="button" class="arrow flip" aria-label="Next day" title="Next day (Alt+Right)" onclick={() => view && (day = view.next)}><Icon name="back" size={18} /></button>
       <h1>
-        <button type="button" class="datebtn" bind:this={dateBtn} aria-expanded={calOpen} aria-controls="diary-cal" onclick={openCal}>{dateText}{#if view?.complete}<span class="done"><Icon name="check" size={16} /></span>{/if}<span class="chev"><Icon name="chevron" size={14} /></span><span class="sr">{view?.complete ? ', day complete' : ''}. Choose a date</span></button>
+        <button type="button" class="datebtn" bind:this={dateBtn} aria-expanded={calOpen} aria-controls="diary-cal" onclick={openCal}>{dateText}<span class="chev"><Icon name="chevron" size={14} /></span><span class="sr">. Choose a date</span></button>
         {#if calOpen}
           <div class="calpop" style:left="{calShift}px"><Calendar id="diary-cal" value={day} min="2000-01-01" anchor={dateBtn} onpick={picked} onclose={(byKey) => { calOpen = false; if (byKey) dateBtn?.focus(); }} /></div>
         {/if}
@@ -378,9 +376,6 @@
       {#if view}
         <div class="right">
           <button type="button" class="btn" onclick={(e) => (loggingWeight = { opener: e.currentTarget })}>Log Weight</button>
-          <button type="button" class="btn complete" class:on={view.complete} aria-pressed={view.complete} title="Mark this day as fully logged. You can still edit it." onclick={toggleComplete}>
-            {#if view.complete}<Icon name="check" size={16} />Day Complete{:else}Mark Day Complete{/if}
-          </button>
           <button type="button" class="icon" aria-label="More diary actions" aria-haspopup="menu" onclick={more}><Icon name="more" size={18} /></button>
         </div>
       {/if}
@@ -637,8 +632,8 @@
 
 <style>
   /* the column is 840 px of content; every layout threshold below is this column's own width, never the window's */
-  .diary { container-type: inline-size; --diary-ink: color-mix(in srgb, var(--tile-diary), var(--ink) 35%); max-width: 904px; margin: 0 auto; padding: 0 32px 64px; font-size: 14.5px; line-height: 1.45; }
-  .fine { font-size: 13px; line-height: 1.4; color: var(--ink-2); }
+  .diary { container-type: inline-size; --diary-ink: color-mix(in srgb, var(--tile-diary), var(--ink) 35%); max-width: 904px; margin: 0 auto; padding: 0 32px 64px; font-size: 0.90625rem; line-height: 1.45; }
+  .fine { font-size: 0.8125rem; line-height: 1.4; color: var(--ink-2); }
   .head {
     position: sticky;
     top: 0;
@@ -652,20 +647,19 @@
   .arrow { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 9px; color: var(--ink-2); }
   .arrow:hover { background: var(--well); color: var(--ink); }
   .flip :global(svg) { transform: scaleX(-1); }
-  h1 { position: relative; margin: 0 8px 0 4px; font: 700 24px var(--font-display); letter-spacing: -0.018em; color: var(--diary-ink); }
+  h1 { position: relative; margin: 0 8px 0 4px; font: var(--w-bold) 1.5rem var(--font-display); letter-spacing: -0.018em; color: var(--diary-ink); }
   .datebtn { display: inline-flex; align-items: center; gap: 8px; padding: 0 8px; border-radius: 9px; font: inherit; letter-spacing: inherit; color: inherit; white-space: nowrap; }
   .datebtn:hover { background: var(--well); }
   .chev { display: inline-grid; transform: rotate(90deg); }
   /* the calendar hangs under the date; it sits in the h1, so it takes back the body text style */
-  .calpop { position: absolute; top: calc(100% + 6px); left: 0; z-index: 30; width: min(320px, calc(100vw - 32px)); font: 14.5px/1.45 var(--font-text); letter-spacing: normal; color: var(--ink); }
-  .right { display: flex; align-items: center; gap: 8px; margin-left: auto; }
+  .calpop { position: absolute; top: calc(100% + 6px); left: 0; z-index: 30; width: min(320px, calc(100vw - 32px)); font: 0.90625rem/1.45 var(--font-text); letter-spacing: normal; color: var(--ink); }
+  .right { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-left: auto; }
+  .right .btn { min-width: 0; padding: 0 12px; white-space: nowrap; } /* a label stays on one line; the group wraps between buttons instead */
   .icon { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 9px; color: var(--accent-text); }
   .icon:hover { background: var(--accent-wash); }
   .icon.copy { margin-left: auto; }
   .icon.copy + .add { margin-left: 0; }
-  .btn.complete.on { background: var(--accent-wash); color: var(--accent-text); }
-  .done { display: inline-grid; color: var(--ok); }
-  .chip { height: 28px; padding: 0 16px; border-radius: 14px; font-size: 13px; font-weight: 600; color: var(--diary-ink); background: color-mix(in srgb, var(--tile-diary) 12%, transparent); }
+  .chip { min-height: 28px; padding: 0 16px; border-radius: 14px; font-size: 0.8125rem; font-weight: var(--w-semi); color: var(--diary-ink); background: color-mix(in srgb, var(--tile-diary) 12%, transparent); }
   .chip:hover { background: color-mix(in srgb, var(--tile-diary) 20%, transparent); }
 
   .bar { padding: 16px 24px; border-radius: 14px; background: var(--card); box-shadow: var(--shadow-card), inset 0 0 0 1px var(--rule); }
@@ -673,7 +667,7 @@
   .cell { flex: 1 1 88px; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
   .cell.cal { flex: 1.4 1 128px; }
   .cell.rem { flex: 1.6 1 160px; }
-  .rem .fig { font-size: 26px; line-height: 1.1; }
+  .rem .fig { font-size: 1.625rem; line-height: 1.1; }
   /* over a budget or a goal: amber words (--warn), never red */
   .cell.over .fig, .cell.over .unit, .rem.over .lab { color: var(--warn); }
   .rem .lab { gap: 8px; }
@@ -683,10 +677,10 @@
   .formula { display: flex; flex-wrap: wrap; align-items: center; gap: 0 16px; margin: 8px 0 0; }
   .formula .warn { color: var(--warn); }
   .formula .btn { height: auto; padding: 0; min-height: 0; }
-  .lab { display: flex; align-items: center; gap: 4px; font-size: 13px; line-height: 1.4; color: var(--ink-2); white-space: nowrap; }
-  .fig { display: block; font-size: 21px; line-height: 1.2; white-space: nowrap; }
-  .cal .fig { font-size: 26px; line-height: 1.1; }
-  .unit { font-size: 13px; color: var(--ink-2); }
+  .lab { display: flex; align-items: center; gap: 4px; font-size: 0.8125rem; line-height: 1.4; color: var(--ink-2); white-space: nowrap; }
+  .fig { display: block; font-size: 1.3125rem; line-height: 1.2; white-space: nowrap; }
+  .cal .fig { font-size: 1.625rem; line-height: 1.1; }
+  .unit { font-size: 0.8125rem; color: var(--ink-2); }
   .dot { width: 8px; height: 8px; border-radius: 50%; flex: none; }
   .dot.p { background: var(--protein); }
   .dot.c { background: var(--carbs); }
@@ -699,9 +693,9 @@
   .empty p { margin: 0; }
   .meals { display: flex; flex-direction: column; gap: 24px; margin-top: 24px; }
   .mhead { display: flex; align-items: center; gap: 16px; min-height: 48px; }
-  .mhead h2 { margin: 0; font-size: 14.5px; color: var(--ink); }
+  .mhead h2 { margin: 0; font-size: 0.90625rem; color: var(--ink); }
   .sub { flex: 1; display: flex; align-items: baseline; justify-content: flex-end; flex-wrap: wrap; gap: 4px 16px; min-width: 0; margin: 0; }
-  .kcal { font-weight: 600; }
+  .kcal { font-weight: var(--w-semi); white-space: nowrap; }
   .macros { display: inline-flex; align-items: center; gap: 8px; }
   .add { margin-left: auto; }
   .m { display: inline-flex; align-items: center; gap: 4px; }
@@ -710,18 +704,22 @@
   .entry { display: flex; flex-direction: column; justify-content: center; gap: 4px; width: 100%; min-height: 56px; padding: 8px 16px; border-bottom: 1px solid var(--rule); text-align: left; font: inherit; color: inherit; }
   .entry:hover { background: var(--well); }
   .l1 { display: flex; align-items: center; gap: 8px; min-width: 0; }
-  .name { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
-  .kc { flex: none; font-weight: 600; }
-  .kc .fine { font-weight: 400; }
+  .name { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: var(--w-semi); }
+  .kc { flex: none; font-weight: var(--w-semi); }
+  .kc .fine { font-weight: var(--w-text); }
   .l2 { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; }
   .phone { margin: 0; padding: 12px 16px; line-height: 1.4; border-top: 1px solid var(--rule); }
-  .none { display: flex; align-items: center; min-height: 48px; margin: 0; padding: 0 16px; font-size: 13px; line-height: 1.4; color: var(--ink-3); border-top: 1px solid var(--rule); }
+  .none { display: flex; align-items: center; min-height: 48px; margin: 0; padding: 0 16px; font-size: 0.8125rem; line-height: 1.4; color: var(--ink-3); border-top: 1px solid var(--rule); }
 
-  /* under 640 px of column the date and arrows scroll away and only the totals stay, as 3 x 2 */
+  /* under 640 px of column the date and arrows scroll away and only the totals stay, as 3 x 2; a larger text size reflows them to 2 across
+     (rem, so the columns widen with the text); at any larger size the pinned bar would cover 40 to 50% of a phone, so it scrolls away too.
+     shortcut: only the in-app Text size sets data-text-size; a phone's own larger text size (text-scale meta) still pins it. */
   @container (max-width: 639px) {
     .head { display: contents; }
+    .nav { margin-bottom: 16px; } /* a wrapped row of buttons would otherwise sit right on the totals bar */
     .bar { position: sticky; top: 0; z-index: 4; }
-    .cells { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    :global(:root[data-text-size]) .bar { position: static; }
+    .cells { display: grid; grid-template-columns: repeat(auto-fit, minmax(4.75rem, 1fr)); }
     .cell.rem { grid-column: 1 / -1; }
     .macros { display: none; }
   }

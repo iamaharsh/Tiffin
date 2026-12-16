@@ -4,6 +4,7 @@
   import Icon from './Icon.svelte';
   import SourceTag from './SourceTag.svelte';
   import NewActivityDialog from './NewActivityDialog.svelte';
+  import { pushLayer } from './back';
   import * as api from './api';
   import type { Activities, ActivityRef, ActivityRow, CustomActivity, DayView, Estimate } from './api';
 
@@ -171,6 +172,9 @@
     } else if (!split && open) closeDetail();
     else onclose();
   }
+  // the phone's back goes from a stacked detail to the results before it closes the dialog (a boolean, so a new `open` doesn't re-register it)
+  const stacked = $derived(!split && open !== null);
+  $effect(() => { if (stacked) return pushLayer(closeDetail); });
 
   function fieldKeys(e: KeyboardEvent) {
     if (e.key === 'Enter') {
@@ -247,7 +251,8 @@
   {/if}
 {/snippet}
 
-<!-- Esc undoes typed text, then a stacked detail, and only then closes; a click outside and Done Adding close at once -->
+<!-- Esc undoes typed text, then a stacked detail, and only then closes; a click outside and the X close at once.
+     The phone's back closes the stacked detail, then the dialog. -->
 <Dialog large title="Add Exercise" {onclose} oncancel={cancel}>
   <div class="search">
     <div class="bar">
@@ -303,7 +308,6 @@
   {/if}
   {#snippet actions()}
     <button type="button" class="btn newact" onclick={() => (editingActivity = { activity: null })}>New Activity…</button>
-    <button type="button" class="btn" onclick={onclose}>Done Adding</button>
     <button type="button" class="btn primary" aria-disabled={ready ? undefined : 'true'} onclick={add}>Add Exercise</button>
   {/snippet}
 </Dialog>
@@ -324,12 +328,12 @@
 {/if}
 
 <style>
-  .search { display: flex; flex-direction: column; flex: 1 1 480px; min-height: 480px; font-size: 14.5px; line-height: 1.45; color: var(--ink); }
-  .fine { font-size: 13px; line-height: 1.4; color: var(--ink-2); }
-  .bar { display: flex; align-items: center; gap: 8px; height: 48px; margin-top: 4px; padding: 0 8px 0 16px; border-radius: 12px; background: var(--card); color: var(--ink-3); box-shadow: var(--shadow-card), inset 0 0 0 1px var(--rule); }
+  .search { display: flex; flex-direction: column; flex: 1 1 480px; min-height: 480px; font-size: 0.90625rem; line-height: 1.45; color: var(--ink); }
+  .fine { font-size: 0.8125rem; line-height: 1.4; color: var(--ink-2); }
+  .bar { display: flex; align-items: center; gap: 8px; min-height: 48px; margin-top: 4px; padding: 0 8px 0 16px; border-radius: 12px; background: var(--card); color: var(--ink-3); box-shadow: var(--shadow-card), inset 0 0 0 1px var(--rule); }
   .bar:focus-within { box-shadow: 0 0 0 3px var(--focus), inset 0 0 0 1px var(--accent); }
   /* input.q out-ranks the dialog's own field styles when this search sits inside a sheet */
-  .bar input.q { flex: 1; width: auto; height: 100%; min-width: 0; padding: 0; border: 0; border-radius: 0; outline: none; background: none; box-shadow: none; color: var(--ink); font: inherit; font-size: 14.5px; -webkit-user-select: text; user-select: text; }
+  .bar input.q { flex: 1; width: auto; height: 100%; min-width: 0; padding: 0; border: 0; border-radius: 0; outline: none; background: none; box-shadow: none; color: var(--ink); font: inherit; font-size: 0.90625rem; -webkit-user-select: text; user-select: text; }
   .bar input.q::placeholder { color: var(--ink-3); }
   .status { display: flex; align-items: flex-start; gap: 4px; min-height: 24px; margin: 8px 0; padding: 0 4px; }
   .status :global(svg) { flex: none; margin-top: 2px; color: var(--ok); }
@@ -342,10 +346,10 @@
   .dpanel.idle p { margin: 0; color: var(--ink-3); }
   .back { margin: 0 0 8px -8px; }
 
-  .head { display: flex; align-items: baseline; gap: 8px; margin: 16px 0 8px; padding: 0 16px; font-size: 14.5px; color: var(--ink-2); }
+  .head { display: flex; align-items: baseline; gap: 8px; margin: 16px 0 8px; padding: 0 16px; font-size: 0.90625rem; color: var(--ink-2); }
   .head:first-child { margin-top: 0; }
   .head .num { color: var(--ink-3); }
-  .sub { margin: 8px 0 4px; padding: 0 16px; font-size: 13px; color: var(--ink-3); }
+  .sub { margin: 8px 0 4px; padding: 0 16px; font-size: 0.8125rem; color: var(--ink-3); }
   .none { margin: 8px 16px; }
   .rows { list-style: none; margin: 0; padding: 0; }
   .ri { display: flex; align-items: center; border-bottom: 1px solid var(--rule); }
@@ -356,18 +360,18 @@
   .row { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 4px; width: 100%; min-height: 56px; padding: 8px 16px; text-align: left; }
   .ri:has(.row[aria-current='true']) { background: var(--accent-wash); }
   .l1 { display: flex; align-items: center; gap: 8px; min-width: 0; }
-  .title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+  .title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: var(--w-semi); }
   .l2 { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
 
   .detail { display: flex; flex-direction: column; gap: 16px; }
   .detail p { margin: 0; }
-  .dname { font-weight: 600; color: var(--ink); overflow-wrap: anywhere; }
-  .f { display: flex; flex-direction: column; gap: 4px; font-size: 13px; line-height: 1.4; color: var(--ink-2); }
-  .f input { font-size: 14.5px; }
+  .dname { font-weight: var(--w-semi); color: var(--ink); overflow-wrap: anywhere; }
+  .f { display: flex; flex-direction: column; gap: 4px; font-size: 0.8125rem; line-height: 1.4; color: var(--ink-2); }
+  .f input { font-size: 0.90625rem; }
   .dur { display: flex; align-items: center; gap: 8px; }
   .dur input { width: 96px; }
-  .est { font-size: 26px; line-height: 1.1; color: var(--ink); }
-  .est .fine { font-size: 13px; }
+  .est { font-size: 1.625rem; line-height: 1.1; color: var(--ink); }
+  .est .fine { font-size: 0.8125rem; }
   .warn { display: flex; align-items: flex-start; gap: 4px; color: var(--warn); }
   .warn :global(svg) { flex: none; margin-top: 2px; }
 

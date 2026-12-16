@@ -26,11 +26,12 @@
   import TargetsPage from './lib/TargetsPage.svelte';
   import BodyPage from './lib/BodyPage.svelte';
   import { targetsDirty } from './lib/targets.svelte';
-  import MealsPage from './lib/MealsPage.svelte';
-  import MenusPage from './lib/MenusPage.svelte';
+  import PlanPage from './lib/PlanPage.svelte';
+  import NewRecipeDialog from './lib/NewRecipeDialog.svelte';
   import SettingsPage from './lib/SettingsPage.svelte';
   import UpdateBanner from './lib/UpdateBanner.svelte';
   import BackupBanner from './lib/BackupBanner.svelte';
+  import { armBack, pushLayer } from './lib/back';
   import { update, checkForUpdate, holdsUnsaved } from './lib/updates.svelte';
   import { loadAccount, syncAccount } from './lib/sync.svelte';
   import * as api from './lib/api';
@@ -57,12 +58,16 @@
   let heroId: number | null = $state(null);
   let editing: { id: number; draft: Draft } | null = $state(null);
   let cooking: Detail | null = $state(null);
+  let logIntent: 'food' | 'exercise' | 'weight' | null = $state(null); // Home's + button: what the Diary opens on arrival
   let navOpen = $state(false); // the sidebar drawer, at phone width
   let toast = $state('');
   let toastOk = $state(false);
   let toastAction: { label: string; run: () => void } | null = $state(null);
   let menu: { x: number; y: number; items: MenuItem[] } | null = $state(null);
   let mealFor: { id: number; name: string } | null = $state(null);
+  // On a phone the Import page is tucked away in More, so "New recipe" asks how first (a link, pasted text or a blank recipe); a PC goes straight to the editor.
+  let choosingNew = $state(false);
+  const newRecipe = () => (matchMedia('(max-width: 720px), (pointer: coarse)').matches ? (choosingNew = true) : startEdit(0));
   let groceryFor: { id: number; name: string } | null = $state(null);
   let confirmDelete: { ids: number[]; what: string } | null = $state(null);
   // something to say about the library file: recovered, replaced behind our back, or damaged (blocks until a choice)
@@ -88,7 +93,7 @@
     favorites: 'Favorites', uncategorized: 'Uncategorized', trash: 'Trash',
   };
   const title = $derived(view.startsWith('cat:') ? view.slice(4).split('/').join(' › ') : viewNames[view]);
-  const sortNames = ['Name', 'Rating', 'Newest'];
+  const sortNames = ['Name', 'Rating', 'Newest', 'Oldest'];
 
   /** Show a note at the bottom: an error, or (ok) a confirmation, optionally with an Undo-style action. `stay` keeps it until dismissed. */
   function fail(msg: string, ok = false, action: { label: string; run: () => void } | null = null, stay = false) {
@@ -436,38 +441,66 @@
     heroId = null;
   }
 
-  // Phone: Android's back gesture is one step back in the page history. A layer on top (the menu drawer, an open
-  // recipe, Cook mode, the editor) takes one history entry, so back closes it instead of leaving the app.
-  let pushed = $state(false);
-  $effect(() => {
-    const layered = navOpen || open !== null || editing !== null || cooking !== null;
-    if (!matchMedia('(max-width: 720px)').matches) return;
-    if (layered && !pushed) {
-      history.pushState({ layer: 1 }, '');
-      pushed = true;
-    } else if (!layered && pushed) {
-      pushed = false;
-      if (history.state?.layer) history.back();
-    }
-  });
+  // Phone: back closes the newest of these, then goes to the start tab, and only from there leaves (back.ts). A layer is registered
+  // while its thing is on screen. Each flag is a boolean, so a reloaded `open` doesn't move its layer above a newer dialog.
+  const isOpen = $derived(open !== null);
+  const isEditing = $derived(editing !== null);
+  const isCooking = $derived(cooking !== null);
+  const isReviewing = $derived(review !== null);
+  $effect(() => { if (navOpen) return pushLayer(() => (navOpen = false)); });
+  $effect(() => { if (isOpen) return pushLayer(() => back(false)); });
+  $effect(() => { if (isEditing) return pushLayer(() => window.dispatchEvent(new Event('tiffinback'))); }); // the editor asks before discarding
+  $effect(() => { if (isCooking) return pushLayer(() => (cooking = null)); });
+  $effect(() => { if (isReviewing) return pushLayer(parkReview); }); // the recipe waits on the Browser page, as when you leave by a tab
+  /** A tab was chosen (bottom bar, drawer, or back). */
+  const goSection = (s: Section) => { if (!busyEditing()) { parkReview(); planFor = null; section = s; scroller.scrollTop = 0; navOpen = false; } };
+  function backToStart() {
+    const start: Section = ov && api.tabNames[ov.launch] ? ov.launch : 'home';
+    if (section === start) return false;
+    goSection(start);
+    return true;
+  }
+  function backHint() {
+    const m = 'Press back again to leave Tiffin';
+    note(m);
+    setTimeout(() => { if (toast === m) toast = ''; }, 2500); // as long as the second press counts
+  }
+  $effect(() => armBack(backToStart, backHint));
   // Phone: the on-screen keyboard takes half the screen, so the tab bar steps aside while a field has focus.
   $effect(() => {
     const field = (e: Event) => e.target instanceof HTMLElement && e.target.matches('input:not([type=checkbox],[type=radio],[type=range]), textarea');
     const on = (e: Event) => { if (field(e)) document.documentElement.classList.add('typing'); };
     const off = () => document.documentElement.classList.remove('typing');
+    // The keyboard's own hide key leaves the field focused, so no focusout comes. The page growing back by a keyboard's height says
+    // it is gone: the tabs return and the field lets go, so the next tap on it counts as a fresh focus (and brings the keyboard back).
+    const vv = window.visualViewport;
+    const sized: EventTarget = vv ?? window;
+    const height = () => vv?.height ?? innerHeight;
+    let was = height();
+    const resized = () => {
+      const now = height();
+      if (now > was + 100 && document.documentElement.classList.contains('typing')) { off(); (document.activeElement as HTMLElement | null)?.blur(); }
+      was = now;
+    };
     document.addEventListener('focusin', on);
     document.addEventListener('focusout', off);
-    return () => { document.removeEventListener('focusin', on); document.removeEventListener('focusout', off); };
+    sized.addEventListener('resize', resized);
+    return () => { document.removeEventListener('focusin', on); document.removeEventListener('focusout', off); sized.removeEventListener('resize', resized); };
   });
-  function popped() {
-    if (!pushed) return;
-    pushed = false;
-    if (navOpen) navOpen = false;
-    else if (cooking) cooking = null;
-    else if (editing) window.dispatchEvent(new Event('tiffinback')); // the editor asks before discarding
-    else if (open) back(false);
-  }
-
+  // Phone: a swipe right from the left edge opens the menu drawer (a swipe left closes it).
+  $effect(() => {
+    let x0 = 0, y0 = 0, edge = false;
+    const start = (e: TouchEvent) => { const t = e.touches[0]; x0 = t.clientX; y0 = t.clientY; edge = t.clientX <= 40; };
+    const end = (e: TouchEvent) => {
+      const t = e.changedTouches[0], dx = t.clientX - x0, dy = Math.abs(t.clientY - y0);
+      if (!matchMedia('(max-width: 720px)').matches || dy > Math.abs(dx) / 1.5) return;
+      if (!navOpen && edge && dx > 60 && open === null && editing === null && cooking === null) navOpen = true;
+      else if (navOpen && dx < -60) navOpen = false;
+    };
+    document.addEventListener('touchstart', start, { passive: true });
+    document.addEventListener('touchend', end, { passive: true });
+    return () => { document.removeEventListener('touchstart', start); document.removeEventListener('touchend', end); };
+  });
   function keys(e: KeyboardEvent) {
     if (e.key === 'Escape' && navOpen) { navOpen = false; return; }
     if (editing || cooking || review || menu || section !== 'recipes') return; // those pages handle their own keys
@@ -492,7 +525,7 @@
   setTimeout(() => (entering = false), 900);
 </script>
 
-<svelte:window onpopstate={popped} onkeydown={keys} onmouseup={(e) => { if (e.button === 3 && !editing && !cooking) back(); }} />
+<svelte:window onkeydown={keys} onmouseup={(e) => { if (e.button === 3 && !editing && !cooking) back(); }} />
 
 <div class="app">
   <Sidebar
@@ -501,13 +534,13 @@
     {view}
     waiting={queue.length + (review ? 1 : 0)}
     drawer={navOpen}
-    onsection={(s) => { if (!busyEditing()) { parkReview(); planFor = null; section = s; scroller.scrollTop = 0; navOpen = false; } }}
+    onsection={goSection}
     onview={(v) => { navOpen = false; chooseView(v); }}
     onpinned={(id) => { navOpen = false; openById(id); }}
     onorder={async (order) => { try { await api.setSidebarOrder(order); ov = await api.overview(); } catch (e) { fail(String(e)); } }}
     onlaunch={async (tab) => { try { await api.setLaunchPage(tab); ov = await api.overview(); note(`Tiffin will open on ${api.tabNames[tab]}.`); } catch (e) { fail(String(e)); } }}
     onpinnedmenu={async (id, x, y) => { try { recipeMenu((await api.recipe(id, 1, 'original')).card, x, y); } catch (e) { fail(String(e)); } }}
-    onnewrecipe={() => { if (busyEditing()) return; parkReview(); navOpen = false; section = 'recipes'; startEdit(0); }}
+    onnewrecipe={() => { if (busyEditing()) return; parkReview(); navOpen = false; section = 'recipes'; newRecipe(); }}
     onaddcategory={async (parent, name) => { try { await api.addCategory(parent, name); ov = await api.overview(); return null; } catch (e) { return String(e); } }}
     onrenamecategory={async (path, name) => {
       try {
@@ -587,7 +620,7 @@
     {:else if section === 'groceries'}
       <GroceriesPage plan={planFor} onerror={fail} onnote={note} />
     {:else if section === 'meals' && ov}
-      <MealsPage
+      <PlanPage
         today={ov.today}
         categories={ov.categories}
         onopen={openById}
@@ -597,18 +630,16 @@
       />
     {:else if section === 'settings'}
       <SettingsPage bind:tab={settingsTab} onchanged={refresh} onbackup={() => backupBanner?.refreshStatus()} onerror={fail} onnote={note} />
-    {:else if section === 'menus' && ov}
-      <MenusPage today={ov.today} onopen={openById} onerror={fail} onnote={note} />
     {:else if section === 'pantry'}
       <PantryPage onerror={fail} onnote={note} />
     {:else if section === 'foods'}
       <FoodsPage bind:units={foodUnits} onchanged={refresh} onerror={fail} onnote={note} />
     {:else if section === 'home'}
-      <HomePage onerror={fail} ongoto={(s) => { if (!busyEditing()) { parkReview(); planFor = null; section = s; scroller.scrollTop = 0; } }} />
+      <HomePage onerror={fail} ongoto={(s, log) => { if (!busyEditing()) { parkReview(); planFor = null; if (log) logIntent = log; section = s; scroller.scrollTop = 0; } }} />
     {:else if section === 'reports'}
       <ReportsPage onerror={fail} ongoto={(s) => { if (!busyEditing()) { parkReview(); planFor = null; section = s; scroller.scrollTop = 0; } }} />
     {:else if section === 'diary'}
-      <DiaryPage units={foodUnits} onerror={fail} onnote={note} ongoto={(s) => { if (!busyEditing()) { parkReview(); planFor = null; section = s; scroller.scrollTop = 0; } }} />
+      <DiaryPage bind:intent={logIntent} units={foodUnits} onerror={fail} onnote={note} ongoto={(s) => { if (!busyEditing()) { parkReview(); planFor = null; section = s; scroller.scrollTop = 0; } }} />
     {:else if section === 'targets'}
       <TargetsPage onerror={fail} onnote={note} />
     {:else if section === 'body'}
@@ -629,14 +660,14 @@
               {#snippet item(m)}<Icon name={m} size={16} /><span class="sr">{m === 'grid' ? 'Grid' : 'List'}</span>{/snippet}
             </Segmented>
             {#if view !== 'recent' && view !== 'top'}
-              <Segmented label="Sort by" title="Sort by" options={[0, 1, 2]} value={Math.max(sort, 0)} status={(i) => `Sorted by ${sortNames[i]}`} onchange={(v) => { sort = v; load(); }}>
+              <Segmented label="Sort by" title="Sort by" options={[0, 1, 2, 3]} value={Math.max(sort, 0)} status={(i) => `Sorted by ${sortNames[i]}`} onchange={(v) => { sort = v; load(); }}>
                 {#snippet item(i)}{sortNames[i]}{/snippet}
               </Segmented>
             {/if}
             {#if view === 'trash' && cards.length}
               <button class="empty-trash" onclick={() => (confirmDelete = { ids: cards.map((c) => c.id), what: cards.length === 1 ? `“${cards[0].name}”` : `all ${cards.length} recipes in the Trash` })}>Empty Trash</button>
             {/if}
-            <button class="new" onclick={() => startEdit(0)} title="New recipe (Ctrl+N)"><Icon name="plus" size={17} /><span class="sr">New recipe</span></button>
+            <button class="new" onclick={newRecipe} title="New recipe (Ctrl+N)"><Icon name="plus" size={17} /><span class="sr">New recipe</span></button>
             <label class="search">
               <Icon name="search" size={16} />
               <input bind:this={searchBox} bind:value={search} oninput={(e) => { search = e.currentTarget.value; load(); }} placeholder="Search" aria-label="Search recipes" spellcheck="false" />
@@ -674,7 +705,7 @@
     {/if}
   </main>
 
-  <BottomNav {section} onsection={(s) => { if (!busyEditing()) { parkReview(); planFor = null; section = s; scroller.scrollTop = 0; navOpen = false; } }} onmore={() => (navOpen = true)} />
+  <BottomNav {section} onsection={goSection} onmore={() => (navOpen = true)} />
   {#if navOpen}<button class="scrim" aria-label="Close menu" onclick={() => (navOpen = false)}></button>{/if}
 </div>
 
@@ -687,6 +718,13 @@
 {#if menu}<Menu x={menu.x} y={menu.y} items={menu.items} onclose={() => (menu = null)} />{/if}
 {#if mealFor && ov}
   <MealDialog id={mealFor.id} name={mealFor.name} today={ov.today} onclose={() => (mealFor = null)} ondone={(m) => { mealFor = null; note(m); }} onerror={fail} />
+{/if}
+{#if choosingNew}
+  <NewRecipeDialog
+    onclose={() => (choosingNew = false)}
+    onwrite={() => { choosingNew = false; startEdit(0); }}
+    onreview={(rv) => { choosingNew = false; queueReview(rv, true); }}
+  />
 {/if}
 {#if groceryFor}
   <GroceryDialog id={groceryFor.id} name={groceryFor.name} onclose={() => (groceryFor = null)} ondone={(m) => { groceryFor = null; note(m); }} onerror={fail} />
@@ -722,8 +760,8 @@
     {/snippet}
   </Dialog>
 {:else if notice?.kind === 'damaged'}
-  <!-- blocking: Esc and the backdrop leave it open, because nothing may be saved until a choice is made -->
-  <Dialog title="Your library file couldn’t be read" onclose={() => {}}>
+  <!-- blocking: Esc, the backdrop and the back key leave it open, because nothing may be saved until a choice is made (so no X either) -->
+  <Dialog title="Your library file couldn’t be read" closable={false} onclose={() => {}}>
     {#if notice.kept}
       <p class="msg">Your damaged library file was kept as {nameOf(notice.kept)} in {folderOf(notice.kept)}. Nothing is saved until you choose how to continue.</p>
     {:else}
@@ -798,21 +836,21 @@
   h1 {
     margin: 0;
     font-family: var(--font-display);
-    font-size: 24px;
-    font-weight: 700;
+    font-size: 1.5rem;
+    font-weight: var(--w-bold);
     letter-spacing: -0.018em;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
   }
-  .count { font-size: 16px; color: var(--ink-3); white-space: nowrap; }
+  .count { font-size: 1rem; color: var(--ink-3); white-space: nowrap; }
   .tools { display: flex; align-items: center; flex-wrap: wrap; row-gap: 8px; column-gap: 10px; justify-content: flex-end; min-width: 0; }
 
   .search {
     display: flex;
     align-items: center;
     gap: 6px;
-    height: 30px;
+    min-height: 30px;
     padding: 0 10px;
     border-radius: 9px;
     background: var(--well);
@@ -830,7 +868,7 @@
     background: none;
     color: var(--ink);
     font: inherit;
-    font-size: 13.5px;
+    font-size: 0.84375rem;
     caret-color: var(--accent);
   }
   input::placeholder { color: var(--ink-3); }
@@ -841,12 +879,12 @@
     display: inline-flex;
     align-items: center;
     gap: 4px;
-    height: 32px;
+    min-height: 32px;
     padding: 0 12px 0 6px;
     margin-left: -8px;
     border-radius: 8px;
     color: var(--accent-text);
-    font-weight: 600;
+    font-weight: var(--w-semi);
     transition: background-color 120ms ease-out;
   }
   .back:hover { background: var(--accent-wash); }
@@ -854,7 +892,7 @@
 
   .content { padding: 12px 32px 48px; }
   .empty { padding: 80px 0; text-align: center; color: var(--ink-2); }
-  .empty h2 { margin: 0 0 6px; font-family: var(--font-display); font-size: 20px; color: var(--ink); }
+  .empty h2 { margin: 0 0 6px; font-family: var(--font-display); font-size: 1.25rem; color: var(--ink); }
   .empty p { margin: 0; }
 
   @keyframes rise { from { opacity: 0; transform: translateY(10px); } }
@@ -873,18 +911,18 @@
     border-radius: 12px;
     background: #2b2622;
     color: #f4efe9;
-    font-size: 13.5px;
+    font-size: 0.84375rem;
     box-shadow: var(--shadow-float);
   }
   .toast :global(svg) { flex: none; color: #f0b44c; }
   .toast.ok :global(svg) { color: var(--toast-ok); }
-  .toast .act { width: auto; padding: 0 10px; font-weight: 600; color: var(--toast-act); }
+  .toast .act { width: auto; padding: 0 10px; font-weight: var(--w-semi); color: var(--toast-act); }
   .empty-trash {
-    height: 30px;
+    min-height: 30px;
     padding: 0 12px;
     border-radius: 9px;
-    font-size: 13px;
-    font-weight: 600;
+    font-size: 0.8125rem;
+    font-weight: var(--w-semi);
     color: var(--heart);
     background: color-mix(in srgb, var(--heart) 10%, transparent);
   }

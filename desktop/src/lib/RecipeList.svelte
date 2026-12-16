@@ -129,7 +129,7 @@
     margin-top: 11px;
     padding: 1px 7px;
     border-radius: 5px;
-    font-size: 12.5px;
+    font-size: 0.78125rem;
     color: var(--l-text);
     background: color-mix(in srgb, var(--l) 13%, transparent);
     max-width: 100%;
@@ -140,8 +140,8 @@
   .card .title {
     margin-top: 5px;
     font-family: var(--font-display);
-    font-size: 15px;
-    font-weight: 600;
+    font-size: 0.9375rem;
+    font-weight: var(--w-semi);
     line-height: 1.25;
     letter-spacing: -0.005em;
     display: -webkit-box;
@@ -152,7 +152,7 @@
     overflow-wrap: anywhere;
   }
   .meta { display: flex; align-items: center; gap: 8px; margin-top: 5px; }
-  .time { font-size: 14px; color: var(--ink-2); }
+  .time { font-size: 0.875rem; color: var(--ink-2); }
 
   .list > li + li:not(.more) { border-top: 1px solid var(--rule); }
   .line {
@@ -169,7 +169,7 @@
   .line:hover { background: var(--well); }
   .line:active { background: var(--rule); }
   .thumb { width: 48px; height: 48px; border-radius: 9px; overflow: hidden; box-shadow: var(--shadow-card); }
-  .line .title { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .line .title { font-weight: var(--w-semi); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .line .chip { margin: 0; justify-self: start; }
   .heart { color: var(--heart); display: grid; }
   .heart :global(svg) { fill: currentColor; }

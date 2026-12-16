@@ -3,6 +3,7 @@
   import Icon from './Icon.svelte';
   import * as api from './api';
   import Suggest from './Suggest.svelte';
+  import CategoryPicker from './CategoryPicker.svelte';
   import type { Category, LineCheck, Review } from './api';
 
   let { initial, categories, waiting, onsaved, ondiscard, onerror, onnote }: {
@@ -88,14 +89,6 @@
   }
   function addStep() { rv.step_lines.push(''); stepKeys.push(nextKey++); }
 
-  function toggleCategory(path: string) {
-    const c = rv.recipe.categories;
-    rv.recipe.categories = c.includes(path) ? c.filter((x) => x !== path) : [...c, path];
-  }
-  const groups = $derived(
-    categories.filter((c) => c.depth === 0).map((top) => ({ top, subs: categories.filter((c) => c.path.startsWith(top.path + '/')) })),
-  );
-
   const show = (c: LineCheck | undefined) => !onlyFlagged || (c && !c.ok);
 
   function keys(e: KeyboardEvent) {
@@ -163,24 +156,11 @@
     <label class="f"><span>Total</span><input bind:value={rv.recipe.total_time} autocomplete="off" /></label>
   </div>
 
-  {#if groups.length}
-    <details class="cats">
-      <summary>
-        <span class="caps">Categories</span>
-        <span class="chosen">{rv.recipe.categories.length ? rv.recipe.categories.map((c) => c.split('/').join(' › ')).join(', ') : 'None yet'}</span>
-        <span class="open-hint">Choose</span>
-      </summary>
-      {#each groups as g (g.top.path)}
-        <div class="chips">
-          {#each [g.top, ...g.subs] as c (c.path)}
-            {@const on = rv.recipe.categories.includes(c.path)}
-            <button type="button" class="chip" class:sub={c.depth > 0} class:on style:--l={api.labelVar(g.top.label)} aria-pressed={on} onclick={() => toggleCategory(c.path)}>
-              <span class="tick"><Icon name="check" size={11} /></span>{c.path.slice(g.top.path.length + 1).split('/').join(' › ') || c.name}
-            </button>
-          {/each}
-        </div>
-      {/each}
-    </details>
+  {#if categories.length}
+    <div class="cats">
+      <span class="caps">Categories</span>
+      <CategoryPicker {categories} bind:value={rv.recipe.categories} />
+    </div>
   {/if}
 
   <label class="only"><input type="checkbox" bind:checked={onlyFlagged} /> Show only lines that need a look</label>
@@ -245,7 +225,7 @@
     display: flex;
     align-items: center;
     gap: 8px;
-    height: 64px;
+    min-height: 64px;
     margin: 0 -32px;
     padding: 0 32px;
     background: var(--toolbar);
@@ -253,17 +233,17 @@
     border-bottom: 1px solid var(--rule);
   }
   .title { flex: 1; min-width: 0; display: flex; align-items: baseline; gap: 12px; }
-  h1 { margin: 0; font: 700 22px var(--font-display); letter-spacing: -0.015em; white-space: nowrap; }
-  .origin { font-size: 13px; color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  h1 { margin: 0; font: var(--w-bold) 1.375rem var(--font-display); letter-spacing: -0.015em; white-space: nowrap; }
+  .origin { font-size: 0.8125rem; color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .btn {
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    height: 32px;
+    min-height: 32px;
     padding: 0 14px;
     border-radius: 9px;
-    font-size: 13.5px;
-    font-weight: 500;
+    font-size: 0.84375rem;
+    font-weight: var(--w-med);
     background: var(--well);
     box-shadow: inset 0 0 0 1px var(--rule);
     transition: background-color 120ms ease-out, transform 100ms ease-out;
@@ -281,25 +261,25 @@
   .summary { background: var(--warn-wash); color: var(--warn); }
   .summary.clear { background: color-mix(in srgb, var(--ok) 12%, var(--page)); color: var(--ok); }
   .head { display: flex; align-items: center; gap: 8px; }
-  .head strong { color: var(--ink); font-size: 15px; font-weight: 600; }
-  .method { margin: 0; font-size: 13px; color: var(--ink-2); }
-  .link { margin-left: 8px; color: var(--accent-text); font-size: 13px; }
+  .head strong { color: var(--ink); font-size: 0.9375rem; font-weight: var(--w-semi); }
+  .method { margin: 0; font-size: 0.8125rem; color: var(--ink-2); }
+  .link { margin-left: 8px; color: var(--accent-text); font-size: 0.8125rem; }
   .link:hover { text-decoration: underline; }
-  .tried { margin: 0; padding-left: 18px; font-size: 12.5px; color: var(--ink-2); }
-  .bad { margin: 0; font-size: 13px; color: var(--heart); }
-  .issue { display: flex; align-items: center; gap: 6px; margin: 0; font-size: 13px; }
+  .tried { margin: 0; padding-left: 18px; font-size: 0.78125rem; color: var(--ink-2); }
+  .bad { margin: 0; font-size: 0.8125rem; color: var(--heart); }
+  .issue { display: flex; align-items: center; gap: 6px; margin: 0; font-size: 0.8125rem; }
   .dup { background: var(--accent-wash); }
-  .dup strong { font-size: 15px; }
-  .radio { display: flex; gap: 9px; align-items: flex-start; font-size: 14px; }
+  .dup strong { font-size: 0.9375rem; }
+  .radio { display: flex; gap: 9px; align-items: flex-start; font-size: 0.875rem; }
   .radio input { margin-top: 3px; accent-color: var(--accent); }
   .fixed { background: color-mix(in srgb, var(--ok) 10%, var(--page)); }
-  .fixed ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 3px; font-size: 13.5px; }
+  .fixed ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 3px; font-size: 0.84375rem; }
   .fixed li { display: flex; gap: 6px; align-items: baseline; }
   .fixed li :global(svg) { color: var(--ok); flex: none; }
-  .fine { margin: 0 0 8px; font-size: 12.5px; color: var(--ink-2); }
+  .fine { margin: 0 0 8px; font-size: 0.78125rem; color: var(--ink-2); }
 
   .fields { display: grid; grid-template-columns: 2.4fr repeat(4, 1fr); gap: 10px; }
-  .f { display: flex; flex-direction: column; gap: 4px; font-size: 12.5px; color: var(--ink-2); }
+  .f { display: flex; flex-direction: column; gap: 4px; font-size: 0.78125rem; color: var(--ink-2); }
   input:not([type]), textarea {
     width: 100%;
     padding: 7px 10px;
@@ -309,7 +289,7 @@
     box-shadow: inset 0 0 0 1px var(--rule);
     color: var(--ink);
     font: inherit;
-    font-size: 14.5px;
+    font-size: 0.90625rem;
     outline: none;
     -webkit-user-select: text;
     user-select: text;
@@ -320,37 +300,11 @@
   .notes { min-height: 3lh; }
 
   .cats { display: flex; flex-direction: column; gap: 8px; padding: 10px 14px; border-radius: 12px; background: var(--well); }
-  .cats[open] { padding-bottom: 14px; }
-  summary { display: flex; align-items: baseline; gap: 12px; list-style: none; cursor: default; }
-  summary::-webkit-details-marker { display: none; }
-  summary .caps { font-size: 15px; color: var(--ink-2); }
-  .chosen { flex: 1; min-width: 0; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .open-hint { font-size: 13px; color: var(--accent-text); }
-  .cats[open] .open-hint { visibility: hidden; }
-  .cats[open] summary { margin-bottom: 6px; }
-  .chips { display: flex; flex-wrap: wrap; gap: 5px; }
-  .chip {
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    height: 26px;
-    padding: 0 10px 0 6px;
-    border-radius: 13px;
-    font-size: 12.5px;
-    background: var(--well);
-    box-shadow: inset 0 0 0 1px var(--rule);
-    transition: background-color 160ms ease-out;
-  }
-  .chip:not(.sub) { font-weight: 600; margin-right: 4px; }
-  .chip:active { transform: scale(0.96); }
-  .tick { display: grid; place-items: center; width: 14px; height: 14px; border-radius: 50%; color: transparent; box-shadow: inset 0 0 0 1.5px var(--l); }
-  .chip.on { background: color-mix(in srgb, var(--l) 14%, var(--card)); }
-  .chip.on .tick { background: var(--l); color: #fff; }
-  .tick :global(svg) { stroke-width: 2.8; }
+  .cats .caps { font-size: 0.9375rem; color: var(--ink-2); }
 
-  .only { display: flex; align-items: center; gap: 8px; font-size: 14px; }
+  .only { display: flex; align-items: center; gap: 8px; font-size: 0.875rem; }
   .only input { accent-color: var(--accent); width: 16px; height: 16px; margin: 0; }
-  h2 { margin: 0 0 6px; font-size: 17px; color: var(--ink-2); }
+  h2 { margin: 0 0 6px; font-size: 1.0625rem; color: var(--ink-2); }
   em { font-style: normal; margin-left: 4px; color: var(--ink-3); }
   .lines { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
   .lines li { display: flex; align-items: flex-start; gap: 10px; padding: 6px 8px; border-radius: 10px; }
@@ -359,13 +313,13 @@
   .flag .dot { color: var(--warn); }
   .low .dot, .low .why { color: var(--heart); }
   .line { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
-  .parsed { font-size: 12.5px; color: var(--ink-2); padding-left: 2px; }
-  .why { display: flex; align-items: center; gap: 5px; font-size: 12.5px; color: var(--warn); padding-left: 2px; }
-  .n { display: grid; place-items: center; width: 26px; height: 34px; font-size: 17px; color: var(--ink-2); flex: none; }
+  .parsed { font-size: 0.78125rem; color: var(--ink-2); padding-left: 2px; }
+  .why { display: flex; align-items: center; gap: 5px; font-size: 0.78125rem; color: var(--warn); padding-left: 2px; }
+  .n { display: grid; place-items: center; width: 26px; height: 34px; font-size: 1.0625rem; color: var(--ink-2); flex: none; }
   .tools { display: flex; flex-direction: column; gap: 2px; }
   .x { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 8px; color: var(--ink-3); flex: none; margin-top: 2px; }
   .x:hover { background: var(--rule); color: var(--ink); }
-  .add { display: inline-flex; align-items: center; gap: 6px; margin-top: 8px; height: 30px; padding: 0 10px; border-radius: 8px; color: var(--accent-text); font-size: 13.5px; font-weight: 500; }
+  .add { display: inline-flex; align-items: center; gap: 6px; margin-top: 8px; min-height: 30px; padding: 0 10px; border-radius: 8px; color: var(--accent-text); font-size: 0.84375rem; font-weight: var(--w-med); }
   .add:hover { background: var(--accent-wash); }
 
   @media (max-width: 860px) {
@@ -379,6 +333,6 @@
     .origin { overflow-wrap: anywhere; }
     .bar .btn { white-space: nowrap; }
     .bar .btn.ghost { padding: 0 8px; font-size: 0; gap: 0; }
-    .bar .btn.ghost :global(svg) { font-size: 14px; }
+    .bar .btn.ghost :global(svg) { font-size: 0.875rem; }
   }
 </style>

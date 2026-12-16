@@ -275,7 +275,7 @@
     {/if}
 
     <section aria-labelledby="tg-about">
-      <h2 id="tg-about" class="caps">About You</h2>
+      <h2 id="tg-about" class="h-section">About You</h2>
       <div class="grid">
         <div class="field">
           <span class="lab" id="tg-sex-lab">Sex</span>
@@ -415,7 +415,7 @@
     </section>
 
     <section aria-labelledby="tg-target">
-      <h2 id="tg-target" class="caps">Calorie Target</h2>
+      <h2 id="tg-target" class="h-section">Calorie Target</h2>
       <div class="inline source">
         <Segmented label="Calorie target" options={['calculated', 'manual']} value={d.source} onchange={(v) => { d.source = v as TargetSource; commit(); }}>
           {#snippet item(o)}{o === 'manual' ? 'My Own Number' : 'Calculated'}{/snippet}
@@ -508,12 +508,12 @@
     </section>
 
     <section aria-labelledby="tg-macros-h">
-      <h2 id="tg-macros-h" class="caps">Macros</h2>
+      <h2 id="tg-macros-h" class="h-section">Macros</h2>
       <MacroEditor id="tg-m" bind:spec={d.macros} result={result?.macros ?? null} ready={!!result?.ready} presets={view.presets} unit={d.per_kg_unit} onchange={() => commit()} />
     </section>
 
     <section aria-labelledby="tg-week-h" id="tg-week">
-      <h2 id="tg-week-h" class="caps">Weekday Plan</h2>
+      <h2 id="tg-week-h" class="h-section">Weekday Plan</h2>
       <p class="fine">Make a template for days that need a different target, such as Training and Rest days, then choose one for each weekday. A template adds or subtracts calories from your base target.</p>
       <ul class="tpls" id="tg-templates">
         {#each d.templates as t (t.id)}
@@ -603,14 +603,13 @@
 
 <style>
   /* the column is 840 px of content; the one layout threshold below is this column's own width, never the window's */
-  .targets { container-type: inline-size; max-width: 904px; margin: 0 auto; padding: 0 32px 64px; font-size: 14.5px; line-height: 1.45; }
+  .targets { container-type: inline-size; max-width: 904px; margin: 0 auto; padding: 0 32px 64px; font-size: 0.90625rem; line-height: 1.45; }
   .targets.dirty { padding-bottom: 0; }
-  .fine { margin: 0; font-size: 13px; line-height: 1.4; color: var(--ink-2); }
+  .fine { margin: 0; font-size: 0.875rem; line-height: 1.4; color: var(--ink-2); }
   .fine.warn { color: var(--warn); }
   .title { display: flex; align-items: center; min-height: 64px; }
-  h1 { margin: 0 8px 0 4px; font: 700 24px var(--font-display); letter-spacing: -0.018em; color: var(--targets-ink); }
-  section { margin-top: 32px; }
-  h2.caps { margin: 0 0 16px; font-size: 14.5px; color: var(--ink); }
+  h1 { margin: 0 8px 0 4px; font: var(--w-bold) 1.5rem var(--font-display); letter-spacing: -0.018em; color: var(--targets-ink); }
+  section { margin-top: 40px; }
   p { margin: 0; }
 
   .setup { margin-top: 8px; padding: 16px 24px; border-radius: 14px; background: var(--well); color: var(--ink-2); }
@@ -621,12 +620,12 @@
   .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 16px; }
   .field { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; min-width: 0; margin: 0; padding: 0; border: 0; }
   .field.full { grid-column: 1 / -1; }
-  .lab { padding: 0; font-size: 13px; line-height: 1.4; color: var(--ink-2); }
+  .lab { padding: 0; font-size: 0.8125rem; line-height: 1.4; color: var(--ink-2); }
   .inline { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
   /* the birth date's calendar opens wider than the box, so the age goes underneath, not beside it */
   .stack { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
   .in {
-    height: 36px;
+    min-height: 36px;
     padding: 0 8px;
     border: 0;
     border-radius: 9px;
@@ -634,7 +633,7 @@
     box-shadow: inset 0 0 0 1px var(--rule);
     color: var(--ink);
     font: inherit;
-    font-size: 14.5px;
+    font-size: 0.90625rem;
     outline: none;
     -webkit-user-select: text;
     user-select: text;
@@ -651,16 +650,16 @@
   .opt.sel { background: var(--accent-wash); }
   .opt input { accent-color: var(--accent); width: 16px; height: 16px; margin: 0; flex: none; }
   .txt { display: flex; flex-direction: column; }
-  .nm { font-weight: 600; }
+  .nm { font-weight: var(--w-semi); }
 
   .card { padding: 16px 24px; border-radius: 14px; background: var(--card); box-shadow: inset 0 0 0 1px var(--rule); }
   .target { display: flex; align-items: baseline; gap: 8px; }
-  .figure { font-size: 26px; line-height: 1.1; }
+  .figure { font-size: 1.625rem; line-height: 1.1; }
   dl { margin: 16px 0 0; }
   dl div { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; min-height: 40px; padding: 8px 0; border-top: 1px solid var(--rule); }
-  dl div:last-child .num { font-size: 21px; line-height: 1.2; }
+  dl div:last-child .num { font-size: 1.3125rem; line-height: 1.2; }
   dt, dd { margin: 0; }
-  dd { font-size: 14.5px; }
+  dd { font-size: 0.90625rem; }
   .adjust { display: flex; align-items: flex-start; gap: 8px; margin-top: 16px; padding: 8px 16px; border-radius: 9px; background: var(--warn-wash); color: var(--warn); }
   .adjust :global(svg) { flex: none; margin-top: 4px; }
   .adjust .fine { color: var(--warn); }
@@ -669,11 +668,11 @@
   .tpl { position: relative; display: flex; flex-direction: column; justify-content: center; gap: 4px; width: 100%; min-height: 56px; padding: 8px 16px; border-bottom: 1px solid var(--rule); text-align: left; font: inherit; color: inherit; }
   .tpl:hover { background: var(--well); }
   .tpl .l1 { display: flex; align-items: center; gap: 16px; min-width: 0; }
-  .tpl .name { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+  .tpl .name { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: var(--w-semi); }
   .pencil { display: grid; place-items: center; width: 32px; height: 32px; flex: none; color: var(--accent-text); }
   .none { margin-top: 8px; }
   .new { margin-top: 8px; padding: 0; }
-  .week { display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: 8px; margin-top: 24px; }
+  .week { display: grid; grid-template-columns: repeat(auto-fit, minmax(6rem, 1fr)); gap: 8px; margin-top: 24px; } /* rem, so a day name fits at any text size */
   .day { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
   .day select.in { width: 100%; min-width: 0; }
   .today { margin-top: 16px; }
@@ -684,10 +683,10 @@
   .drift { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-top: 24px; padding: 16px 24px; border-radius: 14px; background: var(--well); }
   .drift p { flex: 1 1 240px; }
   .earlier { margin-top: 24px; }
-  .earlier summary { min-height: 40px; display: flex; align-items: center; gap: 8px; font-weight: 600; cursor: default; }
+  .earlier summary { min-height: 40px; display: flex; align-items: center; gap: 8px; font-weight: var(--w-semi); cursor: default; }
   .earlier ul { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--rule); }
   .earlier li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px; min-height: 48px; padding: 8px 0; border-bottom: 1px solid var(--rule); }
-  .earlier .when { min-width: 96px; font-weight: 600; }
+  .earlier .when { min-width: 96px; font-weight: var(--w-semi); }
 
   .saved { display: flex; align-items: center; gap: 8px; min-height: 0; margin-top: 16px; }
   .saved:empty { display: none; }
@@ -700,5 +699,9 @@
 
   @container (max-width: 639px) {
     .grid { grid-template-columns: minmax(0, 1fr); }
+    /* the message on its own line, the two buttons sharing the next, instead of a four-line sliver beside them */
+    .barrow { flex-wrap: wrap; padding-top: 8px; }
+    .say { flex: 1 1 100%; }
+    .barrow .btn { flex: 1 1 auto; }
   }
 </style>

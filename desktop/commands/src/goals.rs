@@ -51,6 +51,11 @@ pub fn rebalance_macros(spec: goals::MacroSpec, order: Vec<usize>, kcal: i32, ba
     Ok(goals::rebalance(&spec, &order, kcal, basis_kg, unit))
 }
 
+/// The macro rows written in one unit after the person picks Grams or Percent on one of them (goals::switch_unit).
+pub fn switch_macro_unit(spec: goals::MacroSpec, kcal: i32, basis_kg: Option<f64>, unit: goals::MassUnit, to: goals::MacroUnit, pick: usize) -> Result<goals::MacroSpec, String> {
+    Ok(goals::switch_unit(&spec, kcal, basis_kg, unit, to, pick))
+}
+
 pub fn targets_preview(state: &Shared, draft: TargetsDraft, today: String) -> Result<TargetsResult, String> {
     Ok(preview_of(&state, &draft, &today))
 }

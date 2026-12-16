@@ -1,5 +1,6 @@
 <script lang="ts">
   import * as api from './api';
+  import Meter from './Meter.svelte';
   import type { MacroMode, MacroResult, MacroSpec, MassUnit, PresetOption, Rebalanced } from './api';
   import { EMPTY } from './targets.svelte';
 
@@ -36,16 +37,48 @@
   const suffix = (m: MacroMode) => (m.mode === 'grams' ? 'g' : m.mode === 'percent' ? '%' : unit === 'lb' ? 'g/lb' : 'g/kg');
   const shown = (m: MacroMode) => (m.mode === 'rest' || m.value === EMPTY ? '' : m.value);
 
-  // a new mode starts with an empty box: the old number meant something else (grams are not percent)
-  function setMode(k: Key, mode: string) {
-    spec[k] = mode === 'rest' ? { mode: 'rest' } : { mode: mode as 'grams' | 'percent' | 'per_kg', value: EMPTY };
-    onchange();
-  }
   // The rows set by hand, first set first: a change fills the rest from the untouched ones only, and once all three are
   // set by hand the crate offers a fix instead (it never moves a row the person set).
   let order: number[] = $state([]);
   let fix: Rebalanced['fix'] = $state(null);
   let seq = 0;
+  let said = $state(''); // spoken by the polite total: rows the person didn't touch changed unit too
+
+  /** a box the crate couldn't fill (a number that isn't above 0) shows empty, as a new mode's does */
+  function emptied(s: MacroSpec): MacroSpec {
+    for (const r of rows) {
+      const m = s[r.key];
+      if (m.mode !== 'rest' && !(m.value > 0)) s[r.key] = { mode: m.mode, value: EMPTY };
+    }
+    return s;
+  }
+
+  // Grams or Percent picked on one row writes every row that isn't "Fills the rest" in that unit, each keeping what it
+  // means: the crate converts, so the plan is the same and only how it is written changes (the percent stays in view
+  // beside each box). Grams per kg and Fills the rest are choices for one row, and a new mode there starts with an empty
+  // box: the old number meant something else. With no calorie target there is nothing to convert, so that is every case.
+  async function setMode(k: Key, select: HTMLSelectElement) {
+    const mode = select.value;
+    const mine = ++seq; // a slower older answer never replaces a newer one
+    if ((mode === 'grams' || mode === 'percent') && result && ready) {
+      try {
+        const next = await api.switchMacroUnit($state.snapshot(spec) as MacroSpec, result.kcal, result.basis_kg, unit, mode, rows.find((r) => r.key === k)!.i);
+        if (mine !== seq) return;
+        spec = emptied(next);
+        fix = null;
+        const n = rows.filter((r) => spec[r.key].mode === mode).length;
+        said = n > 1 ? `${n === 3 ? 'All three' : 'Two'} rows are in ${mode === 'grams' ? 'grams' : 'percent'} now.` : '';
+        select.value = spec[k].mode;
+        onchange();
+        return;
+      } catch {
+        /* a help, like balancing: fall back to changing just this row, as before */
+      }
+    }
+    spec[k] = mode === 'rest' ? { mode: 'rest' } : { mode: mode as 'grams' | 'percent' | 'per_kg', value: EMPTY };
+    said = '';
+    onchange();
+  }
   async function setValue(k: Key, e: Event) {
     const m = spec[k];
     if (m.mode === 'rest') return;
@@ -100,7 +133,7 @@
     {#each rows as r (r.key)}
       {@const m = spec[r.key]}
       {@const row = ready ? (result?.rows[r.i] ?? null) : null}
-      <div class="row" id="{id}-{r.key}">
+      <div class="row" class:rest={m.mode === 'rest'} id="{id}-{r.key}">
         <span class="nm"><i class="dot {r.dot}" aria-hidden="true"></i>{r.name}</span>
         <select
           class="mode"
@@ -108,14 +141,14 @@
           aria-invalid={row?.problem ? 'true' : undefined}
           aria-describedby={msgId(row?.problem)}
           value={m.mode}
-          onchange={(e) => setMode(r.key, e.currentTarget.value)}
+          onchange={(e) => setMode(r.key, e.currentTarget)}
         >
           {#each options(r.key) as [value, label] (value)}
             <option {value} disabled={value === 'rest' && other(r.key).mode === 'rest'} title={value === 'rest' && other(r.key).mode === 'rest' ? 'Only one of carbs and fat can fill the rest.' : undefined}>{label}</option>
           {/each}
         </select>
-        <span class="val">
-          {#if m.mode !== 'rest'}
+        {#if m.mode !== 'rest'}
+          <span class="val">
             <input
               class="v"
               type="number"
@@ -130,9 +163,17 @@
               onchange={(e) => setValue(r.key, e)}
             />
             <span class="fine">{suffix(m)}</span>
-          {/if}
-        </span>
-        <span class="readout fine num">{row?.readout ?? ''}</span>
+          </span>
+        {/if}
+        {#if row}
+          <!-- beside the box: how much of the day this macro uses, as a bar and a figure. The figure is the other of grams and percent
+               (the box already holds one), so both are always in view; the bar carries the crate's whole readout for a screen reader. -->
+          <span class="share">
+            <span class="bar"><Meter value={row.pct} goal={100} label={r.name.replace(' (net)', '')} tone={r.key} said={row.readout} over={false} /></span>
+            <span class="fig" aria-hidden="true">{m.mode === 'percent' ? row.grams_text : row.pct_text}</span>
+          </span>
+          <span class="kc fine num" aria-hidden="true">{m.mode === 'rest' || m.mode === 'per_kg' ? `${row.grams_text} · ` : ''}{row.kcal_text}</span>
+        {/if}
       </div>
     {/each}
   </div>
@@ -145,33 +186,48 @@
       {#each texts as t, n (t)}<p id="{id}-msg-{n}" class="fine warn">{t}</p>{/each}
     {/if}
     {#if ready}{#each result?.notes ?? [] as t (t)}<p class="fine">{t}</p>{/each}{/if}
+    {#if said}<p class="sr">{said}</p>{/if}
   </div>
   <p class="fine">Change one macro and the ones you haven't set yourself adjust to make 100%.</p>
 </div>
 
 <style>
   .macros { container-type: inline-size; display: flex; flex-direction: column; gap: 16px; }
-  .fine { margin: 0; font-size: 13px; line-height: 1.4; color: var(--ink-2); }
+  .fine { margin: 0; font-size: 0.875rem; line-height: 1.4; color: var(--ink-2); }
   .fine.warn { color: var(--warn); }
-  .lab { font-size: 13px; line-height: 1.4; color: var(--ink-2); }
+  .lab { font-size: 0.875rem; line-height: 1.4; color: var(--ink-2); }
   .presets { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
   .presets .lab { margin-right: 8px; }
   .rows { display: flex; flex-direction: column; }
-  .row { display: grid; grid-template-columns: 104px 176px auto minmax(0, 1fr); align-items: center; gap: 8px 16px; min-height: 56px; border-bottom: 1px solid var(--rule); }
-  .nm { display: flex; align-items: center; gap: 8px; font-weight: 600; white-space: nowrap; }
+  /* one line: name, mode, box, then how much of the day it uses (a bar and a figure) and its calories */
+  .row {
+    display: grid;
+    /* fixed columns, so a row without a box (fills the rest) still lines its bar up with the others: the bars share one scale */
+    grid-template-columns: 6.5rem 11rem 9rem minmax(0, 1fr) 7.5rem;
+    grid-template-areas: 'nm mode val share kc';
+    align-items: center;
+    gap: 8px 16px;
+    min-height: 56px;
+    border-bottom: 1px solid var(--rule);
+  }
+  .nm { grid-area: nm; display: flex; align-items: center; gap: 8px; font-weight: var(--w-semi); white-space: nowrap; }
   .dot { width: 8px; height: 8px; border-radius: 50%; flex: none; }
   .dot.p { background: var(--protein); }
   .dot.c { background: var(--carbs); }
   .dot.f { background: var(--fat); }
-  .val { display: flex; align-items: center; gap: 8px; min-width: 96px; }
-  .readout { text-align: right; min-width: 0; }
+  .val { grid-area: val; display: flex; align-items: center; gap: 8px; min-width: 6rem; }
+  .share { grid-area: share; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; min-width: 0; }
+  .bar { flex: 1 1 4rem; min-width: 0; }
+  /* ink, not the macro's colour: amber text would fail on cream. The bar beside it carries the colour. */
+  .fig { flex: none; width: 4.75rem; text-align: right; font: var(--w-heavy) 1.375rem/1 var(--font-display); font-variant-numeric: tabular-nums; color: var(--ink); }
+  .kc { grid-area: kc; text-align: right; white-space: nowrap; }
   .total { display: flex; flex-direction: column; gap: 4px; }
   .total:empty { display: none; }
   .fix { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
 
   /* the one field look (the dialog sheet styles its own inputs; these selectors out-rank it) */
   .row select.mode, .row .val input.v {
-    height: 36px;
+    min-height: 36px;
     padding: 0 8px;
     border: 0;
     border-radius: 9px;
@@ -179,18 +235,27 @@
     box-shadow: inset 0 0 0 1px var(--rule);
     color: var(--ink);
     font: inherit;
-    font-size: 14.5px;
+    font-size: 0.90625rem;
     outline: none;
   }
-  .row select.mode { width: 176px; } /* fits "Percent of calories" */
-  .row .val input.v { width: 96px; }
+  .row select.mode { grid-area: mode; width: 11rem; } /* fits "Percent of calories" */
+  .row .val input.v { width: 6rem; }
   .row select.mode:focus, .row .val input.v:focus { box-shadow: 0 0 0 3px var(--focus), inset 0 0 0 1px var(--accent); }
   .row select.mode[aria-invalid='true'], .row .val input.v[aria-invalid='true'] { box-shadow: inset 0 0 0 1px var(--warn); }
 
-  /* under 640 px of its own width each row stacks: name, then mode and value, then the readout */
-  @container (max-width: 639px) {
-    .row { grid-template-columns: auto auto minmax(0, 1fr); padding: 8px 0; }
-    .nm { grid-column: 1 / -1; }
-    .readout { grid-column: 1 / -1; text-align: left; }
+  /* too narrow for one line (47.5rem, so a larger text size stacks sooner): the name with its calories, the mode on a line of
+     its own, then the box with the share beside it. The box column has one width in every row, so the bars still line up. */
+  @container (max-width: 47.5rem) {
+    .row { grid-template-columns: 8.5rem minmax(0, 1fr); grid-template-areas: 'nm kc' 'mode mode' 'val share'; padding: 12px 0; gap: 8px 12px; }
+    .row.rest { grid-template-areas: 'nm kc' 'mode mode' '. share'; }
+    .row select.mode { width: 100%; max-width: 22rem; }
+  }
+  /* narrower still, or a larger text size: the percent stays beside the box and only the bar drops, to a full line below them */
+  @container (max-width: 19.5rem) {
+    .row { grid-template-columns: auto minmax(0, 1fr); grid-template-areas: 'nm kc' 'mode mode' 'val fig' 'bar bar'; }
+    .row.rest { grid-template-areas: 'nm kc' 'mode mode' '. fig' 'bar bar'; }
+    .share { display: contents; }
+    .bar { grid-area: bar; }
+    .fig { grid-area: fig; width: auto; }
   }
 </style>

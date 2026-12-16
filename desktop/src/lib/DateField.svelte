@@ -1,9 +1,9 @@
 <script lang="ts">
   import Calendar from './Calendar.svelte';
   import Icon from './Icon.svelte';
-  import { readDate, showDate } from './dates';
+  import { numericHint, readDate, showDate, showNumericDate } from './dates';
 
-  // A date box: type it ("May 3, 1990", "5/3/1990", "1990-05-03"), read when the box is left or on Enter, so typing a
+  // A date box: type it in the reader's order (dd/mm/yyyy or mm/dd/yyyy by region; "May 3, 1990" and "1990-05-03" work too), read when the box is left or on Enter, so typing a
   // year digit by digit never changes anything halfway; or pick it on the calendar below (Calendar.svelte).
   let { value, onchange, min = '1900-01-01', max = '2100-12-31', id, label, invalid = false, describedby, clearable = true }: {
     /** ISO "YYYY-MM-DD", or null for none */
@@ -31,22 +31,22 @@
   // a date set from outside shows, unless the person is typing in the box
   $effect(() => {
     const v = value;
-    if (!typing) text = showDate(v);
+    if (!typing) text = showNumericDate(v);
   });
 
   function commit() {
     typing = false;
     const r = readDate(text);
-    if (r === 'bad') { problem = 'Type a date like ' + showDate('1990-05-03') + '.'; return; }
-    if (r === null && !clearable) { text = showDate(value); problem = ''; return; }
+    if (r === 'bad') { problem = 'Type a date like ' + showNumericDate('1990-05-03') + ' (' + numericHint + ').'; return; }
+    if (r === null && !clearable) { text = showNumericDate(value); problem = ''; return; }
     if (r && (r < min || r > max)) { problem = `Pick a date from ${showDate(min)} to ${showDate(max)}.`; return; }
     problem = '';
-    text = showDate(r);
+    text = showNumericDate(r);
     if (r !== value) onchange(r);
   }
   function choose(day: string | null) {
     problem = '';
-    text = showDate(day);
+    text = showNumericDate(day);
     open = false;
     if (day !== value) onchange(day);
     box?.focus();
@@ -63,7 +63,7 @@
       oninput={() => { typing = true; problem = ''; }}
       onblur={commit}
       onkeydown={(e) => { if (e.key === 'Enter') { e.preventDefault(); commit(); } }}
-      placeholder={showDate('1990-05-03')}
+      placeholder={numericHint}
       autocomplete="off"
       spellcheck="false"
       aria-label={label}
@@ -85,7 +85,7 @@
   .row .in {
     flex: 1;
     min-width: 0;
-    height: 36px;
+    min-height: 36px;
     padding: 0 8px;
     border: 0;
     border-radius: 9px;
@@ -93,14 +93,14 @@
     box-shadow: inset 0 0 0 1px var(--rule);
     color: var(--ink);
     font: inherit;
-    font-size: 14.5px;
+    font-size: 0.90625rem;
     outline: none;
   }
   .row .in:focus { box-shadow: 0 0 0 3px var(--focus), inset 0 0 0 1px var(--accent); }
   .row .in[aria-invalid='true'] { box-shadow: inset 0 0 0 1px var(--warn); }
   .cal { display: grid; place-items: center; width: 36px; height: 36px; flex: none; border-radius: 9px; color: var(--ink-2); background: var(--well); box-shadow: inset 0 0 0 1px var(--rule); }
   .cal:hover, .cal[aria-expanded='true'] { color: var(--accent); }
-  .why { margin: 0; font-size: 13px; color: var(--warn); }
+  .why { margin: 0; font-size: 0.8125rem; color: var(--warn); }
 
   @media (pointer: coarse) { .cal { width: 44px; height: 44px; } }
 </style>

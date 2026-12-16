@@ -157,18 +157,18 @@
 <style>
   .manage { display: flex; flex-direction: column; gap: 12px; }
   section { display: flex; flex-direction: column; gap: 8px; }
-  h3 { margin: 0; font-size: 13px; color: var(--ink-2); }
+  h3 { margin: 0; font-size: 0.8125rem; color: var(--ink-2); }
   p { margin: 0; }
   ul { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
   li { display: flex; align-items: center; gap: 16px; min-height: 40px; border-bottom: 1px solid var(--rule); }
   .nm { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink); }
-  .kind { flex: none; font-size: 13px; color: var(--ink-3); }
-  .fine { font-size: 13px; line-height: 1.4; color: var(--ink-2); }
+  .kind { flex: none; font-size: 0.8125rem; color: var(--ink-3); }
+  .fine { font-size: 0.8125rem; line-height: 1.4; color: var(--ink-2); }
   form { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 16px; }
-  .f { display: flex; flex-direction: column; gap: 4px; font-size: 13px; line-height: 1.4; color: var(--ink-2); }
+  .f { display: flex; flex-direction: column; gap: 4px; font-size: 0.8125rem; line-height: 1.4; color: var(--ink-2); }
   .f:first-child { flex: 1 1 200px; min-width: 0; }
-  .note { font-size: 13px; line-height: 1.4; color: var(--warn); }
-  summary { cursor: pointer; font-size: 13px; color: var(--ink-2); }
+  .note { font-size: 0.8125rem; line-height: 1.4; color: var(--warn); }
+  summary { cursor: pointer; font-size: 0.8125rem; color: var(--ink-2); }
   summary:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
   .notice { display: flex; align-items: flex-start; gap: 8px; padding: 8px 16px; border-radius: 9px; background: var(--warn-wash); color: var(--warn); }
   .notice :global(svg) { flex: none; margin-top: 4px; }

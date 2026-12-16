@@ -166,16 +166,16 @@
 
 <style>
   form { display: flex; flex-direction: column; gap: 16px; }
-  .f { display: flex; flex-direction: column; gap: 4px; font-size: 13px; line-height: 1.4; color: var(--ink-2); }
+  .f { display: flex; flex-direction: column; gap: 4px; font-size: 0.8125rem; line-height: 1.4; color: var(--ink-2); }
   .row { display: flex; align-items: center; gap: 8px; }
   .row input { flex: 1 1 auto; min-width: 0; }
-  form .f input.num { font-size: 14.5px; }
+  form .f input.num { font-size: 0.90625rem; }
   p { margin: 0; }
-  .fine { font-size: 13px; line-height: 1.4; color: var(--ink-2); }
-  .note { font-size: 13px; line-height: 1.4; color: var(--warn); }
-  .saved { display: flex; align-items: center; gap: 8px; font-size: 14.5px; color: var(--ink); }
+  .fine { font-size: 0.8125rem; line-height: 1.4; color: var(--ink-2); }
+  .note { font-size: 0.8125rem; line-height: 1.4; color: var(--warn); }
+  .saved { display: flex; align-items: center; gap: 8px; font-size: 0.90625rem; color: var(--ink); }
   .ok { display: inline-flex; color: var(--ok); }
-  .drift { padding: 16px; border-radius: 14px; background: var(--well); font-size: 13px; line-height: 1.4; color: var(--ink-2); }
+  .drift { padding: 16px; border-radius: 14px; background: var(--well); font-size: 0.8125rem; line-height: 1.4; color: var(--ink-2); }
   .notice { display: flex; align-items: flex-start; gap: 8px; padding: 8px 16px; border-radius: 9px; background: var(--warn-wash); color: var(--warn); }
   .notice :global(svg) { flex: none; margin-top: 4px; }
   input[aria-invalid='true'] { box-shadow: inset 0 0 0 1px var(--warn); }

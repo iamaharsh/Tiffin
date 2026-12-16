@@ -113,13 +113,13 @@
 <style>
   form { display: flex; flex-direction: column; gap: 16px; }
   p { margin: 0; }
-  .fine { font-size: 13px; line-height: 1.4; color: var(--ink-2); }
+  .fine { font-size: 0.8125rem; line-height: 1.4; color: var(--ink-2); }
   .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 16px; }
-  .f { display: flex; flex-direction: column; gap: 4px; min-width: 0; font-size: 13px; line-height: 1.4; color: var(--ink-2); }
+  .f { display: flex; flex-direction: column; gap: 4px; min-width: 0; font-size: 0.8125rem; line-height: 1.4; color: var(--ink-2); }
   .f label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .unit { color: var(--ink-3); }
-  form .f input.num { font-size: 14.5px; }
-  .note { font-size: 13px; line-height: 1.4; color: var(--warn); }
+  form .f input.num { font-size: 0.90625rem; }
+  .note { font-size: 0.8125rem; line-height: 1.4; color: var(--warn); }
   .notice { display: flex; align-items: flex-start; gap: 8px; padding: 8px 16px; border-radius: 9px; background: var(--warn-wash); color: var(--warn); }
   .notice :global(svg) { flex: none; margin-top: 4px; }
 </style>

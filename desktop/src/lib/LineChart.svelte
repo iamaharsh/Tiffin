@@ -27,7 +27,8 @@
     trendHeading?: string;
   } = $props();
 
-  const LEFT = 48, RIGHT = 16, TOP = 16, BOTTOM = 32;
+  // shortcut: the left margin fits "82.5 kg" at the default text size; at Larger or Largest the label spills into the card's padding (svg overflow below). Measure the labels if that looks rough.
+  const LEFT = 60, RIGHT = 16, TOP = 16, BOTTOM = 32;
   let wrapWidth = $state(0);
   const width = $derived(wrapWidth || 640); // 0 before the first measure and in a server render
   const height = $derived(width < 640 ? 224 : 280);
@@ -138,15 +139,15 @@
 {/if}
 
 <style>
-  .fine { margin: 0; font-size: 13px; line-height: 1.4; color: var(--ink-2); }
+  .fine { margin: 0; font-size: 0.8125rem; line-height: 1.4; color: var(--ink-2); }
   .wrap { position: relative; width: 100%; }
-  svg { display: block; }
+  svg { display: block; overflow: visible; }
   .grid-line { stroke: var(--rule); stroke-width: 1; }
   .goal { stroke: var(--ink-3); stroke-width: 1; }
   .hair { stroke: var(--ink-3); stroke-width: 1; }
   .trend { stroke: var(--body-ink); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
   .dot { fill: var(--ink-3); }
-  .tick { fill: var(--ink-3); font-size: 13px; }
+  .tick { fill: var(--ink-3); font-size: 0.8125rem; font-weight: var(--w-med); }
   .hit { position: absolute; border-radius: 4px; touch-action: pan-y; } /* a vertical swipe scrolls the page; a sideways one picks a day */
   .tip {
     position: absolute;
@@ -163,6 +164,6 @@
   }
   .grid { width: 100%; border-collapse: collapse; }
   .grid th, .grid td { padding: 8px 16px; text-align: right; border-bottom: 1px solid var(--rule); }
-  .grid th:first-child { text-align: left; padding-left: 0; font-weight: 600; }
-  .grid thead th { font-size: 13px; color: var(--ink-2); }
+  .grid th:first-child { text-align: left; padding-left: 0; font-weight: var(--w-semi); }
+  .grid thead th { font-size: 0.8125rem; color: var(--ink-2); }
 </style>

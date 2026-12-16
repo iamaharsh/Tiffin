@@ -1518,6 +1518,33 @@ mod tests {
         assert_eq!(r.recipe.steps().len(), 2);
     }
 
+    /// A Substack post has no recipe data, only the article: headings (each with an anchor-link button inside), lists whose items hold paragraphs, and sometimes bold lines in place of headings.
+    #[test]
+    fn a_substack_post_is_read_from_its_headings_or_bold_lines() {
+        let anchor = r#"<div class="pencraft pc-display-flex pc-reset header-anchor-parent"><div class="pencraft pc-display-contents pc-reset"><div id="x" class="pencraft pc-reset header-anchor offset-top"></div><button tabindex="0" type="button" aria-label="Link" class="pencraft pc-reset iconButton"><svg viewBox="0 0 20 20"><path d="M1 1"></path></svg></button></div></div>"#;
+        let head = r#"<html><head><title>Lemon ricotta pasta - by Jane Cook - Jane's Table</title><meta property="og:title" content="Lemon ricotta pasta"><meta property="og:image" content="https://substackcdn.com/image/fetch/lemon.jpg">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"NewsArticle","headline":"Lemon ricotta pasta","image":["https://substackcdn.com/image/fetch/lemon.jpg"],"author":[{"@type":"Person","name":"Jane Cook"}]}</script></head>
+<body><article class="newsletter-post post"><h1 class="post-title">Lemon ricotta pasta</h1><div class="available-content"><div dir="auto" class="body markup"><p>I make this on nights when nothing is planned.</p>"#;
+        let tail = "</div></div></article></body></html>";
+        let headings = format!(
+            "{head}<h2 class=\"header-anchor-post\">Ingredients{anchor}</h2><ul><li><p>250g spaghetti</p></li><li><p>1 cup ricotta</p></li><li><p>2 lemons, zested and juiced</p></li></ul>\
+             <h2 class=\"header-anchor-post\">Method{anchor}</h2><ol><li><p>Boil the pasta until al dente.</p></li><li><p>Stir the ricotta with the lemon zest and juice.</p></li><li><p>Toss it all together.</p></li></ol>{tail}"
+        );
+        let bold = format!(
+            "{head}<p><strong>Ingredients</strong></p><ul><li><p>250g spaghetti</p></li><li><p>1 cup ricotta</p></li><li><p>2 lemons, zested and juiced</p></li></ul>\
+             <p><strong>Method</strong></p><ol><li><p>Boil the pasta until al dente.</p></li><li><p>Stir the ricotta with the lemon zest and juice.</p></li><li><p>Toss it all together.</p></li></ol>{tail}"
+        );
+        for (what, html) in [("headings", headings), ("bold lines", bold)] {
+            let r = import_html(&html, "https://janestable.substack.com/p/lemon-ricotta-pasta", &Library::default());
+            assert_eq!(r.method, "General page reading", "{what}");
+            assert_eq!(r.recipe.name, "Lemon ricotta pasta", "{what}");
+            assert_eq!(r.recipe.ingredient_lines(), ["250g spaghetti", "1 cup ricotta", "2 lemons, zested and juiced"], "{what}");
+            assert_eq!(r.recipe.steps().len(), 3, "{what}");
+            assert_eq!(r.recipe.source, "janestable.substack.com", "{what}");
+            assert_eq!(r.image_url, "https://substackcdn.com/image/fetch/lemon.jpg", "{what}");
+        }
+    }
+
     #[test]
     fn duplicates_and_merge() {
         let mut lib = Library::default();

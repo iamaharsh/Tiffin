@@ -103,11 +103,11 @@
 
 <style>
   form { display: flex; flex-direction: column; gap: 16px; }
-  .f { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; font-size: 13px; line-height: 1.4; color: var(--ink-2); }
+  .f { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; font-size: 0.8125rem; line-height: 1.4; color: var(--ink-2); }
   label.f input { align-self: stretch; }
-  form .f input { font-size: 14.5px; }
-  form p.note { margin: 0; font-size: 13px; line-height: 1.4; color: var(--ink-2); }
-  .ask { margin: 0; font-size: 14.5px; line-height: 1.45; color: var(--ink-2); }
+  form .f input { font-size: 0.90625rem; }
+  form p.note { margin: 0; font-size: 0.8125rem; line-height: 1.4; color: var(--ink-2); }
+  .ask { margin: 0; font-size: 0.90625rem; line-height: 1.45; color: var(--ink-2); }
   .btn.ghost.del { margin-right: auto; color: var(--heart); }
   .btn.ghost.del:hover { background: color-mix(in srgb, var(--heart) 10%, transparent); text-decoration: none; }
   .notice { display: flex; align-items: flex-start; gap: 8px; margin: 0; padding: 8px 16px; border-radius: 9px; background: var(--warn-wash); color: var(--warn); }

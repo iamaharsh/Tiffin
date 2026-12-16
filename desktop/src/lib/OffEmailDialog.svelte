@@ -51,7 +51,7 @@
 <style>
   form { display: flex; flex-direction: column; gap: 8px; }
   form p { margin: 0 0 4px; }
-  .label { font-size: 12.5px; color: var(--ink-2); }
-  .err { display: flex; align-items: flex-start; gap: 6px; min-height: 18px; margin: 0; font-size: 12.5px; color: var(--warn); }
+  .label { font-size: 0.78125rem; color: var(--ink-2); }
+  .err { display: flex; align-items: flex-start; gap: 6px; min-height: 18px; margin: 0; font-size: 0.78125rem; color: var(--warn); }
   .err :global(svg) { flex: none; margin-top: 1px; }
 </style>

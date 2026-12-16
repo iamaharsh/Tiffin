@@ -166,11 +166,11 @@
 
 <style>
   .pick { display: flex; flex-direction: column; height: min(440px, calc(100dvh - 220px)); min-height: 0; }
-  .fine { font-size: 13px; line-height: 1.4; color: var(--ink-2); }
-  .bar { display: flex; align-items: center; gap: 8px; height: 48px; margin-top: 4px; padding: 0 8px 0 16px; border-radius: 12px; background: var(--card); color: var(--ink-3); box-shadow: var(--shadow-card), inset 0 0 0 1px var(--rule); }
+  .fine { font-size: 0.8125rem; line-height: 1.4; color: var(--ink-2); }
+  .bar { display: flex; align-items: center; gap: 8px; min-height: 48px; margin-top: 4px; padding: 0 8px 0 16px; border-radius: 12px; background: var(--card); color: var(--ink-3); box-shadow: var(--shadow-card), inset 0 0 0 1px var(--rule); }
   .bar:focus-within { box-shadow: 0 0 0 3px var(--focus), inset 0 0 0 1px var(--accent); }
   /* input.q out-ranks the dialog's own field styles */
-  .bar input.q { flex: 1; width: auto; height: 100%; min-width: 0; padding: 0; border: 0; border-radius: 0; outline: none; background: none; box-shadow: none; color: var(--ink); font: inherit; font-size: 15px; -webkit-user-select: text; user-select: text; }
+  .bar input.q { flex: 1; width: auto; height: 100%; min-width: 0; padding: 0; border: 0; border-radius: 0; outline: none; background: none; box-shadow: none; color: var(--ink); font: inherit; font-size: 0.9375rem; -webkit-user-select: text; user-select: text; }
   .bar input.q::placeholder { color: var(--ink-3); }
   .status { display: flex; align-items: flex-start; gap: 6px; min-height: 20px; margin: 8px 0; padding: 0 4px; }
   .status :global(svg) { flex: none; margin-top: 2px; }
@@ -183,8 +183,8 @@
   .row:hover { background: var(--well); }
   .row[aria-pressed='true'] { background: var(--accent-wash); }
   .thumb { width: 40px; height: 40px; border-radius: 8px; overflow: hidden; flex: none; box-shadow: inset 0 0 0 2px var(--l); }
-  .name { flex: 1; min-width: 0; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .name { flex: 1; min-width: 0; font-weight: var(--w-semi); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .empty { padding: 32px 16px; text-align: center; color: var(--ink-2); }
-  .empty h3 { margin: 0 0 8px; font: 600 18px/1.2 var(--font-display); color: var(--ink); }
+  .empty h3 { margin: 0 0 8px; font: var(--w-semi) 1.125rem/1.2 var(--font-display); color: var(--ink); }
   .empty p { margin: 0 auto; max-width: 52ch; }
 </style>

@@ -3,12 +3,14 @@ import { invoke } from './lib/transport'
 import './app.css'
 import App from './App.svelte'
 import { applyTheme, savedTheme } from './lib/theme.svelte'
+import { applyText } from './lib/text.svelte'
 
 // Windows 11: Rust put Mica behind the window; let the sidebar show it (see app.css).
 const micaAnswer = invoke<boolean>('mica').then((on) => { if (on) document.documentElement.classList.add('mica') }, () => {})
 
-// The remembered theme goes on before the first paint; the window theme (title bar, Mica) is awaited before show.
+// The remembered theme and text size and weight go on before the first paint; the window theme (title bar, Mica) is awaited before show.
 const themed = applyTheme(savedTheme())
+applyText()
 
 const app = mount(App, {
   target: document.getElementById('app')!,

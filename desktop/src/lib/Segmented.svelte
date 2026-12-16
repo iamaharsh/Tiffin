@@ -103,17 +103,17 @@
     position: relative;
     display: inline-grid;
     align-items: center;
-    height: 26px;
+    min-height: 26px; /* min, so a larger text size grows the track; the pill takes its height from the track (top and bottom inset) */
     padding: 0 8px;
     border-radius: 7px;
     color: var(--ink-2);
-    font-size: 13px;
+    font-size: 0.8125rem;
     transition: color 120ms ease-out;
   }
   /* the label and an invisible bold copy share one cell, so a segment keeps its width when it turns bold */
   .face, .sizer { grid-area: 1 / 1; display: inline-flex; align-items: center; justify-content: center; gap: 4px; }
-  .sizer { height: 0; overflow: hidden; visibility: hidden; font-weight: 600; }
+  .sizer { height: 0; overflow: hidden; visibility: hidden; font-weight: var(--w-semi); }
   button:hover { color: var(--ink); }
-  button.sel { color: var(--ink); font-weight: 600; }
+  button.sel { color: var(--ink); font-weight: var(--w-semi); }
   button:active { transform: scale(0.96); }
 </style>

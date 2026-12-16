@@ -23,8 +23,10 @@ try {
   mkdirSync(dir, { recursive: true });
   // the dialogs call the Tauri bridge through api.ts; the check gives them a stand-in that never runs (a server render runs no effects)
   writeFileSync(dir + 'api-stub.mjs', 'export const reason = (e) => String(e);\nexport const bodyView = async () => ({});\nexport const logMeasure = async () => ({});\nexport const acceptTargetUpdate = async () => ({});\nexport const editMeasurements = async () => ({});\nexport const saveMeasure = async () => ({});\nexport const archiveMeasure = async () => ({});\n');
+  // Dialog registers itself with the phone's back key (back.ts); a server render has no back key, so the stand-in registers nothing
+  writeFileSync(dir + 'back-stub.mjs', 'export const pushLayer = () => () => {};\n');
   const load = async (name) => {
-    const code = lib(name).replace(/from '\.\/api'/g, "from './api-stub.mjs'").replace(/from '\.\/(\w+)\.svelte'/g, "from './$1.server.mjs'");
+    const code = lib(name).replace(/from '\.\/api'/g, "from './api-stub.mjs'").replace(/from '\.\/back'/g, "from './back-stub.mjs'").replace(/from '\.\/(\w+)\.svelte'/g, "from './$1.server.mjs'");
     writeFileSync(`${dir}${name}.server.mjs`, compile(code, { generate: 'server', filename: `${name}.svelte` }).js.code);
     return name;
   };

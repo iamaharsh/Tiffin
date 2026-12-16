@@ -242,7 +242,7 @@
       {/if}
 
       <section>
-        <h2 class="caps" id="measurements-h">Measurements</h2>
+        <h2 class="h-section" id="measurements-h">Measurements</h2>
         <!-- a sideways-scrolling area has to take the keyboard, or a wide table can't be read without a mouse -->
         <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
         <div class="scroll" tabindex="0" role="region" aria-label="Measurements">
@@ -288,13 +288,12 @@
 
 <style>
   /* the column is 840 px of content; the one layout threshold is this column's own width, never the window's */
-  .body-page { container-type: inline-size; max-width: 904px; margin: 0 auto; padding: 0 32px 64px; font-size: 14.5px; line-height: 1.45; }
-  .fine { margin: 0; font-size: 13px; line-height: 1.4; color: var(--ink-2); }
+  .body-page { container-type: inline-size; max-width: 904px; margin: 0 auto; padding: 0 32px 64px; font-size: 0.90625rem; line-height: 1.45; }
+  .fine { margin: 0; font-size: 0.875rem; line-height: 1.4; color: var(--ink-2); }
   .quiet { color: var(--ink-3); }
   .title { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 64px; }
-  h1 { margin: 0 8px 0 4px; font: 700 24px var(--font-display); letter-spacing: -0.018em; color: var(--body-ink); }
-  section { margin-top: 32px; }
-  h2.caps { margin: 0 0 16px; font-size: 14.5px; color: var(--ink); }
+  h1 { margin: 0 8px 0 4px; font: var(--w-bold) 1.5rem var(--font-display); letter-spacing: -0.018em; color: var(--body-ink); }
+  section { margin-top: 40px; }
   p { margin: 0; }
   .btn[aria-disabled='true'], .rowbtn[aria-disabled='true'] { opacity: 0.5; }
   .actions { display: flex; align-items: center; gap: 8px; }
@@ -310,7 +309,7 @@
 
   .headline { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
   .figure { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px; }
-  .trend { font-size: 26px; line-height: 1.1; color: var(--body-ink); }
+  .trend { font-size: 1.625rem; line-height: 1.1; color: var(--body-ink); }
 
   .controls { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 16px; }
   .panel { padding: 16px; border-radius: 14px; background: var(--card); box-shadow: inset 0 0 0 1px var(--rule); outline: none; }
@@ -318,13 +317,13 @@
   .scroll { overflow-x: auto; border-top: 1px solid var(--rule); }
   table { width: 100%; border-collapse: separate; border-spacing: 0; }
   th, td { min-width: 88px; height: 48px; padding: 8px 16px; text-align: right; white-space: nowrap; border-bottom: 1px solid var(--rule); }
-  thead th { font-size: 13px; color: var(--ink-2); }
-  .unit { font-family: var(--font-text); font-weight: 400; text-transform: none; letter-spacing: 0; color: var(--ink-3); }
-  .date { position: sticky; left: 0; min-width: 112px; width: 112px; padding-left: 0; text-align: left; background: var(--page); font-weight: 400; }
-  tbody th.date { font-weight: 600; }
+  thead th { font-size: 0.8125rem; color: var(--ink-2); }
+  .unit { font-family: var(--font-text); font-weight: var(--w-text); text-transform: none; letter-spacing: 0; color: var(--ink-3); }
+  .date { position: sticky; left: 0; min-width: 112px; width: 112px; padding-left: 0; text-align: left; background: var(--page); font-weight: var(--w-text); }
+  tbody th.date { font-weight: var(--w-semi); }
   tbody tr:hover > * { background: var(--well); }
   tbody tr:hover th.date { background: var(--well); }
   .rowbtn { padding: 0; font: inherit; color: inherit; text-align: left; border-radius: 4px; }
   .rowbtn:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
-  td.num { font-size: 14.5px; }
+  td.num { font-size: 0.90625rem; }
 </style>

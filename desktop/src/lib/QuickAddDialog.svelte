@@ -115,13 +115,13 @@
 
 <style>
   form { display: flex; flex-direction: column; gap: 16px; }
-  .f { display: flex; flex-direction: column; gap: 4px; font-size: 13px; line-height: 1.4; color: var(--ink-2); }
+  .f { display: flex; flex-direction: column; gap: 4px; font-size: 0.8125rem; line-height: 1.4; color: var(--ink-2); }
   .req { color: var(--ink-3); }
   .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 16px; }
   /* more specific than the sheet's own field and .fine rules, which share its specificity */
-  form p.note { margin: 0; font-size: 13px; line-height: 1.4; color: var(--ink-2); }
+  form p.note { margin: 0; font-size: 0.8125rem; line-height: 1.4; color: var(--ink-2); }
   form p.note.warn { color: var(--warn); }
-  form .f input { font-size: 14.5px; }
+  form .f input { font-size: 0.90625rem; }
   .notice { display: flex; align-items: flex-start; gap: 8px; margin: 0; padding: 8px 16px; border-radius: 9px; background: var(--warn-wash); color: var(--warn); }
   .notice :global(svg) { flex: none; margin-top: 4px; }
 </style>

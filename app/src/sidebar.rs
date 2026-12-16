@@ -7,13 +7,16 @@
 use crate::model::Settings;
 
 /// Every sidebar tab in its default order. Settings is not a tab: it stays at the foot.
-pub const TABS: [&str; 12] = ["home", "reports", "diary", "targets", "body", "recipes", "groceries", "pantry", "foods", "meals", "menus", "browser"];
+pub const TABS: [&str; 11] = ["home", "reports", "diary", "targets", "body", "recipes", "groceries", "pantry", "foods", "meals", "browser"];
 /// The tab Tiffin opens on until the person picks another (owner, 2026-11-21).
 pub const DEFAULT_LAUNCH: &str = "home";
 
 pub const NOT_A_TAB: &str = "That isn't a sidebar tab.";
 
+/// The tab an id names. Menus used to be a tab of its own and now lives inside Meal Plan, so an order or launch page saved
+/// while it was a tab follows it there.
 fn tab(id: &str) -> Option<&'static str> {
+    let id = if id == "menus" { "meals" } else { id };
     TABS.iter().copied().find(|t| *t == id)
 }
 
@@ -106,6 +109,24 @@ mod tests {
         assert_eq!(s.sidebar_order, before, "nothing stored on a refusal");
         assert_eq!(set_order(&mut s, &TABS.map(String::from)), Ok(()));
         assert!(s.sidebar_order.is_empty(), "the default order is stored as empty");
+    }
+
+    #[test]
+    fn a_saved_menus_tab_follows_menus_into_meal_plan() {
+        assert_eq!(launch_page(&with(&[], "menus")), "meals");
+        let o = order(&with(&["menus", "home"], ""));
+        assert_eq!(o[0], "meals", "it takes the place Menus had");
+        assert_eq!(o.iter().filter(|t| **t == "meals").count(), 1, "and Meal Plan is not listed twice");
+        assert_eq!(o.len(), TABS.len());
+        // an order saved while both were tabs lists both ids: Meal Plan still shows once, whichever came first
+        for both in [["home", "meals", "menus"], ["menus", "home", "meals"]] {
+            let o = order(&with(&both, ""));
+            assert_eq!(o.iter().filter(|t| **t == "meals").count(), 1, "{both:?}");
+            assert_eq!(o.len(), TABS.len(), "{both:?}");
+        }
+        let mut s = Settings::default();
+        assert_eq!(set_launch_page(&mut s, "menus"), Ok(()));
+        assert_eq!(s.launch_page, "meals");
     }
 
     #[test]

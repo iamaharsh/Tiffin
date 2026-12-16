@@ -1,11 +1,35 @@
 /* Tiffin, web interface. Warm cream and cocoa neutrals, one terracotta for anything pressable, ten
    spice label colours that follow each recipe, and vivid section tiles in the sidebar. */
 
+/* Nunito (headings, numbers, labels) and Nunito Sans (text): variable weight, one look on every device (OFL, see assets/fonts).
+   Latin plus Latin Extended, so a recipe named Łódź or Şiş kebab keeps the font. */
 @font-face {
-  font-family: 'Barlow Condensed';
-  src: url('./assets/fonts/BarlowCondensed-SemiBold.ttf') format('truetype');
-  font-weight: 600;
-  font-display: block;
+  font-family: 'Nunito';
+  src: url('./assets/fonts/nunito-latin-wght-normal.woff2') format('woff2');
+  font-weight: 200 1000;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Nunito';
+  src: url('./assets/fonts/nunito-latin-ext-wght-normal.woff2') format('woff2');
+  font-weight: 200 1000;
+  font-display: swap;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Nunito Sans';
+  src: url('./assets/fonts/nunito-sans-latin-wght-normal.woff2') format('woff2');
+  font-weight: 200 1000;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Nunito Sans';
+  src: url('./assets/fonts/nunito-sans-latin-ext-wght-normal.woff2') format('woff2');
+  font-weight: 200 1000;
+  font-display: swap;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
 
 :root {
@@ -96,9 +120,18 @@
   --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
   --ease-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
 
-  --font-text: 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif;
-  --font-display: 'Segoe UI Variable Display', 'Segoe UI', system-ui, sans-serif;
-  --font-label: 'Barlow Condensed', 'Segoe UI', sans-serif;
+  --font-text: 'Nunito Sans', system-ui, sans-serif;
+  --font-display: 'Nunito', system-ui, sans-serif;
+  --font-label: var(--font-display);
+
+  /* Weights: every font-weight in the app is one of these, so Settings › Text weight can thicken all text at once (--wadj).
+     Write new weights as var(--w-*), never as a bare number. */
+  --wadj: 0;
+  --w-text: calc(450 + var(--wadj));
+  --w-med: calc(550 + var(--wadj));
+  --w-semi: calc(650 + var(--wadj));
+  --w-bold: calc(750 + var(--wadj));
+  --w-heavy: calc(850 + var(--wadj));
 }
 
 /* set by lib/theme.ts from Settings › Appearance, or from Windows on Follow Windows */
@@ -113,8 +146,11 @@
   --rule: rgba(255, 240, 225, 0.08);
   --rule-strong: rgba(255, 240, 225, 0.15);
   --ink: #fff6e9;
-  --ink-2: #c9bba8;
-  --ink-3: #a89a87; /* ≥ 4.5:1 on every dark surface */
+  --ink-2: #d8cbb8;
+  --ink-3: #b9ab98; /* ≥ 4.5:1 on every dark surface */
+  --w-text: calc(500 + var(--wadj)); /* light text on cocoa looks thinner than dark on cream, so regular text starts heavier */
+  --home-ink: color-mix(in srgb, var(--tile-home), var(--ink) 60%); /* cocoa on cocoa read as dull; most of the way to cream */
+  --reports-ink: color-mix(in srgb, var(--tile-reports), var(--ink) 50%); /* slate on cocoa sat below the headings it titles */
   --accent-text: #e8806a;
   --accent-wash: #4a2a20;
   --focus-ring: #e8806a;
@@ -142,12 +178,20 @@ html, body {
   overflow: hidden;
   background: var(--page);
   color: var(--ink);
-  font: 14.5px/1.45 var(--font-text);
   -webkit-font-smoothing: antialiased;
   -webkit-user-select: none;
   user-select: none;
   cursor: default;
 }
+
+/* No font-size on html, so the phone's text size reaches every rem: Chrome and Edge follow it through the text-scale meta in
+   index.html. Safari has no such hook (Dynamic Type's -apple-system-body also matches macOS Safari, at a smaller base), so on
+   an iPhone or iPad Settings › Text size is the way. Settings sets a size here only when one is picked. */
+:root[data-text-size='large'] { font-size: 115%; }
+:root[data-text-size='larger'] { font-size: 130%; }
+:root[data-text-size='largest'] { font-size: 150%; }
+:root[data-weight='bolder'] { --wadj: 100; }
+body { font: var(--w-text) 0.90625rem/1.45 var(--font-text); }
 
 #app { height: 100%; }
 
@@ -176,11 +220,11 @@ button {
   justify-content: center;
   gap: 8px;
   min-width: 84px;
-  height: 34px;
+  min-height: 34px; /* min, so a larger text size grows the button instead of clipping its label */
   padding: 0 16px;
   border-radius: 9px;
-  font-size: 14.5px;
-  font-weight: 600;
+  font-size: 0.90625rem;
+  font-weight: var(--w-semi);
   background: var(--well);
   color: var(--ink);
   box-shadow: inset 0 0 0 1px var(--rule);
@@ -216,12 +260,15 @@ main :is(button, [role='button'], [role='tab'], [role='menuitem'], [role='checkb
 
 .caps {
   font-family: var(--font-label);
-  font-weight: 600;
+  font-weight: var(--w-bold);
   text-transform: uppercase;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.05em;
 }
 
-.num { font-family: var(--font-label); font-weight: 600; font-variant-numeric: tabular-nums; }
+.num { font-family: var(--font-label); font-weight: var(--w-bold); font-variant-numeric: tabular-nums; }
+
+/* A section's heading on the dashboard pages (DESIGN.md: 21px Display Bold): the line the eye catches while scrolling. */
+.h-section { margin: 0 0 12px; font: var(--w-heavy) 1.3125rem/1.2 var(--font-display); letter-spacing: -0.01em; color: var(--ink); text-wrap: balance; }
 
 /* visually hidden, still read by screen readers */
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
@@ -249,11 +296,11 @@ main :is(button, [role='button'], [role='tab'], [role='menuitem'], [role='checkb
   }
 }
 
-/* Touch screens: fingertip-sized controls, and 16px text in fields so the phone doesn't zoom in on focus. */
+/* Touch screens: fingertip-sized controls, and text in fields never under 16px so the phone doesn't zoom in on focus (max, so a smaller text size can't undercut it). */
 @media (pointer: coarse) {
   .btn { min-height: 44px; }
   /* icon-only buttons (the "more" dots, previous/next arrows): a 44px target, and bolder dots so they can be seen */
   button.icon, button.arrow { min-width: 44px; min-height: 44px; }
   button.icon svg { stroke-width: 2.6; }
-  input:not([type='checkbox'], [type='radio'], [type='range']), select, textarea { min-height: 44px; font-size: 16px; }
+  input:not([type='checkbox'], [type='radio'], [type='range']), select, textarea { min-height: 44px; font-size: max(16px, 1rem); }
 }
