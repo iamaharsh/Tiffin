@@ -1,15 +1,23 @@
 // Turns the owner's Canva export of concept C (opaque cream PNG; the Free plan cannot export transparency or SVG)
-// into the shipped brand art: `node key-canva.mjs <canva.png> <master-out.png> <lockup-out.png> [<preview-dir>]`
+// into the shipped brand art:
+//   node key-canva.mjs <canva.png> <master-out.png> <lockup-out.png> [<preview-dir>] [--android <res-dir>] [--play <png-out>]
 //  - master-out: 1024 icon master (rounded cream tile + tins, leaf and wordmark) for `tauri icon`
 //  - lockup-out: transparent lockup (tins, leaf, wordmark) for Logo.svelte, 320 px wide (2x of the About size)
+//  - --android: the launcher's adaptive icon (foreground layers, background colour, and the XML that also names the
+//    themed layer), into gen/android/app/src/main/res. `tauri icon` writes the whole tile on white there instead,
+//    which the launcher's mask crops, so run this after it
+//  - --play: the 512 px Google Play listing icon
 // The small "recipe organizer" line (below ART_BOTTOM) is dropped: it is unreadable under about 256 px.
 // The background is keyed by unmixing: each pixel is the background plus one of three flat ink colours at some
 // coverage, so edges get partial alpha with the pure ink colour and leave no cream halo.
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { inflateSync, deflateSync, crc32 } from 'node:zlib';
 
-const [src, masterOut, lockupOut, previews] = process.argv.slice(2);
-if (!src || !masterOut || !lockupOut) { console.error('Usage: key-canva.mjs <canva.png> <master-out.png> <lockup-out.png> [<preview-dir>]'); process.exit(1); }
+const args = process.argv.slice(2);
+const option = (name) => { const i = args.indexOf(name); return i < 0 ? null : (args.splice(i, 2)[1] ?? ''); }; // '' = value missing
+const androidRes = option('--android'), playOut = option('--play');
+const [src, masterOut, lockupOut, previews] = args;
+if (!src || !masterOut || !lockupOut || androidRes === '' || playOut === '') { console.error('Usage: key-canva.mjs <canva.png> <master-out.png> <lockup-out.png> [<preview-dir>] [--android <res-dir>] [--play <png-out>]'); process.exit(1); }
 
 const ART_BOTTOM = 760; // the wordmark ends near y=745, the descriptor starts near y=785 (1024 px export)
 const INK = [[200, 85, 45], [110, 125, 55], [70, 40, 30]]; // terracotta, olive, cocoa as sampled from the export (cocoa only matters under ART_BOTTOM, kept so it never keys as terracotta)
@@ -112,6 +120,40 @@ writeFileSync(lockupOut, encode(lockup.w, lockup.h, toRgba8(lockup)));
 const mark = resize(art, 640, Math.round(640 * art.h / art.w)), master = tile(1024, 1024, 64, 210, [0xF9, 0xE8, 0xCE], [0xE3, 0xC7, 0x9B], 10);
 over(master, mark, 192, Math.round((1024 - mark.h) / 2));
 writeFileSync(masterOut, encode(1024, 1024, toRgba8(master)));
+
+// The art centred on `canvas`, its bounding-box diagonal `across` px long, as a PNG.
+const centred = (canvas, across) => {
+  const k = across / Math.hypot(art.w, art.h), small = resize(art, Math.round(art.w * k), Math.round(art.h * k));
+  over(canvas, small, Math.round((canvas.w - small.w) / 2), Math.round((canvas.h - small.h) / 2));
+  return encode(canvas.w, canvas.h, toRgba8(canvas));
+};
+
+// Adaptive icon: the art alone on the transparent 108 dp canvas, its diagonal inside the central 66 dp circle, which no
+// launcher mask crops. Themed icons (Android 13+) paint a layer's shape in one colour, so the same PNG is that layer.
+if (androidRes) {
+  mkdirSync(`${androidRes}/mipmap-anydpi-v26`, { recursive: true });
+  writeFileSync(`${androidRes}/mipmap-anydpi-v26/ic_launcher.xml`, `<?xml version="1.0" encoding="utf-8"?>
+<!-- Written by desktop/tools/key-canva.mjs (option android), as are the foreground PNGs; tauri icon overwrites both. -->
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+    <background android:drawable="@color/ic_launcher_background"/>
+    <foreground android:drawable="@mipmap/ic_launcher_foreground"/>
+    <monochrome android:drawable="@mipmap/ic_launcher_foreground"/>
+</adaptive-icon>
+`);
+  writeFileSync(`${androidRes}/values/ic_launcher_background.xml`, `<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- the cream of the Tiffin icon tile (desktop/tools/key-canva.mjs) -->
+    <color name="ic_launcher_background">#F9E8CE</color>
+</resources>
+`);
+  for (const [dpi, size] of [['mdpi', 108], ['hdpi', 162], ['xhdpi', 216], ['xxhdpi', 324], ['xxxhdpi', 432]]) {
+    writeFileSync(`${androidRes}/mipmap-${dpi}/ic_launcher_foreground.png`, centred(blank(size, size), (size * 66) / 108));
+  }
+}
+
+// Google Play listing icon: a full square with no transparency (Play rounds the corners and adds the shadow itself),
+// the art framed as in the launcher's visible 72 dp.
+if (playOut) writeFileSync(playOut, centred(tile(512, 512, 0, 0, [0xF9, 0xE8, 0xCE]), (512 * 66) / 72));
 
 if (previews) { // lockup on the light page and on the dark page (on a cream tile, as Logo.svelte does), both 2x
   mkdirSync(previews, { recursive: true });

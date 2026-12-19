@@ -41,7 +41,8 @@ android {
         // the Play package name, fixed for good once uploaded (owner's choice 2026-12-09); `namespace` stays, so the
         // Kotlin package and the native code that looks it up don't move
         applicationId = "fyi.tiffin"
-        minSdk = 24
+        // Android 8: on 7, Tauri's Jackson needs a class that isn't there and the app can't start (tauri#8788)
+        minSdk = 26
         targetSdk = 37
         versionCode = tauriProperties.getProperty("tauri.android.versionCode", "1").toInt()
         versionName = tauriProperties.getProperty("tauri.android.versionName", "1.0")

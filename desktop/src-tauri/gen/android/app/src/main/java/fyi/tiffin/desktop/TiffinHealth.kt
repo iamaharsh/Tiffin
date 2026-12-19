@@ -1,6 +1,5 @@
 package fyi.tiffin.desktop
 
-import android.os.Build
 import android.webkit.JavascriptInterface
 import android.webkit.WebView
 import androidx.activity.result.ActivityResultLauncher
@@ -66,9 +65,8 @@ class TiffinHealth(private val webView: WebView, private val scope: CoroutineSco
       .put("kcal", r[ActiveCaloriesBurnedRecord.ACTIVE_CALORIES_TOTAL]?.inKilocalories ?: JSONObject.NULL).toString()
   }
 
-  // minSdk is 24 but Health Connect's library needs 26, so older phones simply have none.
   private fun client(): HealthConnectClient? {
-    val status = if (Build.VERSION.SDK_INT >= 26) HealthConnectClient.getSdkStatus(webView.context) else -1
+    val status = HealthConnectClient.getSdkStatus(webView.context)
     return if (status == HealthConnectClient.SDK_AVAILABLE) HealthConnectClient.getOrCreate(webView.context) else null
   }
 

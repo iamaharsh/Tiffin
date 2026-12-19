@@ -1,7 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools">
-    <!-- Health Connect's library wants Android 8; TiffinHealth checks the version, so older phones just have no Health Connect -->
-    <uses-sdk tools:overrideLibrary="androidx.health.connect.client" />
     <uses-permission android:name="android.permission.INTERNET" />
     <!-- live barcode scanning; the camera is optional, so phones without one can still install -->
     <uses-permission android:name="android.permission.CAMERA" />

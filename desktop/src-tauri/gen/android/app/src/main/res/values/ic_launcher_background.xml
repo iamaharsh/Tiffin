@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- the cream of the Tiffin icon tile (desktop/tools/key-canva.mjs) -->
+    <color name="ic_launcher_background">#F9E8CE</color>
+</resources>
