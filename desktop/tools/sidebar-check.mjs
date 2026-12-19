@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 
 const read = (rel) => readFileSync(fileURLToPath(new URL(rel, import.meta.url)), 'utf8');
 const crate = [...(read('../../app/src/sidebar.rs').match(/pub const TABS: \[&str; \d+\] = \[([^\]]*)\]/)?.[1] ?? '').matchAll(/"([a-z]+)"/g)].map((m) => m[1]);
-const names = [...(read('../src/lib/api.ts').match(/export const tabNames[^=]*= \{([^}]*)\}/)?.[1] ?? '').matchAll(/([a-z]+):\s*'/g)].map((m) => m[1]);
+const names = [...(read('../src/lib/api.ts').match(/export const tabNames[^=]*= \{([^}]*)\}/)?.[1] ?? '').matchAll(/([a-z]+):\s*(?:txm\()?'/g)].map((m) => m[1]);
 const sidebar = [...(read('../src/lib/Sidebar.svelte').match(/const sections: \[Section, string, string\]\[\] = \[([\s\S]*?)\];/)?.[1] ?? '').matchAll(/\['([a-z]+)'/g)].map((m) => m[1]);
 
 let failed = false;

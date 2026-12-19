@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { tx } from './i18n.svelte';
   import { tick, untrack } from 'svelte';
   import Icon from './Icon.svelte';
   import LineChart from './LineChart.svelte';
@@ -19,15 +20,15 @@
 
   // the + button: always on screen, fans out round buttons that open the Diary's own Add dialogs
   let fab = $state(false);
-  const logs = [['food', 'Log Food', 'list'], ['exercise', 'Log Exercise', 'flame'], ['weight', 'Log Weight', 'trend']] as const;
+  const logs = $derived([['food', tx('Log Food'), 'list'], ['exercise', tx('Log Exercise'), 'flame'], ['weight', tx('Log Weight'), 'trend']] as const);
   $effect(() => { if (fab) return pushLayer(() => (fab = false)); }); // the phone's back key closes the fan (back.ts)
 
   // the page opens on today and re-reads it when the window comes back: a stale day shows yesterday's numbers as today's
   let today = $state(api.localDay());
   let range: BodyRange = $state('2w');
   const ranges: BodyRange[] = ['2w', '1m', '3m', '6m', '1y', 'all'];
-  const rangeShort: Record<BodyRange, string> = { '2w': '2W', '1m': '1M', '3m': '3M', '6m': '6M', '1y': '1Y', all: 'All' };
-  const rangeName: Record<BodyRange, string> = { '2w': '2 weeks', '1m': '1 month', '3m': '3 months', '6m': '6 months', '1y': '1 year', all: 'All time' };
+  const rangeShort: Record<BodyRange, string> = $derived({ '2w': tx('2W'), '1m': tx('1M'), '3m': tx('3M'), '6m': tx('6M'), '1y': tx('1Y'), all: tx('All') });
+  const rangeName: Record<BodyRange, string> = $derived({ '2w': tx('2 weeks'), '1m': tx('1 month'), '3m': tx('3 months'), '6m': tx('6 months'), '1y': tx('1 year'), all: tx('All time') });
   let view: HomeView | null = $state(null);
   let busy = $state(false);
   let loadError = $state('');
@@ -65,10 +66,12 @@
     charts?.focus();
   }
   const macros = (b: NonNullable<HomeView['budget']>): [string, MacroGoal, 'protein' | 'carbs' | 'fat'][] => [
-    ['Protein', b.protein, 'protein'],
-    ['Net Carbs', b.carbs, 'carbs'],
-    ['Fat', b.fat, 'fat'],
+    [tx('Protein'), b.protein, 'protein'],
+    [tx('Net Carbs'), b.carbs, 'carbs'],
+    [tx('Fat'), b.fat, 'fat'],
   ];
+  // a weigh-in's title is the crate's word "Weight"; a food or an activity keeps the name the person gave it
+  const recentName = (r: HomeView['recent'][number]) => (r.kind === 'weight' ? tx(r.title) : r.title);
   // what a Recent row is, at a glance: the icon and its section colour say it before the title is read
   const recentIcon = { food: 'list', exercise: 'flame', weight: 'trend' } as const;
 </script>
@@ -78,132 +81,132 @@
 
 <div class="home-page" aria-busy={busy}>
   <div class="title">
-    <h1>Home</h1>
+    <h1>{tx('Home')}</h1>
     {#if view}<p class="fine">{view.date_text}</p>{/if}
   </div>
 
   {#if loadError}
     <div class="notice" role="alert">
       <Icon name="warn" size={16} />
-      <p>Couldn't open your dashboard: {loadError}. Press Try Again, or restart Tiffin if it keeps happening.</p>
-      <button type="button" class="btn ghost" onclick={load}>Try Again</button>
+      <p>{tx('Couldn\'t open your dashboard: {loadError}. Press Try Again, or restart Tiffin if it keeps happening.', { loadError })}</p>
+      <button type="button" class="btn ghost" onclick={load}>{tx('Try Again')}</button>
     </div>
   {/if}
 
   {#if view}
     {@const b = view.budget}
     <section class="bar" aria-labelledby="today-h">
-      <h2 class="sr" id="today-h">Today</h2>
+      <h2 class="sr" id="today-h">{tx('Today')}</h2>
       {#if b}
         <div class="today">
           <div class="rem" class:over={b.over}>
-            <span class="caps lab">{b.label}</span>
-            <p class="figure">{#if b.figure_text == null}<span aria-hidden="true">–</span>{:else}<span class="num">{b.figure_text}</span>{/if}{#if b.figure != null}<span class="unit">&nbsp;kcal</span>{/if}</p>
+            <span class="caps lab">{tx(b.label)}</span>
+            <p class="figure">{#if b.figure_text == null}<span aria-hidden="true">–</span>{:else}<span class="num">{b.figure_text}</span>{/if}{#if b.figure != null}<span class="unit">{tx('kcal')}</span>{/if}</p>
             <span class="sr">{b.said}</span>
           </div>
           <div class="meters">
             {#each macros(b) as [name, g, tone] (name)}
               <div class="macro" class:over={g.over}>
                 <span class="caps lab">{name}</span>
-                <span class="fine">{#if g.eaten == null}<span aria-hidden="true">–</span><span class="sr">not reported for some foods</span>{:else}<span class="num">{g.eaten.toLocaleString('en-US', { maximumFractionDigits: 20 })}</span>{/if}&nbsp;{g.unit_text}</span>
+                <span class="fine">{#if g.eaten == null}<span aria-hidden="true">–</span><span class="sr">{tx('not reported for some foods')}</span>{:else}<span class="num">{g.eaten.toLocaleString('en-US', { maximumFractionDigits: 20 })}</span>{/if}&nbsp;{g.unit_text}</span>
                 <Meter value={g.eaten} goal={g.goal} label={name} {tone} said={g.said} over={g.over} />
               </div>
             {/each}
           </div>
         </div>
-        <details class="more"><summary>How it adds up</summary><p class="fine">{b.formula}</p></details>
+        <details class="more"><summary>{tx('How it adds up')}</summary><p class="fine">{b.formula}</p></details>
       {:else}
-        <p class="fine">{view.budget_note ?? "Set a daily calorie target to see what's left each day."}</p>
+        <p class="fine">{view.budget_note ?? tx('Set a daily calorie target to see what\'s left each day.')}</p>
       {/if}
       <div class="links">
-        <button type="button" class="btn ghost" onclick={() => ongoto('diary')}>Open Diary</button>
-        {#if !b && view.budget_state !== 'unavailable'}<button type="button" class="btn ghost" onclick={() => ongoto('targets')}>Set Your Targets</button>{/if}
+        <button type="button" class="btn ghost" onclick={() => ongoto('diary')}>{tx('Open Diary')}</button>
+        {#if !b && view.budget_state !== 'unavailable'}<button type="button" class="btn ghost" onclick={() => ongoto('targets')}>{tx('Set Your Targets')}</button>{/if}
       </div>
     </section>
 
     <div class="cols">
       <section aria-labelledby="planned-h">
-        <h2 class="h-section" id="planned-h">Planned Today</h2>
+        <h2 class="h-section" id="planned-h">{tx('Planned Today')}</h2>
         {#if view.planned.length}
           <ul class="list">
             {#each view.planned as m (m.meal_id)}
               <li>
                 <span class="name" title={m.name}>{m.name}</span>
-                <span class="fine">{m.slot_label}{#if m.kcal_text} · <span class="num">{m.kcal_text}</span>{/if}</span>
+                <span class="fine">{tx(m.slot_label)}{#if m.kcal_text} · <span class="num">{m.kcal_text}</span>{/if}</span>
                 {#if m.note}<span class="fine quiet">{m.note}</span>{/if}
               </li>
             {/each}
           </ul>
         {:else}
-          <p class="fine">Nothing planned for today.</p>
-          <button type="button" class="btn ghost inline" onclick={() => ongoto('meals')}>Open Meal Plan</button>
+          <p class="fine">{tx('Nothing planned for today.')}</p>
+          <button type="button" class="btn ghost inline" onclick={() => ongoto('meals')}>{tx('Open Meal Plan')}</button>
         {/if}
       </section>
 
       <section aria-labelledby="recent-h">
-        <h2 class="h-section" id="recent-h">Recent</h2>
+        <h2 class="h-section" id="recent-h">{tx('Recent')}</h2>
         {#if view.recent.length}
           <ul class="list">
             {#each view.recent as r, i (i)}
               <li class="ev">
                 <span class="mark {r.kind}" aria-hidden="true"><Icon name={recentIcon[r.kind]} size={16} /></span>
-                <span class="ev-text"><span class="name" title={r.title}>{r.title}</span><span class="fine">{r.detail} · {r.when_text}</span></span>
+                <span class="ev-text"><span class="name" title={recentName(r)}>{recentName(r)}</span><span class="fine">{r.detail} · {r.when_text}</span></span>
               </li>
             {/each}
           </ul>
         {:else}
-          <p class="fine">Nothing logged in the last week.</p>
-          <button type="button" class="btn ghost inline" onclick={() => ongoto('diary')}>Open Diary</button>
+          <p class="fine">{tx('Nothing logged in the last week.')}</p>
+          <button type="button" class="btn ghost inline" onclick={() => ongoto('diary')}>{tx('Open Diary')}</button>
         {/if}
       </section>
     </div>
 
     <div class="cols">
       <section aria-labelledby="goals-h">
-        <h2 class="h-section" id="goals-h">Macro Goals Met</h2>
+        <h2 class="h-section" id="goals-h">{tx('Macro Goals Met')}</h2>
         {#if view.rates_note}
           <p class="fine">{view.rates_note}</p>
         {:else if view.hit_rates.every((r) => r.pct == null)}
           <!-- nothing to judge in any range: say it once, not six times -->
           <p class="fine">{view.hit_rates[0]?.text ?? ''}</p>
-          <details class="more"><summary>How this is counted</summary><p class="fine">Days with protein, net carbs and fat each within 20% of that day's goal. Today counts once it's over.</p></details>
+          <details class="more"><summary>{tx('How this is counted')}</summary><p class="fine">{tx('Days with protein, net carbs and fat each within 20% of that day\'s goal. Today counts once it\'s over.')}</p></details>
         {:else}
           <ul class="rates">
             {#each view.hit_rates as r (r.id)}
               <li>
-                <span class="caps lab">{r.label}</span>
+                <span class="caps lab">{tx(r.label)}</span>
                 <!-- no rate yet: the dash is for the eye; the text beside it says why ("No days to judge yet") -->
                 <span class="pct num" aria-hidden={r.pct == null ? 'true' : undefined}>{r.pct == null ? '–' : `${r.pct}%`}</span>
                 <span class="fine">{r.text}</span>
               </li>
             {/each}
           </ul>
-          <details class="more"><summary>How this is counted</summary><p class="fine">Days with protein, net carbs and fat each within 20% of that day's goal. Today counts once it's over.</p></details>
+          <details class="more"><summary>{tx('How this is counted')}</summary><p class="fine">{tx('Days with protein, net carbs and fat each within 20% of that day\'s goal. Today counts once it\'s over.')}</p></details>
         {/if}
       </section>
 
       <section aria-labelledby="streak-h">
-        <h2 class="h-section" id="streak-h">Streak</h2>
+        <h2 class="h-section" id="streak-h">{tx('Streak')}</h2>
         <p class="streak num" aria-hidden="true">{view.streak}</p>
         <p class="fine">{view.streak_text}</p>
       </section>
     </div>
 
-    <section aria-label="Charts">
+    <section aria-label={tx('Charts')}>
       <div class="controls">
-        <Segmented options={ranges} value={range} onchange={(r) => (range = r)} label="Chart range" title="Chart range">
+        <Segmented options={ranges} value={range} onchange={(r) => (range = r)} label={tx('Chart range')} title={tx('Chart range')}>
           {#snippet item(r)}<span aria-hidden="true" title={rangeName[r]}>{rangeShort[r]}</span><span class="sr">{rangeName[r]}</span>{/snippet}
         </Segmented>
-        <button type="button" class="btn ghost" onclick={toggleTable}>{asTable ? 'Show Charts' : 'Show as Tables'}</button>
+        <button type="button" class="btn ghost" onclick={toggleTable}>{asTable ? tx('Show Charts') : tx('Show as Tables')}</button>
       </div>
       <div class="panels" bind:this={charts} tabindex="-1">
         <div class="panel">
-          <h2 class="h-section">Calories</h2>
+          <h2 class="h-section">{tx('Calories')}</h2>
           <StackedBars bars={view.energy.bars} xMin={view.energy.x_min} xMax={view.energy.x_max} yMax={view.energy.y_max} label={view.energy.label} emptyText={view.energy.empty_text} table={view.energy.table} {asTable} />
         </div>
         <div class="panel">
-          <h2 class="h-section">Weight Change{#if view.weight_change_text}<span class="unit">&nbsp;{view.weight_change_text}</span>{/if}</h2>
-          <LineChart points={view.weight.points} xMin={view.weight.x_min} xMax={view.weight.x_max} yMin={view.weight.y_min} yMax={view.weight.y_max} goal={view.weight.goal} goalText={view.weight.goal_text} label={view.weight.label} unitText={view.weight.unit_text} emptyText={view.weight.empty_text} table={view.weight.table} {asTable} rawHeading={null} trendHeading="Change" />
+          <h2 class="h-section">{tx('Weight Change')}{#if view.weight_change_text}<span class="unit">&nbsp;{view.weight_change_text}</span>{/if}</h2>
+          <LineChart points={view.weight.points} xMin={view.weight.x_min} xMax={view.weight.x_max} yMin={view.weight.y_min} yMax={view.weight.y_max} goal={view.weight.goal} goalText={view.weight.goal_text} label={view.weight.label} unitText={view.weight.unit_text} emptyText={view.weight.empty_text} table={view.weight.table} {asTable} rawHeading={null} trendHeading={tx('Change')} />
         </div>
       </div>
     </section>
@@ -219,7 +222,7 @@
           {/each}
         </ul>
       {/if}
-      <button type="button" class="round main" class:open={fab} aria-expanded={fab} aria-label={fab ? 'Close log options' : 'Log something'} onclick={() => (fab = !fab)}><Icon name="plus" size={26} /></button>
+      <button type="button" class="round main" class:open={fab} aria-expanded={fab} aria-label={fab ? tx('Close log options') : tx('Log something')} onclick={() => (fab = !fab)}><Icon name="plus" size={26} /></button>
     </div>
   </div>
 </div>
@@ -231,7 +234,7 @@
   .quiet { color: var(--ink-3); }
   .sub { margin: 0 0 4px; font: var(--w-bold) 0.9375rem/1.3 var(--font-display); color: var(--ink-2); }
   .title { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; min-height: 64px; padding-top: 16px; }
-  h1 { margin: 0 8px 0 4px; font: var(--w-bold) 1.5rem var(--font-display); letter-spacing: -0.018em; color: var(--home-ink); }
+  h1 { margin-block: 0 0; margin-inline: 4px 8px; font: var(--w-bold) 1.5rem var(--font-display); letter-spacing: -0.018em; color: var(--home-ink); }
   section { margin-top: 40px; } /* more room above a heading than below it, so each section reads as one group */
   p { margin: 0; }
   .unit { font-family: var(--font-text); font-weight: var(--w-text); text-transform: none; letter-spacing: 0; color: var(--ink-3); font-size: 0.875rem; }
@@ -256,7 +259,7 @@
   .more { margin-top: 12px; }
   .more summary { display: inline-flex; align-items: center; gap: 6px; min-height: 28px; list-style: none; font-size: 0.875rem; font-weight: var(--w-semi); color: var(--ink-2); }
   .more summary::-webkit-details-marker { display: none; }
-  .more summary::before { content: ''; width: 6px; height: 6px; border: solid currentColor; border-width: 0 2px 2px 0; rotate: -45deg; transition: rotate 120ms var(--ease-out); }
+  .more summary::before { content: ''; width: 6px; height: 6px; border: solid currentColor; border-width: 0 2px 2px 0; rotate: calc(45deg - 90deg * var(--dir)); transition: rotate 120ms var(--ease-out); } /* closed: points along the reading direction (-45deg, or 135deg right to left) */
   .more[open] summary::before { rotate: 45deg; }
   .more p { margin-top: 4px; }
   @media (pointer: coarse) { .more summary { min-height: 44px; } }
@@ -285,16 +288,16 @@
   .panel .h-section { margin-bottom: 8px; font-size: 1.125rem; }
 
   .fab-dock { position: sticky; bottom: 24px; height: 0; z-index: 5; }
-  .fab { position: absolute; right: 0; bottom: 0; display: flex; flex-direction: column; align-items: flex-end; gap: 12px; }
+  .fab { position: absolute; inset-inline-end: 0; bottom: 0; display: flex; flex-direction: column; align-items: flex-end; gap: 12px; }
   /* each row hugs the right edge, so the circles stack in one column; the end padding centres them over the 56px + (half the size difference) */
-  .opts { display: flex; flex-direction: column; gap: 12px; margin: 0; padding: 0 4px 0 0; list-style: none; }
+  .opts { display: flex; flex-direction: column; gap: 12px; margin: 0; padding-block: 0 0; padding-inline: 0 4px; list-style: none; }
   .opts li { display: flex; align-items: center; justify-content: flex-end; gap: 12px; }
   .tip { padding: 4px 12px; border-radius: 8px; background: var(--card); box-shadow: var(--shadow-card), inset 0 0 0 1px var(--rule); font-size: 0.875rem; font-weight: var(--w-semi); color: var(--ink); }
   .round { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; color: var(--ink); background: var(--card); box-shadow: var(--shadow-card), inset 0 0 0 1px var(--rule); }
   .round.main { width: 56px; height: 56px; color: #fff; background: var(--tile-diary); }
   .round.main :global(svg) { transition: rotate 160ms var(--ease-out); }
   .round.main.open :global(svg) { rotate: 45deg; }
-  @media (pointer: coarse) { .round { width: 52px; height: 52px; } .opts { padding-right: 2px; } }
+  @media (pointer: coarse) { .round { width: 52px; height: 52px; } .opts { padding-inline-end: 2px; } }
   /* under 640 px of its own width the two-column rows stack and the three-across grids drop to two across */
   @container (max-width: 639px) {
     .cols { grid-template-columns: 1fr; }

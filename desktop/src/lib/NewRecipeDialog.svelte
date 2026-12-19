@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { tx } from './i18n.svelte';
   // On a phone the Import page is tucked away in More, so "New recipe" asks how first: read a web link or pasted text right here, or start from a blank recipe.
   import { slide } from 'svelte/transition';
   import Dialog from './Dialog.svelte';
@@ -35,33 +36,33 @@
   }
 </script>
 
-<Dialog title="New Recipe" {onclose}>
+<Dialog title={tx('New Recipe')} {onclose}>
   <form class="opt" onsubmit={(e) => { e.preventDefault(); read('link'); }}>
-    <label class="label" for="new-link">Import from a web link</label>
+    <label class="label" for="new-link">{tx('Import from a web link')}</label>
     <div class="row">
-      <input id="new-link" inputmode="url" bind:value={url} placeholder="https://…" aria-label="Recipe web address" autocomplete="off" spellcheck="false" />
-      <button class="btn primary" disabled={!url.trim() || !!busy}>{busy === 'link' ? 'Reading…' : 'Import'}</button>
+      <input id="new-link" inputmode="url" bind:value={url} placeholder={tx('https://…')} aria-label={tx('Recipe web address')} autocomplete="off" spellcheck="false" />
+      <button class="btn primary" disabled={!url.trim() || !!busy}>{busy === 'link' ? tx('Reading…') : tx('Import')}</button>
     </div>
-    <p class="fine">Recipe sites, food blogs and Substack posts.</p>
+    <p class="fine">{tx('Recipe sites, food blogs and Substack posts.')}</p>
     {#if problem?.how === 'link'}<p class="fine warn" role="alert">{problem.text}</p>{/if}
   </form>
 
   {#if pasting}
     <form class="opt" onsubmit={(e) => { e.preventDefault(); read('text'); }} transition:slide={{ duration: 180 }}>
-      <label class="label" for="new-paste">Paste a recipe</label>
-      <textarea id="new-paste" rows="5" bind:value={paste} placeholder={'Title on the first line, then Ingredients and Directions.'}></textarea>
-      <p class="fine">Copied from Instagram, TikTok, YouTube, a message or a note.</p>
+      <label class="label" for="new-paste">{tx('Paste a recipe')}</label>
+      <textarea id="new-paste" rows="5" bind:value={paste} placeholder={tx('Title on the first line, then Ingredients and Directions.')}></textarea>
+      <p class="fine">{tx('Copied from Instagram, TikTok, YouTube, a message or a note.')}</p>
       {#if problem?.how === 'text'}<p class="fine warn" role="alert">{problem.text}</p>{/if}
-      <div class="right"><button class="btn primary" disabled={!paste.trim() || !!busy}>{busy === 'text' ? 'Reading…' : 'Read Pasted Recipe'}</button></div>
+      <div class="right"><button class="btn primary" disabled={!paste.trim() || !!busy}>{busy === 'text' ? tx('Reading…') : tx('Read Pasted Recipe')}</button></div>
     </form>
   {:else}
-    <button type="button" class="more" onclick={() => (pasting = true)}>Paste a recipe instead</button>
+    <button type="button" class="more" onclick={() => (pasting = true)}>{tx('Paste a recipe instead')}</button>
   {/if}
 
   {#snippet actions()}
     <!-- focus starts here, not on the link field: that would raise the keyboard over the sheet before anyone chose to type -->
     <!-- svelte-ignore a11y_autofocus -->
-    <button class="btn" autofocus onclick={onwrite}>Write It Yourself</button>
+    <button class="btn" autofocus onclick={onwrite}>{tx('Write It Yourself')}</button>
   {/snippet}
 </Dialog>
 

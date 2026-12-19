@@ -1,0 +1,1336 @@
+1	Recepty
+2	Nedávné
+3	Nejlépe hodnocené
+4	Oblíbené
+5	Bez kategorie
+6	Koš
+7	Název
+8	Hodnocení
+9	Nejnovější
+10	Nejstarší
+11	Přesunuto do koše: „{name}“
+12	Zpět
+13	Vrátit
+14	Trvale smazán {n} recept|Trvale smazány {n} recepty|Trvale smazáno {n} receptu|Trvale smazáno {n} receptů
+15	Recept zkopírován
+16	Recept se nepodařilo zkopírovat: {String}
+17	Vrátit
+18	Vrátit „{name}“
+19	Smazat navždy…
+20	Otevřít
+21	Upravit
+22	Kopírovat recept
+23	Duplikovat
+24	Vytvořena kopie: „{name}“
+25	Přidat do nákupního seznamu…
+26	Přidat do plánu jídel…
+27	Odebrat z oblíbených
+28	Přidat do oblíbených
+29	Odepnout
+30	Připnout do postranního panelu
+31	Přesunout do koše
+32	{msg}. Zbývá zkontrolovat: {v}.
+33	Do schránky dorazilo: „{name}“
+34	Recept
+35	Zkontrolovat
+36	Synchronizace se nezdařila: {e}
+37	Nejprve uložte nebo zrušte recept, který upravujete.
+38	Recept přidán
+39	Změny uloženy
+40	Dalším stisknutím tlačítka Zpět opustíte Tiffin
+41	Tiffin se otevře na: {v}.
+42	Kategorie smazána. Její recepty zůstávají ve vaší knihovně.
+43	Zahozeno
+44	{n} recept|{n} recepty|{n} receptu|{n} receptů
+45	Rozvržení
+46	Mřížka
+47	Seznam
+48	Řadit podle
+49	Seřazeno podle: {name}
+50	všechny recepty v koši ({length})
+51	Vysypat koš
+52	Nový recept (Ctrl+N)
+53	Nový recept
+54	Hledat
+55	Hledat recepty
+56	Vymazat hledání
+57	Nic neodpovídá hledání „{search}“
+58	Koš je prázdný
+59	Zatím tu nejsou žádné recepty
+60	Hledání prohledává názvy, ingredience, postupy, poznámky a zdroje.
+61	Recepty, které zařadíte do této kategorie, se zobrazí tady.
+62	Zavřít nabídku
+63	Smazat navždy?
+64	Trvale smazat: {what}?
+65	Když si to rozmyslíte, historie verzí v Nastavení to ještě dokáže vrátit.
+66	Odstraní se ze všech synchronizovaných zařízení. Když si to rozmyslíte, historie verzí v Nastavení to ještě dokáže vrátit.
+67	Zrušit
+68	Smazat navždy
+69	Soubor vaší knihovny byl změněn mimo Tiffin
+70	Jiný program soubor knihovny změnil nebo poškodil, a proto ho nešlo přečíst. Zachoval se jako {nameOf} ve složce {folderOf} a na jeho místo se uložila knihovna, kterou máte otevřenou. Nic z toho, co tu vidíte, se neztratilo.
+71	OK
+72	Obnoveno ze záložní kopie
+73	Hlavní soubor knihovny byl poškozen. Zachoval se jako {nameOf} ve složce {folderOf} a vaše knihovna se otevřela ze záložní kopie. Nejnovější změny mohou chybět.
+74	Soubor knihovny chyběl, a proto Tiffin obnovil jeho záložní kopii. Nejnovější změny mohou chybět.
+75	Soubor vaší knihovny nešlo přečíst
+76	Poškozený soubor vaší knihovny se zachoval jako {nameOf} ve složce {folderOf}. Dokud nezvolíte, jak pokračovat, nic se neukládá.
+77	Tiffin zatím nedokázal vytvořit bezpečnostní kopii souboru {file}, a proto zůstává přesně tak, jak je. Každá z voleb níže nejprve zkusí kopii vytvořit znovu. Dokud nezvolíte, jak pokračovat, nic se neukládá.
+78	Obnovit nejnovější uloženou verzi ({when})
+79	Obnovit nejnovější zálohu ({when})
+80	Vybrat soubor zálohy…
+81	Začít s prázdnou knihovnou
+82	Obnovuje se vaše knihovna…
+83	Zavřít
+84	Kalorie jsou čisté: to, co aktivita spálí nad klidový výdej, takže se váš denní výdej nepočítá dvakrát.
+85	Přidáno: {name}
+86	Změnu se nepodařilo uložit: {reason}. Váš deník zůstal beze změny, zkuste to znovu.
+87	Upravit: {text}
+88	Seznam aktivit se nepodařilo prohledat: {searchFailure}. Stiskněte Hledat znovu, nebo restartujte Tiffin, pokud se to opakuje.
+89	Hledat znovu
+90	Žádná aktivita neodpovídá. Zkuste kratší slovo nebo přidejte vlastní pomocí Nová aktivita…
+91	Nedávné
+92	Moje aktivity
+93	Běžné aktivity
+94	Zatím nejsou uvedeny žádné aktivity. Začněte psát a hledejte, nebo přidejte vlastní pomocí Nová aktivita…
+95	Přidat cvičení
+96	Hledat aktivity
+97	Podrobnosti aktivity
+98	Zpět na výsledky
+99	Vaše vlastní aktivita
+100	Z kompendia pro dospělé 2024
+101	Délka
+102	minut
+103	kcal
+104	Spálené kalorie (volitelné)
+105	Nechte prázdné, aby se použil odhad.
+106	Vyberte aktivitu a uvidíte kalorie.
+107	Nová aktivita…
+108	{label}: přidáno {name}
+109	Přidat potravinu: {label}
+110	Rychle přidat…
+111	Přidat: {label}
+112	Uloženo: {name}. Vyberte to níže a přidejte do: {label}.
+113	Domů
+114	Přehledy
+115	Deník
+116	Cíle
+117	Tělo
+118	Recepty
+119	Nákupy
+120	Spíž
+121	Potraviny
+122	Plán jídel
+123	Prohlížeč
+124	Dnes
+125	Zítra
+126	Příští neděle
+127	Příští pondělí
+128	Přidáno {n} jídlo z menu „{menu}“, začátek: {day}|Přidána {n} jídla z menu „{menu}“, začátek: {day}|Přidáno {n} jídla z menu „{menu}“, začátek: {day}|Přidáno {n} jídel z menu „{menu}“, začátek: {day}
+129	Přidat menu do plánu jídel
+130	Menu
+131	První den je
+132	Začátek
+133	{meals} na {days}:
+134	{n} jídlo|{n} jídla|{n} jídla|{n} jídel
+135	{n} den|{n} dny|{n} dne|{n} dní
+136	Přidat do plánu jídel
+137	Úložiště prohlížeče není trvalé — stáhněte zálohu, abyste měli bezpečnou kopii.
+138	Vaše data jsou jen v tomto prohlížeči — stáhněte zálohu pro jistotu.
+139	Od poslední zálohy uplynuly více než dva týdny — stáhněte novou kopii.
+140	Zálohuje se…
+141	Zálohovat nyní
+142	Nastavení zálohování
+143	Později
+144	Spouští se fotoaparát…
+145	Přístup k fotoaparátu byl odmítnut. Povolte oprávnění k fotoaparátu v prohlížeči nebo místo toho vyberte obrázek pomocí Fotek.
+146	V tomto zařízení nebyl nalezen žádný fotoaparát. Místo toho vyberte obrázek pomocí Fotek.
+147	Váš fotoaparát používá jiná aplikace. Zavřete ji, nebo místo toho vyberte obrázek pomocí Fotek.
+148	Fotoaparát se nepodařilo otevřít. Místo toho vyberte obrázek pomocí Fotek.
+149	Fotoaparát se odpojil. Místo toho vyberte obrázek pomocí Fotek.
+150	Tento prohlížeč nepodporuje skenování živým obrazem z fotoaparátu. Místo toho vyberte obrázek pomocí Fotek.
+151	Držte čárový kód z potravin klidně v rámečku…
+152	Naskenovat čárový kód
+153	Snímky z fotoaparátu zůstávají v tomto zařízení a čtou se lokálně — nic se nikam neposílá.
+154	Vše
+155	2 týdny
+156	1 měsíc
+157	3 měsíce
+158	6 měsíců
+159	1 rok
+160	Celé období
+161	Vrácení se nepodařilo: {reason}. Vaše změny zůstaly zachovány.
+162	Zaznamenáno: {toLowerCase} {text} ({dateOf})
+163	Měření aktualizována: {dateOf}
+164	Spravovat míry…
+165	Zaznamenat měření…
+166	Zobrazit graf
+167	Zobrazit jako tabulku
+168	Upravit tento den…
+169	Archivováno: {name}
+170	Zaznamenat měření
+171	Další akce pro tělo
+172	Záznam o těle se nepodařilo otevřít: {loadError}. Stiskněte Zkusit znovu, nebo restartujte Tiffin, pokud se to opakuje.
+173	Zkusit znovu
+174	Zatím nic nezaznamenáno.
+175	Zaznamenejte svou váhu a uvidíte trend, nebo přidejte míru pasu či tělesného tuku.
+176	Trend váhy
+177	Trend
+178	Graf váhy
+179	Rozsah grafu
+180	Měření
+181	Datum
+182	Upravit měření: {date_text}
+183	nezaznamenáno
+184	Hlavní karty
+185	Více
+186	Vybrat datum
+187	Předchozí měsíc
+188	Měsíc
+189	Rok
+190	Další měsíc
+191	Vymazat
+192	Odebrat: {shown}
+193	Hledat kategorie
+194	Skrýt seznam kategorií
+195	Zobrazit všechny kategorie
+196	Kategorie
+197	Nic s názvem „{trim}“.
+198	{text} · krok {v}
+199	Vaříme: {name}
+200	Hotovo
+201	Video
+202	Ingredience (I)
+203	Ingredience
+204	Tento recept zatím nemá žádné kroky. Postup přidáte na stránce úprav.
+205	Kroky
+206	Krok {v}
+207	z {n}
+208	Časovač spuštěn
+209	Spustit časovač: {text}
+210	Předchozí
+211	← → pro pohyb · I pro ingredience · Esc pro dokončení
+212	Dokončit
+213	Další
+214	Porce: {servings}
+215	Příprava {time}
+216	Vaření {time}
+217	Postup
+218	Poznámky
+219	Zdroj:
+220	Všechno je koupeno.
+221	Cvičení
+222	Nic nezaznamenáno.
+223	Celkem: {calories} · Bílkoviny {protein} · Sacharidy {carbs} · Tuky {fat}
+224	Zatím tu nic není.
+225	Den {n}
+226	V tomto menu zatím nejsou žádné recepty.
+227	Nic není naplánováno.
+228	Zadejte datum ve tvaru {example} ({pattern}).
+229	Vyberte datum od {showDate} do {showDate2}.
+230	Vybrat v kalendáři
+231	Zavřít
+232	Vráceno na: {dateOf}
+233	Vrácení se nepodařilo: {reason}. Váš deník zůstal beze změny.
+234	Smazáno: {name}
+235	{n} záznam|{n} záznamy|{n} záznamu|{n} záznamů
+236	Zkopírováno ze včerejška: {entries}
+237	Zkopírováno z předchozího dne: {entries}
+238	Zkopírováno na dnes: {entries} ({label})
+239	Zkopírováno: {dateText}
+240	Den se nepodařilo zkopírovat: {String}
+241	Kopírovat včerejšek
+242	Kopírovat předchozí den
+243	Zaznamenat dnešní plánovaná jídla…
+244	Kopírovat tento den
+245	Předchozí den
+246	Další den
+247	Zobrazit dnešek
+248	Zaznamenat váhu…
+249	Přidat potravinu: {label}…
+250	Kopírovat na dnes: {label}
+251	Upravit…
+252	Smazat
+253	Sacharidy minus vláknina. Potravina, která vlákninu neuvádí, se tu počítá s nulovou vlákninou.
+254	Kalorie
+255	Prot.
+256	Sachar.
+257	Tuky
+258	Vláknina
+259	Čisté sachar.
+260	Nastavte denní kalorický cíl a uvidíte, kolik vám každý den zbývá.
+261	Vaše cíle teď nelze přečíst, proto se denní rozpočet nezobrazuje.
+262	Den
+263	Předchozí den
+264	Předchozí den (Alt+Šipka vlevo)
+265	Další den
+266	Další den (Alt+Šipka vpravo)
+267	. Vyberte datum
+268	Zaznamenat váhu
+269	Další akce deníku
+270	Součty za den
+271	Alespoň jedna potravina tu neuvádí: {nutrient}.
+272	u některých potravin neuvedeno
+273	Nastavit cíle
+274	Pro tento den nebyl nastaven žádný cíl.
+275	Tento den se nepodařilo otevřít: {loadError}. Stiskněte Zkusit znovu, nebo restartujte Tiffin, pokud se to opakuje.
+276	Pro tento den zatím nic není zaznamenáno.
+277	Zaznamenat dnešní plánovaná jídla
+278	Přidat potravinu
+279	do: {label}
+280	neuvedeno
+281	{label}: zatím prázdno.
+282	není zaznamenána žádná váha
+283	čisté
+284	Zatím není zaznamenáno žádné cvičení.
+285	Z vašeho telefonu:
+286	pro tento den nejsou zaznamenány žádné kroky ani aktivita.
+287	{steps} · {kcal}. Zobrazeno pro informaci; do vašeho rozpočtu se nepřičítají.
+288	kroky neznámé
+289	Kroky: {n}
+290	aktivní kalorie neznámé
+291	Aktivní kcal: {n}
+292	Zobrazit kroky a aktivní kalorie z Health Connect
+293	Zaznamenáno {n} plánované jídlo|Zaznamenána {n} plánovaná jídla|Zaznamenáno {n} plánovaného jídla|Zaznamenáno {n} plánovaných jídel
+294	Dnes zaznamenáno: {text}
+295	Zaznamenáno: {text} ({date})
+296	Svačiny
+297	Přesunuto do: {word} ({name})
+298	Aktualizováno: {name}
+299	Hodnoty zůstávají takové, jaké byly při zaznamenání, i když se potravina od té doby změnila.
+300	Jídlo
+301	Smazat záznam
+302	Zahodit úpravy
+303	Uložit změny
+304	Spálené kalorie
+305	Odhadne se při uložení
+306	Použít odhad
+307	Změna délky změní odhad. Vaše vlastní číslo zůstane, dokud nestisknete Použít odhad.
+308	Změnu se nepodařilo uložit: {why}. Záznam o těle zůstal beze změny, zkuste to znovu.
+309	Měření: {dateText}
+310	Vymažte políčko a uložte, abyste tu hodnotu odstranili.
+311	Přesto uložit
+312	Cukry
+313	Sodík
+314	Online data zadávaná přispěvateli. Porovnejte je s obalem.
+315	Množství
+316	Jednotka
+317	Použít gramy
+318	Výživa
+319	Načítají se množství…
+320	Bílkoviny (g)
+321	Sacharidy (g)
+322	Tuky (g)
+323	Vláknina (g)
+324	Cukry (g)
+325	Sodík (mg)
+326	Vyhledávám…
+327	Vyplněno ze zdroje: {source}. Zkontrolujte čísla podle etikety a pak stiskněte Uložit potravinu.
+328	Nenalezeno: {names} (ponecháno prázdné).
+329	Zadejte hmotnost porce v gramech.
+330	Čtu pozorněji…
+331	Upravit potravinu
+332	Přidat potravinu
+333	Vyplnit z odkazu na produkt nebo čárového kódu
+334	https://… nebo 0123456789012
+335	Vyhledat
+336	Přečíst fotku etikety…
+337	Čárový kód {barcode}. Po uložení se tato potravina najde jeho naskenováním.
+338	Odebrat čárový kód
+339	povinné
+340	Vanilkový proteinový prášek
+341	Jiné názvy používané v receptech (oddělené čárkou)
+342	proteinový prášek, syrovátka
+343	Název porce
+344	1 odměrka
+345	Hmotnost porce (g)
+346	Objem (ml)
+347	Název kusu
+348	plátek
+349	Hmotnost kusu (g)
+350	Volitelné. Umožní měřit tuto potravinu na kusy, například 1 plátek = 28 g.
+351	Na porci, jak je uvedeno na etiketě. Pokud to etiketa neuvádí, nechte políčko prázdné; prázdné znamená neznámé, ne nulu.
+352	Vychází {v} kcal na 100 g · B {v2} · S {v3} · T {v4}
+353	Zadejte hmotnost porce a uvidíte hodnoty na 100 g.
+354	Bílkoviny, sacharidy a tuky dohromady vážou víc než celá porce. Zkontrolujte čísla.
+355	To je na jednu porci hodně kalorií. Zkontrolujte etiketu.
+356	Smazat potravinu
+357	Zahodit změny
+358	Uložit potravinu
+359	Zahodit změny?
+360	To, co jste u této potraviny zadali, nebylo uloženo.
+361	Pokračovat v úpravách
+362	Smazat „{name}“? Recepty, které ji používají, se znovu odhadnou z databáze potravin. Tuto akci nelze vrátit.
+363	Ponechat potravinu
+364	Přečten čárový kód {read}. Vyberte ho níže a přidejte.
+365	Přečten čárový kód {read}.
+366	Čtu čárový kód…
+367	Na té fotce nebyl nalezen žádný čárový kód. Zadejte číslo vytištěné pod čarami, nebo přidejte potravinu z fotky její etikety.
+368	Na té fotce nebyl nalezen žádný čárový kód. Zadejte číslo vytištěné pod čarami, nebo přidejte potravinu ručně.
+369	To není obrázek. Přetáhněte sem fotku čárového kódu (JPEG, PNG, WebP, GIF nebo BMP).
+370	Přidán {n} online výsledek z Open Food Facts.|Přidány {n} online výsledky z Open Food Facts.|Přidáno {n} online výsledku z Open Food Facts.|Přidáno {n} online výsledků z Open Food Facts.
+371	Open Food Facts nemá nic k hledání „{text}“. Vaše vlastní výsledky jsou stále uvedeny.
+372	Online výsledky nejsou k dispozici: tento prohlížeč se nemůže připojit k Open Food Facts. Hledání v tomto prohlížeči stále funguje.
+373	Online výsledky nejsou k dispozici: toto zařízení se nemůže připojit k Open Food Facts. Hledání v tomto zařízení stále funguje.
+374	Open Food Facts neodpovídá. Zkuste to za chvíli znovu. Hledání v tomto prohlížeči stále funguje.
+375	Open Food Facts neodpovídá. Zkuste to za chvíli znovu. Hledání v tomto zařízení stále funguje.
+376	Open Food Facts nás požádal o zpomalení. Online hledání bude připraveno za {retry_in} s.
+377	Čárový kód {trim} nesouhlasí, proto se nic neodeslalo. Zkontrolujte číslice podle obalu.
+378	Open Food Facts čárový kód {trim} neeviduje. Přidejte potravinu z fotky její etikety.
+379	Open Food Facts čárový kód {trim} neeviduje. Přidejte potravinu ručně.
+380	Seznam potravin se nepodařilo prohledat: {failure}. Stiskněte Hledat znovu, nebo restartujte Tiffin, pokud se to opakuje.
+381	Naplánované
+382	Časté
+383	Potraviny, které zaznamenáte, se zobrazí tady, takže příště je máte na jedno kliknutí.
+384	Moje potraviny
+385	Čárový kód {trimmed} nesouhlasí
+386	Zkontrolujte číslice podle obalu, nebo přidejte potravinu z fotky její etikety.
+387	Zkontrolujte číslice podle obalu, nebo přidejte potravinu ručně.
+388	Přidat potravinu z etikety
+389	Žádný uložený produkt s čárovým kódem {trimmed}
+390	Stiskněte Hledat online a vyhledejte ho v Open Food Facts, nebo přidejte potravinu z fotky její etikety.
+391	Stiskněte Hledat online a vyhledejte ho v Open Food Facts, nebo přidejte potravinu ručně.
+392	Žádná potravina neodpovídá „{trimmed}“
+393	Zkontrolujte pravopis, zkuste kratší slovo, nebo u balených potravin stiskněte Hledat online. Pořád nic? Naskenujte její čárový kód, nebo ji přidejte sami z etikety či ručně.
+394	Zkontrolujte pravopis, zkuste kratší slovo, nebo u balených potravin stiskněte Hledat online. Pořád nic? Naskenujte její čárový kód, nebo ji přidejte sami ručně.
+395	Přidat „{trimmed}“ jako potravinu
+396	Vyhledat jakoukoli potravinu
+397	Prohledejte asi 18 000 potravin uložených {where} nebo jednu přidejte {how}. Dokud nestisknete Hledat online, nic se nikam neposílá.
+398	v tomto prohlížeči
+399	v tomto zařízení
+400	z etikety
+401	ručně
+402	Zobrazuje se 50 nejlepších. Pište dál a výběr zúžíte.
+403	Hledání potravin
+404	Hledat potraviny a recepty
+405	Hledat potraviny
+406	Naskenujte čárový kód fotoaparátem. Snímky zůstávají v tomto zařízení.
+407	Přečtěte čárový kód z fotky obalu, {where}. Fotku můžete také přetáhnout sem.
+408	Čtu…
+409	Skenovat čárový kód…
+410	Přečtěte čárový kód z fotky obalu ve svých fotkách, v tomto zařízení. Fotku můžete také přetáhnout sem.
+411	Fotky
+412	Hledat v Open Food Facts (Ctrl+Enter)
+413	Hledám…
+414	Online hledání připraveno za {cooldown} s
+415	Hledat online
+416	Připravuje se seznam potravin…
+417	Hledat online odešle do Open Food Facts jen slova, která jste napsali, a váš kontaktní e-mail.
+418	Množství potraviny
+419	Vyberte potravinu a uvidíte její množství.
+420	Uloženo: {name}. Recepty, které to používají, se znovu odhadnou.
+421	Odebráno: {name}
+422	Tato potravina už není v Mých potravinách.
+423	„{name}“ uloženo do Mých potravin.
+424	Uložit do Mých potravin
+425	Upravit potravinu…
+426	Smazat potravinu…
+427	Ukládá se…
+428	Jednotky
+429	US
+430	Metrické
+431	Jiné
+432	Různé
+433	Označit jako nekoupeno
+434	Označit jako koupeno
+435	Zvýšit množství o 1
+436	Snížit množství o 1
+437	Přesunout do oddělení…
+438	Odebrat
+439	Zkopírováno: {name}
+440	Seznam se nepodařilo zkopírovat: {String}
+441	Kopírovat seznam
+442	Přejmenovat…
+443	Smazat seznam
+444	Přidat z plánu jídel…
+445	Odebrat položky, které už jsou ve spíži
+446	Nic z tohoto seznamu není ve spíži
+447	Přesunout koupené položky do spíže
+448	Nejprve zaškrtněte, co jste koupili
+449	Vymazat koupené položky…
+450	Vymazat všechny položky…
+451	Kopírovat tento seznam
+452	Nákupní seznam
+453	Přejmenovat tento seznam…
+454	Smazat tento seznam
+455	Nákupní seznamy
+456	Seznamy
+457	Nový nákupní seznam
+458	Nový seznam
+459	Koupit: {toBuy}
+460	Zobrazit
+461	Ke koupi
+462	Koupeno
+463	Seskupit podle
+464	Podle receptu
+465	Podle oddělení
+466	Zobrazit položky jednoho receptu
+467	Recept
+468	Všechny recepty
+469	Kompaktní řádky
+470	Zobrazit podrobnosti
+471	Další akce seznamu
+472	Přidat, např. „2 l mléka“
+473	Přidat položku
+474	Přidat
+475	Těmto filtrům nic neodpovídá
+476	Tento seznam je prázdný
+477	Změňte výše Zobrazit nebo filtr receptů.
+478	Zadejte výše položku, přidejte ingredience receptu z jeho stránky, nebo použijte ⋯ › Přidat z plánu jídel.
+479	Méně: {name}
+480	Více: {name}
+481	Odebrat: {name}
+482	Přejmenovat seznam
+483	Nový nákupní seznam
+484	Víkendový nákup
+485	Název seznamu
+486	Přejmenovat
+487	Vytvořit
+488	Vymazat koupené položky?
+489	Vymazat položky?
+490	Tento seznam, „{name}“ ({n} položka)|Tento seznam, „{name}“ ({n} položky)|Tento seznam, „{name}“ ({n} položky)|Tento seznam, „{name}“ ({n} položek)
+491	Každý nákupní seznam
+492	Které položky
+493	Všechny položky
+494	Jen koupené
+495	Jen ještě ke koupi
+496	Vyprázdnit i spíž (položky: {v})
+497	Samotné seznamy zůstanou. Hned potom to můžete vrátit zpět.
+498	Není co mazat
+499	Vymazat položky
+500	Tento týden
+501	Příštích 7 dní
+502	Příští týden
+503	Přidat z plánu jídel
+504	Dny
+505	{n} naplánovaný recept|{n} naplánované recepty|{n} naplánovaného receptu|{n} naplánovaných receptů
+506	Vynechat, co už mám ve spíži
+507	Do seznamu „{list}“ se přidá {n} položka, sloučená a seskupená podle oddělení obchodu.|Do seznamu „{list}“ se přidají {n} položky, sloučené a seskupené podle oddělení obchodu.|Do seznamu „{list}“ se přidá {n} položky, sloučené a seskupené podle oddělení obchodu.|Do seznamu „{list}“ se přidá {n} položek, sloučených a seskupených podle oddělení obchodu.
+508	Vynecháno (ve spíži): {join}
+509	Přidat do seznamu
+510	Přesunout do oddělení
+511	Oddělení obchodu
+512	Přesunout
+513	Přidat do nákupního seznamu
+514	Kolikrát to uvařím
+515	Méně
+516	Vynechat, co už mám ve spíži
+517	Přidá se {n} položka, seskupená podle oddělení obchodu{extra}.|Přidají se {n} položky, seskupené podle oddělení obchodu{extra}.|Přidá se {n} položky, seskupené podle oddělení obchodu{extra}.|Přidá se {n} položek, seskupených podle oddělení obchodu{extra}.
+518	, každé množství × {times}
+519	Už máte ve spíži: {join}
+520	Přidat položky
+521	Zaznamenat jídlo
+522	Zaznamenat cvičení
+523	Nástěnku se nepodařilo otevřít: {loadError}. Stiskněte Zkusit znovu, nebo restartujte Tiffin, pokud se to opakuje.
+524	Jak se to sčítá
+525	Otevřít deník
+526	Plán na dnes
+527	Na dnes nic není naplánováno.
+528	Otevřít plán jídel
+529	Za poslední týden nic nezaznamenáno.
+530	Splněné cíle makroživin
+531	Jak se to počítá
+532	Dny, kdy bílkoviny, čisté sacharidy i tuky byly do 20 % cíle daného dne. Dnešek se počítá, až skončí.
+533	Série
+534	Grafy
+535	Zobrazit grafy
+536	Zobrazit jako tabulky
+537	Změna váhy
+538	Změna
+539	Zavřít možnosti záznamu
+540	Zaznamenat něco
+541	{n} pravidlo neprošlo testem|{n} pravidla neprošla testem|{n} pravidla neprošlo testem|{n} pravidel neprošlo testem
+542	Všech {length} pravidel prošlo testy
+543	Zpět na vestavěná pravidla
+544	Importovat recept
+545	Vložte adresu stránky s receptem. Tiffin nejprve přečte data receptu zabudovaná ve stránce, poté otestované pravidlo pro daný web a nakonec běžná uspořádání receptů. Cokoli, čím si není jistý, je před uložením označeno ke kontrole.
+546	https://www.allrecipes.com/recipe/…
+547	Webová adresa receptu
+548	Importovat
+549	Čtení
+550	Recept bez názvu
+551	Nebo vložte recept
+552	Název na prvním řádku, potom Ingredients a Directions (nadpisy pište anglicky). Funguje i HTML webové stránky.
+553	Přečíst vložený recept
+554	Pravidla webů
+555	Testuje se…
+556	Spustit testy pravidel
+557	Každé pravidlo se testuje na ukázkové stránce v uspořádání daného webu. Když web změní uspořádání, jeho pravidlo se tu označí a soubor s aktualizací pravidel ho může nahradit (přijmou se jen pravidla, která projdou testem).
+558	Web
+559	Pravidlo
+560	Ověřeno
+561	Poslední import
+562	Test
+563	aktualizováno
+564	Vyžaduje aktualizaci: změnilo se uspořádání
+565	Zatím nepoužito
+566	Prošlo
+567	Selhalo: {v}
+568	Použít vestavěná pravidla
+569	Zkontrolovat synchronizační složku
+570	Načíst aktualizaci pravidel…
+571	Schránka receptů
+572	AI agent (Claude, ChatGPT, Gemini, Copilot…) nebo jakákoli jiná aplikace sem může posílat recepty: vložte webový odkaz, text receptu nebo JSON receptu do {folder}, nebo spusťte {command}. Nové recepty se objeví nahoře, připravené ke kontrole.
+573	Nastavit odesílání z AI agenta…
+574	Váha
+575	Body grafu. Šipky vlevo a vpravo přecházejí mezi váženími.
+576	Zadejte pro hodnotu číslo.
+577	Míra
+578	Hodnota{v}
+579	Jednotka: {name}
+580	Pro tento den už je zaznamenáno. Uložením se změní.
+581	Zavřít bez uložení
+582	Uložit měření
+583	Tiffin
+584	Záznam váhy se nepodařilo přečíst: {reason}.
+585	Zadejte pro váhu číslo.
+586	Cíl aktualizován na {kcal_text} kcal od dneška.
+587	Změnu se nepodařilo uložit: {reason}. Váš cíl zůstal beze změny, zkuste to znovu.
+588	Dnes uloženo: {text}.
+589	Uloženo: {text} ({date}).
+590	Na dnes
+591	Na: {date}
+592	Jednotka váhy
+593	Teď ne
+594	Aktualizovat cíl
+595	Uložit váhu
+596	Sacharidy
+597	Gramy na lb
+598	Gramy na kg
+599	Gramy
+600	Procento kalorií
+601	Doplní zbytek
+602	Všechny tři řádky jsou nyní v gramech.
+603	Dva řádky jsou nyní v gramech.
+604	Všechny tři řádky jsou nyní v procentech.
+605	Dva řádky jsou nyní v procentech.
+606	Sacharidy se porovnávají se snědenými čistými sacharidy (sacharidy minus vláknina).
+607	Začít z předvolby
+608	Předvolba vyplní políčka. Kterékoli z nich můžete změnit.
+609	Režim: {replace}
+610	Zbytek může doplnit jen jedna z položek: sacharidy nebo tuky.
+611	Množství: {replace}
+612	Použít
+613	Změňte jednu makroživinu a ty, které jste sami nenastavili, se upraví tak, aby dohromady dávaly 100 %.
+614	Délka
+615	Procento
+616	Číslo
+617	Změnu se nepodařilo uložit: {reason}. Vaše míry zůstaly beze změny, zkuste to znovu.
+618	Spravovat míry
+619	Vestavěné
+620	Vaše míry
+621	Archivovat míru: {name}
+622	Archivovat míru
+623	Zatím jste nepřidali žádné vlastní míry.
+624	Přidat míru
+625	Druh
+626	Přidat míru
+627	Archivované ({length})
+628	Obnovit míru: {name}
+629	Obnovit míru
+630	Dokončit správu měr
+631	Přidáno do snídaně ({day})
+632	Přidáno do oběda ({day})
+633	Přidáno do večeře ({day})
+634	Přidáno do svačiny ({day})
+635	Dříve
+636	Přidat jídlo
+637	Vymazáno jídel: {length}
+638	Tady nejsou žádná jídla k vymazání
+639	Otevřít recept
+640	Změnit na: {kind}
+641	Posunout o den dříve (Alt+←)
+642	Posunout o den později (Alt+→)
+643	Přesunuto na: {dayLabel}
+644	Zkopírováno: {what}
+645	Nepodařilo se zkopírovat: {String}
+646	Přidat menu…
+647	Nejprve vytvořte menu: klepněte nahoře na stránce na Menu
+648	Vytvořit nákupní seznam pro tyto dny…
+649	Kopírovat tento týden
+650	Kopírovat tento měsíc
+651	Plán jídel: {day}
+652	Plán jídel: {from} – {to}
+653	plán jídel
+654	Vymazat tento den
+655	Vymazat tento týden
+656	Vymazat tento měsíc
+657	{kind}: {name}{eaten} (přesunete ho klávesami Alt+šipky)
+658	snědeno (v deníku)
+659	Snědeno, zaznamenáno v deníku
+660	Zobrazení
+661	Týden
+662	Další akce plánu jídel
+663	Kliknutím na den přidáte: {name}
+664	ne
+665	po
+666	út
+667	st
+668	čt
+669	pá
+670	so
+671	+{v} dalších
+672	Přidat do: {day}
+673	Přidat: {name}
+674	Vyberte recept nebo ho přetáhněte sem
+675	Recepty k naplánování
+676	Zdroj receptů
+677	Hledat recepty k naplánování
+678	Menu smazáno
+679	Kopírovat menu
+680	Smazat menu
+681	Menu
+682	Nové menu
+683	Zatím žádná menu
+684	Menu je sada jídel na několik dní, třeba oblíbený týden večeří, kterou můžete kdykoli vložit do plánu jídel.
+685	Nové menu
+686	Název menu
+687	Méně dní
+688	Více dní
+689	Další akce menu
+690	{hidden} recept ve dnech po dni {days} je skrytý a nepřidá se. Přidejte dny a uvidíte ho.|{hidden} recepty ve dnech po dni {days} jsou skryté a nepřidají se. Přidejte dny a uvidíte je.|{hidden} receptu ve dnech po dni {days} je skryto a nepřidá se. Přidejte dny a uvidíte je.|{hidden} receptů ve dnech po dni {days} je skryto a nepřidá se. Přidejte dny a uvidíte je.
+691	Den {d}
+692	Otevřít: {name}
+693	Odebrat: {name} (den {d})
+694	Přidat recept
+695	Přidat do dne {day}
+696	Žádné recepty neodpovídají
+697	Upravit aktivitu
+698	Nová aktivita
+699	Hodnota aktivity
+700	Hodnota MET
+701	Kalorie za hodinu
+702	MET říká, kolikanásobek klidového výdeje spalujete. Kalorie za hodinu se počítají čisté, nad klidový výdej.
+703	Smazat aktivitu
+704	Zpět na hledání
+705	Uložit aktivitu
+706	Smazat: {name}?
+707	Cvičení, které jste už zaznamenali, si ponechá své hodnoty.
+708	Ponechat aktivitu
+709	Nový recept
+710	Importovat z webového odkazu
+711	https://…
+712	Weby s recepty, kulinářské blogy a příspěvky na Substacku.
+713	Vložit recept
+714	Název na prvním řádku, potom Ingredients a Directions (nadpisy pište anglicky).
+715	Zkopírováno z Instagramu, TikToku, YouTube, zprávy nebo poznámky.
+716	Místo toho vložit recept
+717	Napsat vlastní
+718	Přidejte e-mail pro online hledání
+719	Open Food Facts žádá aplikace, aby k hledání přidávaly kontaktní e-mail. Tiffin ho posílá jen do Open Food Facts a jen když hledáte online. Můžete ho změnit nebo odstranit v Nastavení.
+720	Vaše e-mailová adresa
+721	Uložit a hledat
+722	Oddělení
+723	Přidáno
+724	Expirace
+725	Skladem
+726	Řadit podle oddělení obchodu
+727	Řadit podle data přidání
+728	Řadit podle data expirace
+729	Řadit podle toho, co je skladem
+730	Prošlé
+731	Dnes vyprší
+732	Tento týden vyprší
+733	Tento měsíc vyprší
+734	Vyprší později
+735	Bez data expirace
+736	Prošlo {when}
+737	Vyprší {when}
+738	Označit jako došlé
+739	Označit jako skladem
+740	Spíž je prázdná.
+741	spíž
+742	Přidat došlé položky do nákupního seznamu…
+743	Odebrat došlé položky
+744	Nic není označeno jako došlé
+745	Odebrat prošlé položky
+746	Nic neprošlo
+747	Kopírovat seznam spíže
+748	Položky: {v}
+749	· došlo: {outCount}
+750	Došlé
+751	Další akce spíže
+752	Co máte? Např. „1 kg mouky“
+753	Přidat položku do spíže
+754	Spotřebovat brzy
+755	Není co zobrazit
+756	Vaše spíž je prázdná
+757	Žádné položky neodpovídají výběru Zobrazit výše.
+758	Zadejte výše, co máte, nebo zaškrtněte položky v nákupním seznamu a použijte ⋯ › Přesunout koupené položky do spíže.
+759	Skladem: {name}
+760	Skladem: klepněte, až dojde
+761	Došlo: klepněte, až to zase máte
+762	Skladem
+763	Došlo
+764	Koupeno {date}
+765	Přidat do nákupního seznamu: {name}
+766	Přidat do nákupního seznamu
+767	Položka spíže
+768	1 kg
+769	Zkratky expirace
+770	Vyprší za
+771	3 dny
+772	1 týden
+773	Bez data
+774	Uložit
+775	Přidat do nákupního seznamu
+776	Vyberte došlé položky ke koupi
+777	Žádné
+778	Přidat {n} položku|Přidat {n} položky|Přidat {n} položky|Přidat {n} položek
+779	Vyprázdnit spíž?
+780	Odebrat ze spíže všechny položky ({length})?
+781	Hned potom to můžete vrátit zpět.
+782	Vyprázdnit spíž
+783	Health Connect vrátil odpověď, kterou tato aplikace neumí přečíst.
+784	Každé jídlo se zaznamená do slotu, do kterého jste ho naplánovali.
+785	Porce
+786	Zaznamenat: {name}
+787	kcal na porci
+788	Porce: {name}
+789	Na dnes není nic naplánováno.
+790	Zpět do deníku
+791	Zavřít bez zaznamenání
+792	Zaznamenat jídla
+793	Zaznamenat {n} jídlo|Zaznamenat {n} jídla|Zaznamenat {n} jídla|Zaznamenat {n} jídel
+794	Plánování jídel
+795	Přidat recept: {kind}, {when}
+796	Přidat recept: {when}
+797	Recepty se nepodařilo načíst: {reason}.
+798	{target}: přidáno {name}
+799	Recept se nepodařilo naplánovat: {reason}. Váš plán jídel zůstal beze změny, zkuste to znovu.
+800	Žádný recept neodpovídá „{trim}“
+801	Zkontrolujte pravopis nebo zkuste kratší slovo.
+802	Vaše krabice s recepty je prázdná. Nejprve uložte recept z Prohlížeče.
+803	Přidat do: {target}
+804	Rychle přidat: {label}
+805	Zadejte kalorie pro tento záznam.
+806	Pokud hodnotu neznáte, nechte políčko prázdné. Prázdné znamená neznámé, ne nulu.
+807	Popisek (volitelné)
+808	Kancelářský dort
+809	Jak je napsáno
+810	Příprava
+811	Vaření
+812	Celkem
+813	Porce
+814	Obtížnost
+815	Oblíbené
+816	Zkopírovat recept tak, jak je zobrazen, k vložení do poznámek, e-mailu nebo dokumentu
+817	Kopírovat
+818	Další akce
+819	Přehrát video
+820	Začít vařit
+821	Tento recept je v koši.
+822	Zkontrolujte tento řádek z importu|Zkontrolujte tyto {n} řádky z importu|Zkontrolujte těchto {n} řádku z importu|Zkontrolujte těchto {n} řádků z importu
+823	Zkontrolovat a opravit
+824	Změnit měřítko
+825	na porci
+826	Použít vypočtené
+827	kalorie
+828	Kalorie z bílkovin, sacharidů a tuků
+829	mg
+830	Zadáno ručně.
+831	Odhadnuto z {n} ingredience|Odhadnuto z {n} ingrediencí|Odhadnuto z {n} ingredience|Odhadnuto z {n} ingrediencí
+832	; nespárováno: {nutrition_skipped}
+833	Už je to přehledné: není co měnit.
+834	To není obrázek. Přetáhněte sem JPEG, PNG, WebP, GIF nebo BMP.
+835	Doba přípravy
+836	15 min
+837	Doba vaření
+838	30 min
+839	Celková doba
+840	Vypočteno z přípravy + vaření
+841	Snadné
+842	Pusťte sem a použije se jako fotka
+843	Upravit recept
+844	Opraví množství, jednotky, číslování kroků a velká písmena najednou
+845	Upravit formátování
+846	Zahodit změny?
+847	Změnit fotku
+848	Přidat fotku
+849	Přidává se…
+850	Přidat fotku
+851	Odebrat fotku
+852	Název receptu
+853	Zatím žádné kategorie.
+854	Popis
+855	Řádek nebo dva o tomto jídle
+856	Jedna na řádek, např. 200 g mouky 5 g soli Řádek zakončený dvojtečkou je nadpis:
+857	Jeden krok na řádek
+858	Náhrady, co se osvědčilo, co zkusit příště
+859	Zdroj
+860	Babiččin sešit
+861	Webová stránka
+862	Odkaz na YouTube, Vimeo nebo videosoubor
+863	{n} řádek ke kontrole|{n} řádky ke kontrole|{n} řádku ke kontrole|{n} řádků ke kontrole
+864	Období přehledu
+865	Přehled se nepodařilo vytvořit: {loadError}. Stiskněte Zkusit znovu, nebo restartujte Tiffin, pokud se to opakuje.
+866	Snězené kalorie
+867	Spálené kalorie
+868	Zbývá
+869	Makroživiny vůči cílům
+870	Živiny, denní průměr
+871	Živiny, denní průměr za období: {range_text}
+872	Živina
+873	Průměr za den
+874	Započtené dny
+875	Všechno se přečetlo s jistotou.
+876	{n} řádek ingrediencí|{n} řádky ingrediencí|{n} řádku ingrediencí|{n} řádků ingrediencí
+877	{n} krok|{n} kroky|{n} kroku|{n} kroků
+878	{n} další položka|{n} další položky|{n} další položky|{n} dalších položek
+879	{a} a {b}
+880	{a}, {b} a {c}
+881	Rychle zkontrolujte: {list}.
+882	Rychle zkontrolujte: {list}.
+883	Sloučit do knihovny
+884	Uložit do knihovny
+885	Už je to přehledné: není co opravovat.
+886	Zkontrolovat a upravit
+887	Zkontrolovat import
+888	· čeká dalších: {waiting}
+889	Sjednotí množství a jednotky, odstraní nepořádek a číslování, opraví velká písmena a rozbité kroky, vše najednou
+890	Opravit veškeré formátování
+891	Zahodit
+892	Přečteno pomocí: {method}
+893	Skrýt, co se zkoušelo
+894	Zobrazit, co se zkoušelo
+895	Importní pravidlo pro {rule_domain} nic nenašlo: uspořádání webu se pravděpodobně změnilo. Je označeno k aktualizaci na stránce Prohlížeč.
+896	Už je ve vaší knihovně: „{name}“
+897	{reason} (shoda {round} %)
+898	Sloučit do něj.
+899	Zachová oblíbené, hodnocení, kolekce a poznámky a doplní, co chybí.
+900	{keep} jako samostatné recepty.
+901	Ponechat obě
+902	Opraveno najednou
+903	Název
+904	Zobrazit jen řádky, které je třeba zkontrolovat
+905	Každý řádek se rozdělí na množství · jednotku · ingredienci · přípravu. Upravte text a rozdělení se průběžně aktualizuje.
+906	Ke kontrole
+907	Přečteno s jistotou
+908	Ingredience {v}
+909	Odebrat ingredienci {v}
+910	Přidat ingredienci
+911	Kroky: {length}
+912	Odebrat krok {v}
+913	Připojit krok {v} ke kroku {i}
+914	Spojit s předchozím krokem
+915	Přidat krok
+916	Synchronizace
+917	Záloha a obnova
+918	Historie verzí
+919	Zdravotní trackery
+920	Online hledání potravin
+921	Odesílání z AI agenta
+922	Vzhled
+923	O aplikaci
+924	Podle systému
+925	Podle Windows
+926	Světlý
+927	Tmavý
+928	Zařízení
+929	Velký
+930	Větší
+931	Největší
+932	Standardní
+933	Tučnější
+934	Úložiště prohlížeče je nyní označeno jako trvalé.
+935	Prohlížeč úložiště neoznačil jako trvalé. Pravidelně stahujte soubor zálohy, abyste měli bezpečnou kopii.
+936	Z tohoto prohlížeče zatím nebyla stažena žádná záloha.
+937	Poslední stažená záloha: {when}
+938	Tiffin byl nainstalován nebo otevřen jako aplikace.
+939	Instalace byla zrušena.
+940	Instalaci nešlo v tomto prohlížeči spustit.
+941	E-mail uložen.
+942	E-mail odstraněn. Tiffin se zeptá znovu, až budete příště hledat online.
+943	Tento jazyk se nepodařilo načíst.
+944	Klíč pro obnovení zkopírován.
+945	Odhlášeno ze synchronizace. Vaše recepty a deník zůstávají v tomto zařízení.
+946	Váš synchronizační účet byl smazán a všechna zařízení jsou odhlášena. Vaše data zůstávají na každém zařízení.
+947	Zkopírováno. Vložte to do svého AI agenta.
+948	Nastavení
+949	Mějte všude na všech zařízeních totéž
+950	Recepty, fotky, plány jídel, nákupy, spíž, Moje potraviny a váš jídelní deník se synchronizují se všemi zařízeními přihlášenými jako {email}. Před odesláním se na tomto zařízení zašifrují klíčem, který mají jen vaše zařízení, takže je synchronizační služba nemůže přečíst.
+951	Synchronizuje se…
+952	Naposledy synchronizováno: {when}
+953	zatím ne
+954	Synchronizovat teď
+955	Zobrazit klíč pro obnovení
+956	Odhlašuje se…
+957	Odhlásit se
+958	Uložte si klíč pro obnovení
+959	Váš klíč pro obnovení
+960	Každé nové zařízení se na něj zeptá jednou, po kódu zaslaném e-mailem. Uložte si ho ve správci hesel nebo na papíře. Pokud ho ztratíte a ztratíte i všechna přihlášená zařízení, synchronizovanou kopii nelze otevřít a nikdo ji nemůže resetovat.
+961	Mám uloženo
+962	Skrýt
+963	{email} se už synchronizuje z jiného zařízení. Zadejte jeho klíč pro obnovení a odemkněte tu svá data. Na tom zařízení ho najdete v Nastavení › Synchronizace › Zobrazit klíč pro obnovení.
+964	Klíč pro obnovení
+965	XXXX-XXXX-XXXX-XXXX-XXXX-XXXX-XXXX-XXXX
+966	Odemyká se…
+967	Odemknout a synchronizovat
+968	Ztratili jste klíč pro obnovení i všechna přihlášená zařízení? Synchronizovanou kopii bez něj nelze otevřít, ale pořád ji můžete smazat.
+969	Smazat tento účet…
+970	Přihlaste se e-mailem a synchronizujte recepty, fotky, plány jídel, nákupy a jídelní deník mezi počítačem, telefonem a webem. Vše se před odesláním zašifruje na tomto zařízení klíčem, který mají jen vaše zařízení, takže to synchronizační služba nemůže přečíst. Žádné heslo není: Tiffin vám při každém přihlášení pošle e-mailem kód.
+971	E-mail
+972	Zadejte 6místný kód, který Tiffin poslal na {trim}. Platí 10 minut. Pokud ho nemáte ve schránce, podívejte se do složky nevyžádané pošty.
+973	Kód
+974	Přihlašuje se…
+975	Odesílá se…
+976	Přihlásit se
+977	Poslat kód e-mailem
+978	Použít jiný e-mail
+979	Smazat synchronizační účet
+980	Smaže vše, co tento účet uchovává v synchronizační službě, a odhlásí všechna zařízení. To, co je na jednotlivých zařízeních, tam zůstane.
+981	Maže se…
+982	Smazat účet…
+983	Nebo synchronizujte recepty přes sdílenou složku
+984	Vyberte složku, kterou vaše zařízení sdílejí (OneDrive, Dropbox, iCloud Drive nebo síťovou složku). Tiffin tam udržuje jeden synchronizační soubor a slučuje změny oběma směry: vyhrává nejnovější úprava každého receptu a oblíbené, hodnocení a kategorie putují se svým receptem. Smazané recepty zůstávají smazané. Před každou synchronizací se vytvoří snímek.
+985	Zůstává v tomto zařízení
+986	Váš jídelní deník, cvičení, tělesná měření a profil se do synchronizační složky nikdy neukládají, takže se tudy k vašim dalším zařízením nedostanou. Pokud je chcete synchronizovat také, přihlaste se výše: před odesláním z tohoto zařízení se zašifrují. Recepty, fotky, spíž, plán jídel a nastavení se přes složku synchronizují jako dřív.
+987	Synchronizační složka
+988	C:\Users\you\OneDrive\Tiffin
+989	Použít OneDrive
+990	Použít Dropbox
+991	Uložit a synchronizovat
+992	Zastavit synchronizaci
+993	Synchronizovat automaticky (při otevření aplikace a každých 5 minut)
+994	Název tohoto zařízení
+995	nikdy
+996	Zálohovat vše do jednoho souboru
+997	Recepty, fotky, oblíbené, kategorie, plán jídel, menu, nákupní seznamy, spíž, nastavení, jídelní deník, cvičení, tělesná měření a profil se stáhnou jako jediný soubor {file}, který můžete obnovit tady nebo v desktopové aplikaci Tiffin.
+998	Úložiště prohlížeče
+999	V tomto zařízení chráněno před automatickým čištěním prohlížeče.
+1000	Úložiště prohlížeče není označeno jako trvalé, takže data webu se mohou smazat, když dochází místo.
+1001	Vaše knihovna a deník jsou uloženy v soukromém úložišti prohlížeče v tomto zařízení.
+1002	Ptám se prohlížeče…
+1003	Požádat prohlížeč o uchování dat
+1004	Recepty, fotky, oblíbené, kategorie, plán jídel, menu, nákupní seznamy, spíž a nastavení se ukládají do jediného souboru ve složce {folder}. Zahrnut je i váš jídelní deník, cvičení, tělesná měření a profil. Do synchronizační složky se kopíruje jen knihovna receptů. Váš deník a tělesná data se tam nikdy neukládají.
+1005	Otevřít složku
+1006	Obnovit v tomto nebo v novém zařízení
+1007	Vyberte níže uloženou zálohu nebo zvolte soubor .recipebox ze svého zařízení. Vaše aktuální knihovna se nejprve uloží do historie verzí, takže obnovu lze vrátit.
+1008	Vyberte níže zálohu nebo zvolte soubor zálohy (například z USB disku). Vaše aktuální knihovna se nejprve uloží do historie verzí, takže obnovu lze vrátit.
+1009	Smazat zdravotní data
+1010	Odstraní z tohoto prohlížeče váš jídelní deník, cvičení, tělesná měření a profil spolu s jejich snímky a vyjme je ze záloh uložených v tomto prohlížeči (soubory, které jste už stáhli, to neovlivní). Recepty, fotky, Moje potraviny a nastavení zůstanou.
+1011	Odstraní z tohoto zařízení váš jídelní deník, cvičení, tělesná měření a profil spolu s jejich snímky a vyjme je z vašich záloh. Recepty, fotky, Moje potraviny a nastavení zůstanou.
+1012	Smazat všechna zdravotní data…
+1013	Vrátit se k dřívější verzi
+1014	Snímky se ukládají automaticky: po každých 10 minutách změn a před importy, sloučeními, obnovami a smazáními. Při návratu se nejprve uloží aktuální verze.
+1015	Snímky se ukládají automaticky: po každých 10 minutách změn a před importy, sloučeními, synchronizacemi, obnovami, aktualizacemi a smazáními. Při návratu se nejprve uloží aktuální verze.
+1016	Návrat mění jen recepty a nastavení. Jídelní deník nemění.
+1017	Snímek uložen
+1018	Vytvořit snímek teď
+1019	Teď
+1020	vaše knihovna, jak je
+1021	Recepty: {recipes}, oblíbené: {favorites}
+1022	Aktuální
+1023	Odesílat recepty do trackeru zdraví
+1024	Tiffin zapíše výživové hodnoty každého receptu na porci (a jeho seznam ingrediencí) jako soubor, který váš tracker umí importovat. V Cronometeru ho přidejte jako Custom Food nebo vložte seznam ingrediencí do jeho importéru receptů.
+1025	Služba
+1026	Ukládat soubory do
+1027	Odesílat automaticky při každém uložení receptu
+1028	Připravuje se…
+1029	Odeslat teď všechny recepty
+1030	Otevřít: {tracker_service}
+1031	Hledat další potraviny online
+1032	Tiffin nejprve prohledá potraviny uložené {where}. Hledat online a vyhledávání podle čárového kódu se ptají také Open Food Facts, které žádá aplikace o přidání kontaktního e-mailu. Tiffin ho posílá jen do Open Food Facts a jen když hledáte online. Pokud ho odstraníte, Tiffin se zeptá znovu, až budete příště hledat online.
+1033	Kontaktní e-mail
+1034	Uložit e-mail
+1035	Odstranit e-mail
+1036	Odesílat recepty z AI agenta
+1037	Požádejte svého AI agenta (Claude, ChatGPT, Gemini, Copilot nebo jiného) o recept a pak řekněte „ulož to do Tiffinu“. Agent ho vloží do složky, kterou tato aplikace sleduje, a během několika sekund se objeví k rychlé kontrole.
+1038	Nastavit schránku
+1039	Nastavit znovu
+1040	Nastavit schránku
+1041	Řekněte agentovi, jak se k ní dostat
+1042	Kopírovat pokyny pro agenta
+1043	Programátorští agenti pracující s vašimi soubory
+1044	(Claude Code, Codex, Gemini CLI, GitHub Copilot, Cursor a další): vložte je do chatu nebo do souboru s pokyny agenta (například CLAUDE.md nebo AGENTS.md), aby to vždy věděl. Soubor si agent zapíše sám.
+1045	Desktopové chatovací aplikace
+1046	(Claude, ChatGPT a další): zapněte přístup k souborům (například konektor Filesystem nebo server MCP), povolte složku schránky a pak vložte pokyny do projektu nebo chatu.
+1047	{who} se k vašemu počítači nedostane: požádejte o recept ve formátu JSON, zkopírujte odpověď a vložte ji na stránce Prohlížeč.
+1048	Chat na webu nebo v telefonu
+1049	Požádejte o recept
+1050	Například: „Najdi mi dobré chili na všední večer a ulož ho do Tiffinu.“ Nechte Tiffin otevřený: recept se otevře ke kontrole a duplicity se sloučí.
+1051	Co pokyny říkají
+1052	Vyberte, jak má Tiffin vypadat
+1053	Možnost Podle systému přepíná mezi světlým a tmavým vzhledem spolu se zařízením. Vaše volba se uchovává {where}.
+1054	Možnost Podle Windows přepíná mezi světlým a tmavým vzhledem, když to dělá Windows. Vaše volba se uchovává v tomto počítači.
+1055	Velikost textu
+1056	Tloušťka textu
+1057	Jazyk
+1058	Jen nabídky, tlačítka a zprávy: vaše recepty, potraviny a poznámky zůstávají tak, jak jste je napsali. Překlady jsou strojové a mohou obsahovat chyby.
+1059	Podle zařízení
+1060	Tiffin {version}
+1061	Vaše knihovna a jídelní deník jsou v soukromém úložišti tohoto prohlížeče ve vašem zařízení. Pokud se přihlásíte k synchronizaci, uchovává se v synchronizační službě Tiffinu šifrovaná kopie, kterou přečtou jen vaše zařízení. Snímky se ukládají automaticky a úplný soubor zálohy si můžete stáhnout kdykoli.
+1062	Přečíst zásady ochrany soukromí
+1063	Nainstalovat aplikaci
+1064	Nainstalujte Tiffin do tohoto zařízení pro přístup offline a vlastní okno aplikace.
+1065	Instaluje se…
+1066	Nainstalovat Tiffin
+1067	Desktopová aplikace
+1068	Dáváte přednost nativní aplikaci pro Windows se synchronizací složky, OCR etiket a schránkou, kam mohou AI agenti posílat recepty? Knihovnu můžete kdykoli přenést mezi desktopem a webem pomocí záložního souboru {file}.
+1069	Stáhnout pro Windows
+1070	Snímek se vytvoří vždy, když nová verze poprvé otevře vaši knihovnu, takže aktualizace zachová vaše recepty, oblíbené a kolekce. Odebráním aplikace z telefonu se smažou.
+1071	Vaše knihovna je mimo složku programu a snímek se vytvoří vždy, když ji nová verze poprvé otevře, takže aktualizace a přeinstalace nemohou odstranit vaše recepty, oblíbené ani kolekce.
+1072	Tiffin na webu
+1073	Používejte Tiffin v jakémkoli moderním prohlížeči na adrese {site} — stejná pravidla offline, soukromě uloženo v úložišti prohlížeče a kompatibilní s vašimi zálohami {file}.
+1074	Otevřít tiffin.fyi
+1075	Zásady ochrany soukromí
+1076	Aktualizace
+1077	Kontrola aktualizací…
+1078	Tiffin {version} je aktuální.
+1079	Zkontrolováno {checked}.
+1080	Aktualizace se nepodařilo zkontrolovat: {reason}.
+1081	Je dostupný Tiffin {version}.
+1082	Dokončete úpravy a nainstalujte.
+1083	Zálohuje se vaše knihovna a poté se nainstaluje Tiffin {version}. Po dokončení se Tiffin restartuje.
+1084	Aktualizaci se nepodařilo nainstalovat: {reason}.
+1085	Tiffin {version} je nainstalován.
+1086	Zkusit znovu
+1087	Co je nového
+1088	Nainstalovat a restartovat
+1089	Stáhnout ručně
+1090	Zkontrolovat aktualizace
+1091	Instalováno z Google Play? Play aktualizuje Tiffin za vás. U kopie nainstalované ze souboru otevřete nejnovější {apk} na stránce vydání: Android najde kopii, kterou už máte, aktualizuje ji a zachová vaše recepty.
+1092	Získat nejnovější verzi
+1093	Pokud Android hlásí, že nová kopie je v konfliktu s tou, kterou máte, byly podepsány různě a nemohou se navzájem aktualizovat. Odebráním staré kopie se smažou i její recepty a každá záloha vytvořená v telefonu, protože záloha v telefonu zůstává uvnitř aplikace. Udělejte to až ve chvíli, kdy se vaše recepty objeví na jiném zařízení (Nastavení › Synchronizace).
+1094	Zdroje dat
+1095	Data o potravinách, živinách a aktivitách v Tiffinu pocházejí z těchto zdrojů, uvedených tak, jak každý z nich vyžaduje.
+1096	Úklid
+1097	Najděte recepty uložené víc než jednou (stejná webová adresa nebo stejný název a ingredience) a sloučte každý do jeho starší kopie. Nic se neztratí: chybějící údaje se doplní z kopie a nejdřív se do historie verzí uloží snímek.
+1098	Slučuje se…
+1099	Najít a sloučit duplicity
+1100	Autotesty
+1101	Kontroly spouštěné před každým vydáním: časovače, režim krok za krokem, odkazy na videa, každé importní pravidlo webů, čtečka ingrediencí a bezpečnost dat. Používají ukázkové recepty, takže se vaše knihovna nedotkne.
+1102	Neprošlo kontrol: {bad} z {total}
+1103	Všech {total} kontrol prošlo
+1104	Spouští se…
+1105	Spustit autotesty
+1106	Výsledky autotestů
+1107	Prošlo
+1108	Neprošlo
+1109	Recepty: {recipes}
+1110	, oblíbené: {favorites}
+1111	včetně deníku
+1112	Vrátit
+1113	Obnovit
+1114	verze z {when}
+1115	záloha z {when}
+1116	Zatím žádné snímky.
+1117	Zatím nebyly nalezeny žádné zálohy.
+1118	Vrátit knihovnu?
+1119	Obnovit knihovnu?
+1120	Obnovit: {label}. Co se má vrátit?
+1121	Co obnovit
+1122	Jen recepty a knihovna
+1123	Recepty, fotky, plán jídel, spíž a nastavení. Váš jídelní deník, cvičení a tělesná data {where} se nedotknou.
+1124	Vše, včetně jídelního deníku
+1125	Nahradí také váš deník, cvičení, tělesná měření a profil těmi z této zálohy. Váš aktuální deník se nejprve uchová, takže se můžete vrátit.
+1126	Vaše aktuální knihovna se nejprve uloží do historie verzí, takže se můžete vrátit.
+1127	Nahradit vaši knihovnu: {label}?
+1128	Tato záloha vznikla dřív, než existoval jídelní deník, takže váš deník zůstane, jak je.
+1129	Ponechat aktuální knihovnu
+1130	Obnovit vše
+1131	Obnovit recepty
+1132	Smazat všechna zdravotní data?
+1133	Váš jídelní deník, cvičení, tělesná měření a profil se z tohoto prohlížeče smažou spolu s jejich snímky a vyjmou se ze záloh uložených v tomto prohlížeči (soubory, které jste už stáhli, to neovlivní).
+1134	Váš jídelní deník, cvičení, tělesná měření a profil se z tohoto zařízení smažou spolu s jejich snímky a vyjmou se ze všech záloh ve složce {folder}.
+1135	Jste přihlášeni k synchronizaci, takže se smažou také z vašeho synchronizačního účtu a z každého dalšího zařízení při příští synchronizaci.
+1136	Tuto akci nelze vrátit. Recepty, fotky, Moje potraviny a nastavení zůstávají v knihovně i v zálohách.
+1137	Smazat zdravotní data
+1138	Smazat synchronizační účet?
+1139	Vše, co {email} uchovává v synchronizační službě, se smaže a všechna zařízení se odhlásí.
+1140	Recepty, fotky a váš deník zůstávají na každém zařízení. Opětovným přihlášením vznikne nový synchronizační účet s novým klíčem pro obnovení.
+1141	Smazat účet
+1142	Přesunuto: {name} na pozici {v} z {length}.
+1143	Tiffin se otevře tady
+1144	Nastavit jako úvodní stránku
+1145	Posunout nahoru
+1146	Posunout dolů
+1147	Obnovit pořadí
+1148	Nová podkategorie v: {top}…
+1149	Nová kategorie…
+1150	Smazat…
+1151	Hlavní
+1152	Čeká na kontrolu: {waiting}
+1153	Další akce: {name}
+1154	Knihovna
+1155	Připnuté
+1156	Nová kategorie
+1157	Najít kategorii
+1158	Roztřiďte své recepty do kategorií, například Večeře nebo Pečení.
+1159	Nová kategorie
+1160	Žádná kategorie neobsahuje „{trim}“.
+1161	Skrýt podkategorie: {name}
+1162	Zobrazit podkategorie: {name}
+1163	Přepnout na režim: {nextLook}
+1164	Přejmenovat kategorii
+1165	Nová podkategorie v: {parent}
+1166	Dorty
+1167	Dezerty
+1168	Název kategorie
+1169	Smazat „{name}“?
+1170	Smaže se i její {n} podkategorie.|Smažou se i její {n} podkategorie.|Smaže se i jejích {n} podkategorie.|Smaže se i jejích {n} podkategorií.
+1171	Recept v ní zůstane ve vaší knihovně, jen bez této kategorie.|{n} recepty v ní zůstanou ve vaší knihovně, jen bez této kategorie.|{n} receptu v ní zůstane ve vaší knihovně, jen bez této kategorie.|{n} receptů v ní zůstane ve vaší knihovně, jen bez této kategorie.
+1172	Neobsahuje žádné recepty.
+1173	Smazat kategorii
+1174	{date}, {kcal}, {macros}, cíl {target}
+1175	Z makroživin
+1176	Cíl
+1177	Sloupce kalorií. Šipky vlevo a vpravo přecházejí mezi zaznamenanými dny.
+1178	Cíl {target_text}
+1179	{n} hvězdička|{n} hvězdičky|{n} hvězdičky|{n} hvězdiček
+1180	{rating} z 5 hvězdiček
+1181	Návrhy
+1182	K synchronizační službě se nepodařilo připojit. Zkontrolujte připojení k internetu a zkuste to znovu.
+1183	Cíle uloženy. Platí od dneška.
+1184	Cíle se nepodařilo uložit: {reason}. Nic se nezměnilo, zkuste to znovu.
+1185	Cíl se nepodařilo aktualizovat: {reason}. Nic se nezměnilo, zkuste to znovu.
+1186	Pondělí
+1187	Úterý
+1188	Středa
+1189	Čtvrtek
+1190	Pátek
+1191	Sobota
+1192	Neděle
+1193	Muž
+1194	Žena
+1195	Zhubnout
+1196	Udržet
+1197	Přibrat
+1198	Cíle se nepodařilo otevřít: {loadError}. Stiskněte Zkusit znovu, nebo restartujte Tiffin, pokud se to opakuje.
+1199	Řekněte Tiffinu o sobě, aby mohl spočítat denní kalorický cíl. Vyplňte níže sekci O vás, nebo zvolte Moje vlastní číslo.
+1200	O vás
+1201	Pohlaví
+1202	Datum narození
+1203	Výška
+1204	Výška v centimetrech
+1205	cm
+1206	Výška, stopy
+1207	ft
+1208	Výška, palce
+1209	in
+1210	Jednotka výšky
+1211	ft/in
+1212	Uloženo jako dnešní vážení. Cíl bude sledovat vaši trendovou váhu, jakmile bude dost vážení.
+1213	Úroveň aktivity
+1214	Toto je váš běžný den bez cvičení. Cvičení zaznamenávejte v Deníku; přičtou se navíc.
+1215	Cíl
+1216	Tempo za týden
+1217	Vlastní
+1218	Vlastní tempo za týden
+1219	Jednotka tempa
+1220	Cílová váha (volitelné)
+1221	Jednotka cílové váhy
+1222	Používá se pro předpověď na stránce Tělo. Pokud žádnou nemáte, nechte prázdné.
+1223	Kalorický cíl
+1224	Kalorický cíl
+1225	Moje vlastní číslo
+1226	Vypočtený
+1227	Váš vlastní počet kalorií za den
+1228	kcal za den
+1229	pro srovnání
+1230	Požadovali jste: {original}. Tiffin používá: {adjusted}.
+1231	Vyplňte sekci O vás a uvidíte svůj cíl.
+1232	Přičítat cvičení
+1233	Kalorie z cvičení jsou odhady a často vycházejí vysoko. Snižte tuto hodnotu, pokud je obvykle zase snědíte.
+1234	Dřívější cíle
+1235	Makroživiny
+1236	Plán podle dnů v týdnu
+1237	Vytvořte šablonu pro dny, které potřebují jiný cíl, například tréninkové a odpočinkové dny, a pak vyberte jednu pro každý den v týdnu. Šablona přidává nebo ubírá kalorie od základního cíle.
+1238	Upravit: {name}
+1239	Zatím žádné plány podle dnů v týdnu.
+1240	Nová šablona
+1241	Šablona pro: {day}
+1242	Výchozí plán
+1243	Máte neuložené změny.
+1244	Uložit cíle
+1245	Upravit šablonu
+1246	Kalorie ve srovnání se základním cílem
+1247	Smazat šablonu
+1248	Uložit šablonu
+1249	Smazat: {was}?
+1250	Dny, které ji používají, se vrátí k výchozímu plánu. Dřívější dny si ji ponechají.
+1251	Ponechat šablonu
+1252	Hotovo ({n}) · Tiffin
+1253	Hotovo · {label} · Tiffin
+1254	Hotovo · Tiffin
+1255	{left} · Tiffin
+1256	Časovače
+1257	Zavřít časovač: {label}
+1258	Pozastavit časovač: {label}
+1259	Obnovit časovač: {label}
+1260	Odebrat časovač: {label}
+1261	Tiffin {version} je připraven.
+1262	Co je nového v Tiffinu {version}
+1263	Pro tuto verzi nebyly zveřejněny žádné poznámky k vydání.
+1264	úpravy jsou stále otevřené, takže se nic nezměnilo
+1265	prohlížeč se nepodařilo otevřít, takže přejděte sami na github.com/iamaharsh/Tiffin/releases/latest
+1266	Snídaně
+1267	Oběd
+1268	Večeře
+1269	Svačina
+1270	Ovoce a zelenina
+1271	Maso
+1272	Mořské plody
+1273	Mléčné výrobky
+1274	Pečivo a cereálie
+1275	Pekárna
+1276	Zboží na pečení
+1277	Koření a ochucovadla
+1278	Oleje a dresinky
+1279	Omáčky a přísady
+1280	Konzervy a sklenice
+1281	Těstoviny, rýže a luštěniny
+1282	Mražené potraviny
+1283	Nápoje
+1284	Pivo, víno a lihoviny
+1285	Lahůdky
+1286	Mezinárodní kuchyně
+1287	Dům a zahrada
+1288	kcal za hodinu
+1289	Stránka je větší než 10 MB, proto se neimportovala.
+1290	Obrázek je větší než 15 MB, proto se nestáhl.
+1291	Tento čárový kód není v Open Food Facts. Zkuste fotku etikety.
+1292	Web odpovídal příliš dlouho, a proto Tiffin čekání ukončil.
+1293	K pomocnému serveru Tiffinu se nepodařilo připojit.
+1294	Online import receptů potřebuje pomocný server Tiffinu. Místo toho vložte text receptu.
+1295	Adresu {url} se nepodařilo přečíst: {msg}
+1296	K Open Food Facts se nepodařilo připojit: HTTP {status}
+1297	K Open Food Facts se nepodařilo připojit: odpověď je příliš velká.
+1298	K Open Food Facts se nepodařilo připojit: vypršel časový limit.
+1299	K Open Food Facts se nepodařilo připojit.
+1300	Čtení stránky produktu potřebuje pomocný server Tiffinu. Zkuste číslo čárového kódu, nebo zadejte čísla z etikety.
+1301	Tiffin na webu potřebuje izolaci mezi původy (COOP/COEP), aby úložiště prohlížeče ukládalo atomicky.
+1302	Pracovní proces úložiště prohlížeče se neočekávaně zastavil.
+1303	2T
+1304	1M
+1305	3M
+1306	6M
+1307	1R
+1308	Dětské zboží
+1309	Zdraví a krása
+1310	Zboží pro zvířata
+1311	Čisticí prostředky
+1312	Překročeno
+1313	Převážně vsedě
+1314	Většinu dne u stolu, ve škole nebo doma
+1315	Lehký pohyb
+1316	Část dne na nohou
+1317	Na nohou
+1318	Většinu dne na nohou
+1319	Fyzická práce
+1320	Těžká fyzická práce většinu dne
+1321	Vyvážené
+1322	Hodně bílkovin
+1323	Málo sacharidů
+1324	Keto
+1325	Čisté sacharidy
+1326	Neuvedeno
+1327	Klidový výdej
+1328	Zaznamenané cvičení
+1329	Průměrný den
+1330	Tělesný tuk
+1331	Pas
+1332	Boky
+1333	Hrudník
+1334	Krk
+1335	Paže
+1336	Stehna

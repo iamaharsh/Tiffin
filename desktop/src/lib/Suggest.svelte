@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { tx } from './i18n.svelte';
   import * as api from './api';
 
   // One or two completions under a box where a food or an item is typed ("2 cups mi" -> "2 cups milk"). The box stays a
@@ -98,7 +99,7 @@
 </script>
 
 {#if open && items.length}
-  <ul class="suggest" role="listbox" {id} aria-label="Suggestions">
+  <ul class="suggest" role="listbox" {id} aria-label={tx('Suggestions')}>
     {#each items as s, i (s)}
       <!-- the box keeps focus (pointerdown, not click), so the list is still there when the press lands -->
       <li role="option" id="{id}-{i}" aria-selected={i === active} class:active={i === active} onpointerdown={(e) => { e.preventDefault(); pick(i); }}>{s}</li>

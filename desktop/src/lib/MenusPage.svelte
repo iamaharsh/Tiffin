@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { tx, txn } from './i18n.svelte';
   import { untrack } from 'svelte';
   import { slide, fade } from 'svelte/transition';
   import Icon from './Icon.svelte';
@@ -71,7 +72,7 @@
   async function del(id: number) {
     try {
       const gone = await api.deleteMenu(id);
-      onnote('Deleted the menu', { label: 'Undo', run: () => api.restoreMenu(gone).then(load, (e) => onerror(String(e))) });
+      onnote(tx('Deleted the menu'), { label: tx('Undo'), run: () => api.restoreMenu(gone).then(load, (e) => onerror(String(e))) });
     } catch (e) {
       onerror(String(e));
     }
@@ -82,14 +83,14 @@
   async function copyOut(t: { plain: string; html: string }, what: string) {
     try {
       await copyRich(t.plain, t.html);
-      onnote(`Copied ${what}`);
+      onnote(tx('Copied {what}', { what }));
     } catch (e) {
-      onerror(`Couldn't copy: ${String(e)}`);
+      onerror(tx('Couldn\'t copy: {String}', { String: String(e) }));
     }
   }
   function listMenu(e: MouseEvent, x: MenuOut) {
     e.preventDefault();
-    menu = { x: e.clientX, y: e.clientY, items: [{ label: 'Copy Menu', icon: 'copy', run: () => copyOut(menuText(x), x.name) }, 'sep', { label: 'Delete Menu', icon: 'trash', danger: true, run: () => del(x.id) }] };
+    menu = { x: e.clientX, y: e.clientY, items: [{ label: tx('Copy Menu'), icon: 'copy', run: () => copyOut(menuText(x), x.name) }, 'sep', { label: tx('Delete Menu'), icon: 'trash', danger: true, run: () => del(x.id) }] };
   }
 
   // ---- adding a recipe to a day ----
@@ -132,10 +133,10 @@
 <svelte:window ondragend={() => (dropDay = null)} />
 
 <div class="menus">
-  <aside class="lists" aria-label="Menus">
+  <aside class="lists" aria-label={tx('Menus')}>
     <div class="lhead">
-      <h2>Menus</h2>
-      <button class="icon" aria-label="New menu" title="New menu" onclick={create}><Icon name="plus" size={17} /></button>
+      <h2>{tx('Menus')}</h2>
+      <button class="icon" aria-label={tx('New menu')} title={tx('New menu')} onclick={create}><Icon name="plus" size={17} /></button>
     </div>
     <ul>
       {#each all as x (x.id)}
@@ -154,31 +155,31 @@
     {#if !m}
       <div class="empty">
         <span class="etile"><Icon name="menu" size={30} /></span>
-        <h2>No menus yet</h2>
-        <p>A menu is a set of meals over a few days, like a favourite week of dinners, that you can put on the meal plan any time.</p>
-        <button class="primary" onclick={create}><Icon name="plus" size={16} /> New Menu</button>
+        <h2>{tx('No menus yet')}</h2>
+        <p>{tx('A menu is a set of meals over a few days, like a favourite week of dinners, that you can put on the meal plan any time.')}</p>
+        <button class="primary" onclick={create}><Icon name="plus" size={16} /> {tx('New Menu')}</button>
       </div>
     {:else}
       <header class="top">
         <input
           class="mtitle"
           bind:value={name}
-          aria-label="Menu name"
+          aria-label={tx('Menu name')}
           onblur={() => { if (name.trim() !== m.name) save(); }}
           onkeydown={(e) => { if (e.key === 'Enter') e.currentTarget.blur(); }}
           autocomplete="off"
         />
-        <div class="days" aria-label="Days">
-          <button aria-label="Fewer days" disabled={m.days <= 1} onclick={() => save(undefined, m.days - 1)}>−</button>
-          <span class="num">{m.days} day{m.days === 1 ? '' : 's'}</span>
-          <button aria-label="More days" disabled={m.days >= 28} onclick={() => save(undefined, m.days + 1)}>+</button>
+        <div class="days" aria-label={tx('Days')}>
+          <button aria-label={tx('Fewer days')} disabled={m.days <= 1} onclick={() => save(undefined, m.days - 1)}>−</button>
+          <span class="num">{txn('{n} day', '{n} days', m.days)}</span>
+          <button aria-label={tx('More days')} disabled={m.days >= 28} onclick={() => save(undefined, m.days + 1)}>+</button>
         </div>
-        <button class="primary" onclick={() => (applying = true)} disabled={!m.entries.some((e) => e.day <= m.days)}><Icon name="calendar" size={16} /> Add to Meal Plan…</button>
-        <button class="icon" aria-label="More menu actions" aria-haspopup="menu" onclick={(e) => { const r = e.currentTarget.getBoundingClientRect(); menu = { x: r.right - 200, y: r.bottom + 6, items: [{ label: 'Copy Menu', icon: 'copy', run: () => copyOut(menuText(m), m.name) }, 'sep', { label: 'Delete Menu', icon: 'trash', danger: true, run: () => del(m.id) }] }; }}><Icon name="more" size={18} /></button>
+        <button class="primary" onclick={() => (applying = true)} disabled={!m.entries.some((e) => e.day <= m.days)}><Icon name="calendar" size={16} /> {tx('Add to Meal Plan…')}</button>
+        <button class="icon" aria-label={tx('More menu actions')} aria-haspopup="menu" onclick={(e) => { const r = e.currentTarget.getBoundingClientRect(); menu = { x: r.right - 200, y: r.bottom + 6, items: [{ label: tx('Copy Menu'), icon: 'copy', run: () => copyOut(menuText(m), m.name) }, 'sep', { label: tx('Delete Menu'), icon: 'trash', danger: true, run: () => del(m.id) }] }; }}><Icon name="more" size={18} /></button>
       </header>
 
       {#if hidden}
-        <p class="warn" transition:slide={{ duration: 160 }}><Icon name="warn" size={15} /> {hidden} recipe{hidden === 1 ? '' : 's'} on days after Day {m.days} {hidden === 1 ? 'is' : 'are'} hidden and won’t be added. Add days to see {hidden === 1 ? 'it' : 'them'}.</p>
+        <p class="warn" transition:slide={{ duration: 160 }}><Icon name="warn" size={15} /> {txn('{hidden} recipe on days after Day {days} is hidden and won’t be added. Add days to see it.', '{hidden} recipes on days after Day {days} are hidden and won’t be added. Add days to see them.', hidden, { hidden, days: m.days })}</p>
       {/if}
 
       <div class="grid">
@@ -187,26 +188,26 @@
           <section
             class="day"
             class:drop={dropDay === d}
-            aria-label="Day {d}"
+            aria-label={tx('Day {d}', { d })}
             ondragover={(e) => over(e, d)}
             ondragleave={(e) => { if (!(e.currentTarget as HTMLElement).contains(e.relatedTarget as Node)) dropDay = null; }}
             ondrop={(e) => drop(e, d)}
             in:fade={{ duration: 160 }}
           >
-            <h3 class="caps">Day {d}</h3>
+            <h3 class="caps">{tx('Day {d}', { d })}</h3>
             {#each list as { e, i } (i)}
               <div class="entry label-scope" style:--l={api.labelVar(e.label)} draggable="true" ondragstart={(ev) => dragEntry(ev, i)} role="listitem">
-                <span class="k caps">{e.kind}</span>
+                <span class="k caps">{tx(e.kind)}</span>
                 <div class="erow">
-                  <button class="recipe" onclick={() => e.recipe_id != null && onopen(e.recipe_id)} title="Open {e.name}">
+                  <button class="recipe" onclick={() => e.recipe_id != null && onopen(e.recipe_id)} title={tx('Open {name}', { name: e.name })}>
                     <span class="thumb"><Photo photo={e.photo} seed={e.seed} /></span>
                     <span class="ename">{e.name}</span>
                   </button>
-                  <button class="x" aria-label="Remove {e.name} from Day {d}" onclick={() => removeEntry(i)}><Icon name="close" size={13} /></button>
+                  <button class="x" aria-label={tx('Remove {name} from Day {d}', { name: e.name, d })} onclick={() => removeEntry(i)}><Icon name="close" size={13} /></button>
                 </div>
               </div>
             {/each}
-            <button class="add" onclick={() => openAdd(d)}><Icon name="plus" size={14} /> Add Recipe</button>
+            <button class="add" onclick={() => openAdd(d)}><Icon name="plus" size={14} /> {tx('Add Recipe')}</button>
           </section>
         {/each}
       </div>
@@ -222,12 +223,12 @@
 
 {#if adding}
   {@const a = adding}
-  <Dialog title="Add to Day {a.day}" onclose={() => (adding = null)} wide>
-    <div class="kinds" role="radiogroup" aria-label="Meal">
-      {#each kinds as k}<label class="check"><input type="radio" name="addkind" value={k} bind:group={a.kind} /> {k}</label>{/each}
+  <Dialog title={tx('Add to Day {day}', { day: a.day })} onclose={() => (adding = null)} wide>
+    <div class="kinds" role="radiogroup" aria-label={tx('Meal')}>
+      {#each kinds as k}<label class="check"><input type="radio" name="addkind" value={k} bind:group={a.kind} /> {tx(k)}</label>{/each}
     </div>
     <!-- svelte-ignore a11y_autofocus -->
-    <input bind:value={a.q} placeholder="Search recipes" aria-label="Search recipes" autofocus spellcheck="false" onkeydown={(e) => { if (e.key === 'Enter' && a.found[0]) pickRecipe(a.found[0]); }} />
+    <input bind:value={a.q} placeholder={tx('Search recipes')} aria-label={tx('Search recipes')} autofocus spellcheck="false" onkeydown={(e) => { if (e.key === 'Enter' && a.found[0]) pickRecipe(a.found[0]); }} />
     <ul class="found">
       {#each a.found.slice(0, 60) as c (c.id)}
         <li>
@@ -238,10 +239,10 @@
           </button>
         </li>
       {:else}
-        <li class="none">No recipes match</li>
+        <li class="none">{tx('No recipes match')}</li>
       {/each}
     </ul>
-    {#snippet actions()}<button class="btn" onclick={() => (adding = null)}>Cancel</button>{/snippet}
+    {#snippet actions()}<button class="btn" onclick={() => (adding = null)}>{tx('Cancel')}</button>{/snippet}
   </Dialog>
 {/if}
 
@@ -252,11 +253,11 @@
     display: flex;
     min-height: 100%;
   }
-  .lists { position: sticky; top: 0; align-self: flex-start; width: 220px; flex: none; height: 100dvh; padding: 18px 10px; border-right: 1px solid var(--rule); overflow-y: auto; }
-  .lhead { display: flex; align-items: center; justify-content: space-between; padding: 0 6px 0 10px; margin-bottom: 8px; }
+  .lists { position: sticky; top: 0; align-self: flex-start; width: 220px; flex: none; height: 100dvh; padding: 18px 10px; border-inline-end: 1px solid var(--rule); overflow-y: auto; }
+  .lhead { display: flex; align-items: center; justify-content: space-between; padding-block: 0 0; padding-inline: 10px 6px; margin-bottom: 8px; }
   .lhead h2 { margin: 0; font: var(--w-bold) 0.9375rem var(--font-display); color: var(--ink-2); }
   ul { list-style: none; margin: 0; padding: 0; }
-  .lrow { display: flex; align-items: center; gap: 9px; width: 100%; min-height: 34px; padding: 0 10px; border-radius: 9px; text-align: left; transition: background-color 120ms ease-out; }
+  .lrow { display: flex; align-items: center; gap: 9px; width: 100%; min-height: 34px; padding: 0 10px; border-radius: 9px; text-align: start; transition: background-color 120ms ease-out; }
   .lrow:hover { background: var(--sidebar-hover); }
   .lrow.sel { background: var(--menus-deep); color: #fff; }
   .ldot { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 6px; color: #fff; background: var(--tile-menus); flex: none; }
@@ -275,9 +276,9 @@
     field-sizing: content; /* as wide as the name, up to the space there is */
     min-width: 160px;
     max-width: 100%;
-    margin-right: auto;
+    margin-inline-end: auto;
     padding: 4px 8px;
-    margin-left: -8px;
+    margin-inline-start: -8px;
     border: 0;
     border-radius: 8px;
     background: none;
@@ -308,14 +309,14 @@
   .day.drop { background: color-mix(in srgb, var(--tile-menus) 12%, var(--page)); box-shadow: inset 0 0 0 2px var(--tile-menus); }
   h3 { margin: 0 0 4px; padding-bottom: 6px; font-size: 1.25rem; color: var(--menus-ink); border-bottom: 2px solid color-mix(in srgb, var(--tile-menus) 45%, transparent); }
   .entry { display: flex; flex-direction: column; gap: 3px; }
-  .k { font-size: 0.71875rem; color: var(--ink-3); padding-left: 2px; }
+  .k { font-size: 0.71875rem; color: var(--ink-3); padding-inline-start: 2px; }
   .erow { display: flex; align-items: center; gap: 4px; border-radius: 10px; background: color-mix(in srgb, var(--l) 10%, var(--card)); box-shadow: var(--shadow-card); transition: background-color 120ms ease-out, box-shadow 160ms ease-out; }
   .erow:hover { background: color-mix(in srgb, var(--l) 18%, var(--card)); box-shadow: var(--shadow-lift); }
   .entry:active { cursor: grabbing; }
-  .recipe { flex: 1; min-width: 0; display: flex; align-items: center; gap: 9px; padding: 5px; text-align: left; }
+  .recipe { flex: 1; min-width: 0; display: flex; align-items: center; gap: 9px; padding: 5px; text-align: start; }
   .thumb { width: 34px; height: 34px; border-radius: 8px; overflow: hidden; flex: none; }
   .ename { flex: 1; min-width: 0; font-size: 0.84375rem; line-height: 1.3; overflow-wrap: anywhere; }
-  .x { display: grid; place-items: center; width: 26px; height: 26px; margin-right: 4px; border-radius: 7px; color: var(--ink-3); opacity: 0; transition: opacity 120ms ease-out; }
+  .x { display: grid; place-items: center; width: 26px; height: 26px; margin-inline-end: 4px; border-radius: 7px; color: var(--ink-3); opacity: 0; transition: opacity 120ms ease-out; }
   .erow:hover .x, .x:focus-visible { opacity: 1; }
   .x:hover { background: var(--rule); color: var(--ink); }
   .add { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 34px; border-radius: 10px; font-size: 0.8125rem; color: var(--ink-2); border: 1.5px dashed var(--rule-strong); transition: background-color 120ms ease-out, color 120ms ease-out; }
@@ -328,7 +329,7 @@
 
   .kinds { display: flex; gap: 18px; flex-wrap: wrap; }
   .found { max-height: 340px; overflow-y: auto; margin: 0 -6px; padding: 0 2px; }
-  .frow { display: flex; align-items: center; gap: 10px; width: 100%; padding: 5px 6px; border-radius: 9px; text-align: left; color: var(--ink); }
+  .frow { display: flex; align-items: center; gap: 10px; width: 100%; padding: 5px 6px; border-radius: 9px; text-align: start; color: var(--ink); }
   .frow:hover, .frow:focus-visible { background: var(--well); }
   .fthumb { width: 32px; height: 32px; border-radius: 8px; overflow: hidden; flex: none; }
   .fname { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -342,7 +343,7 @@
   /* phone: the lists sit above the page instead of beside it */
   @media (max-width: 720px) {
     .menus { flex-direction: column; }
-    .lists { position: static; width: auto; height: auto; max-height: 34dvh; border-right: 0; border-bottom: 1px solid var(--rule); }
+    .lists { position: static; width: auto; height: auto; max-height: 34dvh; border-inline-end: 0; border-bottom: 1px solid var(--rule); }
     .main { padding: 0 max(14px, env(safe-area-inset-right)) 32px max(14px, env(safe-area-inset-left)); }
   }
 </style>

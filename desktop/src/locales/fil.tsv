@@ -1,0 +1,1336 @@
+1	Lahat ng Recipe
+2	Pinakabago
+3	Mataas ang Rating
+4	Mga Paborito
+5	Walang Kategorya
+6	Basurahan
+7	Pangalan
+8	Rating
+9	Bago
+10	Luma
+11	Inilipat sa Basurahan ang “{name}”
+12	I-undo
+13	Ibalik
+14	Permanenteng na-delete ang {n} recipe|Permanenteng na-delete ang {n} na recipe
+15	Nakopya ang recipe
+16	Hindi makopya ang recipe: {String}
+17	Ibalik
+18	Naibalik ang “{name}”
+19	Permanenteng I-delete…
+20	Buksan
+21	I-edit
+22	Kopyahin ang Recipe
+23	I-duplicate
+24	Gumawa ng kopya ng “{name}”
+25	Idagdag sa Grocery List…
+26	Idagdag sa Meal Plan…
+27	Alisin sa Mga Paborito
+28	Idagdag sa Mga Paborito
+29	I-unpin
+30	I-pin sa Sidebar
+31	Ilipat sa Basurahan
+32	{msg}. {v} pa ang susuriin.
+33	Dumating sa inbox ang “{name}”
+34	Isang recipe
+35	Suriin
+36	Hindi gumana ang sync: {e}
+37	I-save o kanselahin muna ang recipe na ine-edit mo.
+38	Naidagdag ang recipe
+39	Na-save ang mga pagbabago
+40	Pindutin ulit ang back para umalis sa Tiffin
+41	Magbubukas ang Tiffin sa {v}.
+42	Na-delete ang kategorya. Nasa library mo pa rin ang mga recipe nito.
+43	Na-discard
+44	{n} recipe|{n} na recipe
+45	Layout
+46	Grid
+47	Listahan
+48	Ayusin ayon sa
+49	Nakaayos ayon sa {name}
+50	lahat ng {length} recipe sa Basurahan
+51	Alisan ng Laman ang Basurahan
+52	Bagong recipe (Ctrl+N)
+53	Bagong recipe
+54	Maghanap
+55	Maghanap ng recipe
+56	I-clear ang paghahanap
+57	Walang tumugma sa “{search}”
+58	Walang laman ang Basurahan
+59	Wala pang recipe rito
+60	Hinahanap sa mga pangalan, sangkap, paraan ng pagluto, tala at pinagmulan.
+61	Lumalabas dito ang mga recipe na inilagay mo sa shelf na ito.
+62	Isara ang menu
+63	Permanenteng I-delete?
+64	Permanenteng i-delete ang {what}?
+65	Kung magbago ang isip mo, puwede pa ring bumalik gamit ang Version History sa Mga Setting.
+66	Aalisin ang mga ito sa bawat naka-sync na device. Kung magbago ang isip mo, puwede pa ring bumalik gamit ang Version History sa Mga Setting.
+67	Kanselahin
+68	Permanenteng I-delete
+69	Binago ang file ng library mo sa labas ng Tiffin
+70	Binago o sinira ng ibang program ang file ng library, kaya hindi ito mabasa. Itinago ito bilang {nameOf} sa {folderOf}, at ang bukas mong library ang na-save kapalit nito. Walang nawala sa nakikita rito.
+71	OK
+72	Nabawi mula sa backup na kopya
+73	Nasira ang pangunahing file ng library. Itinago ito bilang {nameOf} sa {folderOf}, at binuksan ang library mo mula sa backup na kopya. Maaaring wala ang pinakahuling mga pagbabago.
+74	Nawawala ang file ng library, kaya ibinalik ng Tiffin ang backup na kopya nito. Maaaring wala ang pinakahuling mga pagbabago.
+75	Hindi mabasa ang file ng library mo
+76	Itinago ang sirang file ng library mo bilang {nameOf} sa {folderOf}. Walang ise-save hangga’t hindi ka pumipili kung paano magpapatuloy.
+77	Hindi pa nakagawa ang Tiffin ng safety copy ng {file}, kaya iniwan ang file kung ano ito. Sinusubukan muna ng bawat opsyon sa ibaba na kumopya ulit. Walang ise-save hangga’t hindi ka pumipili kung paano magpapatuloy.
+78	Ibalik ang Pinakabagong Na-save na Bersyon ({when})
+79	Ibalik ang Pinakabagong Backup ({when})
+80	Pumili ng Backup File…
+81	Magsimula ng Walang Lamang Library
+82	Ibinabalik ang library mo…
+83	Isara
+84	Net ang calories: ang sinusunog ng aktibidad nang higit sa pahinga, para hindi dalawang beses mabilang ang araw-araw mong nasusunog.
+85	Naidagdag ang {name}
+86	Hindi ma-save ang pagbabago: {reason}. Hindi nagbago ang diary mo, kaya subukan ulit.
+87	I-edit ang {text}
+88	Hindi mahanap ang listahan ng aktibidad: {searchFailure}. Pindutin ang Maghanap Ulit, o i-restart ang Tiffin kung patuloy itong mangyari.
+89	Maghanap Ulit
+90	Walang tumugmang aktibidad. Subukan ang mas maikling salita, o magdagdag ng sarili mo gamit ang Bagong Aktibidad…
+91	Kamakailan
+92	Mga Aktibidad Ko
+93	Mga Karaniwang Aktibidad
+94	Wala pang nakalistang aktibidad. Mag-type para maghanap, o magdagdag ng sarili mo gamit ang Bagong Aktibidad…
+95	Magdagdag ng Ehersisyo
+96	Maghanap ng aktibidad
+97	Mga detalye ng aktibidad
+98	Bumalik sa mga Resulta
+99	Sarili mong aktibidad
+100	Mula sa 2024 Adult Compendium
+101	Tagal
+102	minuto
+103	kcal
+104	Nasunog na calories (opsyonal)
+105	Iwanang blangko para gamitin ang tantiya.
+106	Pumili ng aktibidad para makita ang calories.
+107	Bagong Aktibidad…
+108	Naidagdag ang {name} sa {label}
+109	Magdagdag ng Pagkain sa {label}
+110	Mabilis na Pagdagdag…
+111	Idagdag sa {label}
+112	Na-save ang {name}. Piliin ito sa ibaba para idagdag sa {label}.
+113	Home
+114	Mga Ulat
+115	Diary
+116	Mga Target
+117	Katawan
+118	Recipe
+119	Grocery
+120	Pantry
+121	Pagkain
+122	Meal Plan
+123	Browser
+124	Ngayon
+125	Bukas
+126	Susunod na Linggo
+127	Susunod na Lunes
+128	Nagdagdag ng {n} meal mula sa “{menu}”, simula {day}|Nagdagdag ng {n} na meal mula sa “{menu}”, simula {day}
+129	Idagdag ang Menu sa Meal Plan
+130	Menu
+131	Ang Araw 1 ay
+132	Magsimula
+133	{meals} sa loob ng {days}:
+134	{n} meal|{n} na meal
+135	{n} araw|{n} na araw
+136	Idagdag sa Meal Plan
+137	Hindi permanente ang storage ng browser — mag-download ng backup para may ligtas na kopya.
+138	Nasa browser na ito lang ang data mo — mag-download ng backup para sigurado.
+139	Mahigit dalawang linggo na mula sa huling backup — mag-download ng bagong kopya.
+140	Nagba-backup…
+141	I-backup Ngayon
+142	Mga Setting ng Backup
+143	Mamaya
+144	Binubuksan ang camera…
+145	Tinanggihan ang access sa camera. Payagan ang camera sa browser mo, o gamitin ang Mga Larawan para pumili ng picture.
+146	Walang nakitang camera sa device na ito. Gamitin ang Mga Larawan para pumili ng picture.
+147	Ginagamit ng ibang app ang camera mo. Isara iyon o gamitin ang Mga Larawan para pumili ng picture.
+148	Hindi mabuksan ang camera. Gamitin ang Mga Larawan para pumili ng picture.
+149	Nadiskonekta ang camera. Gamitin ang Mga Larawan para pumili ng picture.
+150	Hindi sinusuportahan ng browser na ito ang live na pag-scan. Gamitin ang Mga Larawan para pumili ng picture.
+151	Hawakan nang steady ang barcode ng grocery sa loob ng frame…
+152	Mag-scan ng Barcode
+153	Nananatili sa device na ito ang mga frame ng camera at dito binabasa — walang ipinapadala kahit saan.
+154	Lahat
+155	2 linggo
+156	1 buwan
+157	3 buwan
+158	6 na buwan
+159	1 taon
+160	Buong panahon
+161	Hindi ma-undo: {reason}. Nananatili ang mga pagbabago mo.
+162	Na-log ang {toLowerCase} {text} para sa {dateOf}
+163	Na-update ang mga sukat para sa {dateOf}
+164	Pamahalaan ang Mga Sukat…
+165	Mag-log ng Sukat…
+166	Ipakita ang Chart
+167	Ipakita bilang Table
+168	I-edit ang Araw na Ito…
+169	Na-archive ang {name}
+170	Mag-log ng Sukat
+171	Higit pang aksyon sa katawan
+172	Hindi mabuksan ang body log mo: {loadError}. Pindutin ang Subukan Ulit, o i-restart ang Tiffin kung patuloy itong mangyari.
+173	Subukan Ulit
+174	Wala pang na-log.
+175	I-log ang timbang mo para makita ang trend, o magdagdag ng sukat ng baywang o body fat.
+176	Trend ng timbang
+177	Trend
+178	Chart ng timbang
+179	Saklaw ng chart
+180	Mga Sukat
+181	Petsa
+182	I-edit ang mga sukat para sa {date_text}
+183	hindi na-log
+184	Mga pangunahing tab
+185	Iba pa
+186	Pumili ng petsa
+187	Nakaraang buwan
+188	Buwan
+189	Taon
+190	Susunod na buwan
+191	I-clear
+192	Alisin ang {shown}
+193	Maghanap ng kategorya
+194	Itago ang listahan ng kategorya
+195	Ipakita lahat ng kategorya
+196	Mga Kategorya
+197	Walang tinatawag na “{trim}”.
+198	{text} · hakbang {v}
+199	Niluluto ang {name}
+200	Tapos na
+201	Video
+202	Mga Sangkap (I)
+203	Mga Sangkap
+204	Wala pang hakbang ang recipe na ito. Magdagdag ng paraan ng pagluto sa edit page nito.
+205	Mga Hakbang
+206	Hakbang {v}
+207	sa {n}
+208	Nagsimula ang timer
+209	Simulan ang {text} na timer
+210	Nakaraan
+211	← → para lumipat · I para sa sangkap · Esc para tapusin
+212	Tapusin
+213	Susunod
+214	Para sa {servings}
+215	Paghahanda {time}
+216	Pagluto {time}
+217	Paraan ng Pagluto
+218	Mga Tala
+219	Pinagmulan:
+220	Nabili na lahat.
+221	Ehersisyo
+222	Walang na-log.
+223	Kabuuan: {calories} · Protina {protein} · Carbs {carbs} · Taba {fat}
+224	Wala pang laman dito.
+225	Araw {n}
+226	Wala pang recipe sa menu na ito.
+227	Walang nakaplano.
+228	Mag-type ng petsa gaya ng {example} ({pattern}).
+229	Pumili ng petsa mula {showDate} hanggang {showDate2}.
+230	Pumili sa kalendaryo
+231	Isara
+232	Ibalik sa {dateOf}
+233	Hindi ma-undo: {reason}. Hindi nagbago ang diary mo.
+234	Na-delete ang {name}
+235	{n} entry|{n} na entry
+236	Nakopya ang {entries} mula kahapon
+237	Nakopya ang {entries} mula sa nakaraang araw
+238	Nakopya ang {entries} mula {label} papunta sa ngayon
+239	Nakopya ang {dateText}
+240	Hindi makopya ang araw: {String}
+241	Kopyahin ang Kahapon
+242	Kopyahin ang Nakaraang Araw
+243	I-log ang Mga Nakaplanong Meal Ngayon…
+244	Kopyahin ang Araw na Ito
+245	Nakaraang Araw
+246	Susunod na Araw
+247	Ipakita ang Ngayon
+248	Mag-log ng Timbang…
+249	Magdagdag ng Pagkain sa {label}…
+250	Kopyahin ang {label} sa Ngayon
+251	I-edit…
+252	I-delete
+253	Carbs bawas fiber. Ang pagkaing walang ulat na fiber ay binibilang na 0 fiber dito.
+254	Calories
+255	Protina
+256	Carbs
+257	Taba
+258	Fiber
+259	Net Carbs
+260	Magtakda ng pang-araw-araw na target na calories para makita ang natitira bawat araw.
+261	Hindi mabasa ang mga target mo ngayon, kaya hindi ipinapakita ang badyet sa araw.
+262	Araw
+263	Nakaraang araw
+264	Nakaraang araw (Alt+Left)
+265	Susunod na araw
+266	Susunod na araw (Alt+Right)
+267	. Pumili ng petsa
+268	Mag-log ng Timbang
+269	Higit pang aksyon sa diary
+270	Kabuuan ng araw
+271	May hindi bababa sa isang pagkain dito na walang ulat na {nutrient}.
+272	walang ulat para sa ilang pagkain
+273	Itakda ang Mga Target Mo
+274	Walang target na itinakda para sa araw na ito.
+275	Hindi mabuksan ang araw na ito: {loadError}. Pindutin ang Subukan Ulit, o i-restart ang Tiffin kung patuloy itong mangyari.
+276	Wala pang na-log para sa araw na ito.
+277	I-log ang Mga Nakaplanong Meal Ngayon
+278	Magdagdag ng Pagkain
+279	sa {label}
+280	walang ulat
+281	Wala pang laman ang {label}.
+282	walang naka-record na timbang
+283	net
+284	Wala pang na-log na ehersisyo.
+285	Mula sa phone mo:
+286	walang hakbang o aktibidad na naitala para sa araw na ito.
+287	{steps} · {kcal}. Ipinapakita bilang impormasyon; hindi idinadagdag sa badyet mo.
+288	hindi alam ang mga hakbang
+289	{n} hakbang
+290	hindi alam ang active calories
+291	{n} active kcal
+292	Ipakita ang mga hakbang at active calories mula sa Health Connect
+293	Na-log ang {n} nakaplanong meal|Na-log ang {n} na nakaplanong meal
+294	Na-log ang {text} para sa ngayon
+295	Na-log ang {text} para sa {date}
+296	Merienda
+297	Inilipat ang {name} sa {word}
+298	Na-update ang {name}
+299	Nananatili ang mga value noong ni-log mo ito, kahit nagbago na ang pagkain.
+300	Meal
+301	I-delete ang Entry
+302	I-discard ang Mga Edit
+303	I-save ang Mga Pagbabago
+304	Nasunog na calories
+305	Tatantiyahin pag na-save mo
+306	Gamitin ang tantiya
+307	Nagbabago ang tantiya kapag binago ang tagal. Mananatili ang sarili mong numero hanggang pindutin mo ang Gamitin ang tantiya.
+308	Hindi ma-save ang pagbabago: {why}. Hindi nagbago ang body log mo, kaya subukan ulit.
+309	Mga sukat para sa {dateText}
+310	I-clear ang kahon at i-save para alisin ang value.
+311	I-save Pa Rin
+312	Asukal
+313	Sodium
+314	Online na data na inilagay ng mga contributor. I-check laban sa pakete.
+315	Dami
+316	Unit
+317	Gumamit ng gramo
+318	Nutrisyon
+319	Nilo-load ang mga dami…
+320	Protina (g)
+321	Carbs (g)
+322	Taba (g)
+323	Fiber (g)
+324	Asukal (g)
+325	Sodium (mg)
+326	Hinahanap…
+327	Napunan mula sa {source}. I-check ang mga numero laban sa label, saka I-save ang Pagkain.
+328	Hindi nahanap: {names} (iniwang blangko).
+329	I-type ang timbang ng serving sa gramo.
+330	Binabasa nang mas maingat…
+331	I-edit ang Pagkain
+332	Magdagdag ng Pagkain
+333	Punan mula sa link ng produkto o barcode
+334	https://… o 0123456789012
+335	Hanapin
+336	Basahin ang Larawan ng Label…
+337	Barcode {barcode}. Kapag na-save, makikita ang pagkaing ito pag na-scan.
+338	Alisin ang Barcode
+339	kailangan
+340	Vanilla protein powder
+341	Iba pang pangalang ginagamit ng mga recipe (pinaghihiwalay ng kuwit)
+342	protein powder, whey
+343	Pangalan ng serving
+344	1 scoop
+345	Timbang ng serving (g)
+346	Volume (ml)
+347	Pangalan ng piraso
+348	hiwa
+349	Timbang ng piraso (g)
+350	Opsyonal. Para masukat mo ang pagkaing ito nang pira-piraso, gaya ng 1 hiwa = 28 g.
+351	Bawat serving, gaya ng nakaimprenta sa label. Iwanang blangko ang kahon kung wala ito sa label; ang blangko ay ibig sabihing hindi alam, hindi zero.
+352	Katumbas ng {v} kcal bawat 100 g · P {v2} · C {v3} · F {v4}
+353	Ilagay ang timbang ng serving para makita ang value bawat 100 g.
+354	Mas mabigat ang kabuuan ng protina, carbs at taba kaysa sa serving. I-check ang mga numero.
+355	Ang daming calories niyan para sa isang serving. I-check ang label.
+356	I-delete ang Pagkain
+357	I-discard ang Mga Pagbabago
+358	I-save ang Pagkain
+359	I-discard ang mga pagbabago?
+360	Hindi pa na-save ang na-type mo sa pagkaing ito.
+361	Ituloy ang Pag-edit
+362	I-delete ang “{name}”? Tatantiyahin ulit mula sa database ng pagkain ang mga recipe na gumagamit nito. Hindi ito maa-undo.
+363	Itago ang Pagkain
+364	Nabasa ang barcode {read}. Piliin ito sa ibaba para idagdag.
+365	Nabasa ang barcode {read}.
+366	Binabasa ang barcode…
+367	Walang nakitang barcode sa larawang iyon. I-type ang numerong nakaimprenta sa ilalim ng mga guhit, o idagdag ang pagkain mula sa larawan ng label nito.
+368	Walang nakitang barcode sa larawang iyon. I-type ang numerong nakaimprenta sa ilalim ng mga guhit, o manu-manong idagdag ang pagkain.
+369	Hindi iyon larawan. Mag-drop ng larawan ng barcode (JPEG, PNG, WebP, GIF o BMP).
+370	Nagdagdag ng {n} online na resulta mula sa Open Food Facts.|Nagdagdag ng {n} na online na resulta mula sa Open Food Facts.
+371	Walang “{text}” sa Open Food Facts. Nakalista pa rin ang sarili mong mga resulta.
+372	Hindi available ang online na mga resulta: hindi maabot ng browser na ito ang Open Food Facts. Gumagana pa rin ang paghahanap sa browser na ito.
+373	Hindi available ang online na mga resulta: hindi maabot ng device na ito ang Open Food Facts. Gumagana pa rin ang paghahanap sa device na ito.
+374	Hindi sumagot ang Open Food Facts. Subukan ulit maya-maya. Gumagana pa rin ang paghahanap sa browser na ito.
+375	Hindi sumagot ang Open Food Facts. Subukan ulit maya-maya. Gumagana pa rin ang paghahanap sa device na ito.
+376	Pinababagal tayo ng Open Food Facts. Magiging handa ang online na paghahanap sa {retry_in} s.
+377	Hindi tugma ang barcode {trim}, kaya walang ipinadala. I-check ang mga digit sa pakete.
+378	Wala sa Open Food Facts ang barcode {trim}. Idagdag ang pagkain mula sa larawan ng label nito.
+379	Wala sa Open Food Facts ang barcode {trim}. Manu-manong idagdag ang pagkain.
+380	Hindi mahanap sa listahan ng pagkain: {failure}. Pindutin ang Maghanap Ulit, o i-restart ang Tiffin kung patuloy itong mangyari.
+381	Nakaplano
+382	Madalas
+383	Lumalabas dito ang mga pagkaing ni-log mo, kaya isang click na lang ang susunod.
+384	Mga Pagkain Ko
+385	Hindi tugma ang barcode {trimmed}
+386	I-check ang mga digit sa pakete, o idagdag ang pagkain mula sa larawan ng label nito.
+387	I-check ang mga digit sa pakete, o manu-manong idagdag ang pagkain.
+388	Magdagdag ng Pagkain mula sa Label
+389	Walang naka-save na produktong may barcode {trimmed}
+390	Pindutin ang Maghanap Online para hanapin ito sa Open Food Facts, o idagdag ang pagkain mula sa larawan ng label nito.
+391	Pindutin ang Maghanap Online para hanapin ito sa Open Food Facts, o manu-manong idagdag ang pagkain.
+392	Walang pagkaing tumugma sa “{trimmed}”
+393	I-check ang spelling, subukan ang mas maikling salita, o pindutin ang Maghanap Online para sa mga nakapaketeng pagkain. Wala pa rin? I-scan ang barcode nito, o idagdag mo mismo mula sa label o nang manu-mano.
+394	I-check ang spelling, subukan ang mas maikling salita, o pindutin ang Maghanap Online para sa mga nakapaketeng pagkain. Wala pa rin? I-scan ang barcode nito, o idagdag mo mismo nang manu-mano.
+395	Idagdag ang “{trimmed}” bilang Pagkain
+396	Maghanap ng kahit anong pagkain
+397	Maghanap sa humigit-kumulang 18,000 pagkaing nakaimbak {where}, o magdagdag ng isa {how}. Walang ipinapadala kahit saan hangga’t hindi mo pinipindot ang Maghanap Online.
+398	sa browser na ito
+399	sa device na ito
+400	mula sa label nito
+401	nang manu-mano
+402	Ipinapakita ang pinakamahusay na 50. Mag-type pa para paliitin ang resulta.
+403	Paghahanap ng pagkain
+404	Maghanap ng pagkain at recipe
+405	Maghanap ng pagkain
+406	Mag-scan ng barcode gamit ang camera mo. Nananatili sa device na ito ang mga frame.
+407	Basahin ang barcode mula sa larawan ng pakete, {where}. Puwede mo ring i-drop ang larawan dito.
+408	Binabasa…
+409	I-scan ang Barcode…
+410	Basahin ang barcode mula sa larawan ng pakete sa mga larawan mo, sa device na ito. Puwede mo ring i-drop ang larawan dito.
+411	Mga Larawan
+412	Maghanap sa Open Food Facts (Ctrl+Enter)
+413	Naghahanap…
+414	Handa ang online na paghahanap sa {cooldown} s
+415	Maghanap Online
+416	Inihahanda ang listahan ng pagkain…
+417	Ang mga salitang na-type mo at ang contact email mo lang ang ipinapadala ng Maghanap Online sa Open Food Facts.
+418	Mga dami ng pagkain
+419	Pumili ng pagkain para makita ang mga dami nito.
+420	Na-save ang {name}. Tatantiyahin ulit ang mga recipe na gumagamit nito.
+421	Inalis ang {name}
+422	Wala na sa Mga Pagkain Ko ang pagkaing iyon.
+423	Na-save ang “{name}” sa Mga Pagkain Ko.
+424	I-save sa Mga Pagkain Ko
+425	I-edit ang Pagkain…
+426	I-delete ang Pagkain…
+427	Sine-save…
+428	Mga Unit
+429	US
+430	Metric
+431	Iba pa
+432	Sari-sari
+433	Markahang Hindi pa Nabili
+434	Markahang Nabili na
+435	Dagdagan ang Dami ng 1
+436	Bawasan ang Dami ng 1
+437	Ilipat sa Seksyon…
+438	Alisin
+439	Nakopya ang {name}
+440	Hindi makopya ang listahan: {String}
+441	Kopyahin ang Listahan
+442	Palitan ang Pangalan…
+443	I-delete ang Listahan
+444	Idagdag mula sa Meal Plan…
+445	Alisin ang Mga Item na Nasa Pantry Na
+446	Walang item sa listahang ito na nasa pantry
+447	Ilipat sa Pantry ang Mga Nabiling Item
+448	I-tick muna ang mga item na binili mo
+449	I-clear ang Mga Nabiling Item…
+450	I-clear Lahat ng Item…
+451	Kopyahin ang Listahang Ito
+452	Grocery List
+453	Palitan ang Pangalan ng Listahang Ito…
+454	I-delete ang Listahang Ito
+455	Mga grocery list
+456	Mga Listahan
+457	Bagong grocery list
+458	Bagong listahan
+459	{toBuy} ang bibilhin
+460	Ipakita
+461	Bibilhin
+462	Nabili
+463	Igrupo ayon sa
+464	Ayon sa Recipe
+465	Ayon sa Seksyon
+466	Ipakita ang mga item ng isang recipe
+467	Recipe
+468	Lahat ng recipe
+469	Siksik na mga row
+470	Ipakita ang mga detalye
+471	Higit pang aksyon sa listahan
+472	Magdagdag ng item, gaya ng “2 cup gatas”
+473	Magdagdag ng item
+474	Idagdag
+475	Walang tumutugma sa mga filter na ito
+476	Walang laman ang listahang ito
+477	Baguhin ang Ipakita o ang recipe filter sa itaas.
+478	Mag-type ng item sa itaas, idagdag ang mga sangkap ng recipe mula sa page nito, o gamitin ang ⋯ › Idagdag mula sa Meal Plan.
+479	Bawasan ang {name}
+480	Dagdagan ang {name}
+481	Alisin ang {name}
+482	Palitan ang Pangalan ng Listahan
+483	Bagong Grocery List
+484	Pamimili sa weekend
+485	Pangalan ng listahan
+486	Palitan ang pangalan
+487	Gumawa
+488	I-clear ang Mga Nabiling Item?
+489	I-clear ang Mga Item?
+490	Ang listahang ito, “{name}” ({n} item)|Ang listahang ito, “{name}” ({n} na item)
+491	Bawat grocery list
+492	Aling mga item
+493	Lahat ng item
+494	Nabili lang
+495	Mga bibilhin pa lang
+496	Alisan din ng laman ang pantry ({v} item)
+497	Mananatili ang mga listahan mismo. Maa-undo mo ito agad pagkatapos.
+498	Walang iki-clear
+499	I-clear ang Mga Item
+500	Linggong Ito
+501	Susunod na 7 Araw
+502	Susunod na Linggo
+503	Idagdag mula sa Meal Plan
+504	Mga Araw
+505	{n} nakaplanong recipe|{n} na nakaplanong recipe
+506	Huwag isama ang nasa pantry ko na
+507	{n} item ang idadagdag sa “{list}”, pinagsama at nakagrupo ayon sa seksyon ng tindahan.|{n} na item ang idadagdag sa “{list}”, pinagsama at nakagrupo ayon sa seksyon ng tindahan.
+508	Nilaktawan (nasa pantry): {join}
+509	Idagdag sa Listahan
+510	Ilipat sa Seksyon
+511	Seksyon ng tindahan
+512	Ilipat
+513	Idagdag sa Grocery List
+514	Ilang beses ko itong lulutuin
+515	Bawas
+516	Huwag isama ang nasa pantry ko na
+517	{n} item ang idadagdag, nakagrupo ayon sa seksyon ng tindahan{extra}.|{n} na item ang idadagdag, nakagrupo ayon sa seksyon ng tindahan{extra}.
+518	, bawat dami × {times}
+519	Nasa pantry mo na: {join}
+520	Idagdag ang Mga Item
+521	Mag-log ng Pagkain
+522	Mag-log ng Ehersisyo
+523	Hindi mabuksan ang dashboard mo: {loadError}. Pindutin ang Subukan Ulit, o i-restart ang Tiffin kung patuloy itong mangyari.
+524	Paano ito kinukuwenta
+525	Buksan ang Diary
+526	Nakaplano Ngayon
+527	Walang nakaplano para sa ngayon.
+528	Buksan ang Meal Plan
+529	Walang na-log sa nakaraang linggo.
+530	Naabot na Macro Goal
+531	Paano ito binibilang
+532	Mga araw na ang protina, net carbs at taba ay pasok sa 20% ng goal ng araw na iyon. Binibilang ang ngayon kapag tapos na.
+533	Streak
+534	Mga Chart
+535	Ipakita ang Mga Chart
+536	Ipakita bilang Mga Table
+537	Pagbabago ng Timbang
+538	Pagbabago
+539	Isara ang mga opsyon sa pag-log
+540	Mag-log
+541	{n} rule ang bumagsak sa test|{n} na rule ang bumagsak sa test
+542	Pumasa sa test ang lahat ng {length} rule
+543	Bumalik sa mga built-in na rule
+544	Mag-import ng Recipe
+545	I-paste ang address ng recipe page. Binabasa muna ng Tiffin ang built-in na recipe data ng page, pagkatapos ang nasubok na rule para sa site na iyon, pagkatapos ang mga karaniwang layout ng recipe. Anumang hindi ito sigurado ay minamarkahan para i-check mo bago i-save.
+546	https://www.allrecipes.com/recipe/…
+547	Web address ng recipe
+548	I-import
+549	Binabasa
+550	Recipe na walang pamagat
+551	O i-paste ang recipe
+552	Pamagat sa unang linya, pagkatapos Ingredients at Directions (mga heading sa Ingles). Gumagana rin ang HTML ng web page.
+553	Basahin ang Na-paste na Recipe
+554	Mga rule ng site
+555	Tine-test…
+556	Patakbuhin ang Mga Test ng Rule
+557	Tine-test ang bawat rule sa sample na page na may layout ng site na iyon. Kapag nagbago ang layout ng site, minamarkahan dito ang rule nito, at puwede itong palitan ng rules update file (mga rule lang na pumapasa sa test ang tinatanggap).
+558	Site
+559	Rule
+560	Na-check
+561	Huling import
+562	Test
+563	na-update
+564	Kailangang i-update: nagbago ang layout
+565	Hindi pa nagagamit
+566	Pumasa
+567	Bumagsak: {v}
+568	Gamitin ang Mga Built-In na Rule
+569	I-check ang Sync Folder
+570	Mag-load ng Rules Update…
+571	Inbox ng recipe
+572	Puwedeng magpadala rito ng recipe ang isang AI agent (Claude, ChatGPT, Gemini, Copilot…) o ibang app: maglagay ng web link, teksto ng recipe o recipe JSON sa {folder}, o patakbuhin ang {command}. Lalabas sa itaas ang mga bagong recipe, handa nang suriin.
+573	I-set up ang pagpapadala mula sa AI agent…
+574	Timbang
+575	Mga punto ng chart. Lumilipat sa pagitan ng mga pagtimbang ang left at right arrow key.
+576	Maglagay ng numero para sa value.
+577	Sukat
+578	Value{v}
+579	Unit ng {name}
+580	Naka-log na para sa araw na ito. Babaguhin ito kapag na-save.
+581	Isara nang Hindi Sine-save
+582	I-save ang Sukat
+583	Tiffin
+584	Hindi mabasa ang log ng timbang mo: {reason}.
+585	Maglagay ng numero para sa timbang.
+586	Na-update ang target sa {kcal_text} kcal simula ngayon.
+587	Hindi ma-save ang pagbabago: {reason}. Hindi nagbago ang target mo, kaya subukan ulit.
+588	Na-save ang {text} para sa ngayon.
+589	Na-save ang {text} para sa {date}.
+590	Para sa ngayon
+591	Para sa {date}
+592	Unit ng timbang
+593	Huwag Muna
+594	I-update ang Target
+595	I-save ang Timbang
+596	Carbs (net)
+597	Gramo bawat lb
+598	Gramo bawat kg
+599	Gramo
+600	Porsyento ng calories
+601	Pupunan ang natitira
+602	Nasa gramo na ang tatlong row.
+603	Nasa gramo na ang dalawang row.
+604	Nasa porsyento na ang tatlong row.
+605	Nasa porsyento na ang dalawang row.
+606	Ikinukumpara ang carbs sa nakaing net carbs (carbs bawas fiber).
+607	Magsimula sa preset
+608	Pinupunan ng preset ang mga kahon. Puwede mong baguhin ang alinman.
+609	Mode ng {replace}
+610	Isa lang sa carbs at taba ang puwedeng pumuno sa natitira.
+611	Dami ng {replace}
+612	I-apply
+613	Baguhin ang isang macro at mag-a-adjust ang mga hindi mo pa itinakda para maging 100%.
+614	Haba
+615	Porsyento
+616	Numero
+617	Hindi ma-save ang pagbabago: {reason}. Hindi nagbago ang mga sukat mo, kaya subukan ulit.
+618	Pamahalaan ang Mga Sukat
+619	Built in
+620	Mga sukat mo
+621	I-archive ang Sukat na {name}
+622	I-archive ang Sukat
+623	Wala ka pang naidagdag na sariling sukat.
+624	Magdagdag ng sukat
+625	Uri
+626	Magdagdag ng Sukat
+627	Naka-archive ({length})
+628	Ibalik ang Sukat na {name}
+629	Ibalik ang Sukat
+630	Tapos na sa Mga Sukat
+631	Naidagdag sa almusal sa {day}
+632	Naidagdag sa tanghalian sa {day}
+633	Naidagdag sa hapunan sa {day}
+634	Naidagdag sa merienda sa {day}
+635	Mas maaga
+636	Magdagdag ng Meal
+637	Na-clear ang {length} meal
+638	Walang meal na iki-clear dito
+639	Buksan ang Recipe
+640	Gawing {kind}
+641	Ilipat nang Isang Araw na Mas Maaga (Alt+←)
+642	Ilipat nang Isang Araw na Mas Huli (Alt+→)
+643	Inilipat sa {dayLabel}
+644	Nakopya ang {what}
+645	Hindi makopya: {String}
+646	Magdagdag ng Menu…
+647	Gumawa muna ng menu: i-tap ang Mga Menu sa itaas ng page na ito
+648	Gumawa ng Grocery List para sa Mga Araw na Ito…
+649	Kopyahin ang Linggong Ito
+650	Kopyahin ang Buwang Ito
+651	Meal Plan: {day}
+652	Meal Plan: {from} – {to}
+653	ang meal plan
+654	I-clear ang Araw na Ito
+655	I-clear ang Linggong Ito
+656	I-clear ang Buwang Ito
+657	{kind}: {name}{eaten} (inililipat ng Alt+arrow keys)
+658	nakain na (nasa diary)
+659	Nakain na, naka-log sa diary
+660	View
+661	Linggo
+662	Higit pang aksyon sa meal plan
+663	Mag-click ng araw para idagdag ang {name}
+664	Lin
+665	Lun
+666	Mar
+667	Miy
+668	Huw
+669	Biy
+670	Sab
+671	+{v} pa
+672	Idagdag sa {day}
+673	Idagdag ang {name}
+674	Pumili ng recipe, o mag-drag ng isa rito
+675	Mga recipe na ipaplano
+676	Mga recipe mula sa
+677	Maghanap ng recipe na ipaplano
+678	Na-delete ang menu
+679	Kopyahin ang Menu
+680	I-delete ang Menu
+681	Mga Menu
+682	Bagong menu
+683	Wala pang menu
+684	Ang menu ay hanay ng mga meal sa loob ng ilang araw, gaya ng paboritong linggo ng hapunan, na puwede mong ilagay sa meal plan anumang oras.
+685	Bagong Menu
+686	Pangalan ng menu
+687	Bawasan ang araw
+688	Dagdagan ang araw
+689	Higit pang aksyon sa menu
+690	{hidden} recipe sa mga araw pagkatapos ng Araw {days} ang nakatago at hindi idadagdag. Magdagdag ng araw para makita ito.|{hidden} na recipe sa mga araw pagkatapos ng Araw {days} ang nakatago at hindi idadagdag. Magdagdag ng araw para makita ang mga ito.
+691	Araw {d}
+692	Buksan ang {name}
+693	Alisin ang {name} sa Araw {d}
+694	Magdagdag ng Recipe
+695	Idagdag sa Araw {day}
+696	Walang tumugmang recipe
+697	I-edit ang Aktibidad
+698	Bagong Aktibidad
+699	Value ng aktibidad
+700	MET value
+701	Calories bawat oras
+702	Ang MET ay kung ilang beses ang sinusunog mo kumpara sa pahinga. Ang calories bawat oras ay binibilang bilang net, lampas sa pahinga.
+703	I-delete ang Aktibidad
+704	Bumalik sa Paghahanap
+705	I-save ang Aktibidad
+706	I-delete ang {name}?
+707	Nananatili ang mga value ng ehersisyong na-log mo na.
+708	Itago ang Aktibidad
+709	Bagong Recipe
+710	I-import mula sa web link
+711	https://…
+712	Mga recipe site, food blog at Substack post.
+713	Mag-paste ng recipe
+714	Pamagat sa unang linya, pagkatapos Ingredients at Directions (mga heading sa Ingles).
+715	Kinopya mula sa Instagram, TikTok, YouTube, mensahe o tala.
+716	Mag-paste na lang ng recipe
+717	Isulat Mo Mismo
+718	Magdagdag ng email para maghanap online
+719	Hinihiling ng Open Food Facts na maglagay ang mga app ng contact email sa mga paghahanap. Sa Open Food Facts lang ito ipinapadala ng Tiffin, at kapag naghahanap ka lang online. Puwede mo itong baguhin o alisin sa Mga Setting.
+720	Email address mo
+721	I-save at maghanap
+722	Seksyon
+723	Idinagdag
+724	Mag-e-expire
+725	May Stock
+726	Ayusin ayon sa seksyon ng tindahan
+727	Ayusin ayon sa petsa ng pagdagdag
+728	Ayusin ayon sa petsa ng expiry
+729	Ayusin ayon sa may stock
+730	Expired na
+731	Mag-e-expire Ngayon
+732	Mag-e-expire Ngayong Linggo
+733	Mag-e-expire Ngayong Buwan
+734	Mag-e-expire sa Ibang Araw
+735	Walang Expiry Date
+736	Nag-expire {when}
+737	Mag-e-expire {when}
+738	Markahang Ubos na
+739	Markahang May Stock
+740	Walang laman ang pantry.
+741	ang pantry
+742	Idagdag ang Mga Ubos na Item sa Grocery List…
+743	Alisin ang Mga Ubos na Item
+744	Walang minarkahang ubos
+745	Alisin ang Mga Expired na Item
+746	Walang nag-expire
+747	Kopyahin ang Listahan ng Pantry
+748	{v} item
+749	· {outCount} ubos na
+750	Ubos na
+751	Higit pang aksyon sa pantry
+752	Idagdag, gaya ng “2 lbs harina”
+753	Magdagdag ng item sa pantry
+754	Gamitin agad
+755	Walang maipapakita
+756	Walang laman ang pantry mo
+757	Walang item na tumutugma sa Ipakita sa itaas.
+758	I-type sa itaas ang mayroon ka, o i-tick ang mga item sa grocery list at gamitin ang ⋯ › Ilipat sa Pantry ang Mga Nabiling Item.
+759	May stock na {name}
+760	May stock: i-tap kapag naubos
+761	Ubos na: i-tap kapag meron na ulit
+762	Meron
+763	Ubos
+764	Nabili {date}
+765	Idagdag ang {name} sa grocery list
+766	Idagdag sa grocery list
+767	Item sa Pantry
+768	2 lbs
+769	Mga shortcut sa expiry
+770	Mag-e-expire sa loob ng
+771	3 araw
+772	1 linggo
+773	Walang petsa
+774	I-save
+775	Idagdag sa Grocery List
+776	Piliin ang mga ubos na item na bibilhin
+777	Wala
+778	Magdagdag ng {n} Item|Magdagdag ng {n} na Item
+779	I-clear ang Pantry?
+780	Alisin ang lahat ng {length} item sa pantry?
+781	Maa-undo mo ito agad pagkatapos.
+782	I-clear ang Pantry
+783	Nagbigay ang Health Connect ng sagot na hindi mabasa ng app na ito.
+784	Ang bawat meal ay mapupunta sa slot na pinlano mo para rito.
+785	Mga serving
+786	I-log ang {name}
+787	kcal bawat serving
+788	Mga serving ng {name}
+789	Walang nakaplano para sa ngayon.
+790	Bumalik sa Diary
+791	Isara nang Hindi Nagla-log
+792	I-log ang Mga Meal
+793	I-log ang {n} Meal|I-log ang {n} na Meal
+794	Pagpaplano ng meal
+795	Magdagdag ng Recipe sa {kind} sa {when}
+796	Magdagdag ng Recipe sa {when}
+797	Hindi ma-load ang mga recipe mo: {reason}.
+798	Naidagdag ang {name} sa {target}
+799	Hindi maiplano ang recipe na iyon: {reason}. Hindi nagbago ang meal plan mo, kaya subukan ulit.
+800	Walang recipe na tumutugma sa “{trim}”
+801	I-check ang spelling o subukan ang mas maikling salita.
+802	Walang laman ang recipe box mo. Mag-save muna ng recipe mula sa Browser.
+803	Idagdag sa {target}
+804	Mabilis na Pagdagdag sa {label}
+805	Ilagay ang calories para sa entry na ito.
+806	Iwanang blangko ang kahon kung hindi mo alam. Ang blangko ay ibig sabihing hindi alam, hindi zero.
+807	Label (opsyonal)
+808	Cake sa opisina
+809	Gaya ng nakasulat
+810	Paghahanda
+811	Pagluto
+812	Kabuuan
+813	Para sa
+814	Hirap
+815	Paborito
+816	Kopyahin ang recipe gaya ng ipinapakita, para i-paste sa notes, mail o dokumento
+817	Kopyahin
+818	Higit pang aksyon
+819	Panoorin ang Video
+820	Simulan ang Pagluluto
+821	Nasa Basurahan ang recipe na ito.
+822	I-check ang {n} linya mula sa import|I-check ang {n} na linya mula sa import
+823	Suriin at Ayusin
+824	Scale
+825	bawat serving
+826	Gamitin ang Kinalkula
+827	calories
+828	Calories mula sa protina, carbs at taba
+829	mg
+830	Manu-manong inilagay.
+831	Tinantiya mula sa {n} sangkap|Tinantiya mula sa {n} na sangkap
+832	; {nutrition_skipped} ang hindi naitugma
+833	Maayos na: walang babaguhin.
+834	Hindi iyon larawan. Mag-drop ng JPEG, PNG, WebP, GIF o BMP.
+835	Oras ng paghahanda
+836	15 min
+837	Oras ng pagluluto
+838	30 min
+839	Kabuuang oras
+840	Kinuwenta mula sa paghahanda + pagluto
+841	Madali
+842	I-drop para gamiting larawan
+843	I-edit ang Recipe
+844	Ayusin ang mga dami, unit, pagnunumero ng hakbang at malalaking titik nang sabay-sabay
+845	Ayusin ang Format
+846	I-discard ang Mga Pagbabago?
+847	Palitan ang larawan
+848	Magdagdag ng larawan
+849	Nagdadagdag…
+850	Magdagdag ng Larawan
+851	Alisin ang Larawan
+852	Pangalan ng recipe
+853	Wala pang kategorya.
+854	Paglalarawan
+855	Isa o dalawang linya tungkol sa lutuing ito
+856	Isa bawat linya, hal. 2 cup harina 1 tsp asin Ang linyang nagtatapos sa tutuldok ay heading:
+857	Isang hakbang bawat linya
+858	Mga pamalit, ano ang gumana, ano ang susubukan sa susunod
+859	Pinagmulan
+860	Notebook ni Lola
+861	Web page
+862	Link ng YouTube, Vimeo o video file
+863	{n} linya ang i-check|{n} na linya ang i-check
+864	Saklaw ng ulat
+865	Hindi magawa ang ulat: {loadError}. Pindutin ang Subukan Ulit, o i-restart ang Tiffin kung patuloy itong mangyari.
+866	Nakaing Calories
+867	Nasunog na Calories
+868	Natitira
+869	Macro Kumpara sa Target
+870	Mga Nutrient, Average Bawat Araw
+871	Mga nutrient, average bawat araw sa {range_text}
+872	Nutrient
+873	Average bawat araw
+874	Mga araw na binilang
+875	Tiyak na nabasa ang lahat.
+876	{n} linya ng sangkap|{n} na linya ng sangkap
+877	{n} hakbang|{n} na hakbang
+878	{n} iba pang item|{n} na iba pang item
+879	{a} at {b}
+880	{a}, {b} at {c}
+881	Kailangang silipin ang {list}.
+882	Kailangang silipin ang {list}.
+883	Isama sa Library
+884	I-save sa Library
+885	Maayos na: walang aayusin.
+886	Suriin at Ayusin
+887	Suriin ang Import
+888	· {waiting} pa ang naghihintay
+889	I-standardize ang mga dami at unit, alisin ang kalat at numero, ayusin ang malalaking titik at putol na hakbang, sabay-sabay
+890	Ayusin Lahat ng Format
+891	I-discard
+892	Binasa gamit: {method}
+893	Itago ang sinubukan
+894	Ipakita ang sinubukan
+895	Walang nakita ang import rule para sa {rule_domain}: malamang nagbago ang layout ng site. Minarkahan ito para i-update sa Browser page.
+896	Nasa library mo na: “{name}”
+897	{reason} ({round}% tugma)
+898	Isama rito.
+899	Pinananatili ang paborito, rating, koleksyon at mga tala mo, at pinupunan ang anumang kulang.
+900	{keep} bilang magkahiwalay na recipe.
+901	Itago pareho
+902	Inayos nang sabay-sabay
+903	Pamagat
+904	Ipakita lang ang mga linyang kailangang tingnan
+905	Hinahati ang bawat linya sa dami · unit · sangkap · paghahanda. I-edit ang teksto at mag-a-update ang hati habang nagta-type ka.
+906	Kailangang tingnan
+907	Tiyak na nabasa
+908	Sangkap {v}
+909	Alisin ang sangkap {v}
+910	Magdagdag ng Sangkap
+911	{length} hakbang
+912	Alisin ang hakbang {v}
+913	Pagsamahin ang hakbang {v} at hakbang {i}
+914	Isama sa naunang hakbang
+915	Magdagdag ng Hakbang
+916	Sync
+917	Backup at Restore
+918	Version History
+919	Mga Health Tracker
+920	Online na Paghahanap ng Pagkain
+921	Magpadala mula sa AI Agent
+922	Hitsura
+923	Tungkol
+924	Sundin ang System
+925	Sundin ang Windows
+926	Maliwanag
+927	Madilim
+928	Device
+929	Malaki
+930	Mas Malaki
+931	Pinakamalaki
+932	Karaniwan
+933	Mas Makapal
+934	Minarkahan nang permanente ang storage ng browser.
+935	Hindi minarkahang permanente ng browser ang storage. Regular na mag-download ng backup file para may ligtas na kopya.
+936	Wala pang na-download na backup mula sa browser na ito.
+937	Huling na-download na backup: {when}
+938	Na-install o binuksan bilang app ang Tiffin.
+939	Kinansela ang pag-install.
+940	Hindi masimulan ang pag-install sa browser na ito.
+941	Na-save ang email.
+942	Inalis ang email. Magtatanong ulit ang Tiffin sa susunod na maghanap ka online.
+943	Hindi ma-load ang wikang iyon.
+944	Nakopya ang recovery key.
+945	Naka-sign out na sa sync. Mananatili sa device na ito ang mga recipe at diary mo.
+946	Na-delete na ang sync account mo at naka-sign out ang bawat device. Mananatili sa bawat device ang data mo.
+947	Nakopya. I-paste ito sa AI agent mo.
+948	Mga Setting
+949	Panatilihing pareho ang lahat sa bawat device
+950	Nagsi-sync ang mga recipe, larawan, meal plan, grocery, pantry, Mga Pagkain Ko at food diary mo sa bawat device na naka-sign in bilang {email}. Naka-encrypt ang mga ito sa device na ito bago ipadala, gamit ang key na mga device mo lang ang mayroon, kaya hindi ito mababasa ng sync service.
+951	Nagsi-sync…
+952	Huling na-sync: {when}
+953	hindi pa
+954	Mag-sync Ngayon
+955	Ipakita ang Recovery Key
+956	Nagsa-sign out…
+957	Mag-sign Out
+958	I-save ang recovery key mo
+959	Ang recovery key mo
+960	Isang beses itong hihingin ng bawat bagong device, pagkatapos ng code na ipinadala sa email. Itago ito sa password manager o sa papel. Kapag nawala mo ito at lahat ng naka-sign in na device, hindi mabubuksan ang naka-sync na kopya, at walang makakapag-reset nito.
+961	Na-save Ko Na
+962	Itago
+963	Nagsi-sync na ang {email} mula sa ibang device. Ilagay ang recovery key nito para ma-unlock ang data mo rito. Sa device na iyon, nasa Mga Setting › Sync › Ipakita ang Recovery Key.
+964	Recovery key
+965	XXXX-XXXX-XXXX-XXXX-XXXX-XXXX-XXXX-XXXX
+966	Ina-unlock…
+967	I-unlock at I-sync
+968	Nawala ang recovery key at lahat ng naka-sign in na device? Hindi mabubuksan ang naka-sync na kopya kung wala ito, pero puwede mo pa rin itong i-delete.
+969	I-delete ang Account na Ito…
+970	Mag-sign in gamit ang email mo para i-sync ang mga recipe, larawan, meal plan, grocery at food diary sa pagitan ng computer, phone at web. Naka-encrypt ang lahat sa device na ito bago ipadala, gamit ang key na mga device mo lang ang mayroon, kaya hindi ito mababasa ng sync service. Walang password: nag-i-email ang Tiffin ng code tuwing mag-sign in ka.
+971	Email
+972	Ilagay ang 6 na digit na code na ipinadala ng Tiffin sa {trim}. Gumagana ito nang 10 minuto. Kung wala sa inbox mo, tingnan ang junk folder.
+973	Code
+974	Nagsa-sign in…
+975	Ipinapadala…
+976	Mag-sign In
+977	I-email ang Code sa Akin
+978	Gumamit ng Ibang Email
+979	I-delete ang sync account mo
+980	Dine-delete ang lahat ng itinatago ng account na ito sa sync service at sina-sign out ang bawat device. Mananatili ang nasa bawat device.
+981	Dine-delete…
+982	I-delete ang Account…
+983	O i-sync ang mga recipe gamit ang shared folder
+984	Pumili ng folder na ibinabahagi ng mga device mo (OneDrive, Dropbox, iCloud Drive o network folder). Nagtatago roon ang Tiffin ng isang sync file at pinagsasama ang mga pagbabago sa magkabilang panig: panalo ang pinakabagong edit ng bawat recipe, at sumasama sa recipe ang mga paborito, rating at kategorya. Nananatiling na-delete ang mga na-delete na recipe. Kumukuha ng snapshot bago ang bawat sync.
+985	Nananatili sa device na ito
+986	Hindi kailanman inilalagay sa sync folder ang food diary, ehersisyo, sukat ng katawan at profile mo, kaya hindi umaabot ang mga ito sa ibang device sa ganoong paraan. Para ma-sync din ang mga ito, mag-sign in sa itaas: naka-encrypt ang mga ito bago umalis sa device. Nagsi-sync pa rin sa folder ang mga recipe, larawan, pantry, meal plan at setting gaya ng dati.
+987	Sync folder
+988	C:\Users\you\OneDrive\Tiffin
+989	Gamitin ang OneDrive
+990	Gamitin ang Dropbox
+991	I-save at Mag-sync Ngayon
+992	Itigil ang Pag-sync
+993	Awtomatikong mag-sync (pagbukas ng app at bawat 5 minuto)
+994	Pangalan ng device na ito
+995	hindi pa kailanman
+996	I-backup ang lahat sa isang file
+997	Ang mga recipe, larawan, paborito, kategorya, meal plan, menu, grocery list, pantry, setting, food diary, ehersisyo, sukat ng katawan at profile ay dina-download bilang isang {file} file na maibabalik mo rito o sa Tiffin desktop app.
+998	Storage ng browser
+999	Protektado sa awtomatikong paglilinis ng browser sa device na ito.
+1000	Hindi minarkahang permanente ang storage ng browser, kaya maaaring ma-clear ang data ng site kapag paubos na ang espasyo.
+1001	Nakatago ang library at diary mo sa pribadong storage ng browser sa device na ito.
+1002	Nagtatanong…
+1003	Hilingin sa Browser na Itago ang Data
+1004	Pumupunta sa isang file sa {folder} ang mga recipe, larawan, paborito, kategorya, meal plan, menu, grocery list, pantry at setting. Kasama rin ang food diary, ehersisyo, sukat ng katawan at profile mo. Ang recipe library lang ang kinokopya sa sync folder. Hindi kailanman inilalagay doon ang diary at data ng katawan mo.
+1005	Buksan ang Folder
+1006	I-restore sa device na ito o sa bago
+1007	Pumili ng naka-save na backup sa ibaba o pumili ng .recipebox file mula sa device mo. Sine-save muna sa Version History ang kasalukuyang library, para maa-undo ang restore.
+1008	Pumili ng backup sa ibaba o pumili ng backup file (halimbawa mula sa USB stick). Sine-save muna sa Version History ang kasalukuyang library, para maa-undo ang restore.
+1009	I-delete ang health data mo
+1010	Inaalis ang food diary, ehersisyo, sukat ng katawan at profile mo sa browser na ito, kasama ang mga snapshot, at tinatanggal sa mga backup na nasa browser na ito (hindi apektado ang mga file na na-download mo na). Mananatili ang mga recipe, larawan, Mga Pagkain Ko at setting.
+1011	Inaalis ang food diary, ehersisyo, sukat ng katawan at profile mo sa device na ito, kasama ang mga snapshot, at tinatanggal sa mga backup mo. Mananatili ang mga recipe, larawan, Mga Pagkain Ko at setting.
+1012	I-delete Lahat ng Health Data…
+1013	Bumalik sa mas naunang bersyon
+1014	Awtomatikong itinatago ang mga snapshot: bawat 10 minuto ng pagbabago, at bago ang mga import, merge, restore at pag-delete. Sine-save muna ang kasalukuyang bersyon kapag bumalik.
+1015	Awtomatikong itinatago ang mga snapshot: bawat 10 minuto ng pagbabago, at bago ang mga import, merge, sync, restore, update at pag-delete. Sine-save muna ang kasalukuyang bersyon kapag bumalik.
+1016	Mga recipe at setting lang ang binabago ng pagbalik. Hindi nito binabago ang food diary mo.
+1017	Na-save ang snapshot
+1018	Kumuha ng Snapshot Ngayon
+1019	Ngayon
+1020	ang library mo sa kasalukuyan
+1021	{recipes} recipe, {favorites} paborito
+1022	Kasalukuyan
+1023	Magpadala ng recipe sa health tracker
+1024	Isinusulat ng Tiffin ang nutrisyon bawat serving ng bawat recipe (at ang listahan ng sangkap) bilang file na mai-import ng tracker mo. Sa Cronometer, idagdag ito bilang Custom Food o i-paste ang listahan ng sangkap sa recipe importer nito.
+1025	Serbisyo
+1026	I-save ang mga file sa
+1027	Awtomatikong ipadala tuwing mag-save ako ng recipe
+1028	Inihahanda…
+1029	Ipadala Lahat ng Recipe Ngayon
+1030	Buksan ang {tracker_service}
+1031	Maghanap ng mas maraming pagkain online
+1032	Hinahanap muna ng Tiffin ang mga pagkaing nakaimbak {where}. Nagtatanong din sa Open Food Facts ang Maghanap Online at paghahanap ng barcode, na humihiling na maglagay ang mga app ng contact email. Sa Open Food Facts lang ito ipinapadala ng Tiffin, at kapag naghahanap ka lang online. Kapag inalis mo, magtatanong ulit ang Tiffin sa susunod na maghanap ka online.
+1033	Contact email
+1034	I-save ang email
+1035	Alisin ang email
+1036	Magpadala ng recipe mula sa AI agent
+1037	Humingi ng recipe sa AI agent mo (Claude, ChatGPT, Gemini, Copilot o iba pa), pagkatapos sabihing “i-save sa Tiffin”. Ilalagay ito ng agent sa folder na binabantayan ng app na ito, at lalabas ito para sa mabilis na pagsusuri sa loob ng ilang segundo.
+1038	I-set up ang inbox
+1039	I-set Up Ulit
+1040	I-set Up ang Inbox
+1041	Sabihin sa agent mo kung paano ito maaabot
+1042	Kopyahin ang Mga Tagubilin para sa Agent
+1043	Mga coding agent na gumagana sa mga file mo
+1044	(Claude Code, Codex, Gemini CLI, GitHub Copilot, Cursor at iba pa): i-paste ang mga ito sa chat, o sa instructions file ng agent (gaya ng CLAUDE.md o AGENTS.md) para lagi nitong alam. Ang agent mismo ang sumusulat ng file.
+1045	Mga desktop chat app
+1046	(Claude, ChatGPT at iba pa): i-on ang file access (halimbawa Filesystem connector o MCP server), payagan ang inbox folder, saka i-paste ang mga tagubilin sa project o chat.
+1047	Hindi maabot ng {who} ang computer mo: hingin ang recipe bilang JSON, kopyahin ang sagot, at i-paste sa Browser page.
+1048	Chat sa web o phone
+1049	Humingi ng recipe
+1050	Halimbawa: “Hanapan mo ako ng masarap na chili para sa weeknight at i-save sa Tiffin.” Panatilihing bukas ang Tiffin: bubukas ang recipe para suriin, at pinagsasama ang mga duplicate.
+1051	Ano ang sinasabi ng mga tagubilin
+1052	Piliin ang itsura ng Tiffin
+1053	Lumilipat sa pagitan ng maliwanag at madilim ang Sundin ang System kasabay ng device mo. Nakatago ang pinili mo {where}.
+1054	Lumilipat sa pagitan ng maliwanag at madilim ang Sundin ang Windows kapag lumipat ang Windows. Nakatago sa computer na ito ang pinili mo.
+1055	Laki ng text
+1056	Kapal ng text
+1057	Wika
+1058	Mga menu, button at mensahe lang: mananatiling gaya ng isinulat mo ang mga recipe, pagkain at tala mo. Gawa ng makina ang mga salin at maaaring may mali.
+1059	Sundin ang device
+1060	Tiffin {version}
+1061	Nakatago ang library at food diary mo sa pribadong storage ng browser na ito sa device mo. Kapag nag-sign in ka para mag-sync, may naka-encrypt na kopyang mga device mo lang ang makakabasa na nakatago sa sync service ng Tiffin. Awtomatikong itinatago ang mga snapshot, at puwede kang mag-download ng buong backup file anumang oras.
+1062	Basahin ang Privacy Policy
+1063	I-install ang app
+1064	I-install ang Tiffin sa device na ito para magamit offline at magkaroon ng sariling app window.
+1065	Ini-install…
+1066	I-install ang Tiffin
+1067	Desktop app
+1068	Mas gusto mo ang native na Windows app na may folder sync, label OCR, at inbox na mapapadalhan ng recipe ng mga AI agent? Ilipat ang library mo sa pagitan ng desktop at web anumang oras gamit ang {file} backup file.
+1069	Kunin sa Windows
+1070	Kumukuha ng snapshot tuwing unang binubuksan ng bagong bersyon ang library mo, kaya napapanatili ng pag-update ang mga recipe, paborito at koleksyon mo. Nabubura ang mga ito kapag inalis ang app sa phone.
+1071	Nasa labas ng program folder ang library mo, at kumukuha ng snapshot tuwing unang binubuksan ito ng bagong bersyon, kaya hindi maaalis ng mga update at pag-reinstall ang mga recipe, paborito o koleksyon mo.
+1072	Tiffin sa web
+1073	Gamitin ang Tiffin sa kahit anong modernong browser sa {site} — parehong offline na patakaran, pribadong nakatago sa storage ng browser, at compatible sa mga {file} backup mo.
+1074	Buksan ang tiffin.fyi
+1075	Patakaran sa privacy
+1076	Mga Update
+1077	Tinitingnan kung may update…
+1078	Updated na ang Tiffin {version}.
+1079	Tiningnan {checked}.
+1080	Hindi matingnan kung may update: {reason}.
+1081	Available na ang Tiffin {version}.
+1082	Tapusin muna ang pag-edit para mag-install.
+1083	Bina-backup ang library mo, saka ini-install ang Tiffin {version}. Magre-restart ang Tiffin pagkatapos.
+1084	Hindi ma-install ang update: {reason}.
+1085	Na-install na ang Tiffin {version}.
+1086	Subukan ulit
+1087	Ano ang bago
+1088	I-install at i-restart
+1089	Ikaw mismo ang mag-download
+1090	Tingnan kung may update
+1091	Na-install mula sa Google Play? Ina-update ng Play ang Tiffin para sa iyo. Para sa kopyang na-install mula sa file, buksan ang pinakabagong {apk} sa release page: makikita ng Android ang kopyang mayroon ka na, ia-update ito at pananatilihin ang mga recipe mo.
+1092	Kunin ang Pinakabagong Bersyon
+1093	Kung sabihin ng Android na may conflict ang bagong kopya sa mayroon ka, magkaiba ang pagkakapirma ng dalawa at hindi maa-update ng isa ang isa. Ang pag-alis sa luma ay nagbubura rin ng mga recipe nito at anumang backup na ginawa sa phone, dahil nananatili sa loob ng app ang backup sa phone. Gawin lang ito kapag lumabas na sa ibang device ang mga recipe mo (Mga Setting › Sync).
+1094	Mga pinagmulan ng data
+1095	Ang data ng pagkain, nutrient at aktibidad sa Tiffin ay mula sa mga pinagmulang ito, na kinikilala ayon sa hinihingi ng bawat isa.
+1096	Ayusin
+1097	Hanapin ang mga recipe na na-save nang higit sa isang beses (parehong web address, o parehong pangalan at sangkap) at isama ang bawat isa sa mas lumang kopya. Walang mawawala: pinupunan mula sa kopya ang mga kulang na detalye, at napupunta muna sa Version History ang snapshot.
+1098	Pinagsasama…
+1099	Hanapin at Pagsamahin ang Duplicate
+1100	Mga self-test
+1101	Ang mga check na pinapatakbo bago ang bawat release: mga timer, step-by-step mode, video link, bawat import rule ng site, ang pagbasa ng sangkap at kaligtasan ng data. Gumagamit ang mga ito ng sample na recipe, kaya hindi nagagalaw ang library mo.
+1102	{bad} sa {total} check ang bumagsak
+1103	Pumasa ang lahat ng {total} check
+1104	Tumatakbo…
+1105	Patakbuhin ang Mga Self-Test
+1106	Mga resulta ng self-test
+1107	Pasado
+1108	Bagsak
+1109	{recipes} recipe
+1110	, {favorites} paborito
+1111	kasama ang diary
+1112	Ibalik
+1113	I-restore
+1114	ang bersyon mula {when}
+1115	ang backup mula {when}
+1116	Wala pang snapshot.
+1117	Wala pang nakitang backup.
+1118	Ibalik ang Library?
+1119	I-restore ang Library?
+1120	I-restore ang {label}. Ano ang dapat ibalik?
+1121	Ano ang ire-restore
+1122	Mga recipe at library lang
+1123	Mga recipe, larawan, meal plan, pantry at setting. Hindi gagalawin ang food diary, ehersisyo at data ng katawan mo {where}.
+1124	Lahat, kasama ang food diary
+1125	Papalitan din ang diary, ehersisyo, sukat ng katawan at profile mo ng nasa backup na ito. Itatago muna ang kasalukuyang diary, para makabalik ka.
+1126	Sine-save muna sa Version History ang kasalukuyang library mo, para makabalik ka.
+1127	Palitan ang library mo ng {label}?
+1128	Ginawa ang backup na ito bago nagkaroon ng food diary, kaya mananatili ang diary mo.
+1129	Itago ang Kasalukuyang Library
+1130	I-restore Lahat
+1131	I-restore ang Mga Recipe
+1132	I-delete Lahat ng Health Data?
+1133	Made-delete sa browser na ito ang food diary, ehersisyo, sukat ng katawan at profile mo, kasama ang mga snapshot, at tatanggalin sa mga backup na nasa browser na ito (hindi apektado ang mga file na na-download mo na).
+1134	Made-delete sa device na ito ang food diary, ehersisyo, sukat ng katawan at profile mo, kasama ang mga snapshot, at tatanggalin sa bawat backup sa {folder}.
+1135	Naka-sign in ka sa sync, kaya made-delete din ito sa sync account mo at sa iba mo pang device sa susunod na mag-sync ang mga ito.
+1136	Hindi ito maa-undo. Mananatili ang mga recipe, larawan, Mga Pagkain Ko at setting, sa library at sa mga backup.
+1137	I-delete ang Health Data
+1138	I-delete ang Sync Account Mo?
+1139	Made-delete ang lahat ng itinatago ng {email} sa sync service, at masa-sign out ang bawat device.
+1140	Mananatili sa bawat device ang mga recipe, larawan at diary mo. Kapag nag-sign in ulit, magsisimula ang bagong sync account na may bagong recovery key.
+1141	I-delete ang Account
+1142	Inilipat ang {name} sa posisyon {v} ng {length}.
+1143	Dito Nagbubukas ang Tiffin
+1144	Gawing Launch Page
+1145	Itaas
+1146	Ibaba
+1147	I-reset ang Ayos
+1148	Bagong Subcategory sa {top}…
+1149	Bagong Kategorya…
+1150	I-delete…
+1151	Pangunahin
+1152	{waiting} ang naghihintay ng pagsusuri
+1153	Higit pang aksyon para sa {name}
+1154	Library
+1155	Naka-pin
+1156	Bagong kategorya
+1157	Maghanap ng kategorya
+1158	Pagbukud-bukurin ang mga recipe sa mga kategorya, gaya ng Hapunan o Baking.
+1159	Bagong Kategorya
+1160	Walang kategoryang may “{trim}”.
+1161	Itago ang mga subcategory ng {name}
+1162	Ipakita ang mga subcategory ng {name}
+1163	Lumipat sa {nextLook} mode
+1164	Palitan ang Pangalan ng Kategorya
+1165	Bagong Subcategory sa {parent}
+1166	Mga Cake
+1167	Mga Panghimagas
+1168	Pangalan ng kategorya
+1169	I-delete ang “{name}”?
+1170	Matatanggal din ang {n} subcategory nito.|Matatanggal din ang {n} na subcategory nito.
+1171	Mananatili sa library mo ang {n} recipe na nasa loob nito, wala lang ang kategoryang ito.|Mananatili sa library mo ang {n} na recipe na nasa loob nito, wala lang ang kategoryang ito.
+1172	Wala itong recipe.
+1173	I-delete ang Kategorya
+1174	{date}, {kcal}, {macros}, target {target}
+1175	Mula sa Macro
+1176	Target
+1177	Mga bar ng calorie. Lumilipat sa pagitan ng mga na-log na araw ang left at right arrow key.
+1178	Target {target_text}
+1179	{n} star|{n} na star
+1180	{rating} sa 5 star
+1181	Mga mungkahi
+1182	Hindi maabot ang sync service. I-check ang internet at subukan ulit.
+1183	Na-save ang mga target. Nagsisimula ang mga ito ngayon.
+1184	Hindi ma-save ang mga target mo: {reason}. Walang nabago, kaya subukan ulit.
+1185	Hindi ma-update ang target mo: {reason}. Walang nabago, kaya subukan ulit.
+1186	Lunes
+1187	Martes
+1188	Miyerkules
+1189	Huwebes
+1190	Biyernes
+1191	Sabado
+1192	Linggo
+1193	Lalaki
+1194	Babae
+1195	Magbawas
+1196	Panatilihin
+1197	Magdagdag
+1198	Hindi mabuksan ang mga target mo: {loadError}. Pindutin ang Subukan Ulit, o i-restart ang Tiffin kung patuloy itong mangyari.
+1199	Magkuwento sa Tiffin tungkol sa iyo para makalkula ang target na calories bawat araw. Punan ang Tungkol sa Iyo sa ibaba, o piliin ang Sarili Kong Numero.
+1200	Tungkol sa Iyo
+1201	Kasarian
+1202	Petsa ng kapanganakan
+1203	Taas
+1204	Taas sa sentimetro
+1205	cm
+1206	Taas, talampakan
+1207	ft
+1208	Taas, pulgada
+1209	in
+1210	Unit ng taas
+1211	ft/in
+1212	Na-save bilang pagtimbang ngayong araw. Susunod ang target mo sa trend ng timbang kapag sapat na ang mga pagtimbang.
+1213	Antas ng aktibidad
+1214	Ito ang karaniwang araw mo na walang workout. I-log ang mga workout sa Diary; idinadagdag ang mga ito sa ibabaw.
+1215	Layunin
+1216	Bilis bawat linggo
+1217	Custom
+1218	Custom na bilis bawat linggo
+1219	Unit ng bilis
+1220	Target na timbang (opsyonal)
+1221	Unit ng target na timbang
+1222	Ginagamit para sa forecast sa page na Katawan. Iwanang blangko kung wala ka.
+1223	Target na Calories
+1224	Target na calories
+1225	Sarili Kong Numero
+1226	Kinalkula
+1227	Sarili mong bilang ng calories bawat araw
+1228	kcal bawat araw
+1229	bilang sanggunian
+1230	Humiling ka ng {original}. {adjusted} ang ginagamit ng Tiffin.
+1231	Punan ang Tungkol sa Iyo para makita ang target mo.
+1232	Ibalik ang ehersisyo
+1233	Tantiya lang ang calories ng ehersisyo at madalas mataas. Bawasan ito kung karaniwan mong kinakain pabalik.
+1234	Mga Naunang Target
+1235	Macro
+1236	Plano sa Araw
+1237	Gumawa ng template para sa mga araw na iba ang target, gaya ng araw ng Training at Pahinga, saka pumili ng isa para sa bawat araw. Nagdadagdag o nagbabawas ng calories sa base na target ang template.
+1238	I-edit ang {name}
+1239	Wala pang plano sa araw.
+1240	Bagong Template
+1241	Template para sa {day}
+1242	Default na plano
+1243	May mga hindi pa na-save na pagbabago.
+1244	I-save ang Mga Target
+1245	I-edit ang Template
+1246	Calories kumpara sa base mong target
+1247	I-delete ang Template
+1248	I-save ang Template
+1249	I-delete ang {was}?
+1250	Babalik sa default na plano ang mga araw na gumagamit nito. Pananatilihin ito ng mga naunang araw.
+1251	Itago ang Template
+1252	Tapos na ({n}) · Tiffin
+1253	Tapos na · {label} · Tiffin
+1254	Tapos na · Tiffin
+1255	{left} · Tiffin
+1256	Mga Timer
+1257	Isara ang timer ng {label}
+1258	I-pause ang timer ng {label}
+1259	Ituloy ang timer ng {label}
+1260	Alisin ang timer ng {label}
+1261	Handa na ang Tiffin {version}.
+1262	Ano ang bago sa Tiffin {version}
+1263	Walang release notes na na-publish para sa bersyong ito.
+1264	bukas pa ang isang edit, kaya walang binago
+1265	hindi mabuksan ang browser, kaya pumunta ka mismo sa github.com/iamaharsh/Tiffin/releases/latest
+1266	Almusal
+1267	Tanghalian
+1268	Hapunan
+1269	Merienda
+1270	Gulay at Prutas
+1271	Karne
+1272	Lamang-dagat
+1273	Gatas at Keso
+1274	Tinapay at Cereal
+1275	Panaderya
+1276	Sangkap sa Baking
+1277	Pampalasa at Rekado
+1278	Mantika at Dressing
+1279	Sarsa at Sawsawan
+1280	De-lata at Garapon
+1281	Pasta, Bigas at Beans
+1282	Frozen na Pagkain
+1283	Inumin
+1284	Beer, Wine at Alak
+1285	Deli
+1286	Lutuing Internasyonal
+1287	Bahay at Hardin
+1288	kcal bawat oras
+1289	Mas malaki sa 10 MB ang page, kaya hindi ito na-import.
+1290	Mas malaki sa 15 MB ang larawan, kaya hindi ito na-download.
+1291	Wala sa Open Food Facts ang barcode na iyon. Subukan ang larawan ng label.
+1292	Masyadong matagal sumagot ang site, kaya huminto ang Tiffin.
+1293	Hindi maabot ang helper server ng Tiffin.
+1294	Kailangan ng Tiffin helper server ang online na pag-import ng recipe. I-paste na lang ang teksto ng recipe.
+1295	Hindi mabasa ang {url}: {msg}
+1296	Hindi maabot ang Open Food Facts: HTTP {status}
+1297	Hindi maabot ang Open Food Facts: masyadong malaki ang sagot.
+1298	Hindi maabot ang Open Food Facts: nag-timeout.
+1299	Hindi maabot ang Open Food Facts.
+1300	Kailangan ng Tiffin helper server para mabasa ang product page. Subukan ang numero ng barcode o ilagay ang mga numero mula sa label.
+1301	Kailangan ng Tiffin sa web ang cross-origin isolation (COOP/COEP) para atomic na ma-save ang storage ng browser.
+1302	Hindi inaasahang tumigil ang storage worker ng browser.
+1303	2 lgg
+1304	1 bwn
+1305	3 bwn
+1306	6 bwn
+1307	1 taon
+1308	Gamit ng Sanggol
+1309	Kalusugan at Kagandahan
+1310	Gamit ng Alaga
+1311	Panlinis
+1312	Sobra ng
+1313	Madalas nakaupo
+1314	Nasa desk, nag-aaral o nasa bahay halos buong araw
+1315	Magaang paggalaw
+1316	Nakatayo minsan sa araw
+1317	Madalas nakatayo
+1318	Nakatayo halos buong araw
+1319	Pisikal na trabaho
+1320	Mabigat na pisikal na trabaho halos buong araw
+1321	Balanse
+1322	Mataas sa Protina
+1323	Mababa sa Carbs
+1324	Keto
+1325	Net carbs
+1326	Walang ulat
+1327	Enerhiya sa pahinga
+1328	Na-log na ehersisyo
+1329	Average bawat araw
+1330	Body fat
+1331	Baywang
+1332	Balakang
+1333	Dibdib
+1334	Leeg
+1335	Braso
+1336	Hita

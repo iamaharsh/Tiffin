@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { tx } from './i18n.svelte';
   import { tick, untrack } from 'svelte';
   import Dialog from './Dialog.svelte';
   import MacroEditor from './MacroEditor.svelte';
@@ -85,10 +86,10 @@
   }
 </script>
 
-<Dialog title={adding ? 'New Template' : 'Edit Template'} wide {onclose}>
+<Dialog title={adding ? tx('New Template') : tx('Edit Template')} wide {onclose}>
   <form id="tpl-form" onsubmit={(e) => { e.preventDefault(); save(); }}>
     <label class="f">
-      <span>Name</span>
+      <span>{tx('Name')}</span>
       <input
         id="tpl-name"
         maxlength="40"
@@ -102,7 +103,7 @@
     {#if nameMsg}<p id="tpl-name-msg" class="note warn" role="status">{nameMsg}</p>{/if}
 
     <label class="f">
-      <span>Calories compared with your base target</span>
+      <span>{tx('Calories compared with your base target')}</span>
       <span class="off">
         <input
           id="tpl-offset"
@@ -124,18 +125,18 @@
     <MacroEditor id="tpl-m" bind:spec={t.macros} result={row?.macros ?? null} ready={row !== null} {presets} unit={draft.per_kg_unit} onchange={refresh} />
   </form>
   {#snippet actions()}
-    {#if !adding}<button type="button" class="btn ghost del" onclick={() => (confirming = true)}>Delete Template</button>{/if}
-    <button type="button" class="btn" onclick={onclose}>Discard Edits</button>
-    <button type="submit" form="tpl-form" class="btn primary">Save Template</button>
+    {#if !adding}<button type="button" class="btn ghost del" onclick={() => (confirming = true)}>{tx('Delete Template')}</button>{/if}
+    <button type="button" class="btn" onclick={onclose}>{tx('Discard Edits')}</button>
+    <button type="submit" form="tpl-form" class="btn primary">{tx('Save Template')}</button>
   {/snippet}
 </Dialog>
 
 {#if confirming}
-  <Dialog title="Delete {was}?" onclose={() => (confirming = false)}>
-    <p class="note">Days that use it will go back to your default plan. Earlier days keep it.</p>
+  <Dialog title={tx('Delete {was}?', { was })} onclose={() => (confirming = false)}>
+    <p class="note">{tx('Days that use it will go back to your default plan. Earlier days keep it.')}</p>
     {#snippet actions()}
-      <button type="button" class="btn" onclick={() => (confirming = false)}>Keep Template</button>
-      <button type="button" class="btn danger" onclick={() => onremove(t.id)}>Delete Template</button>
+      <button type="button" class="btn" onclick={() => (confirming = false)}>{tx('Keep Template')}</button>
+      <button type="button" class="btn danger" onclick={() => onremove(t.id)}>{tx('Delete Template')}</button>
     {/snippet}
   </Dialog>
 {/if}
@@ -150,6 +151,6 @@
   form .f input { font-size: 0.90625rem; }
   form .f .off input.num-in { width: 120px; }
   form .f input[aria-invalid='true'] { box-shadow: inset 0 0 0 1px var(--warn); }
-  .btn.ghost.del { margin-right: auto; color: var(--heart); }
+  .btn.ghost.del { margin-inline-end: auto; color: var(--heart); }
   .btn.ghost.del:hover { background: color-mix(in srgb, var(--heart) 10%, transparent); text-decoration: none; }
 </style>

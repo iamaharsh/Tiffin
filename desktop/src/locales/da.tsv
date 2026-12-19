@@ -1,0 +1,1336 @@
+1	Opskrifter
+2	Seneste
+3	Bedst bedømte
+4	Favoritter
+5	Uden kategori
+6	Papirkurv
+7	Navn
+8	Bedømmelse
+9	Nyeste
+10	Ældste
+11	”{name}” er flyttet til papirkurven
+12	Fortryd
+13	Læg tilbage
+14	{n} opskrift slettet permanent|{n} opskrifter slettet permanent
+15	Opskriften er kopieret
+16	Opskriften kunne ikke kopieres: {String}
+17	Læg tilbage
+18	”{name}” er lagt tilbage
+19	Slet permanent…
+20	Åbn
+21	Rediger
+22	Kopiér opskrift
+23	Dublér
+24	Lavede en kopi af ”{name}”
+25	Føj til indkøbsliste…
+26	Føj til madplanen…
+27	Fjern fra favoritter
+28	Føj til favoritter
+29	Frigør
+30	Fastgør i sidebjælken
+31	Flyt til papirkurven
+32	{msg}. {v} mere til gennemsyn.
+33	”{name}” er ankommet i indbakken
+34	En opskrift
+35	Gennemse
+36	Synkroniseringen virkede ikke: {e}
+37	Gem eller annuller først den opskrift, du redigerer.
+38	Opskriften er tilføjet
+39	Ændringerne er gemt
+40	Tryk tilbage igen for at forlade Tiffin
+41	Tiffin åbner på {v}.
+42	Kategorien er slettet. Dens opskrifter er stadig i dit bibliotek.
+43	Kasseret
+44	{n} opskrift|{n} opskrifter
+45	Layout
+46	Gitter
+47	Liste
+48	Sortér efter
+49	Sorteret efter {name}
+50	alle {length} opskrifter i papirkurven
+51	Tøm papirkurven
+52	Ny opskrift (Ctrl+N)
+53	Ny opskrift
+54	Søg
+55	Søg i opskrifter
+56	Ryd søgning
+57	Intet matcher ”{search}”
+58	Papirkurven er tom
+59	Ingen opskrifter her endnu
+60	Søgningen kigger i navne, ingredienser, fremgangsmåde, noter og kilder.
+61	Opskrifter, du lægger på denne hylde, vises her.
+62	Luk menuen
+63	Slet permanent?
+64	Slet {what} permanent?
+65	Fortryder du, kan Versionshistorik i Indstillinger stadig rulle tilbage.
+66	De fjernes fra alle synkroniserede enheder. Fortryder du, kan Versionshistorik i Indstillinger stadig rulle tilbage.
+67	Annuller
+68	Slet permanent
+69	Din biblioteksfil er ændret uden for Tiffin
+70	Et andet program har ændret eller beskadiget biblioteksfilen, så den ikke kunne læses. Den blev gemt som {nameOf} i {folderOf}, og det bibliotek, du har åbent, blev gemt i stedet. Intet af det, der vises her, gik tabt.
+71	OK
+72	Gendannet fra sikkerhedskopien
+73	Hovedbiblioteksfilen var beskadiget. Den blev gemt som {nameOf} i {folderOf}, og dit bibliotek blev åbnet fra sikkerhedskopien. De seneste ændringer kan mangle.
+74	Biblioteksfilen manglede, så Tiffin gendannede sikkerhedskopien. De seneste ændringer kan mangle.
+75	Din biblioteksfil kunne ikke læses
+76	Din beskadigede biblioteksfil blev gemt som {nameOf} i {folderOf}. Der gemmes intet, før du vælger, hvordan du vil fortsætte.
+77	Tiffin kunne endnu ikke lave en sikkerhedskopi af {file}, så filen er efterladt præcis, som den er. Hvert valg nedenfor prøver først kopien igen. Der gemmes intet, før du vælger, hvordan du vil fortsætte.
+78	Gendan den nyeste gemte version ({when})
+79	Gendan den nyeste sikkerhedskopi ({when})
+80	Vælg en sikkerhedskopifil…
+81	Start med et tomt bibliotek
+82	Gendanner dit bibliotek…
+83	Luk
+84	Kalorierne er netto: det, aktiviteten forbrænder ud over hvile, så dit daglige forbrug ikke tælles to gange.
+85	{name} tilføjet
+86	Ændringen kunne ikke gemmes: {reason}. Din dagbog er uændret, så prøv igen.
+87	Rediger {text}
+88	Aktivitetslisten kunne ikke gennemsøges: {searchFailure}. Tryk på Søg igen, eller genstart Tiffin, hvis det bliver ved.
+89	Søg igen
+90	Ingen aktiviteter matcher. Prøv et kortere ord, eller tilføj din egen med Ny aktivitet…
+91	Seneste
+92	Mine aktiviteter
+93	Almindelige aktiviteter
+94	Der er ingen aktiviteter på listen endnu. Skriv for at søge, eller tilføj din egen med Ny aktivitet…
+95	Tilføj motion
+96	Søg i aktiviteter
+97	Aktivitetsdetaljer
+98	Tilbage til resultaterne
+99	Din egen aktivitet
+100	Fra Adult Compendium 2024
+101	Varighed
+102	minutter
+103	kcal
+104	Forbrændte kalorier (valgfrit)
+105	Lad feltet være tomt for at bruge skønnet.
+106	Vælg en aktivitet for at se kalorierne.
+107	Ny aktivitet…
+108	{name} føjet til {label}
+109	Tilføj mad til {label}
+110	Hurtig tilføjelse…
+111	Føj til {label}
+112	{name} er gemt. Vælg den nedenfor for at føje den til {label}.
+113	Hjem
+114	Rapporter
+115	Dagbog
+116	Mål
+117	Krop
+118	Opskrifter
+119	Indkøb
+120	Spisekammer
+121	Fødevarer
+122	Madplan
+123	Browser
+124	I dag
+125	I morgen
+126	Næste søndag
+127	Næste mandag
+128	{n} måltid tilføjet fra ”{menu}”, fra {day}|{n} måltider tilføjet fra ”{menu}”, fra {day}
+129	Føj menu til madplanen
+130	Menu
+131	Dag 1 er
+132	Start
+133	{meals} over {days}:
+134	{n} måltid|{n} måltider
+135	{n} dag|{n} dage
+136	Føj til madplanen
+137	Browserens lager er ikke permanent — hent en sikkerhedskopi for at have en sikker kopi.
+138	Dine data findes kun i denne browser — hent en sikkerhedskopi for en sikkerheds skyld.
+139	Over to uger siden din sidste sikkerhedskopi — hent en ny.
+140	Sikkerhedskopierer…
+141	Sikkerhedskopiér nu
+142	Indstillinger for kopi
+143	Senere
+144	Starter kameraet…
+145	Adgang til kameraet blev afvist. Tillad kameraet i din browser, eller brug Fotos til at vælge et billede.
+146	Der blev ikke fundet et kamera på enheden. Brug Fotos til at vælge et billede.
+147	Dit kamera bruges af en anden app. Luk den, eller brug Fotos til at vælge et billede.
+148	Kameraet kunne ikke åbnes. Brug Fotos til at vælge et billede.
+149	Kameraet blev afbrudt. Brug Fotos til at vælge et billede.
+150	Denne browser understøtter ikke scanning med live kamera. Brug Fotos til at vælge et billede.
+151	Hold en varestregkode stille i rammen…
+152	Scan en stregkode
+153	Kamerabillederne bliver på denne enhed og læses lokalt — intet sendes nogen steder.
+154	Alle
+155	2 uger
+156	1 måned
+157	3 måneder
+158	6 måneder
+159	1 år
+160	Al tid
+161	Det kunne ikke fortrydes: {reason}. Dine ændringer er uændrede.
+162	Logførte {toLowerCase} {text} for {dateOf}
+163	Målingerne for {dateOf} er opdateret
+164	Administrer måltyper…
+165	Logfør måling…
+166	Vis diagram
+167	Vis som tabel
+168	Rediger denne dag…
+169	{name} arkiveret
+170	Logfør måling
+171	Flere kropshandlinger
+172	Din kropslog kunne ikke åbnes: {loadError}. Tryk på Prøv igen, eller genstart Tiffin, hvis det bliver ved.
+173	Prøv igen
+174	Intet logført endnu.
+175	Logfør din vægt for at se udviklingen, eller tilføj en måling af talje eller fedtprocent.
+176	Vægttendens
+177	Tendens
+178	Vægtdiagram
+179	Diagramperiode
+180	Målinger
+181	Dato
+182	Rediger målinger for {date_text}
+183	ikke logført
+184	Hovedfaner
+185	Mere
+186	Vælg en dato
+187	Forrige måned
+188	Måned
+189	År
+190	Næste måned
+191	Ryd
+192	Fjern {shown}
+193	Søg i kategorier
+194	Skjul kategorilisten
+195	Vis alle kategorier
+196	Kategorier
+197	Intet hedder ”{trim}”.
+198	{text} · trin {v}
+199	Laver {name}
+200	Færdig
+201	Video
+202	Ingredienser (I)
+203	Ingredienser
+204	Denne opskrift har ingen trin endnu. Tilføj en fremgangsmåde på redigeringssiden.
+205	Trin
+206	Trin {v}
+207	af {n}
+208	Timer startet
+209	Start en timer på {text}
+210	Forrige
+211	← → skift · I ingredienser · Esc afslut
+212	Afslut
+213	Næste
+214	Til {servings} personer
+215	Forberedelse {time}
+216	Tilberedning {time}
+217	Fremgangsmåde
+218	Noter
+219	Kilde:
+220	Alt er købt.
+221	Motion
+222	Intet logført.
+223	I alt: {calories} · Protein {protein} · Kulhydrat {carbs} · Fedt {fat}
+224	Intet her endnu.
+225	Dag {n}
+226	Ingen opskrifter på denne menu endnu.
+227	Intet planlagt.
+228	Skriv en dato som {example} ({pattern}).
+229	Vælg en dato fra {showDate} til {showDate2}.
+230	Vælg i en kalender
+231	Luk
+232	Læg tilbage den {dateOf}
+233	Det kunne ikke fortrydes: {reason}. Din dagbog er uændret.
+234	{name} slettet
+235	{n} post|{n} poster
+236	Kopierede {entries} fra i går
+237	Kopierede {entries} fra den forrige dag
+238	Kopierede {entries} fra {label} til i dag
+239	Kopierede {dateText}
+240	Dagen kunne ikke kopieres: {String}
+241	Kopiér i går
+242	Kopiér den forrige dag
+243	Logfør dagens planlagte måltider…
+244	Kopiér denne dag
+245	Forrige dag
+246	Næste dag
+247	Vis i dag
+248	Logfør vægt…
+249	Tilføj mad til {label}…
+250	Kopiér {label} til i dag
+251	Rediger…
+252	Slet
+253	Kulhydrater minus fibre. En fødevare uden oplyste fibre tæller som 0 fibre her.
+254	Kalorier
+255	Protein
+256	Kulh.
+257	Fedt
+258	Fibre
+259	Netto kulh.
+260	Sæt et dagligt kaloriemål for at se, hvad der er tilbage hver dag.
+261	Dine mål kan ikke læses lige nu, så dagsbudgettet vises ikke.
+262	Dag
+263	Forrige dag
+264	Forrige dag (Alt+Venstre)
+265	Næste dag
+266	Næste dag (Alt+Højre)
+267	. Vælg en dato
+268	Logfør vægt
+269	Flere dagbogshandlinger
+270	Dagens totaler
+271	Mindst én fødevare her oplyser ikke {nutrient}.
+272	ikke oplyst for nogle fødevarer
+273	Sæt dine mål
+274	Der var ikke sat noget mål for denne dag.
+275	Dagen kunne ikke åbnes: {loadError}. Tryk på Prøv igen, eller genstart Tiffin, hvis det bliver ved.
+276	Intet logført for denne dag endnu.
+277	Logfør dagens planlagte måltider
+278	Tilføj mad
+279	til {label}
+280	ikke oplyst
+281	Intet i {label} endnu.
+282	ingen registreret vægt
+283	netto
+284	Ingen motion logført endnu.
+285	Fra din telefon:
+286	ingen skridt eller aktivitet registreret for denne dag.
+287	{steps} · {kcal}. Vises til orientering; de lægges ikke til dit budget.
+288	skridt ukendt
+289	{n} skridt
+290	aktive kalorier ukendt
+291	{n} aktive kcal
+292	Vis skridt og aktive kalorier fra Health Connect
+293	{n} planlagt måltid logført|{n} planlagte måltider logført
+294	{text} logført for i dag
+295	{text} logført for {date}
+296	Snacks
+297	{name} flyttet til {word}
+298	{name} opdateret
+299	Værdierne beholdes, som de var, da du logførte, selvom fødevaren er ændret siden.
+300	Måltid
+301	Slet post
+302	Kassér ændringer
+303	Gem ændringer
+304	Forbrændte kalorier
+305	Skønnes, når du gemmer
+306	Brug skøn
+307	Ændrer du varigheden, ændres skønnet. Dit eget tal bliver stående, indtil du trykker på Brug skøn.
+308	Ændringen kunne ikke gemmes: {why}. Din kropslog er uændret, så prøv igen.
+309	Målinger for {dateText}
+310	Tøm et felt og gem for at fjerne værdien.
+311	Gem alligevel
+312	Sukker
+313	Natrium
+314	Onlinedata indtastet af bidragydere. Tjek dem mod pakken.
+315	Mængde
+316	Enhed
+317	Brug gram
+318	Næringsindhold
+319	Indlæser mængder…
+320	Protein (g)
+321	Kulhydrat (g)
+322	Fedt (g)
+323	Fibre (g)
+324	Sukker (g)
+325	Natrium (mg)
+326	Slår op…
+327	Udfyldt fra {source}. Tjek tallene mod etiketten, og tryk så Gem fødevare.
+328	Ikke fundet: {names} (efterladt tomt).
+329	Skriv portionens vægt i gram.
+330	Læser mere omhyggeligt…
+331	Rediger fødevare
+332	Tilføj en fødevare
+333	Udfyld fra et produktlink eller en stregkode
+334	https://… eller 0123456789012
+335	Slå op
+336	Læs et billede af etiketten…
+337	Stregkode {barcode}. Når den er gemt, finder en scanning denne fødevare.
+338	Fjern stregkode
+339	påkrævet
+340	Vaniljeproteinpulver
+341	Andre navne, opskrifter bruger (adskilt med komma)
+342	proteinpulver, valle
+343	Portionsnavn
+344	1 måleske
+345	Portionens vægt (g)
+346	Rumfang (ml)
+347	Stykkets navn
+348	skive
+349	Stykkets vægt (g)
+350	Valgfrit. Så kan du måle fødevaren i stykker, fx 1 skive = 28 g.
+351	Pr. portion, som trykt på etiketten. Lad et felt være tomt, hvis etiketten ikke oplyser det; tomt betyder ukendt, ikke nul.
+352	Svarer til {v} kcal pr. 100 g · P {v2} · K {v3} · F {v4}
+353	Skriv portionens vægt for at se værdierne pr. 100 g.
+354	Protein, kulhydrat og fedt giver tilsammen mere, end portionen vejer. Tjek tallene.
+355	Det er mange kalorier for én portion. Tjek etiketten.
+356	Slet fødevare
+357	Kassér ændringer
+358	Gem fødevare
+359	Kassér ændringerne?
+360	Det, du har skrevet i denne fødevare, er ikke gemt.
+361	Fortsæt redigering
+362	Slet ”{name}”? Opskrifter, der bruger den, skønnes igen ud fra fødevaredatabasen. Det kan ikke fortrydes.
+363	Behold fødevaren
+364	Stregkode {read} er læst. Vælg den nedenfor for at tilføje den.
+365	Stregkode {read} er læst.
+366	Læser stregkoden…
+367	Ingen stregkode fundet på billedet. Skriv tallet under stregerne, eller tilføj fødevaren fra et billede af etiketten.
+368	Ingen stregkode fundet på billedet. Skriv tallet under stregerne, eller tilføj fødevaren manuelt.
+369	Det er ikke et billede. Slip et billede af stregkoden her (JPEG, PNG, WebP, GIF eller BMP).
+370	{n} onlineresultat tilføjet fra Open Food Facts.|{n} onlineresultater tilføjet fra Open Food Facts.
+371	Open Food Facts har intet for ”{text}”. Dine egne resultater vises stadig.
+372	Onlineresultater er ikke tilgængelige: denne browser kan ikke nå Open Food Facts. Søgning i browseren virker stadig.
+373	Onlineresultater er ikke tilgængelige: denne enhed kan ikke nå Open Food Facts. Søgning på enheden virker stadig.
+374	Open Food Facts svarede ikke. Prøv igen om lidt. Søgning i browseren virker stadig.
+375	Open Food Facts svarede ikke. Prøv igen om lidt. Søgning på enheden virker stadig.
+376	Open Food Facts bad os sætte farten ned. Onlinesøgning er klar om {retry_in} s.
+377	Stregkoden {trim} passer ikke, så intet blev sendt. Tjek cifrene mod pakken.
+378	Open Food Facts har ikke stregkoden {trim}. Tilføj fødevaren fra et billede af etiketten.
+379	Open Food Facts har ikke stregkoden {trim}. Tilføj fødevaren manuelt.
+380	Fødevarelisten kunne ikke gennemsøges: {failure}. Tryk på Søg igen, eller genstart Tiffin, hvis det bliver ved.
+381	Planlagt
+382	Hyppige
+383	Fødevarer, du logfører, vises her, så den næste kun er et klik væk.
+384	Mine fødevarer
+385	Stregkoden {trimmed} passer ikke
+386	Tjek cifrene mod pakken, eller tilføj fødevaren fra et billede af etiketten.
+387	Tjek cifrene mod pakken, eller tilføj fødevaren manuelt.
+388	Tilføj en fødevare fra etiketten
+389	Intet gemt produkt med stregkoden {trimmed}
+390	Tryk på Søg online for at slå den op på Open Food Facts, eller tilføj fødevaren fra et billede af etiketten.
+391	Tryk på Søg online for at slå den op på Open Food Facts, eller tilføj fødevaren manuelt.
+392	Ingen fødevarer matcher ”{trimmed}”
+393	Tjek stavningen, prøv et kortere ord, eller tryk på Søg online efter emballerede varer. Stadig intet? Scan stregkoden, eller tilføj den selv fra etiketten eller manuelt.
+394	Tjek stavningen, prøv et kortere ord, eller tryk på Søg online efter emballerede varer. Stadig intet? Scan stregkoden, eller tilføj den selv manuelt.
+395	Tilføj ”{trimmed}” som fødevare
+396	Slå en hvilken som helst fødevare op
+397	Søg blandt ca. 18.000 fødevarer gemt {where}, eller tilføj en {how}. Intet sendes nogen steder, før du trykker på Søg online.
+398	i denne browser
+399	på denne enhed
+400	fra etiketten
+401	manuelt
+402	Viser de 50 bedste. Skriv mere for at indsnævre.
+403	Fødevaresøgning
+404	Søg i fødevarer og opskrifter
+405	Søg i fødevarer
+406	Scan en stregkode med dit kamera. Billederne bliver på denne enhed.
+407	Læs stregkoden fra et billede af pakken, {where}. Du kan også slippe billedet her.
+408	Læser…
+409	Scan stregkode…
+410	Læs stregkoden fra et billede af pakken i dine fotos, på denne enhed. Du kan også slippe billedet her.
+411	Fotos
+412	Søg på Open Food Facts (Ctrl+Enter)
+413	Søger…
+414	Onlinesøgning klar om {cooldown} s
+415	Søg online
+416	Gør fødevarelisten klar…
+417	Søg online sender kun de ord, du har skrevet, og din kontakt-e-mail til Open Food Facts.
+418	Mængder for fødevarer
+419	Vælg en fødevare for at se dens mængder.
+420	{name} gemt. Opskrifter, der bruger den, skønnes igen.
+421	{name} fjernet
+422	Den fødevare findes ikke længere i Mine fødevarer.
+423	”{name}” gemt i Mine fødevarer.
+424	Gem i Mine fødevarer
+425	Rediger fødevare…
+426	Slet fødevare…
+427	Gemmer…
+428	Enheder
+429	US
+430	Metrisk
+431	Andet
+432	Diverse
+433	Markér som ikke købt
+434	Markér som købt
+435	Øg mængden med 1
+436	Sænk mængden med 1
+437	Flyt til afdeling…
+438	Fjern
+439	{name} kopieret
+440	Listen kunne ikke kopieres: {String}
+441	Kopiér liste
+442	Omdøb…
+443	Slet liste
+444	Tilføj fra madplanen…
+445	Fjern varer, der allerede er i spisekammeret
+446	Intet på listen er i spisekammeret
+447	Flyt købte varer til spisekammeret
+448	Sæt først flueben ved det, du har købt
+449	Ryd købte varer…
+450	Ryd alle varer…
+451	Kopiér denne liste
+452	Indkøbsliste
+453	Omdøb denne liste…
+454	Slet denne liste
+455	Indkøbslister
+456	Lister
+457	Ny indkøbsliste
+458	Ny liste
+459	{toBuy} at købe
+460	Vis
+461	At købe
+462	Købt
+463	Gruppér efter
+464	Efter opskrift
+465	Efter afdeling
+466	Vis varer for én opskrift
+467	Opskrift
+468	Alle opskrifter
+469	Kompakte rækker
+470	Vis detaljer
+471	Flere listehandlinger
+472	Tilføj en vare, fx ”2 dl mælk”
+473	Tilføj en vare
+474	Tilføj
+475	Intet matcher filtrene
+476	Listen er tom
+477	Skift Vis eller opskriftsfilteret ovenfor.
+478	Skriv en vare ovenfor, tilføj en opskrifts ingredienser fra dens side, eller brug ⋯ › Tilføj fra madplanen.
+479	Mindre {name}
+480	Mere {name}
+481	Fjern {name}
+482	Omdøb liste
+483	Ny indkøbsliste
+484	Weekendindkøb
+485	Listens navn
+486	Omdøb
+487	Opret
+488	Ryd købte varer?
+489	Ryd varer?
+490	Denne liste, ”{name}” ({n} vare)|Denne liste, ”{name}” ({n} varer)
+491	Alle indkøbslister
+492	Hvilke varer
+493	Alle varer
+494	Kun købte
+495	Kun det, der skal købes
+496	Tøm også spisekammeret ({v} varer)
+497	Selve listerne bliver. Du kan fortryde lige bagefter.
+498	Intet at rydde
+499	Ryd varer
+500	Denne uge
+501	Næste 7 dage
+502	Næste uge
+503	Tilføj fra madplanen
+504	Dage
+505	{n} planlagt opskrift|{n} planlagte opskrifter
+506	Udelad det, der allerede er i mit spisekammer
+507	{n} vare tilføjes til ”{list}”, slået sammen og grupperet efter butiksafdeling.|{n} varer tilføjes til ”{list}”, slået sammen og grupperet efter butiksafdeling.
+508	Sprunget over (i spisekammeret): {join}
+509	Føj til listen
+510	Flyt til afdeling
+511	Butiksafdeling
+512	Flyt
+513	Føj til indkøbsliste
+514	Antal gange jeg laver den
+515	Færre
+516	Udelad det, der allerede er i mit spisekammer
+517	{n} vare tilføjes, grupperet efter butiksafdeling{extra}.|{n} varer tilføjes, grupperet efter butiksafdeling{extra}.
+518	, alle mængder × {times}
+519	Allerede i dit spisekammer: {join}
+520	Tilføj varer
+521	Logfør mad
+522	Logfør motion
+523	Din oversigt kunne ikke åbnes: {loadError}. Tryk på Prøv igen, eller genstart Tiffin, hvis det bliver ved.
+524	Sådan regnes det sammen
+525	Åbn dagbogen
+526	Planlagt i dag
+527	Intet planlagt i dag.
+528	Åbn madplanen
+529	Intet logført den seneste uge.
+530	Makromål nået
+531	Sådan tælles det
+532	Dage, hvor protein, netto-kulhydrat og fedt hver lå inden for 20 % af dagens mål. I dag tæller, når den er slut.
+533	Stime
+534	Diagrammer
+535	Vis diagrammer
+536	Vis som tabeller
+537	Vægtændring
+538	Ændring
+539	Luk logvalg
+540	Logfør noget
+541	{n} regel bestod ikke sin test|{n} regler bestod ikke deres test
+542	Alle {length} regler bestod deres test
+543	Tilbage til de indbyggede regler
+544	Importér en opskrift
+545	Indsæt adressen på en opskriftsside. Tiffin læser først sidens indbyggede opskriftsdata, så den testede regel for webstedet og til sidst almindelige opskriftslayouts. Alt, den er usikker på, markeres, så du kan tjekke det, før det gemmes.
+546	https://www.allrecipes.com/recipe/…
+547	Opskriftens webadresse
+548	Importér
+549	Læser
+550	Opskrift uden titel
+551	Eller indsæt opskriften
+552	Titel på første linje, derefter Ingredients og Directions (engelske overskrifter). HTML fra en webside virker også.
+553	Læs indsat opskrift
+554	Webstedsregler
+555	Tester…
+556	Kør regeltest
+557	Hver regel testes mod en prøveside i webstedets layout. Når et websted skifter layout, markeres dets regel her, og en opdateringsfil med regler kan erstatte den (kun regler, der består testen, accepteres).
+558	Websted
+559	Regel
+560	Tjekket
+561	Seneste import
+562	Test
+563	opdateret
+564	Skal opdateres: layoutet er ændret
+565	Ikke brugt endnu
+566	Bestået
+567	Fejlede: {v}
+568	Brug indbyggede regler
+569	Tjek synkmappen
+570	Indlæs regelopdatering…
+571	Opskriftsindbakke
+572	En AI-agent (Claude, ChatGPT, Gemini, Copilot…) eller enhver anden app kan sende opskrifter hertil: læg et weblink, opskriftstekst eller opskrifts-JSON i {folder}, eller kør {command}. Nye opskrifter vises ovenfor, klar til gennemsyn.
+573	Opsæt afsendelse fra en AI-agent…
+574	Vægt
+575	Diagrampunkter. Venstre og højre piletast går mellem vejninger.
+576	Skriv et tal som værdi.
+577	Mål
+578	Værdi{v}
+579	Enhed for {name}
+580	Der er allerede logført for denne dag. Gemmer du, ændres det.
+581	Luk uden at gemme
+582	Gem måling
+583	Tiffin
+584	Din vægtlog kunne ikke læses: {reason}.
+585	Skriv et tal for vægten.
+586	Målet er opdateret til {kcal_text} kcal fra i dag.
+587	Ændringen kunne ikke gemmes: {reason}. Dit mål er uændret, så prøv igen.
+588	Gemte {text} for i dag.
+589	Gemte {text} for {date}.
+590	For i dag
+591	For {date}
+592	Vægtenhed
+593	Ikke nu
+594	Opdater mål
+595	Gem vægt
+596	Kulhydrat
+597	Gram pr. lb
+598	Gram pr. kg
+599	Gram
+600	Procent af kalorier
+601	Fylder resten
+602	Alle tre rækker er nu i gram.
+603	To rækker er nu i gram.
+604	Alle tre rækker er nu i procent.
+605	To rækker er nu i procent.
+606	Kulhydrater sammenlignes med spiste netto-kulhydrater (kulhydrater minus fibre).
+607	Start fra en forudindstilling
+608	En forudindstilling udfylder felterne. Du kan ændre dem alle.
+609	{replace}-tilstand
+610	Kun kulhydrat eller fedt kan fylde resten.
+611	Mængde af {replace}
+612	Anvend
+613	Ændr én makro, og dem, du ikke selv har sat, justeres, så de tilsammen giver 100 %.
+614	Længde
+615	Procent
+616	Tal
+617	Ændringen kunne ikke gemmes: {reason}. Dine måltyper er uændrede, så prøv igen.
+618	Administrer måltyper
+619	Indbyggede
+620	Dine måltyper
+621	Arkivér måltypen {name}
+622	Arkivér måltype
+623	Du har ikke tilføjet egne måltyper endnu.
+624	Tilføj en måltype
+625	Slags
+626	Tilføj måltype
+627	Arkiverede ({length})
+628	Gendan måltypen {name}
+629	Gendan måltype
+630	Færdig med måltyper
+631	Føjet til morgenmad {day}
+632	Føjet til frokost {day}
+633	Føjet til aftensmad {day}
+634	Føjet til snack {day}
+635	Tidligere
+636	Tilføj måltid
+637	Ryddede {length} måltider
+638	Ingen måltider at rydde her
+639	Åbn opskriften
+640	Gør til {kind}
+641	Flyt en dag tidligere (Alt+←)
+642	Flyt en dag senere (Alt+→)
+643	Flyttet til {dayLabel}
+644	Kopierede {what}
+645	Kunne ikke kopiere: {String}
+646	Tilføj en menu…
+647	Lav først en menu: tryk på Menuer øverst på siden
+648	Lav en indkøbsliste for disse dage…
+649	Kopiér denne uge
+650	Kopiér denne måned
+651	Madplan: {day}
+652	Madplan: {from} – {to}
+653	madplanen
+654	Ryd denne dag
+655	Ryd denne uge
+656	Ryd denne måned
+657	{kind}: {name}{eaten} (Alt+piletaster flytter den)
+658	spist (i dagbogen)
+659	Spist, logført i dagbogen
+660	Visning
+661	Uge
+662	Flere handlinger for madplanen
+663	Klik på en dag for at tilføje {name}
+664	Søn
+665	Man
+666	Tir
+667	Ons
+668	Tor
+669	Fre
+670	Lør
+671	+{v} mere
+672	Føj til {day}
+673	Tilføj {name}
+674	Vælg en opskrift, eller træk en herhen
+675	Opskrifter til planlægning
+676	Opskrifter fra
+677	Søg efter opskrifter til planen
+678	Menuen er slettet
+679	Kopiér menu
+680	Slet menu
+681	Menuer
+682	Ny menu
+683	Ingen menuer endnu
+684	En menu er et sæt måltider over nogle dage, fx en yndlingsuge med aftensmad, som du kan lægge i madplanen når som helst.
+685	Ny menu
+686	Menuens navn
+687	Færre dage
+688	Flere dage
+689	Flere menuhandlinger
+690	{hidden} opskrift på dage efter dag {days} er skjult og tilføjes ikke. Tilføj dage for at se den.|{hidden} opskrifter på dage efter dag {days} er skjult og tilføjes ikke. Tilføj dage for at se dem.
+691	Dag {d}
+692	Åbn {name}
+693	Fjern {name} fra dag {d}
+694	Tilføj opskrift
+695	Føj til dag {day}
+696	Ingen opskrifter matcher
+697	Rediger aktivitet
+698	Ny aktivitet
+699	Aktivitetsværdi
+700	MET-værdi
+701	Kalorier i timen
+702	MET er, hvor mange gange din hvileforbrænding. Kalorier i timen regnes netto, ud over hvile.
+703	Slet aktivitet
+704	Tilbage til søgning
+705	Gem aktivitet
+706	Slet {name}?
+707	Motion, du allerede har logført, beholder sine værdier.
+708	Behold aktivitet
+709	Ny opskrift
+710	Importér fra et weblink
+711	https://…
+712	Opskriftssider, madblogs og Substack-opslag.
+713	Indsæt en opskrift
+714	Titel på første linje, derefter Ingredients og Directions (engelske overskrifter).
+715	Kopieret fra Instagram, TikTok, YouTube, en besked eller en note.
+716	Indsæt en opskrift i stedet
+717	Skriv den selv
+718	Tilføj en e-mail for at søge online
+719	Open Food Facts beder apps om at sende en kontakt-e-mail med søgninger. Tiffin sender den kun til Open Food Facts, og kun når du søger online. Du kan ændre eller fjerne den i Indstillinger.
+720	Din e-mailadresse
+721	Gem og søg
+722	Afdeling
+723	Tilføjet
+724	Udløber
+725	På lager
+726	Sortér efter butiksafdeling
+727	Sortér efter tilføjelsesdato
+728	Sortér efter udløbsdato
+729	Sortér efter lagerstatus
+730	Udløbet
+731	Udløber i dag
+732	Udløber i denne uge
+733	Udløber i denne måned
+734	Udløber senere
+735	Ingen udløbsdato
+736	Udløb {when}
+737	Udløber {when}
+738	Markér som udgået
+739	Markér som på lager
+740	Spisekammeret er tomt.
+741	spisekammeret
+742	Føj udgåede varer til en indkøbsliste…
+743	Fjern udgåede varer
+744	Intet er markeret som udgået
+745	Fjern udløbne varer
+746	Intet er udløbet
+747	Kopiér spisekammerlisten
+748	{v} varer
+749	· {outCount} udgået
+750	Udgået
+751	Flere handlinger for spisekammeret
+752	Tilføj det, du har, fx ”1 kg mel”
+753	Tilføj en vare til spisekammeret
+754	Brug snart
+755	Intet at vise
+756	Dit spisekammer er tomt
+757	Ingen varer matcher valget under Vis ovenfor.
+758	Skriv det, du har, ovenfor, eller sæt flueben ved varer på en indkøbsliste og brug ⋯ › Flyt købte varer til spisekammeret.
+759	{name} på lager
+760	På lager: tryk, når den løber ud
+761	Udgået: tryk, når du har den igen
+762	På lager
+763	Udgået
+764	Købt {date}
+765	Føj {name} til indkøbslisten
+766	Føj til indkøbslisten
+767	Vare i spisekammeret
+768	1 kg
+769	Genveje til udløb
+770	Udløber om
+771	3 dage
+772	1 uge
+773	Ingen dato
+774	Gem
+775	Føj til en indkøbsliste
+776	Vælg de udgåede varer, der skal købes
+777	Ingen
+778	Tilføj {n} vare|Tilføj {n} varer
+779	Tøm spisekammeret?
+780	Fjern alle {length} varer fra spisekammeret?
+781	Du kan fortryde lige bagefter.
+782	Tøm spisekammeret
+783	Health Connect gav et svar, som appen ikke kan læse.
+784	Hvert måltid lægges på det tidspunkt, du planlagde det til.
+785	Portioner
+786	Logfør {name}
+787	kcal pr. portion
+788	Portioner af {name}
+789	Intet er planlagt i dag.
+790	Tilbage til dagbogen
+791	Luk uden at logføre
+792	Logfør måltider
+793	Logfør {n} måltid|Logfør {n} måltider
+794	Madplanlægning
+795	Føj en opskrift til {kind} {when}
+796	Føj en opskrift til {when}
+797	Dine opskrifter kunne ikke indlæses: {reason}.
+798	{name} føjet til {target}
+799	Opskriften kunne ikke planlægges: {reason}. Din madplan er uændret, så prøv igen.
+800	Ingen opskrifter matcher ”{trim}”
+801	Tjek stavningen, eller prøv et kortere ord.
+802	Din opskriftsboks er tom. Gem først en opskrift fra Browseren.
+803	Føj til {target}
+804	Hurtig tilføjelse til {label}
+805	Skriv kalorierne for denne post.
+806	Lad et felt være tomt, hvis du ikke ved det. Tomt betyder ukendt, ikke nul.
+807	Betegnelse (valgfri)
+808	Kontorkage
+809	Som skrevet
+810	Forberedelse
+811	Tilberedning
+812	I alt
+813	Personer
+814	Sværhedsgrad
+815	Favorit
+816	Kopiér opskriften, som den vises, til noter, mail eller et dokument
+817	Kopiér
+818	Flere handlinger
+819	Se video
+820	Start madlavningen
+821	Opskriften ligger i papirkurven.
+822	Tjek denne linje fra importen|Tjek disse {n} linjer fra importen
+823	Gennemse og ret
+824	Skalér
+825	pr. portion
+826	Brug beregnet
+827	kalorier
+828	Kalorier fra protein, kulhydrat og fedt
+829	mg
+830	Indtastet manuelt.
+831	Skønnet ud fra {n} ingrediens|Skønnet ud fra {n} ingredienser
+832	; {nutrition_skipped} kunne ikke matches
+833	Allerede i orden: intet at ændre.
+834	Det er ikke et billede. Slip en JPEG, PNG, WebP, GIF eller BMP.
+835	Forberedelsestid
+836	15 min.
+837	Tilberedningstid
+838	30 min.
+839	Samlet tid
+840	Beregnet ud fra forberedelse + tilberedning
+841	Nem
+842	Slip for at bruge som foto
+843	Rediger opskrift
+844	Ret mængder, enheder, trinnumre og store bogstaver på én gang
+845	Ryd op i formateringen
+846	Kassér ændringer?
+847	Skift foto
+848	Tilføj et foto
+849	Tilføjer…
+850	Tilføj foto
+851	Fjern foto
+852	Opskriftens navn
+853	Ingen kategorier endnu.
+854	Beskrivelse
+855	En linje eller to om retten
+856	Én pr. linje, fx 2 dl mel 1 tsk salt En linje, der slutter med kolon, er en overskrift:
+857	Ét trin pr. linje
+858	Udskiftninger, hvad der virkede, hvad du vil prøve næste gang
+859	Kilde
+860	Mormors notesbog
+861	Webside
+862	YouTube-, Vimeo- eller videofillink
+863	{n} linje at tjekke|{n} linjer at tjekke
+864	Rapportperiode
+865	Rapporten kunne ikke laves: {loadError}. Tryk på Prøv igen, eller genstart Tiffin, hvis det bliver ved.
+866	Spiste kalorier
+867	Forbrændte kalorier
+868	Tilbage
+869	Makroer mod mål
+870	Næringsstoffer, dagligt gennemsnit
+871	Næringsstoffer, dagligt gennemsnit for {range_text}
+872	Næringsstof
+873	Dagligt gns.
+874	Talte dage
+875	Alt blev læst sikkert.
+876	{n} ingredienslinje|{n} ingredienslinjer
+877	{n} trin|{n} trin
+878	{n} andet element|{n} andre elementer
+879	{a} og {b}
+880	{a}, {b} og {c}
+881	Kig lige på {list}.
+882	Kig lige på {list}.
+883	Flet ind i biblioteket
+884	Gem i biblioteket
+885	Allerede i orden: intet at rette.
+886	Gennemse og ryd op
+887	Gennemse import
+888	· {waiting} mere venter
+889	Ensret mængder og enheder, fjern rod og nummerering, ret store bogstaver og ødelagte trin, på én gang
+890	Ret al formatering
+891	Kassér
+892	Læst med: {method}
+893	Skjul det prøvede
+894	Vis det prøvede
+895	Importreglen for {rule_domain} fandt intet: webstedets layout er sandsynligvis ændret. Den er markeret til opdatering på siden Browser.
+896	Allerede i dit bibliotek: ”{name}”
+897	{reason} ({round} % match)
+898	Flet ind i den.
+899	Beholder din favorit, bedømmelse, samlinger og noter, og udfylder det, der mangler.
+900	{keep} som separate opskrifter.
+901	Behold begge
+902	Rettet i ét hug
+903	Titel
+904	Vis kun linjer, der skal tjekkes
+905	Hver linje deles i mængde · enhed · ingrediens · tilberedning. Ret teksten, og opdelingen opdateres, mens du skriver.
+906	Skal tjekkes
+907	Læst sikkert
+908	Ingrediens {v}
+909	Fjern ingrediens {v}
+910	Tilføj ingrediens
+911	{length} trin
+912	Fjern trin {v}
+913	Slå trin {v} sammen med trin {i}
+914	Slå sammen med forrige trin
+915	Tilføj trin
+916	Synkronisering
+917	Kopi og gendannelse
+918	Versionshistorik
+919	Sundhedstrackere
+920	Onlinesøgning efter fødevarer
+921	Send fra en AI-agent
+922	Udseende
+923	Om
+924	Følg systemet
+925	Følg Windows
+926	Lyst
+927	Mørkt
+928	Enhed
+929	Stor
+930	Større
+931	Størst
+932	Normal
+933	Federe
+934	Browserlageret er nu markeret som permanent.
+935	Browseren markerede ikke lageret som permanent. Hent jævnligt en sikkerhedskopi for at have en sikker kopi.
+936	Ingen sikkerhedskopi hentet fra denne browser endnu.
+937	Sidst hentede sikkerhedskopi: {when}
+938	Tiffin blev installeret eller åbnet som app.
+939	Installationen blev annulleret.
+940	Installationen kunne ikke starte i denne browser.
+941	E-mailen er gemt.
+942	E-mailen er fjernet. Tiffin spørger igen, næste gang du søger online.
+943	Sproget kunne ikke indlæses.
+944	Gendannelsesnøglen er kopieret.
+945	Logget ud af synkronisering. Dine opskrifter og din dagbog bliver på denne enhed.
+946	Din synkkonto er slettet, og alle enheder er logget ud. Dine data bliver på hver enhed.
+947	Kopieret. Indsæt det i din AI-agent.
+948	Indstillinger
+949	Hold alt ens på alle enheder
+950	Opskrifter, fotos, madplaner, indkøb, spisekammer, Mine fødevarer og din maddagbog synkroniseres med alle enheder, der er logget ind som {email}. De krypteres på denne enhed, før de sendes, med en nøgle, som kun dine enheder har, så synktjenesten ikke kan læse dem.
+951	Synkroniserer…
+952	Sidst synkroniseret: {when}
+953	ikke endnu
+954	Synkronisér nu
+955	Vis gendannelsesnøgle
+956	Logger ud…
+957	Log ud
+958	Gem din gendannelsesnøgle
+959	Din gendannelsesnøgle
+960	Hver ny enhed beder om den én gang, efter koden fra e-mailen. Gem den i en adgangskodeadministrator eller på papir. Mister du den og alle loggede enheder, kan din synkroniserede kopi ikke åbnes, og ingen kan nulstille den.
+961	Jeg har gemt den
+962	Skjul
+963	{email} synkroniserer allerede fra en anden enhed. Skriv dens gendannelsesnøgle for at låse dine data op her. På den enhed findes den under Indstillinger › Synkronisering › Vis gendannelsesnøgle.
+964	Gendannelsesnøgle
+965	XXXX-XXXX-XXXX-XXXX-XXXX-XXXX-XXXX-XXXX
+966	Låser op…
+967	Lås op og synkronisér
+968	Har du mistet gendannelsesnøglen og alle loggede enheder? Den synkroniserede kopi kan ikke åbnes uden den, men du kan stadig slette den.
+969	Slet denne konto…
+970	Log ind med din e-mail for at synkronisere opskrifter, fotos, madplaner, indkøb og din maddagbog mellem computer, telefon og web. Alt krypteres på denne enhed, før det sendes, med en nøgle, som kun dine enheder har, så synktjenesten ikke kan læse det. Der er ingen adgangskode: Tiffin sender dig en kode på e-mail, hver gang du logger ind.
+971	E-mail
+972	Skriv den 6-cifrede kode, Tiffin sendte til {trim}. Den virker i 10 minutter. Er den ikke i din indbakke, så kig i din spammappe.
+973	Kode
+974	Logger ind…
+975	Sender…
+976	Log ind
+977	Send mig en kode
+978	Brug en anden e-mail
+979	Slet din synkkonto
+980	Sletter alt, denne konto gemmer på synktjenesten, og logger alle enheder ud. Det, der ligger på hver enhed, bliver der.
+981	Sletter…
+982	Slet konto…
+983	Eller synkronisér opskrifter via en delt mappe
+984	Vælg en mappe, dine enheder deler (OneDrive, Dropbox, iCloud Drive eller en netværksmappe). Tiffin har én synkfil der og fletter ændringer begge veje: den nyeste redigering af hver opskrift vinder, og favoritter, bedømmelser og kategorier følger med opskriften. Slettede opskrifter forbliver slettede. Der tages et øjebliksbillede før hver synkronisering.
+985	Bliver på denne enhed
+986	Din maddagbog, motion, kropsmål og profil lægges aldrig i synkmappen, så de når ikke dine andre enheder den vej. Vil du også synkronisere dem, så log ind ovenfor: de krypteres, før de forlader enheden. Opskrifter, fotos, spisekammer, madplan og indstillinger synkroniseres via mappen som før.
+987	Synkmappe
+988	C:\Users\you\OneDrive\Tiffin
+989	Brug OneDrive
+990	Brug Dropbox
+991	Gem og synkronisér nu
+992	Stop synkronisering
+993	Synkronisér automatisk (når appen åbner og hvert 5. minut)
+994	Enhedens navn
+995	aldrig
+996	Sikkerhedskopiér alt i én fil
+997	Opskrifter, fotos, favoritter, kategorier, madplan, menuer, indkøbslister, spisekammer, indstillinger, maddagbog, motion, kropsmål og profil hentes som én {file}-fil, som du kan gendanne her eller i Tiffins skrivebordsapp.
+998	Browserlager
+999	Beskyttet mod automatisk browseroprydning på denne enhed.
+1000	Browserlageret er ikke markeret som permanent, så sidens data kan blive slettet, når pladsen bliver lille.
+1001	Dit bibliotek og din dagbog opbevares i browserens private lager på denne enhed.
+1002	Spørger…
+1003	Bed browseren beholde data
+1004	Opskrifter, fotos, favoritter, kategorier, madplan, menuer, indkøbslister, spisekammer og indstillinger samles i én fil i {folder}. Din maddagbog, motion, kropsmål og profil er også med. Kun opskriftsbiblioteket kopieres til din synkmappe. Din dagbog og kropsdata lægges aldrig der.
+1005	Åbn mappen
+1006	Gendan på denne eller en ny enhed
+1007	Vælg en gemt sikkerhedskopi nedenfor, eller vælg en .recipebox-fil fra din enhed. Dit nuværende bibliotek gemmes først i Versionshistorik, så en gendannelse kan fortrydes.
+1008	Vælg en sikkerhedskopi nedenfor, eller vælg en sikkerhedskopifil (fx fra en USB-nøgle). Dit nuværende bibliotek gemmes først i Versionshistorik, så en gendannelse kan fortrydes.
+1009	Slet dine sundhedsdata
+1010	Fjerner din maddagbog, motion, kropsmål og profil fra denne browser, med deres øjebliksbilleder, og tager dem ud af sikkerhedskopier i browseren (filer, du allerede har hentet, påvirkes ikke). Opskrifter, fotos, Mine fødevarer og indstillinger bliver.
+1011	Fjerner din maddagbog, motion, kropsmål og profil fra denne enhed, med deres øjebliksbilleder, og tager dem ud af dine sikkerhedskopier. Opskrifter, fotos, Mine fødevarer og indstillinger bliver.
+1012	Slet alle sundhedsdata…
+1013	Rul tilbage til en tidligere version
+1014	Øjebliksbilleder gemmes automatisk: hvert 10. minut ved ændringer og før importer, fletninger, gendannelser og sletninger. Ved tilbagerulning gemmes den nuværende version først.
+1015	Øjebliksbilleder gemmes automatisk: hvert 10. minut ved ændringer og før importer, fletninger, synkroniseringer, gendannelser, opdateringer og sletninger. Ved tilbagerulning gemmes den nuværende version først.
+1016	Tilbagerulning ændrer kun opskrifter og indstillinger. Den ændrer ikke din maddagbog.
+1017	Øjebliksbillede gemt
+1018	Tag et øjebliksbillede nu
+1019	Nu
+1020	dit bibliotek, som det er
+1021	{recipes} opskrifter, {favorites} favoritter
+1022	Nuværende
+1023	Send opskrifter til en sundhedstracker
+1024	Tiffin skriver hver opskrifts næringsindhold pr. portion (og ingredienslisten) som en fil, din tracker kan importere. I Cronometer kan du tilføje den som egen fødevare (Custom Food) eller indsætte ingredienslisten i opskriftsimportøren.
+1025	Tjeneste
+1026	Gem filer i
+1027	Send automatisk, hver gang jeg gemmer en opskrift
+1028	Forbereder…
+1029	Send alle opskrifter nu
+1030	Åbn {tracker_service}
+1031	Søg efter flere fødevarer online
+1032	Tiffin søger først blandt fødevarerne gemt {where}. Søg online og stregkodeopslag spørger også Open Food Facts, som beder apps om at sende en kontakt-e-mail. Tiffin sender den kun til Open Food Facts, og kun når du søger online. Fjerner du den, spørger Tiffin igen, næste gang du søger online.
+1033	Kontakt-e-mail
+1034	Gem e-mail
+1035	Fjern e-mail
+1036	Send opskrifter fra en AI-agent
+1037	Bed din AI-agent (Claude, ChatGPT, Gemini, Copilot eller en anden) om en opskrift, og sig så ”gem den i Tiffin”. Agenten lægger den i en mappe, appen holder øje med, og den dukker op til hurtigt gennemsyn inden for få sekunder.
+1038	Opsæt indbakken
+1039	Opsæt igen
+1040	Opsæt indbakke
+1041	Fortæl din agent, hvordan den når den
+1042	Kopiér instruktioner til din agent
+1043	Kodningsagenter, der arbejder på dine filer
+1044	(Claude Code, Codex, Gemini CLI, GitHub Copilot, Cursor og andre): indsæt dem i en chat eller i agentens instruktionsfil (fx CLAUDE.md eller AGENTS.md), så den altid ved det. Agenten skriver selv filen.
+1045	Chatapps til skrivebordet
+1046	(Claude, ChatGPT og andre): slå filadgang til (fx en Filesystem-connector eller MCP-server), giv adgang til indbakkemappen, og indsæt så instruktionerne i et projekt eller en chat.
+1047	{who} kan ikke nå din computer: bed om opskriften som JSON, kopiér svaret, og indsæt det på siden Browser.
+1048	Chat på web eller telefon
+1049	Bed om en opskrift
+1050	Fx: ”Find en god hverdagschili, og gem den i Tiffin.” Hold Tiffin åben: opskriften åbnes til gennemsyn, og dubletter flettes.
+1051	Hvad instruktionerne siger
+1052	Vælg, hvordan Tiffin ser ud
+1053	Følg systemet skifter mellem lyst og mørkt sammen med din enhed. Dit valg gemmes {where}.
+1054	Følg Windows skifter mellem lyst og mørkt, når Windows gør. Dit valg gemmes på denne computer.
+1055	Tekststørrelse
+1056	Tekstvægt
+1057	Sprog
+1058	Kun menuer, knapper og beskeder: dine opskrifter, fødevarer og noter bliver, som du skrev dem. Oversættelserne er maskinlavede og kan have fejl.
+1059	Følg enheden
+1060	Tiffin {version}
+1061	Dit bibliotek og din maddagbog ligger i browserens private lager på din enhed. Logger du ind for at synkronisere, gemmes en krypteret kopi, som kun dine enheder kan læse, på Tiffins synktjeneste. Øjebliksbilleder gemmes automatisk, og du kan når som helst hente en fuld sikkerhedskopi.
+1062	Læs privatlivspolitikken
+1063	Installér app
+1064	Installér Tiffin på denne enhed for at få offlineadgang og sit eget appvindue.
+1065	Installerer…
+1066	Installér Tiffin
+1067	Skrivebordsapp
+1068	Vil du hellere have en rigtig Windows-app med mappesynkronisering, OCR af etiketter og en indbakke, AI-agenter kan sende opskrifter til? Flyt dit bibliotek mellem skrivebord og web når som helst med en {file}-sikkerhedskopi.
+1069	Hent til Windows
+1070	Der tages et øjebliksbillede, hver gang en ny version første gang åbner dit bibliotek, så opdateringer beholder dine opskrifter, favoritter og samlinger. Fjerner du appen fra telefonen, slettes de.
+1071	Dit bibliotek ligger uden for programmappen, og der tages et øjebliksbillede, hver gang en ny version første gang åbner det, så opdateringer og geninstallationer ikke kan fjerne dine opskrifter, favoritter eller samlinger.
+1072	Tiffin på nettet
+1073	Brug Tiffin i enhver moderne browser på {site} — samme offlineregler, gemt privat i browserens lager og kompatibel med dine {file}-sikkerhedskopier.
+1074	Åbn tiffin.fyi
+1075	Privatlivspolitik
+1076	Opdateringer
+1077	Søger efter opdateringer…
+1078	Tiffin {version} er opdateret.
+1079	Tjekket {checked}.
+1080	Kunne ikke søge efter opdateringer: {reason}.
+1081	Tiffin {version} er klar til installation.
+1082	Gør redigeringen færdig for at installere.
+1083	Sikkerhedskopierer dit bibliotek og installerer derefter Tiffin {version}. Tiffin genstarter, når det er færdigt.
+1084	Opdateringen kunne ikke installeres: {reason}.
+1085	Tiffin {version} er installeret.
+1086	Prøv igen
+1087	Nyheder
+1088	Installér og genstart
+1089	Hent den selv
+1090	Søg efter opdateringer
+1091	Installeret fra Google Play? Play opdaterer Tiffin for dig. Er din kopi installeret fra en fil, så åbn den nyeste {apk} på udgivelsessiden: Android finder den kopi, du har, opdaterer den og beholder dine opskrifter.
+1092	Hent den nyeste version
+1093	Hvis Android siger, at den nye kopi er i konflikt med den, du har, er de to signeret forskelligt og kan ikke opdatere hinanden. Fjerner du den gamle, slettes også dens opskrifter og alle kopier lavet på telefonen, fordi en telefonkopi ligger inde i appen. Gør det først, når dine opskrifter vises på en anden enhed (Indstillinger › Synkronisering).
+1094	Datakilder
+1095	Data om fødevarer, næringsstoffer og aktiviteter i Tiffin kommer fra disse kilder, krediteret som hver af dem beder om.
+1096	Ryd op
+1097	Find opskrifter, der er gemt mere end én gang (samme webadresse eller samme navn og ingredienser), og flet hver ind i den ældre kopi. Intet går tabt: manglende detaljer hentes fra kopien, og et øjebliksbillede gemmes først i Versionshistorik.
+1098	Fletter…
+1099	Find og flet dubletter
+1100	Selvtest
+1101	De tjek, der køres før hver udgivelse: timere, trinvis tilstand, videolinks, alle webstedernes importregler, ingredienslæseren og datasikkerheden. De bruger prøveopskrifter, så dit bibliotek røres ikke.
+1102	{bad} af {total} tjek fejlede
+1103	Alle {total} tjek bestået
+1104	Kører…
+1105	Kør selvtest
+1106	Resultater af selvtest
+1107	OK
+1108	Fejl
+1109	{recipes} opskrifter
+1110	, {favorites} favoritter
+1111	dagbog inkluderet
+1112	Rul tilbage
+1113	Gendan
+1114	versionen fra {when}
+1115	sikkerhedskopien fra {when}
+1116	Ingen øjebliksbilleder endnu.
+1117	Ingen sikkerhedskopier fundet endnu.
+1118	Rul biblioteket tilbage?
+1119	Gendan biblioteket?
+1120	Gendan {label}. Hvad skal med tilbage?
+1121	Hvad skal gendannes
+1122	Kun opskrifter og bibliotek
+1123	Opskrifter, fotos, madplan, spisekammer og indstillinger. Din maddagbog, motion og kropsdata {where} røres ikke.
+1124	Alt, inklusive maddagbogen
+1125	Erstatter også din dagbog, motion, kropsmål og profil med dem i denne sikkerhedskopi. Din nuværende dagbog gemmes først, så du kan skifte tilbage.
+1126	Dit nuværende bibliotek gemmes først i Versionshistorik, så du kan skifte tilbage.
+1127	Erstat dit bibliotek med {label}?
+1128	Denne sikkerhedskopi er lavet før maddagbogen, så din dagbog forbliver, som den er.
+1129	Behold nuværende bibliotek
+1130	Gendan alt
+1131	Gendan opskrifter
+1132	Slet alle sundhedsdata?
+1133	Din maddagbog, motion, kropsmål og profil slettes fra denne browser, med deres øjebliksbilleder, og tages ud af sikkerhedskopier i browseren (filer, du allerede har hentet, påvirkes ikke).
+1134	Din maddagbog, motion, kropsmål og profil slettes fra denne enhed, med deres øjebliksbilleder, og tages ud af alle sikkerhedskopier i {folder}.
+1135	Du er logget ind til synkronisering, så de slettes også fra din synkkonto og fra dine andre enheder, næste gang de synkroniserer.
+1136	Dette kan ikke fortrydes. Opskrifter, fotos, Mine fødevarer og indstillinger bliver, i biblioteket og i sikkerhedskopierne.
+1137	Slet sundhedsdata
+1138	Slet din synkkonto?
+1139	Alt, hvad {email} gemmer på synktjenesten, slettes, og alle enheder logges ud.
+1140	Opskrifter, fotos og din dagbog bliver på hver enhed. Logger du ind igen, oprettes en ny synkkonto med en ny gendannelsesnøgle.
+1141	Slet konto
+1142	Flyttede {name} til plads {v} af {length}.
+1143	Tiffin åbner her
+1144	Gør til startside
+1145	Flyt op
+1146	Flyt ned
+1147	Nulstil rækkefølgen
+1148	Ny underkategori i {top}…
+1149	Ny kategori…
+1150	Slet…
+1151	Hoved
+1152	{waiting} venter på gennemsyn
+1153	Flere handlinger for {name}
+1154	Bibliotek
+1155	Fastgjort
+1156	Ny kategori
+1157	Find en kategori
+1158	Sortér dine opskrifter i kategorier, fx Aftensmad eller Bagning.
+1159	Ny kategori
+1160	Ingen kategori indeholder ”{trim}”.
+1161	Skjul underkategorier for {name}
+1162	Vis underkategorier for {name}
+1163	Skift til {nextLook} tilstand
+1164	Omdøb kategori
+1165	Ny underkategori i {parent}
+1166	Kager
+1167	Desserter
+1168	Kategoriens navn
+1169	Slet ”{name}”?
+1170	Dens {n} underkategori slettes også.|Dens {n} underkategorier slettes også.
+1171	Opskriften i den ({n}) bliver i dit bibliotek, bare uden denne kategori.|De {n} opskrifter i den bliver i dit bibliotek, bare uden denne kategori.
+1172	Den har ingen opskrifter.
+1173	Slet kategori
+1174	{date}, {kcal}, {macros}, mål {target}
+1175	Ud fra makroer
+1176	Mål
+1177	Kaloriesøjler. Venstre og højre piletast går mellem loggede dage.
+1178	Mål {target_text}
+1179	{n} stjerne|{n} stjerner
+1180	{rating} ud af 5 stjerner
+1181	Forslag
+1182	Kunne ikke nå synktjenesten. Tjek internetforbindelsen, og prøv igen.
+1183	Målene er gemt. De gælder fra i dag.
+1184	Dine mål kunne ikke gemmes: {reason}. Intet blev ændret, så prøv igen.
+1185	Dit mål kunne ikke opdateres: {reason}. Intet blev ændret, så prøv igen.
+1186	Mandag
+1187	Tirsdag
+1188	Onsdag
+1189	Torsdag
+1190	Fredag
+1191	Lørdag
+1192	Søndag
+1193	Mand
+1194	Kvinde
+1195	Tabe
+1196	Holde
+1197	Tage på
+1198	Dine mål kunne ikke åbnes: {loadError}. Tryk på Prøv igen, eller genstart Tiffin, hvis det bliver ved.
+1199	Fortæl Tiffin om dig selv for at beregne et dagligt kaloriemål. Udfyld Om dig nedenfor, eller vælg Mit eget tal.
+1200	Om dig
+1201	Køn
+1202	Fødselsdato
+1203	Højde
+1204	Højde i centimeter
+1205	cm
+1206	Højde, fod
+1207	fod
+1208	Højde, tommer
+1209	tm
+1210	Højdeenhed
+1211	fod/tm
+1212	Gemt som dagens vejning. Dit mål følger din udvikling i vægten, når der er nok vejninger.
+1213	Aktivitetsniveau
+1214	Det er din almindelige dag uden træning. Logfør træning i Dagbogen; den lægges oveni.
+1215	Mål
+1216	Tempo pr. uge
+1217	Eget
+1218	Eget tempo pr. uge
+1219	Tempoenhed
+1220	Målvægt (valgfrit)
+1221	Enhed for målvægt
+1222	Bruges til prognosen på siden Krop. Lad feltet være tomt, hvis du ikke har en.
+1223	Kaloriemål
+1224	Kaloriemål
+1225	Mit eget tal
+1226	Beregnet
+1227	Dit eget antal kalorier om dagen
+1228	kcal om dagen
+1229	til orientering
+1230	Du bad om {original}. Tiffin bruger {adjusted}.
+1231	Udfyld Om dig for at se dit mål.
+1232	Læg motion tilbage
+1233	Kalorier fra motion er skøn og ofte høje. Sænk tallet, hvis du plejer at spise dem igen.
+1234	Tidligere mål
+1235	Makroer
+1236	Ugeplan
+1237	Lav en skabelon til dage med et andet mål, fx trænings- og hviledage, og vælg så én for hver ugedag. En skabelon lægger kalorier til eller trækker dem fra dit grundmål.
+1238	Rediger {name}
+1239	Ingen ugeplaner endnu.
+1240	Ny skabelon
+1241	Skabelon for {day}
+1242	Standardplan
+1243	Du har ændringer, der ikke er gemt.
+1244	Gem mål
+1245	Rediger skabelon
+1246	Kalorier i forhold til dit grundmål
+1247	Slet skabelon
+1248	Gem skabelon
+1249	Slet {was}?
+1250	Dage, der bruger den, går tilbage til din standardplan. Tidligere dage beholder den.
+1251	Behold skabelon
+1252	Færdig ({n}) · Tiffin
+1253	Færdig · {label} · Tiffin
+1254	Færdig · Tiffin
+1255	{left} · Tiffin
+1256	Timere
+1257	Fjern timeren for {label}
+1258	Sæt timeren for {label} på pause
+1259	Genoptag timeren for {label}
+1260	Fjern timeren for {label}
+1261	Tiffin {version} er klar.
+1262	Nyheder i Tiffin {version}
+1263	Der er ikke udgivet versionsnoter til denne version.
+1264	en redigering er stadig åben, så intet blev ændret
+1265	browseren kunne ikke åbnes, så gå selv til github.com/iamaharsh/Tiffin/releases/latest
+1266	Morgenmad
+1267	Frokost
+1268	Aftensmad
+1269	Snack
+1270	Frugt og grønt
+1271	Kød
+1272	Fisk og skaldyr
+1273	Mejeri
+1274	Brød og morgenmadsprodukter
+1275	Bageri
+1276	Bagevarer
+1277	Krydderier
+1278	Olier og dressinger
+1279	Saucer og tilbehør
+1280	Konserves og glas
+1281	Pasta, ris og bønner
+1282	Frostvarer
+1283	Drikkevarer
+1284	Øl, vin og spiritus
+1285	Delikatesser
+1286	Internationalt køkken
+1287	Hus og have
+1288	kcal i timen
+1289	Siden er større end 10 MB, så den blev ikke importeret.
+1290	Billedet er større end 15 MB, så det blev ikke hentet.
+1291	Stregkoden findes ikke i Open Food Facts. Prøv et billede af etiketten.
+1292	Siden var for længe om at svare, så Tiffin stoppede.
+1293	Kunne ikke nå Tiffins hjælpeserver.
+1294	Onlineimport af opskrifter kræver en Tiffin-hjælpeserver. Indsæt opskriftens tekst i stedet.
+1295	Kunne ikke læse {url}: {msg}
+1296	Kunne ikke nå Open Food Facts: HTTP {status}
+1297	Kunne ikke nå Open Food Facts: svaret var for stort.
+1298	Kunne ikke nå Open Food Facts: tidsfristen udløb.
+1299	Kunne ikke nå Open Food Facts.
+1300	Læsning af en produktside kræver en Tiffin-hjælpeserver. Prøv stregkodenummeret, eller skriv tallene fra etiketten.
+1301	Tiffin på nettet kræver cross-origin-isolation (COOP/COEP), så browserlageret gemmer atomisk.
+1302	Browserens lagerproces stoppede uventet.
+1303	2 u
+1304	1 md
+1305	3 md
+1306	6 md
+1307	1 år
+1308	Babyvarer
+1309	Sundhed og skønhed
+1310	Dyreartikler
+1311	Rengøringsartikler
+1312	Over med
+1313	Mest stillesiddende
+1314	Skrivebord, studie eller hjemme det meste af dagen
+1315	Let bevægelse
+1316	På benene en del af dagen
+1317	På benene
+1318	På benene det meste af dagen
+1319	Fysisk arbejde
+1320	Hårdt fysisk arbejde det meste af dagen
+1321	Balanceret
+1322	Meget protein
+1323	Lavt kulhydrat
+1324	Keto
+1325	Netto-kulhydrat
+1326	Ikke oplyst
+1327	Hvileenergi
+1328	Logført motion
+1329	En dag i gennemsnit
+1330	Fedtprocent
+1331	Talje
+1332	Hofter
+1333	Bryst
+1334	Hals
+1335	Arme
+1336	Lår

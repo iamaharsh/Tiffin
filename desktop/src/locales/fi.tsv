@@ -1,0 +1,1336 @@
+1	Kaikki reseptit
+2	Viimeisimmät
+3	Parhaat
+4	Suosikit
+5	Ei kategoriaa
+6	Roskakori
+7	Nimi
+8	Arvio
+9	Uusin
+10	Vanhin
+11	”{name}” siirretty roskakoriin
+12	Kumoa
+13	Palauta
+14	Poistettu pysyvästi {n} resepti|Poistettu pysyvästi {n} reseptiä
+15	Resepti kopioitu
+16	Reseptiä ei voitu kopioida: {String}
+17	Palauta
+18	”{name}” palautettu
+19	Poista pysyvästi…
+20	Avaa
+21	Muokkaa
+22	Kopioi resepti
+23	Monista
+24	Tehtiin kopio: ”{name}”
+25	Lisää ostoslistalle…
+26	Lisää ateriasuunnitelmaan…
+27	Poista suosikeista
+28	Lisää suosikkeihin
+29	Irrota
+30	Kiinnitä sivupalkkiin
+31	Siirrä roskakoriin
+32	{msg}. Vielä {v} tarkistettavana.
+33	”{name}” saapui saapuneet-kansioon
+34	Resepti
+35	Tarkista
+36	Synkronointi ei onnistunut: {e}
+37	Tallenna tai peruuta ensin muokkaamasi resepti.
+38	Resepti lisätty
+39	Muutokset tallennettu
+40	Poistu Tiffinistä painamalla takaisin uudelleen
+41	Tiffin avautuu tähän: {v}.
+42	Kategoria poistettu. Sen reseptit ovat yhä kirjastossasi.
+43	Hylätty
+44	{n} resepti|{n} reseptiä
+45	Asettelu
+46	Ruudukko
+47	Luettelo
+48	Järjestys
+49	Järjestys: {name}
+50	kaikki roskakorin {length} reseptiä
+51	Tyhjennä roskakori
+52	Uusi resepti (Ctrl+N)
+53	Uusi resepti
+54	Haku
+55	Hae reseptejä
+56	Tyhjennä haku
+57	Mikään ei vastaa hakua ”{search}”
+58	Roskakori on tyhjä
+59	Täällä ei ole vielä reseptejä
+60	Haku etsii nimistä, aineksista, ohjeista, muistiinpanoista ja lähteistä.
+61	Tänne luokittelemasi reseptit näkyvät tässä.
+62	Sulje valikko
+63	Poistetaanko pysyvästi?
+64	Poistetaanko {what} pysyvästi?
+65	Jos muutat mielesi, voit yhä palata Asetusten Versiohistorian kautta.
+66	Ne poistetaan kaikilta synkronoiduilta laitteilta. Jos muutat mielesi, voit yhä palata Asetusten Versiohistorian kautta.
+67	Peruuta
+68	Poista pysyvästi
+69	Kirjastotiedostoasi muutettiin Tiffinin ulkopuolella
+70	Toinen ohjelma muutti tai vaurioitti kirjastotiedostoa, joten sitä ei voitu lukea. Se säilytettiin nimellä {nameOf} kansiossa {folderOf}, ja avoinna oleva kirjasto tallennettiin sen tilalle. Mitään tässä näkyvää ei menetetty.
+71	OK
+72	Palautettu varmuuskopiosta
+73	Pääkirjastotiedosto oli vaurioitunut. Se säilytettiin nimellä {nameOf} kansiossa {folderOf}, ja kirjastosi avattiin varmuuskopiosta. Uusimmat muutokset saattavat puuttua.
+74	Kirjastotiedosto puuttui, joten Tiffin palautti sen varmuuskopion. Uusimmat muutokset saattavat puuttua.
+75	Kirjastotiedostoa ei voitu lukea
+76	Vaurioitunut kirjastotiedostosi säilytettiin nimellä {nameOf} kansiossa {folderOf}. Mitään ei tallenneta ennen kuin valitset, miten jatketaan.
+77	Tiffin ei vielä pystynyt tekemään turvakopiota tiedostosta {file}, joten tiedosto jätettiin ennalleen. Jokainen alla oleva valinta yrittää kopiointia ensin uudelleen. Mitään ei tallenneta ennen kuin valitset, miten jatketaan.
+78	Palauta uusin tallennettu versio ({when})
+79	Palauta uusin varmuuskopio ({when})
+80	Valitse varmuuskopiotiedosto…
+81	Aloita tyhjällä kirjastolla
+82	Kirjastoa palautetaan…
+83	Sulje
+84	Kalorit ovat nettoarvoja: se, mitä liikunta kuluttaa lepotason päälle, joten päivän peruskulutusta ei lasketa kahdesti.
+85	Lisätty: {name}
+86	Muutosta ei voitu tallentaa: {reason}. Päiväkirja on ennallaan, joten yritä uudelleen.
+87	Muokkaa: {text}
+88	Lajiluettelosta ei voitu hakea: {searchFailure}. Paina Hae uudelleen, tai käynnistä Tiffin uudelleen, jos tämä toistuu.
+89	Hae uudelleen
+90	Yhtään lajia ei löytynyt. Kokeile lyhyempää sanaa tai lisää omasi kohdasta Uusi laji…
+91	Viimeisimmät
+92	Omat lajit
+93	Yleiset lajit
+94	Lajeja ei ole vielä listattu. Kirjoita hakeaksesi tai lisää omasi kohdasta Uusi laji…
+95	Lisää liikunta
+96	Hae lajeja
+97	Lajin tiedot
+98	Takaisin tuloksiin
+99	Oma lajisi
+100	Vuoden 2024 Adult Compendiumista
+101	Kesto
+102	minuuttia
+103	kcal
+104	Kulutetut kalorit (valinnainen)
+105	Jätä tyhjäksi käyttääksesi arviota.
+106	Valitse laji nähdäksesi kalorit.
+107	Uusi laji…
+108	{name} lisätty: {label}
+109	Lisää ruoka: {label}
+110	Pikalisäys…
+111	Lisää: {label}
+112	{name} tallennettu. Valitse se alta lisätäksesi sen: {label}.
+113	Koti
+114	Raportit
+115	Päiväkirja
+116	Tavoitteet
+117	Keho
+118	Reseptit
+119	Ostokset
+120	Komero
+121	Ruoat
+122	Ateriasuunnitelma
+123	Selain
+124	Tänään
+125	Huomenna
+126	Ensi sunnuntai
+127	Ensi maanantai
+128	Lisätty {n} ateria menusta ”{menu}”, alkaen {day}|Lisätty {n} ateriaa menusta ”{menu}”, alkaen {day}
+129	Lisää menu ateriasuunnitelmaan
+130	Menu
+131	1. päivä on
+132	Aloitus
+133	{meals} ({days}):
+134	{n} ateria|{n} ateriaa
+135	{n} päivä|{n} päivää
+136	Lisää ateriasuunnitelmaan
+137	Selaimen tallennustila ei ole pysyvä — lataa varmuuskopio talteen.
+138	Tietosi ovat vain tässä selaimessa — lataa varmuuskopio turvaan.
+139	Edellisestä varmuuskopiosta on yli kaksi viikkoa — lataa uusi.
+140	Varmuuskopioidaan…
+141	Varmuuskopioi nyt
+142	Varmuuskopioasetukset
+143	Myöhemmin
+144	Kameraa käynnistetään…
+145	Kameran käyttö estettiin. Salli kamera selaimessa tai valitse kuva kohdasta Kuvat.
+146	Tästä laitteesta ei löytynyt kameraa. Valitse kuva kohdasta Kuvat.
+147	Toinen sovellus käyttää kameraasi. Sulje se tai valitse kuva kohdasta Kuvat.
+148	Kameraa ei voitu avata. Valitse kuva kohdasta Kuvat.
+149	Kameran yhteys katkesi. Valitse kuva kohdasta Kuvat.
+150	Tämä selain ei tue suoraa kameraskannausta. Valitse kuva kohdasta Kuvat.
+151	Pidä tuotteen viivakoodi paikallaan kehyksessä…
+152	Skannaa viivakoodi
+153	Kameran kuvat pysyvät tällä laitteella ja luetaan paikallisesti — mitään ei lähetetä minnekään.
+154	Kaikki
+155	2 viikkoa
+156	1 kuukausi
+157	3 kuukautta
+158	6 kuukautta
+159	1 vuosi
+160	Koko aika
+161	Kumoaminen ei onnistunut: {reason}. Muutoksesi ovat ennallaan.
+162	Kirjattu {dateOf}: {toLowerCase} {text}
+163	Mitat päivitetty: {dateOf}
+164	Hallitse mittoja…
+165	Kirjaa mitta…
+166	Näytä kaavio
+167	Näytä taulukkona
+168	Muokkaa tätä päivää…
+169	{name} arkistoitu
+170	Kirjaa mitta
+171	Lisää kehotoimintoja
+172	Kehopäiväkirjaa ei voitu avata: {loadError}. Paina Yritä uudelleen, tai käynnistä Tiffin uudelleen, jos tämä toistuu.
+173	Yritä uudelleen
+174	Ei vielä merkintöjä.
+175	Kirjaa painosi nähdäksesi trendin, tai lisää vyötärö- tai rasvaprosenttimittaus.
+176	Painotrendi
+177	Trendi
+178	Painokaavio
+179	Kaavion aikaväli
+180	Mittaukset
+181	Päivämäärä
+182	Muokkaa mittauksia: {date_text}
+183	ei kirjattu
+184	Päävälilehdet
+185	Muut
+186	Valitse päivämäärä
+187	Edellinen kuukausi
+188	Kuukausi
+189	Vuosi
+190	Seuraava kuukausi
+191	Tyhjennä
+192	Poista {shown}
+193	Hae kategorioita
+194	Piilota kategorialuettelo
+195	Näytä kaikki kategoriat
+196	Kategoriat
+197	Ei mitään nimellä ”{trim}”.
+198	{text} · vaihe {v}
+199	Kokkaus: {name}
+200	Valmis
+201	Video
+202	Ainekset (I)
+203	Ainekset
+204	Tässä reseptissä ei ole vielä vaiheita. Lisää ohjeet muokkaussivulla.
+205	Vaiheet
+206	Vaihe {v}
+207	/ {n}
+208	Ajastin käynnistetty
+209	Käynnistä ajastin: {text}
+210	Edellinen
+211	← → siirtyy · I ainekset · Esc lopettaa
+212	Lopeta
+213	Seuraava
+214	{servings} annosta
+215	Esivalmistelu {time}
+216	Kypsennys {time}
+217	Ohjeet
+218	Muistiinpanot
+219	Lähde:
+220	Kaikki on ostettu.
+221	Liikunta
+222	Ei merkintöjä.
+223	Yhteensä: {calories} · Proteiini {protein} · Hiilarit {carbs} · Rasva {fat}
+224	Täällä ei ole vielä mitään.
+225	Päivä {n}
+226	Tässä menussa ei ole vielä reseptejä.
+227	Mitään ei ole suunniteltu.
+228	Kirjoita päivämäärä, esim. {example} ({pattern}).
+229	Valitse päivämäärä väliltä {showDate}–{showDate2}.
+230	Valitse kalenterista
+231	Sulje
+232	Palauta päivälle {dateOf}
+233	Kumoaminen ei onnistunut: {reason}. Päiväkirja on ennallaan.
+234	{name} poistettu
+235	{n} merkintä|{n} merkintää
+236	Kopioitiin eilisestä: {entries}
+237	Kopioitiin edelliseltä päivältä: {entries}
+238	Kopioitiin {entries} ({label}) tälle päivälle
+239	{dateText} kopioitu
+240	Päivää ei voitu kopioida: {String}
+241	Kopioi eilinen
+242	Kopioi edellinen päivä
+243	Kirjaa tämän päivän suunnitellut ateriat…
+244	Kopioi tämä päivä
+245	Edellinen päivä
+246	Seuraava päivä
+247	Näytä tämä päivä
+248	Kirjaa paino…
+249	Lisää ruoka: {label}…
+250	Kopioi {label} tälle päivälle
+251	Muokkaa…
+252	Poista
+253	Hiilihydraatit miinus kuitu. Ruoka, jonka kuitumäärää ei ilmoiteta, lasketaan tässä 0 kuiduksi.
+254	Kalorit
+255	Prot.
+256	Hiilarit
+257	Rasva
+258	Kuitu
+259	Netto hiilarit
+260	Aseta päivän kaloritavoite nähdäksesi, paljonko on jäljellä.
+261	Tavoitteitasi ei voi juuri nyt lukea, joten päivän budjettia ei näytetä.
+262	Päivä
+263	Edellinen päivä
+264	Edellinen päivä (Alt+vasen)
+265	Seuraava päivä
+266	Seuraava päivä (Alt+oikea)
+267	. Valitse päivämäärä
+268	Kirjaa paino
+269	Lisää päiväkirjatoimintoja
+270	Päivän yhteensä
+271	Vähintään yhden ruoan tiedoista puuttuu: {nutrient}.
+272	ei ilmoitettu kaikille ruoille
+273	Aseta tavoitteet
+274	Tälle päivälle ei asetettu tavoitetta.
+275	Päivää ei voitu avata: {loadError}. Paina Yritä uudelleen, tai käynnistä Tiffin uudelleen, jos tämä toistuu.
+276	Tälle päivälle ei ole vielä kirjattu mitään.
+277	Kirjaa tämän päivän suunnitellut ateriat
+278	Lisää ruoka
+279	kohtaan {label}
+280	ei ilmoitettu
+281	{label}: ei vielä mitään.
+282	painoa ei kirjattu
+283	netto
+284	Liikuntaa ei ole vielä kirjattu.
+285	Puhelimestasi:
+286	tälle päivälle ei ole tallennettu askeleita eikä liikuntaa.
+287	{steps} · {kcal}. Näytetään tiedoksi; niitä ei lisätä budjettiisi.
+288	askeleet eivät tiedossa
+289	{n} askelta
+290	aktiiviset kalorit eivät tiedossa
+291	{n} aktiivista kcal
+292	Näytä askeleet ja aktiiviset kalorit Health Connectista
+293	Kirjattu {n} suunniteltu ateria|Kirjattu {n} suunniteltua ateriaa
+294	Kirjattu tälle päivälle: {text}
+295	Kirjattu {date}: {text}
+296	Välipalat
+297	{name} siirretty: {word}
+298	{name} päivitetty
+299	Arvot säilyvät sellaisina kuin ne olivat kirjaushetkellä, vaikka ruoka olisi muuttunut sen jälkeen.
+300	Ateria
+301	Poista merkintä
+302	Hylkää muokkaukset
+303	Tallenna muutokset
+304	Kulutetut kalorit
+305	Arvioidaan tallennettaessa
+306	Käytä arviota
+307	Keston muuttaminen muuttaa arviota. Oma lukusi säilyy, kunnes painat Käytä arviota.
+308	Muutosta ei voitu tallentaa: {why}. Kehopäiväkirja on ennallaan, joten yritä uudelleen.
+309	Mittaukset: {dateText}
+310	Poista arvo tyhjentämällä kenttä ja tallentamalla.
+311	Tallenna silti
+312	Sokeri
+313	Natrium
+314	Käyttäjien syöttämää verkkotietoa. Vertaa pakkaukseen.
+315	Määrä
+316	Yksikkö
+317	Käytä grammoja
+318	Ravintosisältö
+319	Määriä ladataan…
+320	Proteiini (g)
+321	Hiilarit (g)
+322	Rasva (g)
+323	Kuitu (g)
+324	Sokeri (g)
+325	Natrium (mg)
+326	Haetaan…
+327	Täytetty lähteestä {source}. Tarkista luvut etiketistä ja paina Tallenna ruoka.
+328	Ei löytynyt: {names} (jätetty tyhjäksi).
+329	Kirjoita annoksen paino grammoina.
+330	Luetaan tarkemmin…
+331	Muokkaa ruokaa
+332	Lisää ruoka
+333	Täytä tuotelinkistä tai viivakoodista
+334	https://… tai 0123456789012
+335	Hae
+336	Lue etikettikuva…
+337	Viivakoodi {barcode}. Kun se on tallennettu, skannaus löytää tämän ruoan.
+338	Poista viivakoodi
+339	pakollinen
+340	Vaniljaproteiinijauhe
+341	Muut reseptien käyttämät nimet (pilkuilla eroteltuina)
+342	proteiinijauhe, hera
+343	Annoksen nimi
+344	1 mitta
+345	Annoksen paino (g)
+346	Tilavuus (ml)
+347	Kappaleen nimi
+348	viipale
+349	Kappaleen paino (g)
+350	Valinnainen. Näin voit mitata tätä ruokaa kappaleina, esim. 1 viipale = 28 g.
+351	Annosta kohden, kuten etiketissä. Jätä kenttä tyhjäksi, jos etiketti ei ilmoita sitä; tyhjä tarkoittaa tuntematonta, ei nollaa.
+352	Tekee {v} kcal / 100 g · P {v2} · H {v3} · R {v4}
+353	Kirjoita annoksen paino nähdäksesi arvot 100 g:aa kohden.
+354	Proteiini, hiilihydraatit ja rasva ylittävät yhteensä annoksen painon. Tarkista luvut.
+355	Yhdelle annokselle paljon kaloreita. Tarkista etiketti.
+356	Poista ruoka
+357	Hylkää muutokset
+358	Tallenna ruoka
+359	Hylätäänkö muutokset?
+360	Tähän ruokaan kirjoittamiasi tietoja ei ole tallennettu.
+361	Jatka muokkausta
+362	Poistetaanko ”{name}”? Sitä käyttävät reseptit arvioidaan uudelleen ruokatietokannasta. Tätä ei voi kumota.
+363	Säilytä ruoka
+364	Viivakoodi {read} luettu. Valitse se alta lisätäksesi.
+365	Viivakoodi {read} luettu.
+366	Viivakoodia luetaan…
+367	Kuvasta ei löytynyt viivakoodia. Kirjoita viivojen alla oleva numero tai lisää ruoka etiketin kuvasta.
+368	Kuvasta ei löytynyt viivakoodia. Kirjoita viivojen alla oleva numero tai lisää ruoka käsin.
+369	Tämä ei ole kuva. Pudota tähän viivakoodin kuva (JPEG, PNG, WebP, GIF tai BMP).
+370	Lisätty {n} verkkotulos Open Food Factsista.|Lisätty {n} verkkotulosta Open Food Factsista.
+371	Open Food Factsissa ei ole mitään haulle ”{text}”. Omat tuloksesi näkyvät edelleen.
+372	Verkkotulokset eivät ole saatavilla: tämä selain ei tavoita Open Food Factsia. Haku tässä selaimessa toimii edelleen.
+373	Verkkotulokset eivät ole saatavilla: tämä laite ei tavoita Open Food Factsia. Haku tällä laitteella toimii edelleen.
+374	Open Food Facts ei vastannut. Yritä hetken päästä uudelleen. Haku tässä selaimessa toimii edelleen.
+375	Open Food Facts ei vastannut. Yritä hetken päästä uudelleen. Haku tällä laitteella toimii edelleen.
+376	Open Food Facts pyysi hidastamaan. Verkkohaku on valmis {retry_in} s kuluttua.
+377	Viivakoodi {trim} ei täsmää, joten mitään ei lähetetty. Tarkista numerot pakkauksesta.
+378	Open Food Factsissa ei ole viivakoodia {trim}. Lisää ruoka etiketin kuvasta.
+379	Open Food Factsissa ei ole viivakoodia {trim}. Lisää ruoka käsin.
+380	Ruokaluettelosta ei voitu hakea: {failure}. Paina Hae uudelleen, tai käynnistä Tiffin uudelleen, jos tämä toistuu.
+381	Suunnitellut
+382	Usein käytetyt
+383	Kirjaamasi ruoat näkyvät täällä, joten seuraava on yhden napsautuksen päässä.
+384	Omat ruoat
+385	Viivakoodi {trimmed} ei täsmää
+386	Tarkista numerot pakkauksesta tai lisää ruoka etiketin kuvasta.
+387	Tarkista numerot pakkauksesta tai lisää ruoka käsin.
+388	Lisää ruoka etiketistä
+389	Viivakoodilla {trimmed} ei ole tallennettua tuotetta
+390	Etsi se Open Food Factsista painamalla Hae verkosta tai lisää ruoka etiketin kuvasta.
+391	Etsi se Open Food Factsista painamalla Hae verkosta tai lisää ruoka käsin.
+392	Yksikään ruoka ei vastaa hakua ”{trimmed}”
+393	Tarkista kirjoitusasu, kokeile lyhyempää sanaa tai paina Hae verkosta pakatuille tuotteille. Eikö vieläkään? Skannaa viivakoodi tai lisää ruoka itse etiketistä tai käsin.
+394	Tarkista kirjoitusasu, kokeile lyhyempää sanaa tai paina Hae verkosta pakatuille tuotteille. Eikö vieläkään? Skannaa viivakoodi tai lisää ruoka itse käsin.
+395	Lisää ”{trimmed}” ruoaksi
+396	Hae mitä tahansa ruokaa
+397	Hae noin 18 000:sta {where} säilytettävästä ruoasta tai lisää uusi {how}. Mitään ei lähetetä ennen kuin painat Hae verkosta.
+398	tässä selaimessa
+399	tällä laitteella
+400	etiketistä
+401	käsin
+402	Näytetään 50 parasta. Rajaa kirjoittamalla lisää.
+403	Ruokahaku
+404	Hae ruokia ja reseptejä
+405	Hae ruokia
+406	Skannaa viivakoodi kameralla. Kuvat pysyvät tällä laitteella.
+407	Lue viivakoodi pakkauksen kuvasta, {where}. Voit myös pudottaa kuvan tähän.
+408	Luetaan…
+409	Skannaa viivakoodi…
+410	Lue viivakoodi kuvissasi olevasta pakkauskuvasta tällä laitteella. Voit myös pudottaa kuvan tähän.
+411	Kuvat
+412	Hae Open Food Factsista (Ctrl+Enter)
+413	Haetaan…
+414	Verkkohaku valmis {cooldown} s kuluttua
+415	Hae verkosta
+416	Ruokaluetteloa valmistellaan…
+417	Hae verkosta lähettää Open Food Factsille vain kirjoittamasi sanat ja yhteyssähköpostisi.
+418	Ruokien määrät
+419	Valitse ruoka nähdäksesi sen määrät.
+420	{name} tallennettu. Sitä käyttävät reseptit arvioidaan uudelleen.
+421	{name} poistettu
+422	Tämä ruoka ei ole enää Omissa ruoissa.
+423	”{name}” tallennettu Omiin ruokiin.
+424	Tallenna Omiin ruokiin
+425	Muokkaa ruokaa…
+426	Poista ruoka…
+427	Tallennetaan…
+428	Yksiköt
+429	US
+430	Metrinen
+431	Muu
+432	Sekalaiset
+433	Merkitse ostamattomaksi
+434	Merkitse ostetuksi
+435	Lisää määrää yhdellä
+436	Vähennä määrää yhdellä
+437	Siirrä osastoon…
+438	Poista
+439	{name} kopioitu
+440	Listaa ei voitu kopioida: {String}
+441	Kopioi lista
+442	Nimeä uudelleen…
+443	Poista lista
+444	Lisää ateriasuunnitelmasta…
+445	Poista komerossa jo olevat tuotteet
+446	Listalla ei ole mitään, mitä komerossa on
+447	Siirrä ostetut komeroon
+448	Merkitse ensin ostamasi tuotteet
+449	Tyhjennä ostetut…
+450	Tyhjennä kaikki…
+451	Kopioi tämä lista
+452	Ostoslista
+453	Nimeä lista uudelleen…
+454	Poista tämä lista
+455	Ostoslistat
+456	Listat
+457	Uusi ostoslista
+458	Uusi lista
+459	{toBuy} ostettavana
+460	Näytä
+461	Ostettavat
+462	Ostetut
+463	Ryhmittely
+464	Resepteittäin
+465	Osastoittain
+466	Näytä yhden reseptin tuotteet
+467	Resepti
+468	Kaikki reseptit
+469	Tiiviit rivit
+470	Näytä tiedot
+471	Lisää listatoimintoja
+472	Tuote, esim. ”2 dl maitoa”
+473	Lisää tuote
+474	Lisää
+475	Mikään ei vastaa suodattimia
+476	Lista on tyhjä
+477	Muuta Näytä- tai reseptisuodatinta yllä.
+478	Kirjoita tuote yllä, lisää reseptin ainekset sen sivulta tai valitse ⋯ › Lisää ateriasuunnitelmasta.
+479	Vähemmän: {name}
+480	Enemmän: {name}
+481	Poista {name}
+482	Nimeä lista uudelleen
+483	Uusi ostoslista
+484	Viikonlopun ostokset
+485	Listan nimi
+486	Nimeä
+487	Luo
+488	Tyhjennetäänkö ostetut?
+489	Tyhjennetäänkö tuotteet?
+490	Tämä lista, ”{name}” ({n} tuote)|Tämä lista, ”{name}” ({n} tuotetta)
+491	Kaikki ostoslistat
+492	Mitkä tuotteet
+493	Kaikki tuotteet
+494	Vain ostetut
+495	Vain ostamattomat
+496	Tyhjennä myös komero ({v} tuotetta)
+497	Listat säilyvät. Voit kumota tämän heti perään.
+498	Ei mitään tyhjennettävää
+499	Tyhjennä tuotteet
+500	Tämä viikko
+501	Seuraavat 7 päivää
+502	Ensi viikko
+503	Lisää ateriasuunnitelmasta
+504	Päivät
+505	{n} suunniteltu resepti|{n} suunniteltua reseptiä
+506	Jätä pois se, mitä komerossa jo on
+507	{n} tuote lisätään listalle ”{list}” yhdistettynä ja osastoittain ryhmiteltynä.|{n} tuotetta lisätään listalle ”{list}” yhdistettynä ja osastoittain ryhmiteltynä.
+508	Ohitettu (komerossa): {join}
+509	Lisää listalle
+510	Siirrä osastoon
+511	Kaupan osasto
+512	Siirrä
+513	Lisää ostoslistalle
+514	Montako kertaa teen
+515	Vähemmän
+516	Jätä pois se, mitä komerossa jo on
+517	{n} tuote lisätään osastoittain ryhmiteltynä{extra}.|{n} tuotetta lisätään osastoittain ryhmiteltynä{extra}.
+518	, kaikki määrät × {times}
+519	Jo komerossasi: {join}
+520	Lisää tuotteet
+521	Kirjaa ruoka
+522	Kirjaa liikunta
+523	Yleisnäkymää ei voitu avata: {loadError}. Paina Yritä uudelleen, tai käynnistä Tiffin uudelleen, jos tämä toistuu.
+524	Näin se kertyy
+525	Avaa päiväkirja
+526	Tälle päivälle suunniteltu
+527	Tälle päivälle ei ole suunniteltu mitään.
+528	Avaa ateriasuunnitelma
+529	Viime viikolta ei ole merkintöjä.
+530	Makrotavoitteet täyttyneet
+531	Miten tämä lasketaan
+532	Päivät, joina proteiini, nettohiilarit ja rasva olivat kukin enintään 20 % päivän tavoitteesta poikkeavia. Tänään lasketaan, kun päivä on ohi.
+533	Putki
+534	Kaaviot
+535	Näytä kaaviot
+536	Näytä taulukoina
+537	Painon muutos
+538	Muutos
+539	Sulje kirjausvalinnat
+540	Kirjaa jotain
+541	{n} sääntö ei läpäissyt testiään|{n} sääntöä ei läpäissyt testiään
+542	Kaikki {length} sääntöä läpäisivät testinsä
+543	Takaisin sisäänrakennettuihin sääntöihin
+544	Tuo resepti
+545	Liitä reseptisivun osoite. Tiffin lukee ensin sivun sisäänrakennetut reseptitiedot, sitten sivuston testatun säännön ja lopuksi yleiset reseptiasettelut. Epävarmat kohdat merkitään tarkistettaviksi ennen tallennusta.
+546	https://www.allrecipes.com/recipe/…
+547	Reseptin verkko-osoite
+548	Tuo
+549	Luetaan
+550	Nimetön resepti
+551	Tai liitä resepti
+552	Otsikko ensimmäiselle riville, sitten Ingredients ja Directions (englanninkieliset otsikot). Myös verkkosivun HTML käy.
+553	Lue liitetty resepti
+554	Sivustosäännöt
+555	Testataan…
+556	Aja sääntötestit
+557	Jokainen sääntö testataan sivuston asettelua vastaavalla mallisivulla. Kun sivusto muuttaa asetteluaan, sen sääntö merkitään tähän, ja sääntöpäivitystiedosto voi korvata sen (vain testin läpäisevät säännöt hyväksytään).
+558	Sivusto
+559	Sääntö
+560	Tarkistettu
+561	Viimeisin tuonti
+562	Testi
+563	päivitetty
+564	Vaatii päivityksen: asettelu muuttui
+565	Ei vielä käytetty
+566	Läpäisty
+567	Epäonnistui: {v}
+568	Käytä sisäänrakennettuja
+569	Tarkista synkronointikansio
+570	Lataa sääntöpäivitys…
+571	Reseptien saapuneet
+572	Tekoälyagentti (Claude, ChatGPT, Gemini, Copilot…) tai mikä tahansa muu sovellus voi lähettää reseptejä tänne: pudota verkkolinkki, reseptiteksti tai resepti-JSON kansioon {folder} tai aja {command}. Uudet reseptit näkyvät yllä valmiina tarkistettaviksi.
+573	Ota käyttöön lähetys tekoälyagentilta…
+574	Paino
+575	Kaavion pisteet. Vasen ja oikea nuolinäppäin siirtyvät punnitusten välillä.
+576	Kirjoita arvoksi luku.
+577	Mitta
+578	Arvo{v}
+579	Yksikkö: {name}
+580	Tälle päivälle on jo merkintä. Tallennus muuttaa sitä.
+581	Sulje tallentamatta
+582	Tallenna mittaus
+583	Tiffin
+584	Painopäiväkirjaa ei voitu lukea: {reason}.
+585	Kirjoita painoksi luku.
+586	Tavoite päivitetty: {kcal_text} kcal tästä päivästä alkaen.
+587	Muutosta ei voitu tallentaa: {reason}. Tavoite on ennallaan, joten yritä uudelleen.
+588	Tallennettu tälle päivälle: {text}.
+589	Tallennettu {date}: {text}.
+590	Tälle päivälle
+591	Päivälle {date}
+592	Painon yksikkö
+593	Ei nyt
+594	Päivitä tavoite
+595	Tallenna paino
+596	Hiilarit
+597	Grammaa / lb
+598	Grammaa / kg
+599	Grammaa
+600	Prosenttia kaloreista
+601	Täyttää loput
+602	Kaikki kolme riviä ovat nyt grammoina.
+603	Kaksi riviä on nyt grammoina.
+604	Kaikki kolme riviä ovat nyt prosentteina.
+605	Kaksi riviä on nyt prosentteina.
+606	Hiilihydraatteja verrataan syötyihin nettohiilareihin (hiilarit miinus kuitu).
+607	Aloita esiasetuksesta
+608	Esiasetus täyttää kentät. Voit muuttaa niitä vapaasti.
+609	{replace}-tila
+610	Vain hiilarit tai rasva voi täyttää loput.
+611	{replace}: määrä
+612	Käytä
+613	Muuta yhtä makroa, ja ne, joita et ole itse asettanut, mukautuvat niin, että summa on 100 %.
+614	Pituus
+615	Prosentti
+616	Luku
+617	Muutosta ei voitu tallentaa: {reason}. Mittasi ovat ennallaan, joten yritä uudelleen.
+618	Hallitse mittoja
+619	Sisäänrakennetut
+620	Omat mitat
+621	Arkistoi mitta {name}
+622	Arkistoi mitta
+623	Et ole vielä lisännyt omia mittoja.
+624	Lisää mitta
+625	Tyyppi
+626	Lisää mitta
+627	Arkistoidut ({length})
+628	Palauta mitta {name}
+629	Palauta mitta
+630	Valmis
+631	Lisätty aamiaiselle: {day}
+632	Lisätty lounaalle: {day}
+633	Lisätty päivälliselle: {day}
+634	Lisätty välipalaksi: {day}
+635	Aiemmat
+636	Lisää ateria
+637	Tyhjennetty {length} ateriaa
+638	Täällä ei ole tyhjennettäviä aterioita
+639	Avaa resepti
+640	Vaihda: {kind}
+641	Siirrä päivää aiemmaksi (Alt+←)
+642	Siirrä päivää myöhemmäksi (Alt+→)
+643	Siirretty: {dayLabel}
+644	{what} kopioitu
+645	Kopiointi ei onnistunut: {String}
+646	Lisää menu…
+647	Tee ensin menu: napauta Menut tämän sivun yläosassa
+648	Tee näiden päivien ostoslista…
+649	Kopioi tämä viikko
+650	Kopioi tämä kuukausi
+651	Ateriasuunnitelma: {day}
+652	Ateriasuunnitelma: {from} – {to}
+653	ateriasuunnitelma
+654	Tyhjennä tämä päivä
+655	Tyhjennä tämä viikko
+656	Tyhjennä tämä kuukausi
+657	{kind}: {name}{eaten} (Alt+nuolinäppäimet siirtävät)
+658	syöty (päiväkirjassa)
+659	Syöty, kirjattu päiväkirjaan
+660	Näkymä
+661	Viikko
+662	Lisää ateriasuunnitelman toimintoja
+663	Lisää {name} napsauttamalla päivää
+664	Su
+665	Ma
+666	Ti
+667	Ke
+668	To
+669	Pe
+670	La
+671	+{v} lisää
+672	Lisää: {day}
+673	Lisää {name}
+674	Valitse resepti tai raahaa tähän
+675	Suunniteltavat reseptit
+676	Reseptit:
+677	Hae suunniteltavia reseptejä
+678	Menu poistettu
+679	Kopioi menu
+680	Poista menu
+681	Menut
+682	Uusi menu
+683	Ei vielä menuja
+684	Menu on muutaman päivän ateriakokonaisuus, kuten lempiviikkosi päivälliset, jonka voit lisätä ateriasuunnitelmaan milloin tahansa.
+685	Uusi menu
+686	Menun nimi
+687	Vähemmän päiviä
+688	Enemmän päiviä
+689	Lisää menutoimintoja
+690	{hidden} resepti päivän {days} jälkeisillä päivillä on piilossa eikä sitä lisätä. Lisää päiviä nähdäksesi sen.|{hidden} reseptiä päivän {days} jälkeisillä päivillä on piilossa eikä niitä lisätä. Lisää päiviä nähdäksesi ne.
+691	Päivä {d}
+692	Avaa {name}
+693	Poista {name}, päivä {d}
+694	Lisää resepti
+695	Lisää päivälle {day}
+696	Yhtään reseptiä ei löytynyt
+697	Muokkaa lajia
+698	Uusi laji
+699	Lajin arvo
+700	MET-arvo
+701	Kaloreita tunnissa
+702	MET kertoo, kuinka moninkertaisesti kulutat lepotasoon verrattuna. Tuntikalorit lasketaan nettona, lepotason ylittävältä osalta.
+703	Poista laji
+704	Takaisin hakuun
+705	Tallenna laji
+706	Poistetaanko {name}?
+707	Jo kirjaamasi liikunta säilyttää arvonsa.
+708	Säilytä laji
+709	Uusi resepti
+710	Tuo verkkolinkistä
+711	https://…
+712	Reseptisivustot, ruokablogit ja Substack-kirjoitukset.
+713	Liitä resepti
+714	Otsikko ensimmäiselle riville, sitten Ingredients ja Directions (englanninkieliset otsikot).
+715	Kopioitu Instagramista, TikTokista, YouTubesta, viestistä tai muistiinpanosta.
+716	Liitä sittenkin resepti
+717	Kirjoita itse
+718	Lisää sähköposti hakeaksesi verkosta
+719	Open Food Facts pyytää sovelluksia liittämään hakuihin yhteyssähköpostin. Tiffin lähettää sen vain Open Food Factsille ja vain kun haet verkosta. Voit muuttaa tai poistaa sen Asetuksissa.
+720	Sähköpostiosoitteesi
+721	Tallenna ja hae
+722	Osasto
+723	Lisätty
+724	Vanhenee
+725	Varastossa
+726	Järjestä osaston mukaan
+727	Järjestä lisäyspäivän mukaan
+728	Järjestä viimeisen käyttöpäivän mukaan
+729	Järjestä varastotilanteen mukaan
+730	Vanhentuneet
+731	Vanhenee tänään
+732	Vanhenee tällä viikolla
+733	Vanhenee tässä kuussa
+734	Vanhenee myöhemmin
+735	Ei viimeistä käyttöpäivää
+736	Vanheni {when}
+737	Vanhenee {when}
+738	Merkitse loppuneeksi
+739	Merkitse varastoon
+740	Komero on tyhjä.
+741	komero
+742	Lisää loppuneet ostoslistalle…
+743	Poista loppuneet
+744	Mitään ei ole merkitty loppuneeksi
+745	Poista vanhentuneet
+746	Mikään ei ole vanhentunut
+747	Kopioi komeron lista
+748	{v} tuotetta
+749	· {outCount} loppu
+750	Loppuneet
+751	Lisää komerotoimintoja
+752	Lisää, mitä on, esim. ”1 kg jauhoja”
+753	Lisää komeroon
+754	Käytä pian
+755	Ei näytettävää
+756	Komerosi on tyhjä
+757	Mikään tuote ei vastaa yllä olevaa Näytä-valintaa.
+758	Kirjoita yllä, mitä sinulla on, tai merkitse tuotteita ostoslistalta ja valitse ⋯ › Siirrä ostetut komeroon.
+759	{name} varastossa
+760	Varastossa: napauta, kun loppuu
+761	Loppu: napauta, kun on taas
+762	On
+763	Loppu
+764	Ostettu {date}
+765	Lisää {name} ostoslistalle
+766	Lisää ostoslistalle
+767	Komeron tuote
+768	1 kg
+769	Vanhenemisen pikavalinnat
+770	Vanhenee
+771	3 päivää
+772	1 viikko
+773	Ei päivää
+774	Tallenna
+775	Lisää ostoslistalle
+776	Valitse ostettavat loppuneet tuotteet
+777	Ei mitään
+778	Lisää {n} tuote|Lisää {n} tuotetta
+779	Tyhjennetäänkö komero?
+780	Poistetaanko kaikki {length} tuotetta komerosta?
+781	Voit kumota tämän heti perään.
+782	Tyhjennä komero
+783	Health Connect antoi vastauksen, jota tämä sovellus ei osaa lukea.
+784	Jokainen ateria menee siihen kohtaan, johon suunnittelit sen.
+785	Annokset
+786	Kirjaa {name}
+787	kcal / annos
+788	Annosmäärä: {name}
+789	Tälle päivälle ei ole suunniteltu mitään.
+790	Takaisin päiväkirjaan
+791	Sulje kirjaamatta
+792	Kirjaa ateriat
+793	Kirjaa {n} ateria|Kirjaa {n} ateriaa
+794	Ateriasuunnittelu
+795	Lisää resepti: {kind}, {when}
+796	Lisää resepti: {when}
+797	Reseptejäsi ei voitu ladata: {reason}.
+798	{name} lisätty: {target}
+799	Reseptiä ei voitu suunnitella: {reason}. Ateriasuunnitelma on ennallaan, joten yritä uudelleen.
+800	Yksikään resepti ei vastaa hakua ”{trim}”
+801	Tarkista kirjoitusasu tai kokeile lyhyempää sanaa.
+802	Reseptilaatikkosi on tyhjä. Tallenna ensin resepti Selaimesta.
+803	Lisää: {target}
+804	Pikalisäys: {label}
+805	Kirjoita tämän merkinnän kalorit.
+806	Jätä kenttä tyhjäksi, jos et tiedä. Tyhjä tarkoittaa tuntematonta, ei nollaa.
+807	Nimike (valinnainen)
+808	Toimistokakku
+809	Alkuperäinen
+810	Valmistelu
+811	Kypsennys
+812	Yhteensä
+813	Annoksia
+814	Vaikeus
+815	Suosikki
+816	Kopioi resepti näkyvässä muodossa liitettäväksi muistiinpanoihin, sähköpostiin tai asiakirjaan
+817	Kopioi
+818	Lisää toimintoja
+819	Katso video
+820	Aloita kokkaus
+821	Tämä resepti on roskakorissa.
+822	Tarkista tuonnista: {n} rivi|Tarkista tuonnista: {n} riviä
+823	Tarkista ja korjaa
+824	Skaalaus
+825	per annos
+826	Käytä laskettua
+827	kaloria
+828	Proteiinin, hiilihydraattien ja rasvan kalorit
+829	mg
+830	Syötetty käsin.
+831	Arvioitu {n} aineksen perusteella|Arvioitu {n} aineksen perusteella
+832	; {nutrition_skipped} ei tunnistettu
+833	Jo siisti: ei muutettavaa.
+834	Tämä ei ole kuva. Pudota JPEG, PNG, WebP, GIF tai BMP.
+835	Valmisteluaika
+836	15 min
+837	Kypsennysaika
+838	30 min
+839	Kokonaisaika
+840	Lasketaan valmistelusta ja kypsennyksestä
+841	Helppo
+842	Pudota kuvaksi
+843	Muokkaa reseptiä
+844	Korjaa määrät, yksiköt, vaiheiden numeroinnin ja isot kirjaimet kerralla
+845	Siisti muotoilu
+846	Hylätäänkö muutokset?
+847	Vaihda kuva
+848	Lisää kuva
+849	Lisätään…
+850	Lisää kuva
+851	Poista kuva
+852	Reseptin nimi
+853	Ei vielä kategorioita.
+854	Kuvaus
+855	Rivi tai pari tästä ruoasta
+856	Yksi riviä kohden, esim. 2 dl jauhoja 1 tl suolaa Kaksoispisteeseen päättyvä rivi on otsikko:
+857	Yksi vaihe riviä kohden
+858	Vaihdot, mikä toimi, mitä kokeilla seuraavaksi
+859	Lähde
+860	Mummon vihko
+861	Verkkosivu
+862	YouTube-, Vimeo- tai videotiedoston linkki
+863	{n} rivi tarkistettavana|{n} riviä tarkistettavana
+864	Raportin aikaväli
+865	Raporttia ei voitu tehdä: {loadError}. Paina Yritä uudelleen, tai käynnistä Tiffin uudelleen, jos tämä toistuu.
+866	Syödyt kalorit
+867	Kulutetut kalorit
+868	Jäljellä
+869	Makrot tavoitteisiin nähden
+870	Ravintoaineet, päivän keskiarvo
+871	Ravintoaineet, päivän keskiarvo ajalta {range_text}
+872	Ravintoaine
+873	Päivän keskiarvo
+874	Lasketut päivät
+875	Kaikki luettiin luotettavasti.
+876	{n} ainesrivi|{n} ainesriviä
+877	{n} vaihe|{n} vaihetta
+878	{n} muu kohta|{n} muuta kohtaa
+879	{a} ja {b}
+880	{a}, {b} ja {c}
+881	Vilkaise: {list}.
+882	Vilkaise: {list}.
+883	Yhdistä kirjastoon
+884	Tallenna kirjastoon
+885	Jo siisti: ei korjattavaa.
+886	Tarkista ja siisti
+887	Tarkista tuonti
+888	· vielä {waiting} odottaa
+889	Yhtenäistä määrät ja yksiköt, poista turha sälä ja numerointi sekä korjaa isot kirjaimet ja katkenneet vaiheet kerralla
+890	Korjaa kaikki muotoilut
+891	Hylkää
+892	Lukutapa: {method}
+893	Piilota kokeillut tavat
+894	Näytä kokeillut tavat
+895	Sivuston {rule_domain} tuontisääntö ei löytänyt mitään: sivuston asettelu on luultavasti muuttunut. Se on merkitty päivitettäväksi Selain-sivulla.
+896	Jo kirjastossasi: ”{name}”
+897	{reason} ({round} % vastaavuus)
+898	Yhdistä siihen.
+899	Säilyttää suosikkisi, arviosi, kokoelmasi ja muistiinpanosi ja täydentää puuttuvat tiedot.
+900	{keep} erillisinä resepteinä.
+901	Säilytä molemmat
+902	Korjattu kerralla
+903	Otsikko
+904	Näytä vain tarkistettavat rivit
+905	Jokainen rivi jaetaan osiin määrä · yksikkö · aines · valmistelu. Muokkaa tekstiä, niin jako päivittyy kirjoittaessasi.
+906	Tarkistettava
+907	Luettu luotettavasti
+908	Aines {v}
+909	Poista aines {v}
+910	Lisää aines
+911	{length} vaihetta
+912	Poista vaihe {v}
+913	Liitä vaihe {v} vaiheeseen {i}
+914	Yhdistä edelliseen vaiheeseen
+915	Lisää vaihe
+916	Synkronointi
+917	Varmuuskopiointi ja palautus
+918	Versiohistoria
+919	Terveyssovellukset
+920	Ruokien verkkohaku
+921	Lähetys tekoälyagentilta
+922	Ulkoasu
+923	Tietoja
+924	Järjestelmän mukaan
+925	Windowsin mukaan
+926	Vaalea
+927	Tumma
+928	Laite
+929	Suuri
+930	Suurempi
+931	Suurin
+932	Tavallinen
+933	Lihavampi
+934	Selaimen tallennustila on nyt merkitty pysyväksi.
+935	Selain ei merkinnyt tallennustilaa pysyväksi. Lataa varmuuskopiotiedosto säännöllisesti talteen.
+936	Tästä selaimesta ei ole vielä ladattu varmuuskopiota.
+937	Viimeksi ladattu varmuuskopio: {when}
+938	Tiffin asennettiin tai avattiin sovelluksena.
+939	Asennus peruutettiin.
+940	Asennusta ei voitu aloittaa tässä selaimessa.
+941	Sähköposti tallennettu.
+942	Sähköposti poistettu. Tiffin kysyy sitä uudelleen, kun seuraavan kerran haet verkosta.
+943	Kieltä ei voitu ladata.
+944	Palautusavain kopioitu.
+945	Kirjauduit ulos synkronoinnista. Reseptisi ja päiväkirjasi pysyvät tällä laitteella.
+946	Synkronointitilisi on poistettu ja kaikki laitteet kirjattu ulos. Tietosi säilyvät jokaisella laitteella.
+947	Kopioitu. Liitä se tekoälyagentillesi.
+948	Asetukset
+949	Pidä kaikki samana kaikilla laitteilla
+950	Reseptit, kuvat, ateriasuunnitelmat, ostokset, komero, Omat ruoat ja ruokapäiväkirjasi synkronoituvat kaikille laitteille, joilla on kirjauduttu osoitteella {email}. Ne salataan tällä laitteella ennen lähetystä avaimella, joka on vain sinun laitteillasi, joten synkronointipalvelu ei voi lukea niitä.
+951	Synkronoidaan…
+952	Viimeksi synkronoitu: {when}
+953	ei vielä
+954	Synkronoi nyt
+955	Näytä palautusavain
+956	Kirjaudutaan ulos…
+957	Kirjaudu ulos
+958	Tallenna palautusavaimesi
+959	Palautusavaimesi
+960	Jokainen uusi laite kysyy sitä kerran sähköpostiin lähetetyn koodin jälkeen. Säilytä se salasananhallinnassa tai paperilla. Jos menetät sen ja kaikki kirjautuneet laitteet, synkronoitua kopiota ei voi avata, eikä kukaan voi nollata sitä.
+961	Olen tallentanut sen
+962	Piilota
+963	{email} synkronoi jo toiselta laitteelta. Anna sen palautusavain avataksesi tietosi täällä. Toisella laitteella se löytyy kohdasta Asetukset › Synkronointi › Näytä palautusavain.
+964	Palautusavain
+965	XXXX-XXXX-XXXX-XXXX-XXXX-XXXX-XXXX-XXXX
+966	Avataan…
+967	Avaa ja synkronoi
+968	Palautusavain ja kaikki kirjautuneet laitteet hukassa? Synkronoitua kopiota ei voi avata ilman avainta, mutta voit silti poistaa sen.
+969	Poista tämä tili…
+970	Kirjaudu sähköpostillasi synkronoidaksesi reseptit, kuvat, ateriasuunnitelmat, ostokset ja ruokapäiväkirjasi tietokoneen, puhelimen ja verkon välillä. Kaikki salataan tällä laitteella ennen lähetystä avaimella, joka on vain sinun laitteillasi, joten synkronointipalvelu ei voi lukea sitä. Salasanaa ei ole: Tiffin lähettää sinulle koodin sähköpostiin jokaisella kirjautumisella.
+971	Sähköposti
+972	Kirjoita 6-numeroinen koodi, jonka Tiffin lähetti osoitteeseen {trim}. Se on voimassa 10 minuuttia. Jos sitä ei näy saapuneissa, katso roskapostikansio.
+973	Koodi
+974	Kirjaudutaan…
+975	Lähetetään…
+976	Kirjaudu
+977	Lähetä koodi sähköpostiin
+978	Käytä toista sähköpostia
+979	Poista synkronointitilisi
+980	Poistaa kaiken, mitä tämä tili säilyttää synkronointipalvelussa, ja kirjaa kaikki laitteet ulos. Laitteilla olevat tiedot säilyvät.
+981	Poistetaan…
+982	Poista tili…
+983	Tai synkronoi reseptit jaetun kansion kautta
+984	Valitse kansio, jonka laitteesi jakavat (OneDrive, Dropbox, iCloud Drive tai verkkokansio). Tiffin pitää siellä yhtä synkronointitiedostoa ja yhdistää muutokset molempiin suuntiin: kunkin reseptin uusin muokkaus voittaa, ja suosikit, arviot ja kategoriat kulkevat reseptin mukana. Poistetut reseptit pysyvät poistettuina. Ennen jokaista synkronointia otetaan tilannekuva.
+985	Pysyy tällä laitteella
+986	Ruokapäiväkirjaasi, liikuntaasi, kehon mittoja ja profiiliasi ei koskaan laiteta synkronointikansioon, joten ne eivät siirry muille laitteille sitä kautta. Synkronoidaksesi nekin kirjaudu yllä: ne salataan ennen kuin ne poistuvat tältä laitteelta. Reseptit, kuvat, komero, ateriasuunnitelma ja asetukset synkronoituvat kansion kautta kuten ennenkin.
+987	Synkronointikansio
+988	C:\Users\you\OneDrive\Tiffin
+989	Käytä OneDriveä
+990	Käytä Dropboxia
+991	Tallenna ja synkronoi nyt
+992	Lopeta synkronointi
+993	Synkronoi automaattisesti (sovelluksen avautuessa ja 5 minuutin välein)
+994	Tämän laitteen nimi
+995	ei koskaan
+996	Varmuuskopioi kaikki yhteen tiedostoon
+997	Reseptit, kuvat, suosikit, kategoriat, ateriasuunnitelma, menut, ostoslistat, komero, asetukset, ruokapäiväkirja, liikunta, kehon mitat ja profiili ladataan yhtenä {file}-tiedostona, jonka voit palauttaa täällä tai Tiffinin työpöytäsovelluksessa.
+998	Selaimen tallennustila
+999	Suojattu selaimen automaattiselta siivoukselta tällä laitteella.
+1000	Selaimen tallennustilaa ei ole merkitty pysyväksi, joten sivuston tiedot saatetaan poistaa, kun tila loppuu.
+1001	Kirjastosi ja päiväkirjasi säilytetään yksityisessä selaintallennustilassa tällä laitteella.
+1002	Pyydetään…
+1003	Pyydä selainta säilyttämään tiedot
+1004	Reseptit, kuvat, suosikit, kategoriat, ateriasuunnitelma, menut, ostoslistat, komero ja asetukset menevät yhteen tiedostoon kansiossa {folder}. Myös ruokapäiväkirja, liikunta, kehon mitat ja profiili ovat mukana. Vain reseptikirjasto kopioidaan synkronointikansioon. Päiväkirjaasi ja kehotietojasi ei koskaan laiteta sinne.
+1005	Avaa kansio
+1006	Palauta tällä tai uudella laitteella
+1007	Valitse alta tallennettu varmuuskopio tai .recipebox-tiedosto laitteeltasi. Nykyinen kirjasto tallennetaan ensin Versiohistoriaan, joten palautuksen voi perua.
+1008	Valitse alta varmuuskopio tai varmuuskopiotiedosto (vaikkapa USB-tikulta). Nykyinen kirjasto tallennetaan ensin Versiohistoriaan, joten palautuksen voi perua.
+1009	Poista terveystietosi
+1010	Poistaa ruokapäiväkirjan, liikunnan, kehon mitat ja profiilin tästä selaimesta tilannekuvineen sekä tässä selaimessa säilytetyistä varmuuskopioista (jo ladattuihin tiedostoihin tämä ei vaikuta). Reseptit, kuvat, Omat ruoat ja asetukset säilyvät.
+1011	Poistaa ruokapäiväkirjan, liikunnan, kehon mitat ja profiilin tältä laitteelta tilannekuvineen sekä varmuuskopioistasi. Reseptit, kuvat, Omat ruoat ja asetukset säilyvät.
+1012	Poista kaikki terveystiedot…
+1013	Palaa aiempaan versioon
+1014	Tilannekuvat säilytetään automaattisesti: 10 minuutin välein muutoksista sekä ennen tuonteja, yhdistämisiä, palautuksia ja poistoja. Palaaminen tallentaa ensin nykyisen version.
+1015	Tilannekuvat säilytetään automaattisesti: 10 minuutin välein muutoksista sekä ennen tuonteja, yhdistämisiä, synkronointeja, palautuksia, päivityksiä ja poistoja. Palaaminen tallentaa ensin nykyisen version.
+1016	Palaaminen muuttaa vain reseptejä ja asetuksia. Se ei muuta ruokapäiväkirjaasi.
+1017	Tilannekuva tallennettu
+1018	Ota tilannekuva nyt
+1019	Nyt
+1020	kirjastosi nykyisellään
+1021	{recipes} reseptiä, {favorites} suosikkia
+1022	Nykyinen
+1023	Lähetä reseptit terveyssovellukseen
+1024	Tiffin kirjoittaa kunkin reseptin annoskohtaiset ravintoarvot (ja aineslistan) tiedostoksi, jonka seurantasovelluksesi voi tuoda. Cronometerissa lisää se omaksi ruoaksi (Custom Food) tai liitä aineslista sen reseptituojaan.
+1025	Palvelu
+1026	Tallenna tiedostot kohteeseen
+1027	Lähetä automaattisesti, kun tallennan reseptin
+1028	Valmistellaan…
+1029	Lähetä kaikki reseptit nyt
+1030	Avaa {tracker_service}
+1031	Hae lisää ruokia verkosta
+1032	Tiffin hakee ensin {where} säilytettävistä ruoista. Verkkohaku ja viivakoodihaku kysyvät myös Open Food Factsilta, joka pyytää sovelluksia liittämään yhteyssähköpostin. Tiffin lähettää sen vain Open Food Factsille ja vain kun haet verkosta. Jos poistat sen, Tiffin kysyy uudelleen, kun seuraavan kerran haet verkosta.
+1033	Yhteyssähköposti
+1034	Tallenna sähköposti
+1035	Poista sähköposti
+1036	Lähetä reseptejä tekoälyagentilta
+1037	Pyydä tekoälyagentiltasi (Claude, ChatGPT, Gemini, Copilot tai muu) resepti ja sano sitten ”tallenna se Tiffiniin”. Agentti pudottaa sen kansioon, jota tämä sovellus seuraa, ja se näkyy pikatarkistusta varten muutamassa sekunnissa.
+1038	Määritä saapuneet-kansio
+1039	Määritä uudelleen
+1040	Määritä saapuneet
+1041	Kerro agentillesi, miten sinne pääsee
+1042	Kopioi ohjeet agentillesi
+1043	Tiedostojasi käsittelevät koodausagentit
+1044	(Claude Code, Codex, Gemini CLI, GitHub Copilot, Cursor ja muut): liitä ne keskusteluun tai agentin ohjetiedostoon (kuten CLAUDE.md tai AGENTS.md), jotta se tietää aina. Agentti kirjoittaa tiedoston itse.
+1045	Työpöydän keskustelusovellukset
+1046	(Claude, ChatGPT ja muut): ota tiedostojen käyttö käyttöön (esimerkiksi Filesystem-liitin tai MCP-palvelin), salli saapuneet-kansio ja liitä ohjeet projektiin tai keskusteluun.
+1047	{who} ei tavoita tietokonettasi: pyydä resepti JSON-muodossa, kopioi vastaus ja liitä se Selain-sivulla.
+1048	Keskustelu verkossa tai puhelimessa
+1049	Pyydä resepti
+1050	Esimerkiksi: ”Etsi hyvä arki-illan chili ja tallenna se Tiffiniin.” Pidä Tiffin auki: resepti avautuu tarkistettavaksi ja kaksoiskappaleet yhdistetään.
+1051	Mitä ohjeissa sanotaan
+1052	Valitse, miltä Tiffin näyttää
+1053	Järjestelmän mukaan -asetus vaihtaa vaalean ja tumman välillä laitteesi mukana. Valintasi säilytetään {where}.
+1054	Windowsin mukaan -asetus vaihtaa vaalean ja tumman välillä Windowsin mukana. Valintasi säilytetään tällä tietokoneella.
+1055	Tekstin koko
+1056	Tekstin paksuus
+1057	Kieli
+1058	Vain valikot, painikkeet ja viestit: reseptisi, ruokasi ja muistiinpanosi säilyvät kuten kirjoitit ne. Käännökset ovat konekäännöksiä ja niissä voi olla virheitä.
+1059	Laitteen mukaan
+1060	Tiffin {version}
+1061	Kirjastosi ja ruokapäiväkirjasi sijaitsevat tämän selaimen yksityisessä tallennustilassa laitteellasi. Jos kirjaudut synkronointiin, Tiffinin synkronointipalvelussa säilytetään salattu kopio, jonka vain sinun laitteesi voivat lukea. Tilannekuvat säilytetään automaattisesti, ja voit ladata täyden varmuuskopiotiedoston milloin tahansa.
+1062	Lue tietosuojaseloste
+1063	Asenna sovellus
+1064	Asenna Tiffin tälle laitteelle offline-käyttöä ja omaa sovellusikkunaa varten.
+1065	Asennetaan…
+1066	Asenna Tiffin
+1067	Työpöytäsovellus
+1068	Haluatko natiivin Windows-sovelluksen, jossa on kansiosynkronointi, etikettien tekstintunnistus ja saapuneet-kansio, johon tekoälyagentit voivat lähettää reseptejä? Siirrä kirjastosi työpöydän ja verkon välillä milloin tahansa {file}-varmuuskopiotiedostolla.
+1069	Lataa Windowsille
+1070	Tilannekuva otetaan aina, kun uusi versio avaa kirjastosi ensimmäisen kerran, joten päivitys säilyttää reseptisi, suosikkisi ja kokoelmasi. Sovelluksen poistaminen puhelimesta poistaa ne.
+1071	Kirjastosi on ohjelmakansion ulkopuolella, ja tilannekuva otetaan aina, kun uusi versio avaa sen ensimmäisen kerran, joten päivitykset ja uudelleenasennukset eivät voi poistaa reseptejäsi, suosikkejasi tai kokoelmiasi.
+1072	Tiffin verkossa
+1073	Käytä Tiffiniä missä tahansa nykyaikaisessa selaimessa osoitteessa {site} — samat offline-säännöt, yksityinen tallennus selaimessa ja yhteensopiva {file}-varmuuskopioidesi kanssa.
+1074	Avaa tiffin.fyi
+1075	Tietosuojaseloste
+1076	Päivitykset
+1077	Tarkistetaan päivityksiä…
+1078	Tiffin {version} on ajan tasalla.
+1079	Tarkistettu {checked}.
+1080	Päivityksiä ei voitu tarkistaa: {reason}.
+1081	Tiffin {version} on saatavilla.
+1082	Viimeistele muokkaus asentaaksesi.
+1083	Varmuuskopioidaan kirjastosi ja asennetaan sitten Tiffin {version}. Tiffin käynnistyy uudelleen, kun valmista.
+1084	Päivitystä ei voitu asentaa: {reason}.
+1085	Tiffin {version} on asennettu.
+1086	Yritä uudelleen
+1087	Uutta
+1088	Asenna ja käynnistä uudelleen
+1089	Lataa itse
+1090	Tarkista päivitykset
+1091	Asennettu Google Playsta? Play päivittää Tiffinin puolestasi. Tiedostosta asennetussa kopiossa avaa uusin {apk} julkaisusivulta: Android löytää jo olevan kopion, päivittää sen ja säilyttää reseptisi.
+1092	Hae uusin versio
+1093	Jos Android sanoo uuden kopion olevan ristiriidassa nykyisen kanssa, ne on allekirjoitettu eri tavoin eivätkä ne voi päivittää toisiaan. Vanhan poistaminen poistaa myös sen reseptit ja puhelimella tehdyt varmuuskopiot, koska puhelimen varmuuskopio pysyy sovelluksen sisällä. Tee se vasta, kun reseptisi näkyvät toisella laitteella (Asetukset › Synkronointi).
+1094	Tietolähteet
+1095	Tiffinin ruoka-, ravinto- ja aktiviteettitiedot ovat näistä lähteistä, merkittynä kunkin pyytämällä tavalla.
+1096	Siivous
+1097	Etsi useammin kuin kerran tallennetut reseptit (sama verkko-osoite tai sama nimi ja ainekset) ja yhdistä kukin vanhempaan kopioon. Mitään ei häviä: puuttuvat tiedot täydennetään kopiosta, ja tilannekuva tallennetaan ensin Versiohistoriaan.
+1098	Yhdistetään…
+1099	Etsi ja yhdistä kaksoiskappaleet
+1100	Itsetestit
+1101	Ennen jokaista julkaisua ajettavat tarkistukset: ajastimet, vaiheittainen tila, videolinkit, kaikki sivustojen tuontisäännöt, ainesten lukija ja tietojen turvallisuus. Ne käyttävät esimerkkireseptejä, joten kirjastoosi ei kosketa.
+1102	{bad}/{total} tarkistusta epäonnistui
+1103	Kaikki {total} tarkistusta läpäisty
+1104	Käynnissä…
+1105	Aja itsetestit
+1106	Itsetestin tulokset
+1107	OK
+1108	Virhe
+1109	{recipes} reseptiä
+1110	, {favorites} suosikkia
+1111	päiväkirja mukana
+1112	Palaa
+1113	Palauta
+1114	versio ajalta {when}
+1115	varmuuskopio ajalta {when}
+1116	Ei vielä tilannekuvia.
+1117	Varmuuskopioita ei vielä löytynyt.
+1118	Palataanko aiempaan kirjastoon?
+1119	Palautetaanko kirjasto?
+1120	Palautetaan {label}. Mitä tuodaan takaisin?
+1121	Mitä palautetaan
+1122	Vain reseptit ja kirjasto
+1123	Reseptit, kuvat, ateriasuunnitelma, komero ja asetukset. {where} oleviin ruokapäiväkirjaan, liikuntaan ja kehotietoihin ei kosketa.
+1124	Kaikki, myös ruokapäiväkirja
+1125	Korvaa myös päiväkirjan, liikunnan, kehon mitat ja profiilin tämän varmuuskopion tiedoilla. Nykyinen päiväkirjasi säilytetään ensin, joten voit vaihtaa takaisin.
+1126	Nykyinen kirjastosi tallennetaan ensin Versiohistoriaan, joten voit vaihtaa takaisin.
+1127	Korvataanko kirjastosi: {label}?
+1128	Tämä varmuuskopio on tehty ennen ruokapäiväkirjaa, joten päiväkirjasi säilyy ennallaan.
+1129	Pidä nykyinen kirjasto
+1130	Palauta kaikki
+1131	Palauta reseptit
+1132	Poistetaanko kaikki terveystiedot?
+1133	Ruokapäiväkirja, liikunta, kehon mitat ja profiili poistetaan tästä selaimesta tilannekuvineen sekä tässä selaimessa säilytetyistä varmuuskopioista (jo ladattuihin tiedostoihin tämä ei vaikuta).
+1134	Ruokapäiväkirja, liikunta, kehon mitat ja profiili poistetaan tältä laitteelta tilannekuvineen sekä jokaisesta varmuuskopiosta kansiossa {folder}.
+1135	Olet kirjautunut synkronointiin, joten ne poistetaan myös synkronointitililtäsi ja muilta laitteiltasi, kun ne seuraavan kerran synkronoivat.
+1136	Tätä ei voi kumota. Reseptit, kuvat, Omat ruoat ja asetukset säilyvät kirjastossa ja varmuuskopioissa.
+1137	Poista terveystiedot
+1138	Poistetaanko synkronointitilisi?
+1139	Kaikki, mitä {email} säilyttää synkronointipalvelussa, poistetaan, ja kaikki laitteet kirjataan ulos.
+1140	Reseptit, kuvat ja päiväkirjasi säilyvät jokaisella laitteella. Uudelleen kirjautuminen aloittaa uuden synkronointitilin uudella palautusavaimella.
+1141	Poista tili
+1142	{name} siirretty paikalle {v}/{length}.
+1143	Tiffin avautuu tähän
+1144	Aseta aloitussivuksi
+1145	Siirrä ylös
+1146	Siirrä alas
+1147	Palauta järjestys
+1148	Uusi alakategoria: {top}…
+1149	Uusi kategoria…
+1150	Poista…
+1151	Pääosio
+1152	{waiting} odottaa tarkistusta
+1153	Lisää toimintoja: {name}
+1154	Kirjasto
+1155	Kiinnitetyt
+1156	Uusi kategoria
+1157	Etsi kategoria
+1158	Lajittele reseptisi kategorioihin, kuten Päivälliset tai Leivonta.
+1159	Uusi kategoria
+1160	Yhdessäkään kategoriassa ei ole ”{trim}”.
+1161	Piilota alakategoriat: {name}
+1162	Näytä alakategoriat: {name}
+1163	Vaihda tilaan {nextLook}
+1164	Nimeä kategoria uudelleen
+1165	Uusi alakategoria: {parent}
+1166	Kakut
+1167	Jälkiruoat
+1168	Kategorian nimi
+1169	Poistetaanko ”{name}”?
+1170	Sen {n} alakategoria poistuu myös.|Sen {n} alakategoriaa poistuu myös.
+1171	Siinä oleva resepti ({n}) pysyy kirjastossasi, vain ilman tätä kategoriaa.|Siinä olevat {n} reseptiä pysyvät kirjastossasi, vain ilman tätä kategoriaa.
+1172	Siinä ei ole reseptejä.
+1173	Poista kategoria
+1174	{date}, {kcal}, {macros}, tavoite {target}
+1175	Makroista
+1176	Tavoite
+1177	Kaloripylväät. Vasen ja oikea nuolinäppäin siirtyvät kirjattujen päivien välillä.
+1178	Tavoite {target_text}
+1179	{n} tähti|{n} tähteä
+1180	{rating}/5 tähteä
+1181	Ehdotukset
+1182	Synkronointipalveluun ei saatu yhteyttä. Tarkista internetyhteys ja yritä uudelleen.
+1183	Tavoitteet tallennettu. Ne ovat voimassa tästä päivästä.
+1184	Tavoitteita ei voitu tallentaa: {reason}. Mitään ei muutettu, joten yritä uudelleen.
+1185	Tavoitetta ei voitu päivittää: {reason}. Mitään ei muutettu, joten yritä uudelleen.
+1186	Maanantai
+1187	Tiistai
+1188	Keskiviikko
+1189	Torstai
+1190	Perjantai
+1191	Lauantai
+1192	Sunnuntai
+1193	Mies
+1194	Nainen
+1195	Pudotus
+1196	Ylläpito
+1197	Nosto
+1198	Tavoitteitasi ei voitu avata: {loadError}. Paina Yritä uudelleen, tai käynnistä Tiffin uudelleen, jos tämä toistuu.
+1199	Kerro Tiffinille itsestäsi, niin se laskee päivittäisen kaloritavoitteen. Täytä Tietoja sinusta alla tai valitse Oma luku.
+1200	Tietoja sinusta
+1201	Sukupuoli
+1202	Syntymäaika
+1203	Pituus
+1204	Pituus senttimetreinä
+1205	cm
+1206	Pituus, jalat
+1207	ft
+1208	Pituus, tuumat
+1209	in
+1210	Pituuden yksikkö
+1211	ft/in
+1212	Tallennettu tämän päivän punnitukseksi. Tavoite seuraa trendipainoasi, kun punnituksia on tarpeeksi.
+1213	Aktiivisuustaso
+1214	Tämä on tavallinen päiväsi ilman treenejä. Kirjaa treenit Päiväkirjaan; ne lisätään päälle.
+1215	Tavoite
+1216	Tahti viikossa
+1217	Oma
+1218	Oma viikkotahti
+1219	Tahdin yksikkö
+1220	Tavoitepaino (valinnainen)
+1221	Tavoitepainon yksikkö
+1222	Käytetään Keho-sivun ennusteeseen. Jätä tyhjäksi, jos sinulla ei ole.
+1223	Kaloritavoite
+1224	Kaloritavoite
+1225	Oma luku
+1226	Laskettu
+1227	Oma kalorimääräsi päivässä
+1228	kcal päivässä
+1229	viitteeksi
+1230	Pyysit {original}. Tiffin käyttää arvoa {adjusted}.
+1231	Täytä Tietoja sinusta nähdäksesi tavoitteesi.
+1232	Lisää liikunta takaisin
+1233	Liikunnan kalorit ovat arvioita ja usein yläkanttiin. Pienennä tätä, jos tapaat syödä ne takaisin.
+1234	Aiemmat tavoitteet
+1235	Makrot
+1236	Viikko-ohjelma
+1237	Tee malli päiville, joilla on eri tavoite, kuten treeni- ja lepopäiville, ja valitse sitten malli kullekin viikonpäivälle. Malli lisää kaloreita perustavoitteeseen tai vähentää niitä.
+1238	Muokkaa: {name}
+1239	Ei vielä viikko-ohjelmia.
+1240	Uusi malli
+1241	Malli: {day}
+1242	Oletussuunnitelma
+1243	Sinulla on tallentamattomia muutoksia.
+1244	Tallenna tavoitteet
+1245	Muokkaa mallia
+1246	Kalorit perustavoitteeseen verrattuna
+1247	Poista malli
+1248	Tallenna malli
+1249	Poistetaanko {was}?
+1250	Sitä käyttävät päivät palaavat oletussuunnitelmaan. Aiemmat päivät säilyttävät sen.
+1251	Säilytä malli
+1252	Valmis ({n}) · Tiffin
+1253	Valmis · {label} · Tiffin
+1254	Valmis · Tiffin
+1255	{left} · Tiffin
+1256	Ajastimet
+1257	Sulje ajastin: {label}
+1258	Keskeytä ajastin: {label}
+1259	Jatka ajastinta: {label}
+1260	Poista ajastin: {label}
+1261	Tiffin {version} on valmis.
+1262	Uutta Tiffinissä {version}
+1263	Tälle versiolle ei julkaistu julkaisutietoja.
+1264	muokkaus on vielä auki, joten mitään ei muutettu
+1265	selainta ei voitu avata, joten mene itse osoitteeseen github.com/iamaharsh/Tiffin/releases/latest
+1266	Aamiainen
+1267	Lounas
+1268	Päivällinen
+1269	Välipala
+1270	Hevi
+1271	Liha
+1272	Kala ja äyriäiset
+1273	Maitotuotteet
+1274	Leivät ja murot
+1275	Leipomo
+1276	Leivontatarvikkeet
+1277	Mausteet
+1278	Öljyt ja salaattikastikkeet
+1279	Kastikkeet ja maustekastikkeet
+1280	Säilykkeet
+1281	Pasta, riisi ja pavut
+1282	Pakasteet
+1283	Juomat
+1284	Olut, viini ja väkevät
+1285	Herkkutiski
+1286	Kansainvälinen keittiö
+1287	Koti ja puutarha
+1288	kcal tunnissa
+1289	Sivu on yli 10 Mt, joten sitä ei tuotu.
+1290	Kuva on yli 15 Mt, joten sitä ei ladattu.
+1291	Viivakoodia ei ole Open Food Factsissa. Kokeile etiketin kuvaa.
+1292	Sivustolta kesti liian kauan vastata, joten Tiffin lopetti.
+1293	Tiffinin apupalvelimeen ei saatu yhteyttä.
+1294	Reseptien verkkotuonti vaatii Tiffinin apupalvelimen. Liitä reseptin teksti sen sijaan.
+1295	Kohdetta {url} ei voitu lukea: {msg}
+1296	Open Food Factsiin ei saatu yhteyttä: HTTP {status}
+1297	Open Food Factsiin ei saatu yhteyttä: vastaus liian suuri.
+1298	Open Food Factsiin ei saatu yhteyttä: aikakatkaisu.
+1299	Open Food Factsiin ei saatu yhteyttä.
+1300	Tuotesivun lukeminen vaatii Tiffinin apupalvelimen. Kokeile viivakoodin numeroa tai kirjoita luvut etiketistä.
+1301	Tiffinin verkkoversio tarvitsee cross-origin-eristyksen (COOP/COEP), jotta selaimen tallennustila tallentaa atomisesti.
+1302	Selaimen tallennustyöprosessi pysähtyi odottamatta.
+1303	2 vk
+1304	1 kk
+1305	3 kk
+1306	6 kk
+1307	1 v
+1308	Vauvatarvikkeet
+1309	Terveys ja kauneus
+1310	Lemmikkitarvikkeet
+1311	Siivoustarvikkeet
+1312	Ylitys
+1313	Enimmäkseen istumista
+1314	Toimistotyö, opiskelu tai kotona suurimman osan päivää
+1315	Kevyttä liikettä
+1316	Jalkeilla osan päivää
+1317	Jalkeilla
+1318	Jalkeilla suurimman osan päivää
+1319	Fyysinen työ
+1320	Raskas fyysinen työ suurimman osan päivää
+1321	Tasapainoinen
+1322	Runsas proteiini
+1323	Vähän hiilareita
+1324	Keto
+1325	Nettohiilarit
+1326	Ei ilmoitettu
+1327	Lepoenergia
+1328	Kirjattu liikunta
+1329	Keskimääräinen päivä
+1330	Rasvaprosentti
+1331	Vyötärö
+1332	Lantio
+1333	Rinta
+1334	Kaula
+1335	Käsivarret
+1336	Reidet

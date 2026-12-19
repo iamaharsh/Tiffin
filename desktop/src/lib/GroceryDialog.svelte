@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { tx } from './i18n.svelte';
+  import Tx from './Tx.svelte';
   import Dialog from './Dialog.svelte';
   import * as api from './api';
   import type { Preview } from './api';
@@ -34,31 +36,30 @@
   }
 </script>
 
-<Dialog title="Add to Grocery List" {onclose}>
+<Dialog title={tx('Add to Grocery List')} {onclose}>
   <p class="what">{name}</p>
   {#if lists.length > 1}
-    <label class="label">List
-      <select bind:value={list}>{#each lists as l}<option value={l.id}>{l.name}</option>{/each}</select>
+    <label class="label">{tx('List')} <select bind:value={list}>{#each lists as l}<option value={l.id}>{l.name}</option>{/each}</select>
     </label>
   {/if}
   <div class="times">
-    <span>Times I'll cook it</span>
+    <span>{tx('Times I\'ll cook it')}</span>
     <div class="stepper">
-      <button aria-label="Fewer" onclick={() => (times = Math.max(1, times - 1))} disabled={times <= 1}>−</button>
+      <button aria-label={tx('Fewer')} onclick={() => (times = Math.max(1, times - 1))} disabled={times <= 1}>−</button>
       <span class="num">{times}×</span>
-      <button aria-label="More" onclick={() => (times = Math.min(50, times + 1))} disabled={times >= 50}>+</button>
+      <button aria-label={tx('More')} onclick={() => (times = Math.min(50, times + 1))} disabled={times >= 50}>+</button>
     </div>
   </div>
-  <label class="check"><input type="checkbox" bind:checked={skip} /> Leave out what's already in my pantry</label>
+  <label class="check"><input type="checkbox" bind:checked={skip} /> {tx('Leave out what\'s already in my pantry')}</label>
   {#if preview}
     <p class="sum">
-      <strong class="num">{preview.items}</strong> item{preview.items === 1 ? '' : 's'} will be added, grouped by store section{times > 1 ? `, every amount × ${times}` : ''}.
+      <Tx msg={'{n} item will be added, grouped by store section{extra}.'} plural={'{n} items will be added, grouped by store section{extra}.'} count={preview.items} extra={times > 1 ? tx(', every amount × {times}', { times }) : ''}>{#snippet n()}<strong class="num">{preview?.items}</strong>{/snippet}</Tx>
     </p>
-    {#if preview.in_pantry.length}<p class="fine">Already in your pantry: {preview.in_pantry.join(', ')}</p>{/if}
+    {#if preview.in_pantry.length}<p class="fine">{tx('Already in your pantry: {join}', { join: preview.in_pantry.join(', ') })}</p>{/if}
   {/if}
   {#snippet actions()}
-    <button class="btn" onclick={onclose}>Cancel</button>
-    <button class="btn primary" onclick={add} disabled={busy || !preview?.items}>Add Items</button>
+    <button class="btn" onclick={onclose}>{tx('Cancel')}</button>
+    <button class="btn primary" onclick={add} disabled={busy || !preview?.items}>{tx('Add Items')}</button>
   {/snippet}
 </Dialog>
 

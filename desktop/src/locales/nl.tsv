@@ -1,0 +1,1336 @@
+1	Alle recepten
+2	Meest recent
+3	Best beoordeeld
+4	Favorieten
+5	Zonder categorie
+6	Prullenbak
+7	Naam
+8	Score
+9	Nieuwste
+10	Oudste
+11	“{name}” naar de prullenbak verplaatst
+12	Ongedaan maken
+13	Terugzetten
+14	{n} recept definitief verwijderd|{n} recepten definitief verwijderd
+15	Recept gekopieerd
+16	Kon het recept niet kopiëren: {String}
+17	Terugzetten
+18	“{name}” terugzetten
+19	Definitief verwijderen…
+20	Openen
+21	Bewerken
+22	Recept kopiëren
+23	Dupliceren
+24	Kopie van “{name}” gemaakt
+25	Toevoegen aan boodschappenlijst…
+26	Toevoegen aan maaltijdplan…
+27	Verwijderen uit favorieten
+28	Toevoegen aan favorieten
+29	Losmaken
+30	Vastzetten in zijbalk
+31	Naar prullenbak verplaatsen
+32	{msg}. Nog {v} te controleren.
+33	“{name}” is in de inbox aangekomen
+34	Een recept
+35	Controleren
+36	Synchroniseren is mislukt: {e}
+37	Sla het recept dat je bewerkt eerst op of annuleer het.
+38	Recept toegevoegd
+39	Wijzigingen opgeslagen
+40	Druk nogmaals op Terug om Tiffin te verlaten
+41	Tiffin opent op {v}.
+42	Categorie verwijderd. De recepten staan nog in je bibliotheek.
+43	Weggegooid
+44	{n} recept|{n} recepten
+45	Indeling
+46	Raster
+47	Lijst
+48	Sorteren op
+49	Gesorteerd op {name}
+50	alle {length} recepten in de prullenbak
+51	Prullenbak legen
+52	Nieuw recept (Ctrl+N)
+53	Nieuw recept
+54	Zoeken
+55	Recepten zoeken
+56	Zoekopdracht wissen
+57	Niets gevonden voor “{search}”
+58	De prullenbak is leeg
+59	Nog geen recepten hier
+60	Zoeken kijkt in namen, ingrediënten, bereidingswijzen, notities en bronnen.
+61	Recepten die je in deze rubriek onderbrengt, verschijnen hier.
+62	Menu sluiten
+63	Definitief verwijderen?
+64	{what} definitief verwijderen?
+65	Bedenk je je toch, dan kun je via Versiegeschiedenis in Instellingen nog terugdraaien.
+66	Ze worden van elk gesynchroniseerd apparaat verwijderd. Bedenk je je toch, dan kun je via Versiegeschiedenis in Instellingen nog terugdraaien.
+67	Annuleren
+68	Definitief verwijderen
+69	Je bibliotheekbestand is buiten Tiffin om gewijzigd
+70	Een ander programma heeft het bibliotheekbestand gewijzigd of beschadigd, waardoor het niet kon worden gelezen. Het is bewaard als {nameOf} in {folderOf}, en de bibliotheek die je open hebt staan, is op die plek opgeslagen. Er is niets verloren gegaan van wat je hier ziet.
+71	OK
+72	Hersteld vanuit de back-upkopie
+73	Het hoofdbestand van de bibliotheek was beschadigd. Het is bewaard als {nameOf} in {folderOf} en je bibliotheek is geopend vanuit de back-upkopie. De meest recente wijzigingen ontbreken mogelijk.
+74	Het bibliotheekbestand ontbrak, dus Tiffin heeft de back-upkopie hersteld. De meest recente wijzigingen ontbreken mogelijk.
+75	Je bibliotheekbestand kon niet worden gelezen
+76	Je beschadigde bibliotheekbestand is bewaard als {nameOf} in {folderOf}. Er wordt niets opgeslagen totdat je kiest hoe je verdergaat.
+77	Tiffin kon nog geen veiligheidskopie van {file} maken, dus het bestand blijft precies zoals het is. Elke keuze hieronder probeert eerst opnieuw een kopie te maken. Er wordt niets opgeslagen totdat je kiest hoe je verdergaat.
+78	Nieuwste opgeslagen versie herstellen ({when})
+79	Nieuwste back-up herstellen ({when})
+80	Back-upbestand kiezen…
+81	Met een lege bibliotheek beginnen
+82	Je bibliotheek wordt hersteld…
+83	Sluiten
+84	Calorieën zijn netto: wat de activiteit meer verbrandt dan in rust, zodat je dagelijkse verbranding niet dubbel wordt geteld.
+85	{name} toegevoegd
+86	Kon die wijziging niet opslaan: {reason}. Je dagboek is ongewijzigd, probeer het opnieuw.
+87	{text} bewerken
+88	Kon de activiteitenlijst niet doorzoeken: {searchFailure}. Kies Zoeken opnieuw proberen, of start Tiffin opnieuw als het blijft gebeuren.
+89	Zoeken opnieuw proberen
+90	Geen activiteiten gevonden. Probeer een korter woord, of voeg je eigen activiteit toe met Nieuwe activiteit…
+91	Recent
+92	Mijn activiteiten
+93	Veelvoorkomende activiteiten
+94	Er staan nog geen activiteiten in de lijst. Typ om te zoeken, of voeg je eigen activiteit toe met Nieuwe activiteit…
+95	Beweging toevoegen
+96	Activiteiten zoeken
+97	Details van activiteit
+98	Terug naar resultaten
+99	Je eigen activiteit
+100	Uit het 2024 Adult Compendium
+101	Duur
+102	minuten
+103	kcal
+104	Verbrande calorieën (optioneel)
+105	Laat leeg om de schatting te gebruiken.
+106	Kies een activiteit om de calorieën te zien.
+107	Nieuwe activiteit…
+108	{name} toegevoegd aan {label}
+109	Voedingsmiddel toevoegen aan {label}
+110	Snel toevoegen…
+111	Toevoegen aan {label}
+112	{name} opgeslagen. Kies het hieronder om het toe te voegen aan {label}.
+113	Home
+114	Rapporten
+115	Dagboek
+116	Doelen
+117	Lichaam
+118	Recepten
+119	Inkopen
+120	Voorraadkast
+121	Voedingsmiddelen
+122	Maaltijdplan
+123	Browser
+124	Vandaag
+125	Morgen
+126	Volgende zondag
+127	Volgende maandag
+128	{n} maaltijd uit “{menu}” toegevoegd, vanaf {day}|{n} maaltijden uit “{menu}” toegevoegd, vanaf {day}
+129	Menu toevoegen aan maaltijdplan
+130	Menu
+131	Dag 1 is
+132	Start
+133	{meals} in {days}:
+134	{n} maaltijd|{n} maaltijden
+135	{n} dag|{n} dagen
+136	Toevoegen aan maaltijdplan
+137	Browseropslag is niet permanent: download een back-up om een veilige kopie te bewaren.
+138	Je gegevens staan alleen in deze browser: download een back-up om ze veilig te stellen.
+139	Je laatste back-up is meer dan twee weken oud: download een nieuwe kopie.
+140	Back-up maken…
+141	Nu back-up maken
+142	Back-upinstellingen
+143	Later
+144	Camera starten…
+145	Cameratoegang is geweigerd. Sta cameratoegang toe in je browser, of kies in plaats daarvan een afbeelding via Foto’s.
+146	Er is geen camera gevonden op dit apparaat. Kies in plaats daarvan een afbeelding via Foto’s.
+147	Je camera wordt door een andere app gebruikt. Sluit die app of kies in plaats daarvan een afbeelding via Foto’s.
+148	Kon de camera niet openen. Kies in plaats daarvan een afbeelding via Foto’s.
+149	De camera is losgekoppeld. Kies in plaats daarvan een afbeelding via Foto’s.
+150	Deze browser ondersteunt geen live scannen met de camera. Kies in plaats daarvan een afbeelding via Foto’s.
+151	Houd de barcode van een product stil in beeld…
+152	Barcode scannen
+153	Camerabeelden blijven op dit apparaat en worden lokaal gelezen: er wordt niets verzonden.
+154	Alles
+155	2 weken
+156	1 maand
+157	3 maanden
+158	6 maanden
+159	1 jaar
+160	Altijd
+161	Kon dat niet ongedaan maken: {reason}. Je wijzigingen zijn ongewijzigd gebleven.
+162	Geregistreerd: {toLowerCase} {text} voor {dateOf}
+163	Metingen bijgewerkt voor {dateOf}
+164	Metingen beheren…
+165	Meting registreren…
+166	Grafiek tonen
+167	Als tabel tonen
+168	Deze dag bewerken…
+169	{name} gearchiveerd
+170	Meting registreren
+171	Meer acties voor lichaam
+172	Kon je lichaamslogboek niet openen: {loadError}. Kies Opnieuw proberen, of start Tiffin opnieuw als het blijft gebeuren.
+173	Opnieuw proberen
+174	Nog niets geregistreerd.
+175	Registreer je gewicht om je trend te zien, of voeg een taille- of lichaamsvetmeting toe.
+176	Gewichtstrend
+177	Trend
+178	Gewichtsgrafiek
+179	Grafiekbereik
+180	Metingen
+181	Datum
+182	Metingen bewerken: {date_text}
+183	niet geregistreerd
+184	Hoofdtabbladen
+185	Meer
+186	Kies een datum
+187	Vorige maand
+188	Maand
+189	Jaar
+190	Volgende maand
+191	Wissen
+192	{shown} verwijderen
+193	Categorieën zoeken
+194	Categorielijst verbergen
+195	Alle categorieën tonen
+196	Categorieën
+197	Geen categorie met de naam “{trim}”.
+198	{text} · stap {v}
+199	{name} koken
+200	Klaar
+201	Video
+202	Ingrediënten (I)
+203	Ingrediënten
+204	Dit recept heeft nog geen stappen. Voeg de bereiding toe op de bewerkpagina.
+205	Stappen
+206	Stap {v}
+207	van {n}
+208	Timer gestart
+209	Start een timer van {text}
+210	Vorige
+211	← → om te navigeren · I voor ingrediënten · Esc om te stoppen
+212	Afronden
+213	Volgende
+214	Porties: {servings}
+215	Voorbereiding {time}
+216	Koken {time}
+217	Bereiding
+218	Notities
+219	Bron:
+220	Alles is gekocht.
+221	Beweging
+222	Niets geregistreerd.
+223	Totaal: {calories} · Eiwit {protein} · Koolhydraten {carbs} · Vet {fat}
+224	Nog niets hier.
+225	Dag {n}
+226	Nog geen recepten in dit menu.
+227	Niets gepland.
+228	Typ een datum zoals {example} ({pattern}).
+229	Kies een datum van {showDate} tot {showDate2}.
+230	Kies in een kalender
+231	Sluiten
+232	Teruggezet op {dateOf}
+233	Kon dat niet ongedaan maken: {reason}. Je dagboek is ongewijzigd.
+234	{name} verwijderd
+235	{n} item|{n} items
+236	{entries} van gisteren gekopieerd
+237	{entries} van de vorige dag gekopieerd
+238	{entries} van {label} naar vandaag gekopieerd
+239	{dateText} gekopieerd
+240	Kon de dag niet kopiëren: {String}
+241	Gisteren kopiëren
+242	Vorige dag kopiëren
+243	Geplande maaltijden van vandaag registreren…
+244	Deze dag kopiëren
+245	Vorige dag
+246	Volgende dag
+247	Vandaag tonen
+248	Gewicht registreren…
+249	Voedingsmiddel toevoegen aan {label}…
+250	{label} naar vandaag kopiëren
+251	Bewerken…
+252	Verwijderen
+253	Koolhydraten min vezels. Een voedingsmiddel zonder vezelgegevens telt hier als 0 vezels.
+254	Calorieën
+255	Eiwit
+256	Koolh.
+257	Vet
+258	Vezels
+259	Netto koolh.
+260	Stel een dagelijks caloriedoel in om te zien wat er elke dag over is.
+261	Je doelen kunnen nu niet worden gelezen, dus het dagbudget wordt niet getoond.
+262	Dag
+263	Vorige dag
+264	Vorige dag (Alt+Pijl-links)
+265	Volgende dag
+266	Volgende dag (Alt+Pijl-rechts)
+267	. Kies een datum
+268	Gewicht registreren
+269	Meer dagboekacties
+270	Dagtotalen
+271	Minstens één voedingsmiddel hier geeft {nutrient} niet op.
+272	niet opgegeven voor sommige voedingsmiddelen
+273	Stel je doelen in
+274	Voor deze dag is geen doel ingesteld.
+275	Kon deze dag niet openen: {loadError}. Kies Opnieuw proberen, of start Tiffin opnieuw als het blijft gebeuren.
+276	Voor deze dag is nog niets geregistreerd.
+277	Geplande maaltijden van vandaag registreren
+278	Voedingsmiddel toevoegen
+279	aan {label}
+280	niet opgegeven
+281	Nog niets in {label}.
+282	geen gewicht geregistreerd
+283	netto
+284	Nog geen beweging geregistreerd.
+285	Van je telefoon:
+286	geen stappen of activiteit vastgelegd voor deze dag.
+287	{steps} · {kcal}. Alleen ter informatie; ze worden niet bij je budget opgeteld.
+288	stappen onbekend
+289	{n} stappen
+290	actieve calorieën onbekend
+291	{n} actieve kcal
+292	Toon stappen en actieve calorieën uit Health Connect
+293	{n} geplande maaltijd geregistreerd|{n} geplande maaltijden geregistreerd
+294	{text} geregistreerd voor vandaag
+295	{text} geregistreerd voor {date}
+296	Snacks
+297	{name} verplaatst naar {word}
+298	{name} bijgewerkt
+299	Waarden blijven zoals ze waren toen je dit registreerde, ook als het voedingsmiddel sindsdien is gewijzigd.
+300	Maaltijd
+301	Item verwijderen
+302	Wijzigingen negeren
+303	Wijzigingen opslaan
+304	Verbrande calorieën
+305	Geschat bij opslaan
+306	Schatting gebruiken
+307	Als je de duur wijzigt, verandert de schatting. Je eigen getal blijft staan tot je op Schatting gebruiken drukt.
+308	Kon die wijziging niet opslaan: {why}. Je lichaamslogboek is ongewijzigd, probeer het opnieuw.
+309	Metingen voor {dateText}
+310	Wis een vakje en sla op om die waarde te verwijderen.
+311	Toch opslaan
+312	Suikers
+313	Natrium
+314	Online gegevens ingevoerd door bijdragers. Controleer ze aan de hand van de verpakking.
+315	Hoeveelheid
+316	Eenheid
+317	Gebruik gram
+318	Voeding
+319	Hoeveelheden laden…
+320	Eiwit (g)
+321	Koolhydraten (g)
+322	Vet (g)
+323	Vezels (g)
+324	Suikers (g)
+325	Natrium (mg)
+326	Opzoeken…
+327	Ingevuld vanuit {source}. Controleer de getallen aan de hand van het etiket en kies daarna Voedingsmiddel opslaan.
+328	Niet gevonden: {names} (leeg gelaten).
+329	Typ het gewicht van de portie in gram.
+330	Nauwkeuriger lezen…
+331	Voedingsmiddel bewerken
+332	Voedingsmiddel toevoegen
+333	Invullen via een productlink of barcode
+334	https://… of 0123456789012
+335	Opzoeken
+336	Foto van etiket lezen…
+337	Barcode {barcode}. Eenmaal opgeslagen vindt scannen ervan dit voedingsmiddel.
+338	Barcode verwijderen
+339	verplicht
+340	Vanille-eiwitpoeder
+341	Andere namen die recepten gebruiken (kommagescheiden)
+342	eiwitpoeder, whey
+343	Naam van de portie
+344	1 schep
+345	Portiegewicht (g)
+346	Volume (ml)
+347	Naam van het stuk
+348	plak
+349	Stukgewicht (g)
+350	Optioneel. Hiermee kun je dit voedingsmiddel in stuks meten, bijvoorbeeld 1 plak = 28 g.
+351	Per portie, zoals op het etiket staat. Laat een vakje leeg als het etiket het niet vermeldt; leeg betekent onbekend, niet nul.
+352	Komt neer op {v} kcal per 100 g · E {v2} · K {v3} · V {v4}
+353	Vul het portiegewicht in om de waarden per 100 g te zien.
+354	Eiwit, koolhydraten en vet samen wegen meer dan de portie. Controleer de getallen.
+355	Dat zijn veel calorieën voor één portie. Controleer het etiket.
+356	Voedingsmiddel verwijderen
+357	Wijzigingen negeren
+358	Voedingsmiddel opslaan
+359	Wijzigingen negeren?
+360	Wat je bij dit voedingsmiddel hebt ingevuld, is niet opgeslagen.
+361	Blijven bewerken
+362	“{name}” verwijderen? Recepten die het gebruiken worden opnieuw geschat op basis van de voedingsdatabase. Dit kan niet ongedaan worden gemaakt.
+363	Voedingsmiddel behouden
+364	Barcode {read} gelezen. Kies het hieronder om het toe te voegen.
+365	Barcode {read} gelezen.
+366	Barcode lezen…
+367	Geen barcode gevonden in die foto. Typ het nummer onder de streepjes, of voeg het voedingsmiddel toe via een foto van het etiket.
+368	Geen barcode gevonden in die foto. Typ het nummer onder de streepjes, of voeg het voedingsmiddel handmatig toe.
+369	Dat is geen afbeelding. Sleep een foto van de barcode hierheen (JPEG, PNG, WebP, GIF of BMP).
+370	{n} online resultaat van Open Food Facts toegevoegd.|{n} online resultaten van Open Food Facts toegevoegd.
+371	Open Food Facts heeft niets voor “{text}”. Je eigen resultaten staan nog in de lijst.
+372	Online resultaten niet beschikbaar: deze browser kan Open Food Facts niet bereiken. Zoeken in deze browser werkt nog steeds.
+373	Online resultaten niet beschikbaar: dit apparaat kan Open Food Facts niet bereiken. Zoeken op dit apparaat werkt nog steeds.
+374	Open Food Facts reageerde niet. Probeer het zo meteen opnieuw. Zoeken in deze browser werkt nog steeds.
+375	Open Food Facts reageerde niet. Probeer het zo meteen opnieuw. Zoeken op dit apparaat werkt nog steeds.
+376	Open Food Facts vroeg ons om te vertragen. Online zoeken is over {retry_in} s weer beschikbaar.
+377	De barcode {trim} klopt niet, dus er is niets verzonden. Controleer de cijfers aan de hand van de verpakking.
+378	Open Food Facts kent barcode {trim} niet. Voeg het voedingsmiddel toe via een foto van het etiket.
+379	Open Food Facts kent barcode {trim} niet. Voeg het voedingsmiddel handmatig toe.
+380	Kon de voedingslijst niet doorzoeken: {failure}. Kies Zoeken opnieuw proberen, of start Tiffin opnieuw als het blijft gebeuren.
+381	Gepland
+382	Vaak gebruikt
+383	Voedingsmiddelen die je registreert verschijnen hier, zodat de volgende maar één klik verwijderd is.
+384	Mijn voedingsmiddelen
+385	Barcode {trimmed} klopt niet
+386	Controleer de cijfers aan de hand van de verpakking, of voeg het voedingsmiddel toe via een foto van het etiket.
+387	Controleer de cijfers aan de hand van de verpakking, of voeg het voedingsmiddel handmatig toe.
+388	Voedingsmiddel toevoegen via het etiket
+389	Geen opgeslagen product met barcode {trimmed}
+390	Kies Online zoeken om het op te zoeken in Open Food Facts, of voeg het voedingsmiddel toe via een foto van het etiket.
+391	Kies Online zoeken om het op te zoeken in Open Food Facts, of voeg het voedingsmiddel handmatig toe.
+392	Geen voedingsmiddelen gevonden voor “{trimmed}”
+393	Controleer de spelling, probeer een korter woord, of kies Online zoeken voor verpakte producten. Nog steeds niets? Scan de barcode, of voeg het zelf toe via het etiket of handmatig.
+394	Controleer de spelling, probeer een korter woord, of kies Online zoeken voor verpakte producten. Nog steeds niets? Scan de barcode, of voeg het zelf handmatig toe.
+395	“{trimmed}” toevoegen als voedingsmiddel
+396	Zoek elk voedingsmiddel op
+397	Doorzoek ongeveer 18.000 voedingsmiddelen die {where} zijn opgeslagen, of voeg er zelf een toe {how}. Er wordt niets verzonden totdat je Online zoeken kiest.
+398	in deze browser
+399	op dit apparaat
+400	via het etiket
+401	handmatig
+402	De beste 50 worden getoond. Typ meer om te verfijnen.
+403	Voedingsmiddelen zoeken
+404	Voedingsmiddelen en recepten zoeken
+405	Voedingsmiddelen zoeken
+406	Scan een barcode met je camera. Beelden blijven op dit apparaat.
+407	Lees de barcode uit een foto van de verpakking, {where}. Je kunt de foto ook hierheen slepen.
+408	Lezen…
+409	Barcode scannen…
+410	Lees de barcode uit een foto van de verpakking in je foto’s, op dit apparaat. Je kunt de foto ook hierheen slepen.
+411	Foto’s
+412	Zoeken in Open Food Facts (Ctrl+Enter)
+413	Zoeken…
+414	Online zoeken over {cooldown} s beschikbaar
+415	Online zoeken
+416	De voedingslijst wordt voorbereid…
+417	Online zoeken stuurt alleen de woorden die je hebt getypt en je contact-e-mailadres naar Open Food Facts.
+418	Hoeveelheden voedingsmiddel
+419	Kies een voedingsmiddel om de hoeveelheden te zien.
+420	{name} opgeslagen. Recepten die het gebruiken worden opnieuw geschat.
+421	{name} verwijderd
+422	Dat voedingsmiddel staat niet meer in Mijn voedingsmiddelen.
+423	“{name}” opgeslagen in Mijn voedingsmiddelen.
+424	Opslaan in Mijn voedingsmiddelen
+425	Voedingsmiddel bewerken…
+426	Voedingsmiddel verwijderen…
+427	Opslaan…
+428	Eenheden
+429	US
+430	Metrisch
+431	Overig
+432	Diversen
+433	Markeren als niet gekocht
+434	Markeren als gekocht
+435	Hoeveelheid met 1 verhogen
+436	Hoeveelheid met 1 verlagen
+437	Naar afdeling verplaatsen…
+438	Verwijderen
+439	{name} gekopieerd
+440	Kon de lijst niet kopiëren: {String}
+441	Lijst kopiëren
+442	Hernoemen…
+443	Lijst verwijderen
+444	Toevoegen vanuit maaltijdplan…
+445	Items verwijderen die al in de voorraadkast zitten
+446	Niets op deze lijst zit in de voorraadkast
+447	Gekochte items naar de voorraadkast verplaatsen
+448	Vink eerst de items aan die je hebt gekocht
+449	Gekochte items wissen…
+450	Alle items wissen…
+451	Deze lijst kopiëren
+452	Boodschappenlijst
+453	Deze lijst hernoemen…
+454	Deze lijst verwijderen
+455	Boodschappenlijsten
+456	Lijsten
+457	Nieuwe boodschappenlijst
+458	Nieuwe lijst
+459	{toBuy} te kopen
+460	Tonen
+461	Te kopen
+462	Gekocht
+463	Groeperen op
+464	Per recept
+465	Per afdeling
+466	Items van één recept tonen
+467	Recept
+468	Alle recepten
+469	Compacte rijen
+470	Details tonen
+471	Meer lijstacties
+472	Item toevoegen, bijv. “2 kg aardappelen”
+473	Item toevoegen
+474	Toevoegen
+475	Niets komt overeen met deze filters
+476	Deze lijst is leeg
+477	Wijzig Tonen of het receptfilter hierboven.
+478	Typ hierboven een item, voeg de ingrediënten van een recept toe vanaf de receptpagina, of gebruik ⋯ › Toevoegen vanuit maaltijdplan.
+479	Minder {name}
+480	Meer {name}
+481	{name} verwijderen
+482	Lijst hernoemen
+483	Nieuwe boodschappenlijst
+484	Weekendboodschappen
+485	Naam van de lijst
+486	Hernoemen
+487	Maken
+488	Gekochte items wissen?
+489	Items wissen?
+490	Deze lijst, “{name}” ({n} item)|Deze lijst, “{name}” ({n} items)
+491	Elke boodschappenlijst
+492	Welke items
+493	Alle items
+494	Alleen gekocht
+495	Alleen nog te kopen
+496	Maak ook de voorraadkast leeg ({v} items)
+497	De lijsten zelf blijven bestaan. Je kunt dit direct daarna ongedaan maken.
+498	Niets om te wissen
+499	Items wissen
+500	Deze week
+501	Volgende 7 dagen
+502	Volgende week
+503	Toevoegen vanuit maaltijdplan
+504	Dagen
+505	{n} gepland recept|{n} geplande recepten
+506	Laat weg wat ik al in mijn voorraadkast heb
+507	{n} item wordt toegevoegd aan “{list}”, samengevoegd en gegroepeerd per winkelafdeling.|{n} items worden toegevoegd aan “{list}”, samengevoegd en gegroepeerd per winkelafdeling.
+508	Overgeslagen (in voorraadkast): {join}
+509	Toevoegen aan lijst
+510	Naar afdeling verplaatsen
+511	Winkelafdeling
+512	Verplaatsen
+513	Toevoegen aan boodschappenlijst
+514	Hoe vaak ik het kook
+515	Minder
+516	Laat weg wat ik al in mijn voorraadkast heb
+517	{n} item wordt toegevoegd, gegroepeerd per winkelafdeling{extra}.|{n} items worden toegevoegd, gegroepeerd per winkelafdeling{extra}.
+518	, elke hoeveelheid × {times}
+519	Al in je voorraadkast: {join}
+520	Items toevoegen
+521	Voedingsmiddel registreren
+522	Beweging registreren
+523	Kon je dashboard niet openen: {loadError}. Kies Opnieuw proberen, of start Tiffin opnieuw als het blijft gebeuren.
+524	Hoe het optelt
+525	Dagboek openen
+526	Vandaag gepland
+527	Niets gepland voor vandaag.
+528	Maaltijdplan openen
+529	Niets geregistreerd in de afgelopen week.
+530	Macrodoelen gehaald
+531	Hoe dit wordt geteld
+532	Dagen waarop eiwit, netto koolhydraten en vet elk binnen 20% van het doel van die dag liggen. Vandaag telt mee zodra de dag voorbij is.
+533	Reeks
+534	Grafieken
+535	Grafieken tonen
+536	Als tabellen tonen
+537	Gewichtsverandering
+538	Verandering
+539	Registratie-opties sluiten
+540	Registreer iets
+541	{n} regel is niet geslaagd voor de test|{n} regels zijn niet geslaagd voor de test
+542	Alle {length} regels zijn geslaagd voor de test
+543	Terug naar de ingebouwde regels
+544	Recept importeren
+545	Plak het adres van een receptpagina. Tiffin leest eerst de ingebouwde receptgegevens van de pagina, daarna de geteste regel voor die site, daarna veelvoorkomende receptlay-outs. Alles waarvan het niet zeker is, wordt gemarkeerd zodat jij het kunt controleren voordat het wordt opgeslagen.
+546	https://www.allrecipes.com/recipe/…
+547	Webadres van het recept
+548	Importeren
+549	Lezen
+550	Recept zonder titel
+551	Of plak het recept
+552	Titel op de eerste regel, daarna Ingredients en Directions (schrijf deze twee kopjes in het Engels). De HTML van een webpagina werkt ook.
+553	Geplakt recept lezen
+554	Siteregels
+555	Testen…
+556	Regeltests uitvoeren
+557	Elke regel wordt getest op een voorbeeldpagina in de lay-out van die site. Als een site zijn lay-out wijzigt, wordt de regel hier gemarkeerd en kan een bestand met regelupdates hem vervangen (alleen regels die hun test doorstaan worden geaccepteerd).
+558	Site
+559	Regel
+560	Gecontroleerd
+561	Laatste import
+562	Test
+563	bijgewerkt
+564	Update nodig: lay-out gewijzigd
+565	Nog niet gebruikt
+566	Geslaagd
+567	Mislukt: {v}
+568	Ingebouwde regels gebruiken
+569	Synchronisatiemap controleren
+570	Regelupdate laden…
+571	Receptinbox
+572	Een AI-agent (Claude, ChatGPT, Gemini, Copilot…) of elke andere app kan hier recepten naartoe sturen: zet een weblink, receptentekst of recept-JSON in {folder}, of voer {command} uit. Nieuwe recepten verschijnen hierboven, klaar om te controleren.
+573	Verzenden vanuit een AI-agent instellen…
+574	Gewicht
+575	Grafiekpunten. Met de pijltjestoetsen links en rechts ga je tussen weegmomenten.
+576	Voer een getal in voor de waarde.
+577	Meting
+578	Waarde{v}
+579	Eenheid van {name}
+580	Al geregistreerd voor deze dag. Opslaan wijzigt het.
+581	Sluiten zonder opslaan
+582	Meting opslaan
+583	Tiffin
+584	Kon je gewichtslogboek niet lezen: {reason}.
+585	Voer een getal in voor het gewicht.
+586	Doel bijgewerkt naar {kcal_text} kcal vanaf vandaag.
+587	Kon die wijziging niet opslaan: {reason}. Je doel is ongewijzigd, probeer het opnieuw.
+588	{text} opgeslagen voor vandaag.
+589	{text} opgeslagen voor {date}.
+590	Voor vandaag
+591	Voor {date}
+592	Gewichtseenheid
+593	Niet nu
+594	Doel bijwerken
+595	Gewicht opslaan
+596	Koolh.
+597	Gram per lb
+598	Gram per kg
+599	Gram
+600	Percentage van calorieën
+601	Vult de rest aan
+602	Alle drie de rijen staan nu in gram.
+603	Twee rijen staan nu in gram.
+604	Alle drie de rijen staan nu in procenten.
+605	Twee rijen staan nu in procenten.
+606	Koolhydraten worden vergeleken met de gegeten netto koolhydraten (koolhydraten min vezels).
+607	Begin met een voorinstelling
+608	Een voorinstelling vult de vakjes in. Je kunt ze allemaal aanpassen.
+609	Modus {replace}
+610	Slechts één van koolhydraten en vet kan de rest aanvullen.
+611	Hoeveelheid {replace}
+612	Toepassen
+613	Wijzig één macro en de macro’s die je niet zelf hebt ingesteld passen zich aan tot 100%.
+614	Lengte
+615	Procent
+616	Getal
+617	Kon die wijziging niet opslaan: {reason}. Je metingen zijn ongewijzigd, probeer het opnieuw.
+618	Metingen beheren
+619	Ingebouwd
+620	Je metingen
+621	Meting {name} archiveren
+622	Meting archiveren
+623	Je hebt nog geen eigen metingen toegevoegd.
+624	Meting toevoegen
+625	Soort
+626	Meting toevoegen
+627	Gearchiveerd ({length})
+628	Meting {name} herstellen
+629	Meting herstellen
+630	Klaar met metingen beheren
+631	Toegevoegd aan ontbijt op {day}
+632	Toegevoegd aan lunch op {day}
+633	Toegevoegd aan avondeten op {day}
+634	Toegevoegd aan snack op {day}
+635	Eerder
+636	Maaltijd toevoegen
+637	{length} maaltijden gewist
+638	Hier zijn geen maaltijden om te wissen
+639	Recept openen
+640	Maak er {kind} van
+641	Een dag eerder zetten (Alt+←)
+642	Een dag later zetten (Alt+→)
+643	Verplaatst naar {dayLabel}
+644	{what} gekopieerd
+645	Kon niet kopiëren: {String}
+646	Menu toevoegen…
+647	Maak eerst een menu: tik bovenaan deze pagina op Menu’s
+648	Boodschappenlijst maken voor deze dagen…
+649	Deze week kopiëren
+650	Deze maand kopiëren
+651	Maaltijdplan: {day}
+652	Maaltijdplan: {from} – {to}
+653	het maaltijdplan
+654	Deze dag wissen
+655	Deze week wissen
+656	Deze maand wissen
+657	{kind}: {name}{eaten} (Alt+pijltjestoetsen verplaatsen het)
+658	gegeten (in het dagboek)
+659	Gegeten, geregistreerd in het dagboek
+660	Weergave
+661	Week
+662	Meer acties voor maaltijdplan
+663	Klik op een dag om {name} toe te voegen
+664	zo
+665	ma
+666	di
+667	wo
+668	do
+669	vr
+670	za
+671	+{v} meer
+672	Toevoegen aan {day}
+673	{name} toevoegen
+674	Kies een recept, of sleep er een hierheen
+675	Recepten om te plannen
+676	Recepten uit
+677	Recepten zoeken om te plannen
+678	Menu verwijderd
+679	Menu kopiëren
+680	Menu verwijderen
+681	Menu’s
+682	Nieuw menu
+683	Nog geen menu’s
+684	Een menu is een set maaltijden over een paar dagen, zoals een favoriete week aan diners, die je op elk moment op het maaltijdplan kunt zetten.
+685	Nieuw menu
+686	Naam van het menu
+687	Minder dagen
+688	Meer dagen
+689	Meer menuacties
+690	{hidden} recept op dagen na dag {days} is verborgen en wordt niet toegevoegd. Voeg dagen toe om het te zien.|{hidden} recepten op dagen na dag {days} zijn verborgen en worden niet toegevoegd. Voeg dagen toe om ze te zien.
+691	Dag {d}
+692	{name} openen
+693	{name} van dag {d} verwijderen
+694	Recept toevoegen
+695	Toevoegen aan dag {day}
+696	Geen recepten gevonden
+697	Activiteit bewerken
+698	Nieuwe activiteit
+699	Activiteitswaarde
+700	MET-waarde
+701	Calorieën per uur
+702	MET is hoeveel keer je verbranding in rust. Calorieën per uur worden netto geteld, boven rust.
+703	Activiteit verwijderen
+704	Terug naar zoeken
+705	Activiteit opslaan
+706	{name} verwijderen?
+707	Beweging die je al hebt geregistreerd behoudt zijn waarden.
+708	Activiteit behouden
+709	Nieuw recept
+710	Importeren vanaf een weblink
+711	https://…
+712	Receptensites, foodblogs en Substack-berichten.
+713	Plak een recept
+714	Titel op de eerste regel, daarna Ingredients en Directions (schrijf deze twee kopjes in het Engels).
+715	Gekopieerd van Instagram, TikTok, YouTube, een bericht of een notitie.
+716	Plak in plaats daarvan een recept
+717	Zelf schrijven
+718	Voeg een e-mailadres toe om online te zoeken
+719	Open Food Facts vraagt apps om bij zoekopdrachten een contact-e-mailadres mee te sturen. Tiffin stuurt het alleen naar Open Food Facts, en alleen wanneer je online zoekt. Je kunt het wijzigen of verwijderen in Instellingen.
+720	Je e-mailadres
+721	Opslaan en zoeken
+722	Afdeling
+723	Toegevoegd
+724	Verloopt
+725	Voorradig
+726	Sorteren op winkelafdeling
+727	Sorteren op datum van toevoeging
+728	Sorteren op vervaldatum
+729	Sorteren op voorraad
+730	Verlopen
+731	Verloopt vandaag
+732	Verloopt deze week
+733	Verloopt deze maand
+734	Verloopt later
+735	Geen vervaldatum
+736	Verlopen {when}
+737	Verloopt {when}
+738	Markeren als leeg
+739	Markeren als op voorraad
+740	De voorraadkast is leeg.
+741	de voorraadkast
+742	Lege items toevoegen aan een boodschappenlijst…
+743	Lege items verwijderen
+744	Niets is als leeg gemarkeerd
+745	Verlopen items verwijderen
+746	Niets is verlopen
+747	Voorraadlijst kopiëren
+748	{v} items
+749	· {outCount} leeg
+750	Leeg
+751	Meer acties voor voorraadkast
+752	Voeg toe wat je hebt, bijv. “500 g bloem”
+753	Item aan voorraadkast toevoegen
+754	Snel gebruiken
+755	Niets om te tonen
+756	Je voorraadkast is leeg
+757	Geen items komen overeen met de keuze bij Tonen hierboven.
+758	Typ hierboven wat je hebt, of vink items aan op een boodschappenlijst en gebruik ⋯ › Gekochte items naar de voorraadkast verplaatsen.
+759	{name} op voorraad
+760	Op voorraad: tik wanneer het op is
+761	Leeg: tik wanneer je het weer hebt
+762	Voorradig
+763	Leeg
+764	Gekocht op {date}
+765	{name} toevoegen aan boodschappenlijst
+766	Toevoegen aan boodschappenlijst
+767	Voorraaditem
+768	500 g
+769	Snelkeuzes voor vervaldatum
+770	Verloopt over
+771	3 dagen
+772	1 week
+773	Geen datum
+774	Opslaan
+775	Toevoegen aan een boodschappenlijst
+776	Kies de lege items om te kopen
+777	Geen
+778	{n} item toevoegen|{n} items toevoegen
+779	Voorraadkast leegmaken?
+780	Alle {length} items uit de voorraadkast verwijderen?
+781	Je kunt dit direct daarna ongedaan maken.
+782	Voorraadkast leegmaken
+783	Health Connect gaf een antwoord dat deze app niet kan lezen.
+784	Elke maaltijd komt in het moment waarvoor je hem hebt gepland.
+785	Porties
+786	{name} registreren
+787	kcal per portie
+788	Porties {name}
+789	Er is niets gepland voor vandaag.
+790	Terug naar dagboek
+791	Sluiten zonder registreren
+792	Maaltijden registreren
+793	{n} maaltijd registreren|{n} maaltijden registreren
+794	Maaltijdplanning
+795	Recept toevoegen aan {kind}, {when}
+796	Recept toevoegen aan {when}
+797	Kon je recepten niet laden: {reason}.
+798	{name} toegevoegd aan {target}
+799	Kon dat recept niet plannen: {reason}. Je maaltijdplan is ongewijzigd, probeer het opnieuw.
+800	Geen recepten gevonden voor “{trim}”
+801	Controleer de spelling of probeer een korter woord.
+802	Je receptenbox is leeg. Bewaar eerst een recept vanuit de Browser.
+803	Toevoegen aan {target}
+804	Snel toevoegen aan {label}
+805	Voer de calorieën voor dit item in.
+806	Laat een vakje leeg als je het niet weet. Leeg betekent onbekend, niet nul.
+807	Label (optioneel)
+808	Taart op kantoor
+809	Zoals geschreven
+810	Voorbereiding
+811	Koken
+812	Totaal
+813	Porties
+814	Moeilijkheid
+815	Favoriet
+816	Kopieer het recept zoals getoond, om te plakken in notities, mail of een document
+817	Kopiëren
+818	Meer acties
+819	Video bekijken
+820	Begin met koken
+821	Dit recept staat in de prullenbak.
+822	Controleer deze regel uit de import|Controleer deze {n} regels uit de import
+823	Controleren en herstellen
+824	Schalen
+825	per portie
+826	Berekende waarde gebruiken
+827	calorieën
+828	Calorieën uit eiwit, koolhydraten en vet
+829	mg
+830	Handmatig ingevoerd.
+831	Geschat uit {n} ingrediënt|Geschat uit {n} ingrediënten
+832	; niet gekoppeld: {nutrition_skipped}
+833	Al netjes: niets te wijzigen.
+834	Dat is geen afbeelding. Sleep een JPEG-, PNG-, WebP-, GIF- of BMP-bestand hierheen.
+835	Voorbereidingstijd
+836	15 min
+837	Kooktijd
+838	30 min
+839	Totale tijd
+840	Berekend uit voorbereiding + koken
+841	Makkelijk
+842	Laat los om als foto te gebruiken
+843	Recept bewerken
+844	Herstel hoeveelheden, eenheden, stapnummering en hoofdletters in één keer
+845	Opmaak opruimen
+846	Wijzigingen negeren?
+847	Foto wijzigen
+848	Foto toevoegen
+849	Toevoegen…
+850	Foto toevoegen
+851	Foto verwijderen
+852	Naam van het recept
+853	Nog geen categorieën.
+854	Beschrijving
+855	Een regel of twee over dit gerecht
+856	Eén per regel, bijv. 200 g bloem 5 g zout Een regel die op een dubbele punt eindigt, is een kopje:
+857	Eén stap per regel
+858	Vervangingen, wat werkte, wat je de volgende keer kunt proberen
+859	Bron
+860	Het schrift van oma
+861	Webpagina
+862	Link naar YouTube, Vimeo of een videobestand
+863	{n} regel om te controleren|{n} regels om te controleren
+864	Rapportbereik
+865	Kon het rapport niet maken: {loadError}. Kies Opnieuw proberen, of start Tiffin opnieuw als het blijft gebeuren.
+866	Gegeten calorieën
+867	Verbrande calorieën
+868	Resterend
+869	Macro’s ten opzichte van doelen
+870	Voedingsstoffen, dagelijks gemiddelde
+871	Voedingsstoffen, dagelijks gemiddelde over {range_text}
+872	Voedingsstof
+873	Gemiddeld per dag
+874	Getelde dagen
+875	Alles is met vertrouwen gelezen.
+876	{n} ingrediëntregel|{n} ingrediëntregels
+877	{n} stap|{n} stappen
+878	{n} ander item|{n} andere items
+879	{a} en {b}
+880	{a}, {b} en {c}
+881	{list} moet even bekeken worden.
+882	{list} moeten even bekeken worden.
+883	Samenvoegen met bibliotheek
+884	Opslaan in bibliotheek
+885	Al netjes: niets te herstellen.
+886	Controleren en opruimen
+887	Import controleren
+888	· nog {waiting} in de wacht
+889	Standaardiseer hoeveelheden en eenheden, verwijder rommel en nummering, herstel hoofdletters en kapotte stappen, alles tegelijk
+890	Alle opmaak herstellen
+891	Negeren
+892	Gelezen met: {method}
+893	Verberg wat is geprobeerd
+894	Toon wat is geprobeerd
+895	De importregel voor {rule_domain} vond niets: de lay-out van de site is waarschijnlijk gewijzigd. Hij is gemarkeerd voor een update op de Browser-pagina.
+896	Al in je bibliotheek: “{name}”
+897	{reason} ({round}% overeenkomst)
+898	Voeg samen met dat recept.
+899	Behoudt je favoriet, beoordeling, collecties en notities, en vult aan wat ontbreekt.
+900	{keep} als aparte recepten.
+901	Beide behouden
+902	In één keer hersteld
+903	Titel
+904	Toon alleen regels die bekeken moeten worden
+905	Elke regel wordt opgesplitst in hoeveelheid · eenheid · ingrediënt · bereiding. Bewerk de tekst en de opsplitsing wordt bijgewerkt terwijl je typt.
+906	Even bekijken
+907	Met vertrouwen gelezen
+908	Ingrediënt {v}
+909	Ingrediënt {v} verwijderen
+910	Ingrediënt toevoegen
+911	{length} stappen
+912	Stap {v} verwijderen
+913	Stap {v} samenvoegen met stap {i}
+914	Samenvoegen met de vorige stap
+915	Stap toevoegen
+916	Synchroniseren
+917	Back-up en herstel
+918	Versiegeschiedenis
+919	Gezondheidstrackers
+920	Online voedingsmiddelen zoeken
+921	Verzenden vanuit een AI-agent
+922	Uiterlijk
+923	Info
+924	Systeem volgen
+925	Windows volgen
+926	Licht
+927	Donker
+928	Apparaat
+929	Groot
+930	Groter
+931	Grootst
+932	Standaard
+933	Vetter
+934	Browseropslag is nu als permanent gemarkeerd.
+935	De browser heeft de opslag niet als permanent gemarkeerd. Download regelmatig een back-upbestand om een veilige kopie te bewaren.
+936	Er is nog geen back-up gedownload vanuit deze browser.
+937	Laatst gedownloade back-up: {when}
+938	Tiffin is geïnstalleerd of geopend als app.
+939	Installatie is geannuleerd.
+940	Installatie kon niet starten in deze browser.
+941	E-mailadres opgeslagen.
+942	E-mailadres verwijderd. Tiffin vraagt er de volgende keer dat je online zoekt opnieuw naar.
+943	Die taal kon niet worden geladen.
+944	Herstelsleutel gekopieerd.
+945	Afgemeld bij synchronisatie. Je recepten en dagboek blijven op dit apparaat.
+946	Je synchronisatieaccount is verwijderd en alle apparaten zijn afgemeld. Je gegevens blijven op elk apparaat.
+947	Gekopieerd. Plak het in je AI-agent.
+948	Instellingen
+949	Houd alles gelijk op elk apparaat
+950	Recepten, foto’s, maaltijdplannen, boodschappen, voorraadkast, Mijn voedingsmiddelen en je voedingsdagboek worden gesynchroniseerd met elk apparaat dat is aangemeld als {email}. Ze worden op dit apparaat versleuteld voordat ze worden verzonden, met een sleutel die alleen jouw apparaten hebben, zodat de synchronisatieservice ze niet kan lezen.
+951	Synchroniseren…
+952	Laatst gesynchroniseerd: {when}
+953	nog niet
+954	Nu synchroniseren
+955	Herstelsleutel tonen
+956	Afmelden…
+957	Afmelden
+958	Bewaar je herstelsleutel
+959	Je herstelsleutel
+960	Elk nieuw apparaat vraagt er één keer naar, na de code die je per e-mail ontvangt. Bewaar hem in een wachtwoordmanager of op papier. Als je hem kwijtraakt en ook alle aangemelde apparaten kwijt bent, kan je gesynchroniseerde kopie niet meer worden geopend en kan niemand hem resetten.
+961	Ik heb hem bewaard
+962	Verbergen
+963	{email} wordt al gesynchroniseerd vanaf een ander apparaat. Voer de herstelsleutel in om je gegevens hier te ontgrendelen. Op dat apparaat staat hij in Instellingen › Synchroniseren › Herstelsleutel tonen.
+964	Herstelsleutel
+965	XXXX-XXXX-XXXX-XXXX-XXXX-XXXX-XXXX-XXXX
+966	Ontgrendelen…
+967	Ontgrendelen en synchroniseren
+968	Herstelsleutel en alle aangemelde apparaten kwijt? Zonder de sleutel kan de gesynchroniseerde kopie niet worden geopend, maar je kunt hem nog wel verwijderen.
+969	Dit account verwijderen…
+970	Meld je aan met je e-mailadres om recepten, foto’s, maaltijdplannen, boodschappen en je voedingsdagboek te synchroniseren tussen je computer, je telefoon en het web. Alles wordt op dit apparaat versleuteld voordat het wordt verzonden, met een sleutel die alleen jouw apparaten hebben, zodat de synchronisatieservice het niet kan lezen. Er is geen wachtwoord: Tiffin e-mailt je elke keer dat je je aanmeldt een code.
+971	E-mailadres
+972	Voer de 6-cijferige code in die Tiffin naar {trim} heeft gestuurd. Hij is 10 minuten geldig. Staat hij niet in je inbox, kijk dan in je spammap.
+973	Code
+974	Aanmelden…
+975	Verzenden…
+976	Aanmelden
+977	Stuur me een code per e-mail
+978	Ander e-mailadres gebruiken
+979	Je synchronisatieaccount verwijderen
+980	Verwijdert alles wat dit account op de synchronisatieservice bewaart en meldt elk apparaat af. Wat op elk apparaat staat, blijft daar.
+981	Verwijderen…
+982	Account verwijderen…
+983	Of synchroniseer recepten via een gedeelde map
+984	Kies een map die je apparaten delen (OneDrive, Dropbox, iCloud Drive of een netwerkmap). Tiffin bewaart daar één synchronisatiebestand en voegt wijzigingen in beide richtingen samen: de nieuwste bewerking van elk recept wint, en favorieten, beoordelingen en categorieën reizen mee met hun recept. Verwijderde recepten blijven verwijderd. Voor elke synchronisatie wordt een momentopname gemaakt.
+985	Blijft op dit apparaat
+986	Je voedingsdagboek, beweging, lichaamsmetingen en profiel worden nooit in de synchronisatiemap gezet, dus ze bereiken je andere apparaten niet op die manier. Meld je hierboven aan om ze ook te synchroniseren: ze worden versleuteld voordat ze dit apparaat verlaten. Recepten, foto’s, voorraadkast, maaltijdplan en instellingen worden zoals eerder via de map gesynchroniseerd.
+987	Synchronisatiemap
+988	C:\Users\you\OneDrive\Tiffin
+989	OneDrive gebruiken
+990	Dropbox gebruiken
+991	Opslaan en nu synchroniseren
+992	Synchronisatie stoppen
+993	Automatisch synchroniseren (wanneer de app opent en elke 5 minuten)
+994	Naam van dit apparaat
+995	nooit
+996	Alles in één bestand back-uppen
+997	Recepten, foto’s, favorieten, categorieën, maaltijdplan, menu’s, boodschappenlijsten, voorraadkast, instellingen, voedingsdagboek, beweging, lichaamsmetingen en profiel worden gedownload als één {file}-bestand dat je hier of in de Tiffin-desktopapp kunt herstellen.
+998	Browseropslag
+999	Beschermd tegen automatische browseropschoning op dit apparaat.
+1000	Browseropslag is niet als permanent gemarkeerd, dus sitegegevens kunnen worden gewist als de ruimte opraakt.
+1001	Je bibliotheek en dagboek worden bewaard in privé browseropslag op dit apparaat.
+1002	Vragen…
+1003	Browser vragen gegevens te bewaren
+1004	Recepten, foto’s, favorieten, categorieën, maaltijdplan, menu’s, boodschappenlijsten, voorraadkast en instellingen gaan in één bestand in {folder}. Je voedingsdagboek, beweging, lichaamsmetingen en profiel zijn er ook bij inbegrepen. Alleen de receptenbibliotheek wordt naar je synchronisatiemap gekopieerd. Je dagboek en lichaamsgegevens komen daar nooit terecht.
+1005	Map openen
+1006	Herstellen op dit of een nieuw apparaat
+1007	Kies hieronder een opgeslagen back-up of kies een .recipebox-bestand van je apparaat. Je huidige bibliotheek wordt eerst opgeslagen in de versiegeschiedenis, dus een herstelactie kan ongedaan worden gemaakt.
+1008	Kies hieronder een back-up of kies een back-upbestand (bijvoorbeeld van een USB-stick). Je huidige bibliotheek wordt eerst opgeslagen in de versiegeschiedenis, dus een herstelactie kan ongedaan worden gemaakt.
+1009	Je gezondheidsgegevens verwijderen
+1010	Verwijdert je voedingsdagboek, beweging, lichaamsmetingen en profiel uit deze browser, met hun momentopnamen, en haalt ze uit back-ups die in deze browser worden bewaard (bestanden die je al hebt gedownload worden niet aangetast). Recepten, foto’s, Mijn voedingsmiddelen en instellingen blijven bestaan.
+1011	Verwijdert je voedingsdagboek, beweging, lichaamsmetingen en profiel van dit apparaat, met hun momentopnamen, en haalt ze uit je back-ups. Recepten, foto’s, Mijn voedingsmiddelen en instellingen blijven bestaan.
+1012	Alle gezondheidsgegevens verwijderen…
+1013	Terug naar een eerdere versie
+1014	Momentopnamen worden automatisch bewaard: elke 10 minuten aan wijzigingen, en vóór imports, samenvoegingen, herstelacties en verwijderingen. Bij terugdraaien wordt eerst de huidige versie opgeslagen.
+1015	Momentopnamen worden automatisch bewaard: elke 10 minuten aan wijzigingen, en vóór imports, samenvoegingen, synchronisaties, herstelacties, updates en verwijderingen. Bij terugdraaien wordt eerst de huidige versie opgeslagen.
+1016	Terugdraaien wijzigt alleen recepten en instellingen. Je voedingsdagboek blijft ongewijzigd.
+1017	Momentopname opgeslagen
+1018	Nu een momentopname maken
+1019	Nu
+1020	je bibliotheek zoals die nu is
+1021	{recipes} recepten, {favorites} favorieten
+1022	Huidig
+1023	Recepten naar een gezondheidstracker sturen
+1024	Tiffin schrijft de voedingswaarden per portie van elk recept (en de ingrediëntenlijst) naar een bestand dat je tracker kan importeren. Voeg het in Cronometer toe als Custom Food of plak de ingrediëntenlijst in de receptimporter.
+1025	Service
+1026	Bestanden opslaan in
+1027	Automatisch verzenden wanneer ik een recept opsla
+1028	Voorbereiden…
+1029	Nu alle recepten verzenden
+1030	{tracker_service} openen
+1031	Online meer voedingsmiddelen zoeken
+1032	Tiffin zoekt eerst in de voedingsmiddelen die {where} zijn opgeslagen. Online zoeken en barcodezoekopdrachten vragen ook Open Food Facts, dat apps vraagt een contact-e-mailadres mee te sturen. Tiffin stuurt het alleen naar Open Food Facts, en alleen wanneer je online zoekt. Als je het verwijdert, vraagt Tiffin er de volgende keer dat je online zoekt opnieuw naar.
+1033	Contact-e-mailadres
+1034	E-mailadres opslaan
+1035	E-mailadres verwijderen
+1036	Recepten verzenden vanuit een AI-agent
+1037	Vraag je AI-agent (Claude, ChatGPT, Gemini, Copilot of een andere) om een recept en zeg dan “bewaar het in Tiffin”. De agent zet het in een map die deze app in de gaten houdt, en binnen enkele seconden verschijnt het voor een snelle controle.
+1038	De inbox instellen
+1039	Opnieuw instellen
+1040	Inbox instellen
+1041	Vertel je agent hoe hij erbij kan
+1042	Instructies voor je agent kopiëren
+1043	Codeeragents die met je bestanden werken
+1044	(Claude Code, Codex, Gemini CLI, GitHub Copilot, Cursor en andere): plak ze in een chat, of in het instructiebestand van de agent (zoals CLAUDE.md of AGENTS.md) zodat hij het altijd weet. De agent schrijft het bestand zelf.
+1045	Desktop-chatapps
+1046	(Claude, ChatGPT en andere): schakel bestandstoegang in (bijvoorbeeld een Filesystem-connector of MCP-server), sta de inboxmap toe en plak daarna de instructies in een project of chat.
+1047	{who} heeft geen toegang tot je computer: vraag om het recept als JSON, kopieer het antwoord en plak het op de Browser-pagina.
+1048	Chat op het web of de telefoon
+1049	Vraag om een recept
+1050	Bijvoorbeeld: “Zoek een lekkere chili voor doordeweeks en bewaar die in Tiffin.” Houd Tiffin open: het recept opent voor controle en dubbele recepten worden samengevoegd.
+1051	Wat de instructies zeggen
+1052	Kies hoe Tiffin eruitziet
+1053	Systeem volgen wisselt tussen licht en donker met je apparaat mee. Je keuze wordt bewaard {where}.
+1054	Windows volgen wisselt tussen licht en donker wanneer Windows dat doet. Je keuze wordt bewaard op deze computer.
+1055	Tekstgrootte
+1056	Tekstdikte
+1057	Taal
+1058	Alleen menu’s, knoppen en berichten: je recepten, voedingsmiddelen en notities blijven zoals je ze hebt geschreven. Vertalingen zijn machinaal gemaakt en kunnen fouten bevatten.
+1059	Apparaat volgen
+1060	Tiffin {version}
+1061	Je bibliotheek en voedingsdagboek staan in de privéopslag van deze browser op je apparaat. Als je je aanmeldt om te synchroniseren, wordt een versleutelde kopie die alleen je eigen apparaten kunnen lezen bewaard op de synchronisatieservice van Tiffin. Momentopnamen worden automatisch bewaard en je kunt op elk moment een volledig back-upbestand downloaden.
+1062	Privacybeleid lezen
+1063	App installeren
+1064	Installeer Tiffin op dit apparaat voor offline toegang en een eigen appvenster.
+1065	Installeren…
+1066	Tiffin installeren
+1067	Desktop-app
+1068	Liever een native Windows-app met mapsynchronisatie, etiket-OCR en een inbox waar AI-agents recepten naartoe kunnen sturen? Verplaats je bibliotheek op elk moment tussen desktop en web met een {file}-back-upbestand.
+1069	Download voor Windows
+1070	Er wordt een momentopname gemaakt zodra een nieuwe versie je bibliotheek voor het eerst opent, dus bijwerken behoudt je recepten, favorieten en collecties. Als je de app van de telefoon verwijdert, worden ze gewist.
+1071	Je bibliotheek staat buiten de programmamap en er wordt een momentopname gemaakt zodra een nieuwe versie hem voor het eerst opent, dus updates en herinstallaties kunnen je recepten, favorieten of collecties niet verwijderen.
+1072	Tiffin op het web
+1073	Gebruik Tiffin in elke moderne browser op {site}: dezelfde offline regels, privé bewaard in browseropslag en compatibel met je {file}-back-ups.
+1074	tiffin.fyi openen
+1075	Privacybeleid
+1076	Updates
+1077	Controleren op updates…
+1078	Tiffin {version} is up-to-date.
+1079	Gecontroleerd {checked}.
+1080	Kon niet op updates controleren: {reason}.
+1081	Tiffin {version} is beschikbaar.
+1082	Rond je bewerking af om te installeren.
+1083	Er wordt een back-up van je bibliotheek gemaakt, daarna wordt Tiffin {version} geïnstalleerd. Tiffin start opnieuw op als het klaar is.
+1084	De update kon niet worden geïnstalleerd: {reason}.
+1085	Tiffin {version} is geïnstalleerd.
+1086	Opnieuw proberen
+1087	Wat is er nieuw
+1088	Installeren en opnieuw starten
+1089	Zelf downloaden
+1090	Op updates controleren
+1091	Geïnstalleerd via Google Play? Play werkt Tiffin voor je bij. Voor een kopie die vanuit een bestand is geïnstalleerd, open je het nieuwste {apk}-bestand op de releasepagina: Android vindt de kopie die je al hebt, werkt die bij en behoudt je recepten.
+1092	Nieuwste versie ophalen
+1093	Als Android zegt dat de nieuwe kopie een conflict heeft met de kopie die je hebt, zijn ze anders ondertekend en kunnen ze elkaar niet bijwerken. Als je de oude verwijdert, worden ook de recepten en elke back-up die op de telefoon is gemaakt gewist, omdat een telefoonback-up in de app blijft staan. Doe dit pas als je recepten op een ander apparaat verschijnen (Instellingen › Synchroniseren).
+1094	Gegevensbronnen
+1095	Gegevens over voedingsmiddelen, voedingsstoffen en activiteiten in Tiffin komen uit deze bronnen, met vermelding zoals elke bron dat vraagt.
+1096	Opruimen
+1097	Zoek recepten die meer dan eens zijn opgeslagen (hetzelfde webadres, of dezelfde naam en ingrediënten) en voeg elk samen met zijn oudere kopie. Er gaat niets verloren: ontbrekende details worden aangevuld vanuit de kopie en eerst wordt een momentopname in de versiegeschiedenis gezet.
+1098	Samenvoegen…
+1099	Duplicaten zoeken en samenvoegen
+1100	Zelftests
+1101	De controles worden vóór elke release uitgevoerd: timers, stapsgewijze modus, videolinks, elke site-importregel, de ingrediëntenlezer en gegevensveiligheid. Ze gebruiken voorbeeldrecepten, dus je bibliotheek wordt niet aangeraakt.
+1102	{bad} van {total} controles mislukt
+1103	Alle {total} controles geslaagd
+1104	Bezig…
+1105	Zelftests uitvoeren
+1106	Resultaten van zelftests
+1107	Geslaagd
+1108	Mislukt
+1109	{recipes} recepten
+1110	, {favorites} favorieten
+1111	inclusief dagboek
+1112	Terugdraaien
+1113	Herstellen
+1114	de versie van {when}
+1115	de back-up van {when}
+1116	Nog geen momentopnamen.
+1117	Nog geen back-ups gevonden.
+1118	Bibliotheek terugdraaien?
+1119	Bibliotheek herstellen?
+1120	{label} herstellen. Wat moet er terugkomen?
+1121	Wat te herstellen
+1122	Alleen recepten en bibliotheek
+1123	Recepten, foto’s, maaltijdplan, voorraadkast en instellingen. Je voedingsdagboek, beweging en lichaamsgegevens {where} blijven ongemoeid.
+1124	Alles, inclusief het voedingsdagboek
+1125	Vervangt ook je dagboek, beweging, lichaamsmetingen en profiel door die in deze back-up. Je huidige dagboek wordt eerst bewaard, zodat je kunt terugschakelen.
+1126	Je huidige bibliotheek wordt eerst opgeslagen in de versiegeschiedenis, zodat je kunt terugschakelen.
+1127	Je bibliotheek vervangen door {label}?
+1128	Deze back-up is gemaakt voordat het voedingsdagboek bestond, dus je dagboek blijft zoals het is.
+1129	Huidige bibliotheek behouden
+1130	Alles herstellen
+1131	Recepten herstellen
+1132	Alle gezondheidsgegevens verwijderen?
+1133	Je voedingsdagboek, beweging, lichaamsmetingen en profiel worden uit deze browser verwijderd, met hun momentopnamen, en uit back-ups in deze browser gehaald (bestanden die je al hebt gedownload worden niet aangetast).
+1134	Je voedingsdagboek, beweging, lichaamsmetingen en profiel worden van dit apparaat verwijderd, met hun momentopnamen, en uit elke back-up in {folder} gehaald.
+1135	Je bent aangemeld voor synchronisatie, dus het wordt bij de volgende synchronisatie ook verwijderd uit je synchronisatieaccount en van al je andere apparaten.
+1136	Dit kan niet ongedaan worden gemaakt. Recepten, foto’s, Mijn voedingsmiddelen en instellingen blijven bestaan, in de bibliotheek en in de back-ups.
+1137	Gezondheidsgegevens verwijderen
+1138	Je synchronisatieaccount verwijderen?
+1139	Alles wat {email} op de synchronisatieservice bewaart, wordt verwijderd en elk apparaat wordt afgemeld.
+1140	Recepten, foto’s en je dagboek blijven op elk apparaat staan. Opnieuw aanmelden start een nieuw synchronisatieaccount met een nieuwe herstelsleutel.
+1141	Account verwijderen
+1142	{name} verplaatst naar positie {v} van {length}.
+1143	Tiffin opent hier
+1144	Instellen als startpagina
+1145	Omhoog
+1146	Omlaag
+1147	Volgorde herstellen
+1148	Nieuwe subcategorie in {top}…
+1149	Nieuwe categorie…
+1150	Verwijderen…
+1151	Hoofd
+1152	{waiting} wachten op controle
+1153	Meer acties voor {name}
+1154	Bibliotheek
+1155	Vastgezet
+1156	Nieuwe categorie
+1157	Categorie zoeken
+1158	Sorteer je recepten in categorieën, zoals Diners of Bakken.
+1159	Nieuwe categorie
+1160	Geen categorie bevat “{trim}”.
+1161	Subcategorieën van {name} verbergen
+1162	Subcategorieën van {name} tonen
+1163	Overschakelen naar de modus {nextLook}
+1164	Categorie hernoemen
+1165	Nieuwe subcategorie in {parent}
+1166	Taarten
+1167	Desserts
+1168	Naam van de categorie
+1169	“{name}” verwijderen?
+1170	{n} subcategorie wordt ook verwijderd.|{n} subcategorieën worden ook verwijderd.
+1171	Het recept erin blijft in je bibliotheek, alleen zonder deze categorie.|De {n} recepten erin blijven in je bibliotheek, alleen zonder deze categorie.
+1172	Er staan geen recepten in.
+1173	Categorie verwijderen
+1174	{date}, {kcal}, {macros}, doel {target}
+1175	Uit macro’s
+1176	Doel
+1177	Caloriebalken. Met de pijltjestoetsen links en rechts ga je tussen geregistreerde dagen.
+1178	Doel {target_text}
+1179	{n} ster|{n} sterren
+1180	{rating} van 5 sterren
+1181	Suggesties
+1182	Kon de synchronisatieservice niet bereiken. Controleer de internetverbinding en probeer het opnieuw.
+1183	Doelen opgeslagen. Ze gelden vanaf vandaag.
+1184	Kon je doelen niet opslaan: {reason}. Er is niets gewijzigd, probeer het opnieuw.
+1185	Kon je doel niet bijwerken: {reason}. Er is niets gewijzigd, probeer het opnieuw.
+1186	Maandag
+1187	Dinsdag
+1188	Woensdag
+1189	Donderdag
+1190	Vrijdag
+1191	Zaterdag
+1192	Zondag
+1193	Man
+1194	Vrouw
+1195	Afvallen
+1196	Behouden
+1197	Aankomen
+1198	Kon je doelen niet openen: {loadError}. Kies Opnieuw proberen, of start Tiffin opnieuw als het blijft gebeuren.
+1199	Vertel Tiffin over jezelf om een dagelijks caloriedoel te berekenen. Vul hieronder Over jou in, of kies Mijn eigen getal.
+1200	Over jou
+1201	Geslacht
+1202	Geboortedatum
+1203	Lengte
+1204	Lengte in centimeters
+1205	cm
+1206	Lengte, feet
+1207	ft
+1208	Lengte, inches
+1209	in
+1210	Lengte-eenheid
+1211	ft/in
+1212	Opgeslagen als de weging van vandaag. Je doel volgt je trendgewicht zodra er genoeg wegingen zijn.
+1213	Activiteitsniveau
+1214	Dit is je gewone dag zonder trainingen. Registreer trainingen in het Dagboek; ze komen erbovenop.
+1215	Doel
+1216	Tempo per week
+1217	Aangepast
+1218	Aangepast tempo per week
+1219	Eenheid van het tempo
+1220	Streefgewicht (optioneel)
+1221	Eenheid van streefgewicht
+1222	Gebruikt voor de prognose op de pagina Lichaam. Laat leeg als je er geen hebt.
+1223	Caloriedoel
+1224	Caloriedoel
+1225	Mijn eigen getal
+1226	Berekend
+1227	Je eigen aantal calorieën per dag
+1228	kcal per dag
+1229	ter referentie
+1230	Je vroeg om {original}. Tiffin gebruikt {adjusted}.
+1231	Vul Over jou in om je doel te zien.
+1232	Beweging terugrekenen
+1233	Calorieën van beweging zijn schattingen en vallen vaak hoog uit. Verlaag dit als je ze meestal weer opeet.
+1234	Eerdere doelen
+1235	Macro’s
+1236	Weekplan
+1237	Maak een sjabloon voor dagen die een ander doel nodig hebben, zoals trainings- en rustdagen, en kies er daarna een voor elke weekdag. Een sjabloon telt calorieën op bij of trekt ze af van je basisdoel.
+1238	{name} bewerken
+1239	Nog geen weekplannen.
+1240	Nieuw sjabloon
+1241	Sjabloon voor {day}
+1242	Standaardplan
+1243	Je hebt niet-opgeslagen wijzigingen.
+1244	Doelen opslaan
+1245	Sjabloon bewerken
+1246	Calorieën ten opzichte van je basisdoel
+1247	Sjabloon verwijderen
+1248	Sjabloon opslaan
+1249	{was} verwijderen?
+1250	Dagen die het gebruiken gaan terug naar je standaardplan. Eerdere dagen behouden het.
+1251	Sjabloon behouden
+1252	Klaar ({n}) · Tiffin
+1253	Klaar · {label} · Tiffin
+1254	Klaar · Tiffin
+1255	{left} · Tiffin
+1256	Timers
+1257	Timer {label} sluiten
+1258	Timer {label} pauzeren
+1259	Timer {label} hervatten
+1260	Timer {label} verwijderen
+1261	Tiffin {version} is klaar.
+1262	Wat is er nieuw in Tiffin {version}
+1263	Voor deze versie zijn geen release-opmerkingen gepubliceerd.
+1264	er is nog een bewerking open, dus er is niets gewijzigd
+1265	de browser kon niet worden geopend, dus ga zelf naar github.com/iamaharsh/Tiffin/releases/latest
+1266	Ontbijt
+1267	Lunch
+1268	Avondeten
+1269	Snack
+1270	Groente en fruit
+1271	Vlees
+1272	Vis en zeevruchten
+1273	Zuivel
+1274	Brood en graanproducten
+1275	Bakkerij
+1276	Bakproducten
+1277	Kruiden en specerijen
+1278	Oliën en dressings
+1279	Sauzen en smaakmakers
+1280	Blik en glas
+1281	Pasta, rijst en bonen
+1282	Diepvries
+1283	Dranken
+1284	Bier, wijn en sterke drank
+1285	Delicatessen
+1286	Internationale keuken
+1287	Huis en tuin
+1288	kcal per uur
+1289	De pagina is groter dan 10 MB en is daarom niet geïmporteerd.
+1290	De afbeelding is groter dan 15 MB en is daarom niet gedownload.
+1291	Die barcode staat niet in Open Food Facts. Probeer een foto van het etiket.
+1292	De site deed er te lang over om te antwoorden, dus Tiffin is gestopt.
+1293	Kon de hulpserver van Tiffin niet bereiken.
+1294	Online receptimport heeft een Tiffin-hulpserver nodig. Plak in plaats daarvan de recepttekst.
+1295	Kon {url} niet lezen: {msg}
+1296	Kon Open Food Facts niet bereiken: HTTP {status}
+1297	Kon Open Food Facts niet bereiken: antwoord te groot.
+1298	Kon Open Food Facts niet bereiken: time-out.
+1299	Kon Open Food Facts niet bereiken.
+1300	Een productpagina lezen heeft een Tiffin-hulpserver nodig. Probeer het barcodenummer of voer de getallen van het etiket in.
+1301	Tiffin op het web heeft cross-origin-isolatie (COOP/COEP) nodig zodat browseropslag atomair opslaat.
+1302	De worker van de browseropslag is onverwacht gestopt.
+1303	2W
+1304	1M
+1305	3M
+1306	6M
+1307	1J
+1308	Babyproducten
+1309	Gezondheid en schoonheid
+1310	Huisdierproducten
+1311	Schoonmaakartikelen
+1312	Te veel
+1313	Meestal zittend
+1314	Bureau, studie of thuis het grootste deel van de dag
+1315	Lichte beweging
+1316	Een deel van de dag op de been
+1317	Op de been
+1318	Het grootste deel van de dag op de been
+1319	Fysiek werk
+1320	Zwaar fysiek werk het grootste deel van de dag
+1321	Gebalanceerd
+1322	Eiwitrijk
+1323	Low carb
+1324	Keto
+1325	Netto koolhydraten
+1326	Niet opgegeven
+1327	Rustenergie
+1328	Geregistreerde beweging
+1329	Gemiddeld een dag
+1330	Lichaamsvet
+1331	Taille
+1332	Heupen
+1333	Borst
+1334	Nek
+1335	Armen
+1336	Bovenbenen

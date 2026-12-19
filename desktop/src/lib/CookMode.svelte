@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { tx } from './i18n.svelte';
   import { fly, fade } from 'svelte/transition';
   import { prefersReducedMotion } from 'svelte/motion';
   import Icon from './Icon.svelte';
@@ -24,7 +25,7 @@
   const next = () => (last ? onclose() : go(index + 1));
 
   function timer(text: string, seconds: number) {
-    startTimer(`${text} · step ${index + 1}`, seconds);
+    startTimer(tx('{text} · step {v}', { text, v: index + 1 }), seconds);
     started = [...started, `${index}:${text}`];
   }
 
@@ -95,36 +96,35 @@
 
 <svelte:window onkeydown={keys} />
 
-<div class="cook label-scope" style:--l={api.labelVar(c.label_index)} role="dialog" aria-modal="true" aria-label="Cooking {c.name}" transition:fade={{ duration: 200 }}>
+<div class="cook label-scope" style:--l={api.labelVar(c.label_index)} role="dialog" aria-modal="true" aria-label={tx('Cooking {name}', { name: c.name })} transition:fade={{ duration: 200 }}>
   <header>
-    <button class="done" bind:this={doneBtn} onclick={onclose}><Icon name="close" size={16} /> Done</button>
+    <button class="done" bind:this={doneBtn} onclick={onclose}><Icon name="close" size={16} /> {tx('Done')}</button>
     <h1>{c.name}</h1>
     {#if d.video}
-      <button class="tool" onclick={() => api.openLink(d.video!).catch((e) => onerror(String(e)))}><Icon name="play" size={15} /> Video</button>
+      <button class="tool" onclick={() => api.openLink(d.video!).catch((e) => onerror(String(e)))}><Icon name="play" size={15} /> {tx('Video')}</button>
     {/if}
-    <button class="tool" class:on={showIngredients} aria-pressed={showIngredients} onclick={() => (showIngredients = !showIngredients)} title="Ingredients (I)">
-      <Icon name="sidebar" size={16} /> Ingredients
-    </button>
+    <button class="tool" class:on={showIngredients} aria-pressed={showIngredients} onclick={() => (showIngredients = !showIngredients)} title={tx('Ingredients (I)')}>
+      <Icon name="sidebar" size={16} /> {tx('Ingredients')}</button>
   </header>
 
   <div class="body">
     <main>
       {#if n === 0}
-        <p class="none">This recipe has no steps yet. Add directions on its edit page.</p>
+        <p class="none">{tx('This recipe has no steps yet. Add directions on its edit page.')}</p>
       {:else}
-        <nav class="progress" aria-label="Steps">
+        <nav class="progress" aria-label={tx('Steps')}>
           {#each d.steps as _, i}
-            <button class="seg" class:past={i < index} class:now={i === index} aria-label="Step {i + 1}" aria-current={i === index ? 'step' : undefined} onclick={() => go(i)}></button>
+            <button class="seg" class:past={i < index} class:now={i === index} aria-label={tx('Step {v}', { v: i + 1 })} aria-current={i === index ? 'step' : undefined} onclick={() => go(i)}></button>
           {/each}
         </nav>
-        <p class="count caps" aria-live="polite">Step {index + 1} <span>of {n}</span></p>
+        <p class="count caps" aria-live="polite">{tx('Step {v}', { v: index + 1 })} <span>{tx('of {n}', { n })}</span></p>
         <div class="stage">
           {#key index}
             <p class="step selectable" in:slide={{ out: false }} out:slide={{ out: true }}>
               {#each d.steps[index] as p}
                 {#if p.seconds}
                   {@const on = started.includes(`${index}:${p.text}`)}
-                  <button class="time" class:on onclick={() => timer(p.text, p.seconds!)} title={on ? 'Timer started' : `Start a ${p.text} timer`}>
+                  <button class="time" class:on onclick={() => timer(p.text, p.seconds!)} title={on ? tx('Timer started') : tx('Start a {text} timer', { text: p.text })}>
                     <Icon name={on ? 'check' : 'clock'} size={22} />{p.text}
                   </button>
                 {:else}{p.text}{/if}
@@ -137,7 +137,7 @@
 
     {#if showIngredients}
       <aside transition:fly={{ x: 320, duration: prefersReducedMotion.current ? 0 : 280, opacity: 1, easing: (x) => 1 - Math.pow(1 - x, 3) }}>
-        <h2 class="caps">Ingredients</h2>
+        <h2 class="caps">{tx('Ingredients')}</h2>
         <ul class="selectable">
           {#each d.rows as r}
             {#if r.heading}<li class="sub">{r.text}</li>
@@ -150,10 +150,10 @@
 
   {#if n}
     <footer>
-      <button class="nav" onclick={() => go(index - 1)} disabled={index === 0}><Icon name="back" size={20} /> Previous</button>
-      <span class="keys">← → to move · I for ingredients · Esc to finish</span>
+      <button class="nav" onclick={() => go(index - 1)} disabled={index === 0}><Icon name="back" size={20} /> {tx('Previous')}</button>
+      <span class="keys">{tx('← → to move · I for ingredients · Esc to finish')}</span>
       <button class="nav primary" class:finish={last} onclick={next}>
-        {#if last}<Icon name="check" size={20} /> Finish{:else}Next <span class="flip"><Icon name="back" size={20} /></span>{/if}
+        {#if last}<Icon name="check" size={20} /> {tx('Finish')}{:else}{tx('Next')} <span class="flip"><Icon name="back" size={20} /></span>{/if}
       </button>
     </footer>
   {/if}
@@ -169,7 +169,7 @@
     background: var(--page);
   }
   header { display: flex; align-items: center; gap: 10px; min-height: 60px; padding: 0 20px; border-bottom: 1px solid var(--rule); }
-  h1 { flex: 1; min-width: 0; margin: 0 0 0 6px; font: var(--w-semi) 1rem var(--font-text); color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  h1 { flex: 1; min-width: 0; margin-block: 0 0; margin-inline: 6px 0; font: var(--w-semi) 1rem var(--font-text); color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .done, .tool {
     display: inline-flex;
     align-items: center;
@@ -208,7 +208,7 @@
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    padding: 0 12px 0 9px;
+    padding-block: 0 0; padding-inline: 9px 12px;
     margin: 0 2px;
     border-radius: 12px;
     font: inherit;
@@ -222,11 +222,11 @@
   .time.on { color: #fff; background: var(--accent); }
   .none { margin-top: 18vh; font-size: 1.125rem; color: var(--ink-2); }
 
-  aside { width: 320px; flex: none; overflow-y: auto; padding: 24px 22px; background: var(--sidebar); border-left: 1px solid var(--rule); }
+  aside { width: 320px; flex: none; overflow-y: auto; padding: 24px 22px; background: var(--sidebar); border-inline-start: 1px solid var(--rule); }
   h2 { margin: 0 0 10px; font-size: 1.0625rem; color: var(--l-text); }
   ul { list-style: none; margin: 0; padding: 0; font-size: 0.9375rem; }
   li { display: flex; gap: 10px; padding: 6px 0; border-bottom: 1px solid var(--rule); }
-  .amt { flex: none; min-width: 48px; text-align: right; font-size: 1.03125rem; color: var(--l-text); }
+  .amt { flex: none; min-width: 48px; text-align: end; font-size: 1.03125rem; color: var(--l-text); }
   .sub { padding-top: 14px; font-weight: var(--w-semi); border: 0; }
 
   footer { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 16px 28px 22px; }
@@ -256,7 +256,7 @@
   .flip { display: inline-flex; transform: scaleX(-1); }
 
   @media (max-width: 860px) {
-    aside { position: absolute; right: 0; top: 60px; bottom: 0; box-shadow: var(--shadow-float); }
+    aside { position: absolute; inset-inline-end: 0; top: 60px; bottom: 0; box-shadow: var(--shadow-float); }
     .keys { display: none; }
   }
 </style>

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { tx } from './i18n.svelte';
   import { scaleLinear } from 'd3-scale';
   import { dayLabel, type EnergyBar, type EnergyRow } from './api';
 
@@ -29,7 +30,16 @@
   const slot = $derived((width - LEFT - RIGHT) / Math.max(1, xMax - xMin + 1));
   const barW = $derived(Math.max(1, Math.min(28, slot * 0.6)));
   const yTicks = $derived(y.ticks(4));
-  const xTicks = $derived([...new Set(scaleLinear().domain([xMin, xMax]).ticks(5).filter(Number.isInteger))]);
+  const dayTicks = $derived([...new Set(scaleLinear().domain([xMin, xMax]).ticks(5).filter(Number.isInteger))]);
+  // Every date is drawn so it can be measured, and only every 2nd, 3rd... stays visible when two neighbours would touch. Measured, so long month names, wide scripts and the larger text sizes all count.
+  // shortcut: measured when the labels or the width change, not when the font finishes loading or the text size changes under an open chart.
+  let chartEl: SVGSVGElement | undefined = $state();
+  let every = $state(1);
+  $effect(() => {
+    const w = [...(chartEl?.querySelectorAll<SVGTextElement>('.date') ?? [])].map((t) => t.getComputedTextLength());
+    const gap = dayTicks.length > 1 ? x(dayTicks[1]) - x(dayTicks[0]) : width;
+    every = Math.max(1, Math.ceil((Math.max(0, ...w.slice(1).map((b, i) => (w[i] + b) / 2)) + 2) / gap));
+  });
 
   const logged = $derived(bars.filter((b) => b.logged));
   /** the table is newest first, the bars oldest first */
@@ -44,7 +54,7 @@
   let keyboard = $state(false); // the status line speaks only for the arrow keys, never for every mouse move
   const at = $derived(active != null ? logged[active] : null);
   const row = $derived(active != null ? rowOf(active) : null);
-  const said = $derived(row ? `${row.date_text}, ${row.kcal_text}, ${row.macros_text}, target ${row.target_text}` : '');
+  const said = $derived(row ? tx('{date}, {kcal}, {macros}, target {target}', { date: row.date_text, kcal: row.kcal_text, macros: row.macros_text, target: row.target_text }) : '');
   const side = $derived(at != null && x(at.day) > width / 2 ? 'left' : 'right');
   const top = (b: EnergyBar) => b.kcal ?? (split(b) ? macroSum(b) : 0);
 
@@ -74,7 +84,7 @@
   <table class="grid">
     <caption class="sr">{label}</caption>
     <thead>
-      <tr><th scope="col" class="caps">Date</th><th scope="col" class="caps">Calories</th><th scope="col" class="caps">From Macros</th><th scope="col" class="caps">Target</th></tr>
+      <tr><th scope="col" class="caps">{tx('Date')}</th><th scope="col" class="caps">{tx('Calories')}</th><th scope="col" class="caps">{tx('From Macros')}</th><th scope="col" class="caps">{tx('Target')}</th></tr>
     </thead>
     <tbody>
       {#each table as r}
@@ -87,19 +97,19 @@
   <p class="fine">{emptyText ?? ''}</p>
 {:else}
   <ul class="legend fine" aria-hidden="true">
-    <li><i class="key protein"></i>Protein</li>
-    <li><i class="key carbs"></i>Carbs</li>
-    <li><i class="key fat"></i>Fat</li>
-    <li><i class="key target"></i>Target</li>
+    <li><i class="key protein"></i>{tx('Protein')}</li>
+    <li><i class="key carbs"></i>{tx('Carbs')}</li>
+    <li><i class="key fat"></i>{tx('Fat')}</li>
+    <li><i class="key target"></i>{tx('Target')}</li>
   </ul>
   <div class="wrap" bind:clientWidth={wrapWidth} style:height="{height}px">
-    <svg {width} {height} viewBox="0 0 {width} {height}" role="img" aria-label={label}>
+    <svg bind:this={chartEl} {width} {height} viewBox="0 0 {width} {height}" role="img" aria-label={label} style="direction: ltr">
       {#each yTicks as t (t)}
         <line class="grid-line" x1={LEFT} x2={width - RIGHT} y1={y(t)} y2={y(t)} />
         <text class="tick num" x={LEFT - 8} y={y(t)} text-anchor="end" dominant-baseline="middle">{t.toLocaleString('en-US')}</text>
       {/each}
-      {#each xTicks as t (t)}
-        <text class="tick num" x={x(t)} y={height - BOTTOM + 16} text-anchor="middle" dominant-baseline="middle">{dayLabel(t, { month: 'short', day: 'numeric' })}</text>
+      {#each dayTicks as t, i (t)}
+        <text class="tick num date" class:skip={i % every !== 0} x={x(t)} y={height - BOTTOM + 16} text-anchor="middle" dominant-baseline="middle">{dayLabel(t, { month: 'short', day: 'numeric' })}</text>
       {/each}
       {#each logged as b, i (b.day)}
         {@const cx = x(b.day)}
@@ -129,7 +139,7 @@
       class="hit"
       role="application"
       tabindex="0"
-      aria-label="Calorie bars. Left and right arrow keys move between logged days."
+      aria-label={tx('Calorie bars. Left and right arrow keys move between logged days.')}
       style:left="{LEFT}px"
       style:right="{RIGHT}px"
       style:top="{TOP}px"
@@ -147,7 +157,7 @@
         <span>{row.date_text}</span>
         <span class="num">{row.kcal_text}</span>
         <span>{row.macros_text}</span>
-        <span class="num">Target {row.target_text}</span>
+        <span class="num">{tx('Target {target_text}', { target_text: row.target_text })}</span>
       </div>
     {/if}
   </div>
@@ -166,6 +176,7 @@
   svg { display: block; overflow: visible; }
   .grid-line { stroke: var(--rule); stroke-width: 1; }
   .tick { fill: var(--ink-3); font-size: 0.8125rem; font-weight: var(--w-med); }
+  .skip { visibility: hidden; }
   .protein { fill: var(--protein); }
   .carbs { fill: var(--carbs); }
   .fat { fill: var(--fat); }
@@ -187,7 +198,7 @@
     pointer-events: none;
   }
   .grid { width: 100%; border-collapse: collapse; }
-  .grid th, .grid td { padding: 8px 16px; text-align: right; border-bottom: 1px solid var(--rule); }
-  .grid th:first-child { text-align: left; padding-left: 0; font-weight: var(--w-semi); }
+  .grid th, .grid td { padding: 8px 16px; text-align: end; border-bottom: 1px solid var(--rule); }
+  .grid th:first-child { text-align: start; padding-inline-start: 0; font-weight: var(--w-semi); }
   .grid thead th { font-size: 0.8125rem; color: var(--ink-2); }
 </style>

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { tx, txn } from './i18n.svelte';
   import Icon from './Icon.svelte';
   // Read-only when `onrate` is missing. Editing: hover previews, click sets, clicking the
   // current rating again clears it.
@@ -14,12 +15,12 @@
 </script>
 
 {#if onrate}
-  <div class="stars edit" role="radiogroup" aria-label="Rating" tabindex="-1" onpointerleave={() => (hover = 0)}>
+  <div class="stars edit" role="radiogroup" aria-label={tx('Rating')} tabindex="-1" onpointerleave={() => (hover = 0)}>
     {#each [1, 2, 3, 4, 5] as n}
       <button
         role="radio"
         aria-checked={rating === n}
-        aria-label="{n} star{n > 1 ? 's' : ''}"
+        aria-label={txn('{n} star', '{n} stars', n)}
         class:on={n <= shown}
         class:pop={popped >= n}
         style:--i={n}
@@ -32,7 +33,7 @@
     {/each}
   </div>
 {:else}
-  <div class="stars" role="img" aria-label="{rating} of 5 stars">
+  <div class="stars" role="img" aria-label={tx('{rating} of 5 stars', { rating })}>
     {#each [1, 2, 3, 4, 5] as n}
       <span class:on={n <= rating}><Icon name="star" {size} /></span>
     {/each}

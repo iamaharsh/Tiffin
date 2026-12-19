@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { tx } from './i18n.svelte';
   import Dialog from './Dialog.svelte';
   import Icon from './Icon.svelte';
   import { tick } from 'svelte';
@@ -18,12 +19,12 @@
     onarchived: (v: BodyView, m: MeasureOption) => void;
   } = $props();
 
-  const kinds: { id: MeasureKind; name: string }[] = [
-    { id: 'mass', name: 'Weight' },
-    { id: 'length', name: 'Length' },
-    { id: 'percent', name: 'Percent' },
-    { id: 'number', name: 'Number' },
-  ];
+  const kinds: { id: MeasureKind; name: string }[] = $derived([
+    { id: 'mass', name: tx('Weight') },
+    { id: 'length', name: tx('Length') },
+    { id: 'percent', name: tx('Percent') },
+    { id: 'number', name: tx('Number') },
+  ]);
   const kindName = (k: MeasureKind) => kinds.find((x) => x.id === k)?.name ?? k;
   // shortcut: the crate lists its eight built-in measures first, then the person's own, so the split is by position; upgrade when MeasureOption says which is which
   const builtIn = $derived(view.measures.slice(0, 8));
@@ -65,7 +66,7 @@
       onarchived(await api.archiveMeasure(m.id, true, range, today), m);
       stay('.own');
     } catch (e) {
-      failure = `Couldn't save that change: ${api.reason(e)}. Your measures are unchanged, so try again.`;
+      failure = tx('Couldn\'t save that change: {reason}. Your measures are unchanged, so try again.', { reason: api.reason(e) });
     } finally {
       busy = false;
     }
@@ -79,66 +80,66 @@
       onview(await api.archiveMeasure(m.id, false, range, today));
       stay('details');
     } catch (e) {
-      failure = `Couldn't save that change: ${api.reason(e)}. Your measures are unchanged, so try again.`;
+      failure = tx('Couldn\'t save that change: {reason}. Your measures are unchanged, so try again.', { reason: api.reason(e) });
     } finally {
       busy = false;
     }
   }
 </script>
 
-<Dialog title="Manage Measures" wide {onclose}>
+<Dialog title={tx('Manage Measures')} wide {onclose}>
   <div bind:this={root} class="manage">
   <section>
-    <h3 class="caps">Built in</h3>
+    <h3 class="caps">{tx('Built in')}</h3>
     <ul>
       {#each builtIn as m (m.id)}
-        <li><span class="nm" title={m.name}>{m.name}</span><span class="kind">{kindName(m.kind)}</span></li>
+        <li><span class="nm" title={tx(m.name)}>{tx(m.name)}</span><span class="kind">{kindName(m.kind)}</span></li>
       {/each}
     </ul>
   </section>
 
   <section class="own">
-    <h3 class="caps">Your measures</h3>
+    <h3 class="caps">{tx('Your measures')}</h3>
     {#if own.length}
       <ul>
         {#each own as m (m.id)}
           <li>
             <span class="nm" title={m.name}>{m.name}</span><span class="kind">{kindName(m.kind)}</span>
-            <button type="button" class="btn ghost" aria-label="Archive Measure {m.name}" onclick={() => archive(m)}>Archive Measure</button>
+            <button type="button" class="btn ghost" aria-label={tx('Archive Measure {name}', { name: m.name })} onclick={() => archive(m)}>{tx('Archive Measure')}</button>
           </li>
         {/each}
       </ul>
     {:else}
-      <p class="fine">You haven't added any measures of your own.</p>
+      <p class="fine">{tx('You haven\'t added any measures of your own.')}</p>
     {/if}
   </section>
 
   <section>
-    <h3 class="caps">Add a measure</h3>
+    <h3 class="caps">{tx('Add a measure')}</h3>
     <form onsubmit={(e) => { e.preventDefault(); add(); }}>
       <label class="f">
-        <span>Name</span>
+        <span>{tx('Name')}</span>
         <input bind:this={nameBox} bind:value={name} maxlength="40" autocomplete="off" aria-invalid={problem ? 'true' : undefined} aria-describedby={problem ? 'measure-problem' : undefined} oninput={() => (problem = '')} />
       </label>
       <label class="f">
-        <span>Kind</span>
+        <span>{tx('Kind')}</span>
         <select bind:value={kind}>
           {#each kinds as k (k.id)}<option value={k.id}>{k.name}</option>{/each}
         </select>
       </label>
-      <button type="submit" class="btn primary">Add Measure</button>
+      <button type="submit" class="btn primary">{tx('Add Measure')}</button>
     </form>
     {#if problem}<p id="measure-problem" class="note" role="alert">{problem}</p>{/if}
   </section>
 
   {#if view.archived.length}
     <details>
-      <summary>Archived ({view.archived.length})</summary>
+      <summary>{tx('Archived ({length})', { length: view.archived.length })}</summary>
       <ul>
         {#each view.archived as m (m.id)}
           <li>
             <span class="nm" title={m.name}>{m.name}</span><span class="kind">{kindName(m.kind)}</span>
-            <button type="button" class="btn ghost" aria-label="Restore Measure {m.name}" onclick={() => restore(m)}>Restore Measure</button>
+            <button type="button" class="btn ghost" aria-label={tx('Restore Measure {name}', { name: m.name })} onclick={() => restore(m)}>{tx('Restore Measure')}</button>
           </li>
         {/each}
       </ul>
@@ -150,7 +151,7 @@
   {/if}
   </div>
   {#snippet actions()}
-    <button type="button" class="btn" onclick={onclose}>Done Managing Measures</button>
+    <button type="button" class="btn" onclick={onclose}>{tx('Done Managing Measures')}</button>
   {/snippet}
 </Dialog>
 

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { tx } from './i18n.svelte';
   import { tick, untrack } from 'svelte';
   import Dialog from './Dialog.svelte';
   import Icon from './Icon.svelte';
@@ -19,10 +20,10 @@
 
   type Num = number | null | undefined;
   type Draft = Omit<MyFood, 'serving_g' | 'serving_ml' | 'piece_g' | 'per_serving'> & { serving_g: Num; serving_ml: Num; piece_g: Num; per_serving: Nutrients };
-  const boxes: [keyof Nutrients, string, boolean][] = [
-    ['calories', 'Calories', true], ['protein_g', 'Protein (g)', false], ['carbs_g', 'Carbs (g)', false], ['fat_g', 'Fat (g)', false],
-    ['fiber_g', 'Fiber (g)', false], ['sugar_g', 'Sugar (g)', false], ['sodium_mg', 'Sodium (mg)', false],
-  ];
+  const boxes: [keyof Nutrients, string, boolean][] = $derived([
+    ['calories', tx('Calories'), true], ['protein_g', tx('Protein (g)'), false], ['carbs_g', tx('Carbs (g)'), false], ['fat_g', tx('Fat (g)'), false],
+    ['fiber_g', tx('Fiber (g)'), false], ['sugar_g', tx('Sugar (g)'), false], ['sodium_mg', tx('Sodium (mg)'), false],
+  ]);
 
   const pos = (n: number) => (n > 0 ? n : undefined);
   const toDraft = (f: MyFood): Draft => ({ ...f, serving_g: pos(f.serving_g), serving_ml: pos(f.serving_ml), piece_g: pos(f.piece_g), per_serving: { ...f.per_serving } });
@@ -107,7 +108,7 @@
 
   /** Fill the form from a product link, a barcode or a label photo. */
   /** `byLookup`: the numbers came from a barcode or link, so the food's barcode becomes that one (or none); a label photo keeps it */
-  async function fill(job: () => Promise<api.LabelGuess>, byLookup = false, note = 'Looking it up…'): Promise<api.LabelGuess | null> {
+  async function fill(job: () => Promise<api.LabelGuess>, byLookup = false, note = tx('Looking it up…')): Promise<api.LabelGuess | null> {
     labelNote = { text: note, warn: false };
     busy = true;
     try {
@@ -120,9 +121,9 @@
       draft.source = g.source;
       // numbers from a lookup belong to its barcode (none for a link), never to the one the food had
       if (byLookup) draft.barcode = g.food.barcode;
-      let text = `Filled in from ${g.source}. Check the numbers against the label, then Save Food.`;
-      if (g.missing.length) text += ` Not found: ${g.missing.join(', ')} (left blank).`;
-      if (g.food.serving_g <= 0) text += ' Type in the serving’s weight in grams.';
+      let text = tx('Filled in from {source}. Check the numbers against the label, then Save Food.', { source: g.source });
+      if (g.missing.length) text += ' ' + tx('Not found: {names} (left blank).', { names: g.missing.join(', ') });
+      if (g.food.serving_g <= 0) text += ' ' + tx('Type in the serving’s weight in grams.');
       for (const c of g.check) text += ` ${c}`;
       labelNote = { text, warn: g.missing.length > 0 || g.food.serving_g <= 0 || g.check.length > 0 };
       return g;
@@ -144,7 +145,7 @@
     const quick = await fill(() => api.labelPhoto(file));
     // the quick reading is on screen already; if it left something out, a slower reader (if installed) tries again and replaces it only if better
     if (complete(quick) || !(await api.labelReaderReady())) return;
-    const careful = await fill(() => api.labelPhotoCareful(file), false, 'Reading more carefully…');
+    const careful = await fill(() => api.labelPhotoCareful(file), false, tx('Reading more carefully…'));
     // the careful reader failed or found less: put the quick reading back
     if (quick && (!careful || careful.missing.length > quick.missing.length)) await fill(() => Promise.resolve(quick));
   }
@@ -157,91 +158,86 @@
   {#if problem?.field === field}<p class="fine warn err" id="ff-err"><Icon name="warn" size={14} />{problem.message}</p>{/if}
 {/snippet}
 
-<Dialog wide title={food.id ? 'Edit Food' : 'Add a Food'} onclose={requestClose}>
+<Dialog wide title={food.id ? tx('Edit Food') : tx('Add a Food')} onclose={requestClose}>
   <!-- the fields scroll, the buttons stay in view on a short window -->
   <div class="scroll">
   <form class="fill" onsubmit={(e) => { e.preventDefault(); if (lookup.trim()) fill(() => api.labelLookup(lookup), true); }}>
-    <label class="label" for="food-lookup">Fill in from a product link or barcode</label>
+    <label class="label" for="food-lookup">{tx('Fill in from a product link or barcode')}</label>
     <span class="fillrow">
-      <input id="food-lookup" name="lookup" bind:value={lookup} placeholder="https://… or 0123456789012" spellcheck="false" autocomplete="off" inputmode="url" />
-      <button class="btn" disabled={!lookup.trim() || busy}>Look Up</button>
-      {#if api.canReadLabels}<button type="button" class="btn" disabled={busy} onclick={() => labelFile?.click()}>Read a Label Photo…</button>{/if}
+      <input id="food-lookup" name="lookup" bind:value={lookup} placeholder={tx('https://… or 0123456789012')} spellcheck="false" autocomplete="off" inputmode="url" />
+      <button class="btn" disabled={!lookup.trim() || busy}>{tx('Look Up')}</button>
+      {#if api.canReadLabels}<button type="button" class="btn" disabled={busy} onclick={() => labelFile?.click()}>{tx('Read a Label Photo…')}</button>{/if}
     </span>
     {#if api.canReadLabels}<input bind:this={labelFile} type="file" accept="image/*" hidden onchange={labelPhoto} />{/if}
     <p class="fine" class:warn={labelNote?.warn} role="status">{labelNote?.text ?? ''}</p>
     {#if draft.barcode}
-      <p class="fine barcode">Barcode {draft.barcode}. Once saved, scanning it finds this food.
-        <button type="button" class="btn ghost" onclick={() => (draft.barcode = '')}>Remove Barcode</button>
+      <p class="fine barcode">{tx('Barcode {barcode}. Once saved, scanning it finds this food.', { barcode: draft.barcode })} <button type="button" class="btn ghost" onclick={() => (draft.barcode = '')}>{tx('Remove Barcode')}</button>
       </p>
     {/if}
   </form>
 
   <form id="food-form" class="ff" novalidate bind:this={formEl} onsubmit={(e) => { e.preventDefault(); save(); }}>
     <div class="f">
-      <label for="ff-name">Name <span class="req" aria-hidden="true">required</span></label>
-      <input id="ff-name" name="name" bind:value={draft.name} placeholder="Vanilla protein powder" autocomplete="off" aria-required="true" {...bad('name')} />
+      <label for="ff-name">{tx('Name')} <span class="req" aria-hidden="true">{tx('required')}</span></label>
+      <input id="ff-name" name="name" bind:value={draft.name} placeholder={tx('Vanilla protein powder')} autocomplete="off" aria-required="true" {...bad('name')} />
       {@render err('name')}
     </div>
     <div class="f">
-      <label for="ff-aliases">Other names recipes use (comma separated)</label>
-      <input id="ff-aliases" name="aliases" bind:value={draft.aliases} placeholder="protein powder, whey" autocomplete="off" />
+      <label for="ff-aliases">{tx('Other names recipes use (comma separated)')}</label>
+      <input id="ff-aliases" name="aliases" bind:value={draft.aliases} placeholder={tx('protein powder, whey')} autocomplete="off" />
     </div>
     <div class="row">
       <div class="f">
-        <label for="ff-serving">Serving name</label>
-        <input id="ff-serving" name="serving" bind:value={draft.serving} placeholder="1 scoop" autocomplete="off" />
+        <label for="ff-serving">{tx('Serving name')}</label>
+        <input id="ff-serving" name="serving" bind:value={draft.serving} placeholder={tx('1 scoop')} autocomplete="off" />
       </div>
       <div class="f">
-        <label for="ff-serving_g">Serving weight (g) <span class="req" aria-hidden="true">required</span></label>
+        <label for="ff-serving_g">{tx('Serving weight (g)')} <span class="req" aria-hidden="true">{tx('required')}</span></label>
         <input id="ff-serving_g" name="serving_g" type="number" min="0.1" step="any" inputmode="decimal" autocomplete="off" bind:value={draft.serving_g} aria-required="true" {...bad('serving_g')} />
         {@render err('serving_g')}
       </div>
       <div class="f">
-        <label for="ff-serving_ml">Volume (ml)</label>
+        <label for="ff-serving_ml">{tx('Volume (ml)')}</label>
         <input id="ff-serving_ml" name="serving_ml" type="number" min="0" step="any" inputmode="decimal" autocomplete="off" bind:value={draft.serving_ml} {...bad('serving_ml')} />
         {@render err('serving_ml')}
       </div>
     </div>
     <div class="row">
       <div class="f">
-        <label for="ff-piece">Piece name</label>
-        <input id="ff-piece" name="piece" bind:value={draft.piece} placeholder="slice" autocomplete="off" {...bad('piece')} />
+        <label for="ff-piece">{tx('Piece name')}</label>
+        <input id="ff-piece" name="piece" bind:value={draft.piece} placeholder={tx('slice')} autocomplete="off" {...bad('piece')} />
         {@render err('piece')}
       </div>
       <div class="f">
-        <label for="ff-piece_g">Piece weight (g)</label>
+        <label for="ff-piece_g">{tx('Piece weight (g)')}</label>
         <input id="ff-piece_g" name="piece_g" type="number" min="0" step="any" inputmode="decimal" autocomplete="off" bind:value={draft.piece_g} {...bad('piece_g')} />
         {@render err('piece_g')}
       </div>
     </div>
-    <p class="fine">Optional. Lets you measure this food in pieces, such as 1 slice = 28 g.</p>
+    <p class="fine">{tx('Optional. Lets you measure this food in pieces, such as 1 slice = 28 g.')}</p>
 
-    <p class="fine">Per serving, as printed on the label. Leave a box empty if the label doesn't list it; empty means unknown, not zero.</p>
+    <p class="fine">{tx('Per serving, as printed on the label. Leave a box empty if the label doesn\'t list it; empty means unknown, not zero.')}</p>
     <div class="nut">
       {#each boxes as [k, label, req] (k)}
         <div class="f">
-          <label for="ff-{k}">{label}{#if req} <span class="req" aria-hidden="true">required</span>{/if}</label>
+          <label for="ff-{k}">{label}{#if req} <span class="req" aria-hidden="true">{tx('required')}</span>{/if}</label>
           <input id="ff-{k}" name={k} type="number" min="0" step="any" inputmode="decimal" autocomplete="off" placeholder={req ? undefined : '–'} bind:value={draft.per_serving[k]} aria-required={req ? 'true' : undefined} {...bad(k)} />
           {@render err(k)}
         </div>
       {/each}
     </div>
     <p class="fine">
-      {#if preview?.per100}
-        Works out to {preview.per100.calories ?? '–'} kcal per 100 g · P {preview.per100.protein_g ?? '–'} · C {preview.per100.carbs_g ?? '–'} · F {preview.per100.fat_g ?? '–'}
-      {:else}
-        Enter the serving weight to see the per-100 g values.
-      {/if}
+      {#if preview?.per100}{tx('Works out to {v} kcal per 100 g · P {v2} · C {v3} · F {v4}', { v: preview.per100.calories ?? '–', v2: preview.per100.protein_g ?? '–', v3: preview.per100.carbs_g ?? '–', v4: preview.per100.fat_g ?? '–' })}{:else}{tx('Enter the serving weight to see the per-100 g values.')}{/if}
     </p>
-    {#if preview?.heavy}<p class="fine warn">Protein, carbs and fat add up to more than the serving weighs. Check the numbers.</p>{/if}
-    {#if preview?.dense}<p class="fine warn">That is a lot of calories for one serving. Check the label.</p>{/if}
+    {#if preview?.heavy}<p class="fine warn">{tx('Protein, carbs and fat add up to more than the serving weighs. Check the numbers.')}</p>{/if}
+    {#if preview?.dense}<p class="fine warn">{tx('That is a lot of calories for one serving. Check the label.')}</p>{/if}
   </form>
   </div>
 
   {#snippet actions()}
-    {#if food.id && ondelete}<button type="button" class="btn danger" style="margin-right:auto" onclick={() => (askDelete = true)}>Delete Food</button>{/if}
-    <button type="button" class="btn" onclick={onclose}>Discard Changes</button>
-    <button type="submit" form="food-form" class="btn primary">Save Food</button>
+    {#if food.id && ondelete}<button type="button" class="btn danger" style="margin-inline-end:auto" onclick={() => (askDelete = true)}>{tx('Delete Food')}</button>{/if}
+    <button type="button" class="btn" onclick={onclose}>{tx('Discard Changes')}</button>
+    <button type="submit" form="food-form" class="btn primary">{tx('Save Food')}</button>
   {/snippet}
 </Dialog>
 
@@ -250,21 +246,21 @@
 {/if}
 
 {#if askDiscard}
-  <Dialog title="Discard changes?" onclose={() => (askDiscard = false)}>
-    <p class="msg">What you typed in this food hasn't been saved.</p>
+  <Dialog title={tx('Discard changes?')} onclose={() => (askDiscard = false)}>
+    <p class="msg">{tx('What you typed in this food hasn\'t been saved.')}</p>
     {#snippet actions()}
-      <button type="button" class="btn" onclick={() => (askDiscard = false)}>Keep Editing</button>
-      <button type="button" class="btn danger" onclick={onclose}>Discard Changes</button>
+      <button type="button" class="btn" onclick={() => (askDiscard = false)}>{tx('Keep Editing')}</button>
+      <button type="button" class="btn danger" onclick={onclose}>{tx('Discard Changes')}</button>
     {/snippet}
   </Dialog>
 {/if}
 
 {#if askDelete}
-  <Dialog title="Delete Food" onclose={() => (askDelete = false)}>
-    <p class="msg">Delete “{food.name}”? Recipes that use it are re-estimated from the food database. This can't be undone.</p>
+  <Dialog title={tx('Delete Food')} onclose={() => (askDelete = false)}>
+    <p class="msg">{tx('Delete “{name}”? Recipes that use it are re-estimated from the food database. This can\'t be undone.', { name: food.name })}</p>
     {#snippet actions()}
-      <button type="button" class="btn" onclick={() => (askDelete = false)}>Keep Food</button>
-      <button type="button" class="btn danger" onclick={remove}>Delete Food</button>
+      <button type="button" class="btn" onclick={() => (askDelete = false)}>{tx('Keep Food')}</button>
+      <button type="button" class="btn danger" onclick={remove}>{tx('Delete Food')}</button>
     {/snippet}
   </Dialog>
 {/if}
@@ -278,7 +274,7 @@
   .fillrow input { flex: 1 1 220px; min-width: 0; }
   .f { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
   .f > label { font-size: 0.78125rem; }
-  .req { margin-left: 4px; color: var(--ink-3); }
+  .req { margin-inline-start: 4px; color: var(--ink-3); }
   .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; }
   .nut { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 10px; }
   .warn { color: var(--warn); }

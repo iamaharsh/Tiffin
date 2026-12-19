@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { tx, txn } from './lib/i18n.svelte';
   import { tick } from 'svelte';
   import { fly } from 'svelte/transition';
   import { prefersReducedMotion } from 'svelte/motion';
@@ -88,12 +89,18 @@
   let seq = 0;
   let toastTimer = 0;
 
-  const viewNames: Record<string, string> = {
-    all: 'All Recipes', recent: 'Most Recent', top: 'Top Rated',
-    favorites: 'Favorites', uncategorized: 'Uncategorized', trash: 'Trash',
-  };
+  const viewNames: Record<string, string> = $derived({
+    all: tx('All Recipes'), recent: tx('Most Recent'), top: tx('Top Rated'),
+    favorites: tx('Favorites'), uncategorized: tx('Uncategorized'), trash: tx('Trash'),
+  });
   const title = $derived(view.startsWith('cat:') ? view.slice(4).split('/').join(' › ') : viewNames[view]);
-  const sortNames = ['Name', 'Rating', 'Newest', 'Oldest'];
+  const sortNames = $derived([tx('Name'), tx('Rating'), tx('Newest'), tx('Oldest')]);
+  const setSort = (v: number) => { sort = v; load(); };
+  // the same four choices behind one button, for a toolbar too narrow to show them side by side
+  function sortMenu(e: MouseEvent) {
+    const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
+    menu = { x: r.left, y: r.bottom + 6, items: sortNames.map((label, i) => ({ label, checked: i === Math.max(sort, 0), run: () => setSort(i) })) };
+  }
 
   /** Show a note at the bottom: an error, or (ok) a confirmation, optionally with an Undo-style action. `stay` keeps it until dismissed. */
   function fail(msg: string, ok = false, action: { label: string; run: () => void } | null = null, stay = false) {
@@ -193,7 +200,7 @@
 
   function trash(ids: number[], name: string) {
     if (open && ids.includes(open.card.id)) back(false);
-    act(api.setTrashed(ids, true), `Moved “${name}” to Trash`, { label: 'Undo', run: () => act(api.setTrashed(ids, false), 'Put back') });
+    act(api.setTrashed(ids, true), tx('Moved “{name}” to Trash', { name }), { label: tx('Undo'), run: () => act(api.setTrashed(ids, false), tx('Put back')) });
   }
 
   async function deleteForever(ids: number[]) {
@@ -201,7 +208,7 @@
     if (open && ids.includes(open.card.id)) await back(false);
     try {
       const n = await api.deleteForever(ids);
-      note(`Deleted ${n} recipe${n === 1 ? '' : 's'} for good`);
+      note(txn('Deleted {n} recipe for good', 'Deleted {n} recipes for good', n));
     } catch (e) {
       fail(String(e));
     }
@@ -213,9 +220,9 @@
     try {
       const t = recipeText(await api.recipe(id, 1, 'original'));
       await copyRich(t.plain, t.html);
-      note('Copied the recipe');
+      note(tx('Copied the recipe'));
     } catch (e) {
-      fail(`Couldn't copy the recipe: ${String(e)}`);
+      fail(tx('Couldn\'t copy the recipe: {String}', { String: String(e) }));
     }
   }
 
@@ -223,23 +230,23 @@
   function recipeMenu(c: Card, x: number, y: number) {
     const items: MenuItem[] = c.in_trash
       ? [
-          { label: 'Put Back', icon: 'back', run: () => act(api.setTrashed([c.id], false), `Put “${c.name}” back`) },
+          { label: tx('Put Back'), icon: 'back', run: () => act(api.setTrashed([c.id], false), tx('Put “{name}” back', { name: c.name })) },
           'sep',
-          { label: 'Delete Forever…', icon: 'trash', danger: true, run: () => (confirmDelete = { ids: [c.id], what: `“${c.name}”` }) },
+          { label: tx('Delete Forever…'), icon: 'trash', danger: true, run: () => (confirmDelete = { ids: [c.id], what: `“${c.name}”` }) },
         ]
       : [
-          ...(open?.card.id === c.id ? [] : [{ label: 'Open', run: () => openById(c.id) }]),
-          { label: 'Edit', icon: 'pencil', run: () => startEdit(c.id) },
+          ...(open?.card.id === c.id ? [] : [{ label: tx('Open'), run: () => openById(c.id) }]),
+          { label: tx('Edit'), icon: 'pencil', run: () => startEdit(c.id) },
           'sep',
-          { label: 'Copy Recipe', icon: 'copy', run: () => copyRecipe(c.id) },
-          { label: 'Duplicate', icon: 'copy', run: () => act(api.duplicate(c.id), `Made a copy of “${c.name}”`) },
+          { label: tx('Copy Recipe'), icon: 'copy', run: () => copyRecipe(c.id) },
+          { label: tx('Duplicate'), icon: 'copy', run: () => act(api.duplicate(c.id), tx('Made a copy of “{name}”', { name: c.name })) },
           'sep',
-          { label: 'Add to Grocery List…', icon: 'cart', run: () => (groceryFor = { id: c.id, name: c.name }) },
-          { label: 'Add to Meal Plan…', icon: 'calendar', run: () => (mealFor = { id: c.id, name: c.name }) },
-          { label: c.favorite ? 'Remove from Favorites' : 'Add to Favorites', icon: 'heart', run: () => act(api.setFavorite(c.id, !c.favorite)) },
-          { label: c.pinned ? 'Unpin' : 'Pin to Sidebar', icon: 'pin', run: () => act(api.setPinned(c.id, !c.pinned)) },
+          { label: tx('Add to Grocery List…'), icon: 'cart', run: () => (groceryFor = { id: c.id, name: c.name }) },
+          { label: tx('Add to Meal Plan…'), icon: 'calendar', run: () => (mealFor = { id: c.id, name: c.name }) },
+          { label: c.favorite ? tx('Remove from Favorites') : tx('Add to Favorites'), icon: 'heart', run: () => act(api.setFavorite(c.id, !c.favorite)) },
+          { label: c.pinned ? tx('Unpin') : tx('Pin to Sidebar'), icon: 'pin', run: () => act(api.setPinned(c.id, !c.pinned)) },
           'sep',
-          { label: 'Move to Trash', icon: 'trash', danger: true, run: () => trash([c.id], c.name) },
+          { label: tx('Move to Trash'), icon: 'trash', danger: true, run: () => trash([c.id], c.name) },
         ];
     menu = { x, y, items };
   }
@@ -283,7 +290,7 @@
     await refresh();
     if (queue.length) {
       nextReview();
-      note(`${msg}. ${queue.length + 1} more to review.`);
+      note(tx('{msg}. {v} more to review.', { msg, v: queue.length + 1 }));
     } else {
       note(msg);
       await openById(id);
@@ -300,7 +307,7 @@
       for (const rv of got.reviews) {
         const show = section === 'browser' && !editing && !cooking;
         queueReview(rv, show);
-        if (!show) note(`“${rv.recipe.name || 'A recipe'}” arrived in the inbox`, { label: 'Review', run: () => { section = 'browser'; if (!review) nextReview(); } });
+        if (!show) note(tx('“{name}” arrived in the inbox', { name: rv.recipe.name || tx('A recipe') }), { label: tx('Review'), run: () => { section = 'browser'; if (!review) nextReview(); } });
       }
     } catch {
       /* the next poll tries again */
@@ -323,7 +330,7 @@
         await refresh();
       }
     } catch (e) {
-      if (!syncFailed) fail(`Sync didn’t work: ${e}`);
+      if (!syncFailed) fail(tx('Sync didn’t work: {e}', { e: String(e) }));
       syncFailed = true;
     }
   }
@@ -342,7 +349,7 @@
       if (await syncAccount()) await refresh();
       accountFailed = false;
     } catch (e) {
-      if (!accountFailed) fail(`Sync didn’t work: ${e}`);
+      if (!accountFailed) fail(tx('Sync didn’t work: {e}', { e: String(e) }));
       accountFailed = true;
     }
   }
@@ -369,7 +376,7 @@
     api.setUnsaved(update.unsaved).catch((e) => fail(String(e)));
   });
 
-  const busyEditing = () => (editing ? (fail('Save or cancel the recipe you’re editing first.'), true) : false);
+  const busyEditing = () => (editing ? (fail(tx('Save or cancel the recipe you’re editing first.')), true) : false);
 
   async function startEdit(id: number) {
     try {
@@ -392,7 +399,7 @@
       fail(String(e));
     }
     scroller.scrollTop = 0;
-    fail(isNew ? 'Recipe added' : 'Changes saved', true);
+    fail(isNew ? tx('Recipe added') : tx('Changes saved'), true);
     await refresh();
   }
 
@@ -461,7 +468,7 @@
     return true;
   }
   function backHint() {
-    const m = 'Press back again to leave Tiffin';
+    const m = tx('Press back again to leave Tiffin');
     note(m);
     setTimeout(() => { if (toast === m) toast = ''; }, 2500); // as long as the second press counts
   }
@@ -538,7 +545,7 @@
     onview={(v) => { navOpen = false; chooseView(v); }}
     onpinned={(id) => { navOpen = false; openById(id); }}
     onorder={async (order) => { try { await api.setSidebarOrder(order); ov = await api.overview(); } catch (e) { fail(String(e)); } }}
-    onlaunch={async (tab) => { try { await api.setLaunchPage(tab); ov = await api.overview(); note(`Tiffin will open on ${api.tabNames[tab]}.`); } catch (e) { fail(String(e)); } }}
+    onlaunch={async (tab) => { try { await api.setLaunchPage(tab); ov = await api.overview(); note(tx('Tiffin will open on {v}.', { v: api.tabNames[tab] })); } catch (e) { fail(String(e)); } }}
     onpinnedmenu={async (id, x, y) => { try { recipeMenu((await api.recipe(id, 1, 'original')).card, x, y); } catch (e) { fail(String(e)); } }}
     onnewrecipe={() => { if (busyEditing()) return; parkReview(); navOpen = false; section = 'recipes'; newRecipe(); }}
     onaddcategory={async (parent, name) => { try { await api.addCategory(parent, name); ov = await api.overview(); return null; } catch (e) { return String(e); } }}
@@ -559,7 +566,7 @@
         if (view === 'cat:' + path || view.startsWith('cat:' + path + '/')) view = 'all';
         ov = await api.overview();
         await load();
-        note('Category deleted. Its recipes are still in your library.');
+        note(tx('Category deleted. Its recipes are still in your library.'));
       } catch (e) {
         fail(String(e));
       }
@@ -600,7 +607,7 @@
             categories={ov?.categories ?? []}
             waiting={queue.length}
             onsaved={reviewSaved}
-            ondiscard={() => { nextReview(); if (!review) note('Discarded'); }}
+            ondiscard={() => { nextReview(); if (!review) note(tx('Discarded')); }}
             onerror={fail}
             onnote={note}
           />
@@ -653,25 +660,29 @@
         {:else}
           <div class="heading">
             <h1>{title}</h1>
-            <span class="count num">{cards.length} {cards.length === 1 ? 'recipe' : 'recipes'}</span>
+            <span class="count num">{txn('{n} recipe', '{n} recipes', cards.length)}</span>
           </div>
           <div class="tools">
-            <Segmented label="Layout" options={['grid', 'list'] as ('grid' | 'list')[]} value={mode} onchange={(m) => (mode = m)}>
-              {#snippet item(m)}<Icon name={m} size={16} /><span class="sr">{m === 'grid' ? 'Grid' : 'List'}</span>{/snippet}
+            <Segmented label={tx('Layout')} options={['grid', 'list'] as ('grid' | 'list')[]} value={mode} onchange={(m) => (mode = m)}>
+              {#snippet item(m)}<Icon name={m} size={16} /><span class="sr">{m === 'grid' ? tx('Grid') : tx('List')}</span>{/snippet}
             </Segmented>
             {#if view !== 'recent' && view !== 'top'}
-              <Segmented label="Sort by" title="Sort by" options={[0, 1, 2, 3]} value={Math.max(sort, 0)} status={(i) => `Sorted by ${sortNames[i]}`} onchange={(v) => { sort = v; load(); }}>
-                {#snippet item(i)}{sortNames[i]}{/snippet}
-              </Segmented>
+              {@const sorted = tx('Sorted by {name}', { name: sortNames[Math.max(sort, 0)] })}
+              <div class="sortfull">
+                <Segmented label={tx('Sort by')} title={tx('Sort by')} options={[0, 1, 2, 3]} value={Math.max(sort, 0)} status={(i) => tx('Sorted by {name}', { name: sortNames[i] })} onchange={setSort}>
+                  {#snippet item(i)}{sortNames[i]}{/snippet}
+                </Segmented>
+              </div>
+              <button class="icon sortmenu" aria-label={sorted} title={sorted} aria-haspopup="menu" onclick={sortMenu}><Icon name="sort" size={17} /></button>
             {/if}
             {#if view === 'trash' && cards.length}
-              <button class="empty-trash" onclick={() => (confirmDelete = { ids: cards.map((c) => c.id), what: cards.length === 1 ? `“${cards[0].name}”` : `all ${cards.length} recipes in the Trash` })}>Empty Trash</button>
+              <button class="empty-trash" onclick={() => (confirmDelete = { ids: cards.map((c) => c.id), what: cards.length === 1 ? `“${cards[0].name}”` : tx('all {length} recipes in the Trash', { length: cards.length }) })}>{tx('Empty Trash')}</button>
             {/if}
-            <button class="new" onclick={newRecipe} title="New recipe (Ctrl+N)"><Icon name="plus" size={17} /><span class="sr">New recipe</span></button>
+            <button class="new" onclick={newRecipe} title={tx('New recipe (Ctrl+N)')}><Icon name="plus" size={17} /><span class="sr">{tx('New recipe')}</span></button>
             <label class="search">
               <Icon name="search" size={16} />
-              <input bind:this={searchBox} bind:value={search} oninput={(e) => { search = e.currentTarget.value; load(); }} placeholder="Search" aria-label="Search recipes" spellcheck="false" />
-              {#if search}<button class="clear" aria-label="Clear search" onclick={() => { search = ''; load(); searchBox?.focus(); }}><Icon name="close" size={13} /></button>{/if}
+              <input bind:this={searchBox} bind:value={search} oninput={(e) => { search = e.currentTarget.value; load(); }} placeholder={tx('Search')} aria-label={tx('Search recipes')} spellcheck="false" />
+              {#if search}<button class="clear" aria-label={tx('Clear search')} onclick={() => { search = ''; load(); searchBox?.focus(); }}><Icon name="close" size={13} /></button>{/if}
             </label>
           </div>
         {/if}
@@ -689,7 +700,7 @@
               oncook={(d) => (cooking = d)}
               onmenu={(x, y) => recipeMenu(open!.card, x, y)}
               onreview={() => api.reviewExisting(open!.card.id).then((rv) => { review = rv; scroller.scrollTop = 0; }, (e) => fail(String(e)))}
-              onrestore={() => act(api.setTrashed([open!.card.id], false), 'Put back')}
+              onrestore={() => act(api.setTrashed([open!.card.id], false), tx('Put back'))}
               ondelete={() => (confirmDelete = { ids: [open!.card.id], what: `“${open!.card.name}”` })}
             />
           {/key}
@@ -697,8 +708,8 @@
           <RecipeList {cards} {mode} {entering} {heroId} onopen={openRecipe} onmenu={recipeMenu} />
         {:else if ov}
           <div class="empty">
-            <h2>{search ? `Nothing matches “${search}”` : view === 'trash' ? 'Trash is empty' : 'No recipes here yet'}</h2>
-            <p>{search ? 'Search looks in names, ingredients, directions, notes and sources.' : 'Recipes you file under this shelf show up here.'}</p>
+            <h2>{search ? tx('Nothing matches “{search}”', { search }) : view === 'trash' ? tx('Trash is empty') : tx('No recipes here yet')}</h2>
+            <p>{search ? tx('Search looks in names, ingredients, directions, notes and sources.') : tx('Recipes you file under this shelf show up here.')}</p>
           </div>
         {/if}
       </div>
@@ -706,7 +717,7 @@
   </main>
 
   <BottomNav {section} onsection={goSection} onmore={() => (navOpen = true)} />
-  {#if navOpen}<button class="scrim" aria-label="Close menu" onclick={() => (navOpen = false)}></button>{/if}
+  {#if navOpen}<button class="scrim" aria-label={tx('Close menu')} onclick={() => (navOpen = false)}></button>{/if}
 </div>
 
 {#if cooking}
@@ -731,56 +742,56 @@
 {/if}
 {#if confirmDelete}
   {@const c = confirmDelete}
-  <Dialog title="Delete Forever?" onclose={() => (confirmDelete = null)}>
-    <p style="margin:0;color:var(--ink)">Delete {c.what} for good?</p>
-    <p class="fine">{api.noDesktop ? '' : 'They’ll be removed from every synced device. '}If you change your mind, Version History in Settings can still roll back.</p>
+  <Dialog title={tx('Delete Forever?')} onclose={() => (confirmDelete = null)}>
+    <p style="margin:0;color:var(--ink)">{tx('Delete {what} for good?', { what: c.what })}</p>
+    <p class="fine">{api.noDesktop ? tx('If you change your mind, Version History in Settings can still roll back.') : tx('They’ll be removed from every synced device. If you change your mind, Version History in Settings can still roll back.')}</p>
     {#snippet actions()}
-      <button class="btn" onclick={() => (confirmDelete = null)}>Cancel</button>
-      <button class="btn danger" onclick={() => deleteForever(c.ids)}>Delete Forever</button>
+      <button class="btn" onclick={() => (confirmDelete = null)}>{tx('Cancel')}</button>
+      <button class="btn danger" onclick={() => deleteForever(c.ids)}>{tx('Delete Forever')}</button>
     {/snippet}
   </Dialog>
 {/if}
 
 {#if notice?.kind === 'replaced'}
-  <Dialog title="Your library file was changed outside Tiffin" onclose={() => (notice = null)}>
-    <p class="msg">Another program changed or damaged the library file, so it couldn’t be read. It was kept as {nameOf(notice.kept)} in {folderOf(notice.kept)}, and the library you have open was saved in its place. Nothing shown here was lost.</p>
+  <Dialog title={tx('Your library file was changed outside Tiffin')} onclose={() => (notice = null)}>
+    <p class="msg">{tx('Another program changed or damaged the library file, so it couldn’t be read. It was kept as {nameOf} in {folderOf}, and the library you have open was saved in its place. Nothing shown here was lost.', { nameOf: nameOf(notice.kept), folderOf: folderOf(notice.kept) })}</p>
     {#snippet actions()}
-      <button class="btn primary" onclick={() => (notice = null)}>OK</button>
+      <button class="btn primary" onclick={() => (notice = null)}>{tx('OK')}</button>
     {/snippet}
   </Dialog>
 {:else if notice?.kind === 'recovered'}
-  <Dialog title="Recovered from the backup copy" onclose={() => (notice = null)}>
+  <Dialog title={tx('Recovered from the backup copy')} onclose={() => (notice = null)}>
     {#if notice.kept}
-      <p class="msg">The main library file was damaged. It was kept as {nameOf(notice.kept)} in {folderOf(notice.kept)}, and your library was opened from its backup copy. The most recent changes may be missing.</p>
+      <p class="msg">{tx('The main library file was damaged. It was kept as {nameOf} in {folderOf}, and your library was opened from its backup copy. The most recent changes may be missing.', { nameOf: nameOf(notice.kept), folderOf: folderOf(notice.kept) })}</p>
     {:else}
-      <p class="msg">The library file was missing, so Tiffin restored its backup copy. The most recent changes may be missing.</p>
+      <p class="msg">{tx('The library file was missing, so Tiffin restored its backup copy. The most recent changes may be missing.')}</p>
     {/if}
     {#snippet actions()}
-      <button class="btn primary" onclick={() => (notice = null)}>OK</button>
+      <button class="btn primary" onclick={() => (notice = null)}>{tx('OK')}</button>
     {/snippet}
   </Dialog>
 {:else if notice?.kind === 'damaged'}
   <!-- blocking: Esc, the backdrop and the back key leave it open, because nothing may be saved until a choice is made (so no X either) -->
-  <Dialog title="Your library file couldn’t be read" closable={false} onclose={() => {}}>
+  <Dialog title={tx('Your library file couldn’t be read')} closable={false} onclose={() => {}}>
     {#if notice.kept}
-      <p class="msg">Your damaged library file was kept as {nameOf(notice.kept)} in {folderOf(notice.kept)}. Nothing is saved until you choose how to continue.</p>
+      <p class="msg">{tx('Your damaged library file was kept as {nameOf} in {folderOf}. Nothing is saved until you choose how to continue.', { nameOf: nameOf(notice.kept), folderOf: folderOf(notice.kept) })}</p>
     {:else}
-      <p class="msg">Tiffin couldn’t make a safety copy of {notice.file} yet, so the file is left exactly as it is. Each choice below tries the copy again first. Nothing is saved until you choose how to continue.</p>
+      <p class="msg">{tx('Tiffin couldn’t make a safety copy of {file} yet, so the file is left exactly as it is. Each choice below tries the copy again first. Nothing is saved until you choose how to continue.', { file: notice.file })}</p>
     {/if}
     <div class="choices">
       {#if savedVersions.length}
         {@const v = savedVersions[0]}
-        <button class="btn" aria-disabled={recovering} onclick={() => recover(() => api.rollback(v.path))}>Restore the Newest Saved Version ({v.when})</button>
+        <button class="btn" aria-disabled={recovering} onclick={() => recover(() => api.rollback(v.path))}>{tx('Restore the Newest Saved Version ({when})', { when: v.when })}</button>
       {/if}
       {#if savedBackups.length}
         {@const b = savedBackups[0]}
-        <button class="btn" aria-disabled={recovering} onclick={() => recover(() => api.restoreBackup(b.path))}>Restore the Newest Backup ({b.when})</button>
+        <button class="btn" aria-disabled={recovering} onclick={() => recover(() => api.restoreBackup(b.path))}>{tx('Restore the Newest Backup ({when})', { when: b.when })}</button>
       {/if}
-      <button class="btn" aria-disabled={recovering} onclick={() => !recovering && backupPicker?.click()}>Choose a Backup File…</button>
+      <button class="btn" aria-disabled={recovering} onclick={() => !recovering && backupPicker?.click()}>{tx('Choose a Backup File…')}</button>
       <input bind:this={backupPicker} type="file" accept=".recipebox" hidden onchange={chooseBackupFile} />
-      <button class="btn" aria-disabled={recovering} onclick={() => recover(() => api.startEmpty())}>Start an Empty Library</button>
+      <button class="btn" aria-disabled={recovering} onclick={() => recover(() => api.startEmpty())}>{tx('Start an Empty Library')}</button>
     </div>
-    <p class="fine" role="status">{recovering ? 'Restoring your library…' : ''}</p>
+    <p class="fine" role="status">{recovering ? tx('Restoring your library…') : ''}</p>
     {#snippet actions()}{/snippet}
   </Dialog>
 {/if}
@@ -793,7 +804,7 @@
       {@const a = toastAction}
       <button class="act" onclick={() => { toast = ''; a.run(); }}>{a.label}</button>
     {/if}
-    <button aria-label="Dismiss" onclick={() => (toast = '')}><Icon name="close" size={14} /></button>
+    <button aria-label={tx('Dismiss')} onclick={() => (toast = '')}><Icon name="close" size={14} /></button>
   </div>
 {/if}
 
@@ -801,7 +812,7 @@
   .msg { margin: 0; color: var(--ink); overflow-wrap: anywhere; } /* file paths have no spaces to break at */
   .choices .btn[aria-disabled='true'] { opacity: 0.5; transform: none; pointer-events: none; }
   .choices { display: flex; flex-direction: column; gap: 8px; }
-  .choices .btn { justify-content: flex-start; width: 100%; height: auto; min-height: 34px; padding-block: 7px; text-align: left; }
+  .choices .btn { justify-content: flex-start; width: 100%; height: auto; min-height: 34px; padding-block: 7px; text-align: start; }
   .app { display: flex; height: 100%; }
   .scrim { display: none; }
   /* phone: tabs along the bottom, the sidebar is a drawer (see Sidebar.svelte) */
@@ -810,7 +821,7 @@
     main { scrollbar-gutter: auto; }
     .toolbar { padding: calc(8px + env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) 8px max(16px, env(safe-area-inset-left)); min-height: 56px; gap: 10px; }
     .toast { bottom: calc(72px + env(safe-area-inset-bottom)); }
-    .toolbar { flex-wrap: wrap; row-gap: 4px; }
+    .toolbar { row-gap: 4px; }
     .toolbar .tools { flex-basis: 100%; justify-content: flex-start; }
     .scrim { display: block; position: fixed; inset: 0; z-index: 25; background: rgba(20, 14, 8, 0.45); }
   }
@@ -822,8 +833,10 @@
     top: 0;
     z-index: 5;
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    gap: 16px;
+    gap: 8px 16px;
+    container: toolbar / inline-size;
     min-height: 64px;
     padding: 8px 32px;
     background: var(--toolbar);
@@ -832,19 +845,31 @@
     transition: border-color 200ms ease-out;
   }
   .toolbar.scrolled { border-bottom-color: var(--rule); }
-  .heading { display: flex; align-items: baseline; gap: 12px; min-width: 0; flex: 1; }
+  /* the title is never squeezed: when the tools can't sit beside it they drop to their own line and fill it */
+  .heading { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 12px; min-width: 0; flex: 999 0 auto; max-width: 100%; }
   h1 {
     margin: 0;
     font-family: var(--font-display);
     font-size: 1.5rem;
     font-weight: var(--w-bold);
     letter-spacing: -0.018em;
-    white-space: nowrap;
+    text-wrap: balance; /* wraps only when the name is wider than its own row (a phone at a large text size) */
     overflow: hidden;
     text-overflow: ellipsis;
   }
   .count { font-size: 1rem; color: var(--ink-3); white-space: nowrap; }
-  .tools { display: flex; align-items: center; flex-wrap: wrap; row-gap: 8px; column-gap: 10px; justify-content: flex-end; min-width: 0; }
+  .tools { display: flex; align-items: center; flex-wrap: wrap; row-gap: 8px; column-gap: 10px; justify-content: flex-end; min-width: 0; flex: 1 0 auto; max-width: 100%; }
+  .sortfull { display: contents; }
+  .sortmenu { position: relative; display: none; place-items: center; width: 34px; min-height: 30px; border-radius: 9px; color: var(--ink-2); background: var(--well); box-shadow: inset 0 0 0 1px var(--rule-strong); }
+  .sortmenu:hover { color: var(--ink); }
+  .sortmenu:active { transform: scale(0.94); }
+  /* looks like the toggle beside it, takes a finger like any icon button: 44px tall to the touch */
+  @media (pointer: coarse) { .sortmenu::after { content: ''; position: absolute; inset: -7px 0; } }
+  /* the four sort choices fit beside the longest view name from about here, in every language; narrower, they fold into one button */
+  @container toolbar (max-width: 53rem) {
+    .sortfull { display: none; }
+    .sortmenu { display: grid; }
+  }
 
   .search {
     display: flex;
@@ -859,7 +884,7 @@
     transition: box-shadow 150ms ease-out, background-color 150ms ease-out;
   }
   .search:focus-within { background: var(--card); box-shadow: 0 0 0 3px var(--focus), inset 0 0 0 1px var(--accent); }
-  .search { flex: 1 1 160px; min-width: 140px; width: auto; }
+  .search { flex: 1 1 140px; min-width: 140px; width: auto; }
   input {
     flex: 1;
     min-width: 0;
@@ -880,8 +905,8 @@
     align-items: center;
     gap: 4px;
     min-height: 32px;
-    padding: 0 12px 0 6px;
-    margin-left: -8px;
+    padding-block: 0 0; padding-inline: 6px 12px;
+    margin-inline-start: -8px;
     border-radius: 8px;
     color: var(--accent-text);
     font-weight: var(--w-semi);
@@ -907,7 +932,7 @@
     align-items: center;
     gap: 10px;
     max-width: min(560px, calc(100vw - 32px));
-    padding: 10px 10px 10px 14px;
+    padding-block: 10px 10px; padding-inline: 14px 10px;
     border-radius: 12px;
     background: #2b2622;
     color: #f4efe9;

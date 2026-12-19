@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { tx, formatLocale, ui, languages, chooseLanguage, DEVICE } from './i18n.svelte';
+  import Tx from './Tx.svelte';
   import { tick, untrack } from 'svelte';
   import { fade } from 'svelte/transition';
   import Icon from './Icon.svelte';
@@ -24,20 +26,20 @@
   } = $props();
 
   const DESKTOP_ONLY_TABS = new Set<Tab>(['trackers', 'agent']);
-  const allTabs: [Tab, string, string][] = [
-    ['sync', 'Sync', 'refresh'],
-    ['backup', 'Backup & Restore', 'tray'],
-    ['history', 'Version History', 'clock'],
-    ['trackers', 'Health Trackers', 'heart'],
-    ['online', 'Online Food Search', 'globe'],
-    ['agent', 'Send from an AI Agent', 'out'],
-    ['appearance', 'Appearance', 'moon'],
-    ['about', 'About', 'book'],
-  ];
-  const tabs = api.noDesktop ? allTabs.filter(([id]) => !DESKTOP_ONLY_TABS.has(id)) : allTabs;
-  const looks: Record<Theme, string> = { system: api.noDesktop ? 'Follow System' : 'Follow Windows', light: 'Light', dark: 'Dark' };
-  const sizeNames: Record<TextSize, string> = { device: 'Device', large: 'Large', larger: 'Larger', largest: 'Largest' };
-  const weightNames: Record<TextWeight, string> = { standard: 'Standard', bolder: 'Bolder' };
+  const allTabs: [Tab, string, string][] = $derived([
+    ['sync', tx('Sync'), 'refresh'],
+    ['backup', tx('Backup & Restore'), 'tray'],
+    ['history', tx('Version History'), 'clock'],
+    ['trackers', tx('Health Trackers'), 'heart'],
+    ['online', tx('Online Food Search'), 'globe'],
+    ['agent', tx('Send from an AI Agent'), 'out'],
+    ['appearance', tx('Appearance'), 'moon'],
+    ['about', tx('About'), 'book'],
+  ]);
+  const tabs = $derived(api.noDesktop ? allTabs.filter(([id]) => !DESKTOP_ONLY_TABS.has(id)) : allTabs);
+  const looks: Record<Theme, string> = $derived({ system: api.noDesktop ? tx('Follow System') : tx('Follow Windows'), light: tx('Light'), dark: tx('Dark') });
+  const sizeNames: Record<TextSize, string> = $derived({ device: tx('Device'), large: tx('Large'), larger: tx('Larger'), largest: tx('Largest') });
+  const weightNames: Record<TextWeight, string> = $derived({ standard: tx('Standard'), bolder: tx('Bolder') });
   let storage: api.StorageStatus | null = $state(null);
   let canInstall = $state(false);
   let installingApp = $state(false);
@@ -90,14 +92,14 @@
       const granted = await api.requestPersistentStorage();
       await loadStorage();
       onbackup?.();
-      onnote(granted ? 'Browser storage is now marked persistent.' : 'The browser didn’t mark storage as persistent. Download a backup file regularly to keep a safe copy.');
+      onnote(granted ? tx('Browser storage is now marked persistent.') : tx('The browser didn’t mark storage as persistent. Download a backup file regularly to keep a safe copy.'));
     } finally {
       busy = '';
     }
   }
   function formatBackupDate(ts: number | null): string {
-    if (!ts) return 'No backup downloaded from this browser yet.';
-    return `Last downloaded backup: ${new Date(ts).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })}`;
+    if (!ts) return tx('No backup downloaded from this browser yet.');
+    return tx('Last downloaded backup: {when}', { when: new Date(ts).toLocaleString(formatLocale(), { dateStyle: 'medium', timeStyle: 'short' }) });
   }
 
   $effect(() => {
@@ -118,11 +120,11 @@
     try {
       const outcome = await api.triggerInstall();
       if (outcome === 'installed') {
-        installNote = 'Tiffin was installed or opened as an app.';
+        installNote = tx('Tiffin was installed or opened as an app.');
       } else if (outcome === 'cancelled') {
-        installNote = 'Installation was canceled.';
+        installNote = tx('Installation was canceled.');
       } else if (outcome === 'error') {
-        installNote = 'Installation could not start in this browser.';
+        installNote = tx('Installation could not start in this browser.');
       }
     } finally {
       installingApp = false;
@@ -170,12 +172,16 @@
       await api.setOffEmail(value);
       info = await api.settingsInfo();
       email = info.off_email;
-      onnote(email ? 'Email saved.' : 'Email removed. Tiffin will ask again the next time you search online.');
+      onnote(email ? tx('Email saved.') : tx('Email removed. Tiffin will ask again the next time you search online.'));
     } catch (e) {
       emailProblem = String(e);
     }
   }
 
+  /** the page redraws in the new language without reloading, so a running timer or an unsaved edit survives */
+  async function pickLanguage(e: Event & { currentTarget: HTMLSelectElement }) {
+    try { await chooseLanguage(e.currentTarget.value); } catch { e.currentTarget.value = ui.choice; onnote(tx('That language could not be loaded.')); }
+  }
   async function chooseBackup(e: Event) {
     const f = (e.currentTarget as HTMLInputElement).files?.[0];
     (e.currentTarget as HTMLInputElement).value = '';
@@ -269,7 +275,7 @@
   async function copyRecovery() {
     try {
       await navigator.clipboard.writeText(recovery!.key);
-      onnote('Recovery key copied.');
+      onnote(tx('Recovery key copied.'));
     } catch (e) {
       onerror(String(e));
     }
@@ -278,7 +284,7 @@
   const leave = () => run('signout', async () => {
     await signOut();
     recovery = null;
-    return 'Signed out of sync. Your recipes and diary stay on this device.';
+    return tx('Signed out of sync. Your recipes and diary stay on this device.');
   });
 
   function removeAccount() {
@@ -290,7 +296,7 @@
       typedKey = '';
       signProblem = '';
       recovery = null;
-      return 'Your sync account is deleted and every device is signed out. Your data stays on each device.';
+      return tx('Your sync account is deleted and every device is signed out. Your data stays on each device.');
     });
   }
 
@@ -298,7 +304,7 @@
     try {
       if (!info?.inbox_ready) await api.setupInbox();
       await navigator.clipboard.writeText(info!.instructions);
-      onnote('Copied. Paste it into your AI agent.');
+      onnote(tx('Copied. Paste it into your AI agent.'));
     } catch (e) {
       onerror(String(e));
     }
@@ -307,8 +313,8 @@
 </script>
 
 <div class="settings">
-  <nav class="tabs" aria-label="Settings">
-    <h1>Settings</h1>
+  <nav class="tabs" aria-label={tx('Settings')}>
+    <h1>{tx('Settings')}</h1>
     {#each tabs as [id, label, icon]}
       <button class="tab" class:sel={tab === id} aria-current={tab === id ? 'page' : undefined} onclick={() => (tab = id)}>
         <span class="ti"><Icon name={icon} size={16} /></span>{label}
@@ -321,193 +327,181 @@
     {#key tab}
       <section class="pane" in:fade={{ duration: 160 }}>
         {#if tab === 'sync'}
-          <h2>Keep everything the same on every device</h2>
+          <h2>{tx('Keep everything the same on every device')}</h2>
           {#if cloud.account}
             {@const a = cloud.account}
-            <p class="lead">Recipes, photos, meal plans, groceries, pantry, My Foods and your food diary sync with every device signed in as <strong>{a.email}</strong>. They’re encrypted on this device before they’re sent, with a key only your devices have, so the sync service can’t read them.</p>
+            <p class="lead"><Tx msg={'Recipes, photos, meal plans, groceries, pantry, My Foods and your food diary sync with every device signed in as {email}. They’re encrypted on this device before they’re sent, with a key only your devices have, so the sync service can’t read them.'}>{#snippet email()}<strong>{a.email}</strong>{/snippet}</Tx></p>
             <div class="note">
               <p class="st" role="status">
-                {#if cloud.busy}<span class="spin"><Icon name="refresh" size={16} /></span> Syncing…{:else}<Icon name="check" size={16} /> Last synced: {a.last_sync ?? 'not yet'}{/if}
+                {#if cloud.busy}<span class="spin"><Icon name="refresh" size={16} /></span> {tx('Syncing…')}{:else}<Icon name="check" size={16} /> {tx('Last synced: {when}', { when: a.last_sync ?? tx('not yet') })}{/if}
               </p>
               {#if cloud.problem}<p class="problem" role="alert"><Icon name="warn" size={14} />{cloud.problem}</p>{/if}
               <div class="row">
-                <button class="btn" disabled={cloud.busy} onclick={syncNow}>Sync Now</button>
-                <button class="btn" onclick={showRecovery}>Show Recovery Key</button>
-                <button class="btn" disabled={busy === 'signout'} onclick={leave}>{busy === 'signout' ? 'Signing Out…' : 'Sign Out'}</button>
+                <button class="btn" disabled={cloud.busy} onclick={syncNow}>{tx('Sync Now')}</button>
+                <button class="btn" onclick={showRecovery}>{tx('Show Recovery Key')}</button>
+                <button class="btn" disabled={busy === 'signout'} onclick={leave}>{busy === 'signout' ? tx('Signing Out…') : tx('Sign Out')}</button>
               </div>
             </div>
             {#if recovery}
               {@const r = recovery}
               <div class="note">
-                <span class="caps">{r.fresh ? 'Save your recovery key' : 'Your recovery key'}</span>
-                <p>Each new device asks for it once, after the emailed code. Keep it in a password manager or on paper. If you lose it and every signed-in device, your synced copy can’t be opened, and no one can reset it.</p>
+                <span class="caps">{r.fresh ? tx('Save your recovery key') : tx('Your recovery key')}</span>
+                <p>{tx('Each new device asks for it once, after the emailed code. Keep it in a password manager or on paper. If you lose it and every signed-in device, your synced copy can’t be opened, and no one can reset it.')}</p>
                 <code class="key selectable">{r.key}</code>
                 <div class="row">
-                  <button class="btn" onclick={copyRecovery}>Copy</button>
-                  <button class="btn" class:primary={r.fresh} onclick={() => (recovery = null)}>{r.fresh ? 'I’ve Saved It' : 'Hide'}</button>
+                  <button class="btn" onclick={copyRecovery}>{tx('Copy')}</button>
+                  <button class="btn" class:primary={r.fresh} onclick={() => (recovery = null)}>{r.fresh ? tx('I’ve Saved It') : tx('Hide')}</button>
                 </div>
               </div>
             {/if}
           {:else if unlocking}
             <form class="stack" novalidate onsubmit={unlock}>
-              <p class="lead"><strong>{unlocking.email}</strong> already syncs from another device. Enter its recovery key to unlock your data here. On that device, it’s in Settings › Sync › Show Recovery Key.</p>
-              <label class="field">Recovery key
-                <input class="key-in" bind:value={typedKey} name="recovery-key" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX-XXXX-XXXX-XXXX-XXXX-XXXX-XXXX" aria-invalid={signProblem ? 'true' : undefined} aria-describedby={signProblem ? 'sign-problem' : undefined} />
+              <p class="lead"><Tx msg={'{email} already syncs from another device. Enter its recovery key to unlock your data here. On that device, it’s in Settings › Sync › Show Recovery Key.'}>{#snippet email()}<strong>{unlocking?.email}</strong>{/snippet}</Tx></p>
+              <label class="field">{tx('Recovery key')} <input class="key-in" bind:value={typedKey} name="recovery-key" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder={tx('XXXX-XXXX-XXXX-XXXX-XXXX-XXXX-XXXX-XXXX')} aria-invalid={signProblem ? 'true' : undefined} aria-describedby={signProblem ? 'sign-problem' : undefined} />
               </label>
               <p class="problem" id="sign-problem" role="alert">{#if signProblem}<Icon name="warn" size={14} />{signProblem}{/if}</p>
               <div class="row">
-                <button class="btn primary" disabled={!typedKey.trim() || busy === 'unlock'}>{busy === 'unlock' ? 'Unlocking…' : 'Unlock and Sync'}</button>
-                <button type="button" class="btn" onclick={cancelUnlock}>Cancel</button>
+                <button class="btn primary" disabled={!typedKey.trim() || busy === 'unlock'}>{busy === 'unlock' ? tx('Unlocking…') : tx('Unlock and Sync')}</button>
+                <button type="button" class="btn" onclick={cancelUnlock}>{tx('Cancel')}</button>
               </div>
-              <p class="fine">Lost the recovery key and every signed-in device? The synced copy can’t be opened without it, but you can still delete it. <button type="button" class="link" disabled={busy !== ''} onclick={() => (askDeleteAccount = true)}>Delete This Account…</button></p>
+              <p class="fine">{tx('Lost the recovery key and every signed-in device? The synced copy can’t be opened without it, but you can still delete it.')} <button type="button" class="link" disabled={busy !== ''} onclick={() => (askDeleteAccount = true)}>{tx('Delete This Account…')}</button></p>
             </form>
           {:else}
-            <p class="lead">Sign in with your email to sync recipes, photos, meal plans, groceries and your food diary between your computer, your phone and the web. Everything is encrypted on this device before it’s sent, with a key only your devices have, so the sync service can’t read it. There’s no password: Tiffin emails you a code each time you sign in.</p>
+            <p class="lead">{tx('Sign in with your email to sync recipes, photos, meal plans, groceries and your food diary between your computer, your phone and the web. Everything is encrypted on this device before it’s sent, with a key only your devices have, so the sync service can’t read it. There’s no password: Tiffin emails you a code each time you sign in.')}</p>
             {#if cloud.problem}<p class="problem" role="alert"><Icon name="warn" size={14} />{cloud.problem}</p>{/if}
             <form class="stack" novalidate onsubmit={signIn}>
-              <label class="field narrow">Email
-                <input bind:value={syncEmail} name="sync-email" type="email" autocomplete="email" spellcheck="false" placeholder="you@example.com" readonly={codeSent} aria-invalid={signProblem && !codeSent ? 'true' : undefined} aria-describedby={signProblem ? 'sign-problem' : undefined} />
+              <label class="field narrow">{tx('Email')} <input bind:value={syncEmail} name="sync-email" type="email" autocomplete="email" spellcheck="false" placeholder="you@example.com" readonly={codeSent} aria-invalid={signProblem && !codeSent ? 'true' : undefined} aria-describedby={signProblem ? 'sign-problem' : undefined} />
               </label>
               {#if codeSent}
-                <p class="fine" id="code-hint">Enter the 6-digit code Tiffin sent to {syncEmail.trim()}. It works for 10 minutes. If it isn’t in your inbox, look in your junk folder.</p>
-                <label class="field narrow">Code
-                  <input class="code-in" bind:this={codeBox} bind:value={syncCode} name="code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" spellcheck="false" aria-describedby={signProblem ? 'code-hint sign-problem' : 'code-hint'} aria-invalid={signProblem ? 'true' : undefined} />
+                <p class="fine" id="code-hint">{tx('Enter the 6-digit code Tiffin sent to {trim}. It works for 10 minutes. If it isn’t in your inbox, look in your junk folder.', { trim: syncEmail.trim() })}</p>
+                <label class="field narrow">{tx('Code')} <input class="code-in" bind:this={codeBox} bind:value={syncCode} name="code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" spellcheck="false" aria-describedby={signProblem ? 'code-hint sign-problem' : 'code-hint'} aria-invalid={signProblem ? 'true' : undefined} />
                 </label>
               {/if}
               <p class="problem" id="sign-problem" role="alert">{#if signProblem}<Icon name="warn" size={14} />{signProblem}{/if}</p>
               <div class="row">
                 <button class="btn primary" disabled={busy === 'signin' || !syncEmail.trim() || (codeSent && syncCode.trim().length !== 6)}>
-                  {#if busy === 'signin'}{codeSent ? 'Signing In…' : 'Sending…'}{:else}{codeSent ? 'Sign In' : 'Email Me a Code'}{/if}
+                  {#if busy === 'signin'}{codeSent ? tx('Signing In…') : tx('Sending…')}{:else}{codeSent ? tx('Sign In') : tx('Email Me a Code')}{/if}
                 </button>
-                {#if codeSent}<button type="button" class="btn ghost" onclick={() => { codeSent = false; syncCode = ''; signProblem = ''; }}>Use Another Email</button>{/if}
+                {#if codeSent}<button type="button" class="btn ghost" onclick={() => { codeSent = false; syncCode = ''; signProblem = ''; }}>{tx('Use Another Email')}</button>{/if}
               </div>
             </form>
           {/if}
           {#if cloud.account}
-            <h2 class="sub">Delete your sync account</h2>
-            <p class="lead">Deletes everything this account keeps on the sync service and signs out every device. What’s on each device stays there.</p>
-            <div class="row"><button class="btn danger" disabled={busy !== ''} onclick={() => (askDeleteAccount = true)}>{busy === 'delacct' ? 'Deleting…' : 'Delete Account…'}</button></div>
+            <h2 class="sub">{tx('Delete your sync account')}</h2>
+            <p class="lead">{tx('Deletes everything this account keeps on the sync service and signs out every device. What’s on each device stays there.')}</p>
+            <div class="row"><button class="btn danger" disabled={busy !== ''} onclick={() => (askDeleteAccount = true)}>{busy === 'delacct' ? tx('Deleting…') : tx('Delete Account…')}</button></div>
           {/if}
           {#if !api.noDesktop}
-          <h2 class="sub">Or sync recipes through a shared folder</h2>
-          <p class="lead">Choose a folder your devices share (OneDrive, Dropbox, iCloud Drive or a network folder). Tiffin keeps one sync file there and merges changes both ways: the newest edit of each recipe wins, and favorites, ratings and categories travel with their recipe. Deleted recipes stay deleted. A snapshot is taken before every sync.</p>
+          <h2 class="sub">{tx('Or sync recipes through a shared folder')}</h2>
+          <p class="lead">{tx('Choose a folder your devices share (OneDrive, Dropbox, iCloud Drive or a network folder). Tiffin keeps one sync file there and merges changes both ways: the newest edit of each recipe wins, and favorites, ratings and categories travel with their recipe. Deleted recipes stay deleted. A snapshot is taken before every sync.')}</p>
           <div class="note">
-            <span class="caps">Stays on this device</span>
-            <p>Your food diary, exercise, body measurements and profile are never put in the sync folder, so they don’t reach your other devices that way. To sync them too, sign in above: they’re encrypted before they leave this device. Recipes, photos, pantry, meal plan and settings sync through the folder as before.</p>
+            <span class="caps">{tx('Stays on this device')}</span>
+            <p>{tx('Your food diary, exercise, body measurements and profile are never put in the sync folder, so they don’t reach your other devices that way. To sync them too, sign in above: they’re encrypted before they leave this device. Recipes, photos, pantry, meal plan and settings sync through the folder as before.')}</p>
           </div>
-          <label class="field">Sync folder
-            <input bind:value={folder} name="sync-folder" autocomplete="off" placeholder="C:\Users\you\OneDrive\Tiffin" spellcheck="false" />
+          <label class="field">{tx('Sync folder')} <input bind:value={folder} name="sync-folder" autocomplete="off" placeholder={tx('C:\\Users\\you\\OneDrive\\Tiffin')} spellcheck="false" />
           </label>
           {#if i.onedrive || i.dropbox}
             <div class="chips">
-              {#if i.onedrive}<button class="chip" onclick={() => (folder = i.onedrive!)}>Use OneDrive</button>{/if}
-              {#if i.dropbox}<button class="chip" onclick={() => (folder = i.dropbox!)}>Use Dropbox</button>{/if}
+              {#if i.onedrive}<button class="chip" onclick={() => (folder = i.onedrive!)}>{tx('Use OneDrive')}</button>{/if}
+              {#if i.dropbox}<button class="chip" onclick={() => (folder = i.dropbox!)}>{tx('Use Dropbox')}</button>{/if}
             </div>
           {/if}
           <div class="row">
-            <button class="btn primary" disabled={!folder.trim() || busy === 'sync'} onclick={() => run('sync', async () => { await api.setSettings({ sync_folder: folder }); return api.syncNow(); }, onchanged)}>{busy === 'sync' ? 'Syncing…' : 'Save & Sync Now'}</button>
-            {#if i.sync_folder}<button class="btn" onclick={() => { folder = ''; set({ sync_folder: '' }); }}>Stop Syncing</button>{/if}
+            <button class="btn primary" disabled={!folder.trim() || busy === 'sync'} onclick={() => run('sync', async () => { await api.setSettings({ sync_folder: folder }); return api.syncNow(); }, onchanged)}>{busy === 'sync' ? tx('Syncing…') : tx('Save & Sync Now')}</button>
+            {#if i.sync_folder}<button class="btn" onclick={() => { folder = ''; set({ sync_folder: '' }); }}>{tx('Stop Syncing')}</button>{/if}
           </div>
-          <label class="check"><input type="checkbox" checked={i.auto_sync} onchange={(e) => set({ auto_sync: e.currentTarget.checked })} /> Sync automatically (when the app opens and every 5 minutes)</label>
-          <label class="field narrow">This device’s name
-            <input bind:value={device} onblur={() => { if (device.trim() && device !== i.device_name) set({ device_name: device }); }} />
+          <label class="check"><input type="checkbox" checked={i.auto_sync} onchange={(e) => set({ auto_sync: e.currentTarget.checked })} /> {tx('Sync automatically (when the app opens and every 5 minutes)')}</label>
+          <label class="field narrow">{tx('This device’s name')} <input bind:value={device} onblur={() => { if (device.trim() && device !== i.device_name) set({ device_name: device }); }} />
           </label>
-          <p class="fine">Last synced: {i.last_sync ?? 'never'}</p>
+          <p class="fine">{tx('Last synced: {when}', { when: i.last_sync ?? tx('never') })}</p>
           {/if}
         {:else if tab === 'backup'}
-          <h2>Back up everything in one file</h2>
+          <h2>{tx('Back up everything in one file')}</h2>
           {#if api.isWeb}
-            <p class="lead">Recipes, photos, favorites, categories, meal plan, menus, grocery lists, pantry, settings, food diary, exercise, body measurements and profile download as a single <code>.recipebox</code> file you can restore here or in the Tiffin desktop app.</p>
+            <p class="lead"><Tx msg={'Recipes, photos, favorites, categories, meal plan, menus, grocery lists, pantry, settings, food diary, exercise, body measurements and profile download as a single {file} file you can restore here or in the Tiffin desktop app.'}>{#snippet file()}<code>.recipebox</code>{/snippet}</Tx></p>
             {#if storage}
               <div class="note">
-                <span class="caps">Browser storage</span>
+                <span class="caps">{tx('Browser storage')}</span>
                 {#if storage.persisted === true}
-                  <p class="st ok"><Icon name="check" size={16} /> Protected from automatic browser cleanup on this device.</p>
+                  <p class="st ok"><Icon name="check" size={16} /> {tx('Protected from automatic browser cleanup on this device.')}</p>
                 {:else if storage.persisted === false}
-                  <p class="st bad"><Icon name="warn" size={16} /> Browser storage isn’t marked persistent, so site data may be cleared when space runs low.</p>
+                  <p class="st bad"><Icon name="warn" size={16} /> {tx('Browser storage isn’t marked persistent, so site data may be cleared when space runs low.')}</p>
                 {:else}
-                  <p class="st">Your library and diary are kept in private browser storage on this device.</p>
+                  <p class="st">{tx('Your library and diary are kept in private browser storage on this device.')}</p>
                 {/if}
                 <p class="fine">{formatBackupDate(storage.lastBackupAt)}</p>
                 {#if storage.persisted === false}
-                  <div class="row"><button type="button" class="btn small" aria-busy={busy === 'persist'} disabled={busy === 'persist'} onclick={askPersist}>{busy === 'persist' ? 'Asking…' : 'Ask Browser to Keep Data'}</button></div>
+                  <div class="row"><button type="button" class="btn small" aria-busy={busy === 'persist'} disabled={busy === 'persist'} onclick={askPersist}>{busy === 'persist' ? tx('Asking…') : tx('Ask Browser to Keep Data')}</button></div>
                 {/if}
               </div>
             {/if}
           {:else}
-            <p class="lead">Recipes, photos, favorites, categories, meal plan, menus, grocery lists, pantry and settings go into a single file in <code>{i.backups_dir}</code>. Your food diary, exercise, body measurements and profile are included too. Only the recipe library is copied to your sync folder. Your diary and body data are never put there.</p>
+            <p class="lead"><Tx msg={'Recipes, photos, favorites, categories, meal plan, menus, grocery lists, pantry and settings go into a single file in {folder}. Your food diary, exercise, body measurements and profile are included too. Only the recipe library is copied to your sync folder. Your diary and body data are never put there.'}>{#snippet folder()}<code>{i.backups_dir}</code>{/snippet}</Tx></p>
           {/if}
           <div class="row">
-            <button class="btn primary" disabled={busy === 'backup'} onclick={() => run('backup', api.backupNow, () => { api.backups().then((l) => (list = l)); loadStorage(); onbackup?.(); })}>{busy === 'backup' ? 'Backing Up…' : 'Back Up Now'}</button>
-            {#if !api.noDesktop}<button class="btn" onclick={() => api.openFolder('backups').catch((e) => onerror(String(e)))}>Open Folder</button>{/if}
+            <button class="btn primary" disabled={busy === 'backup'} onclick={() => run('backup', api.backupNow, () => { api.backups().then((l) => (list = l)); loadStorage(); onbackup?.(); })}>{busy === 'backup' ? tx('Backing Up…') : tx('Back Up Now')}</button>
+            {#if !api.noDesktop}<button class="btn" onclick={() => api.openFolder('backups').catch((e) => onerror(String(e)))}>{tx('Open Folder')}</button>{/if}
           </div>
-          <h2 class="sub">Restore on this or a new device</h2>
-          <p class="lead">{api.isWeb ? 'Pick a saved backup below or choose a .recipebox file from your device.' : 'Pick a backup below or choose a backup file (from a USB stick, say).'} Your current library is saved to Version History first, so a restore can be undone.</p>
+          <h2 class="sub">{tx('Restore on this or a new device')}</h2>
+          <p class="lead">{api.isWeb ? tx('Pick a saved backup below or choose a .recipebox file from your device. Your current library is saved to Version History first, so a restore can be undone.') : tx('Pick a backup below or choose a backup file (from a USB stick, say). Your current library is saved to Version History first, so a restore can be undone.')}</p>
           <div class="row">
-            <button class="btn" onclick={() => backupFile?.click()}>Choose a Backup File…</button>
+            <button class="btn" onclick={() => backupFile?.click()}>{tx('Choose a Backup File…')}</button>
             <input bind:this={backupFile} type="file" accept=".recipebox" hidden onchange={chooseBackup} />
           </div>
           {@render versions('backup')}
           <!-- disabled while any job runs: a backup already under way read the diary before the delete and would write it back -->
-          <h2 class="sub">Delete your health data</h2>
+          <h2 class="sub">{tx('Delete your health data')}</h2>
           <p class="lead">
-            {#if api.isWeb}
-              Removes your food diary, exercise, body measurements and profile from this browser, with their snapshots, and takes them out of backups kept in this browser (files you already downloaded aren’t affected). Recipes, photos, My Foods and settings stay.
-            {:else}
-              Removes your food diary, exercise, body measurements and profile from this device, with their snapshots, and takes them out of your backups. Recipes, photos, My Foods and settings stay.
-            {/if}
+            {#if api.isWeb}{tx('Removes your food diary, exercise, body measurements and profile from this browser, with their snapshots, and takes them out of backups kept in this browser (files you already downloaded aren’t affected). Recipes, photos, My Foods and settings stay.')}{:else}{tx('Removes your food diary, exercise, body measurements and profile from this device, with their snapshots, and takes them out of your backups. Recipes, photos, My Foods and settings stay.')}{/if}
           </p>
-          <div class="row"><button class="btn danger" disabled={busy !== ''} onclick={() => (askErase = true)}>{busy === 'erase' ? 'Deleting…' : 'Delete All Health Data…'}</button></div>
+          <div class="row"><button class="btn danger" disabled={busy !== ''} onclick={() => (askErase = true)}>{busy === 'erase' ? tx('Deleting…') : tx('Delete All Health Data…')}</button></div>
         {:else if tab === 'history'}
-          <h2>Roll back to an earlier version</h2>
-          <p class="lead">Snapshots are kept automatically: every 10 minutes of changes, and before {api.isWeb ? 'imports, merges, restores and deletions' : 'imports, merges, syncs, restores, updates and deletions'}. Rolling back saves the current version first.</p>
-          <p class="fine">Rolling back changes recipes and settings only. It doesn’t change your food diary.</p>
-          <div class="row"><button class="btn" onclick={() => run('', async () => { await api.takeSnapshot(); list = await api.snapshots(); return 'Snapshot saved'; })}>Take a Snapshot Now</button></div>
+          <h2>{tx('Roll back to an earlier version')}</h2>
+          <p class="lead">{api.isWeb ? tx('Snapshots are kept automatically: every 10 minutes of changes, and before imports, merges, restores and deletions. Rolling back saves the current version first.') : tx('Snapshots are kept automatically: every 10 minutes of changes, and before imports, merges, syncs, restores, updates and deletions. Rolling back saves the current version first.')}</p>
+          <p class="fine">{tx('Rolling back changes recipes and settings only. It doesn’t change your food diary.')}</p>
+          <div class="row"><button class="btn" onclick={() => run('', async () => { await api.takeSnapshot(); list = await api.snapshots(); return tx('Snapshot saved'); })}>{tx('Take a Snapshot Now')}</button></div>
           <div class="table">
-            <div class="tr now"><span><strong>Now</strong><em>your library as it is</em></span><span class="num">{i.recipes} recipes, {i.favorites} favorites</span><span class="cur">Current</span></div>
+            <div class="tr now"><span><strong>{tx('Now')}</strong><em>{tx('your library as it is')}</em></span><span class="num">{tx('{recipes} recipes, {favorites} favorites', { recipes: i.recipes, favorites: i.favorites })}</span><span class="cur">{tx('Current')}</span></div>
           </div>
           {@render versions('history')}
         {:else if tab === 'trackers' && !api.noDesktop}
-          <h2>Send recipes to a health tracker</h2>
-          <p class="lead">Tiffin writes each recipe’s per-serving nutrition (and its ingredient list) as a file your tracker can import. In Cronometer, add it as a Custom Food or paste the ingredient list into its recipe importer.</p>
+          <h2>{tx('Send recipes to a health tracker')}</h2>
+          <p class="lead">{tx('Tiffin writes each recipe’s per-serving nutrition (and its ingredient list) as a file your tracker can import. In Cronometer, add it as a Custom Food or paste the ingredient list into its recipe importer.')}</p>
           <div class="two">
-            <label class="field">Service
-              <select value={i.tracker_service} onchange={(e) => set({ tracker_service: e.currentTarget.value })}>{#each i.services as s}<option>{s}</option>{/each}</select>
+            <label class="field">{tx('Service')} <select value={i.tracker_service} onchange={(e) => set({ tracker_service: e.currentTarget.value })}>{#each i.services as s}<option>{s}</option>{/each}</select>
             </label>
-            <label class="field">Save files to
-              <input value={i.tracker_folder} placeholder={i.tracker_default} spellcheck="false" onchange={(e) => set({ tracker_folder: e.currentTarget.value })} />
+            <label class="field">{tx('Save files to')} <input value={i.tracker_folder} placeholder={i.tracker_default} spellcheck="false" onchange={(e) => set({ tracker_folder: e.currentTarget.value })} />
             </label>
           </div>
-          <label class="check"><input type="checkbox" checked={i.tracker_auto_send} onchange={(e) => set({ tracker_auto_send: e.currentTarget.checked })} /> Send automatically whenever I save a recipe</label>
+          <label class="check"><input type="checkbox" checked={i.tracker_auto_send} onchange={(e) => set({ tracker_auto_send: e.currentTarget.checked })} /> {tx('Send automatically whenever I save a recipe')}</label>
           <div class="row">
-            <button class="btn primary" disabled={busy === 'tracker'} onclick={() => run('tracker', api.sendAllToTracker, onchanged)}>{busy === 'tracker' ? 'Preparing…' : 'Send All Recipes Now'}</button>
-            <button class="btn" onclick={() => api.openFolder('tracker').catch((e) => onerror(String(e)))}>Open Folder</button>
-            {#if i.service_url}<button class="btn ghost" onclick={() => api.openLink(i.service_url).catch((e) => onerror(String(e)))}>Open {i.tracker_service} <Icon name="out" size={13} /></button>{/if}
+            <button class="btn primary" disabled={busy === 'tracker'} onclick={() => run('tracker', api.sendAllToTracker, onchanged)}>{busy === 'tracker' ? tx('Preparing…') : tx('Send All Recipes Now')}</button>
+            <button class="btn" onclick={() => api.openFolder('tracker').catch((e) => onerror(String(e)))}>{tx('Open Folder')}</button>
+            {#if i.service_url}<button class="btn ghost" onclick={() => api.openLink(i.service_url).catch((e) => onerror(String(e)))}>{tx('Open {tracker_service}', { tracker_service: i.tracker_service })} <Icon name="out" size={13} /></button>{/if}
           </div>
         {:else if tab === 'online'}
-          <h2>Search more foods online</h2>
-          <p class="lead">Tiffin searches the foods stored {api.isWeb ? 'in this browser' : 'on this device'} first. Search Online and barcode lookups also ask Open Food Facts, which asks apps to include a contact email. Tiffin sends it only to Open Food Facts, and only when you search online. If you remove it, Tiffin asks again the next time you search online.</p>
+          <h2>{tx('Search more foods online')}</h2>
+          <p class="lead">{tx('Tiffin searches the foods stored {where} first. Search Online and barcode lookups also ask Open Food Facts, which asks apps to include a contact email. Tiffin sends it only to Open Food Facts, and only when you search online. If you remove it, Tiffin asks again the next time you search online.', { where: api.isWeb ? tx('in this browser') : tx('on this device') })}</p>
           <form class="stack" novalidate onsubmit={(e) => { e.preventDefault(); saveEmail(email); }}>
-            <label class="field narrow">Contact email
-              <input bind:value={email} name="email" type="email" autocomplete="email" spellcheck="false" placeholder="you@example.com" aria-invalid={emailProblem ? 'true' : undefined} aria-describedby={emailProblem ? 'off-email-problem' : undefined} />
+            <label class="field narrow">{tx('Contact email')} <input bind:value={email} name="email" type="email" autocomplete="email" spellcheck="false" placeholder="you@example.com" aria-invalid={emailProblem ? 'true' : undefined} aria-describedby={emailProblem ? 'off-email-problem' : undefined} />
             </label>
             <p class="problem" id="off-email-problem" role="alert">{#if emailProblem}<Icon name="warn" size={14} />{emailProblem}{/if}</p>
             <div class="row">
-              <button class="btn primary" disabled={email.trim() === i.off_email}>Save email</button>
-              <button type="button" class="btn" disabled={!i.off_email} onclick={() => saveEmail('')}>Remove email</button>
+              <button class="btn primary" disabled={email.trim() === i.off_email}>{tx('Save email')}</button>
+              <button type="button" class="btn" disabled={!i.off_email} onclick={() => saveEmail('')}>{tx('Remove email')}</button>
             </div>
           </form>
         {:else if tab === 'agent' && !api.noDesktop}
-          <h2>Send recipes from an AI agent</h2>
-          <p class="lead">Ask your AI agent (Claude, ChatGPT, Gemini, Copilot or another) for a recipe, then say “save it to Tiffin”. The agent drops it in a folder this app watches, and it shows up for a quick review within seconds.</p>
+          <h2>{tx('Send recipes from an AI agent')}</h2>
+          <p class="lead">{tx('Ask your AI agent (Claude, ChatGPT, Gemini, Copilot or another) for a recipe, then say “save it to Tiffin”. The agent drops it in a folder this app watches, and it shows up for a quick review within seconds.')}</p>
           <ol class="steps">
             <li class:done={i.inbox_ready}>
               <span class="n">{#if i.inbox_ready}<Icon name="check" size={14} />{:else}1{/if}</span>
               <div>
-                <strong>Set up the inbox</strong>
+                <strong>{tx('Set up the inbox')}</strong>
                 <div class="row">
-                  <button class="btn" class:primary={!i.inbox_ready} onclick={() => run('', api.setupInbox)}>{i.inbox_ready ? 'Set Up Again' : 'Set Up Inbox'}</button>
-                  {#if i.inbox_ready}<button class="btn" onclick={() => api.openFolder('inbox').catch((e) => onerror(String(e)))}>Open Folder</button>{/if}
+                  <button class="btn" class:primary={!i.inbox_ready} onclick={() => run('', api.setupInbox)}>{i.inbox_ready ? tx('Set Up Again') : tx('Set Up Inbox')}</button>
+                  {#if i.inbox_ready}<button class="btn" onclick={() => api.openFolder('inbox').catch((e) => onerror(String(e)))}>{tx('Open Folder')}</button>{/if}
                 </div>
                 <code class="path">{i.inbox_dir}</code>
               </div>
@@ -515,125 +509,135 @@
             <li>
               <span class="n">2</span>
               <div>
-                <strong>Tell your agent how to reach it</strong>
-                <div class="row"><button class="btn" class:primary={i.inbox_ready} onclick={copyInstructions}>Copy Instructions for Your Agent</button></div>
+                <strong>{tx('Tell your agent how to reach it')}</strong>
+                <div class="row"><button class="btn" class:primary={i.inbox_ready} onclick={copyInstructions}>{tx('Copy Instructions for Your Agent')}</button></div>
                 <ul class="how">
-                  <li><b>Coding agents that work on your files</b> (Claude Code, Codex, Gemini CLI, GitHub Copilot, Cursor and others): paste them into a chat, or into the agent’s instructions file (such as CLAUDE.md or AGENTS.md) so it always knows. The agent writes the file itself.</li>
-                  <li><b>Desktop chat apps</b> (Claude, ChatGPT and others): turn on file access (for example a Filesystem connector or MCP server), allow the inbox folder, then paste the instructions into a project or chat.</li>
-                  <li><b>Chat on the web or phone</b> can’t reach your computer: ask for the recipe as JSON, copy the reply, and paste it on the Browser page.</li>
+                  <li><b>{tx('Coding agents that work on your files')}</b> {tx('(Claude Code, Codex, Gemini CLI, GitHub Copilot, Cursor and others): paste them into a chat, or into the agent’s instructions file (such as CLAUDE.md or AGENTS.md) so it always knows. The agent writes the file itself.')}</li>
+                  <li><b>{tx('Desktop chat apps')}</b> {tx('(Claude, ChatGPT and others): turn on file access (for example a Filesystem connector or MCP server), allow the inbox folder, then paste the instructions into a project or chat.')}</li>
+                  <li><Tx msg={'{who} can’t reach your computer: ask for the recipe as JSON, copy the reply, and paste it on the Browser page.'}>{#snippet who()}<b>{tx('Chat on the web or phone')}</b>{/snippet}</Tx></li>
                 </ul>
               </div>
             </li>
             <li>
               <span class="n">3</span>
-              <div><strong>Ask for a recipe</strong><p class="fine">For example: “Find me a good weeknight chili and save it to Tiffin.” Keep Tiffin open: the recipe opens for review, and duplicates are merged.</p></div>
+              <div><strong>{tx('Ask for a recipe')}</strong><p class="fine">{tx('For example: “Find me a good weeknight chili and save it to Tiffin.” Keep Tiffin open: the recipe opens for review, and duplicates are merged.')}</p></div>
             </li>
           </ol>
-          <details><summary>What the instructions say</summary><pre class="selectable">{i.instructions}</pre></details>
+          <details><summary>{tx('What the instructions say')}</summary><pre class="selectable">{i.instructions}</pre></details>
         {:else if tab === 'appearance'}
-          <h2>Choose how Tiffin looks</h2>
-          <p class="lead">{api.noDesktop ? `Follow System switches between light and dark with your device. Your choice is kept ${api.isWeb ? 'in this browser' : 'on this device'}.` : 'Follow Windows switches between light and dark when Windows does. Your choice is kept on this computer.'}</p>
+          <h2>{tx('Choose how Tiffin looks')}</h2>
+          <p class="lead">{api.noDesktop ? tx('Follow System switches between light and dark with your device. Your choice is kept {where}.', { where: api.isWeb ? tx('in this browser') : tx('on this device') }) : tx('Follow Windows switches between light and dark when Windows does. Your choice is kept on this computer.')}</p>
           <div class="row">
-            <Segmented label="Appearance" options={['system', 'light', 'dark'] as Theme[]} value={look.choice} onchange={(t) => chooseTheme(t)}>
+            <Segmented label={tx('Appearance')} options={['system', 'light', 'dark'] as Theme[]} value={look.choice} onchange={(t) => chooseTheme(t)}>
               {#snippet item(t)}{looks[t]}{/snippet}
             </Segmented>
           </div>
           <!-- the page restyles as you pick, so each choice previews itself; Device leaves the phone's own text size alone -->
-          <h2 class="sub">Text size</h2>
+          <h2 class="sub">{tx('Text size')}</h2>
           <div class="row">
-            <Segmented label="Text size" options={textSizes} value={text.size} onchange={chooseTextSize}>
+            <Segmented label={tx('Text size')} options={textSizes} value={text.size} onchange={chooseTextSize}>
               {#snippet item(s)}{sizeNames[s]}{/snippet}
             </Segmented>
           </div>
-          <h2 class="sub">Text weight</h2>
+          <h2 class="sub">{tx('Text weight')}</h2>
           <div class="row">
-            <Segmented label="Text weight" options={textWeights} value={text.weight} onchange={chooseTextWeight}>
+            <Segmented label={tx('Text weight')} options={textWeights} value={text.weight} onchange={chooseTextWeight}>
               {#snippet item(w)}{weightNames[w]}{/snippet}
             </Segmented>
           </div>
+          <h2 class="sub">{tx('Language')}</h2>
+          <p class="fine">{tx('Menus, buttons and messages only: your recipes, foods and notes stay as you wrote them. Translations are machine-made and may have mistakes.')}</p>
+          <div class="row">
+            <div class="field">
+              <select aria-label={tx('Language')} value={ui.choice} onchange={pickLanguage}>
+                <option value={DEVICE}>{tx('Follow device')}</option>
+                {#each languages as l (l.code)}<option value={l.code} lang={l.fmt}>{l.name}</option>{/each}
+              </select>
+            </div>
+          </div>
         {:else}
           <div class="about-logo"><Logo width={160} /></div>
-          <h2 class="about-h">Tiffin {i.version}</h2>
+          <h2 class="about-h">{tx('Tiffin {version}', { version: i.version })}</h2>
           {#if api.isWeb}
-            <p class="lead">Your library and food diary live in this browser’s private storage on your device. If you sign in to sync, an encrypted copy that only your devices can read is kept on Tiffin’s sync service. Snapshots are kept automatically, and you can download a full backup file anytime.</p>
+            <p class="lead">{tx('Your library and food diary live in this browser’s private storage on your device. If you sign in to sync, an encrypted copy that only your devices can read is kept on Tiffin’s sync service. Snapshots are kept automatically, and you can download a full backup file anytime.')}</p>
             <div class="row">
-              <a class="btn" href="/privacy/" target="_blank" rel="noopener">Read Privacy Policy <Icon name="out" size={13} /></a>
+              <a class="btn" href="/privacy/" target="_blank" rel="noopener">{tx('Read Privacy Policy')} <Icon name="out" size={13} /></a>
             </div>
             {#if canInstall || installingApp || installNote}
-              <h2 class="sub">Install app</h2>
+              <h2 class="sub">{tx('Install app')}</h2>
               <div class="stack">
                 {#if canInstall || installingApp}
-                  <p class="lead">Install Tiffin on this device for offline access and its own app window.</p>
+                  <p class="lead">{tx('Install Tiffin on this device for offline access and its own app window.')}</p>
                   <div class="row">
                     <button type="button" class="btn primary" aria-busy={installingApp} aria-disabled={installingApp} onclick={installWebApp}>
-                      {installingApp ? 'Installing…' : 'Install Tiffin'}
+                      {installingApp ? tx('Installing…') : tx('Install Tiffin')}
                     </button>
                   </div>
                 {/if}
                 <p class="fine" role="status">{installNote}</p>
               </div>
             {/if}
-            <h2 class="sub">Desktop app</h2>
-            <p class="lead">Prefer a native Windows app with folder sync, label OCR, and an inbox AI agents can send recipes to? Move your library between desktop and web anytime with a <code>.recipebox</code> backup file.</p>
+            <h2 class="sub">{tx('Desktop app')}</h2>
+            <p class="lead"><Tx msg={'Prefer a native Windows app with folder sync, label OCR, and an inbox AI agents can send recipes to? Move your library between desktop and web anytime with a {file} backup file.'}>{#snippet file()}<code>.recipebox</code>{/snippet}</Tx></p>
             <div class="row">
-              <a class="btn" href="https://github.com/iamaharsh/Tiffin/releases/latest" target="_blank" rel="noopener noreferrer">Download for Windows <Icon name="out" size={13} /></a>
+              <a class="btn" href="https://github.com/iamaharsh/Tiffin/releases/latest" target="_blank" rel="noopener noreferrer">{tx('Download for Windows')} <Icon name="out" size={13} /></a>
             </div>
           {:else}
-            <p class="lead">{api.isMobile ? 'A snapshot is taken whenever a new version first opens your library, so updating keeps your recipes, favorites and collections. Removing the app from the phone deletes them.' : 'Your library lives outside the program folder, and a snapshot is taken whenever a new version first opens it, so updates and reinstalls can’t remove your recipes, favorites or collections.'}</p>
-            <h2 class="sub">Tiffin on the web</h2>
-            <p class="lead">Use Tiffin in any modern browser at <code>tiffin.fyi</code> — same offline rules, kept privately in browser storage, and compatible with your <code>.recipebox</code> backups.</p>
+            <p class="lead">{api.isMobile ? tx('A snapshot is taken whenever a new version first opens your library, so updating keeps your recipes, favorites and collections. Removing the app from the phone deletes them.') : tx('Your library lives outside the program folder, and a snapshot is taken whenever a new version first opens it, so updates and reinstalls can’t remove your recipes, favorites or collections.')}</p>
+            <h2 class="sub">{tx('Tiffin on the web')}</h2>
+            <p class="lead"><Tx msg={'Use Tiffin in any modern browser at {site} — same offline rules, kept privately in browser storage, and compatible with your {file} backups.'}>{#snippet site()}<code>tiffin.fyi</code>{/snippet}{#snippet file()}<code>.recipebox</code>{/snippet}</Tx></p>
             <div class="row">
-              <button type="button" class="btn" onclick={() => api.openLink('https://tiffin.fyi').catch((e) => onerror(String(e)))}>Open tiffin.fyi <Icon name="out" size={13} /></button>
-              <button type="button" class="btn ghost" onclick={() => api.openLink('https://tiffin.fyi/privacy/').catch((e) => onerror(String(e)))}>Privacy policy <Icon name="out" size={13} /></button>
+              <button type="button" class="btn" onclick={() => api.openLink('https://tiffin.fyi').catch((e) => onerror(String(e)))}>{tx('Open tiffin.fyi')} <Icon name="out" size={13} /></button>
+              <button type="button" class="btn ghost" onclick={() => api.openLink('https://tiffin.fyi/privacy/').catch((e) => onerror(String(e)))}>{tx('Privacy policy')} <Icon name="out" size={13} /></button>
             </div>
             {#if !api.isMobile}
-            <h2 class="sub">Updates</h2>
+            <h2 class="sub">{tx('Updates')}</h2>
             <div class="upd" role="status">
               {#if update.status === 'checking'}
-                <p class="st"><span class="spin"><Icon name="refresh" size={16} /></span> Checking for updates…</p>
+                <p class="st"><span class="spin"><Icon name="refresh" size={16} /></span> {tx('Checking for updates…')}</p>
               {:else if update.status === 'current'}
-                <p class="st ok"><Icon name="check" size={16} /> Tiffin {i.version} is up to date.</p>
-                <p class="fine soft">Checked {update.checked}.</p>
+                <p class="st ok"><Icon name="check" size={16} /> {tx('Tiffin {version} is up to date.', { version: i.version })}</p>
+                <p class="fine soft">{tx('Checked {checked}.', { checked: update.checked })}</p>
               {:else if update.status === 'checkfailed'}
-                <p class="st bad" role="alert"><Icon name="warn" size={16} /> Couldn’t check for updates: {update.reason}.</p>
+                <p class="st bad" role="alert"><Icon name="warn" size={16} /> {tx('Couldn’t check for updates: {reason}.', { reason: update.reason })}</p>
               {:else if update.status === 'available'}
-                <p class="st acc"><Icon name="refresh" size={16} /> Tiffin {update.info?.version} is available.</p>
-                {#if update.unsaved}<p class="fine">Finish your edit to install.</p>{/if}
+                <p class="st acc"><Icon name="refresh" size={16} /> {tx('Tiffin {version} is available.', { version: update.info?.version })}</p>
+                {#if update.unsaved}<p class="fine">{tx('Finish your edit to install.')}</p>{/if}
               {:else if update.status === 'installing'}
-                <p class="st"><span class="spin"><Icon name="refresh" size={16} /></span> Backing up your library, then installing Tiffin {update.info?.version}. Tiffin restarts when it’s done.</p>
+                <p class="st"><span class="spin"><Icon name="refresh" size={16} /></span> {tx('Backing up your library, then installing Tiffin {version}. Tiffin restarts when it’s done.', { version: update.info?.version })}</p>
               {:else if update.status === 'failed'}
-                <p class="st bad" role="alert"><Icon name="warn" size={16} /> Update couldn’t install: {update.reason}.</p>
+                <p class="st bad" role="alert"><Icon name="warn" size={16} /> {tx('Update couldn’t install: {reason}.', { reason: update.reason })}</p>
               {:else}
-                <p class="st">Tiffin {i.version} is installed.</p>
+                <p class="st">{tx('Tiffin {version} is installed.', { version: i.version })}</p>
               {/if}
             </div>
             <div class="row">
               {#if update.status === 'checkfailed'}
-                <button class="btn" onclick={() => checkForUpdate(true)}>Try again</button>
+                <button class="btn" onclick={() => checkForUpdate(true)}>{tx('Try again')}</button>
               {:else if update.status === 'available'}
-                <button class="btn" onclick={() => (update.whatsNew = true)}>What’s new</button>
-                <button class="btn primary" aria-disabled={update.unsaved} onclick={installUpdate}>Install and restart</button>
+                <button class="btn" onclick={() => (update.whatsNew = true)}>{tx('What’s new')}</button>
+                <button class="btn primary" aria-disabled={update.unsaved} onclick={installUpdate}>{tx('Install and restart')}</button>
               {:else if update.status === 'failed'}
-                <button class="btn" onclick={installUpdate}>Try again</button>
-                <button class="btn ghost" onclick={downloadByHand}>Download it yourself <Icon name="out" size={13} /></button>
+                <button class="btn" onclick={installUpdate}>{tx('Try again')}</button>
+                <button class="btn ghost" onclick={downloadByHand}>{tx('Download it yourself')} <Icon name="out" size={13} /></button>
               {:else if update.status === 'installing'}
                 <!-- no buttons while the installer runs -->
               {:else}
-                <button class="btn" disabled={update.status === 'checking'} onclick={() => checkForUpdate(true)}>Check for updates</button>
+                <button class="btn" disabled={update.status === 'checking'} onclick={() => checkForUpdate(true)}>{tx('Check for updates')}</button>
               {/if}
             </div>
             {:else}
               <!-- a phone can't install its own update: Play does it for a Play install; a copy from a file is replaced by a newer .apk, which Android spots and updates in place. A phone backup lives in the app's private folder and goes with an uninstall, so the conflict note must not tell anyone to remove the app first (HANDOFF: getting a backup out is not designed yet) -->
-              <h2 class="sub">Updates</h2>
-              <p class="lead">Installed from Google Play? Play updates Tiffin for you. For a copy installed from a file, open the newest <code>.apk</code> on the release page: Android finds the copy you already have, updates it and keeps your recipes.</p>
+              <h2 class="sub">{tx('Updates')}</h2>
+              <p class="lead"><Tx msg={'Installed from Google Play? Play updates Tiffin for you. For a copy installed from a file, open the newest {apk} on the release page: Android finds the copy you already have, updates it and keeps your recipes.'}>{#snippet apk()}<code>.apk</code>{/snippet}</Tx></p>
               <div class="row">
-                <button type="button" class="btn" onclick={() => api.openLink('https://github.com/iamaharsh/Tiffin/releases/latest').catch((e) => onerror(String(e)))}>Get the Latest Version <Icon name="out" size={13} /></button>
+                <button type="button" class="btn" onclick={() => api.openLink('https://github.com/iamaharsh/Tiffin/releases/latest').catch((e) => onerror(String(e)))}>{tx('Get the Latest Version')} <Icon name="out" size={13} /></button>
               </div>
-              <p class="fine">If Android says the new copy conflicts with the one you have, the two were signed differently and can’t update each other. Removing the old one also deletes its recipes and any backup made on the phone, because a phone backup stays inside the app. Only do it once your recipes show up on another device (Settings › Sync).</p>
+              <p class="fine">{tx('If Android says the new copy conflicts with the one you have, the two were signed differently and can’t update each other. Removing the old one also deletes its recipes and any backup made on the phone, because a phone backup stays inside the app. Only do it once your recipes show up on another device (Settings › Sync).')}</p>
             {/if}
           {/if}
-          <h2 class="sub">Data sources</h2>
-          <p class="lead">Food, nutrient and activity data in Tiffin comes from these sources, credited as each one asks.</p>
+          <h2 class="sub">{tx('Data sources')}</h2>
+          <p class="lead">{tx('Food, nutrient and activity data in Tiffin comes from these sources, credited as each one asks.')}</p>
           <ul class="sources">
             {#each i.sources as s (s.name)}
               <li>
@@ -644,17 +648,17 @@
               </li>
             {/each}
           </ul>
-          <h2 class="sub">Tidy up</h2>
-          <p class="lead">Find recipes saved more than once (same web address, or the same name and ingredients) and merge each into its older copy. Nothing is lost: missing details are filled in from the copy, and a snapshot goes to Version History first.</p>
-          <div class="row"><button class="btn" disabled={busy === 'merge'} onclick={() => run('merge', api.mergeDuplicates, onchanged)}>{busy === 'merge' ? 'Merging…' : 'Find & Merge Duplicates'}</button></div>
-          <h2 class="sub">Self-tests</h2>
-          <p class="lead">The checks run before each release: timers, step-by-step mode, video links, every site import rule, the ingredient reader and data safety. They use sample recipes, so your library isn’t touched.</p>
-          <div class="row"><button class="btn" disabled={busy === 'tests'} onclick={() => run('tests', async () => { checks = await api.selfTests(); const bad = checks.filter((c) => !c.passed).length; return bad ? `${bad} of ${checks.length} checks failed` : `All ${checks.length} checks passed`; })}>{busy === 'tests' ? 'Running…' : 'Run Self-Tests'}</button></div>
+          <h2 class="sub">{tx('Tidy up')}</h2>
+          <p class="lead">{tx('Find recipes saved more than once (same web address, or the same name and ingredients) and merge each into its older copy. Nothing is lost: missing details are filled in from the copy, and a snapshot goes to Version History first.')}</p>
+          <div class="row"><button class="btn" disabled={busy === 'merge'} onclick={() => run('merge', api.mergeDuplicates, onchanged)}>{busy === 'merge' ? tx('Merging…') : tx('Find & Merge Duplicates')}</button></div>
+          <h2 class="sub">{tx('Self-tests')}</h2>
+          <p class="lead">{tx('The checks run before each release: timers, step-by-step mode, video links, every site import rule, the ingredient reader and data safety. They use sample recipes, so your library isn’t touched.')}</p>
+          <div class="row"><button class="btn" disabled={busy === 'tests'} onclick={() => run('tests', async () => { checks = await api.selfTests(); const bad = checks.filter((c) => !c.passed).length; return bad ? tx('{bad} of {total} checks failed', { bad, total: checks.length }) : tx('All {total} checks passed', { total: checks.length }); })}>{busy === 'tests' ? tx('Running…') : tx('Run Self-Tests')}</button></div>
           {#if checks}
-            <div class="table" role="table" aria-label="Self-test results">
+            <div class="table" role="table" aria-label={tx('Self-test results')}>
               {#each checks as c, n (n)}
                 <div class="tr check-row" role="row">
-                  <span role="cell" class="res" class:bad={!c.passed}><Icon name={c.passed ? 'check' : 'warn'} size={14} />{c.passed ? 'Pass' : 'Fail'}</span>
+                  <span role="cell" class="res" class:bad={!c.passed}><Icon name={c.passed ? 'check' : 'warn'} size={14} />{c.passed ? tx('Pass') : tx('Fail')}</span>
                   <span role="cell"><strong>{c.name}</strong><em>{c.group}{c.detail ? ` · ${c.detail}` : ''}</em></span>
                 </div>
               {/each}
@@ -672,78 +676,78 @@
       {#each list as v (v.path)}
         <div class="tr" role="row">
           <span role="cell"><strong>{v.when}</strong>{#if v.reason}<em>{v.reason}</em>{/if}</span>
-          <span role="cell" class="num">{v.recipes} recipes{#if kind === 'history'}, {v.favorites} favorites{/if}{#if v.has_diary}<em>diary included</em>{/if}</span>
-          <button class="btn small" aria-label="{kind === 'history' ? 'Roll Back' : 'Restore'} {v.when}" onclick={() => (confirm = { kind, path: v.path, text: null, label: kind === 'history' ? `the version from ${v.when}` : `the backup from ${v.when}`, diary: v.has_diary }, scope = 'recipes')}>{kind === 'history' ? 'Roll Back' : 'Restore'}</button>
+          <span role="cell" class="num">{tx('{recipes} recipes', { recipes: v.recipes })}{#if kind === 'history'}{tx(', {favorites} favorites', { favorites: v.favorites })}{/if}{#if v.has_diary}<em>{tx('diary included')}</em>{/if}</span>
+          <button class="btn small" aria-label="{kind === 'history' ? tx('Roll Back') : tx('Restore')} {v.when}" onclick={() => (confirm = { kind, path: v.path, text: null, label: kind === 'history' ? tx('the version from {when}', { when: v.when }) : tx('the backup from {when}', { when: v.when }), diary: v.has_diary }, scope = 'recipes')}>{kind === 'history' ? tx('Roll Back') : tx('Restore')}</button>
         </div>
       {/each}
     </div>
   {:else}
-    <p class="fine">{kind === 'history' ? 'No snapshots yet.' : 'No backups found yet.'}</p>
+    <p class="fine">{kind === 'history' ? tx('No snapshots yet.') : tx('No backups found yet.')}</p>
   {/if}
 {/snippet}
 
 {#if confirm}
   {@const c = confirm}
-  <Dialog title={c.kind === 'history' ? 'Roll Back Library?' : 'Restore Library?'} onclose={() => (confirm = null)}>
+  <Dialog title={c.kind === 'history' ? tx('Roll Back Library?') : tx('Restore Library?')} onclose={() => (confirm = null)}>
     {#if c.kind === 'backup' && c.diary}
-      <p style="margin:0;color:var(--ink)">Restore {c.label}. What should come back?</p>
-      <div class="opts" role="radiogroup" aria-label="What to restore">
-        <label class="check opt"><input type="radio" name="scope" value="recipes" bind:group={scope} /> <span><b>Recipes and library only</b><span class="fine">Recipes, photos, meal plan, pantry and settings. Your food diary, exercise and body data {api.isWeb ? 'in this browser' : 'on this device'} are not touched.</span></span></label>
-        <label class="check opt"><input type="radio" name="scope" value="everything" bind:group={scope} /> <span><b>Everything, including the food diary</b><span class="fine">Also replaces your diary, exercise, body measurements and profile with the ones in this backup. Your current diary is kept first, so you can switch back.</span></span></label>
+      <p style="margin:0;color:var(--ink)">{tx('Restore {label}. What should come back?', { label: c.label })}</p>
+      <div class="opts" role="radiogroup" aria-label={tx('What to restore')}>
+        <label class="check opt"><input type="radio" name="scope" value="recipes" bind:group={scope} /> <span><b>{tx('Recipes and library only')}</b><span class="fine">{tx('Recipes, photos, meal plan, pantry and settings. Your food diary, exercise and body data {where} are not touched.', { where: api.isWeb ? tx('in this browser') : tx('on this device') })}</span></span></label>
+        <label class="check opt"><input type="radio" name="scope" value="everything" bind:group={scope} /> <span><b>{tx('Everything, including the food diary')}</b><span class="fine">{tx('Also replaces your diary, exercise, body measurements and profile with the ones in this backup. Your current diary is kept first, so you can switch back.')}</span></span></label>
       </div>
-      <p class="fine">Your current library is saved to Version History first, so you can switch back.</p>
+      <p class="fine">{tx('Your current library is saved to Version History first, so you can switch back.')}</p>
     {:else if c.kind === 'backup'}
-      <p style="margin:0;color:var(--ink)">Replace your library with {c.label}?</p>
-      <p class="fine">Your current library is saved to Version History first, so you can switch back.</p>
-      <p class="fine">This backup was made before the food diary existed, so your diary stays as it is.</p>
+      <p style="margin:0;color:var(--ink)">{tx('Replace your library with {label}?', { label: c.label })}</p>
+      <p class="fine">{tx('Your current library is saved to Version History first, so you can switch back.')}</p>
+      <p class="fine">{tx('This backup was made before the food diary existed, so your diary stays as it is.')}</p>
     {:else}
-      <p style="margin:0;color:var(--ink)">Replace your library with {c.label}?</p>
-      <p class="fine">Your current library is saved to Version History first, so you can switch back.</p>
+      <p style="margin:0;color:var(--ink)">{tx('Replace your library with {label}?', { label: c.label })}</p>
+      <p class="fine">{tx('Your current library is saved to Version History first, so you can switch back.')}</p>
     {/if}
     {#snippet actions()}
       {#if c.kind === 'history'}
-        <button class="btn" onclick={() => (confirm = null)}>Cancel</button>
-        <button class="btn primary" onclick={doRestore}>Roll Back</button>
+        <button class="btn" onclick={() => (confirm = null)}>{tx('Cancel')}</button>
+        <button class="btn primary" onclick={doRestore}>{tx('Roll Back')}</button>
       {:else}
-        <button class="btn" onclick={() => (confirm = null)}>Keep Current Library</button>
-        <button class="btn primary" onclick={doRestore}>{c.diary && scope === 'everything' ? 'Restore Everything' : 'Restore Recipes'}</button>
+        <button class="btn" onclick={() => (confirm = null)}>{tx('Keep Current Library')}</button>
+        <button class="btn primary" onclick={doRestore}>{c.diary && scope === 'everything' ? tx('Restore Everything') : tx('Restore Recipes')}</button>
       {/if}
     {/snippet}
   </Dialog>
 {/if}
 
 {#if askErase}
-  <Dialog title="Delete All Health Data?" onclose={() => (askErase = false)}>
+  <Dialog title={tx('Delete All Health Data?')} onclose={() => (askErase = false)}>
     {#if api.isWeb}
-      <p style="margin:0;color:var(--ink)">Your food diary, exercise, body measurements and profile are deleted from this browser, with their snapshots, and taken out of backups kept in this browser (files you already downloaded aren’t affected).</p>
+      <p style="margin:0;color:var(--ink)">{tx('Your food diary, exercise, body measurements and profile are deleted from this browser, with their snapshots, and taken out of backups kept in this browser (files you already downloaded aren’t affected).')}</p>
     {:else}
-      <p style="margin:0;color:var(--ink)">Your food diary, exercise, body measurements and profile are deleted from this device, with their snapshots, and taken out of every backup in <code>{info?.backups_dir}</code>.</p>
+      <p style="margin:0;color:var(--ink)"><Tx msg={'Your food diary, exercise, body measurements and profile are deleted from this device, with their snapshots, and taken out of every backup in {folder}.'}>{#snippet folder()}<code>{info?.backups_dir}</code>{/snippet}</Tx></p>
     {/if}
-    {#if cloud.account}<p class="fine">You’re signed in to sync, so it’s also deleted from your sync account and from each of your other devices the next time it syncs.</p>{/if}
-    <p class="fine">This can’t be undone. Recipes, photos, My Foods and settings stay, in the library and in the backups.</p>
+    {#if cloud.account}<p class="fine">{tx('You’re signed in to sync, so it’s also deleted from your sync account and from each of your other devices the next time it syncs.')}</p>{/if}
+    <p class="fine">{tx('This can’t be undone. Recipes, photos, My Foods and settings stay, in the library and in the backups.')}</p>
     {#snippet actions()}
-      <button class="btn" onclick={() => (askErase = false)}>Cancel</button>
-      <button class="btn danger" onclick={() => { askErase = false; run('erase', api.deleteHealthData, () => { onchanged(); api.backups().then((l) => (list = l), (e) => onerror(String(e))); syncNow(); }); }}>Delete Health Data</button>
+      <button class="btn" onclick={() => (askErase = false)}>{tx('Cancel')}</button>
+      <button class="btn danger" onclick={() => { askErase = false; run('erase', api.deleteHealthData, () => { onchanged(); api.backups().then((l) => (list = l), (e) => onerror(String(e))); syncNow(); }); }}>{tx('Delete Health Data')}</button>
     {/snippet}
   </Dialog>
 {/if}
 
 {#if askDeleteAccount}
-  <Dialog title="Delete Your Sync Account?" onclose={() => (askDeleteAccount = false)}>
-    <p style="margin:0;color:var(--ink)">Everything <strong>{cloud.account?.email ?? unlocking?.email}</strong> keeps on the sync service is deleted, and every device is signed out.</p>
-    <p class="fine">Recipes, photos and your diary stay on each device. Signing in again starts a new sync account with a new recovery key.</p>
+  <Dialog title={tx('Delete Your Sync Account?')} onclose={() => (askDeleteAccount = false)}>
+    <p style="margin:0;color:var(--ink)"><Tx msg={'Everything {email} keeps on the sync service is deleted, and every device is signed out.'}>{#snippet email()}<strong>{cloud.account?.email ?? unlocking?.email}</strong>{/snippet}</Tx></p>
+    <p class="fine">{tx('Recipes, photos and your diary stay on each device. Signing in again starts a new sync account with a new recovery key.')}</p>
     {#snippet actions()}
-      <button class="btn" onclick={() => (askDeleteAccount = false)}>Cancel</button>
-      <button class="btn danger" onclick={removeAccount}>Delete Account</button>
+      <button class="btn" onclick={() => (askDeleteAccount = false)}>{tx('Cancel')}</button>
+      <button class="btn danger" onclick={removeAccount}>{tx('Delete Account')}</button>
     {/snippet}
   </Dialog>
 {/if}
 
 <style>
   .settings { display: flex; min-height: 100%; }
-  .tabs { position: sticky; top: 0; align-self: flex-start; width: 230px; flex: none; height: 100dvh; padding: 22px 10px; border-right: 1px solid var(--rule); display: flex; flex-direction: column; gap: 2px; }
+  .tabs { position: sticky; top: 0; align-self: flex-start; width: 230px; flex: none; height: 100dvh; padding: 22px 10px; border-inline-end: 1px solid var(--rule); display: flex; flex-direction: column; gap: 2px; }
   h1 { margin: 0 10px 14px; font: var(--w-bold) 1.625rem var(--font-display); letter-spacing: -0.02em; }
-  .tab { display: flex; align-items: center; gap: 10px; min-height: 34px; padding: 0 10px; border-radius: 9px; text-align: left; font-weight: var(--w-med); transition: background-color 120ms ease-out; }
+  .tab { display: flex; align-items: center; gap: 10px; min-height: 34px; padding: 0 10px; border-radius: 9px; text-align: start; font-weight: var(--w-med); transition: background-color 120ms ease-out; }
   .tab:hover { background: var(--sidebar-hover); }
   .tab.sel { background: var(--accent); color: #fff; }
   .ti { display: grid; place-items: center; width: 20px; color: var(--ink-2); }
@@ -825,14 +829,14 @@
   .tr strong { font-weight: var(--w-semi); }
   .tr em { font-style: normal; font-size: 0.78125rem; color: var(--ink-2); }
   .tr.now { background: var(--accent-wash); }
-  .cur { font-size: 0.78125rem; color: var(--accent-text); text-align: right; }
+  .cur { font-size: 0.78125rem; color: var(--accent-text); text-align: end; }
   .steps { list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-direction: column; gap: 18px; }
   .steps > li { display: flex; gap: 14px; }
   .steps > li > div { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
   .n { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; flex: none; font: var(--w-semi) 0.9375rem var(--font-label); box-shadow: inset 0 0 0 1.5px var(--ink-3); }
   .done .n { color: #fff; background: var(--ok); box-shadow: none; }
   .path { align-self: flex-start; }
-  .how { margin: 0; padding-left: 18px; font-size: 0.84375rem; color: var(--ink-2); display: flex; flex-direction: column; gap: 4px; }
+  .how { margin: 0; padding-inline-start: 18px; font-size: 0.84375rem; color: var(--ink-2); display: flex; flex-direction: column; gap: 4px; }
   .how b { color: var(--ink); font-weight: var(--w-semi); }
   details { margin-top: 6px; }
   summary { font-size: 0.84375rem; color: var(--accent-text); }
@@ -849,7 +853,7 @@
   /* phone: the tab list becomes a strip above the pane */
   @media (max-width: 720px) {
     .settings { flex-direction: column; }
-    .tabs { position: static; align-self: stretch; width: auto; height: auto; flex-direction: row; align-items: center; overflow-x: auto; padding: calc(10px + env(safe-area-inset-top)) 12px 8px; border-right: 0; border-bottom: 1px solid var(--rule); scrollbar-width: none; }
+    .tabs { position: static; align-self: stretch; width: auto; height: auto; flex-direction: row; align-items: center; overflow-x: auto; padding: calc(10px + env(safe-area-inset-top)) 12px 8px; border-inline-end: 0; border-bottom: 1px solid var(--rule); scrollbar-width: none; }
     h1 { display: none; }
     .tab { flex: none; min-height: 44px; }
     .pane { padding: 18px max(16px, env(safe-area-inset-right)) 32px max(16px, env(safe-area-inset-left)); }

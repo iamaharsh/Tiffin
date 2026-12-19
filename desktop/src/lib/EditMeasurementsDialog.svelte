@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { tx } from './i18n.svelte';
+  import { measureName } from './words';
   import Dialog from './Dialog.svelte';
   import Icon from './Icon.svelte';
   import * as api from './api';
@@ -68,7 +70,7 @@
       if (why.startsWith('That ') || why.startsWith('A body measurement')) {
         invalid = `${why}.`;
       } else {
-        failure = `Couldn't save that change: ${why}. Your body log is unchanged, so try again.`;
+        failure = tx('Couldn\'t save that change: {why}. Your body log is unchanged, so try again.', { why });
         onerror(String(e));
       }
     } finally {
@@ -77,13 +79,13 @@
   }
 </script>
 
-<Dialog title="Measurements for {dateText}" wide {onclose}>
+<Dialog title={tx('Measurements for {dateText}', { dateText })} wide {onclose}>
   <form id="edit-measurements-form" onsubmit={(e) => { e.preventDefault(); save(); }}>
-    <p class="fine">Clear a box and save to remove that value.</p>
+    <p class="fine">{tx('Clear a box and save to remove that value.')}</p>
     <div class="grid">
       {#each boxes as b, i (b.id)}
         <div class="f">
-          <label for="em-{i}" title={b.name}>{b.name}{#if b.text}<span class="unit">&nbsp;{b.text}</span>{/if}</label>
+          <label for="em-{i}" title={measureName(b.id, b.name)}>{measureName(b.id, b.name)}{#if b.text}<span class="unit">&nbsp;{b.text}</span>{/if}</label>
           <input
             id="em-{i}"
             class="num"
@@ -105,8 +107,8 @@
     <p class="notice" role="alert"><Icon name="warn" size={16} />{failure}</p>
   {/if}
   {#snippet actions()}
-    <button type="button" class="btn" onclick={onclose}>Discard Edits</button>
-    <button type="submit" form="edit-measurements-form" class="btn primary">{confirm ? 'Save Anyway' : 'Save Changes'}</button>
+    <button type="button" class="btn" onclick={onclose}>{tx('Discard Edits')}</button>
+    <button type="submit" form="edit-measurements-form" class="btn primary">{confirm ? tx('Save Anyway') : tx('Save Changes')}</button>
   {/snippet}
 </Dialog>
 

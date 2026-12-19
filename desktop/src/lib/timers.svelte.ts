@@ -2,6 +2,7 @@
 // (an end time), so they stay right when the window is hidden or the computer is busy.
 
 import { isWeb } from './api';
+import { tx } from './i18n.svelte';
 
 export type Timer = {
   id: number;
@@ -55,17 +56,17 @@ export function formatLeft(secs: number) {
 /** Browser tab title reflecting the most urgent timer: finished timers take priority, then the soonest running timer. */
 export function timerTitle(list: readonly Timer[]): string {
   const done = list.filter((t) => t.done);
-  if (done.length > 1) return `Done (${done.length}) · Tiffin`;
+  if (done.length > 1) return tx('Done ({n}) · Tiffin', { n: done.length });
   if (done.length === 1) {
     const label = done[0].label.trim();
-    return label ? `Done · ${label} · Tiffin` : 'Done · Tiffin';
+    return label ? tx('Done · {label} · Tiffin', { label }) : tx('Done · Tiffin');
   }
   let soonest: Timer | null = null;
   for (const t of list) {
     if (!t.endsAt) continue;
     if (!soonest || t.left < soonest.left) soonest = t;
   }
-  return soonest ? `${formatLeft(soonest.left)} · Tiffin` : 'Tiffin';
+  return soonest ? tx('{left} · Tiffin', { left: formatLeft(soonest.left) }) : 'Tiffin';
 }
 
 function syncTitle() {

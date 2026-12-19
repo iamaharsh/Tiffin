@@ -3,6 +3,7 @@
 import { untrack } from 'svelte';
 import * as api from './api';
 import type { UpdateInfo } from './api';
+import { formatLocale, tx } from './i18n.svelte';
 
 export type UpdateStatus = 'idle' | 'checking' | 'current' | 'available' | 'installing' | 'failed' | 'checkfailed';
 
@@ -45,7 +46,7 @@ export async function checkForUpdate(manual: boolean) {
       update.status = 'available';
     } else {
       update.status = 'current';
-      update.checked = new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+      update.checked = new Date().toLocaleTimeString(formatLocale(), { hour: 'numeric', minute: '2-digit' });
     }
   } catch (e) {
     update.reason = String(e);
@@ -58,7 +59,7 @@ export async function installUpdate() {
   if (api.noDesktop || update.status === 'installing') return;
   if (update.unsaved) {
     // the same sentence Rust gives, so "Try again" says why it waits instead of doing nothing
-    update.reason = 'an edit is still open, so nothing was changed';
+    update.reason = tx('an edit is still open, so nothing was changed');
     update.status = 'failed';
     return;
   }
@@ -74,7 +75,7 @@ export async function installUpdate() {
 /** The way out when the in-app install can't run: the installer on the release page works from any version. */
 export const downloadByHand = () =>
   api.openLink('https://github.com/iamaharsh/Tiffin/releases/latest').catch(() => {
-    update.reason = "the browser couldn't be opened, so go to github.com/iamaharsh/Tiffin/releases/latest yourself";
+    update.reason = tx('the browser couldn\'t be opened, so go to github.com/iamaharsh/Tiffin/releases/latest yourself');
   });
 
 export function later() {

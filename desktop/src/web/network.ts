@@ -3,6 +3,8 @@
 // keeping all URL validation, rate limiting, email checks, and parsing in Rust (tiffin-web-wasm).
 // Never logs URLs, search text, emails, or response contents.
 
+import { tx, txm } from '../lib/i18n.svelte';
+
 const PAGE_MAX_BYTES = 10 * 1024 * 1024;
 const PICTURE_MAX_BYTES = 15 * 1024 * 1024;
 const OFF_MAX_BYTES = 2 * 1024 * 1024;
@@ -13,9 +15,9 @@ const OFF_PRODUCT_TIMEOUT_MS = 8_000;
 const OFF_SEARCH_TIMEOUT_MS = 12_000;
 const LABEL_OFF_TIMEOUT_MS = 20_000;
 
-const PAGE_TOO_BIG = "The page is larger than 10 MB, so it wasn't imported.";
-const PICTURE_TOO_BIG = "The picture is larger than 15 MB, so it wasn't downloaded.";
-const BARCODE_NOT_FOUND = "That barcode isn't in Open Food Facts. Try a photo of the label.";
+const PAGE_TOO_BIG = txm("The page is larger than 10 MB, so it wasn't imported.");
+const PICTURE_TOO_BIG = txm("The picture is larger than 15 MB, so it wasn't downloaded.");
+const BARCODE_NOT_FOUND = txm("That barcode isn't in Open Food Facts. Try a photo of the label.");
 
 const decoder = new TextDecoder('utf-8', { fatal: false });
 
@@ -52,11 +54,11 @@ async function readBytesCapped(res: Response, maxBytes: number, tooBigMsg: strin
   const cl = res.headers.get('Content-Length')?.trim();
   if (cl && /^\d+$/.test(cl) && Number(cl) > maxBytes) {
     await res.body?.cancel().catch(() => {});
-    throw new TooBigError(tooBigMsg);
+    throw new TooBigError(tx(tooBigMsg));
   }
   if (!res.body) {
     const buf = new Uint8Array(await res.arrayBuffer());
-    if (buf.byteLength > maxBytes) throw new TooBigError(tooBigMsg);
+    if (buf.byteLength > maxBytes) throw new TooBigError(tx(tooBigMsg));
     return buf;
   }
   const reader = res.body.getReader();
@@ -70,7 +72,7 @@ async function readBytesCapped(res: Response, maxBytes: number, tooBigMsg: strin
       total += value.byteLength;
       if (total > maxBytes) {
         await reader.cancel().catch(() => {});
-        throw new TooBigError(tooBigMsg);
+        throw new TooBigError(tx(tooBigMsg));
       }
       chunks.push(value);
     }
@@ -126,9 +128,9 @@ async function fetchPageHtml(helper: string, targetUrl: string): Promise<string>
     if (typeof e === 'string') throw e;
     if (e instanceof TooBigError) throw e.message;
     if (isAbortError(e)) {
-      throw 'The site took too long to answer, so Tiffin stopped.';
+      throw tx('The site took too long to answer, so Tiffin stopped.');
     }
-    throw "Couldn't reach Tiffin's helper server.";
+    throw tx("Couldn't reach Tiffin's helper server.");
   }
 }
 
@@ -154,14 +156,14 @@ export async function importUrlWeb<T>(call: WorkerCaller, rawUrl: string): Promi
   const normalized = await call<string>('web_prepare_import_url', { url: rawUrl });
   const helper = helperBase();
   if (!helper) {
-    throw 'Online recipe import needs a Tiffin helper server. Paste the recipe text instead.';
+    throw tx('Online recipe import needs a Tiffin helper server. Paste the recipe text instead.');
   }
   let html: string;
   try {
     html = await fetchPageHtml(helper, normalized);
   } catch (e) {
     const msg = typeof e === 'string' ? e : e instanceof Error ? e.message : String(e);
-    throw `Couldn't read ${normalized}: ${msg}`;
+    throw tx("Couldn't read {url}: {msg}", { url: normalized, msg });
   }
   return await call<T>('web_finish_import_url', { html, url: normalized });
 }
@@ -286,13 +288,13 @@ export async function labelLookupWeb<T>(call: WorkerCaller, input: string): Prom
         async (res) => {
           if (res.status === 404) {
             await res.body?.cancel().catch(() => {});
-            throw BARCODE_NOT_FOUND;
+            throw tx(BARCODE_NOT_FOUND);
           }
           if (res.status !== 200) {
             await res.body?.cancel().catch(() => {});
-            throw `Couldn't reach Open Food Facts: HTTP ${res.status}`;
+            throw tx("Couldn't reach Open Food Facts: HTTP {status}", { status: res.status });
           }
-          const bytes = await readBytesCapped(res, OFF_MAX_BYTES, "Couldn't reach Open Food Facts: response too large.");
+          const bytes = await readBytesCapped(res, OFF_MAX_BYTES, txm("Couldn't reach Open Food Facts: response too large."));
           return decoder.decode(bytes);
         },
       );
@@ -300,16 +302,16 @@ export async function labelLookupWeb<T>(call: WorkerCaller, input: string): Prom
       if (typeof e === 'string') throw e;
       if (e instanceof TooBigError) throw e.message;
       if (isAbortError(e)) {
-        throw "Couldn't reach Open Food Facts: timed out.";
+        throw tx("Couldn't reach Open Food Facts: timed out.");
       }
-      throw "Couldn't reach Open Food Facts.";
+      throw tx("Couldn't reach Open Food Facts.");
     }
     return await call<T>('web_label_finish_off', { code: prep.code, body });
   }
 
   const helper = helperBase();
   if (!helper) {
-    throw 'Reading a product page needs a Tiffin helper server. Try the barcode number or enter the numbers from the label.';
+    throw tx('Reading a product page needs a Tiffin helper server. Try the barcode number or enter the numbers from the label.');
   }
   const html = await fetchPageHtml(helper, prep.url);
   return await call<T>('web_label_finish_html', { html, url: prep.url });

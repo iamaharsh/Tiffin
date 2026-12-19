@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { tx } from './i18n.svelte';
   import Dialog from './Dialog.svelte';
   import Icon from './Icon.svelte';
   import Suggest from './Suggest.svelte';
@@ -62,7 +63,7 @@
       onlogged(r.view, r.name);
       onclose();
     } catch (e) {
-      failure = `Couldn't save that change: ${api.reason(e)}. Your diary is unchanged, so try again.`;
+      failure = tx('Couldn\'t save that change: {reason}. Your diary is unchanged, so try again.', { reason: api.reason(e) });
       onfailed?.();
     } finally {
       busy = false;
@@ -70,10 +71,10 @@
   }
 </script>
 
-<Dialog title="Quick Add to {label}" {onclose}>
+<Dialog title={tx('Quick Add to {label}', { label })} {onclose}>
   <form id="quick-add-form" onsubmit={(e) => { e.preventDefault(); add(); }}>
     <label class="f">
-      <span>Calories <span class="req">required</span></span>
+      <span>{tx('Calories')} <span class="req">{tx('required')}</span></span>
       <input
         bind:this={calBox}
         bind:value={cal}
@@ -87,19 +88,19 @@
         aria-describedby={missing ? 'qa-missing' : warning ? 'qa-warning' : undefined}
       />
     </label>
-    {#if missing}<p id="qa-missing" class="note warn">Enter the calories for this entry.</p>{/if}
+    {#if missing}<p id="qa-missing" class="note warn">{tx('Enter the calories for this entry.')}</p>{/if}
     {#if warning}<p id="qa-warning" class="note warn">{warning}</p>{/if}
 
     <div class="grid">
-      <label class="f"><span>Protein (g)</span><input bind:value={protein} type="number" min="0" step="any" inputmode="decimal" autocomplete="off" placeholder="–" /></label>
-      <label class="f"><span>Carbs (g)</span><input bind:value={carbs} type="number" min="0" step="any" inputmode="decimal" autocomplete="off" placeholder="–" /></label>
-      <label class="f"><span>Fat (g)</span><input bind:value={fat} type="number" min="0" step="any" inputmode="decimal" autocomplete="off" placeholder="–" /></label>
+      <label class="f"><span>{tx('Protein (g)')}</span><input bind:value={protein} type="number" min="0" step="any" inputmode="decimal" autocomplete="off" placeholder="–" /></label>
+      <label class="f"><span>{tx('Carbs (g)')}</span><input bind:value={carbs} type="number" min="0" step="any" inputmode="decimal" autocomplete="off" placeholder="–" /></label>
+      <label class="f"><span>{tx('Fat (g)')}</span><input bind:value={fat} type="number" min="0" step="any" inputmode="decimal" autocomplete="off" placeholder="–" /></label>
     </div>
-    <p class="note">Leave a box empty if you don't know it. Empty means unknown, not zero.</p>
+    <p class="note">{tx('Leave a box empty if you don\'t know it. Empty means unknown, not zero.')}</p>
 
     <label class="f">
-      <span>Label (optional)</span>
-      <input bind:this={labelBox} bind:value={name} maxlength="80" autocomplete="off" placeholder="Office cake" />
+      <span>{tx('Label (optional)')}</span>
+      <input bind:this={labelBox} bind:value={name} maxlength="80" autocomplete="off" placeholder={tx('Office cake')} />
     </label>
     <!-- earlier quick-add labels -->
     <Suggest input={labelBox} value={name} onpick={(v) => (name = v)} source={(t) => api.quickLabels(t, today)} />
@@ -108,8 +109,8 @@
     <p class="notice" role="alert"><Icon name="warn" size={16} />{failure}</p>
   {/if}
   {#snippet actions()}
-    <button type="button" class="btn" onclick={onclose}>Back to Search</button>
-    <button type="submit" form="quick-add-form" class="btn primary">Add to {label}</button>
+    <button type="button" class="btn" onclick={onclose}>{tx('Back to Search')}</button>
+    <button type="submit" form="quick-add-form" class="btn primary">{tx('Add to {label}', { label })}</button>
   {/snippet}
 </Dialog>
 

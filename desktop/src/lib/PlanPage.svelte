@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { tx } from './i18n.svelte';
   // One tab for planning meals: the plan is the calendar, Menus are the saved sets of meals that can be put on it.
   import Segmented from './Segmented.svelte';
   import MealsPage from './MealsPage.svelte';
@@ -22,8 +23,8 @@
 
 <div class="plan">
   <div class="bar">
-    <Segmented label="Meal planning" options={['plan', 'menus'] as Tab[]} value={tab} onchange={(v) => (tab = v)}>
-      {#snippet item(v)}{v === 'plan' ? 'Meal Plan' : 'Menus'}{/snippet}
+    <Segmented label={tx('Meal planning')} options={['plan', 'menus'] as Tab[]} value={tab} onchange={(v) => (tab = v)}>
+      {#snippet item(v)}{v === 'plan' ? tx('Meal Plan') : tx('Menus')}{/snippet}
     </Segmented>
   </div>
   {#if tab === 'plan'}
@@ -38,6 +39,6 @@
   /* the two pages were built to fill the window by themselves (min-height: 100%); under the switch they share it */
   .plan > :global(.meals), .plan > :global(.menus) { flex: 1; min-height: 0; }
   .bar { padding: 14px 32px 0; }
-  @media (max-width: 1300px) { .bar { padding-left: 20px; } }
+  @media (max-width: 1300px) { .bar { padding-inline-start: 20px; } }
   @media (max-width: 720px) { .bar { padding: 12px max(14px, env(safe-area-inset-right)) 0 max(14px, env(safe-area-inset-left)); } }
 </style>

@@ -1,0 +1,1336 @@
+1	Receptes
+2	Més recents
+3	Més valorades
+4	Preferides
+5	Sense categoria
+6	Paperera
+7	Nom
+8	Valoració
+9	Noves
+10	Antigues
+11	«{name}» s’ha mogut a la paperera
+12	Desfés
+13	Recupera
+14	{n} recepta suprimida definitivament|{n} receptes suprimides definitivament
+15	S’ha copiat la recepta
+16	No s’ha pogut copiar la recepta: {String}
+17	Recupera
+18	S’ha recuperat «{name}»
+19	Suprimeix definitivament…
+20	Obre
+21	Edita
+22	Copia la recepta
+23	Duplica
+24	S’ha fet una còpia de «{name}»
+25	Afegeix a la llista de la compra…
+26	Afegeix al pla d’àpats…
+27	Treu de preferits
+28	Afegeix a preferits
+29	Desancora
+30	Ancora a la barra lateral
+31	Mou a la paperera
+32	{msg}. En queden {v} per revisar.
+33	«{name}» ha arribat a la safata d’entrada
+34	Una recepta
+35	Revisa
+36	La sincronització no ha funcionat: {e}
+37	Primer desa o cancel·la la recepta que estàs editant.
+38	Recepta afegida
+39	Canvis desats
+40	Torna a prémer enrere per sortir de Tiffin
+41	Tiffin s’obrirà a {v}.
+42	Categoria suprimida. Les receptes continuen a la biblioteca.
+43	Descartat
+44	{n} recepta|{n} receptes
+45	Disposició
+46	Graella
+47	Llista
+48	Ordena per
+49	Ordenat per {name}
+50	totes les {length} receptes de la paperera
+51	Buida la paperera
+52	Recepta nova (Ctrl+N)
+53	Recepta nova
+54	Cerca
+55	Cerca receptes
+56	Esborra la cerca
+57	Res no coincideix amb «{search}»
+58	La paperera és buida
+59	Encara no hi ha receptes
+60	La cerca mira els noms, els ingredients, la preparació, les notes i les fonts.
+61	Les receptes que classifiquis aquí es mostren en aquest apartat.
+62	Tanca el menú
+63	Vols suprimir-ho definitivament?
+64	Vols suprimir {what} definitivament?
+65	Si canvies d’opinió, l’historial de versions (a Ajustos) encara permet tornar enrere.
+66	Se suprimiran de tots els dispositius sincronitzats. Si canvies d’opinió, l’historial de versions (a Ajustos) encara permet tornar enrere.
+67	Cancel·la
+68	Suprimeix definitivament
+69	El fitxer de la biblioteca s’ha modificat fora de Tiffin
+70	Un altre programa ha modificat o malmès el fitxer de la biblioteca i no s’ha pogut llegir. S’ha conservat com a {nameOf} a {folderOf}, i al seu lloc s’ha desat la biblioteca que tens oberta. No s’ha perdut res del que es veu aquí.
+71	D’acord
+72	Recuperat de la còpia de seguretat
+73	El fitxer principal de la biblioteca estava malmès. S’ha conservat com a {nameOf} a {folderOf}, i la biblioteca s’ha obert des de la còpia de seguretat. Poden faltar els canvis més recents.
+74	Faltava el fitxer de la biblioteca, així que Tiffin ha restaurat la còpia de seguretat. Poden faltar els canvis més recents.
+75	No s’ha pogut llegir el fitxer de la biblioteca
+76	El fitxer malmès de la biblioteca s’ha conservat com a {nameOf} a {folderOf}. No es desa res fins que triïs com continuar.
+77	Tiffin encara no ha pogut fer una còpia de seguretat de {file}, així que el fitxer es deixa tal com està. Cada opció de sota primer torna a provar la còpia. No es desa res fins que triïs com continuar.
+78	Restaura la versió desada més recent ({when})
+79	Restaura la còpia de seguretat més recent ({when})
+80	Tria un fitxer de còpia de seguretat…
+81	Comença amb una biblioteca buida
+82	S’està restaurant la biblioteca…
+83	Descarta
+84	Les calories són netes: el que l’activitat crema per sobre del repòs, perquè la despesa diària no es compti dues vegades.
+85	S’ha afegit {name}
+86	No s’ha pogut desar el canvi: {reason}. El diari no ha canviat; torna-ho a provar.
+87	Edita {text}
+88	No s’ha pogut cercar a la llista d’activitats: {searchFailure}. Prem «Torna a cercar» o reinicia Tiffin si continua passant.
+89	Torna a cercar
+90	Cap activitat no coincideix. Prova una paraula més curta o afegeix la teva amb «Activitat nova…»
+91	Recents
+92	Les meves activitats
+93	Activitats habituals
+94	Encara no hi ha activitats. Escriu per cercar o afegeix la teva amb «Activitat nova…»
+95	Afegeix exercici
+96	Cerca activitats
+97	Detalls de l’activitat
+98	Torna als resultats
+99	Activitat teva
+100	De l’Adult Compendium 2024
+101	Durada
+102	minuts
+103	kcal
+104	Calories cremades (opcional)
+105	Deixa-ho buit per fer servir l’estimació.
+106	Tria una activitat per veure les calories.
+107	Activitat nova…
+108	S’ha afegit {name} a {label}
+109	Afegeix aliment a {label}
+110	Afegit ràpid…
+111	Afegeix a {label}
+112	S’ha desat {name}. Tria’l a sota per afegir-lo a {label}.
+113	Inici
+114	Informes
+115	Diari
+116	Objectius
+117	Cos
+118	Receptes
+119	Compra
+120	Rebost
+121	Aliments
+122	Pla d’àpats
+123	Navegador
+124	Avui
+125	Demà
+126	Diumenge vinent
+127	Dilluns vinent
+128	S’ha afegit {n} àpat de «{menu}», a partir de {day}|S’han afegit {n} àpats de «{menu}», a partir de {day}
+129	Afegeix el menú al pla d’àpats
+130	Menú
+131	El dia 1 és
+132	Inici
+133	{meals} en {days}:
+134	{n} àpat|{n} àpats
+135	{n} dia|{n} dies
+136	Afegeix al pla d’àpats
+137	L’emmagatzematge del navegador no és persistent: baixa una còpia de seguretat per tenir-ne una de segura.
+138	Les dades només són en aquest navegador: baixa una còpia de seguretat per protegir-les.
+139	Fa més de dues setmanes de l’última còpia: baixa’n una de nova.
+140	S’està fent la còpia…
+141	Fes una còpia ara
+142	Ajustos de còpia
+143	Més tard
+144	S’està engegant la càmera…
+145	S’ha denegat l’accés a la càmera. Permet la càmera al navegador o fes servir «Fotos» per triar una imatge.
+146	No s’ha trobat cap càmera en aquest dispositiu. Fes servir «Fotos» per triar una imatge.
+147	Una altra aplicació està fent servir la càmera. Tanca-la o fes servir «Fotos» per triar una imatge.
+148	No s’ha pogut obrir la càmera. Fes servir «Fotos» per triar una imatge.
+149	La càmera s’ha desconnectat. Fes servir «Fotos» per triar una imatge.
+150	Aquest navegador no permet escanejar amb la càmera en directe. Fes servir «Fotos» per triar una imatge.
+151	Mantén quiet el codi de barres del producte dins del marc…
+152	Escaneja un codi de barres
+153	Les imatges de la càmera no surten d’aquest dispositiu i es llegeixen aquí: no s’envia res enlloc.
+154	Tot
+155	2 setmanes
+156	1 mes
+157	3 mesos
+158	6 mesos
+159	1 any
+160	Tot l’historial
+161	No s’ha pogut desfer: {reason}. Els canvis continuen igual.
+162	S’ha registrat: {toLowerCase} {text} ({dateOf})
+163	Mesures actualitzades: {dateOf}
+164	Gestiona les mesures…
+165	Registra una mesura…
+166	Mostra el gràfic
+167	Mostra com a taula
+168	Edita aquest dia…
+169	S’ha arxivat {name}
+170	Registra la mesura
+171	Més accions del cos
+172	No s’ha pogut obrir el registre del cos: {loadError}. Prem «Torna-ho a provar» o reinicia Tiffin si continua passant.
+173	Torna-ho a provar
+174	Encara no hi ha res registrat.
+175	Registra el pes per veure la tendència, o afegeix una mesura de cintura o de greix corporal.
+176	Tendència del pes
+177	Tendència
+178	Gràfic del pes
+179	Interval del gràfic
+180	Mesures
+181	Data
+182	Edita les mesures del {date_text}
+183	sense registrar
+184	Pestanyes principals
+185	Més
+186	Tria una data
+187	Mes anterior
+188	Mes
+189	Any
+190	Mes següent
+191	Esborra
+192	Treu {shown}
+193	Cerca categories
+194	Amaga la llista de categories
+195	Mostra totes les categories
+196	Categories
+197	No hi ha res que es digui «{trim}».
+198	{text} · pas {v}
+199	Cuinant {name}
+200	Fet
+201	Vídeo
+202	Ingredients (I)
+203	Ingredients
+204	Aquesta recepta encara no té passos. Afegeix la preparació a la pàgina d’edició.
+205	Passos
+206	Pas {v}
+207	de {n}
+208	Temporitzador engegat
+209	Engega un temporitzador de {text}
+210	Anterior
+211	← → per moure’t · I per als ingredients · Esc per acabar
+212	Acaba
+213	Següent
+214	Per a {servings}
+215	Preparació: {time}
+216	Cocció: {time}
+217	Preparació
+218	Notes
+219	Font:
+220	Tot està comprat.
+221	Exercici
+222	Res registrat.
+223	Total: {calories} · Proteïna {protein} · Hidrats {carbs} · Greixos {fat}
+224	Encara no hi ha res.
+225	Dia {n}
+226	Aquest menú encara no té receptes.
+227	Res planificat.
+228	Escriu una data com ara {example} ({pattern}).
+229	Tria una data entre {showDate} i {showDate2}.
+230	Tria-la al calendari
+231	Tanca
+232	Recuperat: {dateOf}
+233	No s’ha pogut desfer: {reason}. El diari no ha canviat.
+234	S’ha suprimit {name}
+235	{n} entrada|{n} entrades
+236	S’ha copiat d’ahir: {entries}
+237	S’ha copiat del dia anterior: {entries}
+238	S’ha copiat de {label} a avui: {entries}
+239	S’ha copiat {dateText}
+240	No s’ha pogut copiar el dia: {String}
+241	Copia ahir
+242	Copia el dia anterior
+243	Registra els àpats previstos d’avui…
+244	Copia aquest dia
+245	Dia anterior
+246	Dia següent
+247	Mostra avui
+248	Registra el pes…
+249	Afegeix aliment a {label}…
+250	Copia {label} a avui
+251	Edita…
+252	Suprimeix
+253	Hidrats menys fibra. Un aliment que no indica la fibra compta aquí com a 0 de fibra.
+254	Calories
+255	Prot.
+256	Hidrats
+257	Greixos
+258	Fibra
+259	Hidrats nets
+260	Defineix un objectiu diari de calories per veure què et queda cada dia.
+261	Ara mateix no es poden llegir els objectius, així que no es mostra el pressupost diari.
+262	Dia
+263	Dia anterior
+264	Dia anterior (Alt+Esquerra)
+265	Dia següent
+266	Dia següent (Alt+Dreta)
+267	. Tria una data
+268	Registra el pes
+269	Més accions del diari
+270	Totals del dia
+271	Almenys un aliment d’aquí no indica {nutrient}.
+272	no indicat per a alguns aliments
+273	Defineix els teus objectius
+274	No hi havia cap objectiu per a aquest dia.
+275	No s’ha pogut obrir aquest dia: {loadError}. Prem «Torna-ho a provar» o reinicia Tiffin si continua passant.
+276	Encara no hi ha res registrat per a aquest dia.
+277	Registra els àpats previstos d’avui
+278	Afegeix aliment
+279	a {label}
+280	no indicat
+281	Encara no hi ha res a {label}.
+282	sense pes registrat
+283	netes
+284	Encara no hi ha exercici registrat.
+285	Del telèfon:
+286	no hi ha passos ni activitat registrats per a aquest dia.
+287	{steps} · {kcal}. Es mostren a títol informatiu; no s’afegeixen al pressupost.
+288	passos desconeguts
+289	{n} passos
+290	calories actives desconegudes
+291	{n} kcal actives
+292	Mostra els passos i les calories actives de Health Connect
+293	S’ha registrat {n} àpat previst|S’han registrat {n} àpats previstos
+294	S’ha registrat {text} per a avui
+295	S’ha registrat {text} per al {date}
+296	Refrigeris
+297	{name} s’ha mogut a {word}
+298	S’ha actualitzat {name}
+299	Els valors es conserven tal com eren quan ho vas registrar, encara que l’aliment hagi canviat després.
+300	Àpat
+301	Suprimeix l’entrada
+302	Descarta els canvis
+303	Desa els canvis
+304	Calories cremades
+305	S’estima en desar
+306	Fes servir l’estimació
+307	Si canvies la durada, canvia l’estimació. El teu número es manté fins que premis «Fes servir l’estimació».
+308	No s’ha pogut desar el canvi: {why}. El registre del cos no ha canviat; torna-ho a provar.
+309	Mesures del {dateText}
+310	Buida una casella i desa per treure aquest valor.
+311	Desa igualment
+312	Sucre
+313	Sodi
+314	Dades en línia introduïdes per col·laboradors. Comprova-les amb l’envàs.
+315	Quantitat
+316	Unitat
+317	Fes servir grams
+318	Nutrició
+319	S’estan carregant les quantitats…
+320	Proteïna (g)
+321	Hidrats (g)
+322	Greixos (g)
+323	Fibra (g)
+324	Sucre (g)
+325	Sodi (mg)
+326	S’està cercant…
+327	Omplert a partir de {source}. Comprova els números amb l’etiqueta i prem «Desa l’aliment».
+328	No s’ha trobat: {names} (s’han deixat en blanc).
+329	Escriu el pes de la ració en grams.
+330	S’està llegint amb més cura…
+331	Edita l’aliment
+332	Afegeix un aliment
+333	Omple a partir de l’enllaç d’un producte o d’un codi de barres
+334	https://… o 0123456789012
+335	Cerca
+336	Llegeix la foto d’una etiqueta…
+337	Codi de barres {barcode}. Un cop desat, en escanejar-lo es trobarà aquest aliment.
+338	Treu el codi de barres
+339	obligatori
+340	Proteïna en pols de vainilla
+341	Altres noms que fan servir les receptes (separats per comes)
+342	proteïna en pols, sèrum de llet
+343	Nom de la ració
+344	1 dosificador
+345	Pes de la ració (g)
+346	Volum (ml)
+347	Nom de la peça
+348	llesca
+349	Pes de la peça (g)
+350	Opcional. Permet mesurar aquest aliment per peces, p. ex. 1 llesca = 28 g.
+351	Per ració, tal com surt a l’etiqueta. Deixa la casella buida si l’etiqueta no ho indica; buit vol dir desconegut, no zero.
+352	Surt a {v} kcal per 100 g · P {v2} · H {v3} · G {v4}
+353	Introdueix el pes de la ració per veure els valors per 100 g.
+354	La proteïna, els hidrats i els greixos sumen més que el pes de la ració. Comprova els números.
+355	Són moltes calories per a una sola ració. Comprova l’etiqueta.
+356	Suprimeix l’aliment
+357	Descarta els canvis
+358	Desa l’aliment
+359	Vols descartar els canvis?
+360	El que has escrit en aquest aliment no s’ha desat.
+361	Continua editant
+362	Vols suprimir «{name}»? Les receptes que el fan servir es tornaran a estimar amb la base de dades d’aliments. Això no es pot desfer.
+363	Conserva l’aliment
+364	Codi llegit: {read}. Tria’l a sota per afegir-lo.
+365	Codi de barres llegit: {read}.
+366	S’està llegint el codi de barres…
+367	No s’ha trobat cap codi de barres en la foto. Escriu el número de sota les barres o afegeix l’aliment amb una foto de l’etiqueta.
+368	No s’ha trobat cap codi de barres en la foto. Escriu el número de sota les barres o afegeix l’aliment a mà.
+369	Això no és una imatge. Deixa anar una foto del codi de barres (JPEG, PNG, WebP, GIF o BMP).
+370	S’ha afegit {n} resultat en línia d’Open Food Facts.|S’han afegit {n} resultats en línia d’Open Food Facts.
+371	Open Food Facts no té res per a «{text}». Els teus resultats continuen a la llista.
+372	Resultats en línia no disponibles: aquest navegador no pot connectar amb Open Food Facts. La cerca al navegador continua funcionant.
+373	Resultats en línia no disponibles: aquest dispositiu no pot connectar amb Open Food Facts. La cerca al dispositiu continua funcionant.
+374	Open Food Facts no ha respost. Torna-ho a provar d’aquí a una estona. La cerca al navegador continua funcionant.
+375	Open Food Facts no ha respost. Torna-ho a provar d’aquí a una estona. La cerca al dispositiu continua funcionant.
+376	Open Food Facts ha demanat que anem més a poc a poc. La cerca en línia estarà llesta en {retry_in} s.
+377	El codi de barres {trim} no quadra, així que no s’ha enviat res. Comprova les xifres amb l’envàs.
+378	Open Food Facts no té el codi {trim}. Afegeix l’aliment amb una foto de l’etiqueta.
+379	Open Food Facts no té el codi {trim}. Afegeix l’aliment a mà.
+380	No s’ha pogut cercar a la llista d’aliments: {failure}. Prem «Torna a cercar» o reinicia Tiffin si continua passant.
+381	Previstos
+382	Freqüents
+383	Aquí surten els aliments que registres, així el següent és a un clic.
+384	Els meus aliments
+385	El codi de barres {trimmed} no quadra
+386	Comprova les xifres amb l’envàs o afegeix l’aliment amb una foto de l’etiqueta.
+387	Comprova les xifres amb l’envàs o afegeix l’aliment a mà.
+388	Afegeix un aliment des de l’etiqueta
+389	No hi ha cap producte desat amb el codi {trimmed}
+390	Prem «Cerca en línia» per buscar-lo a Open Food Facts, o afegeix l’aliment amb una foto de l’etiqueta.
+391	Prem «Cerca en línia» per buscar-lo a Open Food Facts, o afegeix l’aliment a mà.
+392	Cap aliment no coincideix amb «{trimmed}»
+393	Revisa l’ortografia, prova una paraula més curta o prem «Cerca en línia» per als aliments envasats. Encara res? Escaneja el codi de barres o afegeix-lo tu des de l’etiqueta o a mà.
+394	Revisa l’ortografia, prova una paraula més curta o prem «Cerca en línia» per als aliments envasats. Encara res? Escaneja el codi de barres o afegeix-lo tu a mà.
+395	Afegeix «{trimmed}» com a aliment
+396	Cerca qualsevol aliment
+397	Cerca entre uns 18.000 aliments desats {where}, o afegeix-ne un {how}. No s’envia res enlloc fins que prems «Cerca en línia».
+398	en aquest navegador
+399	en aquest dispositiu
+400	des de l’etiqueta
+401	a mà
+402	Es mostren els 50 millors. Escriu més per acotar.
+403	Cerca d’aliments
+404	Cerca aliments i receptes
+405	Cerca aliments
+406	Escaneja un codi de barres amb la càmera. Les imatges no surten d’aquest dispositiu.
+407	Llegeix el codi de barres d’una foto de l’envàs, {where}. També pots deixar anar la foto aquí.
+408	S’està llegint…
+409	Escaneja un codi…
+410	Llegeix el codi de barres d’una foto de l’envàs de les teves fotos, en aquest dispositiu. També pots deixar anar la foto aquí.
+411	Fotos
+412	Cerca a Open Food Facts (Ctrl+Retorn)
+413	S’està cercant…
+414	Cerca en línia disponible en {cooldown} s
+415	Cerca en línia
+416	S’està preparant la llista d’aliments…
+417	«Cerca en línia» només envia a Open Food Facts les paraules que has escrit i el teu correu de contacte.
+418	Quantitats d’aliments
+419	Tria un aliment per veure’n les quantitats.
+420	S’ha desat {name}. Les receptes que el fan servir es tornen a estimar.
+421	S’ha tret {name}
+422	Aquest aliment ja no és a «Els meus aliments».
+423	«{name}» s’ha desat a «Els meus aliments».
+424	Desa a Els meus aliments
+425	Edita l’aliment…
+426	Suprimeix l’aliment…
+427	S’està desant…
+428	Unitats
+429	EUA
+430	Mètric
+431	Altres
+432	Diversos
+433	Marca com a no comprat
+434	Marca com a comprat
+435	Augmenta la quantitat en 1
+436	Redueix la quantitat en 1
+437	Mou a una secció…
+438	Treu
+439	S’ha copiat {name}
+440	No s’ha pogut copiar la llista: {String}
+441	Copia la llista
+442	Canvia el nom…
+443	Suprimeix la llista
+444	Afegeix des del pla d’àpats…
+445	Treu el que ja hi ha al rebost
+446	Res d’aquesta llista no és al rebost
+447	Mou el que has comprat al rebost
+448	Primer marca el que has comprat
+449	Esborra els comprats…
+450	Esborra-ho tot…
+451	Copia aquesta llista
+452	Llista de la compra
+453	Canvia el nom de la llista…
+454	Suprimeix aquesta llista
+455	Llistes de la compra
+456	Llistes
+457	Llista de la compra nova
+458	Llista nova
+459	{toBuy} per comprar
+460	Mostra
+461	Per comprar
+462	Comprats
+463	Agrupa per
+464	Per recepta
+465	Per secció
+466	Mostra els productes d’una recepta
+467	Recepta
+468	Totes les receptes
+469	Files compactes
+470	Mostra els detalls
+471	Més accions de la llista
+472	Afegeix, p. ex. «2 tasses de llet»
+473	Afegeix un producte
+474	Afegeix
+475	Res no coincideix amb aquests filtres
+476	Aquesta llista és buida
+477	Canvia «Mostra» o el filtre de recepta de dalt.
+478	Escriu un producte a dalt, afegeix els ingredients d’una recepta des de la seva pàgina o fes servir ⋯ › «Afegeix des del pla d’àpats».
+479	Menys {name}
+480	Més {name}
+481	Treu {name}
+482	Canvia el nom de la llista
+483	Llista de la compra nova
+484	Compra del cap de setmana
+485	Nom de la llista
+486	Canvia el nom
+487	Crea
+488	Vols esborrar els comprats?
+489	Vols esborrar els productes?
+490	Aquesta llista, «{name}» ({n} producte)|Aquesta llista, «{name}» ({n} productes)
+491	Totes les llistes de la compra
+492	Quins productes
+493	Tots els productes
+494	Només els comprats
+495	Només els que falten
+496	Buida també el rebost ({v} productes)
+497	Les llistes es queden. Ho pots desfer just després.
+498	No hi ha res per esborrar
+499	Esborra els productes
+500	Aquesta setmana
+501	Propers 7 dies
+502	La setmana que ve
+503	Afegeix des del pla d’àpats
+504	Dies
+505	{n} recepta prevista|{n} receptes previstes
+506	Omet el que ja tinc al rebost
+507	S’afegirà {n} producte a «{list}», combinat i agrupat per seccions de la botiga.|S’afegiran {n} productes a «{list}», combinats i agrupats per seccions de la botiga.
+508	Omesos (al rebost): {join}
+509	Afegeix a la llista
+510	Mou a una secció
+511	Secció de la botiga
+512	Mou
+513	Afegeix a la llista de la compra
+514	Vegades que la cuinaré
+515	Menys
+516	Omet el que ja tinc al rebost
+517	S’afegirà {n} producte, agrupat per seccions{extra}.|S’afegiran {n} productes, agrupats per seccions{extra}.
+518	, cada quantitat × {times}
+519	Ja és al rebost: {join}
+520	Afegeix els productes
+521	Registra aliment
+522	Registra exercici
+523	No s’ha pogut obrir el tauler: {loadError}. Prem «Torna-ho a provar» o reinicia Tiffin si continua passant.
+524	Com surt el total
+525	Obre el diari
+526	Previst avui
+527	No hi ha res previst per a avui.
+528	Obre el pla d’àpats
+529	No hi ha res registrat l’última setmana.
+530	Objectius de macros assolits
+531	Com es compta
+532	Dies amb la proteïna, els hidrats nets i els greixos a menys d’un 20 % de l’objectiu del dia. Avui compta quan s’hagi acabat.
+533	Ratxa
+534	Gràfics
+535	Mostra els gràfics
+536	Mostra com a taules
+537	Canvi de pes
+538	Canvi
+539	Tanca les opcions de registre
+540	Registra alguna cosa
+541	{n} regla no ha superat la prova|{n} regles no han superat les proves
+542	Les {length} regles han superat les proves
+543	Torna a les regles incloses
+544	Importa una recepta
+545	Enganxa l’adreça d’una pàgina de recepta. Tiffin llegeix primer les dades de recepta incloses a la pàgina, després la regla provada per a aquest lloc i, finalment, els formats habituals de receptes. Tot allò de què no estigui segur es marca perquè ho revisis abans de desar-ho.
+546	https://www.allrecipes.com/recipe/…
+547	Adreça web de la recepta
+548	Importa
+549	S’està llegint
+550	Recepta sense títol
+551	O enganxa la recepta
+552	El títol a la primera línia, després Ingredients i Directions (capçaleres en anglès). També serveix l’HTML d’una pàgina web.
+553	Llegeix la recepta enganxada
+554	Regles per lloc
+555	S’està provant…
+556	Executa les proves de les regles
+557	Cada regla es prova amb una pàgina d’exemple amb el disseny del lloc. Quan un lloc canvia el disseny, la regla es marca aquí i un fitxer d’actualització pot substituir-la (només s’accepten les regles que superen la prova).
+558	Lloc
+559	Regla
+560	Comprovada
+561	Última importació
+562	Prova
+563	actualitzada
+564	Cal actualitzar-la: el disseny ha canviat
+565	Encara no s’ha fet servir
+566	Superada
+567	Ha fallat: {v}
+568	Fes servir les regles incloses
+569	Revisa la carpeta de sincronització
+570	Carrega una actualització de regles…
+571	Safata de receptes
+572	Un agent d’IA (Claude, ChatGPT, Gemini, Copilot…) o qualsevol altra aplicació pot enviar receptes aquí: deixa un enllaç web, el text d’una recepta o el JSON d’una recepta a {folder}, o executa {command}. Les receptes noves apareixen a dalt, a punt per revisar.
+573	Configura l’enviament des d’un agent d’IA…
+574	Pes
+575	Punts del gràfic. Les fletxes esquerra i dreta van d’un pesatge a l’altre.
+576	Introdueix un número per al valor.
+577	Mesura
+578	Valor{v}
+579	Unitat de {name}
+580	Ja hi ha un registre d’aquest dia. Si deses, es canvia.
+581	Tanca sense desar
+582	Desa la mesura
+583	Tiffin
+584	No s’ha pogut llegir el registre de pes: {reason}.
+585	Introdueix un número per al pes.
+586	Des d’avui, l’objectiu és de {kcal_text} kcal.
+587	No s’ha pogut desar el canvi: {reason}. L’objectiu no ha canviat; torna-ho a provar.
+588	S’ha desat {text} per a avui.
+589	S’ha desat {text} per al {date}.
+590	Per a avui
+591	Per al {date}
+592	Unitat de pes
+593	Ara no
+594	Actualitza l’objectiu
+595	Desa el pes
+596	HC nets
+597	Grams per lliura
+598	Grams per kg
+599	Grams
+600	Percentatge de calories
+601	Omple la resta
+602	Ara les tres files són en grams.
+603	Ara dues files són en grams.
+604	Ara les tres files són en percentatge.
+605	Ara dues files són en percentatge.
+606	Els hidrats es comparen amb els hidrats nets menjats (hidrats menys fibra).
+607	Comença amb un model
+608	El model omple les caselles. Pots canviar-ne qualsevol.
+609	Mode {replace}
+610	Només els hidrats o els greixos poden omplir la resta.
+611	Quantitat de {replace}
+612	Aplica
+613	Canvia un macro i els que no has fixat tu s’ajusten per sumar el 100 %.
+614	Longitud
+615	Percentatge
+616	Número
+617	No s’ha pogut desar el canvi: {reason}. Les mesures no han canviat; torna-ho a provar.
+618	Gestiona les mesures
+619	Incloses
+620	Les teves mesures
+621	Arxiva la mesura {name}
+622	Arxiva la mesura
+623	Encara no has afegit cap mesura pròpia.
+624	Afegeix una mesura
+625	Tipus
+626	Afegeix la mesura
+627	Arxivades ({length})
+628	Restaura la mesura {name}
+629	Restaura la mesura
+630	Fet amb les mesures
+631	Afegit a l’esmorzar ({day})
+632	Afegit al dinar ({day})
+633	Afegit al sopar ({day})
+634	Afegit al refrigeri ({day})
+635	Abans
+636	Afegeix un àpat
+637	S’han esborrat {length} àpats
+638	No hi ha àpats per esborrar aquí
+639	Obre la recepta
+640	Canvia-ho a {kind}
+641	Mou un dia abans (Alt+←)
+642	Mou un dia després (Alt+→)
+643	S’ha mogut a {dayLabel}
+644	S’ha copiat {what}
+645	No s’ha pogut copiar: {String}
+646	Afegeix un menú…
+647	Primer fes un menú: toca «Menús» a dalt d’aquesta pàgina
+648	Fes una llista de la compra per a aquests dies…
+649	Copia aquesta setmana
+650	Copia aquest mes
+651	Pla d’àpats: {day}
+652	Pla d’àpats: {from} – {to}
+653	el pla d’àpats
+654	Esborra aquest dia
+655	Esborra aquesta setmana
+656	Esborra aquest mes
+657	{kind}: {name}{eaten} (Alt+fletxes per moure-ho)
+658	menjat (al diari)
+659	Menjat, registrat al diari
+660	Vista
+661	Setmana
+662	Més accions del pla d’àpats
+663	Fes clic en un dia per afegir {name}
+664	Dg
+665	Dl
+666	Dt
+667	Dc
+668	Dj
+669	Dv
+670	Ds
+671	+{v} més
+672	Afegeix a {day}
+673	Afegeix {name}
+674	Tria una recepta o arrossega’n una aquí
+675	Receptes per planificar
+676	Receptes de
+677	Cerca receptes per planificar
+678	S’ha suprimit el menú
+679	Copia el menú
+680	Suprimeix el menú
+681	Menús
+682	Menú nou
+683	Encara no hi ha menús
+684	Un menú és un conjunt d’àpats de diversos dies, com una setmana preferida de sopars, que pots posar al pla d’àpats quan vulguis.
+685	Menú nou
+686	Nom del menú
+687	Menys dies
+688	Més dies
+689	Més accions del menú
+690	{hidden} recepta dels dies posteriors al dia {days} està amagada i no s’afegirà. Afegeix dies per veure-la.|{hidden} receptes dels dies posteriors al dia {days} estan amagades i no s’afegiran. Afegeix dies per veure-les.
+691	Dia {d}
+692	Obre {name}
+693	Treu {name} del dia {d}
+694	Afegeix recepta
+695	Afegeix al dia {day}
+696	Cap recepta coincideix
+697	Edita l’activitat
+698	Activitat nova
+699	Valor de l’activitat
+700	Valor MET
+701	Calories per hora
+702	El MET indica quantes vegades la despesa en repòs. Les calories per hora es compten netes, per sobre del repòs.
+703	Suprimeix l’activitat
+704	Torna a la cerca
+705	Desa l’activitat
+706	Vols suprimir {name}?
+707	L’exercici ja registrat conserva els seus valors.
+708	Conserva l’activitat
+709	Recepta nova
+710	Importa d’un enllaç web
+711	https://…
+712	Webs de receptes, blogs de cuina i publicacions de Substack.
+713	Enganxa una recepta
+714	El títol a la primera línia, després Ingredients i Directions (capçaleres en anglès).
+715	Copiada d’Instagram, TikTok, YouTube, un missatge o una nota.
+716	Millor enganxa una recepta
+717	Escriu-la tu
+718	Afegeix un correu per cercar en línia
+719	Open Food Facts demana que les aplicacions incloguin un correu de contacte a les cerques. Tiffin només l’envia a Open Food Facts, i només quan cerques en línia. El pots canviar o treure a Ajustos.
+720	La teva adreça de correu
+721	Desa i cerca
+722	Secció
+723	Afegit
+724	Caduca
+725	Disponibles
+726	Ordena per secció
+727	Ordena per data d’afegit
+728	Ordena per caducitat
+729	Ordena per disponibilitat
+730	Caducats
+731	Caduca avui
+732	Caduca aquesta setmana
+733	Caduca aquest mes
+734	Caduca més endavant
+735	Sense caducitat
+736	Va caducar {when}
+737	Caduca {when}
+738	Marca com a esgotat
+739	Marca com a disponible
+740	El rebost és buit.
+741	el rebost
+742	Afegeix els esgotats a una llista de la compra…
+743	Treu els esgotats
+744	No hi ha res marcat com a esgotat
+745	Treu els caducats
+746	No ha caducat res
+747	Copia la llista del rebost
+748	{v} productes
+749	· {outCount} esgotats
+750	Esgotats
+751	Més accions del rebost
+752	El que tens, p. ex. «1 kg de farina»
+753	Afegeix al rebost
+754	Gasta aviat
+755	No hi ha res a mostrar
+756	El rebost és buit
+757	Cap producte coincideix amb l’opció «Mostra» de dalt.
+758	Escriu a dalt el que tens, o marca productes d’una llista de la compra i fes servir ⋯ › «Mou el que has comprat al rebost».
+759	{name} disponible
+760	Disponible: toca quan s’acabi
+761	Esgotat: toca quan en tornis a tenir
+762	N’hi ha
+763	Esgotat
+764	Comprat {date}
+765	Afegeix {name} a la llista de la compra
+766	Afegeix a la llista de la compra
+767	Producte del rebost
+768	1 kg
+769	Dreceres de caducitat
+770	Caduca d’aquí a
+771	3 dies
+772	1 setmana
+773	Sense data
+774	Desa
+775	Afegeix a una llista de la compra
+776	Tria els productes esgotats que vols comprar
+777	Cap
+778	Afegeix {n} producte|Afegeix {n} productes
+779	Vols buidar el rebost?
+780	Vols treure els {length} productes del rebost?
+781	Ho pots desfer just després.
+782	Buida el rebost
+783	Health Connect ha donat una resposta que aquesta aplicació no pot llegir.
+784	Cada àpat va a la franja on l’havies planificat.
+785	Racions
+786	Registra {name}
+787	kcal per ració
+788	Racions de {name}
+789	Avui no hi ha res previst.
+790	Torna al diari
+791	Tanca sense registrar
+792	Registra els àpats
+793	Registra {n} àpat|Registra {n} àpats
+794	Planificació d’àpats
+795	Afegeix una recepta: {kind}, {when}
+796	Afegeix una recepta ({when})
+797	No s’han pogut carregar les receptes: {reason}.
+798	S’ha afegit {name} a {target}
+799	No s’ha pogut planificar la recepta: {reason}. El pla d’àpats no ha canviat; torna-ho a provar.
+800	Cap recepta coincideix amb «{trim}»
+801	Revisa l’ortografia o prova una paraula més curta.
+802	La capsa de receptes és buida. Primer desa una recepta des del Navegador.
+803	Afegeix a {target}
+804	Afegit ràpid a {label}
+805	Introdueix les calories d’aquesta entrada.
+806	Deixa la casella buida si no ho saps. Buit vol dir desconegut, no zero.
+807	Etiqueta (opcional)
+808	Pastís de l’oficina
+809	Tal com està
+810	Preparació
+811	Cocció
+812	Total
+813	Racions
+814	Dificultat
+815	Preferida
+816	Copia la recepta tal com es veu, per enganxar-la en notes, correu o un document
+817	Copia
+818	Més accions
+819	Mira el vídeo
+820	Comença a cuinar
+821	Aquesta recepta és a la paperera.
+822	Revisa aquesta línia ({n}) de la importació|Revisa aquestes {n} línies de la importació
+823	Revisa i corregeix
+824	Escala
+825	per ració
+826	Fes servir el càlcul
+827	calories
+828	Calories de proteïna, hidrats i greixos
+829	mg
+830	Introduït a mà.
+831	Estimat a partir de {n} ingredient|Estimat a partir de {n} ingredients
+832	; no s’ha pogut identificar: {nutrition_skipped}
+833	Ja està endreçada: no cal canviar res.
+834	Això no és una imatge. Deixa anar un JPEG, PNG, WebP, GIF o BMP.
+835	Temps de preparació
+836	15 min
+837	Temps de cocció
+838	30 min
+839	Temps total
+840	Calculat: preparació + cocció
+841	Fàcil
+842	Deixa-la anar per fer-la servir de foto
+843	Edita la recepta
+844	Corregeix quantitats, unitats, numeració de passos i majúscules d’un sol cop
+845	Endreça el format
+846	Vols descartar els canvis?
+847	Canvia la foto
+848	Afegeix una foto
+849	S’està afegint…
+850	Afegeix foto
+851	Treu la foto
+852	Nom de la recepta
+853	Encara no hi ha categories.
+854	Descripció
+855	Una o dues línies sobre el plat
+856	Un per línia, p. ex. 2 tasses de farina 1 culleradeta de sal Una línia acabada en dos punts és un encapçalament:
+857	Un pas per línia
+858	Substitucions, què ha anat bé, què provar la pròxima vegada
+859	Font
+860	La llibreta de l’àvia
+861	Pàgina web
+862	Enllaç de YouTube, Vimeo o d’un fitxer de vídeo
+863	{n} línia per revisar|{n} línies per revisar
+864	Interval de l’informe
+865	No s’ha pogut fer l’informe: {loadError}. Prem «Torna-ho a provar» o reinicia Tiffin si continua passant.
+866	Calories ingerides
+867	Calories cremades
+868	Restants
+869	Macros respecte als objectius
+870	Nutrients, mitjana diària
+871	Nutrients, mitjana diària ({range_text})
+872	Nutrient
+873	Mitjana diària
+874	Dies comptats
+875	Tot s’ha llegit amb seguretat.
+876	{n} línia d’ingredient|{n} línies d’ingredients
+877	{n} pas|{n} passos
+878	{n} altre element|{n} altres elements
+879	{a} i {b}
+880	{a}, {b} i {c}
+881	Cal revisar: {list}.
+882	Cal revisar: {list}.
+883	Fusiona amb la biblioteca
+884	Desa a la biblioteca
+885	Ja està endreçada: no cal corregir res.
+886	Revisa i endreça
+887	Revisa la importació
+888	· {waiting} més en espera
+889	Unifica quantitats i unitats, treu sobrants i numeració, corregeix majúscules i passos trencats, tot d’un cop
+890	Corregeix tot el format
+891	Descarta
+892	Llegit amb: {method}
+893	Amaga el que s’ha provat
+894	Mostra el que s’ha provat
+895	La regla d’importació de {rule_domain} no ha trobat res: probablement el disseny del lloc ha canviat. S’ha marcat per actualitzar-la a la pàgina Navegador.
+896	Ja és a la biblioteca: «{name}»
+897	{reason} (coincidència del {round} %)
+898	Fusiona-la-hi.
+899	Conserva la marca de preferida, la valoració, les col·leccions i les notes, i omple el que falti.
+900	{keep} com a receptes separades.
+901	Conserva totes dues
+902	Corregit d’un sol cop
+903	Títol
+904	Mostra només les línies per revisar
+905	Cada línia es divideix en quantitat · unitat · ingredient · preparació. Edita el text i la divisió s’actualitza mentre escrius.
+906	Cal revisar
+907	Llegit amb seguretat
+908	Ingredient {v}
+909	Treu l’ingredient {v}
+910	Afegeix ingredient
+911	{length} passos
+912	Treu el pas {v}
+913	Uneix el pas {v} al pas {i}
+914	Uneix amb el pas anterior
+915	Afegeix un pas
+916	Sincronització
+917	Còpies i restauració
+918	Historial de versions
+919	Rastrejadors de salut
+920	Cerca d’aliments en línia
+921	Enviament des d’un agent d’IA
+922	Aparença
+923	Quant a
+924	Com el sistema
+925	Com el Windows
+926	Clar
+927	Fosc
+928	Dispositiu
+929	Gran
+930	Més gran
+931	Molt gran
+932	Estàndard
+933	Més gruixut
+934	L’emmagatzematge del navegador ja està marcat com a persistent.
+935	El navegador no ha marcat l’emmagatzematge com a persistent. Baixa còpies de seguretat sovint per tenir-ne una de segura.
+936	Encara no s’ha baixat cap còpia des d’aquest navegador.
+937	Última còpia baixada: {when}
+938	Tiffin s’ha instal·lat o obert com a aplicació.
+939	S’ha cancel·lat la instal·lació.
+940	La instal·lació no ha pogut començar en aquest navegador.
+941	Correu desat.
+942	Correu tret. Tiffin te’l tornarà a demanar la pròxima cerca en línia.
+943	No s’ha pogut carregar l’idioma.
+944	Clau de recuperació copiada.
+945	S’ha tancat la sessió de sincronització. Les receptes i el diari es queden en aquest dispositiu.
+946	S’ha suprimit el compte de sincronització i tots els dispositius han tancat sessió. Les dades es queden a cada dispositiu.
+947	Copiat. Enganxa-ho al teu agent d’IA.
+948	Ajustos
+949	Tingues-ho tot igual a tots els dispositius
+950	Les receptes, les fotos, els plans d’àpats, la compra, el rebost, Els meus aliments i el diari d’aliments se sincronitzen amb tots els dispositius que hagin iniciat sessió com a {email}. Es xifren en aquest dispositiu abans d’enviar-se, amb una clau que només tenen els teus dispositius, de manera que el servei de sincronització no els pot llegir.
+951	S’està sincronitzant…
+952	Última sincronització: {when}
+953	encara no
+954	Sincronitza ara
+955	Mostra la clau de recuperació
+956	S’està tancant la sessió…
+957	Tanca la sessió
+958	Desa la clau de recuperació
+959	La teva clau de recuperació
+960	Cada dispositiu nou la demana una vegada, després del codi rebut per correu. Guarda-la en un gestor de contrasenyes o en paper. Si la perds i perds tots els dispositius amb sessió iniciada, la còpia sincronitzada no es pot obrir i ningú no la pot restablir.
+961	Ja l’he desada
+962	Amaga
+963	{email} ja sincronitza des d’un altre dispositiu. Introdueix la seva clau de recuperació per desbloquejar les dades aquí. En aquell dispositiu és a Ajustos › Sincronització › Mostra la clau de recuperació.
+964	Clau de recuperació
+965	XXXX-XXXX-XXXX-XXXX-XXXX-XXXX-XXXX-XXXX
+966	S’està desbloquejant…
+967	Desbloqueja i sincronitza
+968	Has perdut la clau de recuperació i tots els dispositius? La còpia sincronitzada no es pot obrir sense ella, però encara la pots suprimir.
+969	Suprimeix aquest compte…
+970	Inicia sessió amb el teu correu per sincronitzar receptes, fotos, plans d’àpats, la compra i el diari d’aliments entre l’ordinador, el telèfon i la web. Tot es xifra en aquest dispositiu abans d’enviar-se, amb una clau que només tenen els teus dispositius, de manera que el servei de sincronització no ho pot llegir. No hi ha contrasenya: Tiffin t’envia un codi per correu cada cop que inicies sessió.
+971	Correu electrònic
+972	Introdueix el codi de 6 xifres que Tiffin ha enviat a {trim}. Val durant 10 minuts. Si no és a la safata d’entrada, mira el correu brossa.
+973	Codi
+974	S’està iniciant la sessió…
+975	S’està enviant…
+976	Inicia la sessió
+977	Envia’m un codi
+978	Fes servir un altre correu
+979	Suprimeix el compte de sincronització
+980	Suprimeix tot el que aquest compte guarda al servei de sincronització i tanca la sessió a tots els dispositius. El que hi ha a cada dispositiu s’hi queda.
+981	S’està suprimint…
+982	Suprimeix el compte…
+983	O sincronitza les receptes amb una carpeta compartida
+984	Tria una carpeta que comparteixin els teus dispositius (OneDrive, Dropbox, iCloud Drive o una carpeta de xarxa). Tiffin hi guarda un fitxer de sincronització i fusiona els canvis en tots dos sentits: guanya l’edició més recent de cada recepta, i els preferits, les valoracions i les categories van amb la recepta. Les receptes suprimides continuen suprimides. Abans de cada sincronització es fa una instantània.
+985	Es queda en aquest dispositiu
+986	El diari d’aliments, l’exercici, les mesures corporals i el perfil no es posen mai a la carpeta de sincronització, així que no arriben als altres dispositius per aquesta via. Per sincronitzar-los també, inicia sessió a dalt: es xifren abans de sortir d’aquest dispositiu. Les receptes, les fotos, el rebost, el pla d’àpats i els ajustos se sincronitzen amb la carpeta com abans.
+987	Carpeta de sincronització
+988	C:\Users\you\OneDrive\Tiffin
+989	Fes servir OneDrive
+990	Fes servir Dropbox
+991	Desa i sincronitza ara
+992	Atura la sincronització
+993	Sincronitza automàticament (en obrir l’aplicació i cada 5 minuts)
+994	Nom d’aquest dispositiu
+995	mai
+996	Copia-ho tot en un sol fitxer
+997	Les receptes, les fotos, els preferits, les categories, el pla d’àpats, els menús, les llistes de la compra, el rebost, els ajustos, el diari d’aliments, l’exercici, les mesures corporals i el perfil es baixen en un sol fitxer {file} que pots restaurar aquí o a l’aplicació d’escriptori de Tiffin.
+998	Emmagatzematge del navegador
+999	Protegit de la neteja automàtica del navegador en aquest dispositiu.
+1000	L’emmagatzematge no està marcat com a persistent, així que les dades del lloc es poden esborrar si falta espai.
+1001	La biblioteca i el diari es guarden a l’emmagatzematge privat del navegador en aquest dispositiu.
+1002	S’està demanant…
+1003	Demana al navegador que conservi les dades
+1004	Les receptes, les fotos, els preferits, les categories, el pla d’àpats, els menús, les llistes de la compra, el rebost i els ajustos van en un sol fitxer a {folder}. El diari d’aliments, l’exercici, les mesures corporals i el perfil també hi són. A la carpeta de sincronització només es copia la biblioteca de receptes. El diari i les dades corporals no s’hi posen mai.
+1005	Obre la carpeta
+1006	Restaura en aquest dispositiu o en un de nou
+1007	Tria una còpia desada a sota o un fitxer .recipebox del dispositiu. La biblioteca actual es desa primer a l’historial de versions, així que la restauració es pot desfer.
+1008	Tria una còpia a sota o un fitxer de còpia (d’una memòria USB, per exemple). La biblioteca actual es desa primer a l’historial de versions, així que la restauració es pot desfer.
+1009	Suprimeix les dades de salut
+1010	Treu d’aquest navegador el diari d’aliments, l’exercici, les mesures corporals i el perfil, amb les instantànies, i els treu de les còpies guardades al navegador (els fitxers que ja has baixat no es veuen afectats). Les receptes, les fotos, Els meus aliments i els ajustos es queden.
+1011	Treu d’aquest dispositiu el diari d’aliments, l’exercici, les mesures corporals i el perfil, amb les instantànies, i els treu de les còpies de seguretat. Les receptes, les fotos, Els meus aliments i els ajustos es queden.
+1012	Suprimeix totes les dades de salut…
+1013	Torna a una versió anterior
+1014	Es guarden instantànies automàticament: cada 10 minuts de canvis i abans d’importacions, fusions, restauracions i supressions. En tornar enrere, primer es desa la versió actual.
+1015	Es guarden instantànies automàticament: cada 10 minuts de canvis i abans d’importacions, fusions, sincronitzacions, restauracions, actualitzacions i supressions. En tornar enrere, primer es desa la versió actual.
+1016	Tornar enrere només canvia les receptes i els ajustos. No canvia el diari d’aliments.
+1017	Instantània desada
+1018	Fes una instantània ara
+1019	Ara
+1020	la biblioteca tal com està
+1021	{recipes} receptes, {favorites} preferides
+1022	Actual
+1023	Envia receptes a un rastrejador de salut
+1024	Tiffin escriu la informació nutricional per ració de cada recepta (i la llista d’ingredients) en un fitxer que el rastrejador pot importar. A Cronometer, afegeix-la com a aliment propi (Custom Food) o enganxa la llista d’ingredients a l’importador de receptes.
+1025	Servei
+1026	Desa els fitxers a
+1027	Envia automàticament cada cop que desi una recepta
+1028	S’està preparant…
+1029	Envia totes les receptes ara
+1030	Obre {tracker_service}
+1031	Cerca més aliments en línia
+1032	Tiffin cerca primer entre els aliments desats {where}. «Cerca en línia» i la cerca per codi de barres també consulten Open Food Facts, que demana que les aplicacions incloguin un correu de contacte. Tiffin només l’envia a Open Food Facts, i només quan cerques en línia. Si el treus, Tiffin el tornarà a demanar la pròxima cerca en línia.
+1033	Correu de contacte
+1034	Desa el correu
+1035	Treu el correu
+1036	Envia receptes des d’un agent d’IA
+1037	Demana una recepta al teu agent d’IA (Claude, ChatGPT, Gemini, Copilot o un altre) i digues-li «desa-la a Tiffin». L’agent la deixa en una carpeta que aquesta aplicació vigila i en pocs segons apareix per revisar-la ràpidament.
+1038	Configura la safata d’entrada
+1039	Torna a configurar
+1040	Configura la safata
+1041	Explica a l’agent com arribar-hi
+1042	Copia les instruccions per a l’agent
+1043	Agents de programació que treballen amb els teus fitxers
+1044	(Claude Code, Codex, Gemini CLI, GitHub Copilot, Cursor i d’altres): enganxa-les en un xat o al fitxer d’instruccions de l’agent (com CLAUDE.md o AGENTS.md) perquè ho sàpiga sempre. L’agent escriu el fitxer ell mateix.
+1045	Aplicacions de xat d’escriptori
+1046	(Claude, ChatGPT i d’altres): activa l’accés a fitxers (per exemple, un connector Filesystem o un servidor MCP), permet la carpeta d’entrada i enganxa les instruccions en un projecte o xat.
+1047	{who} no pot accedir al teu ordinador: demana la recepta en JSON, copia la resposta i enganxa-la a la pàgina Navegador.
+1048	Xat a la web o al telèfon
+1049	Demana una recepta
+1050	Per exemple: «Busca’m un bon chili per a una nit entre setmana i desa’l a Tiffin.» Deixa Tiffin obert: la recepta s’obre per revisar-la i els duplicats es fusionen.
+1051	Què diuen les instruccions
+1052	Tria l’aspecte de Tiffin
+1053	«Com el sistema» alterna entre clar i fosc segons el dispositiu. L’elecció es guarda {where}.
+1054	«Com el Windows» alterna entre clar i fosc quan ho fa Windows. L’elecció es guarda en aquest ordinador.
+1055	Mida del text
+1056	Gruix del text
+1057	Idioma
+1058	Només menús, botons i missatges: les receptes, els aliments i les notes es queden tal com els vas escriure. Les traduccions són automàtiques i poden tenir errors.
+1059	Com el dispositiu
+1060	Tiffin {version}
+1061	La biblioteca i el diari d’aliments són a l’emmagatzematge privat d’aquest navegador al teu dispositiu. Si inicies sessió per sincronitzar, al servei de Tiffin es guarda una còpia xifrada que només els teus dispositius poden llegir. Les instantànies es guarden automàticament i pots baixar una còpia de seguretat completa quan vulguis.
+1062	Llegeix la política de privadesa
+1063	Instal·la l’aplicació
+1064	Instal·la Tiffin en aquest dispositiu per fer-lo servir sense connexió i amb finestra pròpia.
+1065	S’està instal·lant…
+1066	Instal·la Tiffin
+1067	Aplicació d’escriptori
+1068	Prefereixes una aplicació nativa per al Windows amb sincronització de carpetes, lectura d’etiquetes i una safata on els agents d’IA poden enviar receptes? Passa la biblioteca entre l’escriptori i la web quan vulguis amb un fitxer de còpia {file}.
+1069	Baixa per al Windows
+1070	Es fa una instantània cada cop que una versió nova obre la biblioteca per primera vegada, així que en actualitzar conserves les receptes, els preferits i les col·leccions. Si desinstal·les l’aplicació del telèfon, s’eliminen.
+1071	La biblioteca és fora de la carpeta del programa i es fa una instantània cada cop que una versió nova l’obre per primera vegada, de manera que les actualitzacions i reinstal·lacions no poden esborrar les receptes, els preferits ni les col·leccions.
+1072	Tiffin a la web
+1073	Fes servir Tiffin en qualsevol navegador modern a {site}: mateixes regles sense connexió, dades privades a l’emmagatzematge del navegador i compatible amb les còpies {file}.
+1074	Obre tiffin.fyi
+1075	Política de privadesa
+1076	Actualitzacions
+1077	S’estan cercant actualitzacions…
+1078	Tiffin {version} està al dia.
+1079	Comprovat {checked}.
+1080	No s’han pogut cercar actualitzacions: {reason}.
+1081	Hi ha disponible Tiffin {version}.
+1082	Acaba l’edició per instal·lar.
+1083	S’està copiant la biblioteca i després s’instal·larà Tiffin {version}. Tiffin es reiniciarà en acabar.
+1084	No s’ha pogut instal·lar l’actualització: {reason}.
+1085	Tiffin {version} està instal·lat.
+1086	Torna-ho a provar
+1087	Novetats
+1088	Instal·la i reinicia
+1089	Baixa-la tu
+1090	Cerca actualitzacions
+1091	L’has instal·lat des de Google Play? Play actualitza Tiffin per tu. Si l’has instal·lat des d’un fitxer, obre el fitxer {apk} més recent de la pàgina de versions: l’Android troba la còpia que tens, l’actualitza i conserva les receptes.
+1092	Obtén l’última versió
+1093	Si l’Android diu que la còpia nova entra en conflicte amb la que tens, és que estan signades de manera diferent i no es poden actualitzar l’una a l’altra. Si treus l’antiga, també se suprimeixen les receptes i les còpies fetes al telèfon, perquè la còpia del telèfon es guarda dins de l’aplicació. Fes-ho només quan les receptes apareguin en un altre dispositiu (Ajustos › Sincronització).
+1094	Fonts de dades
+1095	Les dades d’aliments, nutrients i activitats de Tiffin provenen d’aquestes fonts, acreditades tal com cadascuna demana.
+1096	Endreça
+1097	Troba receptes desades més d’una vegada (la mateixa adreça web o el mateix nom i ingredients) i fusiona cadascuna amb la còpia més antiga. No es perd res: els detalls que falten s’omplen amb la còpia, i primer es guarda una instantània a l’historial de versions.
+1098	S’estan fusionant…
+1099	Troba i fusiona duplicats
+1100	Autoproves
+1101	Les comprovacions que es fan abans de cada versió: temporitzadors, mode pas a pas, enllaços de vídeo, totes les regles d’importació per lloc, el lector d’ingredients i la seguretat de les dades. Fan servir receptes d’exemple, així que la biblioteca no es toca.
+1102	Han fallat {bad} de {total} comprovacions
+1103	S’han superat les {total} comprovacions
+1104	S’està executant…
+1105	Executa les autoproves
+1106	Resultats de les autoproves
+1107	Correcte
+1108	Error
+1109	{recipes} receptes
+1110	, {favorites} preferides
+1111	amb el diari
+1112	Torna enrere
+1113	Restaura
+1114	la versió de {when}
+1115	la còpia de {when}
+1116	Encara no hi ha instantànies.
+1117	Encara no s’han trobat còpies.
+1118	Vols tornar enrere la biblioteca?
+1119	Vols restaurar la biblioteca?
+1120	Restaura {label}. Què vols recuperar?
+1121	Què es restaura
+1122	Només receptes i biblioteca
+1123	Receptes, fotos, pla d’àpats, rebost i ajustos. El diari d’aliments, l’exercici i les dades corporals {where} no es toquen.
+1124	Tot, inclòs el diari d’aliments
+1125	També substitueix el diari, l’exercici, les mesures corporals i el perfil pels d’aquesta còpia. El diari actual es desa abans perquè puguis tornar-hi.
+1126	La biblioteca actual es desa primer a l’historial de versions perquè puguis tornar-hi.
+1127	Vols substituir la biblioteca per {label}?
+1128	Aquesta còpia es va fer abans que existís el diari d’aliments, així que el diari es queda com està.
+1129	Conserva la biblioteca actual
+1130	Restaura-ho tot
+1131	Restaura les receptes
+1132	Vols suprimir totes les dades de salut?
+1133	El diari d’aliments, l’exercici, les mesures corporals i el perfil se suprimeixen d’aquest navegador, amb les instantànies, i es treuen de les còpies guardades al navegador (els fitxers que ja has baixat no es veuen afectats).
+1134	El diari d’aliments, l’exercici, les mesures corporals i el perfil se suprimeixen d’aquest dispositiu, amb les instantànies, i es treuen de totes les còpies de {folder}.
+1135	Tens la sessió de sincronització iniciada, així que també se suprimeixen del compte de sincronització i dels altres dispositius la pròxima vegada que se sincronitzin.
+1136	Això no es pot desfer. Les receptes, les fotos, Els meus aliments i els ajustos es queden, a la biblioteca i a les còpies.
+1137	Suprimeix les dades de salut
+1138	Vols suprimir el compte de sincronització?
+1139	Se suprimeix tot el que {email} guarda al servei de sincronització i tots els dispositius tanquen la sessió.
+1140	Les receptes, les fotos i el diari es queden a cada dispositiu. Si tornes a iniciar sessió, es crea un compte de sincronització nou amb una clau de recuperació nova.
+1141	Suprimeix el compte
+1142	{name} s’ha mogut a la posició {v} de {length}.
+1143	Tiffin s’obre aquí
+1144	Fes-la pàgina d’inici
+1145	Mou amunt
+1146	Mou avall
+1147	Restableix l’ordre
+1148	Subcategoria nova a {top}…
+1149	Categoria nova…
+1150	Suprimeix…
+1151	Principal
+1152	{waiting} per revisar
+1153	Més accions per a {name}
+1154	Biblioteca
+1155	Ancorats
+1156	Categoria nova
+1157	Cerca una categoria
+1158	Ordena les receptes per categories, com ara Sopars o Rebosteria.
+1159	Categoria nova
+1160	Cap categoria conté «{trim}».
+1161	Amaga les subcategories de {name}
+1162	Mostra les subcategories de {name}
+1163	Canvia al mode {nextLook}
+1164	Canvia el nom de la categoria
+1165	Subcategoria nova a {parent}
+1166	Pastissos
+1167	Postres
+1168	Nom de la categoria
+1169	Vols suprimir «{name}»?
+1170	També se suprimeix la seva {n} subcategoria.|També se suprimeixen les seves {n} subcategories.
+1171	La recepta que conté ({n}) es queda a la biblioteca, però sense aquesta categoria.|Les {n} receptes que conté es queden a la biblioteca, però sense aquesta categoria.
+1172	No té cap recepta.
+1173	Suprimeix la categoria
+1174	{date}, {kcal}, {macros}, objectiu {target}
+1175	Segons els macros
+1176	Objectiu
+1177	Barres de calories. Les fletxes esquerra i dreta van d’un dia registrat a l’altre.
+1178	Objectiu {target_text}
+1179	{n} estrella|{n} estrelles
+1180	{rating} de 5 estrelles
+1181	Suggeriments
+1182	No s’ha pogut connectar amb el servei de sincronització. Comprova la connexió a Internet i torna-ho a provar.
+1183	Objectius desats. S’apliquen des d’avui.
+1184	No s’han pogut desar els objectius: {reason}. No ha canviat res; torna-ho a provar.
+1185	No s’ha pogut actualitzar l’objectiu: {reason}. No ha canviat res; torna-ho a provar.
+1186	Dilluns
+1187	Dimarts
+1188	Dimecres
+1189	Dijous
+1190	Divendres
+1191	Dissabte
+1192	Diumenge
+1193	Home
+1194	Dona
+1195	Perdre
+1196	Mantenir
+1197	Guanyar
+1198	No s’han pogut obrir els objectius: {loadError}. Prem «Torna-ho a provar» o reinicia Tiffin si continua passant.
+1199	Explica a Tiffin com ets per calcular un objectiu diari de calories. Omple «Sobre tu» a sota o tria «El meu número».
+1200	Sobre tu
+1201	Sexe
+1202	Data de naixement
+1203	Alçada
+1204	Alçada en centímetres
+1205	cm
+1206	Alçada, peus
+1207	ft
+1208	Alçada, polzades
+1209	in
+1210	Unitat d’alçada
+1211	ft/in
+1212	Desat com a pesatge d’avui. L’objectiu seguirà la tendència del pes quan hi hagi prou pesatges.
+1213	Nivell d’activitat
+1214	És un dia normal sense entrenaments. Registra els entrenaments al Diari; s’afegeixen a part.
+1215	Meta
+1216	Ritme per setmana
+1217	Personalitzat
+1218	Ritme setmanal personalitzat
+1219	Unitat de ritme
+1220	Pes desitjat (opcional)
+1221	Unitat del pes desitjat
+1222	Es fa servir per a la previsió de la pàgina Cos. Deixa-ho buit si no en tens.
+1223	Objectiu de calories
+1224	Objectiu de calories
+1225	El meu número
+1226	Calculat
+1227	El teu número de calories al dia
+1228	kcal al dia
+1229	com a referència
+1230	Has demanat {original}. Tiffin fa servir {adjusted}.
+1231	Omple «Sobre tu» per veure el teu objectiu.
+1232	Torna a sumar l’exercici
+1233	Les calories de l’exercici són estimacions i solen ser altes. Abaixa-ho si acostumes a menjar-te-les.
+1234	Objectius anteriors
+1235	Macros
+1236	Pla setmanal
+1237	Fes una plantilla per als dies que necessiten un objectiu diferent, com els d’entrenament i els de descans, i tria’n una per a cada dia de la setmana. La plantilla suma o resta calories de l’objectiu base.
+1238	Edita {name}
+1239	Encara no hi ha plans setmanals.
+1240	Plantilla nova
+1241	Plantilla per a {day}
+1242	Pla per defecte
+1243	Tens canvis sense desar.
+1244	Desa els objectius
+1245	Edita la plantilla
+1246	Calories respecte a l’objectiu base
+1247	Suprimeix la plantilla
+1248	Desa la plantilla
+1249	Vols suprimir {was}?
+1250	Els dies que la fan servir tornaran al pla per defecte. Els dies anteriors la conserven.
+1251	Conserva la plantilla
+1252	Llest ({n}) · Tiffin
+1253	Llest · {label} · Tiffin
+1254	Llest · Tiffin
+1255	{left} · Tiffin
+1256	Temporitzadors
+1257	Descarta el temporitzador {label}
+1258	Pausa el temporitzador {label}
+1259	Reprèn el temporitzador {label}
+1260	Treu el temporitzador {label}
+1261	Tiffin {version} és a punt.
+1262	Novetats de Tiffin {version}
+1263	No s’han publicat notes d’aquesta versió.
+1264	encara hi ha una edició oberta, així que no ha canviat res
+1265	no s’ha pogut obrir el navegador; ves tu mateix a github.com/iamaharsh/Tiffin/releases/latest
+1266	Esmorzar
+1267	Dinar
+1268	Sopar
+1269	Refrigeri
+1270	Fruita i verdura
+1271	Carn
+1272	Peix i marisc
+1273	Làctics
+1274	Pa i cereals
+1275	Fleca
+1276	Rebosteria
+1277	Espècies i adobs
+1278	Olis i amaniments
+1279	Salses i condiments
+1280	Conserves
+1281	Pasta, arròs i llegums
+1282	Congelats
+1283	Begudes
+1284	Cervesa, vi i licors
+1285	Xarcuteria
+1286	Cuina internacional
+1287	Llar i jardí
+1288	kcal per hora
+1289	La pàgina pesa més de 10 MB, així que no s’ha importat.
+1290	La imatge pesa més de 15 MB, així que no s’ha baixat.
+1291	Aquest codi no és a Open Food Facts. Prova amb una foto de l’etiqueta.
+1292	El lloc ha trigat massa a respondre, així que Tiffin ha parat.
+1293	No s’ha pogut connectar amb el servidor auxiliar de Tiffin.
+1294	Per importar receptes en línia cal un servidor auxiliar de Tiffin. Enganxa el text de la recepta.
+1295	No s’ha pogut llegir {url}: {msg}
+1296	No s’ha pogut connectar amb Open Food Facts: HTTP {status}
+1297	No s’ha pogut connectar amb Open Food Facts: resposta massa gran.
+1298	No s’ha pogut connectar amb Open Food Facts: temps d’espera esgotat.
+1299	No s’ha pogut connectar amb Open Food Facts.
+1300	Per llegir la pàgina d’un producte cal un servidor auxiliar de Tiffin. Prova el número del codi de barres o introdueix els valors de l’etiqueta.
+1301	Tiffin a la web necessita aïllament d’origen creuat (COOP/COEP) perquè l’emmagatzematge del navegador desi de manera atòmica.
+1302	El procés d’emmagatzematge del navegador s’ha aturat inesperadament.
+1303	2S
+1304	1M
+1305	3M
+1306	6M
+1307	1A
+1308	Productes de nadó
+1309	Salut i bellesa
+1310	Mascotes
+1311	Neteja
+1312	Excés de
+1313	Gairebé sempre assegut
+1314	Despatx, estudi o casa gran part del dia
+1315	Moviment lleuger
+1316	Dret part del dia
+1317	Dret
+1318	Dret gran part del dia
+1319	Feina física
+1320	Feina física dura gran part del dia
+1321	Equilibrat
+1322	Ric en proteïna
+1323	Baix en hidrats
+1324	Keto
+1325	Hidrats nets
+1326	No indicat
+1327	Energia en repòs
+1328	Exercici registrat
+1329	Mitjana per dia
+1330	Greix corporal
+1331	Cintura
+1332	Malucs
+1333	Pit
+1334	Coll
+1335	Braços
+1336	Cuixes

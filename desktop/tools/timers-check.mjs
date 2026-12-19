@@ -19,7 +19,8 @@ const check = (name, actual, expected) => {
 try {
   mkdirSync(dir, { recursive: true });
   writeFileSync(dir + 'api-stub.mjs', 'export const isWeb = true;\n');
-  const jsOnly = ts.transpileModule(src.replace(/from '\.\/api'/g, "from './api-stub.mjs'"), {
+  writeFileSync(dir + 'i18n-stub.mjs', "export const tx = (t, p = {}) => t.replace(/\\{(\\w+)\\}/g, (_, k) => p[k] ?? '');\n");
+  const jsOnly = ts.transpileModule(src.replace(/from '\.\/api'/g, "from './api-stub.mjs'").replace(/from '\.\/i18n\.svelte'/g, "from './i18n-stub.mjs'"), {
     compilerOptions: { target: ts.ScriptTarget.ESNext, module: ts.ModuleKind.ESNext },
   }).outputText;
   const { js } = compileModule(jsOnly, { generate: 'server', filename: 'timers.svelte.js' });

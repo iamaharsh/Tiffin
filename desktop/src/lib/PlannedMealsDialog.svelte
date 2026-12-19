@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { tx, txn } from './i18n.svelte';
   import Dialog from './Dialog.svelte';
   import Icon from './Icon.svelte';
   import * as api from './api';
@@ -40,47 +41,47 @@
       onlogged(r.view, r.count);
       onclose();
     } catch (e) {
-      failure = `Couldn't save that change: ${api.reason(e)}. Your diary is unchanged, so try again.`;
+      failure = tx('Couldn\'t save that change: {reason}. Your diary is unchanged, so try again.', { reason: api.reason(e) });
     } finally {
       busy = false;
     }
   }
 </script>
 
-<Dialog wide title="Log Today's Planned Meals" {onclose}>
+<Dialog wide title={tx('Log Today\'s Planned Meals')} {onclose}>
   {#if rows && rows.length}
-    <p class="note">Each meal goes into the slot you planned it for.</p>
+    <p class="note">{tx('Each meal goes into the slot you planned it for.')}</p>
     <div class="list">
-      <div class="row cols"><span></span><span></span><span></span><span class="note">Servings</span></div>
+      <div class="row cols"><span></span><span></span><span></span><span class="note">{tx('Servings')}</span></div>
       {#each rows as r (r.m.meal_id)}
         <div class="row">
-          <input type="checkbox" bind:checked={r.on} disabled={!r.m.loggable} aria-label="Log {r.m.name}" />
+          <input type="checkbox" bind:checked={r.on} disabled={!r.m.loggable} aria-label={tx('Log {name}', { name: r.m.name })} />
           <span class="what">
             <span class="name" title={r.m.name}>{r.m.name}</span>
             {#if r.m.note}
               <span class="note dim">{r.m.note}</span>
             {:else if r.m.kcal != null}
-              <span class="note"><span class="num">{r.m.kcal}</span> kcal per serving</span>
+              <span class="note"><span class="num">{r.m.kcal}</span> {tx('kcal per serving')}</span>
             {/if}
           </span>
-          <span class="tag caps">{r.m.slot_label}</span>
-          <input class="serv num" type="number" min="0" step="any" inputmode="decimal" bind:value={r.servings} disabled={!r.m.loggable} aria-label="Servings of {r.m.name}" />
+          <span class="tag caps">{tx(r.m.slot_label)}</span>
+          <input class="serv num" type="number" min="0" step="any" inputmode="decimal" bind:value={r.servings} disabled={!r.m.loggable} aria-label={tx('Servings of {name}', { name: r.m.name })} />
         </div>
       {/each}
     </div>
   {:else if rows}
-    <p class="note">Nothing is planned for today.</p>
+    <p class="note">{tx('Nothing is planned for today.')}</p>
   {/if}
   {#if failure}
     <p class="notice" role="alert"><Icon name="warn" size={16} />{failure}</p>
   {/if}
   {#snippet actions()}
     {#if rows && !rows.length}
-      <button type="button" class="btn" onclick={onclose}>Back to Diary</button>
+      <button type="button" class="btn" onclick={onclose}>{tx('Back to Diary')}</button>
     {:else}
-      <button type="button" class="btn" onclick={onclose}>Close Without Logging</button>
+      <button type="button" class="btn" onclick={onclose}>{tx('Close Without Logging')}</button>
       <button type="button" class="btn primary" aria-disabled={count === 0 ? 'true' : undefined} onclick={log}>
-        {count === 0 ? 'Log Meals' : count === 1 ? 'Log 1 Meal' : `Log ${count} Meals`}
+        {count === 0 ? tx('Log Meals') : txn('Log {n} Meal', 'Log {n} Meals', count)}
       </button>
     {/if}
   {/snippet}

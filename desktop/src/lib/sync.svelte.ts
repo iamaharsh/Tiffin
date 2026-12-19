@@ -2,6 +2,7 @@
 // bytes between the sync service and Rust, which holds the key, decrypts, merges and decides what to send
 // (desktop/commands/src/sync.rs over recipe_box::sync). The loop is the one the Rust tests run against a fake server.
 import * as api from './api';
+import { tx } from './i18n.svelte';
 
 const SERVICE = String(import.meta.env.VITE_SYNC_URL || 'https://sync.tiffin.fyi').replace(/\/+$/, '');
 
@@ -121,7 +122,7 @@ async function call(path: string, init: RequestInit, token?: string, allow: numb
   try {
     r = await fetch(SERVICE + path, { ...init, headers, signal: AbortSignal.timeout(120_000) });
   } catch {
-    throw 'Couldn’t reach the sync service. Check the internet connection and try again.';
+    throw tx('Couldn’t reach the sync service. Check the internet connection and try again.');
   }
   if (r.ok || allow.includes(r.status)) return r;
   const msg = await r.json().then((b: { error?: string }) => b.error ?? '', () => '');

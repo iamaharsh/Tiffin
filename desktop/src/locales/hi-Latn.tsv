@@ -1,0 +1,1336 @@
+1	Recipes
+2	Sabse Naye
+3	Sabse Behtar Rating
+4	Favorites
+5	Bina Category
+6	Trash
+7	Naam
+8	Rating
+9	Naye
+10	Purane
+11	“{name}” ko Trash mein bhej diya gaya
+12	Undo
+13	Wapas rakhein
+14	{n} recipe hamesha ke liye delete ki gayi|{n} recipes hamesha ke liye delete ki gayin
+15	Recipe copy ho gayi
+16	Recipe copy nahi ho saki: {String}
+17	Wapas rakhein
+18	“{name}” wapas rakh di gayi
+19	Hamesha ke liye delete karein…
+20	Kholein
+21	Edit karein
+22	Recipe copy karein
+23	Duplicate banayein
+24	“{name}” ki copy bana di gayi
+25	Kirana list mein jodein…
+26	Meal Plan mein jodein…
+27	Favorites se hatayein
+28	Favorites mein jodein
+29	Unpin karein
+30	Sidebar mein pin karein
+31	Trash mein bhejein
+32	{msg}. {v} aur dekhne baaki hain.
+33	“{name}” inbox mein aa gayi
+34	Ek recipe
+35	Review karein
+36	Sync nahi ho saka: {e}
+37	Pehle jo recipe aap edit kar rahe hain use save ya cancel karein.
+38	Recipe jod di gayi
+39	Badlav save ho gaye
+40	Tiffin se bahar jaane ke liye dobara Back dabayein
+41	Tiffin {v} par khulega.
+42	Category delete ho gayi. Uski recipes aapki library mein abhi bhi hain.
+43	Chhod diya gaya
+44	{n} recipe|{n} recipes
+45	Layout
+46	Grid
+47	List
+48	Sort karein
+49	{name} ke hisaab se sort kiya gaya
+50	Trash mein maujood saari {length} recipes
+51	Trash khaali karein
+52	Nayi recipe (Ctrl+N)
+53	Nayi recipe
+54	Khojein
+55	Recipes khojein
+56	Search saaf karein
+57	“{search}” se kuch match nahi hua
+58	Trash khaali hai
+59	Yahan abhi koi recipe nahi hai
+60	Search naam, ingredients, vidhi, notes aur sources mein dekhta hai.
+61	Jo recipes aap is shelf mein rakhenge, woh yahan dikhengi.
+62	Menu band karein
+63	Hamesha ke liye delete karein?
+64	{what} ko hamesha ke liye delete karein?
+65	Agar aapka mann badal jaye, to Settings mein Version History se ab bhi roll back kiya ja sakta hai.
+66	Yeh sabhi sync kiye gaye devices se hata di jayengi. Agar aapka mann badal jaye, to Settings mein Version History se ab bhi roll back kiya ja sakta hai.
+67	Cancel
+68	Hamesha ke liye delete karein
+69	Aapki library file Tiffin ke bahar badal di gayi
+70	Kisi aur program ne library file ko badal diya ya kharab kar diya, isliye woh padhi nahi ja saki. Use {folderOf} mein {nameOf} naam se rakh liya gaya, aur aapne jo library khol rakhi thi use uski jagah save kar diya gaya. Yahan dikhayi gayi koi cheez khoyi nahi hai.
+71	OK
+72	Backup copy se recover kiya gaya
+73	Main library file kharab ho gayi thi. Use {folderOf} mein {nameOf} naam se rakh liya gaya, aur aapki library uski backup copy se khuli hai. Haal ke kuch badlav gayab ho sakte hain.
+74	Library file nahi mili, isliye Tiffin ne uski backup copy restore kar di. Haal ke kuch badlav gayab ho sakte hain.
+75	Aapki library file padhi nahi ja saki
+76	Aapki kharab library file ko {folderOf} mein {nameOf} naam se rakh liya gaya. Jab tak aap aage badhne ka tareeka nahi chunte, kuch bhi save nahi hota.
+77	Tiffin abhi {file} ki safety copy nahi bana saka, isliye file jaisi thi waisi hi rakhi gayi hai. Neeche har vikalp pehle copy dobara banane ki koshish karta hai. Jab tak aap aage badhne ka tareeka nahi chunte, kuch bhi save nahi hota.
+78	Sabse nayi saved version restore karein ({when})
+79	Sabse naya backup restore karein ({when})
+80	Backup file chunein…
+81	Khaali library se shuru karein
+82	Aapki library restore ho rahi hai…
+83	Band karein
+84	Calories net hoti hain: activity jitna resting se zyada jalati hai utna hi, taaki aapki roz ki jalan do baar na gini jaye.
+85	{name} jod diya gaya
+86	Yeh badlav save nahi ho saka: {reason}. Aapki diary jaisi thi waisi hi hai, dobara koshish karein.
+87	{text} edit karein
+88	Activity list mein search nahi ho saka: {searchFailure}. Retry Search dabayein, ya agar yeh baar-baar ho raha ho to Tiffin ko restart karein.
+89	Search dobara karein
+90	Koi activity match nahi hui. Chhota shabd try karein, ya New Activity… se apni activity jodein.
+91	Haal ki
+92	Meri Activities
+93	Aam Activities
+94	Abhi koi activity list mein nahi hai. Search karne ke liye type karein, ya New Activity… se apni activity jodein.
+95	Exercise jodein
+96	Activities khojein
+97	Activity ki jaankari
+98	Results par wapas jayein
+99	Aapki apni activity
+100	2024 Adult Compendium se
+101	Duration
+102	minute
+103	kcal
+104	Jali hui calories (optional)
+105	Estimate use karne ke liye khaali chhod dein.
+106	Calories dekhne ke liye koi activity chunein.
+107	Nayi Activity…
+108	{name} ko {label} mein jod diya gaya
+109	{label} mein khaana jodein
+110	Quick Add…
+111	{label} mein jodein
+112	{name} save ho gaya. Ise {label} mein jodne ke liye neeche se chunein.
+113	Home
+114	Reports
+115	Diary
+116	Lakshya
+117	Sharir
+118	Recipes
+119	Kirana
+120	Pantry
+121	Khaana
+122	Meal Plan
+123	Browser
+124	Aaj
+125	Kal
+126	Agla Ravivar
+127	Agla Somvar
+128	“{menu}” se {n} meal add hua, {day} se shuru|“{menu}” se {n} meals add hue, {day} se shuru
+129	Menu ko Meal Plan mein jodein
+130	Menu
+131	Din 1 hai
+132	Shuru
+133	{days} mein {meals}:
+134	{n} meal|{n} meals
+135	{n} din|{n} din
+136	Meal Plan mein jodein
+137	Browser storage persistent nahi hai — safe copy rakhne ke liye backup download karein.
+138	Aapka data sirf is browser mein hai — suraksha ke liye backup download karein.
+139	Aapke pichhle backup ko do hafte se zyada ho gaye — nayi copy download karein.
+140	Backup ho raha hai…
+141	Abhi backup lein
+142	Backup Settings
+143	Baad mein
+144	Camera shuru ho raha hai…
+145	Camera ki permission nahi di gayi. Apne browser mein camera permission allow karein, ya tasveer chunne ke liye Photos use karein.
+146	Is device par koi camera nahi mila. Tasveer chunne ke liye Photos use karein.
+147	Aapka camera kisi aur app mein use ho raha hai. Use band karein ya tasveer chunne ke liye Photos use karein.
+148	Camera khul nahi saka. Tasveer chunne ke liye Photos use karein.
+149	Camera disconnect ho gaya. Tasveer chunne ke liye Photos use karein.
+150	Yeh browser live camera scanning support nahi karta. Tasveer chunne ke liye Photos use karein.
+151	Kirane ke saman ka barcode frame ke andar sthir pakadkar rakhein…
+152	Barcode scan karein
+153	Camera frames isi device par rehte hain aur local roop se padhe jaate hain — kuch bhi kahin nahi bheja jaata.
+154	Sab
+155	2 hafte
+156	1 mahina
+157	3 mahine
+158	6 mahine
+159	1 saal
+160	Poora samay
+161	Undo nahi ho saka: {reason}. Aapke badlav jaise the waise hi hain.
+162	{dateOf} ke liye {toLowerCase} {text} log kiya gaya
+163	{dateOf} ke liye measurements update kiye gaye
+164	Measures manage karein…
+165	Measurement log karein…
+166	Chart dikhayein
+167	Table ke roop mein dikhayein
+168	Is din ko edit karein…
+169	{name} archive kiya gaya
+170	Measurement log karein
+171	Sharir se jude aur action
+172	Aapka body log khul nahi saka: {loadError}. Try Again dabayein, ya agar yeh baar-baar ho raha ho to Tiffin ko restart karein.
+173	Dobara koshish karein
+174	Abhi tak kuch log nahi hua.
+175	Apna trend dekhne ke liye apna weight log karein, ya kamar ya body-fat ka measurement jodein.
+176	Weight trend
+177	Trend
+178	Weight chart
+179	Chart ki range
+180	Measurements
+181	Tareekh
+182	{date_text} ke measurements edit karein
+183	log nahi hua
+184	Mukhya tabs
+185	Aur
+186	Tareekh chunein
+187	Pichhla mahina
+188	Mahina
+189	Saal
+190	Agla mahina
+191	Saaf karein
+192	{shown} hatayein
+193	Categories khojein
+194	Category list chhupayein
+195	Saari categories dikhayein
+196	Categories
+197	“{trim}” naam ka kuch nahi hai.
+198	{text} · step {v}
+199	{name} bana rahe hain
+200	Ho gaya
+201	Video
+202	Ingredients (I)
+203	Ingredients
+204	Is recipe mein abhi koi step nahi hai. Uske edit page par vidhi jodein.
+205	Steps
+206	Step {v}
+207	kul {n}
+208	Timer shuru ho gaya
+209	{text} ka timer shuru karein
+210	Pichhla
+211	← → se aage-peeche jayein · I se ingredients dekhein · Esc se khatam karein
+212	Khatam karein
+213	Agla
+214	{servings} logon ke liye
+215	Taiyari {time}
+216	Pakana {time}
+217	Vidhi
+218	Notes
+219	Source:
+220	Sab kuch kharid liya gaya hai.
+221	Exercise
+222	Kuch log nahi hua.
+223	Kul: {calories} · Protein {protein} · Carbs {carbs} · Fat {fat}
+224	Yahan abhi kuch nahi hai.
+225	Din {n}
+226	Is menu mein abhi koi recipe nahi hai.
+227	Kuch plan nahi kiya gaya.
+228	{example} jaisi tareekh type karein ({pattern}).
+229	{showDate} se {showDate2} ke beech ki tareekh chunein.
+230	Calendar se chunein
+231	Band karein
+232	{dateOf} ko wapas rakha gaya
+233	Undo nahi ho saka: {reason}. Aapki diary jaisi thi waisi hi hai.
+234	{name} delete kiya gaya
+235	{n} entry|{n} entries
+236	Kal se {entries} copy kiye gaye
+237	Pichhle din se {entries} copy kiye gaye
+238	{label} se aaj ke liye {entries} copy kiye gaye
+239	{dateText} copy kiya gaya
+240	Din copy nahi ho saka: {String}
+241	Kal ko copy karein
+242	Pichhle din ko copy karein
+243	Aaj ke planned meals log karein…
+244	Is din ko copy karein
+245	Pichhla din
+246	Agla din
+247	Aaj dikhayein
+248	Weight log karein…
+249	{label} mein khaana jodein…
+250	{label} ko aaj mein copy karein
+251	Edit karein…
+252	Delete karein
+253	Carbs minus fiber. Jo khaana fiber report nahi karta, use yahan 0 fiber maana jaata hai.
+254	Calories
+255	Protein
+256	Carbs
+257	Fat
+258	Fiber
+259	Net Carbs
+260	Har din kitna bacha hai yeh dekhne ke liye roz ka calorie target set karein.
+261	Aapke targets abhi padhe nahi ja sakte, isliye roz ka budget nahi dikhaya ja raha.
+262	Din
+263	Pichhla din
+264	Pichhla din (Alt+Left)
+265	Agla din
+266	Agla din (Alt+Right)
+267	. Tareekh chunein
+268	Weight log karein
+269	Diary ke aur action
+270	Din ka kul
+271	Yahan kam se kam ek khaana {nutrient} report nahi karta.
+272	kuch khaano ke liye report nahi hua
+273	Apne Targets set karein
+274	Is din ke liye koi target set nahi tha.
+275	Yeh din khul nahi saka: {loadError}. Try Again dabayein, ya agar yeh baar-baar ho raha ho to Tiffin ko restart karein.
+276	Is din ke liye abhi tak kuch log nahi hua.
+277	Aaj ke planned meals log karein
+278	Khaana jodein
+279	{label} mein
+280	report nahi hua
+281	{label} mein abhi kuch nahi hai.
+282	koi weight record nahi hai
+283	net
+284	Abhi tak koi exercise log nahi hui.
+285	Aapke phone se:
+286	is din ke liye koi steps ya activity record nahi hui.
+287	{steps} · {kcal}. Sirf jaankari ke liye dikhaya gaya; yeh aapke budget mein nahi joda gaya.
+288	steps pata nahi
+289	{n} steps
+290	active calories pata nahi
+291	{n} active kcal
+292	Health Connect se steps aur active calories dikhayein
+293	{n} planned meal log hua|{n} planned meals log hue
+294	Aaj ke liye {text} log kiya gaya
+295	{date} ke liye {text} log kiya gaya
+296	Snacks
+297	{name} ko {word} mein le jaya gaya
+298	{name} update kiya gaya
+299	Values waisi hi rakhi jaati hain jaisi log karte samay thi, chahe khaana baad mein badal gaya ho.
+300	Meal
+301	Entry delete karein
+302	Edits chhod dein
+303	Badlav save karein
+304	Jali hui calories
+305	Save karte samay estimate hogi
+306	Estimate use karein
+307	Duration badalne se estimate badal jaata hai. Aapka apna number tab tak rehta hai jab tak aap Use estimate nahi dabate.
+308	Yeh badlav save nahi ho saka: {why}. Aapka body log jaisa tha waisa hi hai, dobara koshish karein.
+309	{dateText} ke measurements
+310	Koi value hatane ke liye box khaali karein aur save karein.
+311	Phir bhi save karein
+312	Sugar
+313	Sodium
+314	Online data contributors ne daala hai. Ise pack se milakar dekhein.
+315	Matra
+316	Unit
+317	Grams use karein
+318	Nutrition
+319	Matra load ho rahi hai…
+320	Protein (g)
+321	Carbs (g)
+322	Fat (g)
+323	Fiber (g)
+324	Sugar (g)
+325	Sodium (mg)
+326	Dhoondha ja raha hai…
+327	{source} se bhara gaya. Numbers ko label se milakar dekhein, phir Save Food dabayein.
+328	Nahi mila: {names} (khaali chhoda gaya).
+329	Serving ka weight grams mein likhein.
+330	Aur dhyaan se padha ja raha hai…
+331	Khaana edit karein
+332	Khaana jodein
+333	Product link ya barcode se bharein
+334	https://… ya 0123456789012
+335	Dhoondhein
+336	Label ki photo padhein…
+337	Barcode {barcode}. Save hone ke baad, ise scan karne par yeh khaana mil jayega.
+338	Barcode hatayein
+339	zaroori
+340	Vanilla protein powder
+341	Recipes mein use hone wale doosre naam (comma se alag karein)
+342	protein powder, whey
+343	Serving ka naam
+344	1 scoop
+345	Serving ka weight (g)
+346	Volume (ml)
+347	Piece ka naam
+348	slice
+349	Piece ka weight (g)
+350	Optional. Isse aap is khaane ko pieces mein naap sakte hain, jaise 1 slice = 28 g.
+351	Har serving ke liye, jaisa label par chhapa hai. Agar label par nahi hai to box khaali chhod dein; khaali ka matlab pata nahi hai, zero nahi.
+352	Yeh 100 g mein {v} kcal · P {v2} · C {v3} · F {v4} baithta hai
+353	Per-100 g values dekhne ke liye serving ka weight daalein.
+354	Protein, carbs aur fat ka jod serving ke weight se zyada hai. Numbers jaanch lein.
+355	Ek serving ke liye yeh bahut zyada calories hain. Label jaanch lein.
+356	Khaana delete karein
+357	Badlav chhod dein
+358	Khaana save karein
+359	Badlav chhod dein?
+360	Is khaane mein jo aapne likha hai woh save nahi hua hai.
+361	Edit karte rahein
+362	“{name}” delete karein? Jo recipes ise use karti hain unka estimate food database se dobara hoga. Ise undo nahi kiya ja sakta.
+363	Khaana rakhein
+364	Barcode {read} padha gaya. Ise jodne ke liye neeche se chunein.
+365	Barcode {read} padha gaya.
+366	Barcode padha ja raha hai…
+367	Us photo mein koi barcode nahi mila. Bars ke neeche chhapa number type karein, ya khaane ko uske label ki photo se jodein.
+368	Us photo mein koi barcode nahi mila. Bars ke neeche chhapa number type karein, ya khaana haath se jodein.
+369	Yeh tasveer nahi hai. Barcode ki photo (JPEG, PNG, WebP, GIF ya BMP) yahan daalein.
+370	Open Food Facts se {n} online result joda gaya.|Open Food Facts se {n} online results jode gaye.
+371	Open Food Facts ke paas “{text}” ke liye kuch nahi hai. Aapke apne results ab bhi list mein hain.
+372	Online results uplabdh nahi: yeh browser Open Food Facts tak nahi pahunch sakta. Is browser mein search ab bhi chalta hai.
+373	Online results uplabdh nahi: yeh device Open Food Facts tak nahi pahunch sakta. Is device par search ab bhi chalta hai.
+374	Open Food Facts ne jawab nahi diya. Thodi der mein dobara koshish karein. Is browser mein search ab bhi chalta hai.
+375	Open Food Facts ne jawab nahi diya. Thodi der mein dobara koshish karein. Is device par search ab bhi chalta hai.
+376	Open Food Facts ne humse dheere chalne ko kaha hai. Online search {retry_in} s mein taiyar hoga.
+377	Barcode {trim} sahi nahi baithta, isliye kuch nahi bheja gaya. Digits ko pack se milakar dekhein.
+378	Open Food Facts mein barcode {trim} nahi hai. Khaane ko uske label ki photo se jodein.
+379	Open Food Facts mein barcode {trim} nahi hai. Khaana haath se jodein.
+380	Khaane ki list mein search nahi ho saka: {failure}. Retry Search dabayein, ya agar yeh baar-baar ho raha ho to Tiffin ko restart karein.
+381	Planned
+382	Aksar
+383	Jo khaane aap log karte hain woh yahan dikhte hain, taaki agla bas ek click door ho.
+384	Mere Khaane
+385	Barcode {trimmed} sahi nahi baithta
+386	Digits ko pack se milakar dekhein, ya khaane ko uske label ki photo se jodein.
+387	Digits ko pack se milakar dekhein, ya khaana haath se jodein.
+388	Label se khaana jodein
+389	Barcode {trimmed} wala koi saved product nahi hai
+390	Open Food Facts par dhoondhne ke liye Search Online dabayein, ya khaane ko uske label ki photo se jodein.
+391	Open Food Facts par dhoondhne ke liye Search Online dabayein, ya khaana haath se jodein.
+392	“{trimmed}” se koi khaana match nahi hua
+393	Spelling jaanch lein, chhota shabd try karein, ya packaged khaane ke liye Search Online dabayein. Phir bhi kuch nahi? Uska barcode scan karein, ya use khud label se ya haath se jodein.
+394	Spelling jaanch lein, chhota shabd try karein, ya packaged khaane ke liye Search Online dabayein. Phir bhi kuch nahi? Uska barcode scan karein, ya use khud haath se jodein.
+395	“{trimmed}” ko khaane ke roop mein jodein
+396	Koi bhi khaana dhoondhein
+397	{where} rakhe lagbhag 18,000 khaano mein search karein, ya {how} ek jodein. Jab tak aap Search Online nahi dabate, kuch bhi kahin nahi bheja jaata.
+398	is browser mein
+399	is device par
+400	label se
+401	haath se
+402	Sabse achhe 50 dikhaye ja rahe hain. Aur chhaantne ke liye zyada type karein.
+403	Khaana search
+404	Khaana aur recipes khojein
+405	Khaana khojein
+406	Apne camera se barcode scan karein. Frames isi device par rehte hain.
+407	Pack ki photo se barcode padhein, {where}. Aap photo ko yahan chhod (drop) bhi sakte hain.
+408	Padha ja raha hai…
+409	Barcode scan karein…
+410	Apni photos mein pack ki photo se barcode padhein, is device par. Aap photo ko yahan chhod bhi sakte hain.
+411	Photos
+412	Open Food Facts par khojein (Ctrl+Enter)
+413	Khoja ja raha hai…
+414	Online search {cooldown} s mein taiyar hoga
+415	Online khojein
+416	Khaane ki list taiyar ho rahi hai…
+417	Search Online sirf aapke type kiye shabd aur aapka contact email Open Food Facts ko bhejta hai.
+418	Khaane ki matra
+419	Khaane ki matra dekhne ke liye koi khaana chunein.
+420	{name} save ho gaya. Jo recipes ise use karti hain unka estimate dobara hoga.
+421	{name} hata diya gaya
+422	Woh khaana ab Mere Khaane mein nahi hai.
+423	“{name}” Mere Khaane mein save ho gaya.
+424	Mere Khaane mein save karein
+425	Khaana edit karein…
+426	Khaana delete karein…
+427	Save ho raha hai…
+428	Units
+429	US
+430	Metric
+431	Anya
+432	Vividh
+433	Kharida nahi hua ke roop mein chinhit karein
+434	Kharida hua ke roop mein chinhit karein
+435	Matra 1 badhayein
+436	Matra 1 ghatayein
+437	Section mein le jayein…
+438	Hatayein
+439	{name} copy kiya gaya
+440	List copy nahi ho saki: {String}
+441	List copy karein
+442	Naam badlein…
+443	List delete karein
+444	Meal Plan se jodein…
+445	Pantry mein pehle se maujood items hatayein
+446	Is list mein koi bhi cheez pantry mein nahi hai
+447	Kharide hue items ko Pantry mein le jayein
+448	Pehle woh items tick karein jo aapne kharide
+449	Kharide hue items saaf karein…
+450	Saare items saaf karein…
+451	Is list ko copy karein
+452	Kirana List
+453	Is list ka naam badlein…
+454	Is list ko delete karein
+455	Kirana lists
+456	Lists
+457	Nayi kirana list
+458	Nayi list
+459	{toBuy} kharidne hain
+460	Dikhayein
+461	Kharidna hai
+462	Kharida hua
+463	Is hisaab se group karein
+464	Recipe ke hisaab se
+465	Section ke hisaab se
+466	Ek recipe ke items dikhayein
+467	Recipe
+468	Sabhi recipes
+469	Chhoti rows
+470	Details dikhayein
+471	List ke aur action
+472	Item jodein, jaise “2 cup doodh”
+473	Item jodein
+474	Jodein
+475	In filters se kuch match nahi hua
+476	Yeh list khaali hai
+477	Upar Show ya recipe filter badlein.
+478	Upar koi item type karein, kisi recipe ke page se uske ingredients jodein, ya ⋯ › Meal Plan se jodein ka use karein.
+479	{name} kam karein
+480	{name} zyada karein
+481	{name} hatayein
+482	List ka naam badlein
+483	Nayi Kirana List
+484	Weekend ki kharidari
+485	List ka naam
+486	Naam badlein
+487	Banayein
+488	Kharide hue items saaf karein?
+489	Items saaf karein?
+490	Yeh list, “{name}” ({n} item)|Yeh list, “{name}” ({n} items)
+491	Har kirana list
+492	Kaun se items
+493	Saare items
+494	Sirf kharide hue
+495	Sirf jo abhi kharidne baaki hain
+496	Pantry bhi khaali karein ({v} items)
+497	Lists khud bani rahengi. Aap ise turant baad undo kar sakte hain.
+498	Saaf karne ke liye kuch nahi
+499	Items saaf karein
+500	Is hafte
+501	Agle 7 din
+502	Agla hafta
+503	Meal Plan se jodein
+504	Din
+505	{n} planned recipe|{n} planned recipes
+506	Jo pehle se meri pantry mein hai use chhod dein
+507	“{list}” mein {n} item joda jayega, combine karke store section ke hisaab se group kiya jayega.|“{list}” mein {n} items jode jayenge, combine karke store section ke hisaab se group kiye jayenge.
+508	Chhode gaye (pantry mein hain): {join}
+509	List mein jodein
+510	Section mein le jayein
+511	Store section
+512	Le jayein
+513	Kirana List mein jodein
+514	Kitni baar pakana hai
+515	Kam
+516	Jo pehle se meri pantry mein hai use chhod dein
+517	{n} item joda jayega, store section ke hisaab se group hoga{extra}.|{n} items jode jayenge, store section ke hisaab se group honge{extra}.
+518	, har matra × {times}
+519	Aapki pantry mein pehle se hai: {join}
+520	Items jodein
+521	Khaana log karein
+522	Exercise log karein
+523	Aapka dashboard khul nahi saka: {loadError}. Try Again dabayein, ya agar yeh baar-baar ho raha ho to Tiffin ko restart karein.
+524	Yeh kaise jodta hai
+525	Diary kholein
+526	Aaj ke liye planned
+527	Aaj ke liye kuch plan nahi hai.
+528	Meal Plan kholein
+529	Pichhle hafte kuch log nahi hua.
+530	Macro Goals poore hue
+531	Yeh kaise ginta hai
+532	Woh din jinmein protein, net carbs aur fat har ek us din ke goal ke 20% ke andar rahe. Aaj tab gina jayega jab din khatam ho jaye.
+533	Streak
+534	Charts
+535	Charts dikhayein
+536	Tables ke roop mein dikhayein
+537	Weight mein badlav
+538	Badlav
+539	Log options band karein
+540	Kuch log karein
+541	{n} rule apne test mein fail hua|{n} rules apne tests mein fail hue
+542	Sabhi {length} rules apne tests mein pass hue
+543	Built-in rules par wapas jayein
+544	Recipe import karein
+545	Kisi recipe page ka address paste karein. Tiffin pehle page ka built-in recipe data padhta hai, phir us site ka tested rule, phir aam recipe layouts. Jis cheez ke baare mein woh pakka nahi hota, use save hone se pehle aapke jaanchne ke liye flag kar diya jata hai.
+546	https://www.allrecipes.com/recipe/…
+547	Recipe ka web address
+548	Import karein
+549	Padha ja raha hai
+550	Bina naam ki recipe
+551	Ya recipe paste karein
+552	Pehli line mein title, phir Ingredients aur Directions. Kisi web page ka HTML bhi chalega.
+553	Paste ki gayi recipe padhein
+554	Site rules
+555	Test ho raha hai…
+556	Rule tests chalayein
+557	Har rule ka test us site ke layout wale ek sample page par kiya jata hai. Jab koi site apna layout badalti hai, to uska rule yahan chinhit ho jata hai, aur rules update file use badal sakti hai (sirf wahi rules sweekar hote hain jo apna test pass karte hain).
+558	Site
+559	Rule
+560	Jaancha gaya
+561	Aakhri import
+562	Test
+563	update hua
+564	Update chahiye: layout badal gaya
+565	Abhi tak use nahi hua
+566	Pass
+567	Fail: {v}
+568	Built-In Rules use karein
+569	Sync Folder jaanchein
+570	Rules Update load karein…
+571	Recipe inbox
+572	Koi AI agent (Claude, ChatGPT, Gemini, Copilot…) ya koi bhi doosri app yahan recipes bhej sakti hai: {folder} mein web link, recipe text ya recipe JSON daalein, ya {command} chalayein. Nayi recipes upar dikhti hain, review ke liye taiyar.
+573	AI agent se bhejna set up karein…
+574	Weight
+575	Chart ke points. Left aur right arrow keys se ek weigh-in se doosre par ja sakte hain.
+576	Value ke liye ek number daalein.
+577	Measure
+578	Value{v}
+579	{name} ka unit
+580	Is din ke liye pehle se log hai. Save karne se woh badal jayega.
+581	Bina save kiye band karein
+582	Measurement save karein
+583	Tiffin
+584	Aapka weight log padha nahi ja saka: {reason}.
+585	Weight ke liye ek number daalein.
+586	Target aaj se {kcal_text} kcal par update ho gaya.
+587	Yeh badlav save nahi ho saka: {reason}. Aapka target jaisa tha waisa hi hai, dobara koshish karein.
+588	Aaj ke liye {text} save ho gaya.
+589	{date} ke liye {text} save ho gaya.
+590	Aaj ke liye
+591	{date} ke liye
+592	Weight ka unit
+593	Abhi nahi
+594	Target update karein
+595	Weight save karein
+596	Carbs (net)
+597	Gram per lb
+598	Gram per kg
+599	Gram
+600	Calories ka pratishat
+601	Baaki ko bharta hai
+602	Ab teeno rows gram mein hain.
+603	Ab do rows gram mein hain.
+604	Ab teeno rows percent mein hain.
+605	Ab do rows percent mein hain.
+606	Carbs ki tulna khaaye gaye net carbs (carbs minus fiber) se ki jaati hai.
+607	Preset se shuru karein
+608	Preset boxes ko bhar deta hai. Aap unmein se koi bhi badal sakte hain.
+609	{replace} mode
+610	Carbs aur fat mein se sirf ek hi baaki ko bhar sakta hai.
+611	{replace} ki matra
+612	Lagu karein
+613	Ek macro badlein aur jo macros aapne khud set nahi kiye woh adjust ho jayenge taaki kul 100% ho.
+614	Lambai
+615	Pratishat
+616	Number
+617	Yeh badlav save nahi ho saka: {reason}. Aapke measures jaise the waise hi hain, dobara koshish karein.
+618	Measures manage karein
+619	Built-in
+620	Aapke measures
+621	Measure {name} archive karein
+622	Measure archive karein
+623	Aapne apna koi measure nahi joda hai.
+624	Measure jodein
+625	Prakaar
+626	Measure jodein
+627	Archive kiye gaye ({length})
+628	Measure {name} restore karein
+629	Measure restore karein
+630	Measures manage karna ho gaya
+631	{day} ke nashte mein jod diya gaya
+632	{day} ke lunch mein jod diya gaya
+633	{day} ke dinner mein jod diya gaya
+634	{day} ke snack mein jod diya gaya
+635	Pehle
+636	Meal jodein
+637	{length} meals saaf kiye gaye
+638	Yahan saaf karne ke liye koi meal nahi
+639	Recipe kholein
+640	Ise {kind} banayein
+641	Ek din pehle le jayein (Alt+←)
+642	Ek din baad le jayein (Alt+→)
+643	{dayLabel} par le jaya gaya
+644	{what} copy kiya gaya
+645	Copy nahi ho saka: {String}
+646	Menu jodein…
+647	Pehle ek menu banayein: is page ke upar Menus par tap karein
+648	In dinon ke liye Kirana List banayein…
+649	Is hafte ko copy karein
+650	Is mahine ko copy karein
+651	Meal Plan: {day}
+652	Meal Plan: {from} – {to}
+653	meal plan
+654	Is din ko saaf karein
+655	Is hafte ko saaf karein
+656	Is mahine ko saaf karein
+657	{kind}: {name}{eaten} (Alt+arrow keys se ise hilayein)
+658	khaya gaya (diary mein)
+659	Khaya gaya, diary mein log hai
+660	View
+661	Hafta
+662	Meal plan ke aur action
+663	{name} jodne ke liye kisi din par click karein
+664	Ravi
+665	Som
+666	Mangal
+667	Budh
+668	Guru
+669	Shukra
+670	Shani
+671	+{v} aur
+672	{day} mein jodein
+673	{name} jodein
+674	Koi recipe chunein, ya ek ko yahan kheench kar laayein
+675	Plan karne ke liye recipes
+676	Recipes yahan se
+677	Plan karne ke liye recipes khojein
+678	Menu delete ho gaya
+679	Menu copy karein
+680	Menu delete karein
+681	Menus
+682	Naya menu
+683	Abhi koi menu nahi hai
+684	Menu kuch dinon ke meals ka ek set hota hai, jaise raat ke khaane ka aapka pasandida hafta, jise aap kabhi bhi meal plan par laga sakte hain.
+685	Naya Menu
+686	Menu ka naam
+687	Kam din
+688	Zyada din
+689	Menu ke aur action
+690	Din {days} ke baad ke dinon ki {hidden} recipe chhupi hui hai aur jodi nahi jayegi. Use dekhne ke liye din badhayein.|Din {days} ke baad ke dinon ki {hidden} recipes chhupi hui hain aur jodi nahi jayengi. Unhe dekhne ke liye din badhayein.
+691	Din {d}
+692	{name} kholein
+693	{name} ko Din {d} se hatayein
+694	Recipe jodein
+695	Din {day} mein jodein
+696	Koi recipe match nahi hui
+697	Activity edit karein
+698	Nayi Activity
+699	Activity ki value
+700	MET value
+701	Calories prati ghanta
+702	MET batata hai ki yeh aapki resting jalan ka kitne guna hai. Calories prati ghanta net ginti hain, resting se upar.
+703	Activity delete karein
+704	Search par wapas jayein
+705	Activity save karein
+706	{name} delete karein?
+707	Jo exercise aap pehle log kar chuke hain unki values bani rahengi.
+708	Activity rakhein
+709	Nayi Recipe
+710	Web link se import karein
+711	https://…
+712	Recipe sites, food blogs aur Substack posts.
+713	Recipe paste karein
+714	Pehli line mein title, phir Ingredients aur Directions.
+715	Instagram, TikTok, YouTube, kisi message ya note se copy ki gayi.
+716	Iske bajay recipe paste karein
+717	Khud likhein
+718	Online search ke liye email jodein
+719	Open Food Facts apps se kehta hai ki searches ke saath ek contact email shamil karein. Tiffin ise sirf Open Food Facts ko bhejta hai, aur sirf tab jab aap online search karte hain. Aap ise Settings mein badal ya hata sakte hain.
+720	Aapka email address
+721	Save karein aur search karein
+722	Section
+723	Joda gaya
+724	Expire hota hai
+725	Stock mein
+726	Store section ke hisaab se sort karein
+727	Jodne ki tareekh ke hisaab se sort karein
+728	Expiry date ke hisaab se sort karein
+729	Stock ke hisaab se sort karein
+730	Expire ho chuka
+731	Aaj expire hoga
+732	Is hafte expire hoga
+733	Is mahine expire hoga
+734	Baad mein expire hoga
+735	Koi expiry date nahi
+736	{when} expire hua
+737	{when} expire hoga
+738	Stock khatam chinhit karein
+739	Stock mein chinhit karein
+740	Pantry khaali hai.
+741	pantry
+742	Stock khatam items ko Kirana List mein jodein…
+743	Stock khatam items hatayein
+744	Koi bhi cheez stock khatam chinhit nahi hai
+745	Expire ho chuke items hatayein
+746	Kuch bhi expire nahi hua
+747	Pantry list copy karein
+748	{v} items
+749	· {outCount} stock khatam
+750	Stock khatam
+751	Pantry ke aur action
+752	Jodein, jaise “2 lb aata”
+753	Pantry item jodein
+754	Jaldi use karein
+755	Dikhane ke liye kuch nahi
+756	Aapki pantry khaali hai
+757	Upar ke Show vikalp se koi item match nahi hota.
+758	Upar type karein ki aapke paas kya hai, ya kirana list mein items tick karein aur ⋯ › Kharide hue items ko Pantry mein le jayein ka use karein.
+759	{name} stock mein
+760	Stock mein: khatam hone par tap karein
+761	Stock khatam: dobara aane par tap karein
+762	Hai
+763	Khatam
+764	{date} ko kharida
+765	{name} ko kirana list mein jodein
+766	Kirana list mein jodein
+767	Pantry Item
+768	2 lb
+769	Expiry shortcuts
+770	Expire hoga
+771	3 din
+772	1 hafta
+773	Koi date nahi
+774	Save karein
+775	Kirana List mein jodein
+776	Kharidne ke liye stock khatam items chunein
+777	Koi nahi
+778	{n} Item jodein|{n} Items jodein
+779	Pantry khaali karein?
+780	Pantry se saare {length} items hatayein?
+781	Aap ise turant baad undo kar sakte hain.
+782	Pantry khaali karein
+783	Health Connect ne aisa jawab diya jo yeh app padh nahi sakti.
+784	Har meal us slot mein jata hai jiske liye aapne use plan kiya tha.
+785	Servings
+786	{name} log karein
+787	kcal prati serving
+788	{name} ki servings
+789	Aaj ke liye kuch plan nahi hai.
+790	Diary par wapas jayein
+791	Bina log kiye band karein
+792	Meals log karein
+793	{n} Meal log karein|{n} Meals log karein
+794	Meal planning
+795	{when} ko {kind} mein recipe jodein
+796	{when} mein recipe jodein
+797	Aapki recipes load nahi ho saki: {reason}.
+798	{name} ko {target} mein jod diya gaya
+799	Woh recipe plan nahi ho saki: {reason}. Aapka meal plan jaisa tha waisa hi hai, dobara koshish karein.
+800	“{trim}” se koi recipe match nahi hui
+801	Spelling jaanch lein ya chhota shabd try karein.
+802	Aapka recipe box khaali hai. Pehle Browser se koi recipe save karein.
+803	{target} mein jodein
+804	{label} mein Quick Add
+805	Is entry ki calories daalein.
+806	Agar aapko nahi pata to box khaali chhod dein. Khaali ka matlab pata nahi hai, zero nahi.
+807	Label (optional)
+808	Office ka cake
+809	Jaisa likha hai
+810	Taiyari
+811	Pakana
+812	Kul
+813	Kitno ke liye
+814	Kathinai
+815	Favorite
+816	Recipe ko jaisi dikh rahi hai waisi copy karein, taaki notes, mail ya document mein paste kar sakein
+817	Copy karein
+818	Aur action
+819	Video dekhein
+820	Pakana shuru karein
+821	Yeh recipe Trash mein hai.
+822	Import ki is line ko jaanchein|Import ki in {n} lines ko jaanchein
+823	Review karein aur theek karein
+824	Scale
+825	prati serving
+826	Calculated use karein
+827	calories
+828	Protein, carbs aur fat se calories
+829	mg
+830	Haath se daala gaya.
+831	{n} ingredient se estimate kiya gaya|{n} ingredients se estimate kiya gaya
+832	; {nutrition_skipped} match nahi ho sake
+833	Pehle se saaf-suthra hai: badalne ke liye kuch nahi.
+834	Yeh tasveer nahi hai. JPEG, PNG, WebP, GIF ya BMP daalein.
+835	Taiyari ka samay
+836	15 min
+837	Pakane ka samay
+838	30 min
+839	Kul samay
+840	Taiyari + pakane se nikala gaya
+841	Aasaan
+842	Photo ke roop mein use karne ke liye yahan chhodein
+843	Recipe edit karein
+844	Matra, units, step numbering aur capital letters ek saath theek karein
+845	Formatting saaf karein
+846	Badlav chhod dein?
+847	Photo badlein
+848	Photo jodein
+849	Jod rahe hain…
+850	Photo jodein
+851	Photo hatayein
+852	Recipe ka naam
+853	Abhi koi category nahi hai.
+854	Vivaran
+855	Is dish ke baare mein ek-do line
+856	Ek line mein ek, jaise 2 cup aata 1 tsp namak. Jis line ka ant colon se ho woh heading hoti hai:
+857	Ek line mein ek step
+858	Badlav, kya kaam kiya, agli baar kya try karein
+859	Source
+860	Dadi ki notebook
+861	Web page
+862	YouTube, Vimeo ya video file ka link
+863	{n} line jaanchni hai|{n} lines jaanchni hain
+864	Report ki range
+865	Report nahi ban saki: {loadError}. Try Again dabayein, ya agar yeh baar-baar ho raha ho to Tiffin ko restart karein.
+866	Khaayi gayi Calories
+867	Jali hui Calories
+868	Bachi hui
+869	Targets ke mukable Macros
+870	Nutrients, Roz ka Average
+871	Nutrients, {range_text} ka roz ka average
+872	Nutrient
+873	Roz ka average
+874	Gine gaye din
+875	Sab kuch bharose ke saath padha gaya.
+876	{n} ingredient line|{n} ingredient lines
+877	{n} step|{n} steps
+878	{n} aur item|{n} aur items
+879	{a} aur {b}
+880	{a}, {b} aur {c}
+881	{list} ko ek baar jaldi dekhna hai.
+882	{list} ko ek baar jaldi dekhna hai.
+883	Library mein merge karein
+884	Library mein save karein
+885	Pehle se saaf-suthra hai: theek karne ke liye kuch nahi.
+886	Review karein aur saaf karein
+887	Import review karein
+888	· {waiting} aur intezaar mein
+889	Matra aur units ek jaise karein, faltu cheezein aur numbering hatayein, capital letters aur toote hue steps theek karein, sab ek saath
+890	Saari formatting theek karein
+891	Chhod dein
+892	Is tareeke se padha gaya: {method}
+893	Jo try kiya gaya woh chhupayein
+894	Jo try kiya gaya woh dikhayein
+895	{rule_domain} ke import rule ko kuch nahi mila: shayad site ka layout badal gaya hai. Use Browser page par update ke liye chinhit kiya gaya hai.
+896	Aapki library mein pehle se hai: “{name}”
+897	{reason} ({round}% match)
+898	Usmein merge karein.
+899	Aapka favorite, rating, collections aur notes bane rehte hain, aur jo kuch missing hai use bhar deta hai.
+900	{keep}, alag-alag recipes ke roop mein.
+901	Dono rakhein
+902	Ek saath theek kiya gaya
+903	Title
+904	Sirf woh lines dikhayein jinhe dekhna hai
+905	Har line ko matra · unit · ingredient · taiyari mein baanta jata hai. Text edit karein aur type karte hi baant update hota rehta hai.
+906	Dekhna hai
+907	Bharose se padha gaya
+908	Ingredient {v}
+909	Ingredient {v} hatayein
+910	Ingredient jodein
+911	{length} steps
+912	Step {v} hatayein
+913	Step {v} ko step {i} se jodein
+914	Pichhle step se jodein
+915	Step jodein
+916	Sync
+917	Backup aur Restore
+918	Version History
+919	Health Trackers
+920	Online Khaana Search
+921	AI Agent se bhejein
+922	Dikhaavat
+923	Ke baare mein
+924	System ke hisaab se
+925	Windows ke hisaab se
+926	Light
+927	Dark
+928	Device
+929	Bada
+930	Aur bada
+931	Sabse bada
+932	Standard
+933	Zyada mota
+934	Browser storage ab persistent chinhit hai.
+935	Browser ne storage ko persistent chinhit nahi kiya. Safe copy rakhne ke liye backup file niyamit roop se download karein.
+936	Is browser se abhi tak koi backup download nahi hua.
+937	Aakhri download kiya gaya backup: {when}
+938	Tiffin ko app ke roop mein install ya open kiya gaya.
+939	Installation cancel ho gaya.
+940	Is browser mein installation shuru nahi ho saka.
+941	Email save ho gaya.
+942	Email hata diya gaya. Agli baar jab aap online search karenge, Tiffin dobara poochhega.
+943	Woh bhasha load nahi ho saki.
+944	Recovery key copy ho gayi.
+945	Sync se sign out ho gaye. Aapki recipes aur diary is device par bani rahengi.
+946	Aapka sync account delete ho gaya aur har device sign out ho gaya. Aapka data har device par bana rehta hai.
+947	Copy ho gaya. Ise apne AI agent mein paste karein.
+948	Settings
+949	Har device par sab kuch ek jaisa rakhein
+950	Recipes, photos, meal plans, kirana, pantry, Mere Khaane aur aapki food diary un sabhi devices ke saath sync hoti hain jo {email} se sign in hain. Bhejne se pehle unhe is device par ek aisi key se encrypt kiya jata hai jo sirf aapke devices ke paas hoti hai, isliye sync service unhe padh nahi sakti.
+951	Sync ho raha hai…
+952	Aakhri sync: {when}
+953	abhi tak nahi
+954	Abhi sync karein
+955	Recovery Key dikhayein
+956	Sign out ho raha hai…
+957	Sign out karein
+958	Apni recovery key save karein
+959	Aapki recovery key
+960	Har naya device ise ek baar maangta hai, email se aaye code ke baad. Ise password manager mein ya kagaz par rakhein. Agar aap ise aur har sign-in kiya hua device kho dete hain, to aapki synced copy khul nahi sakti, aur ise koi reset nahi kar sakta.
+961	Maine ise save kar liya
+962	Chhupayein
+963	{email} pehle se kisi aur device se sync ho raha hai. Yahan apna data unlock karne ke liye uski recovery key daalein. Us device par yeh Settings › Sync › Recovery Key dikhayein mein hai.
+964	Recovery key
+965	XXXX-XXXX-XXXX-XXXX-XXXX-XXXX-XXXX-XXXX
+966	Unlock ho raha hai…
+967	Unlock karein aur Sync karein
+968	Recovery key aur har sign-in kiya hua device kho diya? Iske bina synced copy khul nahi sakti, lekin aap use abhi bhi delete kar sakte hain.
+969	Is account ko delete karein…
+970	Apne computer, phone aur web ke beech recipes, photos, meal plans, kirana aur apni food diary sync karne ke liye apne email se sign in karein. Bhejne se pehle sab kuch is device par ek aisi key se encrypt kiya jata hai jo sirf aapke devices ke paas hoti hai, isliye sync service ise padh nahi sakti. Koi password nahi hai: har baar sign in karne par Tiffin aapko email se ek code bhejta hai.
+971	Email
+972	Tiffin ne {trim} par jo 6 ank ka code bheja hai use daalein. Yeh 10 minute tak chalta hai. Agar yeh inbox mein nahi hai, to junk folder dekhein.
+973	Code
+974	Sign in ho raha hai…
+975	Bheja ja raha hai…
+976	Sign in karein
+977	Mujhe code email karein
+978	Doosra email use karein
+979	Apna sync account delete karein
+980	Is account ne sync service par jo kuch rakha hai woh sab delete kar deta hai aur har device ko sign out kar deta hai. Har device par jo hai woh wahin rehta hai.
+981	Delete ho raha hai…
+982	Account delete karein…
+983	Ya shared folder ke zariye recipes sync karein
+984	Ek aisa folder chunein jise aapke devices share karte hain (OneDrive, Dropbox, iCloud Drive ya network folder). Tiffin wahan ek sync file rakhta hai aur badlavon ko dono taraf merge karta hai: har recipe ka sabse naya edit jeetata hai, aur favorites, ratings aur categories apni recipe ke saath jaati hain. Delete ki gayi recipes delete hi rehti hain. Har sync se pehle ek snapshot liya jata hai.
+985	Is device par hi rehta hai
+986	Aapki food diary, exercise, body measurements aur profile kabhi sync folder mein nahi rakhe jaate, isliye woh is tareeke se aapke doosre devices tak nahi pahunchte. Unhe bhi sync karne ke liye upar sign in karein: woh is device se nikalne se pehle encrypt ho jaate hain. Recipes, photos, pantry, meal plan aur settings pehle ki tarah folder ke zariye sync hoti hain.
+987	Sync folder
+988	C:\Users\you\OneDrive\Tiffin
+989	OneDrive use karein
+990	Dropbox use karein
+991	Save karein aur abhi sync karein
+992	Sync band karein
+993	Apne aap sync karein (app khulne par aur har 5 minute mein)
+994	Is device ka naam
+995	kabhi nahi
+996	Sab kuch ek file mein backup karein
+997	Recipes, photos, favorites, categories, meal plan, menus, kirana lists, pantry, settings, food diary, exercise, body measurements aur profile ek hi {file} file ke roop mein download hote hain, jise aap yahan ya Tiffin desktop app mein restore kar sakte hain.
+998	Browser storage
+999	Is device par browser ki automatic safai se surakshit.
+1000	Browser storage persistent chinhit nahi hai, isliye jagah kam hone par site data saaf ho sakta hai.
+1001	Aapki library aur diary is device par browser ke private storage mein rakhi gayi hain.
+1002	Poochha ja raha hai…
+1003	Browser se data rakhne ko kahein
+1004	Recipes, photos, favorites, categories, meal plan, menus, kirana lists, pantry aur settings {folder} mein ek hi file mein jaate hain. Aapki food diary, exercise, body measurements aur profile bhi shamil hain. Aapke sync folder mein sirf recipe library copy hoti hai. Aapki diary aur body data wahan kabhi nahi rakhe jaate.
+1005	Folder kholein
+1006	Is ya naye device par restore karein
+1007	Neeche se koi saved backup chunein ya apne device se .recipebox file chunein. Aapki maujooda library pehle Version History mein save hoti hai, isliye restore ko undo kiya ja sakta hai.
+1008	Neeche se koi backup chunein ya backup file chunein (jaise USB stick se). Aapki maujooda library pehle Version History mein save hoti hai, isliye restore ko undo kiya ja sakta hai.
+1009	Apna health data delete karein
+1010	Aapki food diary, exercise, body measurements aur profile ko unke snapshots ke saath is browser se hata deta hai, aur is browser mein rakhe backups se bhi nikal deta hai (jo files aap pehle download kar chuke hain unpar asar nahi padta). Recipes, photos, Mere Khaane aur settings bani rehti hain.
+1011	Aapki food diary, exercise, body measurements aur profile ko unke snapshots ke saath is device se hata deta hai, aur aapke backups se bhi nikal deta hai. Recipes, photos, Mere Khaane aur settings bani rehti hain.
+1012	Saara health data delete karein…
+1013	Pichhle version par roll back karein
+1014	Snapshots apne aap rakhe jaate hain: badlavon ke har 10 minute par, aur imports, merges, restores aur deletions se pehle. Roll back karne par pehle maujooda version save hota hai.
+1015	Snapshots apne aap rakhe jaate hain: badlavon ke har 10 minute par, aur imports, merges, syncs, restores, updates aur deletions se pehle. Roll back karne par pehle maujooda version save hota hai.
+1016	Roll back sirf recipes aur settings ko badalta hai. Yeh aapki food diary ko nahi badalta.
+1017	Snapshot save ho gaya
+1018	Abhi Snapshot lein
+1019	Abhi
+1020	aapki library jaisi abhi hai
+1021	{recipes} recipes, {favorites} favorites
+1022	Maujooda
+1023	Recipes ko health tracker mein bhejein
+1024	Tiffin har recipe ka per-serving nutrition (aur uski ingredient list) ek aisi file ke roop mein likhta hai jise aapka tracker import kar sake. Cronometer mein ise Custom Food ke roop mein jodein ya ingredient list ko uske recipe importer mein paste karein.
+1025	Service
+1026	Files yahan save karein
+1027	Jab bhi main recipe save karun, apne aap bhejein
+1028	Taiyari ho rahi hai…
+1029	Saari recipes abhi bhejein
+1030	{tracker_service} kholein
+1031	Online aur khaane khojein
+1032	Tiffin pehle {where} rakhe khaano mein search karta hai. Search Online aur barcode lookups Open Food Facts se bhi poochhte hain, jo apps se contact email shamil karne ko kehta hai. Tiffin ise sirf Open Food Facts ko bhejta hai, aur sirf tab jab aap online search karte hain. Agar aap ise hata dete hain, to agli baar online search karne par Tiffin dobara poochhega.
+1033	Contact email
+1034	Email save karein
+1035	Email hatayein
+1036	AI agent se recipes bhejein
+1037	Apne AI agent (Claude, ChatGPT, Gemini, Copilot ya koi aur) se recipe maangein, phir kahein “ise Tiffin mein save karo”. Agent ise ek aise folder mein daal deta hai jis par yeh app nazar rakhti hai, aur woh kuch hi second mein jaldi review ke liye dikh jati hai.
+1038	Inbox set up karein
+1039	Dobara set up karein
+1040	Inbox set up karein
+1041	Apne agent ko batayein ki ise kaise pahunchna hai
+1042	Apne Agent ke liye instructions copy karein
+1043	Coding agents jo aapki files par kaam karte hain
+1044	(Claude Code, Codex, Gemini CLI, GitHub Copilot, Cursor aur doosre): unhe chat mein paste karein, ya agent ki instructions file (jaise CLAUDE.md ya AGENTS.md) mein, taaki use hamesha pata rahe. File agent khud likhta hai.
+1045	Desktop chat apps
+1046	(Claude, ChatGPT aur doosre): file access chalu karein (jaise Filesystem connector ya MCP server), inbox folder ko allow karein, phir instructions ko kisi project ya chat mein paste karein.
+1047	{who} aapke computer tak nahi pahunch sakta: recipe JSON ke roop mein maangein, jawab copy karein, aur use Browser page par paste karein.
+1048	Web ya phone par chat
+1049	Recipe maangein
+1050	Jaise: “Mere liye hafte ke din ki ek achhi chili dhoondho aur use Tiffin mein save karo.” Tiffin ko khula rakhein: recipe review ke liye khul jati hai, aur duplicates merge ho jaate hain.
+1051	Instructions mein kya likha hai
+1052	Chunein ki Tiffin kaisa dikhe
+1053	System ke hisaab se aapke device ke saath light aur dark ke beech badalta hai. Aapki pasand {where} rakhi jati hai.
+1054	Windows ke hisaab se tab light aur dark ke beech badalta hai jab Windows badalta hai. Aapki pasand is computer par rakhi jati hai.
+1055	Text ka size
+1056	Text ki motai
+1057	Bhasha
+1058	Sirf menus, buttons aur messages: aapki recipes, khaane aur notes waise hi rehte hain jaise aapne likhe. Anuvad machine se bane hain aur unmein galtiyan ho sakti hain.
+1059	Device ke hisaab se
+1060	Tiffin {version}
+1061	Aapki library aur food diary aapke device par is browser ke private storage mein rehti hain. Agar aap sync ke liye sign in karte hain, to ek encrypted copy, jise sirf aapke devices padh sakte hain, Tiffin ki sync service par rakhi jati hai. Snapshots apne aap rakhe jaate hain, aur aap kabhi bhi poori backup file download kar sakte hain.
+1062	Privacy Policy padhein
+1063	App install karein
+1064	Offline access aur apni alag app window ke liye Tiffin ko is device par install karein.
+1065	Install ho raha hai…
+1066	Tiffin install karein
+1067	Desktop app
+1068	Folder sync, label OCR aur aise inbox wali native Windows app pasand hai jismein AI agents recipes bhej sakte hain? {file} backup file se aap kabhi bhi apni library desktop aur web ke beech le ja sakte hain.
+1069	Windows download
+1070	Jab bhi koi naya version pehli baar aapki library kholta hai, ek snapshot liya jata hai, isliye update karne se aapki recipes, favorites aur collections bani rehti hain. Phone se app hatane par woh delete ho jaati hain.
+1071	Aapki library program folder ke bahar rehti hai, aur jab bhi koi naya version ise pehli baar kholta hai ek snapshot liya jata hai, isliye updates aur reinstalls aapki recipes, favorites ya collections ko nahi hata sakte.
+1072	Web par Tiffin
+1073	Tiffin ko kisi bhi modern browser mein {site} par use karein — wahi offline niyam, browser storage mein nijee roop se rakha gaya, aur aapke {file} backups ke saath compatible.
+1074	tiffin.fyi kholein
+1075	Privacy policy
+1076	Updates
+1077	Updates jaanche ja rahe hain…
+1078	Tiffin {version} up to date hai.
+1079	{checked} jaancha gaya.
+1080	Updates jaanche nahi ja sake: {reason}.
+1081	Tiffin {version} uplabdh hai.
+1082	Install karne ke liye pehle apna edit poora karein.
+1083	Aapki library ka backup liya ja raha hai, phir Tiffin {version} install hoga. Poora hone par Tiffin restart hota hai.
+1084	Update install nahi ho saka: {reason}.
+1085	Tiffin {version} install ho gaya hai.
+1086	Dobara koshish karein
+1087	Naya kya hai
+1088	Install karein aur restart karein
+1089	Khud download karein
+1090	Updates jaanchein
+1091	Google Play se install kiya? Play aapke liye Tiffin update kar deta hai. Kisi file se install ki gayi copy ke liye, release page par sabse naya {apk} kholein: Android aapki maujooda copy dhoondh leta hai, use update karta hai aur aapki recipes bani rehti hain.
+1092	Sabse naya version payein
+1093	Agar Android kehta hai ki nayi copy aapki maujooda copy se takrati hai, to iska matlab hai ki dono par alag tareeke se sign kiya gaya tha aur woh ek doosre ko update nahi kar sakti. Purani copy hatane se uski recipes aur phone par bana koi bhi backup bhi delete ho jata hai, kyunki phone ka backup app ke andar hi rehta hai. Ise tabhi karein jab aapki recipes kisi doosre device par dikhne lagein (Settings › Sync).
+1094	Data ke sources
+1095	Tiffin mein khaane, nutrients aur activity ka data in sources se aata hai, jinhe unki maang ke anusaar credit diya gaya hai.
+1096	Saaf-safai
+1097	Woh recipes dhoondhein jo ek se zyada baar save hui hain (wahi web address, ya wahi naam aur ingredients) aur har ek ko uski purani copy mein merge karein. Kuch nahi khota: jo details kam hain woh copy se bhar di jaati hain, aur pehle Version History mein ek snapshot jaata hai.
+1098	Merge ho raha hai…
+1099	Duplicates dhoondhein aur merge karein
+1100	Self-tests
+1101	Yeh checks har release se pehle chalaye jaate hain: timers, step-by-step mode, video links, har site ka import rule, ingredient reader aur data safety. Yeh sample recipes use karte hain, isliye aapki library ko chhua nahi jata.
+1102	{total} mein se {bad} checks fail hue
+1103	Sabhi {total} checks pass hue
+1104	Chal raha hai…
+1105	Self-Tests chalayein
+1106	Self-test ke results
+1107	Pass
+1108	Fail
+1109	{recipes} recipes
+1110	, {favorites} favorites
+1111	diary shamil
+1112	Roll Back karein
+1113	Restore karein
+1114	{when} ka version
+1115	{when} ka backup
+1116	Abhi koi snapshot nahi hai.
+1117	Abhi koi backup nahi mila.
+1118	Library roll back karein?
+1119	Library restore karein?
+1120	{label} restore karein. Kya wapas aana chahiye?
+1121	Kya restore karna hai
+1122	Sirf recipes aur library
+1123	Recipes, photos, meal plan, pantry aur settings. Aapki food diary, exercise aur body data ({where}) ko chhua nahi jata.
+1124	Sab kuch, food diary samet
+1125	Aapki diary, exercise, body measurements aur profile ko is backup wale se bhi badal deta hai. Aapki maujooda diary pehle rakh li jati hai, isliye aap wapas badal sakte hain.
+1126	Aapki maujooda library pehle Version History mein save hoti hai, isliye aap wapas badal sakte hain.
+1127	Apni library ko {label} se badlein?
+1128	Yeh backup food diary ke aane se pehle bana tha, isliye aapki diary jaisi hai waisi hi rahegi.
+1129	Maujooda Library rakhein
+1130	Sab kuch restore karein
+1131	Recipes restore karein
+1132	Saara health data delete karein?
+1133	Aapki food diary, exercise, body measurements aur profile is browser se unke snapshots ke saath delete ho jaate hain, aur is browser mein rakhe backups se nikal diye jaate hain (jo files aap pehle download kar chuke hain unpar asar nahi padta).
+1134	Aapki food diary, exercise, body measurements aur profile is device se unke snapshots ke saath delete ho jaate hain, aur {folder} ke har backup se nikal diye jaate hain.
+1135	Aap sync ke liye sign in hain, isliye yeh aapke sync account se aur aapke har doosre device se bhi agle sync par delete ho jayega.
+1136	Ise undo nahi kiya ja sakta. Recipes, photos, Mere Khaane aur settings library mein aur backups mein bani rehti hain.
+1137	Health Data delete karein
+1138	Apna Sync Account delete karein?
+1139	{email} ne sync service par jo kuch rakha hai woh sab delete ho jata hai, aur har device sign out ho jata hai.
+1140	Recipes, photos aur aapki diary har device par bani rehti hain. Dobara sign in karne par nayi recovery key ke saath ek naya sync account shuru hota hai.
+1141	Account delete karein
+1142	{name} ko {length} mein se position {v} par le jaya gaya.
+1143	Tiffin yahan khulta hai
+1144	Launch Page banayein
+1145	Upar le jayein
+1146	Neeche le jayein
+1147	Order reset karein
+1148	{top} mein nayi Subcategory…
+1149	Nayi Category…
+1150	Delete karein…
+1151	Mukhya
+1152	{waiting} review ke intezaar mein
+1153	{name} ke aur action
+1154	Library
+1155	Pinned
+1156	Nayi category
+1157	Category dhoondhein
+1158	Apni recipes ko categories mein baantein, jaise Dinners ya Baking.
+1159	Nayi Category
+1160	Kisi category mein “{trim}” nahi hai.
+1161	{name} ki subcategories chhupayein
+1162	{name} ki subcategories dikhayein
+1163	{nextLook} mode mein badlein
+1164	Category ka naam badlein
+1165	{parent} mein nayi Subcategory
+1166	Cakes
+1167	Desserts
+1168	Category ka naam
+1169	“{name}” delete karein?
+1170	Iski {n} subcategory bhi chali jati hai.|Iski {n} subcategories bhi chali jati hain.
+1171	Isme maujood recipe aapki library mein bani rehti hai, bas is category ke bina.|Isme maujood {n} recipes aapki library mein bani rehti hain, bas is category ke bina.
+1172	Ismein koi recipe nahi hai.
+1173	Category delete karein
+1174	{date}, {kcal}, {macros}, target {target}
+1175	Macros se
+1176	Target
+1177	Calorie bars. Left aur right arrow keys se log kiye gaye dinon ke beech ja sakte hain.
+1178	Target {target_text}
+1179	{n} star|{n} stars
+1180	5 mein se {rating} stars
+1181	Sujhav
+1182	Sync service tak nahi pahunch sake. Internet connection jaanchein aur dobara koshish karein.
+1183	Targets save ho gaye. Yeh aaj se lagu hote hain.
+1184	Aapke targets save nahi ho sake: {reason}. Kuch nahi badla, dobara koshish karein.
+1185	Aapka target update nahi ho saka: {reason}. Kuch nahi badla, dobara koshish karein.
+1186	Somvar
+1187	Mangalvar
+1188	Budhvar
+1189	Guruvar
+1190	Shukravar
+1191	Shanivar
+1192	Ravivar
+1193	Purush
+1194	Mahila
+1195	Ghatayein
+1196	Banaye rakhein
+1197	Badhayein
+1198	Aapke targets khul nahi sake: {loadError}. Try Again dabayein, ya agar yeh baar-baar ho raha ho to Tiffin ko restart karein.
+1199	Roz ka calorie target nikalne ke liye Tiffin ko apne baare mein batayein. Neeche Aapke baare mein bharein, ya Meri apni sankhya chunein.
+1200	Aapke baare mein
+1201	Gender
+1202	Janm tareekh
+1203	Lambai
+1204	Lambai centimetre mein
+1205	cm
+1206	Lambai, feet
+1207	ft
+1208	Lambai, inch
+1209	in
+1210	Lambai ka unit
+1211	ft/in
+1212	Aaj ke weigh-in ke roop mein save hua. Jab kaafi weigh-ins ho jayenge, to aapka target aapke trend weight ko follow karega.
+1213	Activity level
+1214	Yeh workouts ke bina aapka aam din hai. Workouts ko Diary mein log karein; woh upar se jode jaate hain.
+1215	Goal
+1216	Prati hafte ki dar
+1217	Custom
+1218	Prati hafte ki custom dar
+1219	Dar ka unit
+1220	Goal weight (optional)
+1221	Goal weight ka unit
+1222	Sharir page par forecast ke liye use hota hai. Agar aapke paas nahi hai to khaali chhod dein.
+1223	Calorie Target
+1224	Calorie target
+1225	Meri apni sankhya
+1226	Calculated
+1227	Aapki apni roz ki calories ki sankhya
+1228	kcal roz
+1229	jaankari ke liye
+1230	Aapne {original} maanga tha. Tiffin {adjusted} use karta hai.
+1231	Apna target dekhne ke liye Aapke baare mein bharein.
+1232	Exercise wapas jodein
+1233	Exercise calories sirf anuman hoti hain aur aksar zyada hoti hain. Agar aap unhe wapas kha lete hain to ise kam karein.
+1234	Pehle ke Targets
+1235	Macros
+1236	Hafte ke din ka Plan
+1237	Un dinon ke liye template banayein jinhe alag target chahiye, jaise Training aur Rest ke din, phir har weekday ke liye ek chunein. Template aapke base target mein calories jodta ya ghatata hai.
+1238	{name} edit karein
+1239	Abhi koi weekday plan nahi hai.
+1240	Naya Template
+1241	{day} ke liye Template
+1242	Default plan
+1243	Aapke badlav save nahi hue hain.
+1244	Targets save karein
+1245	Template edit karein
+1246	Aapke base target ke mukable calories
+1247	Template delete karein
+1248	Template save karein
+1249	{was} delete karein?
+1250	Jo din ise use karte hain woh aapke default plan par wapas chale jayenge. Pehle ke din ise banaye rakhte hain.
+1251	Template rakhein
+1252	Ho gaya ({n}) · Tiffin
+1253	Ho gaya · {label} · Tiffin
+1254	Ho gaya · Tiffin
+1255	{left} · Tiffin
+1256	Timers
+1257	{label} timer band karein
+1258	{label} timer pause karein
+1259	{label} timer resume karein
+1260	{label} timer hatayein
+1261	Tiffin {version} taiyar hai.
+1262	Tiffin {version} mein naya kya hai
+1263	Is version ke liye koi release notes prakashit nahi hue.
+1264	ek edit abhi khula hai, isliye kuch nahi badla gaya
+1265	browser khul nahi saka, isliye khud github.com/iamaharsh/Tiffin/releases/latest par jayein
+1266	Nashta
+1267	Lunch
+1268	Dinner
+1269	Snack
+1270	Sabzi aur Phal
+1271	Maans
+1272	Seafood
+1273	Dairy
+1274	Bread aur Anaaj
+1275	Bakery
+1276	Baking ka Saman
+1277	Masale
+1278	Tel aur Dressings
+1279	Sauces aur Condiments
+1280	Dibbaband aur Jar ka Saman
+1281	Pasta, Chawal aur Daalein
+1282	Frozen Khaana
+1283	Peya
+1284	Beer, Wine aur Spirits
+1285	Deli
+1286	Antarrashtriya Khaana
+1287	Ghar aur Baagh
+1288	kcal prati ghanta
+1289	Page 10 MB se bada hai, isliye import nahi hua.
+1290	Tasveer 15 MB se badi hai, isliye download nahi hui.
+1291	Woh barcode Open Food Facts mein nahi hai. Label ki photo try karein.
+1292	Site ne jawab dene mein bahut der lagayi, isliye Tiffin ruk gaya.
+1293	Tiffin ke helper server tak nahi pahunch sake.
+1294	Online recipe import ke liye Tiffin helper server chahiye. Iske bajay recipe ka text paste karein.
+1295	{url} padha nahi ja saka: {msg}
+1296	Open Food Facts tak nahi pahunch sake: HTTP {status}
+1297	Open Food Facts tak nahi pahunch sake: response bahut bada hai.
+1298	Open Food Facts tak nahi pahunch sake: samay samaapt ho gaya.
+1299	Open Food Facts tak nahi pahunch sake.
+1300	Product page padhne ke liye Tiffin helper server chahiye. Barcode number try karein ya label ke numbers daalein.
+1301	Web par Tiffin ko cross-origin isolation (COOP/COEP) chahiye taaki browser storage atomically save ho.
+1302	Browser storage worker achanak ruk gaya.
+1303	2W
+1304	1M
+1305	3M
+1306	6M
+1307	1Y
+1308	Baby ka Saman
+1309	Health aur Beauty
+1310	Pet ka Saman
+1311	Safai ka Saman
+1312	Zyada
+1313	Zyadatar baithe rehna
+1314	Din ka zyadatar samay desk, padhai ya ghar par
+1315	Halki halchal
+1316	Din mein kuch samay khade rehna
+1317	Khade rehna
+1318	Din ka zyadatar samay khade rehna
+1319	Sharirik kaam
+1320	Din ka zyadatar samay mehnat wala sharirik kaam
+1321	Santulit
+1322	High Protein
+1323	Low Carb
+1324	Keto
+1325	Net carbs
+1326	Report nahi hua
+1327	Resting energy
+1328	Log ki gayi exercise
+1329	Ek din ka average
+1330	Body fat
+1331	Kamar
+1332	Kulhe
+1333	Seena
+1334	Gardan
+1335	Baanhein
+1336	Jaanghein

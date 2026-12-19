@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { tx } from './i18n.svelte';
   import Dialog from './Dialog.svelte';
   import FoodSearch from './FoodSearch.svelte';
   import QuickAddDialog from './QuickAddDialog.svelte';
@@ -41,10 +42,10 @@
       onlogged(r.view, r.name);
       // the next food starts from a clean, focused search; the status line says what went in
       search?.clear();
-      search?.confirm(`Added ${r.name} to ${label}`);
+      search?.confirm(tx('Added {name} to {label}', { name: r.name, label }));
     } catch (e) {
       // the toast sits behind a modal, so the notice is inline
-      failure = `Couldn't save that change: ${api.reason(e)}. Your diary is unchanged, so try again.`;
+      failure = tx('Couldn\'t save that change: {reason}. Your diary is unchanged, so try again.', { reason: api.reason(e) });
       onfailed?.();
     } finally {
       busy = false;
@@ -54,19 +55,19 @@
 
 <!-- Esc undoes typed text, then a stacked detail, and only then closes; a click outside and the X close at once.
      The phone's back closes the stacked detail (FoodSearch), then the dialog. -->
-<Dialog large title="Add Food to {label}" {onclose} oncancel={() => { if (!search?.escape()) onclose(); }}>
+<Dialog large title={tx('Add Food to {label}', { label })} {onclose} oncancel={() => { if (!search?.escape()) onclose(); }}>
   <FoodSearch bind:this={search} layout="dialog" {today} {day} mealSlot={slot} {us} {onerror} onenter={addFood} onadd={(name, barcode) => (adding = { ...api.blankFood(name), barcode: barcode ?? '' })} />
   {#if failure}
     <p class="notice" role="alert"><Icon name="warn" size={16} />{failure}</p>
   {/if}
   {#snippet actions()}
-    <button type="button" class="btn quick" onclick={() => (quick = true)}>Quick Add…</button>
+    <button type="button" class="btn quick" onclick={() => (quick = true)}>{tx('Quick Add…')}</button>
     <button
       type="button"
       class="btn primary"
       aria-disabled={search?.chosen() ? undefined : 'true'}
       onclick={() => { const d = search?.chosen(); if (d) addFood(d); }}
-    >Add to {label}</button>
+    >{tx('Add to {label}', { label })}</button>
   {/snippet}
 </Dialog>
 
@@ -76,7 +77,7 @@
     onclose={() => (adding = null)}
     onsaved={(f) => {
       adding = null;
-      search?.show(f.name, `Saved ${f.name}. Pick it below to add it to ${label}.`);
+      search?.show(f.name, tx('Saved {name}. Pick it below to add it to {label}.', { name: f.name, label }));
     }}
     {onerror}
   />
@@ -92,7 +93,7 @@
     onlogged={(v, name) => {
       onlogged(v, name);
       search?.clear();
-      search?.confirm(`Added ${name} to ${label}`);
+      search?.confirm(tx('Added {name} to {label}', { name, label }));
     }}
     {onfailed}
     {onerror}
@@ -100,7 +101,7 @@
 {/if}
 
 <style>
-  .quick { margin-right: auto; }
+  .quick { margin-inline-end: auto; }
   .btn[aria-disabled='true'] { opacity: 0.5; }
   .notice { display: flex; align-items: flex-start; gap: 8px; margin: 0; padding: 8px 16px; border-radius: 9px; background: var(--warn-wash); color: var(--warn); }
   .notice :global(svg) { flex: none; margin-top: 4px; }

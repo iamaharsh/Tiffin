@@ -1,6 +1,7 @@
 import { hasPhoneOcr, photoTexts } from './phoneOcr';
 import { retailDetector, type Detector } from './barcodeDetector';
 import { invoke, isWeb, isMobile, photoUrl, loadPhotoUrl, storageStatus, requestPersistentStorage, subscribeInstall, triggerInstall, type StorageStatus, type InstallOutcome } from './transport';
+import { formatLocale, txm } from './i18n.svelte';
 /** true where the desktop-only features (inbox, updater, shared-folder sync, Explorer) don't exist: the web build and the phone */
 export const noDesktop = isWeb || isMobile;
 /** true where a label photo can be read: Windows' text recognition on the desktop, ML Kit on the phone */
@@ -58,7 +59,7 @@ export type Units = 'original' | 'metric' | 'us';
 // the local day, so the Meals planner's Today is the diary's today
 export const overview = () => invoke<Overview>('overview', { today: localDay() });
 /** Every sidebar tab's name, in the crate's default order (app/src/sidebar.rs TABS; tools/sidebar-check.mjs keeps the two in step). */
-export const tabNames: Partial<Record<Section, string>> = { home: 'Home', reports: 'Reports', diary: 'Diary', targets: 'Targets', body: 'Body', recipes: 'Recipes', groceries: 'Groceries', pantry: 'Pantry', foods: 'Foods', meals: 'Meal Plan', browser: 'Browser' };
+export const tabNames: Partial<Record<Section, string>> = { home: txm('Home'), reports: txm('Reports'), diary: txm('Diary'), targets: txm('Targets'), body: txm('Body'), recipes: txm('Recipes'), groceries: txm('Groceries'), pantry: txm('Pantry'), foods: txm('Foods'), meals: txm('Meal Plan'), browser: txm('Browser') };
 export const setSidebarOrder = (order: Section[]) => invoke<void>('set_sidebar_order', { order });
 export const setLaunchPage = (page: Section) => invoke<void>('set_launch_page', { page });
 export const list = (view: string, search: string, sort: number) => invoke<Card[]>('list', { view, search, sort });
@@ -517,7 +518,7 @@ export const isoToDay = (iso: string) => (iso ? Math.round(Date.parse(iso + 'T00
 
 /** Days since 1970-01-01 → "Mon, Nov 16" (the library stores meal days this way). */
 export const dayLabel = (day: number, opts: Intl.DateTimeFormatOptions = { weekday: 'short', month: 'short', day: 'numeric' }) =>
-  new Date(day * 86400000).toLocaleDateString(undefined, { ...opts, timeZone: 'UTC' });
+  new Date(day * 86400000).toLocaleDateString(formatLocale(), { ...opts, timeZone: 'UTC' });
 
 export { photoUrl, loadPhotoUrl };
 

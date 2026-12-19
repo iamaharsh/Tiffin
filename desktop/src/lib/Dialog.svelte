@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { tx } from './i18n.svelte';
   import type { Snippet } from 'svelte';
   import Icon from './Icon.svelte';
   import { pushLayer } from './back';
@@ -32,7 +33,7 @@
     <div class="body">{@render children()}</div>
     <div class="actions">{@render actions()}</div>
     <!-- last in the order, so opening the sheet still focuses its first field, not this -->
-    {#if closable}<button type="button" class="x" aria-label="Close" onclick={() => onclose()}><Icon name="close" size={20} /></button>{/if}
+    {#if closable}<button type="button" class="x" aria-label={tx('Close')} onclick={() => onclose()}><Icon name="close" size={20} /></button>{/if}
   </div>
 </dialog>
 
@@ -66,12 +67,12 @@
   /* the sheet takes the dialog's own height limit, so the title and buttons stay put and only the body scrolls */
   .sheet { position: relative; display: flex; flex-direction: column; gap: 14px; max-height: inherit; padding: 22px 24px 20px; }
   h2 { margin: 0; font: var(--w-bold) 1.1875rem/1.25 var(--font-display); letter-spacing: -0.01em; }
-  .closable h2 { padding-right: 36px; } /* a long title wraps before it reaches the X */
+  .closable h2 { padding-inline-end: 36px; } /* a long title wraps before it reaches the X */
   /* the X sits in the corner, outside the scrolling body, so it never moves; 44px is a thumb's size on a phone */
-  .x { position: absolute; top: 10px; right: 10px; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; color: var(--ink-2); transition: background-color 120ms ease-out, transform 100ms ease-out; }
+  .x { position: absolute; top: 10px; inset-inline-end: 10px; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; color: var(--ink-2); transition: background-color 120ms ease-out, transform 100ms ease-out; }
   .x:hover { background: var(--well); color: var(--ink); }
   .x:active { background: var(--rule); transform: scale(0.94); }
-  @media (max-width: 720px), (pointer: coarse) { .x { top: 6px; right: 6px; width: 44px; height: 44px; } .closable h2 { padding-right: 44px; } }
+  @media (max-width: 720px), (pointer: coarse) { .x { top: 6px; inset-inline-end: 6px; width: 44px; height: 44px; } .closable h2 { padding-inline-end: 44px; } }
   .body { display: flex; flex-direction: column; gap: 12px; min-height: 0; overflow-y: auto; font-size: 0.875rem; color: var(--ink-2); }
   .actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 6px; }
 

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { tx, txn, txm } from './i18n.svelte';
   import { tick } from 'svelte';
   import Icon from './Icon.svelte';
   import Menu, { menuAt, type MenuItem } from './Menu.svelte';
@@ -34,25 +35,25 @@
   } = $props();
 
   const sections: [Section, string, string][] = [
-    ['home', 'Home', 'home'],
-    ['reports', 'Reports', 'report'],
-    ['diary', 'Diary', 'list'],
-    ['targets', 'Targets', 'target'],
-    ['body', 'Body', 'trend'],
-    ['recipes', 'Recipes', 'book'],
-    ['groceries', 'Groceries', 'cart'],
-    ['pantry', 'Pantry', 'jar'],
-    ['foods', 'Foods', 'flame'],
-    ['meals', 'Meal Plan', 'calendar'],
-    ['browser', 'Browser', 'globe'],
+    ['home', txm('Home'), 'home'],
+    ['reports', txm('Reports'), 'report'],
+    ['diary', txm('Diary'), 'list'],
+    ['targets', txm('Targets'), 'target'],
+    ['body', txm('Body'), 'trend'],
+    ['recipes', txm('Recipes'), 'book'],
+    ['groceries', txm('Groceries'), 'cart'],
+    ['pantry', txm('Pantry'), 'jar'],
+    ['foods', txm('Foods'), 'flame'],
+    ['meals', txm('Meal Plan'), 'calendar'],
+    ['browser', txm('Browser'), 'globe'],
   ];
   const library: [string, string, string, number][] = [
-    ['all', 'All Recipes', 'home', 0],
-    ['recent', 'Most Recent', 'clock', 1],
-    ['top', 'Top Rated', 'star', 2],
-    ['favorites', 'Favorites', 'heart', 3],
-    ['uncategorized', 'Uncategorized', 'tray', 4],
-    ['trash', 'Trash', 'trash', 5],
+    ['all', txm('All Recipes'), 'home', 0],
+    ['recent', txm('Most Recent'), 'clock', 1],
+    ['top', txm('Top Rated'), 'star', 2],
+    ['favorites', txm('Favorites'), 'heart', 3],
+    ['uncategorized', txm('Uncategorized'), 'tray', 4],
+    ['trash', txm('Trash'), 'trash', 5],
   ];
 
   // The tabs in the person's order (the crate cleans it); during a drag, the order being previewed.
@@ -78,7 +79,7 @@
     }
     said = '';
     await tick(); // the same sentence twice in a row is still announced
-    said = `Moved ${meta.get(id)?.name} to position ${next.indexOf(id) + 1} of ${next.length}.`;
+    said = tx('Moved {name} to position {v} of {length}.', { name: tx(meta.get(id)?.name ?? ''), v: next.indexOf(id) + 1, length: next.length });
   }
   /** a move from the menu keeps the keyboard on that tab's dots button, wherever the row went */
   async function move(id: Section, next: Section[]) {
@@ -100,12 +101,12 @@
     tabMenu = {
       x, y, id,
       items: [
-        id === launch ? { label: 'Tiffin Opens Here', icon: 'check', disabled: true, run: () => {} } : { label: 'Make Launch Page', icon: 'home', run: () => onlaunch(id) },
+        id === launch ? { label: tx('Tiffin Opens Here'), icon: 'check', disabled: true, run: () => {} } : { label: tx('Make Launch Page'), icon: 'home', run: () => onlaunch(id) },
         'sep',
-        { label: 'Move Up', disabled: i <= 0, run: () => move(id, swapped(id, -1)) },
-        { label: 'Move Down', disabled: i >= order.length - 1, run: () => move(id, swapped(id, 1)) },
+        { label: tx('Move Up'), disabled: i <= 0, run: () => move(id, swapped(id, -1)) },
+        { label: tx('Move Down'), disabled: i >= order.length - 1, run: () => move(id, swapped(id, 1)) },
         'sep',
-        { label: 'Reset Order', disabled: same(order, defaultOrder), run: () => move(id, [...defaultOrder]) },
+        { label: tx('Reset Order'), disabled: same(order, defaultOrder), run: () => move(id, [...defaultOrder]) },
       ],
     };
   }
@@ -212,13 +213,13 @@
     e.stopPropagation();
     const top = path?.split('/')[0] ?? null;
     const items: MenuItem[] = [];
-    if (top) items.push({ label: `New Subcategory in ${top}…`, icon: 'plus', run: () => (naming = { parent: top, name: '' }) });
-    items.push({ label: 'New Category…', icon: 'plus', run: () => (naming = { parent: null, name: '' }) });
+    if (top) items.push({ label: tx('New Subcategory in {top}…', { top }), icon: 'plus', run: () => (naming = { parent: top, name: '' }) });
+    items.push({ label: tx('New Category…'), icon: 'plus', run: () => (naming = { parent: null, name: '' }) });
     const c = path ? ov?.categories.find((x) => x.path === path) : undefined;
     if (c) {
-      items.push({ label: 'Rename…', run: () => (naming = { parent: null, name: c.name, renaming: c.path }) });
+      items.push({ label: tx('Rename…'), run: () => (naming = { parent: null, name: c.name, renaming: c.path }) });
       const kids = ov?.categories.filter((x) => x.path.startsWith(c.path + '/')).length ?? 0;
-      items.push({ label: 'Delete…', icon: 'trash', danger: true, run: () => (deleting = { path: c.path, name: c.name, count: c.count, kids }) });
+      items.push({ label: tx('Delete…'), icon: 'trash', danger: true, run: () => (deleting = { path: c.path, name: c.name, count: c.count, kids }) });
     }
     // the keyboard's menu key reports 0,0: open under the element instead
     const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
@@ -227,8 +228,8 @@
   function viewMenu(e: MouseEvent, id: string) {
     const at = menuAt(e);
     if (at) catMenu = { ...at, items: [
-      { label: 'Open', run: () => onview(id) },
-      { label: 'New Recipe', icon: 'plus', run: onnewrecipe },
+      { label: tx('Open'), run: () => onview(id) },
+      { label: tx('New Recipe'), icon: 'plus', run: onnewrecipe },
     ] };
   }
   async function saveName() {
@@ -267,7 +268,7 @@
   onblur={() => { if (dragging) cancelPress(); }}
   onkeydown={(e) => { if (e.key === 'Escape' && dragging) { e.preventDefault(); cancelPress(); } }} />
 
-<nav class="sidebar" class:open={drawer} aria-label="Main">
+<nav class="sidebar" class:open={drawer} aria-label={tx('Main')}>
   <ul class="sections" class:dragging={dragging != null} bind:this={list}>
     {#each shown as id (id)}
       {@const m = meta.get(id)}
@@ -285,10 +286,10 @@
             onpointerleave={released}
           >
             <span class="tile" style:background="var(--tile-{id})"><Icon name={m.icon} size={15} /></span>
-            <span class="name">{m.name}</span>
-            {#if id === 'browser' && waiting}<span class="badge num" aria-label="{waiting} waiting for review">{waiting}</span>{/if}
+            <span class="name">{tx(m.name)}</span>
+            {#if id === 'browser' && waiting}<span class="badge num" aria-label={tx('{waiting} waiting for review', { waiting })}>{waiting}</span>{/if}
           </button>
-          <button type="button" class="dots" aria-label="More actions for {m.name}" aria-haspopup="menu" aria-expanded={tabMenu?.id === id} onclick={(e) => fromButton(id, e)}><Icon name="more-v" size={16} /></button>
+          <button type="button" class="dots" aria-label={tx('More actions for {name}', { name: tx(m.name) })} aria-haspopup="menu" aria-expanded={tabMenu?.id === id} onclick={(e) => fromButton(id, e)}><Icon name="more-v" size={16} /></button>
         </li>
       {/if}
     {/each}
@@ -298,13 +299,13 @@
   <!-- the recipe library under every tab (picking one opens Recipes), so the sidebar is never an empty column -->
   {#if ov}
     <div class="scroll">
-      <h2 class="caps">Library</h2>
+      <h2 class="caps">{tx('Library')}</h2>
       <ul>
         {#each library as [id, name, icon, ci]}
           <li>
             <button class="row" class:sel={inRecipes && view === id} aria-current={inRecipes && view === id ? 'page' : undefined} onclick={() => onview(id)} oncontextmenu={(e) => viewMenu(e, id)}>
               <span class="glyph"><Icon name={icon} size={17} /></span>
-              <span class="name">{name}</span>
+              <span class="name">{tx(name)}</span>
               {#if ov.counts[ci] && id !== 'recent'}<span class="count num">{ov.counts[ci]}</span>{/if}
             </button>
           </li>
@@ -312,7 +313,7 @@
       </ul>
 
       {#if ov.pinned.length}
-        <h2 class="caps">Pinned</h2>
+        <h2 class="caps">{tx('Pinned')}</h2>
         <ul>
           {#each ov.pinned as p (p.id)}
             <li>
@@ -325,22 +326,22 @@
         </ul>
       {/if}
 
-      <div class="cats" oncontextmenu={(e) => categoryMenu(null, e)} role="group" aria-label="Categories">
+      <div class="cats" oncontextmenu={(e) => categoryMenu(null, e)} role="group" aria-label={tx('Categories')}>
         <div class="cats-head">
-          <h2 class="caps">Categories</h2>
-          <button type="button" class="add" aria-label="New category" title="New category" onclick={() => (naming = { parent: null, name: '' })}><Icon name="plus" size={14} /></button>
+          <h2 class="caps">{tx('Categories')}</h2>
+          <button type="button" class="add" aria-label={tx('New category')} title={tx('New category')} onclick={() => (naming = { parent: null, name: '' })}><Icon name="plus" size={14} /></button>
         </div>
         {#if (ov?.categories.length ?? 0) > 12}
           <label class="cat-find">
             <Icon name="search" size={14} />
-            <input bind:value={catQuery} placeholder="Find a category" aria-label="Find a category" autocomplete="off" spellcheck="false" />
-            {#if catQuery}<button type="button" class="clear" aria-label="Clear" onclick={() => (catQuery = '')}><Icon name="close" size={12} /></button>{/if}
+            <input bind:value={catQuery} placeholder={tx('Find a category')} aria-label={tx('Find a category')} autocomplete="off" spellcheck="false" />
+            {#if catQuery}<button type="button" class="clear" aria-label={tx('Clear')} onclick={() => (catQuery = '')}><Icon name="close" size={12} /></button>{/if}
           </label>
         {/if}
         {#if !tops.length}
           <div class="empty">
-            <p>Sort your recipes into categories, such as Dinners or Baking.</p>
-            <button type="button" class="empty-add" onclick={() => (naming = { parent: null, name: '' })}><Icon name="plus" size={14} />New Category</button>
+            <p>{tx('Sort your recipes into categories, such as Dinners or Baking.')}</p>
+            <button type="button" class="empty-add" onclick={() => (naming = { parent: null, name: '' })}><Icon name="plus" size={14} />{tx('New Category')}</button>
           </div>
         {/if}
         {#if catHits}
@@ -354,7 +355,7 @@
                 </button>
               </li>
             {:else}
-              <li class="no-match">No category has “{catQuery.trim()}” in it.</li>
+              <li class="no-match">{tx('No category has “{trim}” in it.', { trim: catQuery.trim() })}</li>
             {/each}
           </ul>
         {:else}
@@ -367,9 +368,9 @@
                   <button
                     class="disclose"
                     class:open={open[c.path]}
-                    aria-label="{open[c.path] ? 'Hide' : 'Show'} {c.name} subcategories"
+                    aria-label={open[c.path] ? tx('Hide {name} subcategories', { name: c.name }) : tx('Show {name} subcategories', { name: c.name })}
                     aria-expanded={!!open[c.path]}
-                    onclick={() => (open[c.path] = !open[c.path])}><Icon name="chevron" size={12} /></button
+                    onclick={() => (open[c.path] = !open[c.path])}><Icon name="chevron" size={12} mirror /></button
                   >
                 {/if}
                 <button class="row" class:sel={inRecipes && view === 'cat:' + c.path} aria-current={inRecipes && view === 'cat:' + c.path ? 'page' : undefined} onclick={() => onview('cat:' + c.path)} oncontextmenu={(e) => categoryMenu(c.path, e)}>
@@ -405,15 +406,15 @@
     {#if isWeb && !/Android|iPhone|iPad/i.test(navigator.userAgent)}
       <a class="row" href="https://github.com/iamaharsh/Tiffin/releases/latest" target="_blank" rel="noopener noreferrer">
         <span class="glyph"><Icon name="download" size={17} /></span>
-        <span class="name">Download for Windows</span>
+        <span class="name">{tx('Download for Windows')}</span>
       </a>
     {/if}
     <div class="foot-row">
       <button class="row" class:sel={section === 'settings'} aria-current={section === 'settings' ? 'page' : undefined} onclick={() => onsection('settings')}>
         <span class="glyph"><Icon name="gear" size={17} /></span>
-        <span class="name">Settings</span>
+        <span class="name">{tx('Settings')}</span>
       </button>
-      <button type="button" class="mode" aria-label="Switch to {nextLook} mode" title="Switch to {nextLook} mode" onclick={flipTheme}>
+      <button type="button" class="mode" aria-label={tx('Switch to {nextLook} mode', { nextLook })} title={tx('Switch to {nextLook} mode', { nextLook })} onclick={flipTheme}>
         <Icon name={look.dark ? 'sun' : 'moon'} size={17} />
       </button>
     </div>
@@ -432,28 +433,28 @@
 {/if}
 {#if naming}
   {@const n = naming}
-  <Dialog title={n.renaming ? 'Rename Category' : n.parent ? `New Subcategory in ${n.parent}` : 'New Category'} onclose={() => (naming = null)}>
+  <Dialog title={n.renaming ? tx('Rename Category') : n.parent ? tx('New Subcategory in {parent}', { parent: n.parent }) : tx('New Category')} onclose={() => (naming = null)}>
     <form id="category-form" onsubmit={(e) => { e.preventDefault(); saveName(); }}>
       <!-- svelte-ignore a11y_autofocus -->
-      <input bind:value={n.name} oninput={() => (n.error = undefined)} placeholder={n.parent ? 'Cakes' : 'Desserts'} aria-label="Category name" aria-invalid={!!n.error} aria-describedby={n.error ? 'category-error' : undefined} autofocus />
+      <input bind:value={n.name} oninput={() => (n.error = undefined)} placeholder={n.parent ? tx('Cakes') : tx('Desserts')} aria-label={tx('Category name')} aria-invalid={!!n.error} aria-describedby={n.error ? 'category-error' : undefined} autofocus />
       {#if n.error}<p class="name-error" id="category-error" role="alert">{n.error}</p>{/if}
     </form>
     {#snippet actions()}
-      <button class="btn" onclick={() => (naming = null)}>Cancel</button>
-      <button class="btn primary" form="category-form" disabled={!n.name.trim() || savingName}>{n.renaming ? 'Rename' : 'Create'}</button>
+      <button class="btn" onclick={() => (naming = null)}>{tx('Cancel')}</button>
+      <button class="btn primary" form="category-form" disabled={!n.name.trim() || savingName}>{n.renaming ? tx('Rename') : tx('Create')}</button>
     {/snippet}
   </Dialog>
 {/if}
 {#if deleting}
   {@const d = deleting}
-  <Dialog title="Delete “{d.name}”?" onclose={() => (deleting = null)}>
+  <Dialog title={tx('Delete “{name}”?', { name: d.name })} onclose={() => (deleting = null)}>
     <p class="confirm">
-      {#if d.kids}Its {d.kids} {d.kids === 1 ? 'subcategory goes' : 'subcategories go'} too. {/if}
-      {#if d.count}The {d.count === 1 ? 'recipe' : `${d.count} recipes`} in it {d.count === 1 ? 'stays' : 'stay'} in your library, just without this category.{:else}It has no recipes.{/if}
+      {#if d.kids}{txn('Its {n} subcategory goes too.', 'Its {n} subcategories go too.', d.kids)} {/if}
+      {#if d.count}{txn('The recipe in it stays in your library, just without this category.', 'The {n} recipes in it stay in your library, just without this category.', d.count)}{:else}{tx('It has no recipes.')}{/if}
     </p>
     {#snippet actions()}
-      <button class="btn" onclick={() => (deleting = null)}>Cancel</button>
-      <button class="btn danger" onclick={() => { ondeletecategory(d.path); deleting = null; }}>Delete Category</button>
+      <button class="btn" onclick={() => (deleting = null)}>{tx('Cancel')}</button>
+      <button class="btn danger" onclick={() => { ondeletecategory(d.path); deleting = null; }}>{tx('Delete Category')}</button>
     {/snippet}
   </Dialog>
 {/if}
@@ -467,20 +468,21 @@
     flex: none;
     height: 100%;
     background: var(--sidebar);
-    border-right: 1px solid var(--rule);
+    border-inline-end: 1px solid var(--rule);
     padding: 10px 0 0;
   }
   /* phone: an off-canvas drawer over the page, opened from More in the bottom bar */
   @media (max-width: 720px) {
     .sidebar {
       position: fixed;
-      inset: 0 auto 0 0;
+      inset-block: 0;
+      inset-inline-start: 0;
       z-index: 30;
       width: min(320px, 86vw);
       height: 100dvh;
       padding-top: calc(10px + env(safe-area-inset-top));
-      padding-left: env(safe-area-inset-left);
-      transform: translateX(-100%);
+      padding-inline-start: max(env(safe-area-inset-left), env(safe-area-inset-right));
+      transform: translateX(calc(-100% * var(--dir)));
       visibility: hidden;
       transition: transform 220ms var(--ease-out), visibility 0s linear 220ms;
     }
@@ -507,14 +509,14 @@
     min-height: 32px;
     padding: 0 10px;
     border-radius: 8px;
-    text-align: left;
+    text-align: start;
     color: var(--ink);
     transition: background-color 120ms ease-out;
   }
-  .sections .row { min-height: 36px; font-weight: var(--w-semi); padding-right: 36px; -webkit-touch-callout: none; user-select: none; touch-action: none; }
+  .sections .row { min-height: 36px; font-weight: var(--w-semi); padding-inline-end: 36px; -webkit-touch-callout: none; user-select: none; touch-action: none; }
   .sections li { position: relative; }
   /* the tab menu button stays quiet: shown on hover, on keyboard focus anywhere in the row, and while its menu is open */
-  .dots { position: absolute; right: 6px; top: 6px; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 6px; color: var(--ink-2); opacity: 0; transition: opacity 120ms ease-out; }
+  .dots { position: absolute; inset-inline-end: 6px; top: 6px; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 6px; color: var(--ink-2); opacity: 0; transition: opacity 120ms ease-out; }
   .sections li:hover .dots, .sections li:focus-within .dots, .sections li.menu-open .dots { opacity: 1; }
   .dots:hover { background: var(--rule-strong); color: var(--ink); }
   .dots :global(svg) { stroke-width: 2.4; }
@@ -562,9 +564,9 @@
   }
   @keyframes badge-in { from { transform: scale(0.4); opacity: 0; } }
   .cat { position: relative; }
-  .cats-head { display: flex; align-items: center; justify-content: space-between; margin: 16px 14px 4px 0; }
-  .cats-head h2 { margin: 0 0 0 20px; }
-  .cat-find { display: flex; align-items: center; gap: 8px; min-height: 34px; margin: 4px 12px 6px; padding: 0 4px 0 10px; border-radius: 9px; color: var(--ink-3); background: var(--well); box-shadow: inset 0 0 0 1px var(--rule); }
+  .cats-head { display: flex; align-items: center; justify-content: space-between; margin-block: 16px 4px; margin-inline: 0 14px; }
+  .cats-head h2 { margin-block: 0 0; margin-inline: 20px 0; }
+  .cat-find { display: flex; align-items: center; gap: 8px; min-height: 34px; margin: 4px 12px 6px; padding-block: 0 0; padding-inline: 10px 4px; border-radius: 9px; color: var(--ink-3); background: var(--well); box-shadow: inset 0 0 0 1px var(--rule); }
   .cat-find:focus-within { background: var(--card); box-shadow: 0 0 0 3px var(--focus), inset 0 0 0 1px var(--accent); }
   .cat-find input { flex: 1; min-width: 0; min-height: 32px; padding: 0; border: 0; background: transparent; box-shadow: none; color: var(--ink); font: inherit; font-size: 0.84375rem; outline: none; }
   .cat-find .clear { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 7px; color: var(--ink-3); }
@@ -582,7 +584,7 @@
   .confirm { margin: 0; font-size: 0.875rem; line-height: 1.45; color: var(--ink-2); }
   .disclose {
     position: absolute;
-    left: -8px;
+    inset-inline-start: -8px;
     top: 7px;
     z-index: 1;
     display: grid;
@@ -593,7 +595,7 @@
     color: var(--ink-3);
     transition: transform 200ms var(--ease-out);
   }
-  .disclose.open { transform: rotate(90deg); }
+  .disclose.open { transform: rotate(calc(90deg * var(--dir))); }
   .disclose:hover { color: var(--ink); }
   .cat:has(.sel) .disclose { color: var(--ink-2); }
   /* subcategories open by animating the row height (grid 0fr → 1fr) */
@@ -606,7 +608,7 @@
   }
   .kids.open { grid-template-rows: 1fr; opacity: 1; }
   .kids-inner { overflow: hidden; padding: 0; }
-  .sub { padding-left: 40px; min-height: 28px; font-size: 0.84375rem; }
+  .sub { padding-inline-start: 40px; min-height: 28px; font-size: 0.84375rem; }
   .foot { margin-top: auto; padding: 8px 10px; border-top: 1px solid var(--rule); }
   .foot .row.sel { background: var(--card); color: var(--ink); box-shadow: var(--shadow-card); }
   .foot a.row { text-decoration: none; }

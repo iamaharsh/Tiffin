@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { tx, txn } from './i18n.svelte';
   import { tick, untrack, type Snippet } from 'svelte';
   import Icon from './Icon.svelte';
   import Dialog from './Dialog.svelte';
@@ -131,7 +132,7 @@
     q = read;
     await search(read);
     // what to do next is the list's or the empty state's to say; the line only says what was read
-    if (q === read && !failure) status = { text: rows.length ? `Read barcode ${read}. Pick it below to add it.` : `Read barcode ${read}.`, warn: false };
+    if (q === read && !failure) status = { text: rows.length ? tx('Read barcode {read}. Pick it below to add it.', { read }) : tx('Read barcode {read}.', { read }), warn: false };
     // not saved here and the digits add up (the crate's `code`): look it up online at once, as pressing Search Online
     // would; no contact email yet opens the email prompt, which carries on with the lookup once saved
     if (q === read && !failure && !rows.length && barcode && code) await searchOnline();
@@ -141,7 +142,7 @@
   async function scanPhoto(file: File) {
     if (scanning) return;
     scanning = true;
-    status = { text: 'Reading the barcode…', warn: false };
+    status = { text: tx('Reading the barcode…'), warn: false };
     const before = q; // reading can take seconds: typing in the meantime wins
     try {
       const read = await api.barcodePhoto(file);
@@ -156,8 +157,8 @@
         }
         status = {
           text: api.canReadLabels
-            ? 'No barcode found in that photo. Type the number printed under the bars, or add the food from a photo of its label.'
-            : 'No barcode found in that photo. Type the number printed under the bars, or add the food by hand.',
+            ? tx('No barcode found in that photo. Type the number printed under the bars, or add the food from a photo of its label.')
+            : tx('No barcode found in that photo. Type the number printed under the bars, or add the food by hand.'),
           warn: true,
         };
         await tick();
@@ -184,7 +185,7 @@
     if (open && !split) return;
     const file = files.find((f) => f.type.startsWith('image/'));
     if (file) scanPhoto(file);
-    else status = { text: 'That isn’t a picture. Drop a photo of the barcode (JPEG, PNG, WebP, GIF or BMP).', warn: true };
+    else status = { text: tx('That isn’t a picture. Drop a photo of the barcode (JPEG, PNG, WebP, GIF or BMP).'), warn: true };
   }
 
   const canOnline = $derived(onlineReady && !searching && cooldown <= 0);
@@ -197,16 +198,16 @@
 
   function describe(r: OnlineResult, text: string): { text: string; warn: boolean } | null {
     switch (r.status) {
-      case 'ok': return { text: `Added ${r.added} online result${r.added === 1 ? '' : 's'} from Open Food Facts.`, warn: false };
-      case 'empty': return { text: `Open Food Facts has nothing for “${text}”. Your own results are still listed.`, warn: false };
-      case 'offline': return { text: `Online results unavailable: ${api.isWeb ? 'this browser' : 'this device'} can't reach Open Food Facts. Search ${api.isWeb ? 'in this browser' : 'on this device'} still works.`, warn: true };
-      case 'slow': return { text: `Open Food Facts didn't answer. Try again in a moment. Search ${api.isWeb ? 'in this browser' : 'on this device'} still works.`, warn: true };
-      case 'limited': return { text: `Open Food Facts asked us to slow down. Online search will be ready in ${r.retry_in} s.`, warn: true };
-      case 'bad_barcode': return { text: `The barcode ${text.trim()} doesn’t add up, so nothing was sent. Check the digits against the pack.`, warn: true };
+      case 'ok': return { text: txn('Added {n} online result from Open Food Facts.', 'Added {n} online results from Open Food Facts.', r.added), warn: false };
+      case 'empty': return { text: tx('Open Food Facts has nothing for “{text}”. Your own results are still listed.', { text }), warn: false };
+      case 'offline': return { text: api.isWeb ? tx("Online results unavailable: this browser can't reach Open Food Facts. Search in this browser still works.") : tx("Online results unavailable: this device can't reach Open Food Facts. Search on this device still works."), warn: true };
+      case 'slow': return { text: api.isWeb ? tx("Open Food Facts didn't answer. Try again in a moment. Search in this browser still works.") : tx("Open Food Facts didn't answer. Try again in a moment. Search on this device still works."), warn: true };
+      case 'limited': return { text: tx('Open Food Facts asked us to slow down. Online search will be ready in {retry_in} s.', { retry_in: r.retry_in }), warn: true };
+      case 'bad_barcode': return { text: tx('The barcode {trim} doesn’t add up, so nothing was sent. Check the digits against the pack.', { trim: text.trim() }), warn: true };
       case 'no_product': return {
         text: api.canReadLabels
-          ? `Open Food Facts doesn’t list barcode ${text.trim()}. Add the food from a photo of its label.`
-          : `Open Food Facts doesn’t list barcode ${text.trim()}. Add the food by hand.`,
+          ? tx('Open Food Facts doesn’t list barcode {trim}. Add the food from a photo of its label.', { trim: text.trim() })
+          : tx('Open Food Facts doesn’t list barcode {trim}. Add the food by hand.', { trim: text.trim() }),
         warn: true,
       };
       default: return null;
@@ -332,7 +333,7 @@
   <OffEmailDialog onsaved={() => { askEmail = false; searchOnline(); }} oncancel={() => (askEmail = false)} />
 {/if}
 
-{#snippet val(x: number | null)}{#if x == null}<span aria-hidden="true">–</span><span class="sr">not reported</span>{:else}{x}{/if}{/snippet}
+{#snippet val(x: number | null)}{#if x == null}<span aria-hidden="true">–</span><span class="sr">{tx('not reported')}</span>{:else}{x}{/if}{/snippet}
 
 {#snippet rowItem(r: FoodRow)}
   <li>
@@ -342,7 +343,7 @@
       data-key={r.key}
       aria-current={open?.key === r.key ? 'true' : undefined}
       onclick={() => openRow(r)}
-      oncontextmenu={rowitems ? (e) => { const at = menuAt(e); if (at) rowMenu = { ...at, items: [{ label: 'Open', run: () => openRow(r) }, ...rowitems(r)] }; } : undefined}
+      oncontextmenu={rowitems ? (e) => { const at = menuAt(e); if (at) rowMenu = { ...at, items: [{ label: tx('Open'), run: () => openRow(r) }, ...rowitems(r)] }; } : undefined}
       onkeydown={rowKeys}
     >
       <span class="l1">
@@ -350,7 +351,7 @@
         <SourceTag tag={r.tag} />
       </span>
       <span class="l2 fine">
-        <span><span class="num">{@render val(r.kcal)}</span> kcal</span>
+        <span><span class="num">{@render val(r.kcal)}</span> {tx('kcal')}</span>
         <span class="m"><i class="dot p" aria-hidden="true"></i><span class="caps">P</span> <span class="num">{@render val(r.protein)}</span></span>
         <span class="m"><i class="dot c" aria-hidden="true"></i><span class="caps">C</span> <span class="num">{@render val(r.carbs)}</span></span>
         <span class="m"><i class="dot f" aria-hidden="true"></i><span class="caps">F</span> <span class="num">{@render val(r.fat)}</span></span>
@@ -363,27 +364,27 @@
 {#snippet results()}
   {#if failure}
     <div class="notice">
-      <p>Couldn't search the food list: {failure}. Press Retry Search, or restart Tiffin if it keeps happening.</p>
-      <button type="button" class="online retry" onclick={() => search(q)}>Retry Search</button>
+      <p>{tx('Couldn\'t search the food list: {failure}. Press Retry Search, or restart Tiffin if it keeps happening.', { failure })}</p>
+      <button type="button" class="online retry" onclick={() => search(q)}>{tx('Retry Search')}</button>
     </div>
   {:else if dialog && !trimmed}
     {#if loaded}
       {#if planned.length}
-        <h2 class="caps mine">Planned <span class="num">{planned.length}</span></h2>
+        <h2 class="caps mine">{tx('Planned')} <span class="num">{planned.length}</span></h2>
         <ul class="rows">{#each planned as r (r.key)}{@render rowItem(r)}{/each}</ul>
       {/if}
       {#if recent.length}
-        <h2 class="caps mine">Recent <span class="num">{recent.length}</span></h2>
+        <h2 class="caps mine">{tx('Recent')} <span class="num">{recent.length}</span></h2>
         <ul class="rows">{#each recent as r (r.key)}{@render rowItem(r)}{/each}</ul>
       {/if}
       {#if frequent.length}
-        <h2 class="caps mine">Frequent <span class="num">{frequent.length}</span></h2>
+        <h2 class="caps mine">{tx('Frequent')} <span class="num">{frequent.length}</span></h2>
         <ul class="rows">{#each frequent as r (r.key)}{@render rowItem(r)}{/each}</ul>
       {/if}
       {#if !planned.length && !recent.length && !frequent.length}
-        <p class="fine first">Foods you log show up here, so the next one is a click away.</p>
+        <p class="fine first">{tx('Foods you log show up here, so the next one is a click away.')}</p>
         {#if rows.length}
-          <h2 class="caps mine">My Foods <span class="num">{rows.length}</span></h2>
+          <h2 class="caps mine">{tx('My Foods')} <span class="num">{rows.length}</span></h2>
           <ul class="rows">{#each rows as r (r.key)}{@render rowItem(r)}{/each}</ul>
         {/if}
       {/if}
@@ -392,43 +393,43 @@
     {#if loaded && !rows.length}
       {#if trimmed && barcode && !code}
         <div class="empty">
-          <h2>Barcode {trimmed} doesn’t add up</h2>
-          <p>Check the digits against the pack, or add the food {api.canReadLabels ? 'from a photo of its label' : 'by hand'}.</p>
-          {#if onadd}<button type="button" class="add ghost" onclick={() => onadd()}>{api.canReadLabels ? 'Add a Food from Its Label' : 'Add a Food'}</button>{/if}
+          <h2>{tx('Barcode {trimmed} doesn’t add up', { trimmed })}</h2>
+          <p>{api.canReadLabels ? tx('Check the digits against the pack, or add the food from a photo of its label.') : tx('Check the digits against the pack, or add the food by hand.')}</p>
+          {#if onadd}<button type="button" class="add ghost" onclick={() => onadd()}>{api.canReadLabels ? tx('Add a Food from Its Label') : tx('Add a Food')}</button>{/if}
         </div>
       {:else if trimmed && barcode}
         <div class="empty">
-          <h2>No saved product with barcode {trimmed}</h2>
-          <p>Press Search Online to look it up on Open Food Facts, or add the food {api.canReadLabels ? 'from a photo of its label' : 'by hand'}.</p>
-          {#if onadd}<button type="button" class="add ghost" onclick={() => onadd(undefined, code ?? undefined)}>{api.canReadLabels ? 'Add a Food from Its Label' : 'Add a Food'}</button>{/if}
+          <h2>{tx('No saved product with barcode {trimmed}', { trimmed })}</h2>
+          <p>{api.canReadLabels ? tx('Press Search Online to look it up on Open Food Facts, or add the food from a photo of its label.') : tx('Press Search Online to look it up on Open Food Facts, or add the food by hand.')}</p>
+          {#if onadd}<button type="button" class="add ghost" onclick={() => onadd(undefined, code ?? undefined)}>{api.canReadLabels ? tx('Add a Food from Its Label') : tx('Add a Food')}</button>{/if}
         </div>
       {:else if trimmed}
         <div class="empty">
-          <h2>No foods match “{trimmed}”</h2>
-          <p>Check the spelling, try a shorter word, or press Search Online for packaged foods. Still nothing? Scan its barcode, or add it yourself {api.canReadLabels ? 'from its label or by hand' : 'by hand'}.</p>
-          {#if onadd}<button type="button" class="add ghost" onclick={() => onadd(trimmed)}>Add “{trimmed}” as a Food</button>{/if}
+          <h2>{tx('No foods match “{trimmed}”', { trimmed })}</h2>
+          <p>{api.canReadLabels ? tx('Check the spelling, try a shorter word, or press Search Online for packaged foods. Still nothing? Scan its barcode, or add it yourself from its label or by hand.') : tx('Check the spelling, try a shorter word, or press Search Online for packaged foods. Still nothing? Scan its barcode, or add it yourself by hand.')}</p>
+          {#if onadd}<button type="button" class="add ghost" onclick={() => onadd(trimmed)}>{tx('Add “{trimmed}” as a Food', { trimmed })}</button>{/if}
         </div>
       {:else}
         <div class="empty">
-          <h2>Look up any food</h2>
-          <p>Search about 18,000 foods stored {api.isWeb ? 'in this browser' : 'on this device'}, or add one {api.canReadLabels ? 'from its label' : 'by hand'}. Nothing is sent anywhere until you press Search Online.</p>
-          {#if onadd}<button type="button" class="add primary" onclick={() => onadd()}>Add a Food</button>{/if}
+          <h2>{tx('Look up any food')}</h2>
+          <p>{tx('Search about 18,000 foods stored {where}, or add one {how}. Nothing is sent anywhere until you press Search Online.', { where: api.isWeb ? tx('in this browser') : tx('on this device'), how: api.canReadLabels ? tx('from its label') : tx('by hand') })}</p>
+          {#if onadd}<button type="button" class="add primary" onclick={() => onadd()}>{tx('Add a Food')}</button>{/if}
         </div>
       {/if}
     {/if}
 
     {#if rows.length && !trimmed}
       <div class="minehead">
-        <h2 class="caps mine">My Foods <span class="num">{rows.length}</span></h2>
-        {#if onadd}<button type="button" class="add primary" onclick={() => onadd()}>Add a Food</button>{/if}
+        <h2 class="caps mine">{tx('My Foods')} <span class="num">{rows.length}</span></h2>
+        {#if onadd}<button type="button" class="add primary" onclick={() => onadd()}>{tx('Add a Food')}</button>{/if}
       </div>
     {/if}
     <ul class="rows">{#each rows as r (r.key)}{@render rowItem(r)}{/each}</ul>
-    {#if rows.length >= 50 && trimmed}<p class="fine more">Showing the best 50. Type more to narrow it down.</p>{/if}
+    {#if rows.length >= 50 && trimmed}<p class="fine more">{tx('Showing the best 50. Type more to narrow it down.')}</p>{/if}
   {/if}
 {/snippet}
 
-<div class="search" class:dlg={dialog} role="group" aria-label="Food search" ondragover={(e) => { if (e.dataTransfer?.types.includes('Files')) e.preventDefault(); }} ondrop={dropped}>
+<div class="search" class:dlg={dialog} role="group" aria-label={tx('Food search')} ondragover={(e) => { if (e.dataTransfer?.types.includes('Files')) e.preventDefault(); }} ondrop={dropped}>
   <div class="bar">
     <Icon name="search" size={18} />
     <input
@@ -437,8 +438,8 @@
       value={q}
       oninput={typed}
       onkeydown={fieldKeys}
-      placeholder={dialog ? 'Search foods and recipes' : 'Search foods'}
-      aria-label={dialog ? 'Search foods and recipes' : 'Search foods'}
+      placeholder={dialog ? tx('Search foods and recipes') : tx('Search foods')}
+      aria-label={dialog ? tx('Search foods and recipes') : tx('Search foods')}
       autocomplete="off"
       spellcheck="false"
     />
@@ -448,23 +449,21 @@
       class="online scan"
       aria-busy={scanning}
       aria-disabled={scanning}
-      title={canCamera ? 'Scan a barcode with your camera. Frames stay on this device.' : `Read the barcode from a photo of the pack, ${api.isWeb ? 'in this browser' : 'on this device'}. You can also drop the photo here.`}
+      title={canCamera ? tx('Scan a barcode with your camera. Frames stay on this device.') : tx('Read the barcode from a photo of the pack, {where}. You can also drop the photo here.', { where: api.isWeb ? tx('in this browser') : tx('on this device') })}
       onclick={() => { if (scanning) return; if (canCamera) cameraOpen = true; else barcodeFile?.click(); }}
     >
       <Icon name={canCamera ? 'camera' : 'photo'} size={16} />
-      {scanning ? 'Reading…' : 'Scan Barcode…'}
+      {scanning ? tx('Reading…') : tx('Scan Barcode…')}
     </button>
     {#if canCamera}
       <button
         type="button"
         class="online cam"
         aria-disabled={scanning}
-        title="Read the barcode from a photo of the pack in your photos, on this device. You can also drop the photo here."
+        title={tx('Read the barcode from a photo of the pack in your photos, on this device. You can also drop the photo here.')}
         onclick={() => { if (!scanning) barcodeFile?.click(); }}
       >
-        <Icon name="photo" size={16} />
-        Photos
-      </button>
+        <Icon name="photo" size={16} /> {tx('Photos')}</button>
     {/if}
     <input bind:this={barcodeFile} type="file" accept="image/*" hidden onchange={pickedBarcode} />
     <button
@@ -472,22 +471,18 @@
       class="online"
       aria-busy={searching}
       aria-disabled={!canOnline && !searching}
-      title="Search Open Food Facts (Ctrl+Enter)"
+      title={tx('Search Open Food Facts (Ctrl+Enter)')}
       onclick={searchOnline}
     >
       <Icon name="globe" size={16} />
-      {searching ? 'Searching…' : cooling ? `Online search ready in ${cooldown} s` : 'Search Online'}
+      {searching ? tx('Searching…') : cooling ? tx('Online search ready in {cooldown} s', { cooldown }) : tx('Search Online')}
     </button>
   </div>
 
   <p class="status fine" class:warn={status?.warn && !preparing} role="status" aria-live="polite">
-    {#if preparing}
-      Getting the food list ready…
-    {:else if status}
+    {#if preparing}{tx('Getting the food list ready…')}{:else if status}
       {#if status.warn}<Icon name="warn" size={14} />{/if}{#if status.ok}<Icon name="check" size={16} />{/if}{status.text}
-    {:else if trimmed}
-      Search Online sends only the words you typed, and your contact email, to Open Food Facts.
-    {/if}
+    {:else if trimmed}{tx('Search Online sends only the words you typed, and your contact email, to Open Food Facts.')}{/if}
   </p>
 
   {#if dialog}
@@ -496,16 +491,16 @@
         <div bind:this={list} class="results pane">{@render results()}</div>
       {/if}
       {#if split || open}
-        <aside bind:this={panel} class="dpanel pane" class:idle={!open} aria-label="Food amounts">
+        <aside bind:this={panel} class="dpanel pane" class:idle={!open} aria-label={tx('Food amounts')}>
           {#if !split}
-            <button type="button" class="btn ghost back" onclick={closeDetail}><Icon name="back" size={16} />Back to Results</button>
+            <button type="button" class="btn ghost back" onclick={closeDetail}><Icon name="back" size={16} />{tx('Back to Results')}</button>
           {/if}
           {#if open}
             {#key `${open.key}/${gen}`}
               <FoodDetail bind:this={detail} key={open.key} name={open.name} {us} {onerror} actions={extra} {onenter} />
             {/key}
           {:else}
-            <p class="fine">Pick a food to see its amounts.</p>
+            <p class="fine">{tx('Pick a food to see its amounts.')}</p>
           {/if}
         </aside>
       {/if}
@@ -515,13 +510,13 @@
       <div bind:this={list} class="results">{@render results()}</div>
 
       {#if wide}
-        <aside bind:this={panel} class="panel" class:idle={!open} aria-label="Food amounts">
+        <aside bind:this={panel} class="panel" class:idle={!open} aria-label={tx('Food amounts')}>
           {#if open}
             {#key `${open.key}/${gen}`}
               <FoodDetail bind:this={detail} key={open.key} name={open.name} {us} {onerror} actions={extra} {onenter} />
             {/key}
           {:else}
-            <p class="fine">Pick a food to see its amounts.</p>
+            <p class="fine">{tx('Pick a food to see its amounts.')}</p>
           {/if}
         </aside>
       {:else if open}
@@ -530,7 +525,7 @@
             <FoodDetail bind:this={detail} key={open.key} name={open.name} {us} {onerror} named={false} actions={extra} {onenter} />
           {/key}
           {#snippet actions()}
-            <button type="button" class="btn" onclick={closeDetail}>Close</button>
+            <button type="button" class="btn" onclick={closeDetail}>{tx('Close')}</button>
           {/snippet}
         </Dialog>
       {/if}
@@ -568,7 +563,7 @@
     gap: 8px;
     min-height: 48px;
     margin-top: 4px;
-    padding: 7px 8px 7px 14px;
+    padding-block: 7px 7px; padding-inline: 14px 8px;
     border-radius: 12px;
     background: var(--card);
     color: var(--ink-3);
@@ -622,7 +617,7 @@
   .dpanel { padding: 16px; border-radius: 14px; background: var(--card); box-shadow: inset 0 0 0 1px var(--rule); }
   .dpanel.idle { background: var(--well); box-shadow: none; text-align: center; }
   .dpanel.idle p { margin: 0; }
-  .back { margin: 0 0 8px -8px; }
+  .back { margin-block: 0 8px; margin-inline: -8px 0; }
   .first { margin: 8px 16px; }
   .results > .mine { margin: 16px 0 8px; padding: 0 16px; }
   .results > .mine:first-child { margin-top: 0; }
@@ -637,7 +632,7 @@
     min-height: 56px;
     padding: 8px 16px;
     border-bottom: 1px solid var(--rule);
-    text-align: left;
+    text-align: start;
   }
   .row:hover { background: var(--well); }
   .row[aria-current='true'] { background: var(--accent-wash); }

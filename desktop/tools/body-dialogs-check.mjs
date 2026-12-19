@@ -25,12 +25,14 @@ try {
   writeFileSync(dir + 'api-stub.mjs', 'export const reason = (e) => String(e);\nexport const bodyView = async () => ({});\nexport const logMeasure = async () => ({});\nexport const acceptTargetUpdate = async () => ({});\nexport const editMeasurements = async () => ({});\nexport const saveMeasure = async () => ({});\nexport const archiveMeasure = async () => ({});\n');
   // Dialog registers itself with the phone's back key (back.ts); a server render has no back key, so the stand-in registers nothing
   writeFileSync(dir + 'back-stub.mjs', 'export const pushLayer = () => () => {};\n');
+  // words.ts (the crate's labels) reads the real language runtime; the check shows English
+  writeFileSync(dir + 'words-stub.mjs', 'export const measureName = (_id, name) => name;\n');
   const load = async (name) => {
-    const code = lib(name).replace(/from '\.\/api'/g, "from './api-stub.mjs'").replace(/from '\.\/back'/g, "from './back-stub.mjs'").replace(/from '\.\/(\w+)\.svelte'/g, "from './$1.server.mjs'");
+    const code = lib(name).replace(/from '\.\/i18n\.svelte'/g, `from '${pathToFileURL(here('./i18n-stub.mjs')).href}'`).replace(/from '\.\/api'/g, "from './api-stub.mjs'").replace(/from '\.\/back'/g, "from './back-stub.mjs'").replace(/from '\.\/words'/g, "from './words-stub.mjs'").replace(/from '\.\/(\w+)\.svelte'/g, "from './$1.server.mjs'");
     writeFileSync(`${dir}${name}.server.mjs`, compile(code, { generate: 'server', filename: `${name}.svelte` }).js.code);
     return name;
   };
-  for (const n of ['Dialog', 'Icon', 'Segmented', 'EditMeasurementsDialog', 'ManageMeasuresDialog', 'LogWeightDialog']) await load(n);
+  for (const n of ['Dialog', 'Icon', 'Segmented', 'Tx', 'EditMeasurementsDialog', 'ManageMeasuresDialog', 'LogWeightDialog']) await load(n);
   const open = async (n) => (await import(pathToFileURL(`${dir}${n}.server.mjs`).href)).default;
   const noop = () => {};
 

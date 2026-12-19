@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { tx, txn } from './i18n.svelte';
   import Photo from './Photo.svelte';
   import Stars from './Stars.svelte';
   import Icon from './Icon.svelte';
@@ -38,8 +39,8 @@
         <button class="card label-scope" style:--l={labelVar(c.label_index)} onclick={() => onopen(c)} oncontextmenu={(e) => context(e, c)}>
           <div class="photo" style:view-transition-name={heroId === c.id ? 'hero' : undefined}>
             <Photo photo={c.photo} seed={c.seed} />
-            {#if c.favorite}<span class="badge fav" aria-label="Favorite"><Icon name="heart" size={13} /></span>{/if}
-            {#if c.flags}<span class="badge warn" title="{c.flags} line{c.flags > 1 ? 's' : ''} to check"><Icon name="warn" size={13} /></span>{/if}
+            {#if c.favorite}<span class="badge fav" aria-label={tx('Favorite')}><Icon name="heart" size={13} /></span>{/if}
+            {#if c.flags}<span class="badge warn" title={txn('{n} line to check', '{n} lines to check', c.flags)}><Icon name="warn" size={13} /></span>{/if}
           </div>
           <span class="chip caps">{c.label}</span>
           <span class="title">{c.name}</span>
@@ -89,7 +90,7 @@
     flex-direction: column;
     align-items: flex-start;
     width: 100%;
-    text-align: left;
+    text-align: start;
   }
   .photo {
     position: relative;
@@ -122,8 +123,8 @@
     box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
   }
   .badge :global(svg) { fill: currentColor; stroke-width: 1.2; }
-  .fav { right: 8px; bottom: 8px; color: var(--heart); }
-  .warn { left: 8px; top: 8px; color: #b07400; }
+  .fav { inset-inline-end: 8px; bottom: 8px; color: var(--heart); }
+  .warn { inset-inline-start: 8px; top: 8px; color: #b07400; }
   .warn :global(svg) { fill: none; stroke-width: 2; }
   .chip {
     margin-top: 11px;
@@ -163,7 +164,7 @@
     width: 100%;
     padding: 8px 10px;
     border-radius: 10px;
-    text-align: left;
+    text-align: start;
     transition: background-color 120ms ease-out;
   }
   .line:hover { background: var(--well); }
@@ -174,7 +175,7 @@
   .heart { color: var(--heart); display: grid; }
   .heart :global(svg) { fill: currentColor; }
   .flag { color: var(--warn); display: grid; }
-  .line .time { text-align: right; }
+  .line .time { text-align: end; }
   .line > :global(.stars) { justify-self: end; }
   @media (max-width: 720px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 14px; } }
   @media (max-width: 900px) {

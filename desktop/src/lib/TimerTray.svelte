@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { tx } from './i18n.svelte';
   import { fly } from 'svelte/transition';
   import { flip } from 'svelte/animate';
   import Icon from './Icon.svelte';
@@ -9,7 +10,7 @@
 </script>
 
 {#if timers.length}
-  <section class="tray" aria-label="Timers">
+  <section class="tray" aria-label={tx('Timers')}>
     {#each timers as t (t.id)}
       <div
         class="timer"
@@ -20,7 +21,7 @@
         in:fly={{ y: 24, duration: 320, easing: (x) => 1 - Math.pow(1 - x, 3) }}
         out:fly={{ x: 40, duration: 200 }}
       >
-        <button class="face" onclick={() => (t.done ? removeTimer(t) : toggleTimer(t))} aria-label={t.done ? `Dismiss ${t.label} timer` : t.endsAt ? `Pause ${t.label} timer` : `Resume ${t.label} timer`}>
+        <button class="face" onclick={() => (t.done ? removeTimer(t) : toggleTimer(t))} aria-label={t.done ? tx('Dismiss {label} timer', { label: t.label }) : t.endsAt ? tx('Pause {label} timer', { label: t.label }) : tx('Resume {label} timer', { label: t.label })}>
           <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true">
             <circle cx="16" cy="16" r={R} class="track" />
             <circle cx="16" cy="16" r={R} class="ring" stroke-dasharray={C} stroke-dashoffset={C * (1 - t.left / t.total)} />
@@ -30,10 +31,10 @@
           </span>
         </button>
         <div class="text">
-          <span class="time num">{t.done ? 'Done' : formatLeft(t.left)}</span>
+          <span class="time num">{t.done ? tx('Done') : formatLeft(t.left)}</span>
           <span class="label">{t.label}</span>
         </div>
-        <button class="x" onclick={() => removeTimer(t)} aria-label="Remove {t.label} timer"><Icon name="close" size={13} /></button>
+        <button class="x" onclick={() => removeTimer(t)} aria-label={tx('Remove {label} timer', { label: t.label })}><Icon name="close" size={13} /></button>
       </div>
     {/each}
   </section>
@@ -42,7 +43,7 @@
 <style>
   .tray {
     position: fixed;
-    right: 20px;
+    inset-inline-end: 20px;
     bottom: 20px;
     z-index: 40;
     display: flex;
@@ -58,7 +59,7 @@
     align-items: center;
     gap: 10px;
     min-width: 200px;
-    padding: 7px 8px 7px 7px;
+    padding-block: 7px 7px; padding-inline: 7px 8px;
     border-radius: 14px;
     background: color-mix(in srgb, var(--card) 86%, transparent);
     backdrop-filter: blur(18px) saturate(170%);

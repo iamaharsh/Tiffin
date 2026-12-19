@@ -1,0 +1,1336 @@
+1	Tüm Tarifler
+2	En Son Eklenenler
+3	En Yüksek Puanlılar
+4	Favoriler
+5	Kategorisiz
+6	Çöp Kutusu
+7	Ad
+8	Puan
+9	En Yeni
+10	En Eski
+11	“{name}” çöp kutusuna taşındı
+12	Geri Al
+13	Geri koy
+14	{n} tarif kalıcı olarak silindi|{n} tarif kalıcı olarak silindi
+15	Tarif kopyalandı
+16	Tarif kopyalanamadı: {String}
+17	Geri Koy
+18	“{name}” geri konuldu
+19	Kalıcı Olarak Sil…
+20	Aç
+21	Düzenle
+22	Tarifi Kopyala
+23	Çoğalt
+24	“{name}” tarifinin bir kopyası oluşturuldu
+25	Alışveriş Listesine Ekle…
+26	Yemek Planına Ekle…
+27	Favorilerden Çıkar
+28	Favorilere Ekle
+29	Sabitlemeyi Kaldır
+30	Kenar Çubuğuna Sabitle
+31	Çöp Kutusuna Taşı
+32	{msg}. İncelenecek {v} tane daha var.
+33	“{name}” gelen kutusuna ulaştı
+34	Bir tarif
+35	İncele
+36	Eşitleme çalışmadı: {e}
+37	Önce düzenlediğiniz tarifi kaydedin veya iptal edin.
+38	Tarif eklendi
+39	Değişiklikler kaydedildi
+40	Tiffin’den çıkmak için tekrar geri tuşuna basın
+41	Tiffin, “{v}” sayfasında açılacak.
+42	Kategori silindi. Tarifleri hâlâ kitaplığınızda.
+43	Atıldı
+44	{n} tarif|{n} tarif
+45	Düzen
+46	Izgara
+47	Liste
+48	Sıralama
+49	Sıralama: {name}
+50	çöp kutusundaki {length} tarifin tümü
+51	Çöp Kutusunu Boşalt
+52	Yeni tarif (Ctrl+N)
+53	Yeni tarif
+54	Ara
+55	Tarif ara
+56	Aramayı temizle
+57	“{search}” ile eşleşen bir şey yok
+58	Çöp kutusu boş
+59	Burada henüz tarif yok
+60	Arama; adlarda, malzemelerde, yapılış adımlarında, notlarda ve kaynaklarda yapılır.
+61	Bu rafa koyduğunuz tarifler burada görünür.
+62	Menüyü kapat
+63	Kalıcı Olarak Silinsin mi?
+64	{what} kalıcı olarak silinsin mi?
+65	Fikrinizi değiştirirseniz Ayarlar’daki Sürüm Geçmişi ile yine geri dönebilirsiniz.
+66	Eşitlenen tüm cihazlardan kaldırılacak. Fikrinizi değiştirirseniz Ayarlar’daki Sürüm Geçmişi ile yine geri dönebilirsiniz.
+67	İptal
+68	Kalıcı Olarak Sil
+69	Kitaplık dosyanız Tiffin dışında değiştirildi
+70	Başka bir program kitaplık dosyasını değiştirdi veya bozdu, bu yüzden okunamadı. Dosya, {folderOf} konumunda {nameOf} adıyla saklandı ve açık olan kitaplığınız onun yerine kaydedildi. Burada gösterilenlerin hiçbiri kaybolmadı.
+71	Tamam
+72	Yedek kopyadan kurtarıldı
+73	Ana kitaplık dosyası bozulmuştu. Dosya, {folderOf} konumunda {nameOf} adıyla saklandı ve kitaplığınız yedek kopyasından açıldı. En son değişiklikler eksik olabilir.
+74	Kitaplık dosyası eksikti, bu yüzden Tiffin yedek kopyasını geri yükledi. En son değişiklikler eksik olabilir.
+75	Kitaplık dosyanız okunamadı
+76	Bozuk kitaplık dosyanız, {folderOf} konumunda {nameOf} adıyla saklandı. Nasıl devam edeceğinizi seçene kadar hiçbir şey kaydedilmez.
+77	Tiffin, {file} için henüz bir güvenlik kopyası oluşturamadı, bu yüzden dosya olduğu gibi bırakıldı. Aşağıdaki seçeneklerin her biri önce kopyayı yeniden dener. Nasıl devam edeceğinizi seçene kadar hiçbir şey kaydedilmez.
+78	En Yeni Kaydedilen Sürümü Geri Yükle ({when})
+79	En Yeni Yedeği Geri Yükle ({when})
+80	Yedek Dosyası Seç…
+81	Boş Bir Kitaplıkla Başla
+82	Kitaplığınız geri yükleniyor…
+83	Kapat
+84	Kalori değerleri nettir: etkinliğin dinlenme düzeyinin üzerinde yaktığı kısımdır; böylece günlük yakımınız iki kez sayılmaz.
+85	{name} eklendi
+86	Bu değişiklik kaydedilemedi: {reason}. Günlüğünüz değişmedi, lütfen tekrar deneyin.
+87	Düzenle: {text}
+88	Etkinlik listesi aranamadı: {searchFailure}. Yeniden Ara’ya basın; sorun sürerse Tiffin’i yeniden başlatın.
+89	Yeniden Ara
+90	Eşleşen etkinlik yok. Daha kısa bir sözcük deneyin veya Yeni Etkinlik… ile kendinizinkini ekleyin.
+91	Son Kullanılanlar
+92	Etkinliklerim
+93	Yaygın Etkinlikler
+94	Henüz listelenmiş etkinlik yok. Aramak için yazın veya Yeni Etkinlik… ile kendinizinkini ekleyin.
+95	Egzersiz Ekle
+96	Etkinlik ara
+97	Etkinlik ayrıntıları
+98	Sonuçlara Dön
+99	Kendi etkinliğiniz
+100	2024 Yetişkin Özeti’nden (Adult Compendium)
+101	Süre
+102	dakika
+103	kcal
+104	Yakılan kalori (isteğe bağlı)
+105	Tahmini değeri kullanmak için boş bırakın.
+106	Kaloriyi görmek için bir etkinlik seçin.
+107	Yeni Etkinlik…
+108	{name}, {label} öğününe eklendi
+109	{label} İçin Yiyecek Ekle
+110	Hızlı Ekle…
+111	{label} için ekle
+112	{name} kaydedildi. {label} için eklemek üzere aşağıdan seçin.
+113	Ana Sayfa
+114	Raporlar
+115	Günlük
+116	Hedefler
+117	Vücut
+118	Tarifler
+119	Alışveriş
+120	Kiler
+121	Yiyecekler
+122	Yemek Planı
+123	Tarayıcı
+124	Bugün
+125	Yarın
+126	Gelecek Pazar
+127	Gelecek Pazartesi
+128	“{menu}” menüsünden {n} öğün eklendi, başlangıç: {day}|“{menu}” menüsünden {n} öğün eklendi, başlangıç: {day}
+129	Menüyü Yemek Planına Ekle
+130	Menü
+131	1. gün şu tarih:
+132	Başlangıç
+133	{days} içinde {meals}:
+134	{n} öğün|{n} öğün
+135	{n} gün|{n} gün
+136	Yemek Planına Ekle
+137	Tarayıcı depolaması kalıcı değil — güvenli bir kopya için yedek indirin.
+138	Verileriniz yalnızca bu tarayıcıda duruyor — güvenlik için yedek indirin.
+139	Son yedeğinizin üzerinden iki haftadan fazla geçti — yeni bir kopya indirin.
+140	Yedekleniyor…
+141	Şimdi Yedekle
+142	Yedekleme Ayarları
+143	Sonra
+144	Kamera başlatılıyor…
+145	Kamera erişimi reddedildi. Tarayıcınızda kamera iznini verin veya bunun yerine Fotoğraflar’dan bir resim seçin.
+146	Bu cihazda kamera bulunamadı. Bunun yerine Fotoğraflar’dan bir resim seçin.
+147	Kameranız başka bir uygulama tarafından kullanılıyor. Uygulamayı kapatın veya bunun yerine Fotoğraflar’dan bir resim seçin.
+148	Kamera açılamadı. Bunun yerine Fotoğraflar’dan bir resim seçin.
+149	Kamera bağlantısı kesildi. Bunun yerine Fotoğraflar’dan bir resim seçin.
+150	Bu tarayıcı canlı kamerayla taramayı desteklemiyor. Bunun yerine Fotoğraflar’dan bir resim seçin.
+151	Bir gıda barkodunu kadraj içinde sabit tutun…
+152	Barkod Tara
+153	Kamera görüntüleri bu cihazda kalır ve yerel olarak okunur — hiçbir yere gönderilmez.
+154	Tümü
+155	2 hafta
+156	1 ay
+157	3 ay
+158	6 ay
+159	1 yıl
+160	Tüm zamanlar
+161	Geri alınamadı: {reason}. Değişiklikleriniz olduğu gibi duruyor.
+162	{dateOf} için {toLowerCase} {text} kaydedildi
+163	{dateOf} için ölçümler güncellendi
+164	Ölçüleri Yönet…
+165	Ölçüm Kaydet…
+166	Grafiği Göster
+167	Tablo Olarak Göster
+168	Bu Günü Düzenle…
+169	{name} arşivlendi
+170	Ölçüm Kaydet
+171	Diğer vücut işlemleri
+172	Vücut kaydınız açılamadı: {loadError}. Tekrar Dene’ye basın; sorun sürerse Tiffin’i yeniden başlatın.
+173	Tekrar Dene
+174	Henüz bir şey kaydedilmedi.
+175	Eğiliminizi görmek için kilonuzu kaydedin veya bel ya da vücut yağı ölçümü ekleyin.
+176	Kilo eğilimi
+177	Eğilim
+178	Kilo grafiği
+179	Grafik aralığı
+180	Ölçümler
+181	Tarih
+182	{date_text} ölçümlerini düzenle
+183	kaydedilmedi
+184	Ana sekmeler
+185	Daha Fazla
+186	Tarih seçin
+187	Önceki ay
+188	Ay
+189	Yıl
+190	Sonraki ay
+191	Temizle
+192	Kaldır: {shown}
+193	Kategorilerde ara
+194	Kategori listesini gizle
+195	Tüm kategorileri göster
+196	Kategoriler
+197	“{trim}” adında bir şey yok.
+198	{text} · adım {v}
+199	Pişiriliyor: {name}
+200	Bitti
+201	Video
+202	Malzemeler (I)
+203	Malzemeler
+204	Bu tarifte henüz adım yok. Düzenleme sayfasından yapılış adımlarını ekleyin.
+205	Adımlar
+206	Adım {v}
+207	/ {n}
+208	Zamanlayıcı başlatıldı
+209	{text} zamanlayıcı başlat
+210	Önceki
+211	← → ile gezinin · I malzemeler için · Esc bitirmek için
+212	Bitir
+213	Sonraki
+214	{servings} kişilik
+215	Hazırlık {time}
+216	Pişirme {time}
+217	Yapılışı
+218	Notlar
+219	Kaynak:
+220	Her şey satın alındı.
+221	Egzersiz
+222	Hiçbir şey kaydedilmedi.
+223	Toplam: {calories} · Protein {protein} · Karbonhidrat {carbs} · Yağ {fat}
+224	Burada henüz bir şey yok.
+225	{n}. gün
+226	Bu menüde henüz tarif yok.
+227	Planlanmış bir şey yok.
+228	{example} gibi bir tarih yazın ({pattern}).
+229	{showDate} ile {showDate2} arasında bir tarih seçin.
+230	Takvimden seç
+231	Kapat
+232	{dateOf} tarihine geri konuldu
+233	Geri alınamadı: {reason}. Günlüğünüz değişmedi.
+234	{name} silindi
+235	{n} kayıt|{n} kayıt
+236	Dünden {entries} kopyalandı
+237	Önceki günden {entries} kopyalandı
+238	{label} öğününden bugüne {entries} kopyalandı
+239	{dateText} kopyalandı
+240	Gün kopyalanamadı: {String}
+241	Dünü Kopyala
+242	Önceki Günü Kopyala
+243	Bugün Planlanan Öğünleri Kaydet…
+244	Bu Günü Kopyala
+245	Önceki Gün
+246	Sonraki Gün
+247	Bugünü Göster
+248	Kilo Kaydet…
+249	{label} İçin Yiyecek Ekle…
+250	{label} Öğününü Bugüne Kopyala
+251	Düzenle…
+252	Sil
+253	Karbonhidrat eksi lif. Lif bildirmeyen bir yiyecek burada 0 lif sayılır.
+254	Kalori
+255	Protein
+256	Karb.
+257	Yağ
+258	Lif
+259	Net Karb.
+260	Her gün geriye ne kaldığını görmek için günlük bir kalori hedefi belirleyin.
+261	Hedefleriniz şu anda okunamıyor, bu yüzden günlük bütçe gösterilmiyor.
+262	Gün
+263	Önceki gün
+264	Önceki gün (Alt+Sol)
+265	Sonraki gün
+266	Sonraki gün (Alt+Sağ)
+267	. Tarih seçin
+268	Kilo Kaydet
+269	Diğer günlük işlemleri
+270	Gün toplamları
+271	Buradaki en az bir yiyecek {nutrient} bildirmiyor.
+272	bazı yiyecekler için bildirilmedi
+273	Hedeflerinizi Belirleyin
+274	Bu gün için hedef belirlenmedi.
+275	Bu gün açılamadı: {loadError}. Tekrar Dene’ye basın; sorun sürerse Tiffin’i yeniden başlatın.
+276	Bu gün için henüz bir şey kaydedilmedi.
+277	Bugün Planlanan Öğünleri Kaydet
+278	Yiyecek Ekle
+279	{label} için
+280	bildirilmedi
+281	{label} öğününde henüz bir şey yok.
+282	kayıtlı kilo yok
+283	net
+284	Henüz egzersiz kaydedilmedi.
+285	Telefonunuzdan:
+286	bu gün için adım veya etkinlik kaydedilmedi.
+287	{steps} · {kcal}. Bilgi amaçlı gösterilir; bütçenize eklenmez.
+288	adım sayısı bilinmiyor
+289	{n} adım
+290	aktif kalori bilinmiyor
+291	{n} aktif kcal
+292	Health Connect’teki adımları ve aktif kaloriyi göster
+293	{n} planlı öğün kaydedildi|{n} planlı öğün kaydedildi
+294	Bugün için {text} kaydedildi
+295	{date} için {text} kaydedildi
+296	Atıştırmalıklar
+297	{name}, {word} öğününe taşındı
+298	{name} güncellendi
+299	Değerler, kaydettiğiniz andaki hâliyle saklanır; yiyecek sonradan değişse bile değişmez.
+300	Öğün
+301	Kaydı Sil
+302	Düzenlemeleri At
+303	Değişiklikleri Kaydet
+304	Yakılan kalori
+305	Kaydederken tahmin edilir
+306	Tahmini kullan
+307	Süreyi değiştirmek tahmini değiştirir. Kendi girdiğiniz sayı, Tahmini kullan’a basana kadar kalır.
+308	Bu değişiklik kaydedilemedi: {why}. Vücut kaydınız değişmedi, lütfen tekrar deneyin.
+309	{dateText} ölçümleri
+310	Bir değeri kaldırmak için kutuyu temizleyip kaydedin.
+311	Yine de Kaydet
+312	Şeker
+313	Sodyum
+314	Çevrimiçi veriler katkıda bulunanlar tarafından girilir. Ambalajla karşılaştırarak kontrol edin.
+315	Miktar
+316	Birim
+317	Gram kullan
+318	Besin değerleri
+319	Miktarlar yükleniyor…
+320	Protein (g)
+321	Karbonhidrat (g)
+322	Yağ (g)
+323	Lif (g)
+324	Şeker (g)
+325	Sodyum (mg)
+326	Aranıyor…
+327	{source} kaynağından dolduruldu. Sayıları etiketle karşılaştırın, sonra Yiyeceği Kaydet’e basın.
+328	Bulunamadı: {names} (boş bırakıldı).
+329	Porsiyonun ağırlığını gram olarak yazın.
+330	Daha dikkatli okunuyor…
+331	Yiyeceği Düzenle
+332	Yiyecek Ekle
+333	Ürün bağlantısından veya barkoddan doldur
+334	https://… veya 0123456789012
+335	Ara
+336	Etiket Fotoğrafı Oku…
+337	Barkod {barcode}. Kaydedildikten sonra taratıldığında bu yiyecek bulunur.
+338	Barkodu Kaldır
+339	zorunlu
+340	Vanilyalı protein tozu
+341	Tariflerin kullandığı diğer adlar (virgülle ayrılmış)
+342	protein tozu, whey
+343	Porsiyon adı
+344	1 ölçek
+345	Porsiyon ağırlığı (g)
+346	Hacim (ml)
+347	Parça adı
+348	dilim
+349	Parça ağırlığı (g)
+350	İsteğe bağlı. Bu yiyeceği 1 dilim = 28 g gibi parça olarak ölçmenizi sağlar.
+351	Etikette basılı olduğu gibi, porsiyon başına. Etikette yazmıyorsa kutuyu boş bırakın; boş, sıfır değil bilinmiyor demektir.
+352	100 g başına {v} kcal · P {v2} · K {v3} · Y {v4} eder
+353	100 g değerlerini görmek için porsiyon ağırlığını girin.
+354	Protein, karbonhidrat ve yağın toplamı porsiyonun ağırlığından fazla. Sayıları kontrol edin.
+355	Bu, tek bir porsiyon için çok fazla kalori. Etiketi kontrol edin.
+356	Yiyeceği Sil
+357	Değişiklikleri At
+358	Yiyeceği Kaydet
+359	Değişiklikler atılsın mı?
+360	Bu yiyeceğe yazdıklarınız kaydedilmedi.
+361	Düzenlemeye Devam Et
+362	“{name}” silinsin mi? Onu kullanan tarifler, yiyecek veritabanından yeniden tahmin edilir. Bu işlem geri alınamaz.
+363	Yiyeceği Tut
+364	Barkod {read} okundu. Eklemek için aşağıdan seçin.
+365	Barkod {read} okundu.
+366	Barkod okunuyor…
+367	Bu fotoğrafta barkod bulunamadı. Çubukların altında yazan numarayı girin veya yiyeceği etiketinin fotoğrafından ekleyin.
+368	Bu fotoğrafta barkod bulunamadı. Çubukların altında yazan numarayı girin veya yiyeceği elle ekleyin.
+369	Bu bir resim değil. Barkodun fotoğrafını (JPEG, PNG, WebP, GIF veya BMP) buraya bırakın.
+370	Open Food Facts’ten {n} çevrimiçi sonuç eklendi.|Open Food Facts’ten {n} çevrimiçi sonuç eklendi.
+371	Open Food Facts’te “{text}” için bir şey yok. Kendi sonuçlarınız yine de listelenir.
+372	Çevrimiçi sonuçlar kullanılamıyor: bu tarayıcı Open Food Facts’e ulaşamıyor. Bu tarayıcıdaki arama yine de çalışır.
+373	Çevrimiçi sonuçlar kullanılamıyor: bu cihaz Open Food Facts’e ulaşamıyor. Bu cihazdaki arama yine de çalışır.
+374	Open Food Facts yanıt vermedi. Biraz sonra tekrar deneyin. Bu tarayıcıdaki arama yine de çalışır.
+375	Open Food Facts yanıt vermedi. Biraz sonra tekrar deneyin. Bu cihazdaki arama yine de çalışır.
+376	Open Food Facts yavaşlamamızı istedi. Çevrimiçi arama {retry_in} sn içinde hazır olacak.
+377	{trim} barkodu tutmuyor, bu yüzden hiçbir şey gönderilmedi. Rakamları ambalajla karşılaştırın.
+378	Open Food Facts’te {trim} barkodu yok. Yiyeceği etiketinin fotoğrafından ekleyin.
+379	Open Food Facts’te {trim} barkodu yok. Yiyeceği elle ekleyin.
+380	Yiyecek listesi aranamadı: {failure}. Yeniden Ara’ya basın; sorun sürerse Tiffin’i yeniden başlatın.
+381	Planlanan
+382	Sık Kullanılanlar
+383	Kaydettiğiniz yiyecekler burada görünür, böylece bir sonrakine tek tıkla ulaşırsınız.
+384	Yiyeceklerim
+385	{trimmed} barkodu tutmuyor
+386	Rakamları ambalajla karşılaştırın veya yiyeceği etiketinin fotoğrafından ekleyin.
+387	Rakamları ambalajla karşılaştırın veya yiyeceği elle ekleyin.
+388	Etiketinden Yiyecek Ekle
+389	{trimmed} barkodlu kayıtlı ürün yok
+390	Open Food Facts’te aramak için Çevrimiçi Ara’ya basın veya yiyeceği etiketinin fotoğrafından ekleyin.
+391	Open Food Facts’te aramak için Çevrimiçi Ara’ya basın veya yiyeceği elle ekleyin.
+392	“{trimmed}” ile eşleşen yiyecek yok
+393	Yazımı kontrol edin, daha kısa bir sözcük deneyin veya paketli yiyecekler için Çevrimiçi Ara’ya basın. Hâlâ bir şey yok mu? Barkodunu taratın veya etiketinden ya da elle kendiniz ekleyin.
+394	Yazımı kontrol edin, daha kısa bir sözcük deneyin veya paketli yiyecekler için Çevrimiçi Ara’ya basın. Hâlâ bir şey yok mu? Barkodunu taratın veya elle kendiniz ekleyin.
+395	“{trimmed}” Adlı Yiyeceği Ekle
+396	Herhangi bir yiyeceği arayın
+397	{where} saklanan yaklaşık 18.000 yiyecek arasında arama yapın veya {how} bir tane ekleyin. Çevrimiçi Ara’ya basana kadar hiçbir şey hiçbir yere gönderilmez.
+398	bu tarayıcıda
+399	bu cihazda
+400	etiketinden
+401	elle
+402	En iyi 50 sonuç gösteriliyor. Daraltmak için daha fazla yazın.
+403	Yiyecek arama
+404	Yiyecek ve tarif ara
+405	Yiyecek ara
+406	Kameranızla bir barkod tarayın. Görüntüler bu cihazda kalır.
+407	Barkodu, ambalajın fotoğrafından {where} okuyun. Fotoğrafı buraya da bırakabilirsiniz.
+408	Okunuyor…
+409	Barkod Tara…
+410	Barkodu, fotoğraflarınızdaki ambalaj fotoğrafından bu cihazda okuyun. Fotoğrafı buraya da bırakabilirsiniz.
+411	Fotoğraflar
+412	Open Food Facts’te ara (Ctrl+Enter)
+413	Aranıyor…
+414	Çevrimiçi arama {cooldown} sn içinde hazır
+415	Çevrimiçi Ara
+416	Yiyecek listesi hazırlanıyor…
+417	Çevrimiçi Ara, Open Food Facts’e yalnızca yazdığınız sözcükleri ve iletişim e-postanızı gönderir.
+418	Yiyecek miktarları
+419	Miktarlarını görmek için bir yiyecek seçin.
+420	{name} kaydedildi. Onu kullanan tarifler yeniden tahmin edilir.
+421	{name} kaldırıldı
+422	Bu yiyecek artık Yiyeceklerim’de değil.
+423	“{name}” Yiyeceklerim’e kaydedildi.
+424	Yiyeceklerim’e Kaydet
+425	Yiyeceği Düzenle…
+426	Yiyeceği Sil…
+427	Kaydediliyor…
+428	Birimler
+429	ABD
+430	Metrik
+431	Diğer
+432	Çeşitli
+433	Satın Alınmadı Olarak İşaretle
+434	Satın Alındı Olarak İşaretle
+435	Miktarı 1 Artır
+436	Miktarı 1 Azalt
+437	Bölüme Taşı…
+438	Kaldır
+439	{name} kopyalandı
+440	Liste kopyalanamadı: {String}
+441	Listeyi Kopyala
+442	Yeniden Adlandır…
+443	Listeyi Sil
+444	Yemek Planından Ekle…
+445	Kilerde Zaten Olan Ürünleri Kaldır
+446	Bu listedeki hiçbir şey kilerde değil
+447	Satın Alınanları Kilere Taşı
+448	Önce satın aldığınız ürünleri işaretleyin
+449	Satın Alınanları Temizle…
+450	Tüm Ürünleri Temizle…
+451	Bu Listeyi Kopyala
+452	Alışveriş Listesi
+453	Bu Listeyi Yeniden Adlandır…
+454	Bu Listeyi Sil
+455	Alışveriş listeleri
+456	Listeler
+457	Yeni alışveriş listesi
+458	Yeni liste
+459	Alınacak: {toBuy}
+460	Göster
+461	Alınacaklar
+462	Satın Alınanlar
+463	Gruplandır
+464	Tarife Göre
+465	Bölüme Göre
+466	Tek bir tarifin ürünlerini göster
+467	Tarif
+468	Tüm tarifler
+469	Sıkışık satırlar
+470	Ayrıntıları göster
+471	Diğer liste işlemleri
+472	Bir ürün ekleyin, örneğin “2 su bardağı süt”
+473	Ürün ekle
+474	Ekle
+475	Bu filtrelerle eşleşen bir şey yok
+476	Bu liste boş
+477	Yukarıdaki Göster seçimini veya tarif filtresini değiştirin.
+478	Yukarıya bir ürün yazın, bir tarifin malzemelerini sayfasından ekleyin veya ⋯ › Yemek Planından Ekle’yi kullanın.
+479	Azalt: {name}
+480	Artır: {name}
+481	Kaldır: {name}
+482	Listeyi Yeniden Adlandır
+483	Yeni Alışveriş Listesi
+484	Hafta sonu alışverişi
+485	Liste adı
+486	Yeniden Adlandır
+487	Oluştur
+488	Satın Alınanlar Temizlensin mi?
+489	Ürünler Temizlensin mi?
+490	Bu liste, “{name}” ({n} ürün)|Bu liste, “{name}” ({n} ürün)
+491	Tüm alışveriş listeleri
+492	Hangi ürünler
+493	Tüm ürünler
+494	Yalnızca satın alınanlar
+495	Yalnızca hâlâ alınacaklar
+496	Kileri de boşalt ({v} ürün)
+497	Listelerin kendisi kalır. Bunu hemen sonra geri alabilirsiniz.
+498	Temizlenecek bir şey yok
+499	Ürünleri Temizle
+500	Bu Hafta
+501	Önümüzdeki 7 Gün
+502	Gelecek Hafta
+503	Yemek Planından Ekle
+504	Günler
+505	{n} planlı tarif|{n} planlı tarif
+506	Kilerimde zaten olanları dışarıda bırak
+507	{n} ürün “{list}” listesine eklenecek; birleştirilip market bölümlerine göre gruplandırılacak.|{n} ürün “{list}” listesine eklenecek; birleştirilip market bölümlerine göre gruplandırılacak.
+508	Atlanan (kilerde): {join}
+509	Listeye Ekle
+510	Bölüme Taşı
+511	Market bölümü
+512	Taşı
+513	Alışveriş Listesine Ekle
+514	Kaç kez pişireceğim
+515	Daha az
+516	Kilerimde zaten olanları dışarıda bırak
+517	{n} ürün eklenecek, market bölümlerine göre gruplandırılacak{extra}.|{n} ürün eklenecek, market bölümlerine göre gruplandırılacak{extra}.
+518	, her miktar × {times}
+519	Kilerinizde zaten var: {join}
+520	Ürünleri Ekle
+521	Yiyecek Kaydet
+522	Egzersiz Kaydet
+523	Panonuz açılamadı: {loadError}. Tekrar Dene’ye basın; sorun sürerse Tiffin’i yeniden başlatın.
+524	Nasıl toplanıyor
+525	Günlüğü Aç
+526	Bugün Planlanan
+527	Bugün için planlanmış bir şey yok.
+528	Yemek Planını Aç
+529	Son bir haftada kaydedilmiş bir şey yok.
+530	Makro Hedefleri Tutturulan Günler
+531	Bu nasıl sayılıyor
+532	Protein, net karbonhidrat ve yağın her birinin o günün hedefinin %20’si içinde kaldığı günler. Bugün, bittikten sonra sayılır.
+533	Seri
+534	Grafikler
+535	Grafikleri Göster
+536	Tablo Olarak Göster
+537	Kilo Değişimi
+538	Değişim
+539	Kayıt seçeneklerini kapat
+540	Bir şey kaydet
+541	{n} kural testinde başarısız oldu|{n} kural testinde başarısız oldu
+542	{length} kuralın tümü testleri geçti
+543	Yerleşik kurallara dön
+544	Tarif İçe Aktar
+545	Bir tarif sayfasının adresini yapıştırın. Tiffin önce sayfanın yerleşik tarif verilerini, sonra o site için sınanmış kuralı, sonra yaygın tarif düzenlerini okur. Emin olmadığı her şey, kaydedilmeden önce kontrol etmeniz için işaretlenir.
+546	https://www.allrecipes.com/recipe/…
+547	Tarifin web adresi
+548	İçe Aktar
+549	Okunuyor
+550	Adsız tarif
+551	Veya tarifi yapıştırın
+552	İlk satıra başlık, ardından Ingredients ve Directions (bu iki başlığı İngilizce yazın). Bir web sayfasının HTML’si de olur.
+553	Yapıştırılan Tarifi Oku
+554	Site kuralları
+555	Sınanıyor…
+556	Kural Testlerini Çalıştır
+557	Her kural, o sitenin düzenindeki örnek bir sayfada sınanır. Bir site düzenini değiştirdiğinde kuralı burada işaretlenir ve bir kural güncelleme dosyası onu değiştirebilir (yalnızca testi geçen kurallar kabul edilir).
+558	Site
+559	Kural
+560	Denetlendi
+561	Son içe aktarma
+562	Test
+563	güncellendi
+564	Güncelleme gerekiyor: düzen değişti
+565	Henüz kullanılmadı
+566	Geçti
+567	Başarısız: {v}
+568	Yerleşik Kuralları Kullan
+569	Eşitleme Klasörünü Denetle
+570	Kural Güncellemesini Yükle…
+571	Tarif gelen kutusu
+572	Bir yapay zekâ aracısı (Claude, ChatGPT, Gemini, Copilot…) veya başka bir uygulama buraya tarif gönderebilir: bir web bağlantısını, tarif metnini veya tarif JSON’unu {folder} klasörüne bırakın ya da {command} komutunu çalıştırın. Yeni tarifler yukarıda, incelemeye hazır hâlde görünür.
+573	Yapay zekâ aracısından göndermeyi kur…
+574	Kilo
+575	Grafik noktaları. Sol ve sağ ok tuşları tartılar arasında gezinir.
+576	Değer için bir sayı girin.
+577	Ölçü
+578	Değer{v}
+579	{name} birimi
+580	Bu gün için zaten kaydedilmiş. Kaydetmek onu değiştirir.
+581	Kaydetmeden Kapat
+582	Ölçümü Kaydet
+583	Tiffin
+584	Kilo kaydınız okunamadı: {reason}.
+585	Kilo için bir sayı girin.
+586	Hedef, bugünden itibaren {kcal_text} kcal olarak güncellendi.
+587	Bu değişiklik kaydedilemedi: {reason}. Hedefiniz değişmedi, lütfen tekrar deneyin.
+588	Bugün için {text} kaydedildi.
+589	{date} için {text} kaydedildi.
+590	Bugün için
+591	{date} için
+592	Kilo birimi
+593	Şimdi Değil
+594	Hedefi Güncelle
+595	Kiloyu Kaydet
+596	Karb. (net)
+597	Libre başına gram
+598	Kg başına gram
+599	Gram
+600	Kalorinin yüzdesi
+601	Kalanı doldurur
+602	Üç satır artık gram cinsinden.
+603	İki satır artık gram cinsinden.
+604	Üç satır artık yüzde cinsinden.
+605	İki satır artık yüzde cinsinden.
+606	Karbonhidrat, yenen net karbonhidratla (karbonhidrat eksi lif) karşılaştırılır.
+607	Hazır ayardan başla
+608	Hazır ayar kutuları doldurur. Hangisini isterseniz değiştirebilirsiniz.
+609	{replace} modu
+610	Kalanı yalnızca karbonhidrat veya yağdan biri doldurabilir.
+611	{replace} miktarı
+612	Uygula
+613	Bir makroyu değiştirirseniz, kendiniz belirlemediklerinizden olanlar toplam %100 olacak şekilde ayarlanır.
+614	Uzunluk
+615	Yüzde
+616	Sayı
+617	Bu değişiklik kaydedilemedi: {reason}. Ölçüleriniz değişmedi, lütfen tekrar deneyin.
+618	Ölçüleri Yönet
+619	Yerleşik
+620	Ölçüleriniz
+621	Ölçüyü Arşivle: {name}
+622	Ölçüyü Arşivle
+623	Henüz kendi ölçünüzü eklemediniz.
+624	Ölçü ekle
+625	Tür
+626	Ölçü Ekle
+627	Arşivlenenler ({length})
+628	Ölçüyü Geri Yükle: {name}
+629	Ölçüyü Geri Yükle
+630	Ölçüleri Yönetmeyi Bitir
+631	{day} kahvaltısına eklendi
+632	{day} öğle yemeğine eklendi
+633	{day} akşam yemeğine eklendi
+634	{day} atıştırmalığına eklendi
+635	Daha eski
+636	Öğün Ekle
+637	{length} öğün temizlendi
+638	Burada temizlenecek öğün yok
+639	Tarifi Aç
+640	{kind} Olarak Yap
+641	Bir Gün Öne Al (Alt+←)
+642	Bir Gün Ertele (Alt+→)
+643	Taşındı: {dayLabel}
+644	{what} kopyalandı
+645	Kopyalanamadı: {String}
+646	Menü Ekle…
+647	Önce bir menü oluşturun: bu sayfanın üstündeki Menüler’e dokunun
+648	Bu Günler İçin Alışveriş Listesi Oluştur…
+649	Bu Haftayı Kopyala
+650	Bu Ayı Kopyala
+651	Yemek Planı: {day}
+652	Yemek Planı: {from} – {to}
+653	yemek planı
+654	Bu Günü Temizle
+655	Bu Haftayı Temizle
+656	Bu Ayı Temizle
+657	{kind}: {name}{eaten} (Alt+ok tuşları taşır)
+658	yenildi (günlükte)
+659	Yenildi, günlüğe kaydedildi
+660	Görünüm
+661	Hafta
+662	Diğer yemek planı işlemleri
+663	{name} eklemek için bir güne tıklayın
+664	Paz
+665	Pzt
+666	Sal
+667	Çar
+668	Per
+669	Cum
+670	Cmt
+671	+{v} tane daha
+672	{day} için ekle
+673	Ekle: {name}
+674	Bir tarif seçin veya buraya sürükleyin
+675	Planlanacak tarifler
+676	Tarif kaynağı
+677	Planlanacak tarifleri ara
+678	Menü silindi
+679	Menüyü Kopyala
+680	Menüyü Sil
+681	Menüler
+682	Yeni menü
+683	Henüz menü yok
+684	Menü, birkaç güne yayılan bir öğün kümesidir; örneğin en sevdiğiniz akşam yemeği haftası. İstediğiniz zaman yemek planına koyabilirsiniz.
+685	Yeni Menü
+686	Menü adı
+687	Daha az gün
+688	Daha fazla gün
+689	Diğer menü işlemleri
+690	{days}. günden sonraki günlerdeki {hidden} tarif gizli ve eklenmeyecek. Görmek için gün ekleyin.|{days}. günden sonraki günlerdeki {hidden} tarif gizli ve eklenmeyecek. Görmek için gün ekleyin.
+691	{d}. gün
+692	Aç: {name}
+693	{name} tarifini {d}. günden kaldır
+694	Tarif Ekle
+695	{day}. güne ekle
+696	Eşleşen tarif yok
+697	Etkinliği Düzenle
+698	Yeni Etkinlik
+699	Etkinlik değeri
+700	MET değeri
+701	Saatlik kalori
+702	MET, dinlenme düzeyinizin kaç katı yaktığınızı gösterir. Saatlik kalori, dinlenme düzeyinin üzerinde net olarak sayılır.
+703	Etkinliği Sil
+704	Aramaya Dön
+705	Etkinliği Kaydet
+706	{name} silinsin mi?
+707	Daha önce kaydettiğiniz egzersizler değerlerini korur.
+708	Etkinliği Tut
+709	Yeni Tarif
+710	Web bağlantısından içe aktar
+711	https://…
+712	Tarif siteleri, yemek blogları ve Substack yazıları.
+713	Tarif yapıştır
+714	İlk satıra başlık, ardından Ingredients ve Directions (bu iki başlığı İngilizce yazın).
+715	Instagram, TikTok, YouTube, bir mesaj veya bir nottan kopyalanmış.
+716	Bunun yerine tarif yapıştır
+717	Kendiniz Yazın
+718	Çevrimiçi aramak için bir e-posta ekleyin
+719	Open Food Facts, uygulamalardan aramalara bir iletişim e-postası eklemesini ister. Tiffin onu yalnızca Open Food Facts’e ve yalnızca çevrimiçi arama yaptığınızda gönderir. Ayarlar’dan değiştirebilir veya kaldırabilirsiniz.
+720	E-posta adresiniz
+721	Kaydet ve ara
+722	Bölüm
+723	Eklenme
+724	Son kullanma
+725	Stokta
+726	Market bölümüne göre sırala
+727	Eklenme tarihine göre sırala
+728	Son kullanma tarihine göre sırala
+729	Stok durumuna göre sırala
+730	Süresi Geçmiş
+731	Bugün Sona Eriyor
+732	Bu Hafta Sona Eriyor
+733	Bu Ay Sona Eriyor
+734	Daha Sonra Sona Eriyor
+735	Son Kullanma Tarihi Yok
+736	Süresi doldu: {when}
+737	Son kullanma: {when}
+738	Stokta Yok Olarak İşaretle
+739	Stokta Olarak İşaretle
+740	Kiler boş.
+741	kiler
+742	Stokta Olmayanları Alışveriş Listesine Ekle…
+743	Stokta Olmayanları Kaldır
+744	Stokta yok olarak işaretlenmiş bir şey yok
+745	Süresi Geçenleri Kaldır
+746	Süresi geçen bir şey yok
+747	Kiler Listesini Kopyala
+748	{v} ürün
+749	· {outCount} ürün stokta yok
+750	Stokta Yok
+751	Diğer kiler işlemleri
+752	Elinizdekini ekleyin, örneğin “1 kg un”
+753	Kilere ürün ekle
+754	Yakında kullan
+755	Gösterilecek bir şey yok
+756	Kileriniz boş
+757	Yukarıdaki Göster seçimiyle eşleşen ürün yok.
+758	Yukarıya elinizdekini yazın veya bir alışveriş listesinde ürünleri işaretleyip ⋯ › Satın Alınanları Kilere Taşı’yı kullanın.
+759	{name} stokta
+760	Stokta: bittiğinde dokunun
+761	Stokta yok: tekrar aldığınızda dokunun
+762	Stokta
+763	Yok
+764	Satın alındı: {date}
+765	{name} ürününü alışveriş listesine ekle
+766	Alışveriş listesine ekle
+767	Kiler Ürünü
+768	2 kg
+769	Son kullanma kısayolları
+770	Sona erme süresi
+771	3 gün
+772	1 hafta
+773	Tarih yok
+774	Kaydet
+775	Alışveriş Listesine Ekle
+776	Satın alınacak, stokta olmayan ürünleri seçin
+777	Hiçbiri
+778	{n} Ürün Ekle|{n} Ürün Ekle
+779	Kiler Temizlensin mi?
+780	Kilerdeki {length} ürünün tümü kaldırılsın mı?
+781	Bunu hemen sonra geri alabilirsiniz.
+782	Kileri Temizle
+783	Health Connect, bu uygulamanın okuyamadığı bir yanıt verdi.
+784	Her öğün, planladığınız yuvaya girer.
+785	Porsiyon
+786	Kaydet: {name}
+787	porsiyon başına kcal
+788	{name} porsiyonları
+789	Bugün için planlanmış bir şey yok.
+790	Günlüğe Dön
+791	Kaydetmeden Kapat
+792	Öğünleri Kaydet
+793	{n} Öğünü Kaydet|{n} Öğünü Kaydet
+794	Yemek planlama
+795	{when} tarihinde {kind} öğününe tarif ekle
+796	{when} tarihine tarif ekle
+797	Tarifleriniz yüklenemedi: {reason}.
+798	{target} için {name} eklendi
+799	Bu tarif planlanamadı: {reason}. Yemek planınız değişmedi, lütfen tekrar deneyin.
+800	“{trim}” ile eşleşen tarif yok
+801	Yazımı kontrol edin veya daha kısa bir sözcük deneyin.
+802	Tarif kutunuz boş. Önce Tarayıcı’dan bir tarif kaydedin.
+803	Ekle: {target}
+804	{label} İçin Hızlı Ekle
+805	Bu kayıt için kaloriyi girin.
+806	Bilmiyorsanız kutuyu boş bırakın. Boş, sıfır değil bilinmiyor demektir.
+807	Etiket (isteğe bağlı)
+808	Ofis pastası
+809	Yazıldığı gibi
+810	Hazırlık
+811	Pişirme
+812	Toplam
+813	Kişi sayısı
+814	Zorluk
+815	Favori
+816	Tarifi gösterildiği gibi kopyalayın; notlara, e-postaya veya bir belgeye yapıştırın
+817	Kopyala
+818	Diğer işlemler
+819	Videoyu İzle
+820	Pişirmeye Başla
+821	Bu tarif çöp kutusunda.
+822	İçe aktarmadan gelen bu satırı kontrol edin|İçe aktarmadan gelen bu {n} satırı kontrol edin
+823	İncele ve Düzelt
+824	Ölçek
+825	porsiyon başına
+826	Hesaplananı Kullan
+827	kalori
+828	Protein, karbonhidrat ve yağdan gelen kalori
+829	mg
+830	Elle girildi.
+831	{n} malzemeden tahmin edildi|{n} malzemeden tahmin edildi
+832	; {nutrition_skipped} eşleştirilemedi
+833	Zaten düzenli: değiştirilecek bir şey yok.
+834	Bu bir resim değil. JPEG, PNG, WebP, GIF veya BMP bırakın.
+835	Hazırlık süresi
+836	15 dk
+837	Pişirme süresi
+838	30 dk
+839	Toplam süre
+840	Hazırlık + pişirmeden hesaplandı
+841	Kolay
+842	Fotoğraf olarak kullanmak için bırakın
+843	Tarifi Düzenle
+844	Miktarları, birimleri, adım numaralarını ve büyük harfleri tek seferde düzeltin
+845	Biçimlendirmeyi Düzenle
+846	Değişiklikler Atılsın mı?
+847	Fotoğrafı değiştir
+848	Fotoğraf ekle
+849	Ekleniyor…
+850	Fotoğraf Ekle
+851	Fotoğrafı Kaldır
+852	Tarif adı
+853	Henüz kategori yok.
+854	Açıklama
+855	Bu yemek hakkında bir iki satır
+856	Her satıra bir tane, örneğin 2 su bardağı un 1 çay kaşığı tuz. İki nokta ile biten satır başlıktır:
+857	Her satıra bir adım
+858	Değişimler, işe yarayanlar, bir dahaki sefere denenecekler
+859	Kaynak
+860	Anneannemin defteri
+861	Web sayfası
+862	YouTube, Vimeo veya video dosyası bağlantısı
+863	Kontrol edilecek {n} satır|Kontrol edilecek {n} satır
+864	Rapor aralığı
+865	Rapor oluşturulamadı: {loadError}. Tekrar Dene’ye basın; sorun sürerse Tiffin’i yeniden başlatın.
+866	Alınan Kalori
+867	Yakılan Kalori
+868	Kalan
+869	Hedeflere Göre Makrolar
+870	Besin Öğeleri, Günlük Ortalama
+871	Besin öğeleri, {range_text} günlük ortalaması
+872	Besin öğesi
+873	Günlük ortalama
+874	Sayılan günler
+875	Her şey güvenle okundu.
+876	{n} malzeme satırı|{n} malzeme satırı
+877	{n} adım|{n} adım
+878	{n} diğer öğe|{n} diğer öğe
+879	{a} ve {b}
+880	{a}, {b} ve {c}
+881	{list} için hızlı bir göz atmak gerekiyor.
+882	{list} için hızlı bir göz atmak gerekiyor.
+883	Kitaplıkla Birleştir
+884	Kitaplığa Kaydet
+885	Zaten düzenli: düzeltilecek bir şey yok.
+886	İncele ve Düzenle
+887	İçe Aktarmayı İncele
+888	· {waiting} tane daha bekliyor
+889	Miktarları ve birimleri standartlaştırın, gereksiz öğeleri ve numaraları kaldırın, büyük harfleri ve bölünmüş adımları tek seferde düzeltin
+890	Tüm Biçimlendirmeyi Düzelt
+891	At
+892	Şununla okundu: {method}
+893	Denenenleri gizle
+894	Denenenleri göster
+895	{rule_domain} için içe aktarma kuralı hiçbir şey bulamadı: sitenin düzeni muhtemelen değişti. Tarayıcı sayfasında güncelleme için işaretlendi.
+896	Kitaplığınızda zaten var: “{name}”
+897	{reason} (%{round} eşleşme)
+898	Onunla birleştir.
+899	Favorinizi, puanınızı, koleksiyonlarınızı ve notlarınızı korur, eksik olan her şeyi doldurur.
+900	{keep}, ayrı tarifler olarak saklanır.
+901	İkisini de Tut
+902	Tek seferde düzeltildi
+903	Başlık
+904	Yalnızca göz atılması gereken satırları göster
+905	Her satır miktar · birim · malzeme · hazırlık olarak ayrılır. Metni düzenleyin; ayrım siz yazdıkça güncellenir.
+906	Göz atılmalı
+907	Güvenle okundu
+908	Malzeme {v}
+909	{v}. malzemeyi kaldır
+910	Malzeme Ekle
+911	{length} adım
+912	{v}. adımı kaldır
+913	{v}. adımı {i}. adıma ekle
+914	Önceki adımla birleştir
+915	Adım Ekle
+916	Eşitleme
+917	Yedekleme ve Geri Yükleme
+918	Sürüm Geçmişi
+919	Sağlık Takipçileri
+920	Çevrimiçi Yiyecek Arama
+921	Yapay Zekâ Aracısından Gönder
+922	Görünüm
+923	Hakkında
+924	Sistemi Takip Et
+925	Windows’u Takip Et
+926	Açık
+927	Koyu
+928	Cihaz
+929	Büyük
+930	Daha büyük
+931	En büyük
+932	Standart
+933	Daha kalın
+934	Tarayıcı depolaması artık kalıcı olarak işaretlendi.
+935	Tarayıcı depolamayı kalıcı olarak işaretlemedi. Güvenli bir kopya için düzenli olarak bir yedek dosyası indirin.
+936	Bu tarayıcıdan henüz yedek indirilmedi.
+937	Son indirilen yedek: {when}
+938	Tiffin uygulama olarak yüklendi veya açıldı.
+939	Yükleme iptal edildi.
+940	Yükleme bu tarayıcıda başlatılamadı.
+941	E-posta kaydedildi.
+942	E-posta kaldırıldı. Tiffin, bir sonraki çevrimiçi aramanızda yeniden soracak.
+943	Bu dil yüklenemedi.
+944	Kurtarma anahtarı kopyalandı.
+945	Eşitlemeden çıkış yapıldı. Tarifleriniz ve günlüğünüz bu cihazda kalır.
+946	Eşitleme hesabınız silindi ve tüm cihazlardan çıkış yapıldı. Verileriniz her cihazda kalır.
+947	Kopyalandı. Yapay zekâ aracınıza yapıştırın.
+948	Ayarlar
+949	Her cihazda her şeyi aynı tutun
+950	Tarifler, fotoğraflar, yemek planları, alışveriş listeleri, kiler, Yiyeceklerim ve yemek günlüğünüz, {email} olarak oturum açmış her cihazla eşitlenir. Gönderilmeden önce bu cihazda, yalnızca cihazlarınızda bulunan bir anahtarla şifrelenir; bu yüzden eşitleme hizmeti onları okuyamaz.
+951	Eşitleniyor…
+952	Son eşitleme: {when}
+953	henüz yok
+954	Şimdi Eşitle
+955	Kurtarma Anahtarını Göster
+956	Çıkış yapılıyor…
+957	Çıkış Yap
+958	Kurtarma anahtarınızı kaydedin
+959	Kurtarma anahtarınız
+960	Her yeni cihaz, e-postayla gelen koddan sonra bir kez bunu ister. Bir parola yöneticisinde veya kâğıtta saklayın. Onu ve oturum açık olan tüm cihazları kaybederseniz eşitlenmiş kopyanız açılamaz ve kimse onu sıfırlayamaz.
+961	Kaydettim
+962	Gizle
+963	{email} zaten başka bir cihazdan eşitleniyor. Verilerinizi burada açmak için kurtarma anahtarını girin. O cihazda anahtar, Ayarlar › Eşitleme › Kurtarma Anahtarını Göster bölümündedir.
+964	Kurtarma anahtarı
+965	XXXX-XXXX-XXXX-XXXX-XXXX-XXXX-XXXX-XXXX
+966	Kilit açılıyor…
+967	Kilidi Aç ve Eşitle
+968	Kurtarma anahtarını ve oturum açık tüm cihazları mı kaybettiniz? Eşitlenmiş kopya onsuz açılamaz, ama yine de silebilirsiniz.
+969	Bu Hesabı Sil…
+970	Tarifleri, fotoğrafları, yemek planlarını, alışveriş listelerini ve yemek günlüğünüzü bilgisayarınız, telefonunuz ve web arasında eşitlemek için e-postanızla oturum açın. Her şey gönderilmeden önce bu cihazda, yalnızca cihazlarınızda bulunan bir anahtarla şifrelenir; bu yüzden eşitleme hizmeti onu okuyamaz. Parola yok: Tiffin her oturum açışınızda size e-postayla bir kod gönderir.
+971	E-posta
+972	Tiffin’in {trim} adresine gönderdiği 6 haneli kodu girin. 10 dakika geçerlidir. Gelen kutunuzda yoksa gereksiz posta klasörüne bakın.
+973	Kod
+974	Oturum açılıyor…
+975	Gönderiliyor…
+976	Oturum Aç
+977	Bana Kod E-postala
+978	Başka Bir E-posta Kullan
+979	Eşitleme hesabınızı silin
+980	Bu hesabın eşitleme hizmetinde tuttuğu her şeyi siler ve tüm cihazlardan çıkış yaptırır. Her cihazdakiler orada kalır.
+981	Siliniyor…
+982	Hesabı Sil…
+983	Veya tarifleri paylaşılan bir klasörle eşitleyin
+984	Cihazlarınızın paylaştığı bir klasör seçin (OneDrive, Dropbox, iCloud Drive veya bir ağ klasörü). Tiffin orada tek bir eşitleme dosyası tutar ve değişiklikleri iki yönlü birleştirir: her tarifin en yeni düzenlemesi geçerli olur; favoriler, puanlar ve kategoriler tarifleriyle birlikte taşınır. Silinen tarifler silinmiş kalır. Her eşitlemeden önce bir anlık görüntü alınır.
+985	Bu cihazda kalır
+986	Yemek günlüğünüz, egzersizleriniz, vücut ölçümleriniz ve profiliniz eşitleme klasörüne asla konmaz, bu yüzden diğer cihazlarınıza bu yolla ulaşmaz. Onları da eşitlemek için yukarıdan oturum açın: bu cihazdan çıkmadan önce şifrelenirler. Tarifler, fotoğraflar, kiler, yemek planı ve ayarlar eskisi gibi klasör üzerinden eşitlenir.
+987	Eşitleme klasörü
+988	C:\Users\you\OneDrive\Tiffin
+989	OneDrive Kullan
+990	Dropbox Kullan
+991	Kaydet ve Şimdi Eşitle
+992	Eşitlemeyi Durdur
+993	Otomatik eşitle (uygulama açıldığında ve her 5 dakikada bir)
+994	Bu cihazın adı
+995	hiç
+996	Her şeyi tek dosyada yedekle
+997	Tarifler, fotoğraflar, favoriler, kategoriler, yemek planı, menüler, alışveriş listeleri, kiler, ayarlar, yemek günlüğü, egzersiz, vücut ölçümleri ve profil, burada veya Tiffin masaüstü uygulamasında geri yükleyebileceğiniz tek bir {file} dosyası olarak iner.
+998	Tarayıcı depolaması
+999	Bu cihazda tarayıcının otomatik temizliğinden korunuyor.
+1000	Tarayıcı depolaması kalıcı olarak işaretlenmedi, bu yüzden alan azaldığında site verileri silinebilir.
+1001	Kitaplığınız ve günlüğünüz bu cihazdaki özel tarayıcı depolamasında tutulur.
+1002	Soruluyor…
+1003	Tarayıcıdan Verileri Tutmasını İste
+1004	Tarifler, fotoğraflar, favoriler, kategoriler, yemek planı, menüler, alışveriş listeleri, kiler ve ayarlar, {folder} içindeki tek bir dosyaya gider. Yemek günlüğünüz, egzersiz, vücut ölçümleri ve profiliniz de dahildir. Eşitleme klasörünüze yalnızca tarif kitaplığı kopyalanır. Günlüğünüz ve vücut verileriniz oraya asla konmaz.
+1005	Klasörü Aç
+1006	Bu veya yeni bir cihazda geri yükle
+1007	Aşağıdan kaydedilmiş bir yedek seçin veya cihazınızdan bir .recipebox dosyası seçin. Geri yüklemeden önce mevcut kitaplığınız Sürüm Geçmişi’ne kaydedilir, böylece geri yükleme geri alınabilir.
+1008	Aşağıdan bir yedek seçin veya (örneğin bir USB belleğinden) bir yedek dosyası seçin. Geri yüklemeden önce mevcut kitaplığınız Sürüm Geçmişi’ne kaydedilir, böylece geri yükleme geri alınabilir.
+1009	Sağlık verilerinizi silin
+1010	Yemek günlüğünüzü, egzersizlerinizi, vücut ölçümlerinizi ve profilinizi anlık görüntüleriyle birlikte bu tarayıcıdan kaldırır ve bu tarayıcıda tutulan yedeklerden de çıkarır (zaten indirdiğiniz dosyalar etkilenmez). Tarifler, fotoğraflar, Yiyeceklerim ve ayarlar kalır.
+1011	Yemek günlüğünüzü, egzersizlerinizi, vücut ölçümlerinizi ve profilinizi anlık görüntüleriyle birlikte bu cihazdan kaldırır ve yedeklerinizden de çıkarır. Tarifler, fotoğraflar, Yiyeceklerim ve ayarlar kalır.
+1012	Tüm Sağlık Verilerini Sil…
+1013	Daha eski bir sürüme dön
+1014	Anlık görüntüler otomatik olarak alınır: her 10 dakikalık değişiklikte ve içe aktarma, birleştirme, geri yükleme ve silme işlemlerinden önce. Geri dönmek önce mevcut sürümü kaydeder.
+1015	Anlık görüntüler otomatik olarak alınır: her 10 dakikalık değişiklikte ve içe aktarma, birleştirme, eşitleme, geri yükleme, güncelleme ve silme işlemlerinden önce. Geri dönmek önce mevcut sürümü kaydeder.
+1016	Geri dönmek yalnızca tarifleri ve ayarları değiştirir. Yemek günlüğünüzü değiştirmez.
+1017	Anlık görüntü kaydedildi
+1018	Şimdi Anlık Görüntü Al
+1019	Şimdi
+1020	kitaplığınızın şu anki hâli
+1021	{recipes} tarif, {favorites} favori
+1022	Geçerli
+1023	Tarifleri bir sağlık takipçisine gönder
+1024	Tiffin, her tarifin porsiyon başına besin değerlerini (ve malzeme listesini) takipçinizin içe aktarabileceği bir dosya olarak yazar. Cronometer’da onu Özel Yiyecek olarak ekleyin veya malzeme listesini tarif içe aktarıcısına yapıştırın.
+1025	Hizmet
+1026	Dosyaları şuraya kaydet
+1027	Bir tarifi her kaydettiğimde otomatik gönder
+1028	Hazırlanıyor…
+1029	Tüm Tarifleri Şimdi Gönder
+1030	Aç: {tracker_service}
+1031	Daha fazla yiyeceği çevrimiçi ara
+1032	Tiffin önce {where} saklanan yiyeceklerde arama yapar. Çevrimiçi Ara ve barkod aramaları ayrıca Open Food Facts’e de sorar; Open Food Facts, uygulamalardan bir iletişim e-postası eklemelerini ister. Tiffin e-postayı yalnızca Open Food Facts’e ve yalnızca çevrimiçi arama yaptığınızda gönderir. Kaldırırsanız Tiffin, bir sonraki çevrimiçi aramanızda yeniden sorar.
+1033	İletişim e-postası
+1034	E-postayı kaydet
+1035	E-postayı kaldır
+1036	Bir yapay zekâ aracısından tarif gönder
+1037	Yapay zekâ aracınızdan (Claude, ChatGPT, Gemini, Copilot veya başka biri) bir tarif isteyin, sonra “Tiffin’e kaydet” deyin. Aracı onu bu uygulamanın izlediği bir klasöre bırakır ve birkaç saniye içinde hızlı bir inceleme için görünür.
+1038	Gelen kutusunu kur
+1039	Yeniden Kur
+1040	Gelen Kutusunu Kur
+1041	Aracınıza ona nasıl ulaşacağını söyleyin
+1042	Aracınız İçin Yönergeleri Kopyala
+1043	Dosyalarınızla çalışan kodlama aracıları
+1044	(Claude Code, Codex, Gemini CLI, GitHub Copilot, Cursor ve diğerleri): Bir sohbete veya aracının yönerge dosyasına (CLAUDE.md ya da AGENTS.md gibi) yapıştırın; böylece her zaman bilir. Dosyayı aracı kendisi yazar.
+1045	Masaüstü sohbet uygulamaları
+1046	(Claude, ChatGPT ve diğerleri): Dosya erişimini açın (örneğin bir Filesystem bağlayıcısı veya MCP sunucusu), gelen kutusu klasörüne izin verin, sonra yönergeleri bir projeye veya sohbete yapıştırın.
+1047	{who} bilgisayarınıza ulaşamıyor: tarifi JSON olarak isteyin, yanıtı kopyalayın ve Tarayıcı sayfasına yapıştırın.
+1048	Web’de veya telefonda sohbet
+1049	Bir tarif isteyin
+1050	Örneğin: “Bana hafta içi akşamları için güzel bir chili bul ve Tiffin’e kaydet.” Tiffin’i açık tutun: tarif incelemeye açılır, kopyalar birleştirilir.
+1051	Yönergelerde ne yazıyor
+1052	Tiffin’in görünümünü seçin
+1053	Sistemi Takip Et, açık ve koyu temayı cihazınızla birlikte değiştirir. Seçiminiz {where} saklanır.
+1054	Windows’u Takip Et, Windows ne zaman değiştirirse açık ve koyu temayı da o zaman değiştirir. Seçiminiz bu bilgisayarda saklanır.
+1055	Metin boyutu
+1056	Metin kalınlığı
+1057	Dil
+1058	Yalnızca menüler, düğmeler ve iletiler: tarifleriniz, yiyecekleriniz ve notlarınız yazdığınız gibi kalır. Çeviriler makineyle yapılmıştır ve hatalar içerebilir.
+1059	Cihazı takip et
+1060	Tiffin {version}
+1061	Kitaplığınız ve yemek günlüğünüz, cihazınızda bu tarayıcının özel depolamasında durur. Eşitlemek için oturum açarsanız, yalnızca cihazlarınızın okuyabildiği şifrelenmiş bir kopya Tiffin’in eşitleme hizmetinde tutulur. Anlık görüntüler otomatik alınır ve istediğiniz zaman tam bir yedek dosyası indirebilirsiniz.
+1062	Gizlilik Politikasını Oku
+1063	Uygulamayı yükle
+1064	Çevrimdışı erişim ve kendi uygulama penceresi için Tiffin’i bu cihaza yükleyin.
+1065	Yükleniyor…
+1066	Tiffin’i Yükle
+1067	Masaüstü uygulaması
+1068	Klasör eşitleme, etiket OCR’si ve yapay zekâ aracılarının tarif gönderebileceği bir gelen kutusu olan yerel bir Windows uygulaması mı tercih edersiniz? Kitaplığınızı bir {file} yedek dosyasıyla istediğiniz zaman masaüstü ile web arasında taşıyın.
+1069	Windows İçin İndir
+1070	Yeni bir sürüm kitaplığınızı ilk açtığında bir anlık görüntü alınır, bu yüzden güncelleme tariflerinizi, favorilerinizi ve koleksiyonlarınızı korur. Uygulamayı telefondan kaldırmak onları siler.
+1071	Kitaplığınız program klasörünün dışında durur ve yeni bir sürüm onu ilk açtığında bir anlık görüntü alınır; bu yüzden güncellemeler ve yeniden yüklemeler tariflerinizi, favorilerinizi veya koleksiyonlarınızı silemez.
+1072	Web’de Tiffin
+1073	Tiffin’i {site} adresinde herhangi bir modern tarayıcıda kullanın — aynı çevrimdışı kurallar, tarayıcı depolamasında özel olarak saklanır ve {file} yedeklerinizle uyumludur.
+1074	tiffin.fyi’yi Aç
+1075	Gizlilik politikası
+1076	Güncellemeler
+1077	Güncellemeler denetleniyor…
+1078	Tiffin {version} güncel.
+1079	Denetlendi: {checked}.
+1080	Güncellemeler denetlenemedi: {reason}.
+1081	Tiffin {version} kullanılabilir.
+1082	Yüklemek için düzenlemenizi bitirin.
+1083	Kitaplığınız yedekleniyor, ardından Tiffin {version} yükleniyor. İş bitince Tiffin yeniden başlar.
+1084	Güncelleme yüklenemedi: {reason}.
+1085	Tiffin {version} yüklendi.
+1086	Tekrar dene
+1087	Yenilikler
+1088	Yükle ve yeniden başlat
+1089	Kendiniz indirin
+1090	Güncellemeleri denetle
+1091	Google Play’den mi yüklediniz? Tiffin’i Play sizin için günceller. Dosyadan yüklenmiş bir kopya için sürüm sayfasındaki en yeni {apk} dosyasını açın: Android elinizdeki kopyayı bulur, günceller ve tariflerinizi korur.
+1092	En Son Sürümü Al
+1093	Android yeni kopyanın sizdekiyle çakıştığını söylerse, ikisi farklı imzalanmıştır ve birbirini güncelleyemez. Eskisini kaldırmak, tariflerini ve telefonda alınmış tüm yedekleri de siler, çünkü telefon yedeği uygulamanın içinde durur. Bunu yalnızca tarifleriniz başka bir cihazda göründükten sonra yapın (Ayarlar › Eşitleme).
+1094	Veri kaynakları
+1095	Tiffin’deki yiyecek, besin öğesi ve etkinlik verileri, her birinin istediği şekilde belirtilerek bu kaynaklardan gelir.
+1096	Düzenleme
+1097	Birden fazla kez kaydedilmiş tarifleri bulur (aynı web adresi veya aynı ad ve malzemeler) ve her birini daha eski kopyasıyla birleştirir. Hiçbir şey kaybolmaz: eksik ayrıntılar kopyadan doldurulur ve önce Sürüm Geçmişi’ne bir anlık görüntü gider.
+1098	Birleştiriliyor…
+1099	Kopyaları Bul ve Birleştir
+1100	Kendi kendine testler
+1101	Her sürümden önce çalıştırılan denetimler: zamanlayıcılar, adım adım mod, video bağlantıları, her site içe aktarma kuralı, malzeme okuyucu ve veri güvenliği. Örnek tarifler kullanırlar, bu yüzden kitaplığınıza dokunulmaz.
+1102	{total} denetimden {bad} tanesi başarısız oldu
+1103	{total} denetimin tümü geçti
+1104	Çalışıyor…
+1105	Kendi Kendine Testleri Çalıştır
+1106	Kendi kendine test sonuçları
+1107	Geçti
+1108	Başarısız
+1109	{recipes} tarif
+1110	, {favorites} favori
+1111	günlük dahil
+1112	Geri Dön
+1113	Geri Yükle
+1114	{when} tarihli sürüm
+1115	{when} tarihli yedek
+1116	Henüz anlık görüntü yok.
+1117	Henüz yedek bulunamadı.
+1118	Kitaplığa Geri Dönülsün mü?
+1119	Kitaplık Geri Yüklensin mi?
+1120	{label} geri yüklensin. Neler geri gelsin?
+1121	Neyi geri yükleyeceğiniz
+1122	Yalnızca tarifler ve kitaplık
+1123	Tarifler, fotoğraflar, yemek planı, kiler ve ayarlar. {where} bulunan yemek günlüğünüze, egzersizinize ve vücut verilerinize dokunulmaz.
+1124	Yemek günlüğü dahil her şey
+1125	Günlüğünüzü, egzersizinizi, vücut ölçümlerinizi ve profilinizi de bu yedektekilerle değiştirir. Mevcut günlüğünüz önce saklanır, böylece geri dönebilirsiniz.
+1126	Mevcut kitaplığınız önce Sürüm Geçmişi’ne kaydedilir, böylece geri dönebilirsiniz.
+1127	Kitaplığınız {label} ile değiştirilsin mi?
+1128	Bu yedek yemek günlüğü olmadan önce alındı, bu yüzden günlüğünüz olduğu gibi kalır.
+1129	Mevcut Kitaplığı Tut
+1130	Her Şeyi Geri Yükle
+1131	Tarifleri Geri Yükle
+1132	Tüm Sağlık Verileri Silinsin mi?
+1133	Yemek günlüğünüz, egzersizleriniz, vücut ölçümleriniz ve profiliniz anlık görüntüleriyle birlikte bu tarayıcıdan silinir ve bu tarayıcıda tutulan yedeklerden çıkarılır (zaten indirdiğiniz dosyalar etkilenmez).
+1134	Yemek günlüğünüz, egzersizleriniz, vücut ölçümleriniz ve profiliniz anlık görüntüleriyle birlikte bu cihazdan silinir ve {folder} içindeki her yedekten çıkarılır.
+1135	Eşitlemede oturum açtığınız için, bunlar eşitleme hesabınızdan ve diğer cihazlarınızın her birinden de, bir sonraki eşitlenişlerinde silinir.
+1136	Bu geri alınamaz. Tarifler, fotoğraflar, Yiyeceklerim ve ayarlar hem kitaplıkta hem yedeklerde kalır.
+1137	Sağlık Verilerini Sil
+1138	Eşitleme Hesabınız Silinsin mi?
+1139	{email} adresinin eşitleme hizmetinde tuttuğu her şey silinir ve tüm cihazlardan çıkış yapılır.
+1140	Tarifler, fotoğraflar ve günlüğünüz her cihazda kalır. Yeniden oturum açmak, yeni bir kurtarma anahtarıyla yeni bir eşitleme hesabı başlatır.
+1141	Hesabı Sil
+1142	{name}, {length} içinde {v}. sıraya taşındı.
+1143	Tiffin Burada Açılır
+1144	Açılış Sayfası Yap
+1145	Yukarı Taşı
+1146	Aşağı Taşı
+1147	Sırayı Sıfırla
+1148	{top} İçinde Yeni Alt Kategori…
+1149	Yeni Kategori…
+1150	Sil…
+1151	Ana
+1152	{waiting} tanesi incelemeyi bekliyor
+1153	{name} için diğer işlemler
+1154	Kitaplık
+1155	Sabitlenenler
+1156	Yeni kategori
+1157	Kategori bul
+1158	Tariflerinizi Akşam Yemekleri veya Fırın Ürünleri gibi kategorilere ayırın.
+1159	Yeni Kategori
+1160	İçinde “{trim}” geçen kategori yok.
+1161	{name} alt kategorilerini gizle
+1162	{name} alt kategorilerini göster
+1163	{nextLook} moduna geç
+1164	Kategoriyi Yeniden Adlandır
+1165	{parent} İçinde Yeni Alt Kategori
+1166	Kekler
+1167	Tatlılar
+1168	Kategori adı
+1169	“{name}” silinsin mi?
+1170	{n} alt kategorisi de gider.|{n} alt kategorisi de gider.
+1171	İçindeki tarif kitaplığınızda kalır, yalnızca bu kategori olmadan.|İçindeki {n} tarif kitaplığınızda kalır, yalnızca bu kategori olmadan.
+1172	İçinde tarif yok.
+1173	Kategoriyi Sil
+1174	{date}, {kcal}, {macros}, hedef {target}
+1175	Makrolardan
+1176	Hedef
+1177	Kalori çubukları. Sol ve sağ ok tuşları kayıtlı günler arasında gezinir.
+1178	Hedef {target_text}
+1179	{n} yıldız|{n} yıldız
+1180	5 yıldızın {rating} tanesi
+1181	Öneriler
+1182	Eşitleme hizmetine ulaşılamadı. İnternet bağlantınızı kontrol edip tekrar deneyin.
+1183	Hedefler kaydedildi. Bugünden itibaren geçerli olurlar.
+1184	Hedefleriniz kaydedilemedi: {reason}. Hiçbir şey değişmedi, lütfen tekrar deneyin.
+1185	Hedefiniz güncellenemedi: {reason}. Hiçbir şey değişmedi, lütfen tekrar deneyin.
+1186	Pazartesi
+1187	Salı
+1188	Çarşamba
+1189	Perşembe
+1190	Cuma
+1191	Cumartesi
+1192	Pazar
+1193	Erkek
+1194	Kadın
+1195	Kilo Ver
+1196	Koru
+1197	Kilo Al
+1198	Hedefleriniz açılamadı: {loadError}. Tekrar Dene’ye basın; sorun sürerse Tiffin’i yeniden başlatın.
+1199	Günlük kalori hedefini hesaplamak için Tiffin’e kendinizden bahsedin. Aşağıdaki Hakkınızda bölümünü doldurun veya Kendi Sayım’ı seçin.
+1200	Hakkınızda
+1201	Cinsiyet
+1202	Doğum tarihi
+1203	Boy
+1204	Santimetre cinsinden boy
+1205	cm
+1206	Boy (fit)
+1207	ft
+1208	Boy (inç)
+1209	in
+1210	Boy birimi
+1211	ft/in
+1212	Bugünün tartısı olarak kaydedildi. Yeterince tartı olduğunda hedefiniz eğilim kilonuzu izler.
+1213	Etkinlik düzeyi
+1214	Bu, antrenmansız sıradan gününüzdür. Antrenmanları Günlük’e kaydedin; üstüne eklenirler.
+1215	Amaç
+1216	Haftalık hız
+1217	Özel
+1218	Özel haftalık hız
+1219	Hız birimi
+1220	Hedef kilo (isteğe bağlı)
+1221	Hedef kilo birimi
+1222	Vücut sayfasındaki tahmin için kullanılır. Yoksa boş bırakın.
+1223	Kalori Hedefi
+1224	Kalori hedefi
+1225	Kendi Sayım
+1226	Hesaplanan
+1227	Günlük kendi kalori sayınız
+1228	kcal/gün
+1229	bilgi için
+1230	{original} istediniz. Tiffin {adjusted} kullanır.
+1231	Hedefinizi görmek için Hakkınızda bölümünü doldurun.
+1232	Egzersizi geri ekle
+1233	Egzersiz kalorileri tahmindir ve çoğu zaman yüksek çıkar. Onları geri yeme eğilimindeyseniz bunu düşürün.
+1234	Önceki Hedefler
+1235	Makrolar
+1236	Hafta İçi Planı
+1237	Antrenman ve Dinlenme günleri gibi farklı bir hedef isteyen günler için bir şablon oluşturun, sonra haftanın her günü için birini seçin. Şablon, temel hedefinizden kalori ekler veya çıkarır.
+1238	Düzenle: {name}
+1239	Henüz hafta içi planı yok.
+1240	Yeni Şablon
+1241	{day} için şablon
+1242	Varsayılan plan
+1243	Kaydedilmemiş değişiklikleriniz var.
+1244	Hedefleri Kaydet
+1245	Şablonu Düzenle
+1246	Temel hedefinize göre kalori
+1247	Şablonu Sil
+1248	Şablonu Kaydet
+1249	{was} silinsin mi?
+1250	Onu kullanan günler varsayılan planınıza döner. Önceki günler onu korur.
+1251	Şablonu Tut
+1252	Bitti ({n}) · Tiffin
+1253	Bitti · {label} · Tiffin
+1254	Bitti · Tiffin
+1255	{left} · Tiffin
+1256	Zamanlayıcılar
+1257	{label} zamanlayıcısını kapat
+1258	{label} zamanlayıcısını duraklat
+1259	{label} zamanlayıcısını sürdür
+1260	{label} zamanlayıcısını kaldır
+1261	Tiffin {version} hazır.
+1262	Tiffin {version} sürümünde yenilikler
+1263	Bu sürüm için sürüm notu yayımlanmadı.
+1264	bir düzenleme hâlâ açık, bu yüzden hiçbir şey değiştirilmedi
+1265	tarayıcı açılamadı, bu yüzden github.com/iamaharsh/Tiffin/releases/latest adresine kendiniz gidin
+1266	Kahvaltı
+1267	Öğle Yemeği
+1268	Akşam Yemeği
+1269	Atıştırmalık
+1270	Manav
+1271	Et
+1272	Deniz Ürünleri
+1273	Süt Ürünleri
+1274	Ekmek ve Tahıllar
+1275	Fırın
+1276	Pastacılık Malzemeleri
+1277	Baharat ve Çeşniler
+1278	Yağlar ve Soslar
+1279	Soslar ve Terbiyeler
+1280	Konserve ve Kavanoz Ürünleri
+1281	Makarna, Pirinç ve Baklagiller
+1282	Dondurulmuş Gıdalar
+1283	İçecekler
+1284	Bira, Şarap ve Alkollü İçkiler
+1285	Şarküteri
+1286	Dünya Mutfağı
+1287	Ev ve Bahçe
+1288	kcal/saat
+1289	Sayfa 10 MB’tan büyük, bu yüzden içe aktarılmadı.
+1290	Resim 15 MB’tan büyük, bu yüzden indirilmedi.
+1291	Bu barkod Open Food Facts’te yok. Etiketin bir fotoğrafını deneyin.
+1292	Site yanıt vermek için çok uzun sürdü, bu yüzden Tiffin durdurdu.
+1293	Tiffin’in yardımcı sunucusuna ulaşılamadı.
+1294	Çevrimiçi tarif içe aktarma bir Tiffin yardımcı sunucusu gerektirir. Bunun yerine tarif metnini yapıştırın.
+1295	{url} okunamadı: {msg}
+1296	Open Food Facts’e ulaşılamadı: HTTP {status}
+1297	Open Food Facts’e ulaşılamadı: yanıt çok büyük.
+1298	Open Food Facts’e ulaşılamadı: zaman aşımına uğradı.
+1299	Open Food Facts’e ulaşılamadı.
+1300	Bir ürün sayfasını okumak için bir Tiffin yardımcı sunucusu gerekir. Barkod numarasını deneyin veya etiketteki sayıları girin.
+1301	Web’de Tiffin, tarayıcı depolamasının atomik olarak kaydetmesi için çapraz köken yalıtımı (COOP/COEP) gerektirir.
+1302	Tarayıcı depolama işçisi beklenmedik biçimde durdu.
+1303	2H
+1304	1A
+1305	3A
+1306	6A
+1307	1Y
+1308	Bebek Ürünleri
+1309	Sağlık ve Güzellik
+1310	Evcil Hayvan Ürünleri
+1311	Temizlik Malzemeleri
+1312	Fazla
+1313	Çoğunlukla oturarak
+1314	Günün çoğunda masa başında, ders çalışarak veya evde
+1315	Hafif hareket
+1316	Günün bir kısmında ayakta
+1317	Ayakta
+1318	Günün çoğunda ayakta
+1319	Fiziksel iş
+1320	Günün çoğunda ağır fiziksel iş
+1321	Dengeli
+1322	Yüksek Protein
+1323	Düşük Karbonhidrat
+1324	Keto
+1325	Net karbonhidrat
+1326	Bildirilmedi
+1327	Dinlenme enerjisi
+1328	Kaydedilen egzersiz
+1329	Ortalama bir gün
+1330	Vücut yağı
+1331	Bel
+1332	Kalça
+1333	Göğüs
+1334	Boyun
+1335	Kollar
+1336	Uyluklar

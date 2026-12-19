@@ -1,0 +1,1336 @@
+1	Recipes
+2	Sab ton Navin
+3	Vadhiya Rating
+4	Favorite
+5	Bina Category
+6	Trash
+7	Naam
+8	Rating
+9	Navin
+10	Purani
+11	“{name}” Trash vich paa ditti
+12	Undo
+13	Wapas paao
+14	{n} recipe hamesha layi delete ho gayi|{n} recipes hamesha layi delete ho gayiyan
+15	Recipe copy ho gayi
+16	Recipe copy nahin ho sakki: {String}
+17	Wapas Paao
+18	“{name}” wapas paa ditti
+19	Hamesha layi Delete karo…
+20	Kholo
+21	Edit karo
+22	Recipe Copy karo
+23	Duplicate
+24	“{name}” di copy bana ditti
+25	Kariyana List vich Jodo…
+26	Meal Plan vich Jodo…
+27	Favorite ton Hatao
+28	Favorite vich Jodo
+29	Unpin karo
+30	Sidebar te Pin karo
+31	Trash vich Paao
+32	{msg}. {v} hor review layi baaki hann.
+33	“{name}” inbox vich aa gayi
+34	Ik recipe
+35	Review karo
+36	Sync nahin hoya: {e}
+37	Pehlan jehdi recipe edit kar rahe ho oh save jaan cancel karo.
+38	Recipe jud gayi
+39	Badlaav save ho gaye
+40	Tiffin ton bahar nikalan layi Back dubara dabao
+41	Tiffin {v} te khulega.
+42	Category delete ho gayi. Ohdiyan recipes hun vi tuhadi library vich hann.
+43	Chhadd ditta
+44	{n} recipe|{n} recipes
+45	Layout
+46	Grid
+47	List
+48	Sort karo
+49	{name} mutabik sort kita
+50	Trash vich saarian {length} recipes
+51	Trash khali karo
+52	Navin recipe (Ctrl+N)
+53	Navin recipe
+54	Khojo
+55	Recipes khojo
+56	Search saaf karo
+57	“{search}” naal kujh nahin milda
+58	Trash khali hai
+59	Hun tak ethe koi recipe nahin
+60	Search naam, ingredients, vidhi, notes te source vich khojdi hai.
+61	Jehdiyan recipes tusi ess shelf vich paaoge oh ethe dikhangiyan.
+62	Menu band karo
+63	Hamesha layi Delete karna?
+64	{what} hamesha layi delete karna?
+65	Je tusi mann badal lao, Settings vich Version History naal hun vi wapas ja sakde ho.
+66	Eh har synced device ton hata ditte jaange. Je tusi mann badal lao, Settings vich Version History naal hun vi wapas ja sakde ho.
+67	Cancel
+68	Hamesha layi Delete karo
+69	Tuhadi library file Tiffin ton bahar badal gayi
+70	Kisi hor program ne library file badal ditti jaan kharaab kar ditti, ess karke oh padhi nahin ja saki. Oh {folderOf} vich {nameOf} naam naal rakh leyi gayi, ate jehdi library tusi khol ke rakhi hai oh ohdi thaan save kar ditti gayi. Jo kujh ethe dikhaya gaya hai oh gumm nahin hoya.
+71	OK
+72	Backup copy ton wapas aa gaya
+73	Mukhya library file kharaab ho gayi si. Oh {folderOf} vich {nameOf} naam naal rakh leyi gayi, ate tuhadi library ohdi backup copy ton kholi gayi. Sab ton navien badlaav ghatt ho sakde hann.
+74	Library file gumm si, ess karke Tiffin ne ohdi backup copy wapas laa ditti. Sab ton navien badlaav ghatt ho sakde hann.
+75	Tuhadi library file padhi nahin ja saki
+76	Tuhadi kharaab library file {folderOf} vich {nameOf} naam naal rakh leyi gayi. Jad tak tusi nahin chunde ke agge kive vadhna hai, kujh vi save nahin hunda.
+77	Tiffin {file} di safety copy hale tak nahin bana sakya, ess karke file jiven hai oven hi chhadd ditti gayi. Thalle har vikalp pehlan copy dubara banaun di koshish karda hai. Jad tak tusi nahin chunde ke agge kive vadhna hai, kujh vi save nahin hunda.
+78	Sab ton navin saved version Restore karo ({when})
+79	Sab ton navin Backup Restore karo ({when})
+80	Backup File Chuno…
+81	Khali Library naal Shuru karo
+82	Tuhadi library restore ho rahi hai…
+83	Band karo
+84	Calories net hann: activity ne aaram ton vadh jinni saadi, taan jo tuhada roz da burn do vaar na gineya jaave.
+85	{name} jud gaya
+86	Eh badlaav save nahin ho sakya: {reason}. Tuhadi diary vich koi badlaav nahin hoya, dubara koshish karo.
+87	{text} edit karo
+88	Activity list vich khoj nahin ho saki: {searchFailure}. Retry Search dabao, jaan je vaar-vaar hove taan Tiffin restart karo.
+89	Search Dubara karo
+90	Koi activity nahin milli. Chhota shabad try karo, jaan New Activity… naal apni jodo.
+91	Haali de
+92	Meriyan Activities
+93	Aam Activities
+94	Hale koi activity list vich nahin. Khojan layi likho, jaan New Activity… naal apni jodo.
+95	Exercise Jodo
+96	Activities khojo
+97	Activity di jaankari
+98	Results te Wapas
+99	Tuhadi apni activity
+100	2024 Adult Compendium ton
+101	Duration
+102	minute
+103	kcal
+104	Saadiyan calories (zaroori nahin)
+105	Anumaan vartan layi khali chhaddo.
+106	Calories vekhan layi activity chuno.
+107	Navin Activity…
+108	{name} {label} vich jud gaya
+109	{label} vich Khaana Jodo
+110	Quick Add…
+111	{label} vich Jodo
+112	{name} save ho gaya. Ohnu {label} vich jodan layi thalle chuno.
+113	Home
+114	Reports
+115	Diary
+116	Nishane
+117	Sareer
+118	Recipes
+119	Kariyana
+120	Pantry
+121	Khaana
+122	Meal Plan
+123	Browser
+124	Aaj
+125	Bhalka
+126	Agla Ittwaar
+127	Agla Somwaar
+128	“{menu}” ton {n} meal jud gaya, {day} ton shuru|“{menu}” ton {n} meals jud gaye, {day} ton shuru
+129	Menu nu Meal Plan vich Jodo
+130	Menu
+131	Din 1 hai
+132	Shuru
+133	{days} vich {meals}:
+134	{n} meal|{n} meals
+135	{n} din|{n} din
+136	Meal Plan vich Jodo
+137	Browser storage pakka nahin — surakhit copy layi backup download karo.
+138	Tuhada data sirf ess browser vich hai — surakhia layi backup download karo.
+139	Pichhle backup nu do hafte ton vadh ho gaye — navin copy download karo.
+140	Backup ho riha hai…
+141	Hune Backup karo
+142	Backup Settings
+143	Baad vich
+144	Camera chalu ho riha hai…
+145	Camera di ijazat nahin ditti gayi. Browser vich camera di ijazat dio, jaan tasveer chunan layi Photos vartoo.
+146	Ess device te koi camera nahin milya. Tasveer chunan layi Photos vartoo.
+147	Tuhada camera kisi hor app vich vartya ja riha hai. Ohnu band karo jaan tasveer chunan layi Photos vartoo.
+148	Camera khul nahin sakya. Tasveer chunan layi Photos vartoo.
+149	Camera disconnect ho gaya. Tasveer chunan layi Photos vartoo.
+150	Eh browser live camera scanning nu support nahin karda. Tasveer chunan layi Photos vartoo.
+151	Kariyane de barcode nu frame vich tikka ke rakho…
+152	Barcode Scan karo
+153	Camera de frame ess device te hi rehnde ne te local padhe jaande ne — kite kujh nahin bheja janda.
+154	Sabh
+155	2 hafte
+156	1 mahina
+157	3 mahine
+158	6 mahine
+159	1 saal
+160	Sara samaa
+161	Eh undo nahin ho sakya: {reason}. Tuhade badlaav jivein de tivein ne.
+162	{dateOf} layi {toLowerCase} {text} log kita
+163	{dateOf} layi measurements update kitiyan
+164	Measures Sambhalo…
+165	Measurement Log karo…
+166	Chart Dikhao
+167	Table vang Dikhao
+168	Eh Din Edit karo…
+169	{name} archive kita
+170	Measurement Log karo
+171	Sareer layi hor actions
+172	Tuhada body log khul nahin sakya: {loadError}. Try Again dabao, jaan je vaar-vaar hove taan Tiffin restart karo.
+173	Dubara Koshish karo
+174	Hale kujh log nahin kita.
+175	Apna trend vekhan layi apna weight log karo, jaan kamar jaan body-fat da measurement jodo.
+176	Weight trend
+177	Trend
+178	Weight chart
+179	Chart di range
+180	Measurements
+181	Tarikh
+182	{date_text} layi measurements edit karo
+183	log nahin kita
+184	Mukhya tabs
+185	Hor
+186	Tarikh chuno
+187	Pichhla mahina
+188	Mahina
+189	Saal
+190	Agla mahina
+191	Saaf karo
+192	{shown} hatao
+193	Categories khojo
+194	Category list lukao
+195	Saariyan categories dikhao
+196	Categories
+197	“{trim}” naam di koi cheez nahin.
+198	{text} · step {v}
+199	{name} pakaa rahe ho
+200	Ho gaya
+201	Video
+202	Ingredients (I)
+203	Ingredients
+204	Ess recipe vich hale koi step nahin. Ohde edit page te vidhi jodo.
+205	Steps
+206	Step {v}
+207	{n} vichon
+208	Timer shuru ho gaya
+209	{text} da timer shuru karo
+210	Pichhla
+211	← → naal hilo · I naal ingredients · Esc naal khatam karo
+212	Khatam karo
+213	Agla
+214	{servings} layi
+215	Taiyari {time}
+216	Pakauna {time}
+217	Vidhi
+218	Notes
+219	Source:
+220	Sab kujh khareed leya hai.
+221	Exercise
+222	Kujh log nahin kita.
+223	Kul: {calories} · Protein {protein} · Carbs {carbs} · Fat {fat}
+224	Ethe hale kujh nahin.
+225	Din {n}
+226	Ess menu vich hale koi recipe nahin.
+227	Kujh plan nahin kita.
+228	{example} varga tarikh likho ({pattern}).
+229	{showDate} ton {showDate2} tak di tarikh chuno.
+230	Calendar te chuno
+231	Band karo
+232	{dateOf} nu wapas paaya
+233	Eh undo nahin ho sakya: {reason}. Tuhadi diary jivein di tivein hai.
+234	{name} delete ho gaya
+235	{n} entry|{n} entries
+236	Kal ton {entries} copy kite
+237	Pichhle din ton {entries} copy kite
+238	{label} ton aaj layi {entries} copy kite
+239	{dateText} copy kita
+240	Din copy nahin ho sakya: {String}
+241	Kal Copy karo
+242	Pichhla Din Copy karo
+243	Aaj de Planned Meals Log karo…
+244	Eh Din Copy karo
+245	Pichhla Din
+246	Agla Din
+247	Aaj Dikhao
+248	Weight Log karo…
+249	{label} vich Khaana Jodo…
+250	{label} nu Aaj vich Copy karo
+251	Edit karo…
+252	Delete karo
+253	Carbs minus fiber. Jehda khaana fiber nahin dasda, oh ethe 0 fiber gineya janda hai.
+254	Calories
+255	Protein
+256	Carbs
+257	Fat
+258	Fiber
+259	Net Carbs
+260	Roz da calorie nishana set karo taan jo roz kinni baaki hai vekh sako.
+261	Tuhade nishane hune padhe nahin ja sakde, ess karke roz da budget nahin dikhaya ja riha.
+262	Din
+263	Pichhla din
+264	Pichhla din (Alt+Left)
+265	Agla din
+266	Agla din (Alt+Right)
+267	. Tarikh chuno
+268	Weight Log karo
+269	Diary layi hor actions
+270	Din de total
+271	Ethe ghatto-ghatt ik khaana {nutrient} nahin dasda.
+272	kujh khaanean layi nahin dasseya
+273	Apne Nishane Set karo
+274	Ess din layi koi nishana set nahin kita.
+275	Eh din khul nahin sakya: {loadError}. Try Again dabao, jaan je vaar-vaar hove taan Tiffin restart karo.
+276	Ess din layi hale kujh log nahin kita.
+277	Aaj de Planned Meals Log karo
+278	Khaana Jodo
+279	{label} vich
+280	nahin dasseya
+281	{label} vich hale kujh nahin.
+282	koi weight record nahin
+283	net
+284	Hale koi exercise log nahin kiti.
+285	Tuhade phone ton:
+286	ess din layi koi steps jaan activity record nahin hoyi.
+287	{steps} · {kcal}. Sirf jaankari layi dikhaye gaye; eh tuhade budget vich nahin jodde gaye.
+288	steps pata nahin
+289	{n} steps
+290	active calories pata nahin
+291	{n} active kcal
+292	Health Connect ton steps te active calories dikhao
+293	{n} planned meal log kita|{n} planned meals log kite
+294	Aaj layi {text} log kita
+295	{date} layi {text} log kita
+296	Snacks
+297	{name} nu {word} vich shift kita
+298	{name} update kita
+299	Values oven hi rehndiyan hann jiven tusi log kitiyan san, bhaven khaana baad vich badal gaya hove.
+300	Meal
+301	Entry Delete karo
+302	Edits Chhaddo
+303	Badlaav Save karo
+304	Saadiyan calories
+305	Save karan te anumaan lagega
+306	Anumaan vartoo
+307	Duration badalan naal anumaan badal janda hai. Tuhada apna number tad tak rehnda hai jad tak tusi Anumaan vartoo nahin dabde.
+308	Eh badlaav save nahin ho sakya: {why}. Tuhada body log jivein da tivein hai, dubara koshish karo.
+309	{dateText} layi Measurements
+310	Value hatan layi box saaf karo te save karo.
+311	Fer vi Save karo
+312	Sugar
+313	Sodium
+314	Online data contributors ne bhareya hai. Pack naal mila ke vekho.
+315	Matra
+316	Unit
+317	Grams vartoo
+318	Nutrition
+319	Matra load ho rahi hai…
+320	Protein (g)
+321	Carbs (g)
+322	Fat (g)
+323	Fiber (g)
+324	Sugar (g)
+325	Sodium (mg)
+326	Khoj ho rahi hai…
+327	{source} ton bhareya gaya. Numbers label naal mila ke vekho, fer Khaana Save karo.
+328	Nahin milya: {names} (khali chhadd ditta).
+329	Serving da weight grams vich likho.
+330	Hor dhyan naal padh rahe ne…
+331	Khaana Edit karo
+332	Khaana Jodo
+333	Product link jaan barcode ton bharo
+334	https://… jaan 0123456789012
+335	Khojo
+336	Label di Photo Padho…
+337	Barcode {barcode}. Save hon ton baad, ohnu scan karan naal eh khaana mil janda hai.
+338	Barcode Hatao
+339	zaroori
+340	Vanilla protein powder
+341	Hor naam jehde recipes vartdiyan hann (comma naal alag karo)
+342	protein powder, whey
+343	Serving da naam
+344	1 scoop
+345	Serving da weight (g)
+346	Volume (ml)
+347	Tukre da naam
+348	slice
+349	Tukre da weight (g)
+350	Zaroori nahin. Ess naal tusi ess khaane nu tukrean vich naap sakde ho, jiven 1 slice = 28 g.
+351	Per serving, jiven label te chhapeya hai. Je label te nahin likheya taan box khali chhaddo; khali da matlab pata nahin, zero nahin.
+352	100 g layi {v} kcal bandi hai · P {v2} · C {v3} · F {v4}
+353	Per-100 g values vekhan layi serving da weight bharo.
+354	Protein, carbs te fat da jod serving de weight ton vadh hai. Numbers check karo.
+355	Ik serving layi eh bahut calories ne. Label check karo.
+356	Khaana Delete karo
+357	Badlaav Chhaddo
+358	Khaana Save karo
+359	Badlaav chhadne ne?
+360	Ess khaane vich jo tusi likheya oh save nahin hoya.
+361	Edit karde raho
+362	“{name}” delete karna? Jehdiyan recipes ohnu vartdiyan hann, ohna da anumaan food database ton dubara lagega. Eh undo nahin ho sakda.
+363	Khaana Rakho
+364	Barcode {read} padheya. Jodan layi ohnu thalle chuno.
+365	Barcode {read} padheya.
+366	Barcode padh rahe ne…
+367	Ess photo vich koi barcode nahin milya. Bars de thalle chhapeya number likho, jaan label di photo ton khaana jodo.
+368	Ess photo vich koi barcode nahin milya. Bars de thalle chhapeya number likho, jaan khaana haath naal jodo.
+369	Eh tasveer nahin hai. Barcode di photo (JPEG, PNG, WebP, GIF jaan BMP) paao.
+370	Open Food Facts ton {n} online result joda.|Open Food Facts ton {n} online results jodde.
+371	Open Food Facts kol “{text}” layi kujh nahin. Tuhade apne results hun vi list vich hann.
+372	Online results nahin mil sakde: eh browser Open Food Facts tak nahin pahunch sakda. Ess browser vich search hun vi chalda hai.
+373	Online results nahin mil sakde: eh device Open Food Facts tak nahin pahunch sakda. Ess device te search hun vi chalda hai.
+374	Open Food Facts ne jawab nahin ditta. Thodi der baad dubara koshish karo. Ess browser vich search hun vi chalda hai.
+375	Open Food Facts ne jawab nahin ditta. Thodi der baad dubara koshish karo. Ess device te search hun vi chalda hai.
+376	Open Food Facts ne saanu hauli hon layi kiha. Online search {retry_in} s vich taiyar hovegi.
+377	Barcode {trim} theek nahin baithda, ess karke kujh nahin bheja gaya. Digits pack naal mila ke vekho.
+378	Open Food Facts vich barcode {trim} nahin hai. Label di photo ton khaana jodo.
+379	Open Food Facts vich barcode {trim} nahin hai. Khaana haath naal jodo.
+380	Khaana list vich khoj nahin ho saki: {failure}. Retry Search dabao, jaan je vaar-vaar hove taan Tiffin restart karo.
+381	Planned
+382	Aksar
+383	Jehde khaane tusi log kar-de ho oh ethe dikhde hann, taan agla ik click door hove.
+384	Mera Khaana
+385	Barcode {trimmed} theek nahin baithda
+386	Digits pack naal mila ke vekho, jaan label di photo ton khaana jodo.
+387	Digits pack naal mila ke vekho, jaan khaana haath naal jodo.
+388	Label ton Khaana Jodo
+389	Barcode {trimmed} wala koi saved product nahin
+390	Open Food Facts te khojan layi Search Online dabao, jaan label di photo ton khaana jodo.
+391	Open Food Facts te khojan layi Search Online dabao, jaan khaana haath naal jodo.
+392	“{trimmed}” naal koi khaana nahin milda
+393	Spelling check karo, chhota shabad try karo, jaan packaged khaane layi Search Online dabao. Fer vi kujh nahin? Ohda barcode scan karo, jaan label ton jaan haath naal khud jodo.
+394	Spelling check karo, chhota shabad try karo, jaan packaged khaane layi Search Online dabao. Fer vi kujh nahin? Ohda barcode scan karo, jaan haath naal khud jodo.
+395	“{trimmed}” nu Khaana de roop vich Jodo
+396	Koi vi khaana khojo
+397	{where} rakhe lagbhag 18,000 khaane khojo, jaan {how} ik jodo. Jad tak tusi Search Online nahin dabde, kite kujh nahin bheja janda.
+398	ess browser vich
+399	ess device te
+400	label ton
+401	haath naal
+402	Sab ton vadhiya 50 dikha rahe ne. Hor likho taan ghatt ho jaange.
+403	Khaana search
+404	Khaana te recipes khojo
+405	Khaana khojo
+406	Camera naal barcode scan karo. Frame ess device te hi rehnde ne.
+407	Pack di photo ton barcode padho, {where}. Tusi photo ethe vi paa sakde ho.
+408	Padh rahe ne…
+409	Barcode Scan karo…
+410	Apni photos vichon pack di photo ton barcode padho, ess device te. Tusi photo ethe vi paa sakde ho.
+411	Photos
+412	Open Food Facts te khojo (Ctrl+Enter)
+413	Khoj ho rahi hai…
+414	Online search {cooldown} s vich taiyar
+415	Online Khojo
+416	Khaana list taiyar ho rahi hai…
+417	Search Online sirf tuhade likhe shabad te tuhadi contact email Open Food Facts nu bhejda hai.
+418	Khaane di matra
+419	Matra vekhan layi khaana chuno.
+420	{name} save ho gaya. Jehdiyan recipes ohnu vartdiyan hann ohna da anumaan dubara lagega.
+421	{name} hata ditta
+422	Oh khaana hun Mera Khaana vich nahin hai.
+423	“{name}” Mera Khaana vich save ho gaya.
+424	Mera Khaana vich Save karo
+425	Khaana Edit karo…
+426	Khaana Delete karo…
+427	Save ho riha hai…
+428	Units
+429	US
+430	Metric
+431	Hor
+432	Vakhra-vakhra
+433	Khareeda Nahin vajon Chinhit karo
+434	Khareeda vajon Chinhit karo
+435	Matra 1 naal vadhao
+436	Matra 1 naal ghatao
+437	Section vich Shift karo…
+438	Hatao
+439	{name} copy kita
+440	List copy nahin ho saki: {String}
+441	List Copy karo
+442	Naam Badlo…
+443	List Delete karo
+444	Meal Plan ton Jodo…
+445	Pantry vich pehlan ton maujood Cheezan Hatao
+446	Ess list di koi vi cheez pantry vich nahin
+447	Khareedian Cheezan Pantry vich Paao
+448	Pehlan jo cheezan khareedian ohna te tick karo
+449	Khareedian Cheezan Saaf karo…
+450	Saariyan Cheezan Saaf karo…
+451	Eh List Copy karo
+452	Kariyana List
+453	Eh List da Naam Badlo…
+454	Eh List Delete karo
+455	Kariyana lists
+456	Lists
+457	Navin kariyana list
+458	Navin list
+459	{toBuy} khareedan nu
+460	Dikhao
+461	Khareedan nu
+462	Khareeda
+463	Group karo
+464	Recipe mutabik
+465	Section mutabik
+466	Ik recipe di cheezan dikhao
+467	Recipe
+468	Saariyan recipes
+469	Chhotiyan rows
+470	Details dikhao
+471	List layi hor actions
+472	Cheez jodo, jiven “2 cup dudh”
+473	Cheez jodo
+474	Jodo
+475	Ehna filters naal kujh nahin milda
+476	Eh list khali hai
+477	Utte Show jaan recipe filter badlo.
+478	Utte cheez likho, recipe de page ton ohde ingredients jodo, jaan ⋯ › Meal Plan ton Jodo vartoo.
+479	{name} ghatt
+480	{name} vadh
+481	{name} hatao
+482	List da Naam Badlo
+483	Navin Kariyana List
+484	Weekend di khareedari
+485	List da naam
+486	Naam Badlo
+487	Banao
+488	Khareedian Cheezan Saaf karni?
+489	Cheezan Saaf karni?
+490	Eh list, “{name}” ({n} cheez)|Eh list, “{name}” ({n} cheezan)
+491	Har kariyana list
+492	Kehdiyan cheezan
+493	Saariyan cheezan
+494	Sirf khareedian
+495	Sirf jehdiyan hale khareedian ne
+496	Pantry vi khali karo ({v} cheezan)
+497	Lists apne aap rehndiyan hann. Tusi eh tur-ant undo kar sakde ho.
+498	Saaf karan layi kujh nahin
+499	Cheezan Saaf karo
+500	Eh Hafta
+501	Agle 7 Din
+502	Agla Hafta
+503	Meal Plan ton Jodo
+504	Din
+505	{n} planned recipe|{n} planned recipes
+506	Jo pehlan ton meri pantry vich hai ohnu chhad do
+507	{n} cheez “{list}” vich judegi, rala ke te dukaan de section mutabik group hovegi.|{n} cheezan “{list}” vich judangiyan, rala ke te dukaan de section mutabik group hovangiyan.
+508	Chhadd ditta (pantry vich): {join}
+509	List vich Jodo
+510	Section vich Shift karo
+511	Dukaan da section
+512	Shift karo
+513	Kariyana List vich Jodo
+514	Main kinni vaar pakawaanga
+515	Ghatt
+516	Jo pehlan ton meri pantry vich hai ohnu chhad do
+517	{n} cheez judegi, dukaan de section mutabik group hoke{extra}.|{n} cheezan judangiyan, dukaan de section mutabik group hoke{extra}.
+518	, har matra × {times}
+519	Pehlan ton tuhadi pantry vich: {join}
+520	Cheezan Jodo
+521	Khaana Log karo
+522	Exercise Log karo
+523	Tuhada dashboard khul nahin sakya: {loadError}. Try Again dabao, jaan je vaar-vaar hove taan Tiffin restart karo.
+524	Hisaab kiven bandha hai
+525	Diary Kholo
+526	Aaj Planned
+527	Aaj layi kujh plan nahin kita.
+528	Meal Plan Kholo
+529	Pichhle hafte vich kujh log nahin kita.
+530	Macro Nishane Poore
+531	Eh kiven gineya janda hai
+532	Oh din jinha vich protein, net carbs te fat hare ik ess din de nishane de 20% de andar san. Aaj da din khatam hon te hi gineya janda hai.
+533	Streak
+534	Charts
+535	Charts Dikhao
+536	Tables vang Dikhao
+537	Weight Badlaav
+538	Badlaav
+539	Log options band karo
+540	Kujh log karo
+541	{n} rule test vich fail ho gaya|{n} rules test vich fail ho gaye
+542	Saare {length} rules test vich pass ho gaye
+543	Built-in rules te wapas
+544	Recipe Import karo
+545	Recipe page da address paste karo. Tiffin pehlan page da apna recipe data padhda hai, fer ohna site da tested rule, fer aam recipe layouts. Jis cheez bare oh pakka nahin hunda, oh save hon ton pehlan tuhade check karan layi chinhit kar ditti jandi hai.
+546	https://www.allrecipes.com/recipe/…
+547	Recipe da web address
+548	Import karo
+549	Padh rahe ne
+550	Bina naam di recipe
+551	Jaan recipe paste karo
+552	Pehli line te title, fer Ingredients te Directions (eh dono heading Angrezi vich likho). Web page da HTML vi chalda hai.
+553	Paste kiti Recipe Padho
+554	Site de rules
+555	Test ho riha hai…
+556	Rule Tests Chalao
+557	Har rule ohna site de layout vich ik namoona page naal test kita janda hai. Jad koi site apna layout badalda hai, ohda rule ethe chinhit ho janda hai, te rules update file ohnu badal sakdi hai (sirf oh rules jehde test pass karde ne manjoor kite jande ne).
+558	Site
+559	Rule
+560	Check kita
+561	Aakhri import
+562	Test
+563	update kita
+564	Update chahida: layout badal gaya
+565	Hale vartya nahin gaya
+566	Pass
+567	Fail: {v}
+568	Built-In Rules vartoo
+569	Sync Folder check karo
+570	Rules Update Load karo…
+571	Recipe inbox
+572	Koi AI agent (Claude, ChatGPT, Gemini, Copilot…) jaan koi hor app ethe recipes bhej sakda hai: {folder} vich web link, recipe text jaan recipe JSON paao, jaan {command} chalao. Navien recipes utte dikhdiyan hann, review layi taiyar.
+573	AI agent ton bhejan da set up karo…
+574	Weight
+575	Chart de points. Khabbe te sajje arrow keys naal weigh-ins vichkar jao.
+576	Value layi number likho.
+577	Measure
+578	Value{v}
+579	{name} da unit
+580	Ess din layi pehlan hi log hai. Save karan naal oh badal jayega.
+581	Bina Save kite Band karo
+582	Measurement Save karo
+583	Tiffin
+584	Tuhada weight log padheya nahin gaya: {reason}.
+585	Weight layi number likho.
+586	Nishana aaj ton {kcal_text} kcal te update ho gaya.
+587	Eh badlaav save nahin ho sakya: {reason}. Tuhada nishana jivein da tivein hai, dubara koshish karo.
+588	Aaj layi {text} save ho gaya.
+589	{date} layi {text} save ho gaya.
+590	Aaj layi
+591	{date} layi
+592	Weight da unit
+593	Hune Nahin
+594	Nishana Update karo
+595	Weight Save karo
+596	Carbs (net)
+597	Grams per lb
+598	Grams per kg
+599	Grams
+600	Calories da percent
+601	Baaki bhar dinda hai
+602	Hune teeno rows grams vich hann.
+603	Hune do rows grams vich hann.
+604	Hune teeno rows percent vich hann.
+605	Hune do rows percent vich hann.
+606	Carbs nu khaadhe net carbs (carbs minus fiber) naal milaya janda hai.
+607	Preset ton shuru karo
+608	Preset boxes bhar dinda hai. Tusi kise nu vi badal sakde ho.
+609	{replace} mode
+610	Carbs te fat vichon sirf ik hi baaki bhar sakda hai.
+611	{replace} matra
+612	Lagoo karo
+613	Ik macro badlo te jehde tusi aap set nahin kite oh 100% banaun layi aap adjust ho jande ne.
+614	Lambai
+615	Percent
+616	Number
+617	Eh badlaav save nahin ho sakya: {reason}. Tuhade measures jivein de tivein hann, dubara koshish karo.
+618	Measures Sambhalo
+619	Built-in
+620	Tuhade measures
+621	Measure {name} Archive karo
+622	Measure Archive karo
+623	Tusi apna koi measure nahin joda.
+624	Measure jodo
+625	Kism
+626	Measure Jodo
+627	Archive kite ({length})
+628	Measure {name} Restore karo
+629	Measure Restore karo
+630	Measures Sambhalna Khatam
+631	{day} de nashte vich joda
+632	{day} de lunch vich joda
+633	{day} de dinner vich joda
+634	{day} de snack vich joda
+635	Pehlan
+636	Meal Jodo
+637	{length} meals saaf kite
+638	Ethe saaf karan layi koi meal nahin
+639	Recipe Kholo
+640	Eh {kind} banao
+641	Ik din pehlan Shift karo (Alt+←)
+642	Ik din baad Shift karo (Alt+→)
+643	{dayLabel} te shift kita
+644	{what} copy kita
+645	Copy nahin ho sakya: {String}
+646	Menu Jodo…
+647	Pehlan menu banao: ess page de utte Menus te tap karo
+648	Ehna Dina layi Kariyana List Banao…
+649	Eh Hafta Copy karo
+650	Eh Mahina Copy karo
+651	Meal Plan: {day}
+652	Meal Plan: {from} – {to}
+653	meal plan
+654	Eh Din Saaf karo
+655	Eh Hafta Saaf karo
+656	Eh Mahina Saaf karo
+657	{kind}: {name}{eaten} (Alt+arrow keys naal shift karo)
+658	khaadha (diary vich)
+659	Khaadha, diary vich log kita
+660	Vekho
+661	Hafta
+662	Meal plan layi hor actions
+663	{name} jodan layi din te click karo
+664	Ait
+665	Som
+666	Mang
+667	Budh
+668	Veer
+669	Shuk
+670	Shani
+671	+{v} hor
+672	{day} vich Jodo
+673	{name} Jodo
+674	Recipe chuno, jaan ethe kheech ke lao
+675	Plan karan layi Recipes
+676	Recipes ton
+677	Plan karan layi recipes khojo
+678	Menu delete ho gaya
+679	Menu Copy karo
+680	Menu Delete karo
+681	Menus
+682	Navan menu
+683	Hale koi menu nahin
+684	Menu kujh dina diyan meals da ik set hunda hai, jiven dinner da tuhada pasandida hafta, jehda tusi kadon vi meal plan te laa sakde ho.
+685	Navan Menu
+686	Menu da naam
+687	Ghatt din
+688	Vadh din
+689	Menu layi hor actions
+690	Din {days} ton baad de dina di {hidden} recipe lukayi hoyi hai te jodi nahin jaayegi. Dekhan layi din vadhao.|Din {days} ton baad de dina diyan {hidden} recipes lukayiyan hoyiyan hann te jodiyan nahin jaangiyan. Dekhan layi din vadhao.
+691	Din {d}
+692	{name} Kholo
+693	Din {d} ton {name} Hatao
+694	Recipe Jodo
+695	Din {day} vich Jodo
+696	Koi recipe nahin milda
+697	Activity Edit karo
+698	Navin Activity
+699	Activity di value
+700	MET value
+701	Calories per ghanta
+702	MET da matlab hai tuhade aaram de burn da kinni vaar. Calories per ghanta net gini jandiyan hann, aaram ton utte.
+703	Activity Delete karo
+704	Search te Wapas
+705	Activity Save karo
+706	{name} delete karna?
+707	Jo exercise tusi pehlan log kiti hai ohdiyan values jivein diyan tivein rehndiyan hann.
+708	Activity Rakho
+709	Navin Recipe
+710	Web link ton import karo
+711	https://…
+712	Recipe sites, food blogs te Substack posts.
+713	Recipe paste karo
+714	Pehli line te title, fer Ingredients te Directions (eh dono heading Angrezi vich likho).
+715	Instagram, TikTok, YouTube, message jaan note ton copy kiti.
+716	Iss di thaan recipe paste karo
+717	Aap Likho
+718	Online khojan layi email jodo
+719	Open Food Facts apps nu search naal contact email shamil karan layi kehnda hai. Tiffin eh sirf Open Food Facts nu bhejda hai, te sirf jad tusi online khojde ho. Tusi eh Settings vich badal jaan hata sakde ho.
+720	Tuhada email address
+721	Save karo te khojo
+722	Section
+723	Joda
+724	Miyaad Khatam
+725	Stock vich
+726	Dukaan de section mutabik sort karo
+727	Jodan di tarikh mutabik sort karo
+728	Miyaad khatam hon di tarikh mutabik sort karo
+729	Stock vich jo hai ohde mutabik sort karo
+730	Miyaad Khatam
+731	Aaj Miyaad Khatam
+732	Eh Hafta Miyaad Khatam
+733	Eh Mahina Miyaad Khatam
+734	Baad vich Miyaad Khatam
+735	Miyaad di Tarikh Nahin
+736	Miyaad {when} khatam hoyi
+737	Miyaad {when} khatam hovegi
+738	Stock Khatam vajon Chinhit karo
+739	Stock vich vajon Chinhit karo
+740	Pantry khali hai.
+741	pantry
+742	Stock Khatam Cheezan Kariyana List vich Jodo…
+743	Stock Khatam Cheezan Hatao
+744	Kujh vi stock khatam chinhit nahin
+745	Miyaad Khatam Cheezan Hatao
+746	Kise di miyaad khatam nahin hoyi
+747	Pantry List Copy karo
+748	{v} cheezan
+749	· {outCount} stock khatam
+750	Stock Khatam
+751	Pantry layi hor actions
+752	Jodo, jiven “2 lbs aata”
+753	Pantry di cheez jodo
+754	Jaldi vartoo
+755	Dikhaun layi kujh nahin
+756	Tuhadi pantry khali hai
+757	Utte Show de chunaav naal koi cheez nahin milda.
+758	Utte likho jo tuhade kol hai, jaan kariyana list vich cheezan te tick karo te ⋯ › Khareedian Cheezan Pantry vich Paao vartoo.
+759	{name} stock vich
+760	Stock vich: khatam hon te tap karo
+761	Stock khatam: dubara aaun te tap karo
+762	Stock vich
+763	Khatam
+764	{date} nu khareeda
+765	{name} kariyana list vich jodo
+766	Kariyana list vich jodo
+767	Pantry di Cheez
+768	2 lbs
+769	Miyaad de shortcuts
+770	Miyaad khatam hovegi
+771	3 din
+772	1 hafta
+773	Tarikh nahin
+774	Save karo
+775	Kariyana List vich Jodo
+776	Khareedan layi stock khatam cheezan chuno
+777	Koi nahin
+778	{n} Cheez Jodo|{n} Cheezan Jodo
+779	Pantry Saaf karni?
+780	Pantry ton saariyan {length} cheezan hatani?
+781	Tusi eh tur-ant undo kar sakde ho.
+782	Pantry Saaf karo
+783	Health Connect ne ik jawab ditta jo eh app padh nahin sakdi.
+784	Har meal ohna slot vich jandi hai jis layi tusi plan kiti si.
+785	Servings
+786	{name} Log karo
+787	kcal per serving
+788	{name} diyan servings
+789	Aaj layi kujh plan nahin kita.
+790	Diary te Wapas
+791	Bina Log kite Band karo
+792	Meals Log karo
+793	{n} Meal Log karo|{n} Meals Log karo
+794	Meal planning
+795	{when} nu {kind} vich Recipe Jodo
+796	{when} vich Recipe Jodo
+797	Tuhadiyan recipes load nahin hoyiyan: {reason}.
+798	{name} {target} vich joda
+799	Oh recipe plan nahin ho saki: {reason}. Tuhada meal plan jivein da tivein hai, dubara koshish karo.
+800	“{trim}” naal koi recipe nahin milda
+801	Spelling check karo jaan chhota shabad try karo.
+802	Tuhada recipe box khali hai. Pehlan Browser ton recipe save karo.
+803	{target} vich Jodo
+804	{label} vich Quick Add
+805	Ess entry layi calories bharo.
+806	Je pata nahin taan box khali chhaddo. Khali da matlab pata nahin, zero nahin.
+807	Label (zaroori nahin)
+808	Office da cake
+809	Jiven likhi hai
+810	Taiyari
+811	Pakauna
+812	Kul
+813	Kinniyan layi
+814	Aukhaayi
+815	Favorite
+816	Recipe jiven dikhdi hai oven copy karo, notes, mail jaan document vich paste karan layi
+817	Copy
+818	Hor actions
+819	Video Vekho
+820	Pakauna Shuru karo
+821	Eh recipe Trash vich hai.
+822	Import di eh line check karo|Import diyan eh {n} lines check karo
+823	Review te Theek karo
+824	Scale
+825	per serving
+826	Hisaab kita vartoo
+827	calories
+828	Protein, carbs te fat ton calories
+829	mg
+830	Haath naal bhareya.
+831	{n} ingredient ton anumaan|{n} ingredients ton anumaan
+832	; {nutrition_skipped} milaye nahin ja sake
+833	Pehlan ton theek: badlan layi kujh nahin.
+834	Eh tasveer nahin hai. JPEG, PNG, WebP, GIF jaan BMP paao.
+835	Taiyari da samaan
+836	15 min
+837	Pakaun da samaan
+838	30 min
+839	Kul samaan
+840	Taiyari + pakaun ton hisaab kita
+841	Saukha
+842	Photo vajon vartan layi chhaddo
+843	Recipe Edit karo
+844	Matra, units, step numbering te capitals ik vaar vich theek karo
+845	Formatting Theek karo
+846	Badlaav chhadne ne?
+847	Photo Badlo
+848	Photo jodo
+849	Jod rahe ne…
+850	Photo Jodo
+851	Photo Hatao
+852	Recipe da naam
+853	Hale koi category nahin.
+854	Vivran
+855	Ess dish bare ik-do lines
+856	Har line vich ik, jiven 2 cup aata 1 tsp lun. Colon te khatam hundi line heading hundi hai:
+857	Har line vich ik step
+858	Badlaav, ki chalya, agli vaar ki try karna hai
+859	Source
+860	Daadi di copy
+861	Web page
+862	YouTube, Vimeo jaan video file da link
+863	{n} line check karan layi|{n} lines check karan layi
+864	Report di range
+865	Report nahin ban saki: {loadError}. Try Again dabao, jaan je vaar-vaar hove taan Tiffin restart karo.
+866	Khaadhiyan Calories
+867	Saadiyan Calories
+868	Baaki
+869	Nishane de mukable Macros
+870	Nutrients, Roz da Average
+871	Nutrients, {range_text} da roz da average
+872	Nutrient
+873	Roz da average
+874	Gine gaye din
+875	Sab kujh pakke naal padheya gaya.
+876	{n} ingredient line|{n} ingredient lines
+877	{n} step|{n} steps
+878	{n} hor cheez|{n} hor cheezan
+879	{a} te {b}
+880	{a}, {b} te {c}
+881	{list} nu ik chhoti jehi nazar chahidi hai.
+882	{list} nu ik chhoti jehi nazar chahidi hai.
+883	Library vich Merge karo
+884	Library vich Save karo
+885	Pehlan ton theek: theek karan layi kujh nahin.
+886	Review te Theek karo
+887	Import Review karo
+888	· {waiting} hor intezaar vich
+889	Matra te units ik jehe karo, faltu cheezan te numbering hatao, capitals te tutte steps theek karo, sab ik vaar vich
+890	Saari Formatting Theek karo
+891	Chhaddo
+892	Padheya gaya: {method} naal
+893	Jo koshish kiti oh lukao
+894	Jo koshish kiti oh dikhao
+895	{rule_domain} da import rule kujh nahin labha: site da layout shaid badal gaya hai. Eh Browser page te update layi chinhit hai.
+896	Pehlan ton tuhadi library vich: “{name}”
+897	{reason} ({round}% match)
+898	Ohde vich merge karo.
+899	Tuhada favorite, rating, collections te notes rakhda hai, te jo kujh ghatt hai oh bhar dinda hai.
+900	{keep} vakhre recipes vajon.
+901	Dovein Rakho
+902	Ik vaar vich theek kita
+903	Title
+904	Sirf oh lines dikhao jinha nu nazar chahidi hai
+905	Har line matra · unit · ingredient · taiyari vich vand ditti jandi hai. Text edit karo te likhde hi vand update ho jandi hai.
+906	Nazar chahidi hai
+907	Pakke naal padheya
+908	Ingredient {v}
+909	Ingredient {v} hatao
+910	Ingredient Jodo
+911	{length} steps
+912	Step {v} hatao
+913	Step {v} nu step {i} naal jodo
+914	Pichhle step naal jodo
+915	Step Jodo
+916	Sync
+917	Backup te Restore
+918	Version History
+919	Health Trackers
+920	Online Khaana Search
+921	AI Agent ton Bhejo
+922	Dikhaavat
+923	Bare
+924	System da Peecha karo
+925	Windows da Peecha karo
+926	Light
+927	Dark
+928	Device
+929	Vadda
+930	Hor Vadda
+931	Sab ton Vadda
+932	Standard
+933	Hor Mota
+934	Browser storage hune pakka chinhit ho gayi.
+935	Browser ne storage nu pakka chinhit nahin kita. Surakhit copy layi baar-baar backup file download karo.
+936	Ess browser ton hale koi backup download nahin hoya.
+937	Aakhri download kita backup: {when}
+938	Tiffin app vajon install jaan khola gaya.
+939	Install cancel ho gaya.
+940	Ess browser vich install shuru nahin ho sakya.
+941	Email save ho gayi.
+942	Email hata ditti. Agli vaar online khojan te Tiffin dubara poochhega.
+943	Oh bhasha load nahin ho saki.
+944	Recovery key copy ho gayi.
+945	Sync ton sign out ho gaye. Tuhadiyan recipes te diary ess device te hi rehndiyan hann.
+946	Tuhada sync account delete ho gaya te har device sign out ho gaya. Tuhada data har device te rehnda hai.
+947	Copy ho gaya. Apne AI agent vich paste karo.
+948	Settings
+949	Har device te sab kujh ik jeha rakho
+950	Recipes, photos, meal plans, kariyana, pantry, Mera Khaana te tuhadi khaane di diary {email} vajon sign in har device naal sync hundi hai. Eh bhejan ton pehlan ess device te encrypt hunde hann, ik key naal jehdi sirf tuhade devices kol hai, ess karke sync service ohnu padh nahin sakdi.
+951	Sync ho riha hai…
+952	Aakhri sync: {when}
+953	hale nahin
+954	Hune Sync karo
+955	Recovery Key Dikhao
+956	Sign out ho riha hai…
+957	Sign Out
+958	Apni recovery key save karo
+959	Tuhadi recovery key
+960	Har navan device ohnu ik vaar mangda hai, email kite code ton baad. Ohnu password manager jaan kagaz te rakho. Je tusi ohnu te har signed-in device nu gawa baithe, taan tuhadi synced copy khul nahin sakegi, te koi vi ohnu reset nahin kar sakda.
+961	Main Save kar litti
+962	Lukao
+963	{email} pehlan ton hi hor device ton sync karda hai. Ethe apna data unlock karan layi ohdi recovery key bharo. Ohs device te eh Settings › Sync › Show Recovery Key vich hai.
+964	Recovery key
+965	XXXX-XXXX-XXXX-XXXX-XXXX-XXXX-XXXX-XXXX
+966	Unlock ho riha hai…
+967	Unlock karo te Sync karo
+968	Recovery key te har signed-in device gawa ditta? Ohde bina synced copy khul nahin sakdi, par tusi ohnu hun vi delete kar sakde ho.
+969	Eh Account Delete karo…
+970	Apni email naal sign in karo taan jo recipes, photos, meal plans, kariyana te khaane di diary computer, phone te web vichkar sync hon. Sab kujh bhejan ton pehlan ess device te encrypt hunda hai, ik key naal jehdi sirf tuhade devices kol hai, ess karke sync service ohnu padh nahin sakdi. Koi password nahin: har vaar sign in karan te Tiffin tuhanu email vich ik code bhejda hai.
+971	Email
+972	Oh 6-digit code bharo jehda Tiffin ne {trim} nu bhejeya. Eh 10 minute layi chalda hai. Je inbox vich nahin, junk folder vich vekho.
+973	Code
+974	Sign in ho riha hai…
+975	Bhej rahe ne…
+976	Sign In
+977	Mainu Code Email karo
+978	Hor Email Vartoo
+979	Apna sync account delete karo
+980	Eh account ne sync service te jo kujh rakheya hai oh sab delete kar dinda hai te har device nu sign out kar dinda hai. Har device te jo hai oh othe hi rehnda hai.
+981	Delete ho riha hai…
+982	Account Delete karo…
+983	Jaan shared folder rahin recipes sync karo
+984	Ik folder chuno jehda tuhade devices sanjha karde hann (OneDrive, Dropbox, iCloud Drive jaan network folder). Tiffin othe ik sync file rakhda hai te badlaav dovein paase merge karda hai: har recipe di sab ton navin edit jitdi hai, te favorites, ratings te categories recipe naal jandiyan hann. Delete kitiyan recipes delete hi rehndiyan hann. Har sync ton pehlan ik snapshot lainda hai.
+985	Ess device te rehnda hai
+986	Tuhadi khaane di diary, exercise, body measurements te profile kadi vi sync folder vich nahin paaye jande, ess karke oh ess tarike naal tuhade hor devices tak nahin pahunchde. Ohna nu vi sync karan layi utte sign in karo: eh ess device ton niklan ton pehlan encrypt ho jande hann. Recipes, photos, pantry, meal plan te settings pehlan vangu folder rahin sync hunde hann.
+987	Sync folder
+988	C:\Users\you\OneDrive\Tiffin
+989	OneDrive Vartoo
+990	Dropbox Vartoo
+991	Save karo te Hune Sync karo
+992	Sync Band karo
+993	Aapne aap sync karo (app khulan te te har 5 minute baad)
+994	Ess device da naam
+995	kadi nahin
+996	Sab kujh ik file vich Backup karo
+997	Recipes, photos, favorites, categories, meal plan, menus, kariyana lists, pantry, settings, khaane di diary, exercise, body measurements te profile ik {file} file vajon download hunde hann jehdi tusi ethe jaan Tiffin desktop app vich restore kar sakde ho.
+998	Browser storage
+999	Ess device te browser de automatic cleanup ton surakhit.
+1000	Browser storage pakka chinhit nahin, ess karke jagah ghatt hon te site data mit sakda hai.
+1001	Tuhadi library te diary ess device te private browser storage vich rakhi jandi hai.
+1002	Pooch rahe ne…
+1003	Browser nu Data Rakhan layi Kaho
+1004	Recipes, photos, favorites, categories, meal plan, menus, kariyana lists, pantry te settings {folder} vich ik file vich jande hann. Tuhadi khaane di diary, exercise, body measurements te profile vi shamil hann. Sirf recipe library tuhade sync folder vich copy hundi hai. Tuhadi diary te body data othe kadi nahin paaye jande.
+1005	Folder Kholo
+1006	Ess jaan navein device te Restore karo
+1007	Thalle ik saved backup chuno jaan apne device ton .recipebox file chuno. Tuhadi maujooda library pehlan Version History vich save hundi hai, ess karke restore undo ho sakda hai.
+1008	Thalle ik backup chuno jaan backup file chuno (jiven USB stick ton). Tuhadi maujooda library pehlan Version History vich save hundi hai, ess karke restore undo ho sakda hai.
+1009	Apna health data delete karo
+1010	Tuhadi khaane di diary, exercise, body measurements te profile ohna de snapshots naal ess browser ton hata dinda hai, te ess browser vich rakhe backups ton vi kadh dinda hai (jehdiyan files tusi pehlan download kar chukke ho ohna te koi asar nahin). Recipes, photos, Mera Khaana te settings rehnde hann.
+1011	Tuhadi khaane di diary, exercise, body measurements te profile ohna de snapshots naal ess device ton hata dinda hai, te tuhade backups ton vi kadh dinda hai. Recipes, photos, Mera Khaana te settings rehnde hann.
+1012	Saara Health Data Delete karo…
+1013	Pehle version te Roll back karo
+1014	Snapshots aapne aap rakhe jande hann: badlaav hon te har 10 minute baad, te imports, merges, restores te deletions ton pehlan. Roll back karan naal pehlan maujooda version save hunda hai.
+1015	Snapshots aapne aap rakhe jande hann: badlaav hon te har 10 minute baad, te imports, merges, syncs, restores, updates te deletions ton pehlan. Roll back karan naal pehlan maujooda version save hunda hai.
+1016	Roll back sirf recipes te settings badalda hai. Eh tuhadi khaane di diary nahin badalda.
+1017	Snapshot save ho gaya
+1018	Hune Snapshot Lao
+1019	Hune
+1020	tuhadi library jivein hai
+1021	{recipes} recipes, {favorites} favorites
+1022	Maujooda
+1023	Health tracker nu recipes Bhejo
+1024	Tiffin har recipe di per-serving nutrition (te ohdi ingredient list) ik file vich likhda hai jehdi tuhada tracker import kar sakda hai. Cronometer vich ohnu Custom Food vajon jodo jaan ingredient list ohde recipe importer vich paste karo.
+1025	Service
+1026	Files ethe save karo
+1027	Jad vi main recipe save karan, aapne aap bhejo
+1028	Taiyar ho riha hai…
+1029	Saariyan Recipes Hune Bhejo
+1030	{tracker_service} Kholo
+1031	Online hor khaana khojo
+1032	Tiffin pehlan {where} rakhe khaane khojda hai. Search Online te barcode lookups Open Food Facts nu vi poochhde hann, jehda apps nu contact email shamil karan layi kehnda hai. Tiffin eh sirf Open Food Facts nu bhejda hai, te sirf jad tusi online khojde ho. Je tusi ohnu hata dende ho, taan agli vaar online khojan te Tiffin dubara poochhega.
+1033	Contact email
+1034	Email save karo
+1035	Email hatao
+1036	AI agent ton recipes bhejo
+1037	Apne AI agent (Claude, ChatGPT, Gemini, Copilot jaan hor) ton recipe mango, fer kaho “Tiffin vich save karo”. Agent ohnu ik folder vich paa dinda hai jis te eh app nazar rakhdi hai, te kujh seconds vich eh jaldi review layi dikh jandi hai.
+1038	Inbox set up karo
+1039	Dubara Set Up karo
+1040	Inbox Set Up karo
+1041	Apne agent nu dasso ki ohnu kiven pahunchna hai
+1042	Apne Agent layi Instructions Copy karo
+1043	Coding agents jehde tuhadiyan files te kamm karde hann
+1044	(Claude Code, Codex, Gemini CLI, GitHub Copilot, Cursor te hor): ohna nu chat vich jaan agent di instructions file (jiven CLAUDE.md jaan AGENTS.md) vich paste karo taan jo oh hamesha jaane. Agent file aap likhda hai.
+1045	Desktop chat apps
+1046	(Claude, ChatGPT te hor): file access chalu karo (jiven Filesystem connector jaan MCP server), inbox folder di ijazat dio, fer instructions ik project jaan chat vich paste karo.
+1047	{who} tuhade computer tak nahin pahunch sakda: recipe JSON vajon mango, jawab copy karo, te Browser page te paste karo.
+1048	Web jaan phone te chat
+1049	Recipe mango
+1050	Jiven: “Mere layi weeknight di changi chili labbo te Tiffin vich save karo.” Tiffin khulla rakho: recipe review layi khul jandi hai, te duplicates merge ho jande hann.
+1051	Instructions vich ki likheya hai
+1052	Chuno ki Tiffin kiven dikhe
+1053	System da Peecha karo tuhade device naal light te dark vichkar badalda hai. Tuhada chunaav {where} rakheya janda hai.
+1054	Windows da Peecha karo light te dark vichkar ohdon badalda hai jad Windows badalda hai. Tuhada chunaav ess computer te rakheya janda hai.
+1055	Text da size
+1056	Text da mota-pan
+1057	Bhasha
+1058	Sirf menus, buttons te messages: tuhadiyan recipes, khaane te notes jiven tusi likhe oven hi rehnde hann. Anuvaad machine ne kite hann te ehna vich galtiyan ho sakdiyan hann.
+1059	Device da Peecha karo
+1060	Tiffin {version}
+1061	Tuhadi library te khaane di diary tuhade device te ess browser de private storage vich rehndi hai. Je tusi sync layi sign in karde ho, taan ik encrypted copy jehdi sirf tuhade devices padh sakde hann Tiffin di sync service te rakhi jandi hai. Snapshots aapne aap rakhe jande hann, te tusi kadon vi poori backup file download kar sakde ho.
+1062	Privacy Policy Padho
+1063	App install karo
+1064	Offline vartan te apni app window layi Tiffin ess device te install karo.
+1065	Install ho riha hai…
+1066	Tiffin Install karo
+1067	Desktop app
+1068	Folder sync, label OCR te ik inbox wali native Windows app pasand hai jithe AI agents recipes bhej sakde hann? {file} backup file naal tusi kadon vi library desktop te web vichkar le ja sakde ho.
+1069	Windows download
+1070	Jad vi koi navan version tuhadi library pehli vaar kholda hai, ik snapshot liya janda hai, ess karke update karan naal tuhadiyan recipes, favorites te collections bach jande hann. Phone ton app hatan naal oh delete ho jande hann.
+1071	Tuhadi library program folder ton bahar rehndi hai, te jad vi koi navan version ohnu pehli vaar kholda hai ik snapshot liya janda hai, ess karke updates te reinstalls tuhadiyan recipes, favorites jaan collections nahin hata sakde.
+1072	Web te Tiffin
+1073	{site} te kise vi modern browser vich Tiffin vartoo — ohi offline rules, browser storage vich private rakheya, te tuhade {file} backups naal compatible.
+1074	tiffin.fyi Kholo
+1075	Privacy policy
+1076	Updates
+1077	Updates check ho rahe ne…
+1078	Tiffin {version} up to date hai.
+1079	{checked} check kita.
+1080	Updates check nahin ho sake: {reason}.
+1081	Tiffin {version} upalabdh hai.
+1082	Install karan layi apni edit khatam karo.
+1083	Tuhadi library da backup ho riha hai, fer Tiffin {version} install hovega. Khatam hon te Tiffin restart hovega.
+1084	Update install nahin ho sakya: {reason}.
+1085	Tiffin {version} install ho gaya.
+1086	Dubara koshish karo
+1087	Ki navan hai
+1088	Install karo te restart karo
+1089	Aap Download karo
+1090	Updates Check karo
+1091	Google Play ton install kita? Play tuhade layi Tiffin update karda hai. File ton install kiti copy layi, release page te sab ton navin {apk} kholo: Android tuhadi pehlan di copy labh lainda hai, ohnu update karda hai te tuhadiyan recipes rakhda hai.
+1092	Sab ton Navan Version Lao
+1093	Je Android kahe ke navi copy tuhadi maujooda copy naal takraundi hai, taan dovein vakhre tarike naal sign hoyiyan san te ik doosri nu update nahin kar sakdiyan. Purani nu hatan naal ohdiyan recipes te phone te bane koi vi backup vi delete ho jande hann, kyunke phone backup app de andar hi rehnda hai. Eh tad hi karo jad tuhadiyan recipes kise hor device te dikhan lag jaan (Settings › Sync).
+1094	Data de source
+1095	Tiffin vich khaana, nutrient te activity da data ehna sources ton aunda hai, jiven har ik chahunda hai oven credit ditta gaya hai.
+1096	Safaai karo
+1097	Ik ton vadh vaar save kitiyan recipes labho (ohi web address, jaan ohi naam te ingredients) te har ik nu ohdi purani copy vich merge karo. Kujh gumm nahin hunda: ghatt details copy ton bhar ditiyan jandiyan hann, te pehlan Version History vich ik snapshot jandi hai.
+1098	Merge ho riha hai…
+1099	Duplicates Labho te Merge karo
+1100	Self-tests
+1101	Har release ton pehlan chalan wale checks: timers, step-by-step mode, video links, har site da import rule, ingredient reader te data safety. Eh namoona recipes vartde hann, ess karke tuhadi library nu koi haath nahin lagda.
+1102	{total} vichon {bad} checks fail hoye
+1103	Saare {total} checks pass ho gaye
+1104	Chal riha hai…
+1105	Self-Tests Chalao
+1106	Self-test de results
+1107	Pass
+1108	Fail
+1109	{recipes} recipes
+1110	, {favorites} favorites
+1111	diary shamil
+1112	Roll Back
+1113	Restore
+1114	{when} da version
+1115	{when} da backup
+1116	Hale koi snapshot nahin.
+1117	Hale koi backup nahin milya.
+1118	Library Roll Back karni?
+1119	Library Restore karni?
+1120	{label} Restore karo. Ki wapas aauna chahida hai?
+1121	Ki restore karna hai
+1122	Sirf recipes te library
+1123	Recipes, photos, meal plan, pantry te settings. {where} tuhadi khaane di diary, exercise te body data nu haath nahin lagda.
+1124	Sab kujh, khaane di diary samet
+1125	Tuhadi diary, exercise, body measurements te profile nu vi ess backup waliyan naal badal dinda hai. Tuhadi maujooda diary pehlan rakhi jandi hai, ess karke tusi wapas ja sakde ho.
+1126	Tuhadi maujooda library pehlan Version History vich save hundi hai, ess karke tusi wapas ja sakde ho.
+1127	Apni library {label} naal badalni?
+1128	Eh backup khaane di diary de hon ton pehlan da hai, ess karke tuhadi diary jivein hai oven hi rahegi.
+1129	Maujooda Library Rakho
+1130	Sab kujh Restore karo
+1131	Recipes Restore karo
+1132	Saara Health Data Delete karna?
+1133	Tuhadi khaane di diary, exercise, body measurements te profile ohna de snapshots naal ess browser ton delete ho jande hann, te ess browser vich rakhe backups ton kadh ditte jande hann (jehdiyan files tusi pehlan download kar chukke ho ohna te koi asar nahin).
+1134	Tuhadi khaane di diary, exercise, body measurements te profile ohna de snapshots naal ess device ton delete ho jande hann, te {folder} vich har backup ton kadh ditte jande hann.
+1135	Tusi sync vich sign in ho, ess karke eh tuhade sync account ton te tuhade har hor device ton vi delete ho jayega agli vaar jad oh sync hunde hann.
+1136	Eh undo nahin ho sakda. Recipes, photos, Mera Khaana te settings rehnde hann, library vich te backups vich.
+1137	Health Data Delete karo
+1138	Apna Sync Account Delete karna?
+1139	{email} ne sync service te jo kujh rakheya hai oh sab delete ho jayega, te har device sign out ho jayega.
+1140	Recipes, photos te tuhadi diary har device te rehndiyan hann. Dubara sign in karan naal navin recovery key naal navan sync account shuru hunda hai.
+1141	Account Delete karo
+1142	{name} nu {length} vichon {v} number te shift kita.
+1143	Tiffin Ethe Khuldi Hai
+1144	Launch Page Banao
+1145	Utte Shift karo
+1146	Thalle Shift karo
+1147	Kram Reset karo
+1148	{top} vich Navi Subcategory…
+1149	Navi Category…
+1150	Delete karo…
+1151	Mukhya
+1152	{waiting} review da intezaar kar rahe ne
+1153	{name} layi hor actions
+1154	Library
+1155	Pin kite
+1156	Navi category
+1157	Category labho
+1158	Apniyan recipes categories vich vandho, jiven Dinners jaan Baking.
+1159	Navi Category
+1160	Kise category de naam vich “{trim}” nahin.
+1161	{name} diyan subcategories lukao
+1162	{name} diyan subcategories dikhao
+1163	{nextLook} mode te jao
+1164	Category da Naam Badlo
+1165	{parent} vich Navi Subcategory
+1166	Cakes
+1167	Desserts
+1168	Category da naam
+1169	“{name}” delete karna?
+1170	Ohdi {n} subcategory vi jandi hai.|Ohdiyan {n} subcategories vi jandiyan hann.
+1171	Ohde vich di recipe tuhadi library vich rehndi hai, bas ess category ton bina.|Ohde vich diyan {n} recipes tuhadi library vich rehndiyan hann, bas ess category ton bina.
+1172	Ohde vich koi recipe nahin.
+1173	Category Delete karo
+1174	{date}, {kcal}, {macros}, nishana {target}
+1175	Macros ton
+1176	Nishana
+1177	Calorie bars. Khabbe te sajje arrow keys naal log kite dina vichkar jao.
+1178	Nishana {target_text}
+1179	{n} star|{n} stars
+1180	5 vichon {rating} stars
+1181	Sujhaav
+1182	Sync service tak nahin pahunch sakya. Internet connection check karo te dubara koshish karo.
+1183	Nishane save ho gaye. Eh aaj ton lagoo hunde hann.
+1184	Tuhade nishane save nahin ho sake: {reason}. Kujh nahin badleya, dubara koshish karo.
+1185	Tuhada nishana update nahin ho sakya: {reason}. Kujh nahin badleya, dubara koshish karo.
+1186	Somwaar
+1187	Mangalvar
+1188	Budhwaar
+1189	Veerwaar
+1190	Shukarvar
+1191	Shaniwaar
+1192	Ittwaar
+1193	Mard
+1194	Aurat
+1195	Ghatao
+1196	Barkarar Rakho
+1197	Vadhao
+1198	Tuhade nishane khul nahin sake: {loadError}. Try Again dabao, jaan je vaar-vaar hove taan Tiffin restart karo.
+1199	Roz da calorie nishana kadan layi Tiffin nu apne bare dasso. Thalle Tuhade Bare bharo, jaan Meri Apni Sankhya chuno.
+1200	Tuhade Bare
+1201	Ling
+1202	Janam di tarikh
+1203	Kad
+1204	Kad centimetre vich
+1205	cm
+1206	Kad, feet
+1207	ft
+1208	Kad, inches
+1209	in
+1210	Kad da unit
+1211	ft/in
+1212	Aaj de weigh-in vajon save kita. Jad kaafi weigh-ins ho jaange taan tuhada nishana tuhade trend weight nu follow karega.
+1213	Activity da level
+1214	Eh workouts ton bina tuhada aam din hai. Workouts Diary vich log karo; oh utte jod ditte jande hann.
+1215	Lakshya
+1216	Hafte di rate
+1217	Apni marzi
+1218	Hafte di apni marzi di rate
+1219	Rate da unit
+1220	Lakshya weight (zaroori nahin)
+1221	Lakshya weight da unit
+1222	Sareer page te forecast layi vartya janda hai. Je nahin hai taan khali chhaddo.
+1223	Calorie Nishana
+1224	Calorie nishana
+1225	Meri Apni Sankhya
+1226	Hisaab kita
+1227	Roz layi tuhadi apni calories di sankhya
+1228	kcal roz
+1229	hawale layi
+1230	Tusi {original} mangeya si. Tiffin {adjusted} vartda hai.
+1231	Apna nishana vekhan layi Tuhade Bare bharo.
+1232	Exercise wapas jodo
+1233	Exercise di calories anumaan hundi hann te aksar vadh hundiyan hann. Je tusi ohna nu wapas kha lainde ho taan eh ghatt karo.
+1234	Pehle de Nishane
+1235	Macros
+1236	Hafte de Dina da Plan
+1237	Oh dina layi template banao jinha nu vakhra nishana chahida hai, jiven Training te Aaram de din, fer har hafte de din layi ik chuno. Template tuhade base nishane ton calories jodda jaan ghatt karda hai.
+1238	{name} Edit karo
+1239	Hale koi hafte de dina da plan nahin.
+1240	Navan Template
+1241	{day} layi Template
+1242	Default plan
+1243	Tuhade kol save na kite badlaav hann.
+1244	Nishane Save karo
+1245	Template Edit karo
+1246	Tuhade base nishane de mukable calories
+1247	Template Delete karo
+1248	Template Save karo
+1249	{was} delete karna?
+1250	Jehde din ohnu vartde hann oh tuhade default plan te wapas chale jaange. Pehle de din ohnu rakhange.
+1251	Template Rakho
+1252	Ho gaya ({n}) · Tiffin
+1253	Ho gaya · {label} · Tiffin
+1254	Ho gaya · Tiffin
+1255	{left} · Tiffin
+1256	Timers
+1257	{label} timer band karo
+1258	{label} timer pause karo
+1259	{label} timer dubara chalao
+1260	{label} timer hatao
+1261	Tiffin {version} taiyar hai.
+1262	Tiffin {version} vich ki navan hai
+1263	Ess version layi koi release notes prakashit nahin hoye.
+1264	ik edit hale khulli hai, ess karke kujh nahin badleya
+1265	browser khul nahin sakya, ess karke aap github.com/iamaharsh/Tiffin/releases/latest te jao
+1266	Nashta
+1267	Lunch
+1268	Dinner
+1269	Snack
+1270	Sabzi te Phal
+1271	Maas
+1272	Machhi te Seafood
+1273	Dairy
+1274	Roti te Cereals
+1275	Bakery
+1276	Baking da Saman
+1277	Masale te Seasonings
+1278	Tel te Dressings
+1279	Sauces te Condiments
+1280	Dabbe te Jar da Saman
+1281	Pasta, Chawal te Beans
+1282	Frozen Khaana
+1283	Drinks
+1284	Beer, Wine te Spirits
+1285	Deli
+1286	Antarrashtri Khaana
+1287	Ghar te Bagicha
+1288	kcal per ghanta
+1289	Page 10 MB ton vadda hai, ess karke import nahin hoya.
+1290	Tasveer 15 MB ton vaddi hai, ess karke download nahin hoyi.
+1291	Oh barcode Open Food Facts vich nahin hai. Label di photo try karo.
+1292	Site ne jawab dinda bahut der laa ditti, ess karke Tiffin ruk gaya.
+1293	Tiffin de helper server tak nahin pahunch sakya.
+1294	Online recipe import layi Tiffin helper server chahida hai. Iss di thaan recipe text paste karo.
+1295	{url} padheya nahin gaya: {msg}
+1296	Open Food Facts tak nahin pahunch sakya: HTTP {status}
+1297	Open Food Facts tak nahin pahunch sakya: jawab bahut vadda.
+1298	Open Food Facts tak nahin pahunch sakya: time khatam.
+1299	Open Food Facts tak nahin pahunch sakya.
+1300	Product page padhan layi Tiffin helper server chahida hai. Barcode number try karo jaan label ton numbers bharo.
+1301	Web te Tiffin nu cross-origin isolation (COOP/COEP) chahida hai taan jo browser storage atomically save hove.
+1302	Browser storage worker achanak ruk gaya.
+1303	2H
+1304	1M
+1305	3M
+1306	6M
+1307	1S
+1308	Bachchean da Saman
+1309	Sehat te Sundarta
+1310	Pet da Saman
+1311	Safaai da Saman
+1312	Vadh
+1313	Zyadatar baithe
+1314	Din da zyadatar desk, padhai jaan ghar
+1315	Halki hil-jul
+1316	Din da kujh hissa pairan te
+1317	Pairan te
+1318	Din da zyadatar hissa pairan te
+1319	Sharirik kamm
+1320	Din da zyadatar sakht sharirik kamm
+1321	Santulit
+1322	High Protein
+1323	Low Carb
+1324	Keto
+1325	Net carbs
+1326	Nahin dasseya
+1327	Aaram di energy
+1328	Log kiti exercise
+1329	Ik din average
+1330	Body fat
+1331	Kamar
+1332	Hips
+1333	Chhati
+1334	Gardan
+1335	Baanhan
+1336	Thighs

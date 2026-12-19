@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { tx, txn } from './i18n.svelte';
+  import Tx from './Tx.svelte';
   import { slide, fade } from 'svelte/transition';
   import Icon from './Icon.svelte';
   import * as api from './api';
@@ -69,7 +71,7 @@
     await loadRules(true);
     testing = false;
     const failed = rules.filter((r) => r.test && !r.test[0]).length;
-    onnote(failed ? `${failed} rule${failed === 1 ? '' : 's'} failed its test` : `All ${rules.length} rules passed their tests`);
+    onnote(failed ? txn('{n} rule failed its test', '{n} rules failed their tests', failed) : tx('All {length} rules passed their tests', { length: rules.length }));
   }
 
   async function rulesUpdate(e: Event) {
@@ -96,7 +98,7 @@
   async function builtin() {
     try {
       await api.useBuiltinRules();
-      onnote('Back to the built-in rules');
+      onnote(tx('Back to the built-in rules'));
       await loadRules();
     } catch (e) {
       onerror(String(e));
@@ -107,12 +109,12 @@
 <div class="page">
   <section class="hero">
     <span class="tile"><Icon name="globe" size={26} /></span>
-    <h1>Import a Recipe</h1>
-    <p>Paste a recipe page’s address. Tiffin reads the page’s built-in recipe data first, then the tested rule for that site, then common recipe layouts. Anything it isn’t sure about is flagged for you to check before it’s saved.</p>
+    <h1>{tx('Import a Recipe')}</h1>
+    <p>{tx('Paste a recipe page’s address. Tiffin reads the page’s built-in recipe data first, then the tested rule for that site, then common recipe layouts. Anything it isn’t sure about is flagged for you to check before it’s saved.')}</p>
     <form class="url" onsubmit={(e) => { e.preventDefault(); importUrl(); }}>
       <Icon name="link" size={17} />
-      <input bind:value={url} placeholder="https://www.allrecipes.com/recipe/…" aria-label="Recipe web address" spellcheck="false" autocomplete="off" inputmode="url" />
-      <button class="go" disabled={!url.trim()}>Import</button>
+      <input bind:value={url} placeholder={tx('https://www.allrecipes.com/recipe/…')} aria-label={tx('Recipe web address')} spellcheck="false" autocomplete="off" inputmode="url" />
+      <button class="go" disabled={!url.trim()}>{tx('Import')}</button>
     </form>
   </section>
 
@@ -121,56 +123,56 @@
       {#each reading as r (r.id)}
         <div class="row" transition:fade={{ duration: 150 }}>
           <span class="spin" aria-hidden="true"></span>
-          <span class="what">Reading <span class="addr">{r.url}</span></span>
+          <span class="what">{tx('Reading')} <span class="addr">{r.url}</span></span>
         </div>
       {/each}
       {#each queue as rv, i}
         <div class="row" transition:fade={{ duration: 150 }}>
           <Icon name={rv.field_issues.length ? 'warn' : 'check'} size={16} />
-          <span class="what"><strong>{rv.recipe.name || 'Untitled recipe'}</strong> <span class="addr">{rv.origin}</span></span>
-          <button class="review" onclick={() => onopen(i)}>Review</button>
+          <span class="what"><strong>{rv.recipe.name || tx('Untitled recipe')}</strong> <span class="addr">{rv.origin}</span></span>
+          <button class="review" onclick={() => onopen(i)}>{tx('Review')}</button>
         </div>
       {/each}
     </section>
   {/if}
 
   <section>
-    <h2 class="caps">Or paste the recipe</h2>
-    <textarea bind:value={paste} rows="6" placeholder={'Title on the first line, then Ingredients and Directions.\nA web page’s HTML works too.'}></textarea>
-    <div class="right"><button class="btn" onclick={readPaste} disabled={!paste.trim()}>Read Pasted Recipe</button></div>
+    <h2 class="caps">{tx('Or paste the recipe')}</h2>
+    <textarea bind:value={paste} rows="6" placeholder={tx('Title on the first line, then Ingredients and Directions. A web page’s HTML works too.')}></textarea>
+    <div class="right"><button class="btn" onclick={readPaste} disabled={!paste.trim()}>{tx('Read Pasted Recipe')}</button></div>
   </section>
 
   <section>
     <div class="head">
-      <h2 class="caps">Site rules</h2>
-      <button class="btn small" onclick={test} disabled={testing}>{testing ? 'Testing…' : 'Run Rule Tests'}</button>
+      <h2 class="caps">{tx('Site rules')}</h2>
+      <button class="btn small" onclick={test} disabled={testing}>{testing ? tx('Testing…') : tx('Run Rule Tests')}</button>
     </div>
-    <p class="fine">Each rule is tested against a sample page in that site’s layout. When a site changes its layout, its rule is marked here, and a rules update file can replace it (only rules that pass their test are accepted).</p>
-    <div class="table" role="table" aria-label="Site rules">
-      <div class="tr th" role="row"><span role="columnheader">Site</span><span role="columnheader">Rule</span><span role="columnheader">Checked</span><span role="columnheader">Last import</span><span role="columnheader">Test</span></div>
+    <p class="fine">{tx('Each rule is tested against a sample page in that site’s layout. When a site changes its layout, its rule is marked here, and a rules update file can replace it (only rules that pass their test are accepted).')}</p>
+    <div class="table" role="table" aria-label={tx('Site rules')}>
+      <div class="tr th" role="row"><span role="columnheader">{tx('Site')}</span><span role="columnheader">{tx('Rule')}</span><span role="columnheader">{tx('Checked')}</span><span role="columnheader">{tx('Last import')}</span><span role="columnheader">{tx('Test')}</span></div>
       {#each rules as r (r.domain)}
         <div class="tr" role="row">
           <span role="cell" class="dom">{r.domain}</span>
-          <span role="cell" class="num">v{r.version}{#if r.updated}<em> updated</em>{/if}</span>
+          <span role="cell" class="num">v{r.version}{#if r.updated}<em>{tx('updated')}</em>{/if}</span>
           <span role="cell">{r.verified}</span>
-          <span role="cell" class:bad={r.needs_update} class:good={r.last_import && !r.needs_update}>{r.needs_update ? 'Needs update: layout changed' : (r.last_import ?? 'Not used yet')}</span>
-          <span role="cell" class:bad={r.test && !r.test[0]} class:good={r.test?.[0]}>{r.test ? (r.test[0] ? 'Passed' : `Failed: ${r.test[1]}`) : '—'}</span>
+          <span role="cell" class:bad={r.needs_update} class:good={r.last_import && !r.needs_update}>{r.needs_update ? tx('Needs update: layout changed') : (r.last_import ?? tx('Not used yet'))}</span>
+          <span role="cell" class:bad={r.test && !r.test[0]} class:good={r.test?.[0]}>{r.test ? (r.test[0] ? tx('Passed') : tx('Failed: {v}', { v: r.test[1] })) : '—'}</span>
         </div>
       {/each}
     </div>
     <div class="right">
-      {#if updatedAny}<button class="btn small ghost" onclick={builtin}>Use Built-In Rules</button>{/if}
-      {#if !api.noDesktop}<button class="btn small" onclick={fromSync}>Check Sync Folder</button>{/if}
-      <button class="btn small" onclick={() => rulesFile.click()}>Load Rules Update…</button>
+      {#if updatedAny}<button class="btn small ghost" onclick={builtin}>{tx('Use Built-In Rules')}</button>{/if}
+      {#if !api.noDesktop}<button class="btn small" onclick={fromSync}>{tx('Check Sync Folder')}</button>{/if}
+      <button class="btn small" onclick={() => rulesFile.click()}>{tx('Load Rules Update…')}</button>
       <input bind:this={rulesFile} type="file" accept=".json,application/json" hidden onchange={rulesUpdate} />
     </div>
   </section>
 
   {#if !api.noDesktop}
     <section>
-      <h2 class="caps">Recipe inbox</h2>
-      <p class="fine">An AI agent (Claude, ChatGPT, Gemini, Copilot…) or any other app can send recipes here: drop a web link, recipe text or recipe JSON into <code class="selectable">{inbox}</code>, or run <code>recipe_box --import &lt;file or link&gt;</code>. New recipes appear above, ready to review.</p>
-      <button class="link" onclick={onsetupagent}>Set up sending from an AI agent…</button>
+      <h2 class="caps">{tx('Recipe inbox')}</h2>
+      <p class="fine"><Tx msg={'An AI agent (Claude, ChatGPT, Gemini, Copilot…) or any other app can send recipes here: drop a web link, recipe text or recipe JSON into {folder}, or run {command}. New recipes appear above, ready to review.'}>{#snippet folder()}<code class="selectable">{inbox}</code>{/snippet}{#snippet command()}<code>recipe_box --import &lt;file or link&gt;</code>{/snippet}</Tx></p>
+      <button class="link" onclick={onsetupagent}>{tx('Set up sending from an AI agent…')}</button>
     </section>
   {/if}
 </div>
@@ -199,7 +201,7 @@
     gap: 10px;
     width: 100%;
     margin-top: 8px;
-    padding: 0 6px 0 16px;
+    padding-block: 0 0; padding-inline: 16px 6px;
     min-height: 52px;
     border-radius: 14px;
     background: var(--card);
@@ -226,7 +228,7 @@
   .waiting { display: flex; flex-direction: column; gap: 2px; padding: 6px; border-radius: 14px; background: color-mix(in srgb, var(--tile-browser) 8%, var(--page)); }
   .row { display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 0 10px; color: var(--tile-browser); }
   .what { flex: 1; min-width: 0; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .addr { margin-left: 4px; font-size: 0.78125rem; color: var(--ink-3); }
+  .addr { margin-inline-start: 4px; font-size: 0.78125rem; color: var(--ink-3); }
   .review { min-height: 30px; padding: 0 14px; border-radius: 8px; font-size: 0.84375rem; font-weight: var(--w-semi); color: #fff; background: var(--browser-deep); }
   .review:hover { filter: brightness(1.08); }
   .spin { width: 16px; height: 16px; border-radius: 50%; border: 2px solid color-mix(in srgb, var(--tile-browser) 25%, transparent); border-top-color: var(--tile-browser); animation: spin 800ms linear infinite; }

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { tx, formatLocale } from './i18n.svelte';
   import { onMount, tick } from 'svelte';
   import Icon from './Icon.svelte';
   import { addDays, monthGrid, weekStart } from './dates';
@@ -71,27 +72,27 @@
   const minY = $derived(Number(min.slice(0, 4)));
   const maxY = $derived(Number(max.slice(0, 4)));
   const years = $derived(Array.from({ length: maxY - minY + 1 }, (_, i) => maxY - i));
-  const months = Array.from({ length: 12 }, (_, i) => new Date(Date.UTC(2001, i, 1)).toLocaleDateString(undefined, { month: 'long', timeZone: 'UTC' }));
-  const weekdays = Array.from({ length: 7 }, (_, i) => new Date(Date.UTC(2001, 0, 7 + ((weekStart + i) % 7))).toLocaleDateString(undefined, { weekday: 'narrow', timeZone: 'UTC' }));
-  const weekdayNames = Array.from({ length: 7 }, (_, i) => new Date(Date.UTC(2001, 0, 7 + ((weekStart + i) % 7))).toLocaleDateString(undefined, { weekday: 'long', timeZone: 'UTC' }));
+  const months = $derived(Array.from({ length: 12 }, (_, i) => new Date(Date.UTC(2001, i, 1)).toLocaleDateString(formatLocale(), { month: 'long', timeZone: 'UTC' })));
+  const weekdays = $derived(Array.from({ length: 7 }, (_, i) => new Date(Date.UTC(2001, 0, 7 + ((weekStart + i) % 7))).toLocaleDateString(formatLocale(), { weekday: 'narrow', timeZone: 'UTC' })));
+  const weekdayNames = $derived(Array.from({ length: 7 }, (_, i) => new Date(Date.UTC(2001, 0, 7 + ((weekStart + i) % 7))).toLocaleDateString(formatLocale(), { weekday: 'long', timeZone: 'UTC' })));
   const cells = $derived(focusDay ? monthGrid(shownY, shownM, weekStart) : []);
-  const long = (s: string) => new Date(s + 'T00:00:00Z').toLocaleDateString(undefined, { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' });
+  const long = (s: string) => new Date(s + 'T00:00:00Z').toLocaleDateString(formatLocale(), { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' });
   const outside = (t: EventTarget | null) => !panel?.contains(t as Node) && !anchor?.contains(t as Node);
 </script>
 
 <svelte:window onpointerdown={(e) => { if (outside(e.target)) onclose(false); }} />
 
-<div class="panel" {id} role="dialog" aria-label="Choose a date" bind:this={panel}>
+<div class="panel" {id} role="dialog" aria-label={tx('Choose a date')} bind:this={panel}>
   {#if focusDay}
     <div class="head">
-      <button type="button" class="nav" aria-label="Previous month" disabled={monthShift(-1).slice(0, 7) < min.slice(0, 7)} onclick={() => moveTo(monthShift(-1))}><Icon name="back" size={16} /></button>
-      <select aria-label="Month" value={shownM} onchange={(e) => setYM(shownY, Number(e.currentTarget.value))}>
+      <button type="button" class="nav" aria-label={tx('Previous month')} disabled={monthShift(-1).slice(0, 7) < min.slice(0, 7)} onclick={() => moveTo(monthShift(-1))}><Icon name="back" size={16} /></button>
+      <select aria-label={tx('Month')} value={shownM} onchange={(e) => setYM(shownY, Number(e.currentTarget.value))}>
         {#each months as name, i}<option value={i + 1}>{name}</option>{/each}
       </select>
-      <select aria-label="Year" value={shownY} onchange={(e) => setYM(Number(e.currentTarget.value), shownM)}>
+      <select aria-label={tx('Year')} value={shownY} onchange={(e) => setYM(Number(e.currentTarget.value), shownM)}>
         {#each years as y}<option value={y}>{y}</option>{/each}
       </select>
-      <button type="button" class="nav" aria-label="Next month" disabled={monthShift(1).slice(0, 7) > max.slice(0, 7)} onclick={() => moveTo(monthShift(1))}><Icon name="chevron" size={16} /></button>
+      <button type="button" class="nav" aria-label={tx('Next month')} disabled={monthShift(1).slice(0, 7) > max.slice(0, 7)} onclick={() => moveTo(monthShift(1))}><Icon name="chevron" size={16} mirror /></button>
     </div>
     <div class="grid" role="group" aria-label="{months[shownM - 1]} {shownY}">
       {#each weekdays as w, i}<span class="wd" aria-hidden="true" title={weekdayNames[i]}>{w}</span>{/each}
@@ -117,8 +118,8 @@
       {/each}
     </div>
     <div class="foot">
-      {#if now >= min && now <= max}<button type="button" class="link" onclick={() => onpick(now)}>Today</button>{/if}
-      {#if clearable && value}<button type="button" class="link" onclick={() => onpick(null)}>Clear</button>{/if}
+      {#if now >= min && now <= max}<button type="button" class="link" onclick={() => onpick(now)}>{tx('Today')}</button>{/if}
+      {#if clearable && value}<button type="button" class="link" onclick={() => onpick(null)}>{tx('Clear')}</button>{/if}
     </div>
   {/if}
 </div>

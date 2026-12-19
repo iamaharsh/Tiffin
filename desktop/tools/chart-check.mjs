@@ -40,7 +40,7 @@ try {
   // the chart's date helper lives in api.ts, which needs the Tauri bridge; the check gives it a stand-in that prints the day number
   const stub = dir + 'api-stub.mjs';
   writeFileSync(stub, 'export const dayLabel = (d) => "D" + d;\n');
-  const { js } = compile(src.replace(/from '\.\/api'/, `from '${pathToFileURL(stub).href}'`), { generate: 'server', filename: 'LineChart.svelte' });
+  const { js } = compile(src.replace(/from '\.\/api'/, `from '${pathToFileURL(stub).href}'`).replace(/from '\.\/i18n\.svelte'/, `from '${pathToFileURL(here('./i18n-stub.mjs')).href}'`), { generate: 'server', filename: 'LineChart.svelte' });
   const file = dir + 'linechart.server.mjs';
   writeFileSync(file, js.code);
   const { default: LineChart } = await import(pathToFileURL(file).href);

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { tx } from './i18n.svelte';
   import { untrack, type Snippet } from 'svelte';
   import Icon from './Icon.svelte';
   import SourceTag from './SourceTag.svelte';
@@ -114,11 +115,11 @@
   // an empty or zero amount has no figures at all
   const live = $derived(amount ? result : null);
   const n = $derived(live?.nutrients ?? {});
-  const macros = [['Protein', 'protein_g', 'p'], ['Carbs', 'carbs_g', 'c'], ['Fat', 'fat_g', 'f']] as const;
-  const others = [['Fiber', 'fiber_g', 'g'], ['Sugar', 'sugar_g', 'g'], ['Sodium', 'sodium_mg', 'mg']] as const;
+  const macros = $derived([[tx('Protein'), 'protein_g', 'p'], [tx('Carbs'), 'carbs_g', 'c'], [tx('Fat'), 'fat_g', 'f']] as const);
+  const others = $derived([[tx('Fiber'), 'fiber_g', 'g'], [tx('Sugar'), 'sugar_g', 'g'], [tx('Sodium'), 'sodium_mg', 'mg']] as const);
 </script>
 
-{#snippet val(x: number | null | undefined)}{#if x == null}<span aria-hidden="true">–</span><span class="sr">not reported</span>{:else}{x}{/if}{/snippet}
+{#snippet val(x: number | null | undefined)}{#if x == null}<span aria-hidden="true">–</span><span class="sr">{tx('not reported')}</span>{:else}{x}{/if}{/snippet}
 
 <div class="detail">
   {#if detail}
@@ -129,7 +130,7 @@
         {#if detail.brand}<span class="fine">{detail.brand}</span>{/if}
       </div>
       {#if detail.online}
-        <p class="fine caution"><Icon name="globe" size={14} /> Online data entered by contributors. Check it against the pack.</p>
+        <p class="fine caution"><Icon name="globe" size={14} /> {tx('Online data entered by contributors. Check it against the pack.')}</p>
       {/if}
     </header>
 
@@ -139,8 +140,7 @@
     {#if detail.note}<p class="fine note">{detail.note}</p>{/if}
 
     <div class="amountrow">
-      <label class="field amt">Amount
-        <input
+      <label class="field amt">{tx('Amount')} <input
           bind:this={amountBox}
           bind:value={amount}
           oninput={typed}
@@ -153,8 +153,7 @@
           autocomplete="off"
         />
       </label>
-      <label class="field">Unit
-        <select value={unit} onchange={(e) => changeUnit(e.currentTarget.value)}>
+      <label class="field">{tx('Unit')} <select value={unit} onchange={(e) => changeUnit(e.currentTarget.value)}>
           {#each detail.units as u (u.id)}<option value={u.id}>{u.label}</option>{/each}
         </select>
       </label>
@@ -163,12 +162,12 @@
     {#if unit !== 'g' && live?.grams != null}
       <p class="fine weight">
         <span class="num">= {live.grams} g</span>
-        <button type="button" class="ghost" onclick={() => changeUnit('g')}>Use grams</button>
+        <button type="button" class="ghost" onclick={() => changeUnit('g')}>{tx('Use grams')}</button>
       </p>
     {/if}
 
-    <section class="nut" aria-label="Nutrition">
-      <p class="energy"><span class="kcal num">{@render val(n.calories)}</span><span class="fine">kcal</span></p>
+    <section class="nut" aria-label={tx('Nutrition')}>
+      <p class="energy"><span class="kcal num">{@render val(n.calories)}</span><span class="fine">{tx('kcal')}</span></p>
       <ul class="macros">
         {#each macros as [label, k, dot]}
           <li><i class="dot {dot}" aria-hidden="true"></i><span class="lab">{label}</span><span class="v"><span class="num">{@render val(n[k])}</span>{#if n[k] != null} g{/if}</span></li>
@@ -184,7 +183,7 @@
     {#if actions && chosen}<div class="actions">{@render actions(chosen)}</div>{/if}
   {:else}
     {#if named && name}<h3 title={name}>{name}</h3>{/if}
-    <p class="fine">Loading amounts…</p>
+    <p class="fine">{tx('Loading amounts…')}</p>
   {/if}
 </div>
 
@@ -236,7 +235,7 @@
   ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
   li { display: flex; align-items: center; gap: 8px; }
   .lab { flex: 1; }
-  .v { text-align: right; }
+  .v { text-align: end; }
   .others { padding-top: 12px; border-top: 1px solid var(--rule); color: var(--ink-2); }
   .dot { width: 8px; height: 8px; border-radius: 50%; flex: none; }
   .dot.p { background: var(--protein); }

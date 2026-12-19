@@ -1,0 +1,1336 @@
+1	Minden recept
+2	Legutóbbiak
+3	Legjobbak
+4	Kedvencek
+5	Kategória nélkül
+6	Lomtár
+7	Név
+8	Értékelés
+9	Új
+10	Régi
+11	„{name}” a Lomtárba került
+12	Visszavonás
+13	Visszahelyezés
+14	{n} recept véglegesen törölve|{n} recept véglegesen törölve
+15	Recept lemásolva
+16	Nem sikerült lemásolni a receptet: {String}
+17	Visszahelyezés
+18	„{name}” visszahelyezve
+19	Végleges törlés…
+20	Megnyitás
+21	Szerkesztés
+22	Recept másolása
+23	Megkettőzés
+24	Másolat készült erről: „{name}”
+25	Hozzáadás bevásárlólistához…
+26	Hozzáadás az étkezési tervhez…
+27	Eltávolítás a Kedvencek közül
+28	Hozzáadás a Kedvencekhez
+29	Rögzítés feloldása
+30	Rögzítés az oldalsávon
+31	Áthelyezés a Lomtárba
+32	{msg}. Még {v} vár ellenőrzésre.
+33	„{name}” megérkezett a bejövő mappába
+34	Egy recept
+35	Ellenőrzés
+36	A szinkronizálás nem sikerült: {e}
+37	Először mentsd el vagy vesd el a szerkesztett receptet.
+38	Recept hozzáadva
+39	Módosítások mentve
+40	Nyomd meg újra a Vissza gombot a Tiffin bezárásához
+41	A Tiffin ezzel nyílik majd meg: {v}.
+42	Kategória törölve. A receptjei a könyvtáradban maradnak.
+43	Elvetve
+44	{n} recept|{n} recept
+45	Elrendezés
+46	Rács
+47	Lista
+48	Rendezés
+49	Rendezve: {name}
+50	a Lomtár mind a(z) {length} receptje
+51	Lomtár ürítése
+52	Új recept (Ctrl+N)
+53	Új recept
+54	Keresés
+55	Receptek keresése
+56	Keresés törlése
+57	Nincs találat erre: „{search}”
+58	A Lomtár üres
+59	Itt még nincs recept
+60	A keresés a nevekben, hozzávalókban, elkészítésben, jegyzetekben és forrásokban néz körül.
+61	Az ide sorolt receptek itt jelennek meg.
+62	Menü bezárása
+63	Végleges törlés?
+64	Véglegesen törlöd: {what}?
+65	Ha meggondolod magad, a Beállítások Verzióelőzmények részéből még visszaállíthatod.
+66	Minden szinkronizált eszközről eltűnnek. Ha meggondolod magad, a Beállítások Verzióelőzmények részéből még visszaállíthatod.
+67	Mégse
+68	Végleges törlés
+69	A könyvtárfájlt a Tiffinen kívül módosították
+70	Egy másik program módosította vagy megrongálta a könyvtárfájlt, ezért nem lehetett beolvasni. {nameOf} néven megmaradt itt: {folderOf}, a helyére pedig a megnyitott könyvtárad került. Semmi nem veszett el abból, amit itt látsz.
+71	OK
+72	Helyreállítva a biztonsági másolatból
+73	A fő könyvtárfájl megsérült. {nameOf} néven megmaradt itt: {folderOf}, és a könyvtárad a biztonsági másolatából nyílt meg. A legutóbbi módosítások hiányozhatnak.
+74	A könyvtárfájl hiányzott, ezért a Tiffin visszaállította a biztonsági másolatát. A legutóbbi módosítások hiányozhatnak.
+75	Nem sikerült beolvasni a könyvtárfájlt
+76	A sérült könyvtárfájlod {nameOf} néven megmaradt itt: {folderOf}. Semmi nem mentődik, amíg nem választod ki, hogyan folytasd.
+77	A Tiffin még nem tudott biztonsági másolatot készíteni erről: {file}, ezért a fájl változatlan maradt. Az alábbi lehetőségek mindegyike először újra megpróbálja a másolást. Semmi nem mentődik, amíg nem választod ki, hogyan folytasd.
+78	A legújabb mentett verzió visszaállítása ({when})
+79	A legújabb biztonsági mentés visszaállítása ({when})
+80	Mentésfájl kiválasztása…
+81	Üres könyvtár indítása
+82	Könyvtár visszaállítása…
+83	Bezárás
+84	A kalória nettó érték: amit a tevékenység a pihenés felett eléget, így a napi alapégetés nem számít kétszer.
+85	{name} hozzáadva
+86	Nem sikerült menteni a módosítást: {reason}. A naplód nem változott, próbáld újra.
+87	{text} szerkesztése
+88	Nem sikerült keresni a tevékenységek között: {searchFailure}. Nyomd meg az Újrakeresés gombot, vagy indítsd újra a Tiffint, ha ez ismétlődik.
+89	Újrakeresés
+90	Nincs ilyen tevékenység. Próbálj rövidebb szót, vagy vedd fel a sajátodat az Új tevékenység… gombbal.
+91	Legutóbbiak
+92	Saját tevékenységek
+93	Gyakori tevékenységek
+94	Még nincs tevékenység a listában. Gépelj a kereséshez, vagy vedd fel a sajátodat az Új tevékenység… gombbal.
+95	Edzés hozzáadása
+96	Tevékenységek keresése
+97	Tevékenység adatai
+98	Vissza a találatokhoz
+99	Saját tevékenységed
+100	A 2024-es Adult Compendium alapján
+101	Időtartam
+102	perc
+103	kcal
+104	Elégetett kalória (nem kötelező)
+105	Hagyd üresen a becslés használatához.
+106	Válassz tevékenységet a kalóriához.
+107	Új tevékenység…
+108	{name} hozzáadva ide: {label}
+109	Étel hozzáadása ide: {label}
+110	Gyors hozzáadás…
+111	Hozzáadás ide: {label}
+112	{name} mentve. Válaszd ki alább, hogy hozzáadd ide: {label}.
+113	Kezdőlap
+114	Jelentések
+115	Napló
+116	Célok
+117	Test
+118	Receptek
+119	Bevásárlás
+120	Kamra
+121	Ételek
+122	Étkezési terv
+123	Böngésző
+124	Ma
+125	Holnap
+126	Jövő vasárnap
+127	Jövő hétfő
+128	{n} étkezés hozzáadva a(z) „{menu}” menüből, kezdőnap: {day}|{n} étkezés hozzáadva a(z) „{menu}” menüből, kezdőnap: {day}
+129	Menü hozzáadása az étkezési tervhez
+130	Menü
+131	Az 1. nap
+132	Kezdés
+133	{meals} {days} alatt:
+134	{n} étkezés|{n} étkezés
+135	{n} nap|{n} nap
+136	Hozzáadás az étkezési tervhez
+137	A böngészőtárhely nem tartós — tölts le biztonsági mentést, hogy legyen egy biztos másolat.
+138	Az adataid csak ebben a böngészőben vannak — tölts le egy mentést a biztonság kedvéért.
+139	Több mint két hete nem volt biztonsági mentés — tölts le egy frisset.
+140	Mentés folyamatban…
+141	Mentés most
+142	Mentési beállítások
+143	Később
+144	Kamera indítása…
+145	A kamera-hozzáférést elutasították. Engedélyezd a kamerát a böngészőben, vagy válassz képet a Fotók gombbal.
+146	Nem található kamera ezen az eszközön. Válassz képet a Fotók gombbal.
+147	A kamerát egy másik alkalmazás használja. Zárd be, vagy válassz képet a Fotók gombbal.
+148	Nem sikerült megnyitni a kamerát. Válassz képet a Fotók gombbal.
+149	A kamera kapcsolata megszakadt. Válassz képet a Fotók gombbal.
+150	Ez a böngésző nem támogatja az élő kamerás beolvasást. Válassz képet a Fotók gombbal.
+151	Tartsd mozdulatlanul a termék vonalkódját a keretben…
+152	Vonalkód beolvasása
+153	A kameraképek az eszközön maradnak, és helyben olvassuk be őket — semmit nem küldünk el sehova.
+154	Mind
+155	2 hét
+156	1 hónap
+157	3 hónap
+158	6 hónap
+159	1 év
+160	Teljes idő
+161	Nem sikerült visszavonni: {reason}. A módosításaid megmaradtak.
+162	{toLowerCase} {text} rögzítve: {dateOf}
+163	Mérések frissítve: {dateOf}
+164	Méréstípusok kezelése…
+165	Mérés rögzítése…
+166	Diagram megjelenítése
+167	Megjelenítés táblázatként
+168	A nap szerkesztése…
+169	{name} archiválva
+170	Mérés rögzítése
+171	További testműveletek
+172	Nem sikerült megnyitni a testnaplót: {loadError}. Nyomd meg az Újra gombot, vagy indítsd újra a Tiffint, ha ez ismétlődik.
+173	Újra
+174	Még nincs bejegyzés.
+175	Rögzítsd a testsúlyodat a trend megtekintéséhez, vagy adj hozzá derék- vagy testzsírmérést.
+176	Testsúlytrend
+177	Trend
+178	Testsúlydiagram
+179	Diagram időszaka
+180	Mérések
+181	Dátum
+182	Mérések szerkesztése: {date_text}
+183	nincs rögzítve
+184	Fő lapok
+185	Több
+186	Dátum választása
+187	Előző hónap
+188	Hónap
+189	Év
+190	Következő hónap
+191	Törlés
+192	{shown} eltávolítása
+193	Kategóriák keresése
+194	Kategórialista elrejtése
+195	Minden kategória megjelenítése
+196	Kategóriák
+197	Nincs „{trim}” nevű elem.
+198	{text} · {v}. lépés
+199	Főzés: {name}
+200	Kész
+201	Videó
+202	Hozzávalók (I)
+203	Hozzávalók
+204	Ennek a receptnek még nincsenek lépései. Add meg az elkészítést a szerkesztőoldalon.
+205	Lépések
+206	{v}. lépés
+207	/ {n}
+208	Időzítő elindítva
+209	{text} időzítő indítása
+210	Előző
+211	← → lépegetés · I hozzávalók · Esc befejezés
+212	Befejezés
+213	Következő
+214	{servings} adag
+215	Előkészítés {time}
+216	Főzés {time}
+217	Elkészítés
+218	Jegyzetek
+219	Forrás:
+220	Minden meg van véve.
+221	Edzés
+222	Nincs bejegyzés.
+223	Összesen: {calories} · Fehérje {protein} · Szénhidrát {carbs} · Zsír {fat}
+224	Itt még nincs semmi.
+225	{n}. nap
+226	Ebben a menüben még nincs recept.
+227	Nincs tervezve semmi.
+228	Írj be dátumot, pl. {example} ({pattern}).
+229	Válassz dátumot {showDate} és {showDate2} között.
+230	Választás naptárból
+231	Bezárás
+232	Visszahelyezés ide: {dateOf}
+233	Nem sikerült visszavonni: {reason}. A naplód nem változott.
+234	{name} törölve
+235	{n} bejegyzés|{n} bejegyzés
+236	{entries} átmásolva tegnapról
+237	{entries} átmásolva az előző napról
+238	{entries} átmásolva mára innen: {label}
+239	{dateText} átmásolva
+240	Nem sikerült átmásolni a napot: {String}
+241	Tegnapi másolása
+242	Előző nap másolása
+243	Mai tervezett étkezések rögzítése…
+244	Nap másolása
+245	Előző nap
+246	Következő nap
+247	Mai nap megjelenítése
+248	Testsúly rögzítése…
+249	Étel hozzáadása ide: {label}…
+250	{label} másolása mára
+251	Szerkesztés…
+252	Törlés
+253	Szénhidrát mínusz rost. Az az étel, amely nem ad meg rostot, itt 0 rosttal számít.
+254	Kalória
+255	Fehérje
+256	Szénh.
+257	Zsír
+258	Rost
+259	Nettó szénh.
+260	Állíts be napi kalóriacélt, hogy lásd a napi maradékot.
+261	A céljaid most nem olvashatók be, ezért a napi keret nem látszik.
+262	Nap
+263	Előző nap
+264	Előző nap (Alt+Bal)
+265	Következő nap
+266	Következő nap (Alt+Jobb)
+267	. Dátum választása
+268	Testsúly rögzítése
+269	További naplóműveletek
+270	Napi összesítés
+271	Legalább egy ételnél itt nincs megadva: {nutrient}.
+272	egyes ételeknél nincs megadva
+273	Állítsd be a céljaidat
+274	Erre a napra nem volt cél beállítva.
+275	Nem sikerült megnyitni a napot: {loadError}. Nyomd meg az Újra gombot, vagy indítsd újra a Tiffint, ha ez ismétlődik.
+276	Erre a napra még nincs bejegyzés.
+277	Mai tervezett étkezések rögzítése
+278	Étel hozzáadása
+279	ide: {label}
+280	nincs megadva
+281	{label}: még semmi.
+282	nincs testsúlyadat
+283	nettó
+284	Még nincs rögzített edzés.
+285	A telefonodról:
+286	erre a napra nincs rögzített lépés vagy tevékenység.
+287	{steps} · {kcal}. Csak tájékoztatásul; nem adódik a keretedhez.
+288	lépések száma ismeretlen
+289	{n} lépés
+290	aktív kalória ismeretlen
+291	{n} aktív kcal
+292	Lépések és aktív kalória megjelenítése a Health Connectből
+293	{n} tervezett étkezés rögzítve|{n} tervezett étkezés rögzítve
+294	{text} rögzítve mára
+295	{text} rögzítve: {date}
+296	Nassolás
+297	{name} átkerült ide: {word}
+298	{name} frissítve
+299	Az értékek a rögzítéskori állapot szerint maradnak, akkor is, ha az étel azóta változott.
+300	Étkezés
+301	Bejegyzés törlése
+302	Módosítások elvetése
+303	Módosítások mentése
+304	Elégetett kalória
+305	Mentéskor becsüljük
+306	Becslés használata
+307	Az időtartam módosítása megváltoztatja a becslést. A saját számod marad, amíg meg nem nyomod a Becslés használata gombot.
+308	Nem sikerült menteni a módosítást: {why}. A testnaplód nem változott, próbáld újra.
+309	Mérések: {dateText}
+310	Az érték eltávolításához ürítsd ki a mezőt, és mentsd.
+311	Mentés így is
+312	Cukor
+313	Nátrium
+314	Önkéntesek által megadott online adat. Vesd össze a csomagolással.
+315	Mennyiség
+316	Egység
+317	Gramm használata
+318	Tápértékek
+319	Mennyiségek betöltése…
+320	Fehérje (g)
+321	Szénhidrát (g)
+322	Zsír (g)
+323	Rost (g)
+324	Cukor (g)
+325	Nátrium (mg)
+326	Keresés…
+327	Kitöltve innen: {source}. Ellenőrizd a számokat a címkén, majd Étel mentése.
+328	Nem található: {names} (üresen maradt).
+329	Add meg az adag tömegét grammban.
+330	Alaposabb beolvasás…
+331	Étel szerkesztése
+332	Étel hozzáadása
+333	Kitöltés termékoldal linkjéből vagy vonalkódból
+334	https://… vagy 0123456789012
+335	Keresés
+336	Címkefotó beolvasása…
+337	Vonalkód: {barcode}. Mentés után a beolvasása ezt az ételt találja meg.
+338	Vonalkód eltávolítása
+339	kötelező
+340	Vaníliás fehérjepor
+341	A receptekben használt további nevek (vesszővel elválasztva)
+342	fehérjepor, tejsavó
+343	Adag neve
+344	1 mérőkanál
+345	Adag tömege (g)
+346	Térfogat (ml)
+347	Darab neve
+348	szelet
+349	Darab tömege (g)
+350	Nem kötelező. Így darabban is mérheted ezt az ételt, pl. 1 szelet = 28 g.
+351	Adagonként, ahogy a címkén szerepel. Hagyd üresen, ha a címke nem adja meg; az üres ismeretlent jelent, nem nullát.
+352	Ez {v} kcal 100 g-onként · F {v2} · Sz {v3} · Zs {v4}
+353	Add meg az adag tömegét a 100 g-ra vetített értékekhez.
+354	A fehérje, szénhidrát és zsír együtt több, mint az adag tömege. Ellenőrizd a számokat.
+355	Ez sok kalória egy adagban. Ellenőrizd a címkét.
+356	Étel törlése
+357	Módosítások elvetése
+358	Étel mentése
+359	Elveted a módosításokat?
+360	Amit ennél az ételnél beírtál, még nincs mentve.
+361	Szerkesztés folytatása
+362	Törlöd ezt: „{name}”? Az ezt használó recepteket az ételadatbázisból becsüljük újra. Ezt nem lehet visszavonni.
+363	Étel megtartása
+364	Beolvasott vonalkód: {read}. Válaszd ki alább a hozzáadáshoz.
+365	Beolvasott vonalkód: {read}.
+366	Vonalkód beolvasása…
+367	Nem található vonalkód a fotón. Írd be a vonalak alatti számot, vagy vedd fel az ételt a címkéje fotójáról.
+368	Nem található vonalkód a fotón. Írd be a vonalak alatti számot, vagy vedd fel az ételt kézzel.
+369	Ez nem kép. Húzz ide egy fotót a vonalkódról (JPEG, PNG, WebP, GIF vagy BMP).
+370	{n} online találat hozzáadva az Open Food Factsből.|{n} online találat hozzáadva az Open Food Factsből.
+371	Az Open Food Factsben nincs semmi erre: „{text}”. A saját találataid továbbra is látszanak.
+372	Az online találatok nem érhetők el: ez a böngésző nem éri el az Open Food Factset. A keresés ebben a böngészőben továbbra is működik.
+373	Az online találatok nem érhetők el: ez az eszköz nem éri el az Open Food Factset. A keresés ezen az eszközön továbbra is működik.
+374	Az Open Food Facts nem válaszolt. Próbáld újra kicsit később. A keresés ebben a böngészőben továbbra is működik.
+375	Az Open Food Facts nem válaszolt. Próbáld újra kicsit később. A keresés ezen az eszközön továbbra is működik.
+376	Az Open Food Facts lassítást kért. Az online keresés {retry_in} mp múlva lesz elérhető.
+377	A(z) {trim} vonalkód hibás, ezért semmit nem küldtünk el. Vesd össze a számjegyeket a csomagolással.
+378	Az Open Food Factsben nincs {trim} vonalkód. Vedd fel az ételt a címkéje fotójáról.
+379	Az Open Food Factsben nincs {trim} vonalkód. Vedd fel az ételt kézzel.
+380	Nem sikerült keresni az ételek között: {failure}. Nyomd meg az Újrakeresés gombot, vagy indítsd újra a Tiffint, ha ez ismétlődik.
+381	Tervezett
+382	Gyakori
+383	A rögzített ételeid itt jelennek meg, így a következő már csak egy kattintás.
+384	Saját ételek
+385	A(z) {trimmed} vonalkód hibás
+386	Vesd össze a számjegyeket a csomagolással, vagy vedd fel az ételt a címkéje fotójáról.
+387	Vesd össze a számjegyeket a csomagolással, vagy vedd fel az ételt kézzel.
+388	Étel felvétele a címkéjéről
+389	Nincs mentett termék ezzel a vonalkóddal: {trimmed}
+390	Nyomd meg az Online keresés gombot, hogy megkeresd az Open Food Factsben, vagy vedd fel az ételt a címkéje fotójáról.
+391	Nyomd meg az Online keresés gombot, hogy megkeresd az Open Food Factsben, vagy vedd fel az ételt kézzel.
+392	Nincs étel erre: „{trimmed}”
+393	Ellenőrizd a helyesírást, próbálj rövidebb szót, vagy nyomd meg az Online keresés gombot a csomagolt ételekhez. Még mindig semmi? Olvasd be a vonalkódját, vagy vedd fel magad a címkéjéről vagy kézzel.
+394	Ellenőrizd a helyesírást, próbálj rövidebb szót, vagy nyomd meg az Online keresés gombot a csomagolt ételekhez. Még mindig semmi? Olvasd be a vonalkódját, vagy vedd fel magad kézzel.
+395	„{trimmed}” felvétele ételként
+396	Keress bármilyen ételt
+397	Keress kb. 18 000 {where} tárolt étel között, vagy vegyél fel egyet {how}. Semmit nem küldünk el sehova, amíg meg nem nyomod az Online keresés gombot.
+398	ebben a böngészőben
+399	ezen az eszközön
+400	a címkéjéről
+401	kézzel
+402	A legjobb 50 látható. Írj be többet a szűkítéshez.
+403	Ételkeresés
+404	Ételek és receptek keresése
+405	Ételek keresése
+406	Olvass be vonalkódot a kamerával. A képkockák az eszközön maradnak.
+407	Vonalkód beolvasása a csomagolás fotójáról, {where}. A fotót ide is húzhatod.
+408	Beolvasás…
+409	Vonalkód beolvasása…
+410	Vonalkód beolvasása a Fotókban lévő csomagfotóról, ezen az eszközön. A fotót ide is húzhatod.
+411	Fotók
+412	Keresés az Open Food Factsben (Ctrl+Enter)
+413	Keresés…
+414	Online keresés {cooldown} mp múlva
+415	Online keresés
+416	Ételek listájának előkészítése…
+417	Az Online keresés csak a beírt szavakat és a kapcsolati e-mail-címedet küldi el az Open Food Factsnek.
+418	Ételmennyiségek
+419	Válassz ételt a mennyiségeihez.
+420	{name} mentve. Az ezt használó receptek újraszámolódnak.
+421	{name} eltávolítva
+422	Ez az étel már nincs a Saját ételek között.
+423	„{name}” mentve a Saját ételek közé.
+424	Mentés a Saját ételek közé
+425	Étel szerkesztése…
+426	Étel törlése…
+427	Mentés…
+428	Mértékegységek
+429	Amerikai
+430	Metrikus
+431	Egyéb
+432	Vegyes
+433	Jelölés meg nem vettként
+434	Jelölés megvettként
+435	Mennyiség növelése 1-gyel
+436	Mennyiség csökkentése 1-gyel
+437	Áthelyezés részlegbe…
+438	Eltávolítás
+439	{name} lemásolva
+440	Nem sikerült lemásolni a listát: {String}
+441	Lista másolása
+442	Átnevezés…
+443	Lista törlése
+444	Hozzáadás az étkezési tervből…
+445	A kamrában már meglévő tételek eltávolítása
+446	A listán semmi nincs a kamrában
+447	Megvett tételek áthelyezése a kamrába
+448	Először pipáld ki, amit megvettél
+449	Megvett tételek törlése…
+450	Összes tétel törlése…
+451	Lista másolása
+452	Bevásárlólista
+453	Lista átnevezése…
+454	Lista törlése
+455	Bevásárlólisták
+456	Listák
+457	Új bevásárlólista
+458	Új lista
+459	{toBuy} megveendő
+460	Megjelenítés
+461	Megveendő
+462	Megvéve
+463	Csoportosítás
+464	Recept szerint
+465	Részleg szerint
+466	Egy recept tételeinek megjelenítése
+467	Recept
+468	Minden recept
+469	Tömör sorok
+470	Részletek megjelenítése
+471	További listaműveletek
+472	Tétel, pl. „2 csésze tej”
+473	Tétel hozzáadása
+474	Hozzáadás
+475	Nincs a szűrőknek megfelelő tétel
+476	Ez a lista üres
+477	Módosítsd fent a Megjelenítés vagy a recept szűrőt.
+478	Írj be fent egy tételt, add hozzá egy recept hozzávalóit az oldaláról, vagy használd a ⋯ › Hozzáadás az étkezési tervből menüpontot.
+479	Kevesebb: {name}
+480	Több: {name}
+481	{name} eltávolítása
+482	Lista átnevezése
+483	Új bevásárlólista
+484	Hétvégi bevásárlás
+485	Lista neve
+486	Átnevezés
+487	Létrehozás
+488	Törlöd a megvett tételeket?
+489	Törlöd a tételeket?
+490	Ez a lista, „{name}” ({n} tétel)|Ez a lista, „{name}” ({n} tétel)
+491	Minden bevásárlólista
+492	Mely tételek
+493	Minden tétel
+494	Csak a megvettek
+495	Csak a még megveendők
+496	A kamra kiürítése is ({v} tétel)
+497	Maguk a listák megmaradnak. Rögtön utána visszavonhatod.
+498	Nincs mit törölni
+499	Tételek törlése
+500	Ez a hét
+501	Következő 7 nap
+502	Jövő hét
+503	Hozzáadás az étkezési tervből
+504	Napok
+505	{n} tervezett recept|{n} tervezett recept
+506	A kamrámban már meglévők kihagyása
+507	{n} tétel kerül a(z) „{list}” listára, összevonva és részlegek szerint csoportosítva.|{n} tétel kerül a(z) „{list}” listára, összevonva és részlegek szerint csoportosítva.
+508	Kihagyva (a kamrában van): {join}
+509	Hozzáadás a listához
+510	Áthelyezés részlegbe
+511	Bolti részleg
+512	Áthelyezés
+513	Hozzáadás bevásárlólistához
+514	Hányszor főzöm meg
+515	Kevesebb
+516	A kamrámban már meglévők kihagyása
+517	{n} tétel kerül hozzáadásra, részlegek szerint csoportosítva{extra}.|{n} tétel kerül hozzáadásra, részlegek szerint csoportosítva{extra}.
+518	, minden mennyiség × {times}
+519	Már a kamrádban: {join}
+520	Tételek hozzáadása
+521	Étel rögzítése
+522	Edzés rögzítése
+523	Nem sikerült megnyitni az áttekintést: {loadError}. Nyomd meg az Újra gombot, vagy indítsd újra a Tiffint, ha ez ismétlődik.
+524	Hogyan jön ki
+525	Napló megnyitása
+526	Mára tervezve
+527	Mára nincs tervezve semmi.
+528	Étkezési terv megnyitása
+529	A múlt héten nincs bejegyzés.
+530	Teljesített makrocélok
+531	Hogyan számoljuk
+532	Azok a napok, amikor a fehérje, a nettó szénhidrát és a zsír is 20%-on belül volt az aznapi céltól. A mai nap akkor számít, ha véget ért.
+533	Sorozat
+534	Diagramok
+535	Diagramok megjelenítése
+536	Megjelenítés táblázatként
+537	Testsúlyváltozás
+538	Változás
+539	Rögzítési lehetőségek bezárása
+540	Rögzítés
+541	{n} szabály nem ment át a teszten|{n} szabály nem ment át a teszten
+542	Mind a(z) {length} szabály átment a teszten
+543	Vissza a beépített szabályokhoz
+544	Recept importálása
+545	Illeszd be egy receptoldal címét. A Tiffin először az oldal beépített receptadatait olvassa, aztán az adott webhely tesztelt szabályát, végül a gyakori receptelrendezéseket. Amiben nem biztos, azt megjelöli, hogy mentés előtt ellenőrizd.
+546	https://www.allrecipes.com/recipe/…
+547	Recept webcíme
+548	Importálás
+549	Beolvasás
+550	Cím nélküli recept
+551	Vagy illeszd be a receptet
+552	Az első sorban a cím, utána Ingredients és Directions (angol címsorok). Weboldal HTML-je is jó.
+553	Beillesztett recept beolvasása
+554	Webhelyszabályok
+555	Tesztelés…
+556	Szabálytesztek futtatása
+557	Minden szabályt a webhely elrendezését követő mintaoldalon tesztelünk. Ha egy webhely átalakul, itt megjelöljük a szabályát, és egy szabályfrissítő fájl lecserélheti (csak a teszten átmenő szabályokat fogadjuk el).
+558	Webhely
+559	Szabály
+560	Ellenőrizve
+561	Utolsó import
+562	Teszt
+563	frissítve
+564	Frissítés kell: megváltozott az elrendezés
+565	Még nem használt
+566	Sikeres
+567	Sikertelen: {v}
+568	Beépített szabályok használata
+569	Szinkronmappa ellenőrzése
+570	Szabályfrissítés betöltése…
+571	Bejövő receptek
+572	Egy MI-ügynök (Claude, ChatGPT, Gemini, Copilot…) vagy bármely más alkalmazás küldhet ide recepteket: tegyél webcímet, receptszöveget vagy recept-JSON-t ide: {folder}, vagy futtasd ezt: {command}. Az új receptek fent jelennek meg, ellenőrzésre készen.
+573	Küldés beállítása MI-ügynökből…
+574	Testsúly
+575	Diagrampontok. A bal és jobb nyíl a mérések között lép.
+576	Adj meg számot az értékhez.
+577	Méret
+578	Érték{v}
+579	{name} mértékegysége
+580	Erre a napra már van bejegyzés. A mentés módosítja.
+581	Bezárás mentés nélkül
+582	Mérés mentése
+583	Tiffin
+584	Nem sikerült beolvasni a testsúlynaplót: {reason}.
+585	Adj meg számot a testsúlyhoz.
+586	A cél mától {kcal_text} kcal.
+587	Nem sikerült menteni a módosítást: {reason}. A célod nem változott, próbáld újra.
+588	Mára mentve: {text}.
+589	{text} mentve: {date}.
+590	Mára
+591	Erre: {date}
+592	Testsúly mértékegysége
+593	Most nem
+594	Cél frissítése
+595	Testsúly mentése
+596	Nettó szénh.
+597	Gramm fontonként
+598	Gramm kg-onként
+599	Gramm
+600	A kalória százaléka
+601	Kitölti a maradékot
+602	Mindhárom sor grammban van.
+603	Két sor grammban van.
+604	Mindhárom sor százalékban van.
+605	Két sor százalékban van.
+606	A szénhidrátot az elfogyasztott nettó szénhidráttal (szénhidrát mínusz rost) vetjük össze.
+607	Kezdés sablonból
+608	A sablon kitölti a mezőket. Bármelyiket módosíthatod.
+609	{replace} mód
+610	A szénhidrát és a zsír közül csak az egyik töltheti ki a maradékot.
+611	{replace} mennyisége
+612	Alkalmaz
+613	Módosíts egy makrót, és a nem általad beállítottak úgy igazodnak, hogy az összeg 100% legyen.
+614	Hossz
+615	Százalék
+616	Szám
+617	Nem sikerült menteni a módosítást: {reason}. A méréstípusaid nem változtak, próbáld újra.
+618	Méréstípusok kezelése
+619	Beépített
+620	Saját méréstípusok
+621	„{name}” méréstípus archiválása
+622	Méréstípus archiválása
+623	Még nem adtál hozzá saját méréstípust.
+624	Méréstípus hozzáadása
+625	Fajta
+626	Méréstípus hozzáadása
+627	Archivált ({length})
+628	„{name}” méréstípus visszaállítása
+629	Méréstípus visszaállítása
+630	Kész a méréstípusokkal
+631	Hozzáadva a reggelihez: {day}
+632	Hozzáadva az ebédhez: {day}
+633	Hozzáadva a vacsorához: {day}
+634	Hozzáadva a nassoláshoz: {day}
+635	Korábbi
+636	Étkezés hozzáadása
+637	{length} étkezés törölve
+638	Itt nincs törölhető étkezés
+639	Recept megnyitása
+640	Legyen ez: {kind}
+641	Áthelyezés egy nappal korábbra (Alt+←)
+642	Áthelyezés egy nappal későbbre (Alt+→)
+643	Áthelyezve ide: {dayLabel}
+644	{what} lemásolva
+645	Nem sikerült másolni: {String}
+646	Menü hozzáadása…
+647	Előbb készíts menüt: koppints a lap tetején a Menük gombra
+648	Bevásárlólista készítése ezekre a napokra…
+649	A hét másolása
+650	A hónap másolása
+651	Étkezési terv: {day}
+652	Étkezési terv: {from} – {to}
+653	az étkezési terv
+654	Nap törlése
+655	Hét törlése
+656	Hónap törlése
+657	{kind}: {name}{eaten} (Alt+nyílbillentyűkkel mozgatható)
+658	megettem (a naplóban)
+659	Megettem, bekerült a naplóba
+660	Nézet
+661	Hét
+662	További étkezésiterv-műveletek
+663	Kattints egy napra a(z) {name} hozzáadásához
+664	V
+665	H
+666	K
+667	Sze
+668	Cs
+669	P
+670	Szo
+671	+{v} további
+672	Hozzáadás ide: {day}
+673	{name} hozzáadása
+674	Válassz receptet, vagy húzz ide egyet
+675	Tervezhető receptek
+676	Receptek innen
+677	Tervezhető receptek keresése
+678	Menü törölve
+679	Menü másolása
+680	Menü törlése
+681	Menük
+682	Új menü
+683	Még nincs menü
+684	A menü néhány napra szóló étkezések összeállítása, például egy kedvenc vacsorahét, amelyet bármikor az étkezési tervre tehetsz.
+685	Új menü
+686	Menü neve
+687	Kevesebb nap
+688	Több nap
+689	További menüműveletek
+690	{hidden} recept a(z) {days}. nap utáni napokon rejtve van, és nem kerül hozzáadásra. Adj hozzá napokat, hogy lásd.|{hidden} recept a(z) {days}. nap utáni napokon rejtve van, és nem kerül hozzáadásra. Adj hozzá napokat, hogy lásd őket.
+691	{d}. nap
+692	{name} megnyitása
+693	{name} eltávolítása innen: {d}. nap
+694	Recept hozzáadása
+695	Hozzáadás ide: {day}. nap
+696	Nincs egyező recept
+697	Tevékenység szerkesztése
+698	Új tevékenység
+699	Tevékenység értéke
+700	MET-érték
+701	Kalória óránként
+702	A MET azt mutatja, hányszorosa a pihenő energiafelhasználásnak. Az óránkénti kalória nettó értékként, a pihenés felett számít.
+703	Tevékenység törlése
+704	Vissza a kereséshez
+705	Tevékenység mentése
+706	Törlöd ezt: {name}?
+707	A már rögzített edzések megtartják az értékeiket.
+708	Tevékenység megtartása
+709	Új recept
+710	Importálás webes linkről
+711	https://…
+712	Receptoldalak, gasztroblogok és Substack-bejegyzések.
+713	Recept beillesztése
+714	Az első sorban a cím, utána Ingredients és Directions (angol címsorok).
+715	Instagramról, TikTokról, YouTube-ról, üzenetből vagy jegyzetből másolva.
+716	Inkább receptet illesztek be
+717	Megírom magam
+718	Adj meg e-mail-címet az online kereséshez
+719	Az Open Food Facts azt kéri az alkalmazásoktól, hogy a keresésekhez adjanak meg kapcsolati e-mail-címet. A Tiffin csak az Open Food Factsnek küldi el, és csak akkor, amikor online keresel. A Beállításokban módosíthatod vagy eltávolíthatod.
+720	Az e-mail-címed
+721	Mentés és keresés
+722	Részleg
+723	Hozzáadva
+724	Lejárat
+725	Készleten
+726	Rendezés bolti részleg szerint
+727	Rendezés hozzáadás dátuma szerint
+728	Rendezés lejárati dátum szerint
+729	Rendezés készlet szerint
+730	Lejárt
+731	Ma jár le
+732	Ezen a héten jár le
+733	Ebben a hónapban jár le
+734	Később jár le
+735	Nincs lejárati dátum
+736	Lejárt: {when}
+737	Lejár: {when}
+738	Jelölés elfogyottként
+739	Jelölés készleten lévőként
+740	A kamra üres.
+741	a kamra
+742	Elfogyott tételek hozzáadása bevásárlólistához…
+743	Elfogyott tételek eltávolítása
+744	Semmi nincs elfogyottnak jelölve
+745	Lejárt tételek eltávolítása
+746	Semmi nem járt le
+747	Kamralista másolása
+748	{v} tétel
+749	· {outCount} elfogyott
+750	Elfogyott
+751	További kamraműveletek
+752	Írd be, mid van, pl. „1 kg liszt”
+753	Kamratétel hozzáadása
+754	Hamar felhasználandó
+755	Nincs mit megjeleníteni
+756	A kamrád üres
+757	Nincs a fenti Megjelenítés beállításnak megfelelő tétel.
+758	Írd be fent, mid van, vagy pipálj ki tételeket egy bevásárlólistán, és használd a ⋯ › Megvett tételek áthelyezése a kamrába menüpontot.
+759	{name} készleten
+760	Készleten: koppints, ha elfogy
+761	Elfogyott: koppints, ha újra van
+762	Van
+763	Nincs
+764	Megvéve: {date}
+765	{name} hozzáadása a bevásárlólistához
+766	Hozzáadás a bevásárlólistához
+767	Kamratétel
+768	1 kg
+769	Lejárati gyorsgombok
+770	Lejár ennyi idő múlva
+771	3 nap
+772	1 hét
+773	Nincs dátum
+774	Mentés
+775	Hozzáadás bevásárlólistához
+776	Válaszd ki a megveendő elfogyott tételeket
+777	Egyik sem
+778	{n} tétel hozzáadása|{n} tétel hozzáadása
+779	Kiüríted a kamrát?
+780	Eltávolítod mind a(z) {length} tételt a kamrából?
+781	Rögtön utána visszavonhatod.
+782	Kamra kiürítése
+783	A Health Connect olyan választ adott, amelyet ez az alkalmazás nem tud beolvasni.
+784	Minden étkezés abba az idősávba kerül, amelyre tervezted.
+785	Adagok
+786	{name} rögzítése
+787	kcal adagonként
+788	{name} adagjainak száma
+789	Mára nincs tervezve semmi.
+790	Vissza a naplóhoz
+791	Bezárás rögzítés nélkül
+792	Étkezések rögzítése
+793	{n} étkezés rögzítése|{n} étkezés rögzítése
+794	Étkezéstervezés
+795	Recept hozzáadása ide: {kind}, {when}
+796	Recept hozzáadása ide: {when}
+797	Nem sikerült betölteni a receptjeidet: {reason}.
+798	{name} hozzáadva ide: {target}
+799	Nem sikerült betervezni a receptet: {reason}. Az étkezési terved nem változott, próbáld újra.
+800	Nincs recept erre: „{trim}”
+801	Ellenőrizd a helyesírást, vagy próbálj rövidebb szót.
+802	A receptgyűjteményed üres. Előbb ments el egy receptet a Böngészőből.
+803	Hozzáadás ide: {target}
+804	Gyors hozzáadás ide: {label}
+805	Add meg a bejegyzés kalóriáját.
+806	Hagyd üresen, amit nem tudsz. Az üres ismeretlent jelent, nem nullát.
+807	Felirat (nem kötelező)
+808	Irodai süti
+809	Eredeti
+810	Előkészítés
+811	Főzés
+812	Összesen
+813	Adag
+814	Nehézség
+815	Kedvenc
+816	Recept másolása a látott formában, jegyzetbe, e-mailbe vagy dokumentumba illesztéshez
+817	Másolás
+818	További műveletek
+819	Videó megnézése
+820	Főzés indítása
+821	Ez a recept a Lomtárban van.
+822	Ellenőrizd az importálásból: {n} sor|Ellenőrizd az importálásból: {n} sor
+823	Átnézés és javítás
+824	Átszámítás
+825	adagonként
+826	Számított érték használata
+827	kalória
+828	Kalória fehérjéből, szénhidrátból és zsírból
+829	mg
+830	Kézzel megadva.
+831	{n} hozzávaló alapján becsülve|{n} hozzávaló alapján becsülve
+832	; {nutrition_skipped} nem volt azonosítható
+833	Már rendben van: nincs mit módosítani.
+834	Ez nem kép. Húzz ide egy JPEG, PNG, WebP, GIF vagy BMP fájlt.
+835	Előkészítési idő
+836	15 perc
+837	Főzési idő
+838	30 perc
+839	Összes idő
+840	Az előkészítés és a főzés alapján
+841	Könnyű
+842	Engedd el, hogy ez legyen a fotó
+843	Recept szerkesztése
+844	Mennyiségek, egységek, lépésszámozás és nagybetűk javítása egy menetben
+845	Formázás rendbetétele
+846	Elveted a módosításokat?
+847	Fotó cseréje
+848	Adj hozzá fotót
+849	Hozzáadás…
+850	Fotó hozzáadása
+851	Fotó eltávolítása
+852	Recept neve
+853	Még nincsenek kategóriák.
+854	Leírás
+855	Egy-két sor erről az ételről
+856	Soronként egyet, pl. 2 csésze liszt 1 tk. só A kettősponttal végződő sor címsor:
+857	Soronként egy lépés
+858	Cserék, mi vált be, mit próbálj ki legközelebb
+859	Forrás
+860	Nagyi füzete
+861	Weboldal
+862	YouTube-, Vimeo- vagy videófájl-link
+863	{n} ellenőrizendő sor|{n} ellenőrizendő sor
+864	Jelentés időszaka
+865	Nem sikerült elkészíteni a jelentést: {loadError}. Nyomd meg az Újra gombot, vagy indítsd újra a Tiffint, ha ez ismétlődik.
+866	Elfogyasztott kalória
+867	Elégetett kalória
+868	Maradék
+869	Makrók a célokhoz képest
+870	Tápanyagok, napi átlag
+871	Tápanyagok napi átlaga: {range_text}
+872	Tápanyag
+873	Napi átlag
+874	Számított napok
+875	Mindent biztosan beolvastunk.
+876	{n} hozzávalósor|{n} hozzávalósor
+877	{n} lépés|{n} lépés
+878	{n} egyéb elem|{n} egyéb elem
+879	{a} és {b}
+880	{a}, {b} és {c}
+881	Érdemes ránézni: {list}.
+882	Érdemes ránézni: {list}.
+883	Egyesítés a könyvtárral
+884	Mentés a könyvtárba
+885	Már rendben van: nincs mit javítani.
+886	Átnézés és rendezés
+887	Import ellenőrzése
+888	· még {waiting} vár
+889	Mennyiségek és egységek egységesítése, felesleges elemek és számozás eltávolítása, nagybetűk és törött lépések javítása, egyszerre
+890	Teljes formázás javítása
+891	Elvetés
+892	Beolvasás módja: {method}
+893	Próbálkozások elrejtése
+894	Próbálkozások megjelenítése
+895	A(z) {rule_domain} importszabálya nem talált semmit: a webhely elrendezése valószínűleg megváltozott. A Böngésző lapon frissítendőként van megjelölve.
+896	Már a könyvtáradban van: „{name}”
+897	{reason} ({round}% egyezés)
+898	Egyesítsd vele.
+899	Megtartja a kedvenc jelölést, az értékelést, a gyűjteményeket és a jegyzeteket, és pótolja a hiányzót.
+900	{keep} külön receptként.
+901	Mindkettő megtartása
+902	Egy menetben javítva
+903	Cím
+904	Csak az ellenőrizendő sorok
+905	Minden sort felbontunk: mennyiség · egység · hozzávaló · előkészítés. Szerkeszd a szöveget, és a felbontás gépelés közben frissül.
+906	Ellenőrizendő
+907	Biztosan beolvasva
+908	{v}. hozzávaló
+909	{v}. hozzávaló eltávolítása
+910	Hozzávaló hozzáadása
+911	{length} lépés
+912	{v}. lépés eltávolítása
+913	{v}. lépés hozzáfűzése ehhez: {i}. lépés
+914	Összevonás az előző lépéssel
+915	Lépés hozzáadása
+916	Szinkronizálás
+917	Mentés és visszaállítás
+918	Verzióelőzmények
+919	Egészségkövetők
+920	Online ételkeresés
+921	Küldés MI-ügynökből
+922	Megjelenés
+923	Névjegy
+924	Rendszer szerint
+925	Windows szerint
+926	Világos
+927	Sötét
+928	Eszköz
+929	Nagy
+930	Nagyobb
+931	Legnagyobb
+932	Normál
+933	Vastagabb
+934	A böngészőtárhely mostantól tartósként van megjelölve.
+935	A böngésző nem jelölte tartósnak a tárhelyet. Tölts le rendszeresen biztonsági mentést, hogy legyen egy biztos másolat.
+936	Ebből a böngészőből még nem töltöttél le biztonsági mentést.
+937	Utoljára letöltött mentés: {when}
+938	A Tiffin telepítve lett, vagy alkalmazásként nyílt meg.
+939	A telepítést megszakították.
+940	A telepítés nem indítható el ebben a böngészőben.
+941	E-mail-cím mentve.
+942	E-mail-cím eltávolítva. A Tiffin a következő online kereséskor újra megkérdezi.
+943	Ezt a nyelvet nem sikerült betölteni.
+944	Helyreállítási kulcs kimásolva.
+945	Kijelentkeztél a szinkronizálásból. A receptjeid és a naplód ezen az eszközön maradnak.
+946	A szinkronfiókod törölve, és minden eszköz kijelentkezett. Az adataid minden eszközön megmaradnak.
+947	Kimásolva. Illeszd be az MI-ügynöködbe.
+948	Beállítások
+949	Legyen minden egyforma minden eszközön
+950	A receptek, fotók, étkezési tervek, bevásárlás, kamra, Saját ételek és az ételnaplód minden olyan eszközzel szinkronizálódnak, amely ezzel van bejelentkezve: {email}. Küldés előtt ezen az eszközön titkosítjuk őket egy olyan kulccsal, amely csak a te eszközeiden van meg, így a szinkronszolgáltatás nem tudja elolvasni őket.
+951	Szinkronizálás…
+952	Utolsó szinkronizálás: {when}
+953	még nem volt
+954	Szinkronizálás most
+955	Helyreállítási kulcs megjelenítése
+956	Kijelentkezés…
+957	Kijelentkezés
+958	Mentsd el a helyreállítási kulcsot
+959	A helyreállítási kulcsod
+960	Minden új eszköz egyszer kéri, az e-mailben kapott kód után. Tárold jelszókezelőben vagy papíron. Ha elveszíted a kulcsot és minden bejelentkezett eszközt is, a szinkronizált másolat nem nyitható meg, és senki nem tudja visszaállítani.
+961	Elmentettem
+962	Elrejtés
+963	A(z) {email} már szinkronizál egy másik eszközről. Add meg a helyreállítási kulcsát, hogy itt is feloldhasd az adataidat. Azon az eszközön itt találod: Beállítások › Szinkronizálás › Helyreállítási kulcs megjelenítése.
+964	Helyreállítási kulcs
+965	XXXX-XXXX-XXXX-XXXX-XXXX-XXXX-XXXX-XXXX
+966	Feloldás…
+967	Feloldás és szinkronizálás
+968	Elvesztetted a helyreállítási kulcsot és minden bejelentkezett eszközt? A szinkronizált másolat nélküle nem nyitható meg, de törölni még törölheted.
+969	Fiók törlése…
+970	Jelentkezz be az e-mail-címeddel, hogy a receptek, fotók, étkezési tervek, bevásárlás és az ételnaplód szinkronizálódjanak a számítógéped, a telefonod és a web között. Küldés előtt mindent ezen az eszközön titkosítunk egy olyan kulccsal, amely csak a te eszközeiden van meg, így a szinkronszolgáltatás nem tudja elolvasni. Nincs jelszó: a Tiffin minden bejelentkezéskor kódot küld e-mailben.
+971	E-mail
+972	Írd be a Tiffin által ide küldött 6 jegyű kódot: {trim}. 10 percig érvényes. Ha nincs a beérkezett levelek között, nézd meg a levélszemét mappát.
+973	Kód
+974	Bejelentkezés…
+975	Küldés…
+976	Bejelentkezés
+977	Kód küldése e-mailben
+978	Másik e-mail-cím használata
+979	Szinkronfiók törlése
+980	Törli mindazt, amit ez a fiók a szinkronszolgáltatásban tárol, és minden eszközt kijelentkeztet. Ami az eszközökön van, ott marad.
+981	Törlés…
+982	Fiók törlése…
+983	Vagy szinkronizáld a recepteket megosztott mappán keresztül
+984	Válassz egy mappát, amelyet az eszközeid megosztanak (OneDrive, Dropbox, iCloud Drive vagy hálózati mappa). A Tiffin egy szinkronfájlt tart ott, és mindkét irányban egyesíti a módosításokat: minden receptnél a legújabb szerkesztés nyer, a kedvencek, értékelések és kategóriák pedig a receptjükkel együtt mennek. A törölt receptek törölve maradnak. Minden szinkronizálás előtt pillanatkép készül.
+985	Ezen az eszközön marad
+986	Az ételnaplód, az edzéseid, a testméreteid és a profilod soha nem kerül a szinkronmappába, így ezen az úton nem jutnak el a többi eszközödre. Ha ezeket is szinkronizálnád, jelentkezz be fent: titkosítva hagyják el ezt az eszközt. A receptek, fotók, kamra, étkezési terv és beállítások ugyanúgy a mappán keresztül szinkronizálódnak.
+987	Szinkronmappa
+988	C:\Users\you\OneDrive\Tiffin
+989	OneDrive használata
+990	Dropbox használata
+991	Mentés és szinkronizálás most
+992	Szinkronizálás leállítása
+993	Automatikus szinkronizálás (az alkalmazás megnyitásakor és 5 percenként)
+994	Az eszköz neve
+995	soha
+996	Minden mentése egyetlen fájlba
+997	A receptek, fotók, kedvencek, kategóriák, étkezési terv, menük, bevásárlólisták, kamra, beállítások, ételnapló, edzések, testméretek és a profil egyetlen {file} fájlként tölthetők le, amelyet itt vagy a Tiffin asztali alkalmazásban visszaállíthatsz.
+998	Böngészőtárhely
+999	Ezen az eszközön védve van a böngésző automatikus tisztításától.
+1000	A böngészőtárhely nincs tartósnak jelölve, így a webhelyadatok törlődhetnek, ha fogy a hely.
+1001	A könyvtáradat és a naplódat ennek az eszköznek a privát böngészőtárhelyén tároljuk.
+1002	Kérés…
+1003	Adatok megtartásának kérése a böngészőtől
+1004	A receptek, fotók, kedvencek, kategóriák, étkezési terv, menük, bevásárlólisták, kamra és beállítások egyetlen fájlba kerülnek itt: {folder}. Az ételnaplód, az edzéseid, a testméreteid és a profilod is benne van. A szinkronmappádba csak a receptkönyvtár másolódik. A naplód és a testadataid soha nem kerülnek oda.
+1005	Mappa megnyitása
+1006	Visszaállítás ezen vagy egy új eszközön
+1007	Válassz alább egy elmentett biztonsági mentést, vagy egy .recipebox fájlt az eszközödről. A jelenlegi könyvtárad előbb a Verzióelőzményekbe mentődik, így a visszaállítás visszavonható.
+1008	Válassz alább egy biztonsági mentést, vagy egy mentésfájlt (például egy pendrive-ról). A jelenlegi könyvtárad előbb a Verzióelőzményekbe mentődik, így a visszaállítás visszavonható.
+1009	Egészségadatok törlése
+1010	Eltávolítja az ételnaplódat, az edzéseidet, a testméreteidet és a profilodat ebből a böngészőből, a pillanatképekkel együtt, és kiveszi az ebben a böngészőben tárolt biztonsági mentésekből (a már letöltött fájlokat nem érinti). A receptek, fotók, Saját ételek és beállítások megmaradnak.
+1011	Eltávolítja az ételnaplódat, az edzéseidet, a testméreteidet és a profilodat erről az eszközről, a pillanatképekkel együtt, és kiveszi a biztonsági mentéseidből. A receptek, fotók, Saját ételek és beállítások megmaradnak.
+1012	Minden egészségadat törlése…
+1013	Visszaállás egy korábbi verzióra
+1014	A pillanatképek automatikusan készülnek: 10 percnyi módosításonként, valamint importálás, egyesítés, visszaállítás és törlés előtt. A visszaállás előbb elmenti a jelenlegi verziót.
+1015	A pillanatképek automatikusan készülnek: 10 percnyi módosításonként, valamint importálás, egyesítés, szinkronizálás, visszaállítás, frissítés és törlés előtt. A visszaállás előbb elmenti a jelenlegi verziót.
+1016	A visszaállás csak a recepteket és a beállításokat módosítja. Az ételnaplódat nem érinti.
+1017	Pillanatkép mentve
+1018	Pillanatkép készítése most
+1019	Most
+1020	a könyvtárad jelenlegi állapota
+1021	{recipes} recept, {favorites} kedvenc
+1022	Jelenlegi
+1023	Receptek küldése egészségkövetőnek
+1024	A Tiffin minden recept adagonkénti tápértékét (és a hozzávalólistáját) olyan fájlba írja, amelyet a követőd importálni tud. A Cronometerben add hozzá egyéni ételként (Custom Food), vagy illeszd be a hozzávalólistát a receptimportálójába.
+1025	Szolgáltatás
+1026	Fájlok mentése ide
+1027	Automatikus küldés minden receptmentéskor
+1028	Előkészítés…
+1029	Minden recept küldése most
+1030	{tracker_service} megnyitása
+1031	Több étel keresése online
+1032	A Tiffin először a(z) {where} tárolt ételek között keres. Az Online keresés és a vonalkódkeresés az Open Food Factset is lekérdezi, amely azt kéri az alkalmazásoktól, hogy adjanak meg kapcsolati e-mail-címet. A Tiffin csak az Open Food Factsnek küldi el, és csak akkor, amikor online keresel. Ha eltávolítod, a Tiffin a következő online kereséskor újra megkérdezi.
+1033	Kapcsolati e-mail
+1034	E-mail mentése
+1035	E-mail eltávolítása
+1036	Receptek küldése MI-ügynökből
+1037	Kérj egy receptet az MI-ügynöködtől (Claude, ChatGPT, Gemini, Copilot vagy más), majd mondd: „mentsd a Tiffinbe”. Az ügynök egy mappába teszi, amelyet ez az alkalmazás figyel, és másodperceken belül megjelenik gyors átnézésre.
+1038	Bejövő mappa beállítása
+1039	Beállítás újra
+1040	Bejövő mappa beállítása
+1041	Mondd el az ügynöködnek, hogyan éri el
+1042	Utasítások másolása az ügynöködnek
+1043	A fájljaidon dolgozó kódoló ügynökök
+1044	(Claude Code, Codex, Gemini CLI, GitHub Copilot, Cursor és mások): illeszd be egy csevegésbe, vagy az ügynök utasításfájljába (például CLAUDE.md vagy AGENTS.md), hogy mindig tudja. Az ügynök maga írja meg a fájlt.
+1045	Asztali csevegőalkalmazások
+1046	(Claude, ChatGPT és mások): kapcsold be a fájlhozzáférést (például Filesystem connector vagy MCP-szerver), engedélyezd a bejövő mappát, majd illeszd be az utasításokat egy projektbe vagy csevegésbe.
+1047	A(z) {who} nem éri el a számítógépedet: kérd a receptet JSON formátumban, másold ki a választ, és illeszd be a Böngésző lapon.
+1048	Csevegés weben vagy telefonon
+1049	Kérj receptet
+1050	Például: „Keress egy jó hétköznapi chilit, és mentsd a Tiffinbe.” Hagyd nyitva a Tiffint: a recept megnyílik ellenőrzésre, a duplikátumokat pedig egyesítjük.
+1051	Mit mondanak az utasítások
+1052	Válaszd ki a Tiffin kinézetét
+1053	A Rendszer szerint beállítás az eszközöddel együtt vált világos és sötét között. A választásodat itt tároljuk: {where}.
+1054	A Windows szerint beállítás akkor vált világos és sötét között, amikor a Windows. A választásodat ezen a számítógépen tároljuk.
+1055	Betűméret
+1056	Betűvastagság
+1057	Nyelv
+1058	Csak a menük, gombok és üzenetek: a receptjeid, ételeid és jegyzeteid úgy maradnak, ahogy írtad őket. A fordítások géppel készültek, és lehetnek bennük hibák.
+1059	Eszköz szerint
+1060	Tiffin {version}
+1061	A könyvtárad és az ételnaplód ennek a böngészőnek a privát tárhelyén van az eszközödön. Ha bejelentkezel a szinkronizáláshoz, egy titkosított másolat, amelyet csak a te eszközeid tudnak olvasni, a Tiffin szinkronszolgáltatásában is megmarad. A pillanatképek automatikusan készülnek, és bármikor letölthetsz teljes biztonsági mentést.
+1062	Adatvédelmi irányelvek elolvasása
+1063	Alkalmazás telepítése
+1064	Telepítsd a Tiffint erre az eszközre, hogy offline is elérd, saját alkalmazásablakban.
+1065	Telepítés…
+1066	Tiffin telepítése
+1067	Asztali alkalmazás
+1068	Inkább natív Windows-alkalmazást szeretnél mappaszinkronnal, címke-OCR-rel és olyan bejövő mappával, amelybe MI-ügynökök küldhetnek recepteket? A könyvtáradat bármikor átviheted az asztali és a webes változat között egy {file} mentésfájllal.
+1069	Letöltés Windowsra
+1070	Amikor egy új verzió először nyitja meg a könyvtáradat, pillanatkép készül, így a frissítés megtartja a receptjeidet, kedvenceidet és gyűjteményeidet. Ha eltávolítod az alkalmazást a telefonról, ezek törlődnek.
+1071	A könyvtárad a programmappán kívül van, és amikor egy új verzió először nyitja meg, pillanatkép készül, így a frissítések és az újratelepítések nem törölhetik a receptjeidet, kedvenceidet vagy gyűjteményeidet.
+1072	Tiffin a weben
+1073	Használd a Tiffint bármely modern böngészőben itt: {site} — ugyanazok az offline szabályok, privát módon a böngészőtárhelyen, és kompatibilis a(z) {file} mentéseiddel.
+1074	A tiffin.fyi megnyitása
+1075	Adatvédelmi irányelvek
+1076	Frissítések
+1077	Frissítések keresése…
+1078	A Tiffin {version} naprakész.
+1079	Ellenőrizve: {checked}.
+1080	Nem sikerült frissítést keresni: {reason}.
+1081	Elérhető a Tiffin {version}.
+1082	A telepítéshez fejezd be a szerkesztést.
+1083	Mentés készül a könyvtáradról, majd települ a Tiffin {version}. A Tiffin ezután újraindul.
+1084	A frissítést nem sikerült telepíteni: {reason}.
+1085	A Tiffin {version} telepítve.
+1086	Újrapróbálás
+1087	Újdonságok
+1088	Telepítés és újraindítás
+1089	Töltsd le magad
+1090	Frissítések keresése
+1091	A Google Playből telepítetted? A Play frissíti helyetted a Tiffint. Fájlból telepített példány esetén nyisd meg a legújabb {apk} fájlt a kiadások oldalán: az Android megtalálja a meglévő példányt, frissíti, és megtartja a receptjeidet.
+1092	A legújabb verzió letöltése
+1093	Ha az Android azt írja, hogy az új példány ütközik a meglévővel, akkor a kettőt eltérően írták alá, és nem frissíthetik egymást. A régi eltávolítása törli a receptjeit és a telefonon készült mentéseket is, mert a telefonos mentés az alkalmazáson belül marad. Csak akkor tedd meg, ha a receptjeid már megjelennek egy másik eszközön (Beállítások › Szinkronizálás).
+1094	Adatforrások
+1095	A Tiffinben lévő étel-, tápanyag- és tevékenységadatok ezekből a forrásokból származnak, mindegyiknek a kérése szerint feltüntetve.
+1096	Rendrakás
+1097	Keresd meg az egynél többször mentett recepteket (azonos webcím, vagy azonos név és hozzávalók), és egyesítsd mindegyiket a régebbi példánnyal. Semmi nem vész el: a hiányzó adatokat a másolatból pótoljuk, és előbb pillanatkép kerül a Verzióelőzményekbe.
+1098	Egyesítés…
+1099	Duplikátumok keresése és egyesítése
+1100	Öntesztek
+1101	A minden kiadás előtt futtatott ellenőrzések: időzítők, lépésenkénti mód, videolinkek, minden webhely importszabálya, a hozzávaló-beolvasó és az adatbiztonság. Mintarecepteket használnak, így a könyvtáradhoz nem nyúlnak.
+1102	{total} ellenőrzésből {bad} sikertelen
+1103	Mind a(z) {total} ellenőrzés sikeres
+1104	Fut…
+1105	Öntesztek futtatása
+1106	Önteszt eredményei
+1107	Sikeres
+1108	Sikertelen
+1109	{recipes} recept
+1110	, {favorites} kedvenc
+1111	a naplóval együtt
+1112	Visszaállás
+1113	Visszaállítás
+1114	a(z) {when} időpontú verzió
+1115	a(z) {when} időpontú mentés
+1116	Még nincs pillanatkép.
+1117	Még nem található biztonsági mentés.
+1118	Visszaállítod a könyvtárat?
+1119	Visszaállítod a könyvtárat?
+1120	Visszaállítandó: {label}. Mi jöjjön vissza?
+1121	Mit állítsunk vissza
+1122	Csak receptek és könyvtár
+1123	Receptek, fotók, étkezési terv, kamra és beállítások. Az ételnaplódat, az edzéseidet és a testadataidat {where} nem érinti.
+1124	Minden, az ételnaplót is beleértve
+1125	A naplódat, az edzéseidet, a testméreteidet és a profilodat is lecseréli a mentésben lévőkre. A jelenlegi naplód előbb mentésre kerül, így visszaválthatsz.
+1126	A jelenlegi könyvtárad előbb a Verzióelőzményekbe mentődik, így visszaválthatsz.
+1127	Lecseréled a könyvtáradat erre: {label}?
+1128	Ez a mentés még az ételnapló előtt készült, így a naplód változatlan marad.
+1129	Jelenlegi könyvtár megtartása
+1130	Minden visszaállítása
+1131	Receptek visszaállítása
+1132	Törlöd az összes egészségadatot?
+1133	Az ételnaplód, az edzéseid, a testméreteid és a profilod törlődik ebből a böngészőből, a pillanatképekkel együtt, és kikerül az ebben a böngészőben tárolt biztonsági mentésekből (a már letöltött fájlokat nem érinti).
+1134	Az ételnaplód, az edzéseid, a testméreteid és a profilod törlődik erről az eszközről, a pillanatképekkel együtt, és kikerül minden mentésből itt: {folder}.
+1135	Be vagy jelentkezve a szinkronizálásba, ezért a szinkronfiókodból és a többi eszközödről is törlődik a következő szinkronizáláskor.
+1136	Ezt nem lehet visszavonni. A receptek, fotók, Saját ételek és beállítások megmaradnak, a könyvtárban és a mentésekben.
+1137	Egészségadatok törlése
+1138	Törlöd a szinkronfiókodat?
+1139	Minden, amit a(z) {email} a szinkronszolgáltatásban tárol, törlődik, és minden eszköz kijelentkezik.
+1140	A receptek, fotók és a naplód minden eszközön megmaradnak. Az újbóli bejelentkezés új szinkronfiókot indít új helyreállítási kulccsal.
+1141	Fiók törlése
+1142	{name} áthelyezve a(z) {v}. helyre ({length} közül).
+1143	A Tiffin itt nyílik meg
+1144	Legyen kezdőoldal
+1145	Mozgatás fel
+1146	Mozgatás le
+1147	Sorrend visszaállítása
+1148	Új alkategória itt: {top}…
+1149	Új kategória…
+1150	Törlés…
+1151	Fő
+1152	{waiting} vár ellenőrzésre
+1153	További műveletek: {name}
+1154	Könyvtár
+1155	Rögzített
+1156	Új kategória
+1157	Kategória keresése
+1158	Rendezd a receptjeidet kategóriákba, például Vacsorák vagy Sütés.
+1159	Új kategória
+1160	Nincs olyan kategória, amelyben „{trim}” szerepel.
+1161	{name} alkategóriáinak elrejtése
+1162	{name} alkategóriáinak megjelenítése
+1163	Váltás {nextLook} módra
+1164	Kategória átnevezése
+1165	Új alkategória itt: {parent}
+1166	Torták
+1167	Desszertek
+1168	Kategória neve
+1169	Törlöd ezt: „{name}”?
+1170	Az {n} alkategóriája is törlődik.|Az {n} alkategóriája is törlődik.
+1171	A benne lévő {n} recept a könyvtáradban marad, csak ez a kategória nélkül.|A benne lévő {n} recept a könyvtáradban marad, csak ez a kategória nélkül.
+1172	Nincs benne recept.
+1173	Kategória törlése
+1174	{date}, {kcal}, {macros}, cél: {target}
+1175	Makrókból
+1176	Cél
+1177	Kalóriaoszlopok. A bal és jobb nyíl a rögzített napok között lép.
+1178	Cél: {target_text}
+1179	{n} csillag|{n} csillag
+1180	{rating} / 5 csillag
+1181	Javaslatok
+1182	Nem sikerült elérni a szinkronszolgáltatást. Ellenőrizd az internetkapcsolatot, és próbáld újra.
+1183	Célok mentve. Mától érvényesek.
+1184	Nem sikerült menteni a céljaidat: {reason}. Semmi nem változott, próbáld újra.
+1185	Nem sikerült frissíteni a célodat: {reason}. Semmi nem változott, próbáld újra.
+1186	Hétfő
+1187	Kedd
+1188	Szerda
+1189	Csütörtök
+1190	Péntek
+1191	Szombat
+1192	Vasárnap
+1193	Férfi
+1194	Nő
+1195	Fogyás
+1196	Tartás
+1197	Gyarapodás
+1198	Nem sikerült megnyitni a céljaidat: {loadError}. Nyomd meg az Újra gombot, vagy indítsd újra a Tiffint, ha ez ismétlődik.
+1199	Mesélj magadról a Tiffinnek, hogy kiszámolja a napi kalóriacélt. Töltsd ki lent a Rólad részt, vagy válaszd a Saját számot használok lehetőséget.
+1200	Rólad
+1201	Nem
+1202	Születési dátum
+1203	Magasság
+1204	Magasság centiméterben
+1205	cm
+1206	Magasság, láb
+1207	láb
+1208	Magasság, hüvelyk
+1209	hüv
+1210	Magasság egysége
+1211	láb/hüv
+1212	Mai testsúlymérésként mentve. A célod a trendsúlyodat követi, ha már elég mérés van.
+1213	Aktivitási szint
+1214	Ez egy átlagos napod edzés nélkül. Az edzéseket a Naplóban rögzítsd; ezek hozzáadódnak.
+1215	Cél
+1216	Heti ütem
+1217	Egyéni
+1218	Egyéni heti ütem
+1219	Ütem egysége
+1220	Célsúly (nem kötelező)
+1221	Célsúly egysége
+1222	A Test lapon látható előrejelzéshez. Hagyd üresen, ha nincs.
+1223	Kalóriacél
+1224	Kalóriacél
+1225	Saját számot használok
+1226	Számított
+1227	Saját napi kalóriaszámod
+1228	kcal naponta
+1229	tájékoztatásul
+1230	{original} értéket kértél. A Tiffin ezt használja: {adjusted}.
+1231	Töltsd ki a Rólad részt a célod megtekintéséhez.
+1232	Edzés visszaadása
+1233	Az edzés kalóriái becslések, és gyakran magasak. Csökkentsd ezt, ha hajlamos vagy visszaenni őket.
+1234	Korábbi célok
+1235	Makrók
+1236	Heti beosztás
+1237	Készíts sablont azokra a napokra, amelyekhez más cél kell, például edző- és pihenőnapokra, majd válassz egyet a hét minden napjára. A sablon kalóriát ad hozzá az alapcélhoz, vagy von le belőle.
+1238	{name} szerkesztése
+1239	Még nincs heti beosztás.
+1240	Új sablon
+1241	Sablon erre: {day}
+1242	Alapértelmezett terv
+1243	Nem mentett módosításaid vannak.
+1244	Célok mentése
+1245	Sablon szerkesztése
+1246	Kalória az alapcélhoz képest
+1247	Sablon törlése
+1248	Sablon mentése
+1249	Törlöd ezt: {was}?
+1250	Az ezt használó napok visszaállnak az alapértelmezett tervre. A korábbi napok megtartják.
+1251	Sablon megtartása
+1252	Kész ({n}) · Tiffin
+1253	Kész · {label} · Tiffin
+1254	Kész · Tiffin
+1255	{left} · Tiffin
+1256	Időzítők
+1257	{label} időzítő bezárása
+1258	{label} időzítő szüneteltetése
+1259	{label} időzítő folytatása
+1260	{label} időzítő eltávolítása
+1261	A Tiffin {version} készen áll.
+1262	A Tiffin {version} újdonságai
+1263	Ehhez a verzióhoz nem tettek közzé kiadási megjegyzéseket.
+1264	még nyitva van egy szerkesztés, ezért semmi nem változott
+1265	a böngészőt nem sikerült megnyitni, ezért nyisd meg magad: github.com/iamaharsh/Tiffin/releases/latest
+1266	Reggeli
+1267	Ebéd
+1268	Vacsora
+1269	Nasi
+1270	Zöldség és gyümölcs
+1271	Hús
+1272	Tenger gyümölcsei
+1273	Tejtermékek
+1274	Kenyér és gabona
+1275	Pékáru
+1276	Sütési alapanyagok
+1277	Fűszerek és ízesítők
+1278	Olajok és öntetek
+1279	Szószok és mártások
+1280	Konzervek és befőttek
+1281	Tészta, rizs és hüvelyesek
+1282	Fagyasztott ételek
+1283	Italok
+1284	Sör, bor és szeszes italok
+1285	Delikát
+1286	Nemzetközi konyha
+1287	Ház és kert
+1288	kcal óránként
+1289	Az oldal nagyobb 10 MB-nál, ezért nem importáltuk.
+1290	A kép nagyobb 15 MB-nál, ezért nem töltöttük le.
+1291	Ez a vonalkód nincs benne az Open Food Factsben. Próbálkozz a címke fotójával.
+1292	A webhely túl sokáig nem válaszolt, ezért a Tiffin leállt.
+1293	Nem sikerült elérni a Tiffin segédszerverét.
+1294	Az online receptimporthoz Tiffin segédszerver kell. Illeszd be inkább a recept szövegét.
+1295	Nem sikerült beolvasni: {url}: {msg}
+1296	Nem sikerült elérni az Open Food Factset: HTTP {status}
+1297	Nem sikerült elérni az Open Food Factset: túl nagy a válasz.
+1298	Nem sikerült elérni az Open Food Factset: időtúllépés.
+1299	Nem sikerült elérni az Open Food Factset.
+1300	Termékoldal beolvasásához Tiffin segédszerver kell. Próbálkozz a vonalkód számával, vagy írd be a címkén lévő számokat.
+1301	A webes Tiffinnek cross-origin izolációra (COOP/COEP) van szüksége, hogy a böngészőtárhely atomikusan menthessen.
+1302	A böngésző tárolási folyamata váratlanul leállt.
+1303	2 hét
+1304	1 hó
+1305	3 hó
+1306	6 hó
+1307	1 év
+1308	Babatermékek
+1309	Egészség és szépség
+1310	Állattartás
+1311	Tisztítószerek
+1312	Túllépés
+1313	Többnyire ülés
+1314	A nap nagy részében íróasztalnál, tanulással vagy otthon
+1315	Könnyű mozgás
+1316	A nap egy részében talpon
+1317	Talpon
+1318	A nap nagy részében talpon
+1319	Fizikai munka
+1320	A nap nagy részében nehéz fizikai munka
+1321	Kiegyensúlyozott
+1322	Magas fehérje
+1323	Alacsony szénhidrát
+1324	Keto
+1325	Nettó szénhidrát
+1326	Nincs megadva
+1327	Nyugalmi energia
+1328	Rögzített edzés
+1329	Átlagosan egy nap
+1330	Testzsír
+1331	Derék
+1332	Csípő
+1333	Mellkas
+1334	Nyak
+1335	Karok
+1336	Combok

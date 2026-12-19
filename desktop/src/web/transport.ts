@@ -4,6 +4,7 @@
 // (including rejecting invoke promises with plain string messages, matching Tauri's Result<T, String>).
 
 import { DATA_BYTES } from './opfs-protocol';
+import { tx } from '../lib/i18n.svelte';
 import { fetchPhotoBytes, importUrlWeb, labelLookupWeb, offSearchWeb } from './network';
 import { initPwa, subscribeInstall, triggerInstall, type InstallOutcome } from './pwa';
 
@@ -108,7 +109,7 @@ function boot(): Promise<Session> {
   if (bootPromise) return bootPromise;
   const p = (async (): Promise<Session> => {
     if (!crossOriginIsolated || typeof SharedArrayBuffer === 'undefined') {
-      throw 'Tiffin on the web needs cross-origin isolation (COOP/COEP) so browser storage saves atomically.';
+      throw tx('Tiffin on the web needs cross-origin isolation (COOP/COEP) so browser storage saves atomically.');
     }
     // Ask the browser to keep OPFS data across storage pressure; non-blocking if denied or unsupported.
     navigator.storage?.persist?.()
@@ -165,7 +166,7 @@ function boot(): Promise<Session> {
         wasm.postMessage({ type: 'init', wasmUrl: wasmUrl(), ctrl, data, port: channel.port2 }, [channel.port2]);
       });
 
-      if (session.dead) throw 'The browser storage worker stopped unexpectedly.';
+      if (session.dead) throw tx('The browser storage worker stopped unexpectedly.');
 
       wasm.onmessage = (e) => {
         if (session.dead) return;

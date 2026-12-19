@@ -1,0 +1,402 @@
+[
+  {
+    "code": "en",
+    "name": "English",
+    "plurals": [
+      "one",
+      "other"
+    ],
+    "fmt": "en"
+  },
+  {
+    "code": "es",
+    "name": "Español",
+    "plurals": [
+      "one",
+      "other"
+    ],
+    "fmt": "es"
+  },
+  {
+    "code": "fr",
+    "name": "Français",
+    "plurals": [
+      "one",
+      "other"
+    ],
+    "fmt": "fr"
+  },
+  {
+    "code": "zh",
+    "name": "中文（简体）",
+    "plurals": [
+      "other"
+    ],
+    "fmt": "zh-CN"
+  },
+  {
+    "code": "hi-Latn",
+    "name": "Hindi (Roman)",
+    "latin": true,
+    "plurals": [
+      "one",
+      "other"
+    ],
+    "fmt": "en-IN"
+  },
+  {
+    "code": "pt",
+    "name": "Português (Brasil)",
+    "plurals": [
+      "one",
+      "other"
+    ],
+    "fmt": "pt-BR"
+  },
+  {
+    "code": "bn-Latn",
+    "name": "Bengali (Roman)",
+    "latin": true,
+    "plurals": [
+      "one",
+      "other"
+    ],
+    "fmt": "en-IN"
+  },
+  {
+    "code": "pa-Latn",
+    "name": "Punjabi (Roman)",
+    "latin": true,
+    "plurals": [
+      "one",
+      "other"
+    ],
+    "fmt": "en-IN"
+  },
+  {
+    "code": "ru",
+    "name": "Русский",
+    "plurals": [
+      "one",
+      "few",
+      "many",
+      "other"
+    ],
+    "fmt": "ru"
+  },
+  {
+    "code": "ja",
+    "name": "日本語",
+    "plurals": [
+      "other"
+    ],
+    "fmt": "ja"
+  },
+  {
+    "code": "tr",
+    "name": "Türkçe",
+    "plurals": [
+      "one",
+      "other"
+    ],
+    "fmt": "tr"
+  },
+  {
+    "code": "vi",
+    "name": "Tiếng Việt",
+    "plurals": [
+      "other"
+    ],
+    "fmt": "vi"
+  },
+  {
+    "code": "ar",
+    "name": "العربية",
+    "rtl": true,
+    "plurals": [
+      "zero",
+      "one",
+      "two",
+      "few",
+      "many",
+      "other"
+    ],
+    "fmt": "ar"
+  },
+  {
+    "code": "mr",
+    "name": "मराठी",
+    "plurals": [
+      "one",
+      "other"
+    ],
+    "fmt": "mr"
+  },
+  {
+    "code": "te",
+    "name": "తెలుగు",
+    "plurals": [
+      "one",
+      "other"
+    ],
+    "fmt": "te"
+  },
+  {
+    "code": "ko",
+    "name": "한국어",
+    "plurals": [
+      "other"
+    ],
+    "fmt": "ko"
+  },
+  {
+    "code": "ta",
+    "name": "தமிழ்",
+    "plurals": [
+      "one",
+      "other"
+    ],
+    "fmt": "ta"
+  },
+  {
+    "code": "ur",
+    "name": "اردو",
+    "rtl": true,
+    "plurals": [
+      "one",
+      "other"
+    ],
+    "fmt": "ur"
+  },
+  {
+    "code": "id",
+    "name": "Bahasa Indonesia",
+    "plurals": [
+      "other"
+    ],
+    "fmt": "id"
+  },
+  {
+    "code": "de",
+    "name": "Deutsch",
+    "plurals": [
+      "one",
+      "other"
+    ],
+    "fmt": "de"
+  },
+  {
+    "code": "fa",
+    "name": "فارسی",
+    "rtl": true,
+    "plurals": [
+      "one",
+      "other"
+    ],
+    "fmt": "fa"
+  },
+  {
+    "code": "gu",
+    "name": "ગુજરાતી",
+    "plurals": [
+      "one",
+      "other"
+    ],
+    "fmt": "gu"
+  },
+  {
+    "code": "it",
+    "name": "Italiano",
+    "plurals": [
+      "one",
+      "other"
+    ],
+    "fmt": "it"
+  },
+  {
+    "code": "nl",
+    "name": "Nederlands",
+    "plurals": [
+      "one",
+      "other"
+    ],
+    "fmt": "nl"
+  },
+  {
+    "code": "pl",
+    "name": "Polski",
+    "plurals": [
+      "one",
+      "few",
+      "many",
+      "other"
+    ],
+    "fmt": "pl"
+  },
+  {
+    "code": "cs",
+    "name": "Čeština",
+    "plurals": [
+      "one",
+      "few",
+      "many",
+      "other"
+    ],
+    "fmt": "cs"
+  },
+  {
+    "code": "uk",
+    "name": "Українська",
+    "plurals": [
+      "one",
+      "few",
+      "many",
+      "other"
+    ],
+    "fmt": "uk"
+  },
+  {
+    "code": "sv",
+    "name": "Svenska",
+    "plurals": [
+      "one",
+      "other"
+    ],
+    "fmt": "sv"
+  },
+  {
+    "code": "ro",
+    "name": "Română",
+    "plurals": [
+      "one",
+      "few",
+      "other"
+    ],
+    "fmt": "ro"
+  },
+  {
+    "code": "el",
+    "name": "Ελληνικά",
+    "plurals": [
+      "one",
+      "other"
+    ],
+    "fmt": "el"
+  },
+  {
+    "code": "zh-Hant",
+    "name": "中文（繁體）",
+    "plurals": [
+      "other"
+    ],
+    "fmt": "zh-TW"
+  },
+  {
+    "code": "th",
+    "name": "ไทย",
+    "plurals": [
+      "other"
+    ],
+    "fmt": "th"
+  },
+  {
+    "code": "he",
+    "name": "עברית",
+    "plurals": [
+      "one",
+      "two",
+      "other"
+    ],
+    "fmt": "he",
+    "rtl": true
+  },
+  {
+    "code": "kn",
+    "name": "ಕನ್ನಡ",
+    "plurals": [
+      "one",
+      "other"
+    ],
+    "fmt": "kn"
+  },
+  {
+    "code": "ml",
+    "name": "മലയാളം",
+    "plurals": [
+      "one",
+      "other"
+    ],
+    "fmt": "ml"
+  },
+  {
+    "code": "ms",
+    "name": "Bahasa Melayu",
+    "plurals": [
+      "other"
+    ],
+    "fmt": "ms"
+  },
+  {
+    "code": "fil",
+    "name": "Filipino",
+    "plurals": [
+      "one",
+      "other"
+    ],
+    "fmt": "fil"
+  },
+  {
+    "code": "hu",
+    "name": "Magyar",
+    "plurals": [
+      "one",
+      "other"
+    ],
+    "fmt": "hu"
+  },
+  {
+    "code": "fi",
+    "name": "Suomi",
+    "plurals": [
+      "one",
+      "other"
+    ],
+    "fmt": "fi"
+  },
+  {
+    "code": "da",
+    "name": "Dansk",
+    "plurals": [
+      "one",
+      "other"
+    ],
+    "fmt": "da"
+  },
+  {
+    "code": "nb",
+    "name": "Norsk bokmål",
+    "plurals": [
+      "one",
+      "other"
+    ],
+    "fmt": "nb"
+  },
+  {
+    "code": "bg",
+    "name": "Български",
+    "plurals": [
+      "one",
+      "other"
+    ],
+    "fmt": "bg"
+  },
+  {
+    "code": "ca",
+    "name": "Català",
+    "plurals": [
+      "one",
+      "other"
+    ],
+    "fmt": "ca"
+  }
+]

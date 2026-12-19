@@ -1,5 +1,5 @@
 <script lang="ts" module>
-  export type MenuItem = { label: string; icon?: string; run: () => void; danger?: boolean; disabled?: boolean } | 'sep';
+  export type MenuItem = { label: string; icon?: string; run: () => void; danger?: boolean; disabled?: boolean; checked?: boolean } | 'sep'; // checked given: one of a set of choices
 
   /** Where a right-click's menu opens, and the browser's own menu kept away. The keyboard's menu key reports 0,0: then
    *  the menu opens under the element. Nested targets only get the innermost menu. Null on selected text inside the
@@ -34,7 +34,7 @@
     // keep it inside the window
     const r = el.getBoundingClientRect();
     pos = { left: Math.min(x, innerWidth - r.width - 8), top: y + r.height > innerHeight - 8 ? Math.max(8, y - r.height) : y };
-    buttons()[0]?.focus();
+    (el.querySelector<HTMLButtonElement>('[aria-checked="true"]') ?? buttons()[0])?.focus();
     return () => opener?.focus();
   });
 
@@ -62,8 +62,8 @@
     {#if it === 'sep'}
       <hr />
     {:else}
-      <button role="menuitem" class:danger={it.danger} disabled={it.disabled} onclick={() => pick(it)}>
-        <span class="ic">{#if it.icon}<Icon name={it.icon} size={15} />{/if}</span>{it.label}
+      <button role={it.checked === undefined ? 'menuitem' : 'menuitemradio'} aria-checked={it.checked} class:danger={it.danger} disabled={it.disabled} onclick={() => pick(it)}>
+        <span class="ic">{#if it.checked}<Icon name="check" size={15} />{:else if it.icon}<Icon name={it.icon} size={15} />{/if}</span>{it.label}
       </button>
     {/if}
   {/each}
@@ -90,10 +90,10 @@
     gap: 8px;
     width: 100%;
     min-height: 28px;
-    padding: 0 10px 0 6px;
+    padding-block: 0 0; padding-inline: 6px 10px;
     border-radius: 6px;
     font-size: 0.84375rem;
-    text-align: left;
+    text-align: start;
     outline: none;
   }
   button:hover:not(:disabled), button:focus-visible { background: var(--accent); color: #fff; }

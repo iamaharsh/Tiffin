@@ -1,6 +1,7 @@
 <script lang="ts">
   // Drawn line icons on a 20px grid; colour comes from the text colour.
-  let { name, size = 20 }: { name: string; size?: number } = $props();
+  // `mirror`: the arrow points along the reading direction, so a right-to-left language flips it (back always does)
+  let { name, size = 20, mirror = name === 'back' }: { name: string; size?: number; mirror?: boolean } = $props();
 
   const paths: Record<string, string> = {
     moon: 'M16.5 12.5A7 7 0 0 1 7.5 3.5a7 7 0 1 0 9 9z',
@@ -53,5 +54,5 @@
 </script>
 
 <svg width={size} height={size} viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-  <path d={paths[name] ?? ''} />
+  <path d={paths[name] ?? ''} class:mirror />
 </svg>

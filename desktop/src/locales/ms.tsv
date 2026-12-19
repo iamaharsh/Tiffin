@@ -1,0 +1,1336 @@
+1	Semua Resipi
+2	Terbaharu
+3	Rating Tertinggi
+4	Kegemaran
+5	Tanpa Kategori
+6	Tong Sampah
+7	Nama
+8	Rating
+9	Baharu
+10	Lama
+11	“{name}” dialihkan ke Tong Sampah
+12	Buat asal
+13	Letak semula
+14	{n} resipi dipadam selamanya
+15	Resipi disalin
+16	Tidak dapat menyalin resipi: {String}
+17	Letak Semula
+18	“{name}” diletakkan semula
+19	Padam Selamanya…
+20	Buka
+21	Edit
+22	Salin Resipi
+23	Pendua
+24	Salinan “{name}” dibuat
+25	Tambah ke Senarai Beli-belah…
+26	Tambah ke Pelan Makan…
+27	Buang daripada Kegemaran
+28	Tambah ke Kegemaran
+29	Nyahsemat
+30	Semat ke Bar Sisi
+31	Alih ke Tong Sampah
+32	{msg}. {v} lagi untuk disemak.
+33	“{name}” tiba di peti masuk
+34	Satu resipi
+35	Semak
+36	Penyegerakan gagal: {e}
+37	Simpan atau batalkan resipi yang sedang anda edit dahulu.
+38	Resipi ditambah
+39	Perubahan disimpan
+40	Tekan balik sekali lagi untuk keluar dari Tiffin
+41	Tiffin akan dibuka pada {v}.
+42	Kategori dipadam. Resipinya masih ada dalam pustaka anda.
+43	Dibuang
+44	{n} resipi
+45	Susun atur
+46	Grid
+47	Senarai
+48	Isih ikut
+49	Diisih ikut {name}
+50	semua {length} resipi dalam Tong Sampah
+51	Kosongkan Tong Sampah
+52	Resipi baharu (Ctrl+N)
+53	Resipi baharu
+54	Cari
+55	Cari resipi
+56	Kosongkan carian
+57	Tiada yang sepadan dengan “{search}”
+58	Tong Sampah kosong
+59	Belum ada resipi di sini
+60	Carian melihat nama, bahan, cara memasak, nota dan sumber.
+61	Resipi yang anda letak di rak ini muncul di sini.
+62	Tutup menu
+63	Padam Selamanya?
+64	Padam {what} selamanya?
+65	Jika anda berubah fikiran, Sejarah Versi dalam Tetapan masih boleh memulihkannya.
+66	Ia akan dibuang daripada setiap peranti yang disegerakkan. Jika anda berubah fikiran, Sejarah Versi dalam Tetapan masih boleh memulihkannya.
+67	Batal
+68	Padam Selamanya
+69	Fail pustaka anda diubah di luar Tiffin
+70	Program lain mengubah atau merosakkan fail pustaka, jadi ia tidak dapat dibaca. Ia disimpan sebagai {nameOf} dalam {folderOf}, dan pustaka yang anda buka disimpan menggantikannya. Tiada apa-apa di sini yang hilang.
+71	OK
+72	Dipulihkan daripada salinan sandaran
+73	Fail pustaka utama rosak. Ia disimpan sebagai {nameOf} dalam {folderOf}, dan pustaka anda dibuka daripada salinan sandarannya. Perubahan terkini mungkin tiada.
+74	Fail pustaka hilang, jadi Tiffin memulihkan salinan sandarannya. Perubahan terkini mungkin tiada.
+75	Fail pustaka anda tidak dapat dibaca
+76	Fail pustaka anda yang rosak disimpan sebagai {nameOf} dalam {folderOf}. Tiada apa-apa disimpan sehingga anda memilih cara untuk meneruskan.
+77	Tiffin belum dapat membuat salinan keselamatan {file}, jadi fail itu dibiarkan sebagaimana adanya. Setiap pilihan di bawah mencuba salinan itu semula dahulu. Tiada apa-apa disimpan sehingga anda memilih cara untuk meneruskan.
+78	Pulihkan Versi Tersimpan Terbaharu ({when})
+79	Pulihkan Sandaran Terbaharu ({when})
+80	Pilih Fail Sandaran…
+81	Mulakan Pustaka Kosong
+82	Memulihkan pustaka anda…
+83	Tutup
+84	Kalori ialah nilai bersih: apa yang dibakar aktiviti melebihi keadaan rehat, supaya pembakaran harian tidak dikira dua kali.
+85	{name} ditambah
+86	Tidak dapat menyimpan perubahan itu: {reason}. Diari anda tidak berubah, jadi cuba lagi.
+87	Edit {text}
+88	Tidak dapat mencari senarai aktiviti: {searchFailure}. Tekan Cari Semula, atau mulakan semula Tiffin jika ini terus berlaku.
+89	Cari Semula
+90	Tiada aktiviti sepadan. Cuba perkataan lebih pendek, atau tambah sendiri dengan Aktiviti Baharu…
+91	Terkini
+92	Aktiviti Saya
+93	Aktiviti Biasa
+94	Belum ada aktiviti disenaraikan. Taip untuk mencari, atau tambah sendiri dengan Aktiviti Baharu…
+95	Tambah Senaman
+96	Cari aktiviti
+97	Butiran aktiviti
+98	Kembali ke Hasil
+99	Aktiviti anda sendiri
+100	Daripada Adult Compendium 2024
+101	Tempoh
+102	minit
+103	kcal
+104	Kalori dibakar (pilihan)
+105	Biarkan kosong untuk guna anggaran.
+106	Pilih aktiviti untuk melihat kalori.
+107	Aktiviti Baharu…
+108	{name} ditambah ke {label}
+109	Tambah Makanan ke {label}
+110	Tambah Pantas…
+111	Tambah ke {label}
+112	{name} disimpan. Pilih di bawah untuk menambahnya ke {label}.
+113	Utama
+114	Laporan
+115	Diari
+116	Sasaran
+117	Badan
+118	Resipi
+119	Beli-belah
+120	Pantri
+121	Makanan
+122	Pelan Makan
+123	Pelayar
+124	Hari ini
+125	Esok
+126	Ahad depan
+127	Isnin depan
+128	{n} hidangan ditambah daripada “{menu}”, bermula {day}
+129	Tambah Menu ke Pelan Makan
+130	Menu
+131	Hari 1 ialah
+132	Mula
+133	{meals} sepanjang {days}:
+134	{n} hidangan
+135	{n} hari
+136	Tambah ke Pelan Makan
+137	Storan pelayar tidak kekal: muat turun sandaran untuk menyimpan salinan selamat.
+138	Data anda hanya ada dalam pelayar ini: muat turun sandaran untuk simpanan.
+139	Lebih dua minggu sejak sandaran terakhir: muat turun salinan baharu.
+140	Menyandarkan…
+141	Sandarkan Sekarang
+142	Tetapan Sandaran
+143	Kemudian
+144	Memulakan kamera…
+145	Akses kamera ditolak. Benarkan kamera dalam pelayar anda, atau guna Foto untuk memilih gambar.
+146	Tiada kamera ditemui pada peranti ini. Guna Foto untuk memilih gambar.
+147	Kamera anda sedang digunakan aplikasi lain. Tutupnya atau guna Foto untuk memilih gambar.
+148	Tidak dapat membuka kamera. Guna Foto untuk memilih gambar.
+149	Kamera terputus sambungan. Guna Foto untuk memilih gambar.
+150	Pelayar ini tidak menyokong imbasan kamera secara langsung. Guna Foto untuk memilih gambar.
+151	Pegang kod bar barang dengan stabil dalam bingkai…
+152	Imbas Kod Bar
+153	Imej kamera kekal pada peranti ini dan dibaca secara setempat: tiada apa-apa dihantar ke mana-mana.
+154	Semua
+155	2 minggu
+156	1 bulan
+157	3 bulan
+158	6 bulan
+159	1 tahun
+160	Sepanjang masa
+161	Tidak dapat membuat asal: {reason}. Perubahan anda kekal.
+162	{toLowerCase} {text} direkodkan untuk {dateOf}
+163	Ukuran untuk {dateOf} dikemas kini
+164	Urus Ukuran…
+165	Rekod Ukuran…
+166	Tunjuk Carta
+167	Tunjuk sebagai Jadual
+168	Edit Hari Ini…
+169	{name} diarkibkan
+170	Rekod Ukuran
+171	Lagi tindakan badan
+172	Tidak dapat membuka log badan anda: {loadError}. Tekan Cuba Lagi, atau mulakan semula Tiffin jika ini terus berlaku.
+173	Cuba Lagi
+174	Belum ada apa-apa direkodkan.
+175	Rekodkan berat anda untuk melihat trend, atau tambah ukuran pinggang atau lemak badan.
+176	Trend berat
+177	Trend
+178	Carta berat
+179	Julat carta
+180	Ukuran
+181	Tarikh
+182	Edit ukuran untuk {date_text}
+183	tidak direkodkan
+184	Tab utama
+185	Lagi
+186	Pilih tarikh
+187	Bulan sebelumnya
+188	Bulan
+189	Tahun
+190	Bulan berikutnya
+191	Kosongkan
+192	Buang {shown}
+193	Cari kategori
+194	Sembunyikan senarai kategori
+195	Tunjuk semua kategori
+196	Kategori
+197	Tiada yang bernama “{trim}”.
+198	{text} · langkah {v}
+199	Sedang memasak {name}
+200	Selesai
+201	Video
+202	Bahan (I)
+203	Bahan
+204	Resipi ini belum ada langkah. Tambah cara memasak pada halaman editnya.
+205	Langkah
+206	Langkah {v}
+207	daripada {n}
+208	Pemasa dimulakan
+209	Mulakan pemasa {text}
+210	Sebelumnya
+211	← → untuk bergerak · I untuk bahan · Esc untuk tamat
+212	Tamat
+213	Seterusnya
+214	Untuk {servings} orang
+215	Sedia {time}
+216	Masak {time}
+217	Cara Memasak
+218	Nota
+219	Sumber:
+220	Semua sudah dibeli.
+221	Senaman
+222	Tiada rekod.
+223	Jumlah: {calories} · Protein {protein} · Karbo {carbs} · Lemak {fat}
+224	Belum ada apa-apa di sini.
+225	Hari {n}
+226	Belum ada resipi dalam menu ini.
+227	Tiada yang dirancang.
+228	Taip tarikh seperti {example} ({pattern}).
+229	Pilih tarikh dari {showDate} hingga {showDate2}.
+230	Pilih pada kalendar
+231	Tutup
+232	Letak semula pada {dateOf}
+233	Tidak dapat membuat asal: {reason}. Diari anda tidak berubah.
+234	{name} dipadam
+235	{n} entri
+236	{entries} disalin daripada semalam
+237	{entries} disalin daripada hari sebelumnya
+238	{entries} disalin daripada {label} ke hari ini
+239	{dateText} disalin
+240	Tidak dapat menyalin hari: {String}
+241	Salin Semalam
+242	Salin Hari Sebelumnya
+243	Rekod Hidangan Dirancang Hari Ini…
+244	Salin Hari Ini
+245	Hari Sebelumnya
+246	Hari Berikutnya
+247	Tunjuk Hari Ini
+248	Rekod Berat…
+249	Tambah Makanan ke {label}…
+250	Salin {label} ke Hari Ini
+251	Edit…
+252	Padam
+253	Karbohidrat tolak serat. Makanan yang tidak melaporkan serat dikira 0 serat di sini.
+254	Kalori
+255	Protein
+256	Karbo
+257	Lemak
+258	Serat
+259	Karbo Bersih
+260	Tetapkan sasaran kalori harian untuk melihat baki setiap hari.
+261	Sasaran anda tidak dapat dibaca sekarang, jadi bajet harian tidak ditunjukkan.
+262	Hari
+263	Hari sebelumnya
+264	Hari sebelumnya (Alt+Kiri)
+265	Hari berikutnya
+266	Hari berikutnya (Alt+Kanan)
+267	. Pilih tarikh
+268	Rekod Berat
+269	Lagi tindakan diari
+270	Jumlah hari
+271	Sekurang-kurangnya satu makanan di sini tidak melaporkan {nutrient}.
+272	tidak dilaporkan bagi sesetengah makanan
+273	Tetapkan Sasaran Anda
+274	Tiada sasaran ditetapkan untuk hari ini.
+275	Tidak dapat membuka hari ini: {loadError}. Tekan Cuba Lagi, atau mulakan semula Tiffin jika ini terus berlaku.
+276	Belum ada apa-apa direkodkan untuk hari ini.
+277	Rekod Hidangan Dirancang Hari Ini
+278	Tambah Makanan
+279	ke {label}
+280	tidak dilaporkan
+281	Belum ada apa-apa dalam {label}.
+282	tiada rekod berat
+283	bersih
+284	Belum ada senaman direkodkan.
+285	Daripada telefon anda:
+286	tiada langkah atau aktiviti direkodkan untuk hari ini.
+287	{steps} · {kcal}. Ditunjukkan sebagai maklumat; tidak ditambah ke bajet anda.
+288	langkah tidak diketahui
+289	{n} langkah
+290	kalori aktif tidak diketahui
+291	{n} kcal aktif
+292	Tunjuk langkah dan kalori aktif daripada Health Connect
+293	{n} hidangan dirancang direkodkan
+294	{text} direkodkan untuk hari ini
+295	{text} direkodkan untuk {date}
+296	Snek
+297	{name} dialihkan ke {word}
+298	{name} dikemas kini
+299	Nilai disimpan seperti semasa anda merekodkannya, walaupun makanan itu telah berubah sejak itu.
+300	Hidangan
+301	Padam Entri
+302	Buang Suntingan
+303	Simpan Perubahan
+304	Kalori dibakar
+305	Dianggarkan apabila disimpan
+306	Guna anggaran
+307	Menukar tempoh mengubah anggaran. Nombor anda sendiri kekal sehingga anda menekan Guna anggaran.
+308	Tidak dapat menyimpan perubahan itu: {why}. Log badan anda tidak berubah, jadi cuba lagi.
+309	Ukuran untuk {dateText}
+310	Kosongkan kotak dan simpan untuk membuang nilai itu.
+311	Simpan Juga
+312	Gula
+313	Natrium
+314	Data dalam talian yang dimasukkan penyumbang. Semak dengan bungkusan.
+315	Amaun
+316	Unit
+317	Guna gram
+318	Pemakanan
+319	Memuatkan amaun…
+320	Protein (g)
+321	Karbo (g)
+322	Lemak (g)
+323	Serat (g)
+324	Gula (g)
+325	Natrium (mg)
+326	Sedang mencari…
+327	Diisi daripada {source}. Semak nombor dengan label, kemudian Simpan Makanan.
+328	Tidak ditemui: {names} (dibiarkan kosong).
+329	Taip berat hidangan dalam gram.
+330	Membaca dengan lebih teliti…
+331	Edit Makanan
+332	Tambah Makanan
+333	Isi daripada pautan produk atau kod bar
+334	https://… atau 0123456789012
+335	Cari
+336	Baca Foto Label…
+337	Kod bar {barcode}. Setelah disimpan, mengimbasnya akan menemui makanan ini.
+338	Buang Kod Bar
+339	wajib
+340	Serbuk protein vanila
+341	Nama lain yang digunakan resipi (dipisahkan koma)
+342	serbuk protein, whey
+343	Nama hidangan
+344	1 sudu sukat
+345	Berat hidangan (g)
+346	Isi padu (ml)
+347	Nama kepingan
+348	keping
+349	Berat sekeping (g)
+350	Pilihan. Membolehkan anda menyukat makanan ini mengikut kepingan, contohnya 1 keping = 28 g.
+351	Setiap hidangan, seperti yang dicetak pada label. Biarkan kotak kosong jika label tidak menyenaraikannya; kosong bermaksud tidak diketahui, bukan sifar.
+352	Bersamaan {v} kcal setiap 100 g · P {v2} · K {v3} · L {v4}
+353	Masukkan berat hidangan untuk melihat nilai setiap 100 g.
+354	Protein, karbo dan lemak berjumlah lebih daripada berat hidangan. Semak nombor tersebut.
+355	Itu kalori yang banyak untuk satu hidangan. Semak label.
+356	Padam Makanan
+357	Buang Perubahan
+358	Simpan Makanan
+359	Buang perubahan?
+360	Apa yang anda taip untuk makanan ini belum disimpan.
+361	Teruskan Mengedit
+362	Padam “{name}”? Resipi yang menggunakannya akan dianggarkan semula daripada pangkalan data makanan. Tindakan ini tidak boleh dibuat asal.
+363	Kekalkan Makanan
+364	Kod bar {read} dibaca. Pilih di bawah untuk menambahnya.
+365	Kod bar {read} dibaca.
+366	Membaca kod bar…
+367	Tiada kod bar ditemui dalam foto itu. Taip nombor yang dicetak di bawah jalur, atau tambah makanan daripada foto labelnya.
+368	Tiada kod bar ditemui dalam foto itu. Taip nombor yang dicetak di bawah jalur, atau tambah makanan secara manual.
+369	Itu bukan gambar. Lepaskan foto kod bar (JPEG, PNG, WebP, GIF atau BMP).
+370	{n} hasil dalam talian daripada Open Food Facts ditambah.
+371	Open Food Facts tiada apa-apa untuk “{text}”. Hasil anda sendiri masih disenaraikan.
+372	Hasil dalam talian tidak tersedia: pelayar ini tidak dapat menghubungi Open Food Facts. Carian dalam pelayar ini masih berfungsi.
+373	Hasil dalam talian tidak tersedia: peranti ini tidak dapat menghubungi Open Food Facts. Carian pada peranti ini masih berfungsi.
+374	Open Food Facts tidak menjawab. Cuba lagi sebentar. Carian dalam pelayar ini masih berfungsi.
+375	Open Food Facts tidak menjawab. Cuba lagi sebentar. Carian pada peranti ini masih berfungsi.
+376	Open Food Facts meminta kami memperlahankan. Carian dalam talian akan tersedia dalam {retry_in} s.
+377	Kod bar {trim} tidak sah, jadi tiada apa dihantar. Semak digit pada bungkusan.
+378	Open Food Facts tidak menyenaraikan kod bar {trim}. Tambah makanan daripada foto labelnya.
+379	Open Food Facts tidak menyenaraikan kod bar {trim}. Tambah makanan secara manual.
+380	Tidak dapat mencari senarai makanan: {failure}. Tekan Cari Semula, atau mulakan semula Tiffin jika ini terus berlaku.
+381	Dirancang
+382	Kerap
+383	Makanan yang anda rekodkan muncul di sini, jadi yang seterusnya hanya satu klik sahaja.
+384	Makanan Saya
+385	Kod bar {trimmed} tidak sah
+386	Semak digit pada bungkusan, atau tambah makanan daripada foto labelnya.
+387	Semak digit pada bungkusan, atau tambah makanan secara manual.
+388	Tambah Makanan daripada Labelnya
+389	Tiada produk disimpan dengan kod bar {trimmed}
+390	Tekan Cari Dalam Talian untuk mencarinya di Open Food Facts, atau tambah makanan daripada foto labelnya.
+391	Tekan Cari Dalam Talian untuk mencarinya di Open Food Facts, atau tambah makanan secara manual.
+392	Tiada makanan sepadan dengan “{trimmed}”
+393	Semak ejaan, cuba perkataan lebih pendek, atau tekan Cari Dalam Talian untuk makanan berbungkus. Masih tiada? Imbas kod barnya, atau tambah sendiri daripada labelnya atau secara manual.
+394	Semak ejaan, cuba perkataan lebih pendek, atau tekan Cari Dalam Talian untuk makanan berbungkus. Masih tiada? Imbas kod barnya, atau tambah sendiri secara manual.
+395	Tambah “{trimmed}” sebagai Makanan
+396	Cari sebarang makanan
+397	Cari kira-kira 18,000 makanan yang disimpan {where}, atau tambah satu {how}. Tiada apa dihantar ke mana-mana sehingga anda menekan Cari Dalam Talian.
+398	dalam pelayar ini
+399	pada peranti ini
+400	daripada labelnya
+401	secara manual
+402	Menunjukkan 50 terbaik. Taip lagi untuk mengecilkan carian.
+403	Carian makanan
+404	Cari makanan dan resipi
+405	Cari makanan
+406	Imbas kod bar dengan kamera anda. Bingkai kekal pada peranti ini.
+407	Baca kod bar daripada foto bungkusan, {where}. Anda juga boleh melepaskan foto di sini.
+408	Membaca…
+409	Imbas Kod Bar…
+410	Baca kod bar daripada foto bungkusan dalam foto anda, pada peranti ini. Anda juga boleh melepaskan foto di sini.
+411	Foto
+412	Cari di Open Food Facts (Ctrl+Enter)
+413	Mencari…
+414	Carian dalam talian sedia dalam {cooldown} s
+415	Cari Dalam Talian
+416	Menyediakan senarai makanan…
+417	Cari Dalam Talian hanya menghantar perkataan yang anda taip, serta e-mel hubungan anda, kepada Open Food Facts.
+418	Amaun makanan
+419	Pilih makanan untuk melihat amaunnya.
+420	{name} disimpan. Resipi yang menggunakannya dianggarkan semula.
+421	{name} dibuang
+422	Makanan itu tiada lagi dalam Makanan Saya.
+423	“{name}” disimpan ke Makanan Saya.
+424	Simpan ke Makanan Saya
+425	Edit Makanan…
+426	Padam Makanan…
+427	Menyimpan…
+428	Unit
+429	US
+430	Metrik
+431	Lain-lain
+432	Pelbagai
+433	Tandakan Belum Dibeli
+434	Tandakan Sudah Dibeli
+435	Tambah Amaun Sebanyak 1
+436	Kurangkan Amaun Sebanyak 1
+437	Alih ke Bahagian…
+438	Buang
+439	{name} disalin
+440	Tidak dapat menyalin senarai: {String}
+441	Salin Senarai
+442	Nama Semula…
+443	Padam Senarai
+444	Tambah daripada Pelan Makan…
+445	Buang Barang yang Sudah Ada di Pantri
+446	Tiada apa dalam senarai ini ada di pantri
+447	Alih Barang Dibeli ke Pantri
+448	Tandakan barang yang anda beli dahulu
+449	Kosongkan Barang Dibeli…
+450	Kosongkan Semua Barang…
+451	Salin Senarai Ini
+452	Senarai Beli-belah
+453	Nama Semula Senarai Ini…
+454	Padam Senarai Ini
+455	Senarai beli-belah
+456	Senarai
+457	Senarai beli-belah baharu
+458	Senarai baharu
+459	{toBuy} untuk dibeli
+460	Tunjuk
+461	Untuk Dibeli
+462	Dibeli
+463	Kumpulkan ikut
+464	Ikut Resipi
+465	Ikut Bahagian
+466	Tunjuk barang satu resipi
+467	Resipi
+468	Semua resipi
+469	Baris padat
+470	Tunjuk butiran
+471	Lagi tindakan senarai
+472	Tambah barang, cth. “2 cawan susu”
+473	Tambah barang
+474	Tambah
+475	Tiada yang sepadan dengan penapis ini
+476	Senarai ini kosong
+477	Tukar Tunjuk atau penapis resipi di atas.
+478	Taip barang di atas, tambah bahan resipi daripada halamannya, atau guna ⋯ › Tambah daripada Pelan Makan.
+479	Kurangkan {name}
+480	Tambah {name}
+481	Buang {name}
+482	Nama Semula Senarai
+483	Senarai Beli-belah Baharu
+484	Belian hujung minggu
+485	Nama senarai
+486	Nama Semula
+487	Cipta
+488	Kosongkan Barang Dibeli?
+489	Kosongkan Barang?
+490	Senarai ini, “{name}” ({n} barang)
+491	Setiap senarai beli-belah
+492	Barang yang mana
+493	Semua barang
+494	Hanya yang dibeli
+495	Hanya yang belum dibeli
+496	Kosongkan juga pantri ({v} barang)
+497	Senarai itu sendiri kekal. Anda boleh membuat asal sejurus selepas itu.
+498	Tiada apa untuk dikosongkan
+499	Kosongkan Barang
+500	Minggu Ini
+501	7 Hari Akan Datang
+502	Minggu Depan
+503	Tambah daripada Pelan Makan
+504	Hari
+505	{n} resipi dirancang
+506	Tinggalkan yang sudah ada di pantri saya
+507	{n} barang akan ditambah ke “{list}”, digabungkan dan dikumpulkan ikut bahagian kedai.
+508	Dilangkau (ada di pantri): {join}
+509	Tambah ke Senarai
+510	Alih ke Bahagian
+511	Bahagian kedai
+512	Alih
+513	Tambah ke Senarai Beli-belah
+514	Berapa kali saya akan masak
+515	Kurang
+516	Tinggalkan yang sudah ada di pantri saya
+517	{n} barang akan ditambah, dikumpulkan ikut bahagian kedai{extra}.
+518	, setiap amaun × {times}
+519	Sudah ada di pantri anda: {join}
+520	Tambah Barang
+521	Rekod Makanan
+522	Rekod Senaman
+523	Tidak dapat membuka papan pemuka anda: {loadError}. Tekan Cuba Lagi, atau mulakan semula Tiffin jika ini terus berlaku.
+524	Bagaimana ia dikira
+525	Buka Diari
+526	Dirancang Hari Ini
+527	Tiada apa dirancang untuk hari ini.
+528	Buka Pelan Makan
+529	Tiada apa direkodkan dalam minggu lepas.
+530	Sasaran Makro Dicapai
+531	Cara ini dikira
+532	Hari apabila protein, karbo bersih dan lemak masing-masing dalam 20% daripada sasaran hari itu. Hari ini dikira setelah ia tamat.
+533	Rentetan
+534	Carta
+535	Tunjuk Carta
+536	Tunjuk sebagai Jadual
+537	Perubahan Berat
+538	Perubahan
+539	Tutup pilihan rekod
+540	Rekod sesuatu
+541	{n} peraturan gagal ujiannya
+542	Semua {length} peraturan lulus ujiannya
+543	Kembali ke peraturan terbina dalam
+544	Import Resipi
+545	Tampal alamat halaman resipi. Tiffin membaca data resipi terbina dalam halaman itu dahulu, kemudian peraturan teruji untuk tapak itu, kemudian susun atur resipi yang biasa. Apa-apa yang ia tidak pasti ditanda untuk anda semak sebelum disimpan.
+546	https://www.allrecipes.com/recipe/…
+547	Alamat web resipi
+548	Import
+549	Membaca
+550	Resipi tanpa tajuk
+551	Atau tampal resipi
+552	Tajuk pada baris pertama, kemudian Ingredients dan Directions (tajuk dalam bahasa Inggeris). HTML halaman web juga boleh.
+553	Baca Resipi Ditampal
+554	Peraturan tapak
+555	Menguji…
+556	Jalankan Ujian Peraturan
+557	Setiap peraturan diuji terhadap halaman contoh dalam susun atur tapak itu. Apabila tapak menukar susun aturnya, peraturannya ditanda di sini, dan fail kemas kini peraturan boleh menggantikannya (hanya peraturan yang lulus ujian diterima).
+558	Tapak
+559	Peraturan
+560	Disemak
+561	Import terakhir
+562	Ujian
+563	dikemas kini
+564	Perlu dikemas kini: susun atur berubah
+565	Belum digunakan
+566	Lulus
+567	Gagal: {v}
+568	Guna Peraturan Terbina Dalam
+569	Semak Folder Segerak
+570	Muat Kemas Kini Peraturan…
+571	Peti masuk resipi
+572	Ejen AI (Claude, ChatGPT, Gemini, Copilot…) atau aplikasi lain boleh menghantar resipi ke sini: letakkan pautan web, teks resipi atau JSON resipi ke dalam {folder}, atau jalankan {command}. Resipi baharu muncul di atas, sedia untuk disemak.
+573	Sediakan penghantaran daripada ejen AI…
+574	Berat
+575	Titik carta. Kekunci anak panah kiri dan kanan bergerak antara timbangan.
+576	Masukkan nombor untuk nilai.
+577	Ukuran
+578	Nilai{v}
+579	Unit {name}
+580	Sudah direkodkan untuk hari tersebut. Menyimpan akan mengubahnya.
+581	Tutup Tanpa Menyimpan
+582	Simpan Ukuran
+583	Tiffin
+584	Tidak dapat membaca log berat anda: {reason}.
+585	Masukkan nombor untuk berat.
+586	Sasaran dikemas kini kepada {kcal_text} kcal mulai hari ini.
+587	Tidak dapat menyimpan perubahan itu: {reason}. Sasaran anda tidak berubah, jadi cuba lagi.
+588	{text} disimpan untuk hari ini.
+589	{text} disimpan untuk {date}.
+590	Untuk hari ini
+591	Untuk {date}
+592	Unit berat
+593	Bukan Sekarang
+594	Kemas Kini Sasaran
+595	Simpan Berat
+596	Karbo (net)
+597	Gram setiap lb
+598	Gram setiap kg
+599	Gram
+600	Peratus kalori
+601	Isi bakinya
+602	Ketiga-tiga baris kini dalam gram.
+603	Dua baris kini dalam gram.
+604	Ketiga-tiga baris kini dalam peratus.
+605	Dua baris kini dalam peratus.
+606	Karbo dibandingkan dengan karbo bersih yang dimakan (karbo tolak serat).
+607	Mula daripada pratetap
+608	Pratetap mengisi kotak. Anda boleh mengubah mana-mana daripadanya.
+609	Mod {replace}
+610	Hanya satu daripada karbo dan lemak boleh mengisi bakinya.
+611	Amaun {replace}
+612	Guna
+613	Ubah satu makro dan yang anda belum tetapkan sendiri akan disesuaikan supaya berjumlah 100%.
+614	Panjang
+615	Peratus
+616	Nombor
+617	Tidak dapat menyimpan perubahan itu: {reason}. Ukuran anda tidak berubah, jadi cuba lagi.
+618	Urus Ukuran
+619	Terbina dalam
+620	Ukuran anda
+621	Arkibkan Ukuran {name}
+622	Arkibkan Ukuran
+623	Anda belum menambah sebarang ukuran sendiri.
+624	Tambah ukuran
+625	Jenis
+626	Tambah Ukuran
+627	Diarkibkan ({length})
+628	Pulihkan Ukuran {name}
+629	Pulihkan Ukuran
+630	Selesai Mengurus Ukuran
+631	Ditambah ke sarapan pada {day}
+632	Ditambah ke makan tengah hari pada {day}
+633	Ditambah ke makan malam pada {day}
+634	Ditambah ke snek pada {day}
+635	Lebih awal
+636	Tambah Hidangan
+637	{length} hidangan dikosongkan
+638	Tiada hidangan untuk dikosongkan di sini
+639	Buka Resipi
+640	Jadikan {kind}
+641	Alih Sehari Lebih Awal (Alt+←)
+642	Alih Sehari Lebih Lewat (Alt+→)
+643	Dialihkan ke {dayLabel}
+644	{what} disalin
+645	Tidak dapat menyalin: {String}
+646	Tambah Menu…
+647	Buat menu dahulu: ketik Menu di bahagian atas halaman ini
+648	Buat Senarai Beli-belah untuk Tempoh Ini…
+649	Salin Minggu Ini
+650	Salin Bulan Ini
+651	Pelan Makan: {day}
+652	Pelan Makan: {from} – {to}
+653	pelan makan
+654	Kosongkan Hari Tersebut
+655	Kosongkan Minggu Ini
+656	Kosongkan Bulan Ini
+657	{kind}: {name}{eaten} (Alt+kekunci anak panah mengalihkannya)
+658	dimakan (dalam diari)
+659	Dimakan, direkodkan dalam diari
+660	Paparan
+661	Minggu
+662	Lagi tindakan pelan makan
+663	Klik satu hari untuk menambah {name}
+664	Ahd
+665	Isn
+666	Sel
+667	Rab
+668	Kha
+669	Jum
+670	Sab
+671	+{v} lagi
+672	Tambah ke {day}
+673	Tambah {name}
+674	Pilih resipi, atau seret satu ke sini
+675	Resipi untuk dirancang
+676	Resipi daripada
+677	Cari resipi untuk dirancang
+678	Menu dipadam
+679	Salin Menu
+680	Padam Menu
+681	Menu
+682	Menu baharu
+683	Belum ada menu
+684	Menu ialah satu set hidangan untuk beberapa hari, seperti seminggu makan malam kegemaran, yang boleh anda letakkan pada pelan makan bila-bila masa.
+685	Menu Baharu
+686	Nama menu
+687	Kurangkan hari
+688	Tambah hari
+689	Lagi tindakan menu
+690	{hidden} resipi pada hari selepas Hari {days} disembunyikan dan tidak akan ditambah. Tambah hari untuk melihatnya.
+691	Hari {d}
+692	Buka {name}
+693	Buang {name} daripada Hari {d}
+694	Tambah Resipi
+695	Tambah ke Hari {day}
+696	Tiada resipi sepadan
+697	Edit Aktiviti
+698	Aktiviti Baharu
+699	Nilai aktiviti
+700	Nilai MET
+701	Kalori sejam
+702	MET ialah gandaan pembakaran anda semasa rehat. Kalori sejam dikira sebagai nilai bersih, melebihi keadaan rehat.
+703	Padam Aktiviti
+704	Kembali ke Carian
+705	Simpan Aktiviti
+706	Padam {name}?
+707	Senaman yang sudah anda rekodkan mengekalkan nilainya.
+708	Kekalkan Aktiviti
+709	Resipi Baharu
+710	Import daripada pautan web
+711	https://…
+712	Tapak resipi, blog makanan dan siaran Substack.
+713	Tampal resipi
+714	Tajuk pada baris pertama, kemudian Ingredients dan Directions (tajuk dalam bahasa Inggeris).
+715	Disalin daripada Instagram, TikTok, YouTube, mesej atau nota.
+716	Tampal resipi pula
+717	Tulis Sendiri
+718	Tambah e-mel untuk mencari dalam talian
+719	Open Food Facts meminta aplikasi menyertakan e-mel hubungan bersama carian. Tiffin menghantarnya hanya kepada Open Food Facts, dan hanya apabila anda mencari dalam talian. Anda boleh mengubah atau membuangnya dalam Tetapan.
+720	Alamat e-mel anda
+721	Simpan dan cari
+722	Bahagian
+723	Ditambah
+724	Tamat tempoh
+725	Ada Stok
+726	Isih ikut bahagian kedai
+727	Isih ikut tarikh ditambah
+728	Isih ikut tarikh luput
+729	Isih ikut stok yang ada
+730	Sudah luput
+731	Luput Hari Ini
+732	Luput Minggu Ini
+733	Luput Bulan Ini
+734	Luput Kemudian
+735	Tiada Tarikh Luput
+736	Sudah luput {when}
+737	Luput {when}
+738	Tandakan Kehabisan Stok
+739	Tandakan Ada Stok
+740	Pantri kosong.
+741	pantri
+742	Tambah Barang Kehabisan Stok ke Senarai Beli-belah…
+743	Buang Barang Kehabisan Stok
+744	Tiada apa ditanda kehabisan stok
+745	Buang Barang Luput
+746	Tiada apa yang luput
+747	Salin Senarai Pantri
+748	{v} barang
+749	· {outCount} habis
+750	Kehabisan Stok
+751	Lagi tindakan pantri
+752	Tambah, cth. “2 lbs tepung”
+753	Tambah barang pantri
+754	Guna segera
+755	Tiada apa untuk ditunjukkan
+756	Pantri anda kosong
+757	Tiada barang sepadan dengan pilihan Tunjuk di atas.
+758	Taip apa yang anda ada di atas, atau tandakan barang dalam senarai beli-belah dan guna ⋯ › Alih Barang Dibeli ke Pantri.
+759	{name} ada stok
+760	Ada stok: ketik apabila habis
+761	Kehabisan stok: ketik apabila sudah ada semula
+762	Ada
+763	Habis
+764	Dibeli {date}
+765	Tambah {name} ke senarai beli-belah
+766	Tambah ke senarai beli-belah
+767	Barang Pantri
+768	2 lbs
+769	Pintasan tarikh luput
+770	Luput dalam
+771	3 hari
+772	1 minggu
+773	Tiada tarikh
+774	Simpan
+775	Tambah ke Senarai Beli-belah
+776	Pilih barang kehabisan stok untuk dibeli
+777	Tiada
+778	Tambah {n} Barang
+779	Kosongkan Pantri?
+780	Buang semua {length} barang daripada pantri?
+781	Anda boleh membuat asal sejurus selepas itu.
+782	Kosongkan Pantri
+783	Health Connect memberi jawapan yang tidak dapat dibaca oleh aplikasi ini.
+784	Setiap hidangan masuk ke slot yang anda rancangkan untuknya.
+785	Hidangan
+786	Rekod {name}
+787	kcal setiap hidangan
+788	Hidangan {name}
+789	Tiada apa dirancang untuk hari ini.
+790	Kembali ke Diari
+791	Tutup Tanpa Merekod
+792	Rekod Hidangan
+793	Rekod {n} Hidangan
+794	Perancangan makan
+795	Tambah Resipi ke {kind} pada {when}
+796	Tambah Resipi ke {when}
+797	Tidak dapat memuatkan resipi anda: {reason}.
+798	{name} ditambah ke {target}
+799	Tidak dapat merancang resipi itu: {reason}. Pelan makan anda tidak berubah, jadi cuba lagi.
+800	Tiada resipi sepadan dengan “{trim}”
+801	Semak ejaan atau cuba perkataan lebih pendek.
+802	Kotak resipi anda kosong. Simpan resipi daripada Pelayar dahulu.
+803	Tambah ke {target}
+804	Tambah Pantas ke {label}
+805	Masukkan kalori untuk entri ini.
+806	Biarkan kotak kosong jika anda tidak tahu. Kosong bermaksud tidak diketahui, bukan sifar.
+807	Label (pilihan)
+808	Kek pejabat
+809	Seperti ditulis
+810	Sedia
+811	Masak
+812	Jumlah
+813	Untuk
+814	Tahap kesukaran
+815	Kegemaran
+816	Salin resipi seperti yang ditunjukkan, untuk ditampal ke dalam nota, e-mel atau dokumen
+817	Salin
+818	Lagi tindakan
+819	Tonton Video
+820	Mula Memasak
+821	Resipi ini ada dalam Tong Sampah.
+822	Semak {n} baris daripada import
+823	Semak & Betulkan
+824	Skala
+825	setiap hidangan
+826	Guna Nilai Dikira
+827	kalori
+828	Kalori daripada protein, karbo dan lemak
+829	mg
+830	Dimasukkan secara manual.
+831	Dianggarkan daripada {n} bahan
+832	; {nutrition_skipped} tidak dapat dipadankan
+833	Sudah kemas: tiada apa untuk diubah.
+834	Itu bukan gambar. Lepaskan JPEG, PNG, WebP, GIF atau BMP.
+835	Masa penyediaan
+836	15 min
+837	Masa memasak
+838	30 min
+839	Jumlah masa
+840	Dikira daripada penyediaan + memasak
+841	Mudah
+842	Lepaskan untuk dijadikan foto
+843	Edit Resipi
+844	Betulkan amaun, unit, penomboran langkah dan huruf besar sekali gus
+845	Kemaskan Format
+846	Buang Perubahan?
+847	Tukar foto
+848	Tambah foto
+849	Menambah…
+850	Tambah Foto
+851	Buang Foto
+852	Nama resipi
+853	Belum ada kategori.
+854	Penerangan
+855	Sebaris dua tentang hidangan ini
+856	Satu setiap baris, cth. 2 cawan tepung 1 sudu teh garam Baris yang berakhir dengan titik bertindih ialah tajuk:
+857	Satu langkah setiap baris
+858	Pengganti, apa yang menjadi, apa yang nak dicuba lain kali
+859	Sumber
+860	Buku nota nenek
+861	Halaman web
+862	Pautan YouTube, Vimeo atau fail video
+863	{n} baris untuk disemak
+864	Julat laporan
+865	Tidak dapat membuat laporan: {loadError}. Tekan Cuba Lagi, atau mulakan semula Tiffin jika ini terus berlaku.
+866	Kalori Dimakan
+867	Kalori Dibakar
+868	Baki
+869	Makro Berbanding Sasaran
+870	Nutrien, Purata Harian
+871	Nutrien, purata harian sepanjang {range_text}
+872	Nutrien
+873	Purata harian
+874	Hari dikira
+875	Semuanya dibaca dengan yakin.
+876	{n} baris bahan
+877	{n} langkah
+878	{n} perkara lain
+879	{a} dan {b}
+880	{a}, {b} dan {c}
+881	{list} perlu dilihat sebentar.
+882	{list} perlu dilihat sebentar.
+883	Gabung ke dalam Pustaka
+884	Simpan ke Pustaka
+885	Sudah kemas: tiada apa untuk dibetulkan.
+886	Semak & Kemaskan
+887	Semak Import
+888	· {waiting} lagi menunggu
+889	Selaraskan amaun dan unit, buang teks berlebihan dan penomboran, betulkan huruf besar dan langkah yang terputus, semuanya sekali gus
+890	Betulkan Semua Format
+891	Buang
+892	Dibaca menggunakan: {method}
+893	Sembunyikan apa yang dicuba
+894	Tunjuk apa yang dicuba
+895	Peraturan import untuk {rule_domain} tidak menemui apa-apa: susun atur tapak mungkin telah berubah. Ia ditanda untuk dikemas kini pada halaman Pelayar.
+896	Sudah ada dalam pustaka anda: “{name}”
+897	{reason} (padanan {round}%)
+898	Gabung ke dalamnya.
+899	Mengekalkan kegemaran, rating, koleksi dan nota anda, serta mengisi apa-apa yang tiada.
+900	{keep} sebagai resipi berasingan.
+901	Simpan kedua-duanya
+902	Dibetulkan sekali gus
+903	Tajuk
+904	Tunjuk hanya baris yang perlu dilihat
+905	Setiap baris dipecahkan kepada amaun · unit · bahan · penyediaan. Edit teks dan pecahannya dikemas kini semasa anda menaip.
+906	Perlu dilihat
+907	Dibaca dengan yakin
+908	Bahan {v}
+909	Buang bahan {v}
+910	Tambah Bahan
+911	{length} langkah
+912	Buang langkah {v}
+913	Cantumkan langkah {v} pada langkah {i}
+914	Cantumkan dengan langkah sebelumnya
+915	Tambah Langkah
+916	Segerak
+917	Sandaran & Pemulihan
+918	Sejarah Versi
+919	Penjejak Kesihatan
+920	Carian Makanan Dalam Talian
+921	Hantar daripada Ejen AI
+922	Penampilan
+923	Perihal
+924	Ikut Sistem
+925	Ikut Windows
+926	Cerah
+927	Gelap
+928	Peranti
+929	Besar
+930	Lebih Besar
+931	Paling Besar
+932	Standard
+933	Lebih Tebal
+934	Storan pelayar kini ditanda kekal.
+935	Pelayar tidak menandakan storan sebagai kekal. Muat turun fail sandaran secara berkala untuk menyimpan salinan selamat.
+936	Belum ada sandaran dimuat turun daripada pelayar ini.
+937	Sandaran terakhir dimuat turun: {when}
+938	Tiffin telah dipasang atau dibuka sebagai aplikasi.
+939	Pemasangan dibatalkan.
+940	Pemasangan tidak dapat dimulakan dalam pelayar ini.
+941	E-mel disimpan.
+942	E-mel dibuang. Tiffin akan bertanya semula pada kali seterusnya anda mencari dalam talian.
+943	Bahasa itu tidak dapat dimuatkan.
+944	Kunci pemulihan disalin.
+945	Anda telah log keluar daripada penyegerakan. Resipi dan diari anda kekal pada peranti ini.
+946	Akaun penyegerakan anda dipadam dan setiap peranti dilog keluar. Data anda kekal pada setiap peranti.
+947	Disalin. Tampalkannya ke dalam ejen AI anda.
+948	Tetapan
+949	Kekalkan semuanya sama pada setiap peranti
+950	Resipi, foto, pelan makan, beli-belah, pantri, Makanan Saya dan diari makanan anda disegerakkan dengan setiap peranti yang log masuk sebagai {email}. Data disulitkan pada peranti ini sebelum dihantar, dengan kunci yang hanya ada pada peranti anda, jadi perkhidmatan penyegerakan tidak dapat membacanya.
+951	Menyegerak…
+952	Penyegerakan terakhir: {when}
+953	belum lagi
+954	Segerak Sekarang
+955	Tunjuk Kunci Pemulihan
+956	Melog keluar…
+957	Log Keluar
+958	Simpan kunci pemulihan anda
+959	Kunci pemulihan anda
+960	Setiap peranti baharu memintanya sekali, selepas kod yang dihantar melalui e-mel. Simpannya dalam pengurus kata laluan atau di atas kertas. Jika anda kehilangannya serta semua peranti yang log masuk, salinan disegerak anda tidak dapat dibuka, dan tiada sesiapa boleh menetapkannya semula.
+961	Saya Sudah Simpan
+962	Sembunyikan
+963	{email} sudah disegerak daripada peranti lain. Masukkan kunci pemulihannya untuk membuka kunci data anda di sini. Pada peranti itu, ia ada dalam Tetapan › Segerak › Tunjuk Kunci Pemulihan.
+964	Kunci pemulihan
+965	XXXX-XXXX-XXXX-XXXX-XXXX-XXXX-XXXX-XXXX
+966	Membuka kunci…
+967	Buka Kunci dan Segerak
+968	Kehilangan kunci pemulihan dan semua peranti yang log masuk? Salinan disegerak tidak dapat dibuka tanpanya, tetapi anda masih boleh memadamnya.
+969	Padam Akaun Ini…
+970	Log masuk dengan e-mel anda untuk menyegerakkan resipi, foto, pelan makan, beli-belah dan diari makanan antara komputer, telefon dan web anda. Semuanya disulitkan pada peranti ini sebelum dihantar, dengan kunci yang hanya ada pada peranti anda, jadi perkhidmatan penyegerakan tidak dapat membacanya. Tiada kata laluan: Tiffin menghantar kod melalui e-mel setiap kali anda log masuk.
+971	E-mel
+972	Masukkan kod 6 digit yang dihantar Tiffin kepada {trim}. Ia sah selama 10 minit. Jika tiada dalam peti masuk anda, lihat dalam folder spam.
+973	Kod
+974	Melog masuk…
+975	Menghantar…
+976	Log Masuk
+977	Hantar Kod ke E-mel Saya
+978	Guna E-mel Lain
+979	Padam akaun penyegerakan anda
+980	Memadam semua yang disimpan akaun ini pada perkhidmatan penyegerakan dan melog keluar setiap peranti. Apa yang ada pada setiap peranti kekal di situ.
+981	Memadam…
+982	Padam Akaun…
+983	Atau segerakkan resipi melalui folder kongsi
+984	Pilih folder yang dikongsi peranti anda (OneDrive, Dropbox, iCloud Drive atau folder rangkaian). Tiffin menyimpan satu fail penyegerakan di situ dan menggabungkan perubahan dua hala: suntingan terbaharu bagi setiap resipi diutamakan, dan kegemaran, rating serta kategori mengikut resipinya. Resipi yang dipadam kekal dipadam. Snapshot diambil sebelum setiap penyegerakan.
+985	Kekal pada peranti ini
+986	Diari makanan, senaman, ukuran badan dan profil anda tidak pernah diletakkan dalam folder penyegerakan, jadi ia tidak sampai ke peranti lain anda dengan cara itu. Untuk menyegerakkannya juga, log masuk di atas: ia disulitkan sebelum meninggalkan peranti ini. Resipi, foto, pantri, pelan makan dan tetapan disegerakkan melalui folder seperti sebelumnya.
+987	Folder penyegerakan
+988	C:\Users\you\OneDrive\Tiffin
+989	Guna OneDrive
+990	Guna Dropbox
+991	Simpan & Segerak Sekarang
+992	Henti Penyegerakan
+993	Segerak secara automatik (apabila aplikasi dibuka dan setiap 5 minit)
+994	Nama peranti ini
+995	tidak pernah
+996	Sandarkan semuanya dalam satu fail
+997	Resipi, foto, kegemaran, kategori, pelan makan, menu, senarai beli-belah, pantri, tetapan, diari makanan, senaman, ukuran badan dan profil dimuat turun sebagai satu fail {file} yang boleh anda pulihkan di sini atau dalam aplikasi desktop Tiffin.
+998	Storan pelayar
+999	Dilindungi daripada pembersihan automatik pelayar pada peranti ini.
+1000	Storan pelayar tidak ditanda kekal, jadi data tapak mungkin dikosongkan apabila ruang hampir penuh.
+1001	Pustaka dan diari anda disimpan dalam storan peribadi pelayar pada peranti ini.
+1002	Bertanya…
+1003	Minta Pelayar Kekalkan Data
+1004	Resipi, foto, kegemaran, kategori, pelan makan, menu, senarai beli-belah, pantri dan tetapan dimasukkan ke dalam satu fail di {folder}. Diari makanan, senaman, ukuran badan dan profil anda turut disertakan. Hanya pustaka resipi disalin ke folder penyegerakan anda. Diari dan data badan anda tidak pernah diletakkan di situ.
+1005	Buka Folder
+1006	Pulihkan pada peranti ini atau peranti baharu
+1007	Pilih sandaran tersimpan di bawah atau pilih fail .recipebox daripada peranti anda. Pustaka semasa anda disimpan ke Sejarah Versi dahulu, jadi pemulihan boleh dibuat asal.
+1008	Pilih sandaran di bawah atau pilih fail sandaran (contohnya daripada pemacu USB). Pustaka semasa anda disimpan ke Sejarah Versi dahulu, jadi pemulihan boleh dibuat asal.
+1009	Padam data kesihatan anda
+1010	Membuang diari makanan, senaman, ukuran badan dan profil anda daripada pelayar ini, bersama snapshotnya, dan mengeluarkannya daripada sandaran yang disimpan dalam pelayar ini (fail yang sudah anda muat turun tidak terjejas). Resipi, foto, Makanan Saya dan tetapan kekal.
+1011	Membuang diari makanan, senaman, ukuran badan dan profil anda daripada peranti ini, bersama snapshotnya, dan mengeluarkannya daripada sandaran anda. Resipi, foto, Makanan Saya dan tetapan kekal.
+1012	Padam Semua Data Kesihatan…
+1013	Undur ke versi terdahulu
+1014	Snapshot disimpan secara automatik: setiap 10 minit perubahan, dan sebelum import, gabungan, pemulihan dan pemadaman. Mengundur akan menyimpan versi semasa dahulu.
+1015	Snapshot disimpan secara automatik: setiap 10 minit perubahan, dan sebelum import, gabungan, penyegerakan, pemulihan, kemas kini dan pemadaman. Mengundur akan menyimpan versi semasa dahulu.
+1016	Mengundur hanya mengubah resipi dan tetapan. Ia tidak mengubah diari makanan anda.
+1017	Snapshot disimpan
+1018	Ambil Snapshot Sekarang
+1019	Sekarang
+1020	pustaka anda sebagaimana adanya
+1021	{recipes} resipi, {favorites} kegemaran
+1022	Semasa
+1023	Hantar resipi ke penjejak kesihatan
+1024	Tiffin menulis pemakanan setiap hidangan bagi setiap resipi (dan senarai bahannya) sebagai fail yang boleh diimport oleh penjejak anda. Dalam Cronometer, tambahkannya sebagai Custom Food atau tampal senarai bahan ke dalam pengimport resipinya.
+1025	Perkhidmatan
+1026	Simpan fail ke
+1027	Hantar secara automatik setiap kali saya menyimpan resipi
+1028	Menyediakan…
+1029	Hantar Semua Resipi Sekarang
+1030	Buka {tracker_service}
+1031	Cari lebih banyak makanan dalam talian
+1032	Tiffin mencari makanan yang disimpan {where} dahulu. Cari Dalam Talian dan carian kod bar turut bertanya kepada Open Food Facts, yang meminta aplikasi menyertakan e-mel hubungan. Tiffin menghantarnya hanya kepada Open Food Facts, dan hanya apabila anda mencari dalam talian. Jika anda membuangnya, Tiffin akan bertanya semula pada kali seterusnya anda mencari dalam talian.
+1033	E-mel hubungan
+1034	Simpan e-mel
+1035	Buang e-mel
+1036	Hantar resipi daripada ejen AI
+1037	Minta resipi daripada ejen AI anda (Claude, ChatGPT, Gemini, Copilot atau yang lain), kemudian katakan “simpan ke Tiffin”. Ejen meletakkannya dalam folder yang dipantau aplikasi ini, dan ia muncul untuk semakan ringkas dalam beberapa saat.
+1038	Sediakan peti masuk
+1039	Sediakan Semula
+1040	Sediakan Peti Masuk
+1041	Beritahu ejen anda cara mencapainya
+1042	Salin Arahan untuk Ejen Anda
+1043	Ejen pengekodan yang bekerja pada fail anda
+1044	(Claude Code, Codex, Gemini CLI, GitHub Copilot, Cursor dan lain-lain): tampal arahan ke dalam sembang, atau ke dalam fail arahan ejen (seperti CLAUDE.md atau AGENTS.md) supaya ia sentiasa tahu. Ejen menulis fail itu sendiri.
+1045	Aplikasi sembang desktop
+1046	(Claude, ChatGPT dan lain-lain): hidupkan akses fail (contohnya penyambung Filesystem atau pelayan MCP), benarkan folder peti masuk, kemudian tampal arahan ke dalam projek atau sembang.
+1047	{who} tidak dapat mencapai komputer anda: minta resipi sebagai JSON, salin balasannya, dan tampal pada halaman Pelayar.
+1048	Sembang di web atau telefon
+1049	Minta resipi
+1050	Contohnya: “Carikan resipi chili yang sedap untuk malam biasa dan simpan ke Tiffin.” Biarkan Tiffin terbuka: resipi dibuka untuk disemak, dan pendua digabungkan.
+1051	Apa kandungan arahan
+1052	Pilih rupa Tiffin
+1053	Ikut Sistem bertukar antara cerah dan gelap mengikut peranti anda. Pilihan anda disimpan {where}.
+1054	Ikut Windows bertukar antara cerah dan gelap apabila Windows bertukar. Pilihan anda disimpan pada komputer ini.
+1055	Saiz teks
+1056	Ketebalan teks
+1057	Bahasa
+1058	Menu, butang dan mesej sahaja: resipi, makanan dan nota anda kekal seperti yang anda tulis. Terjemahan dibuat oleh mesin dan mungkin mengandungi kesilapan.
+1059	Ikut peranti
+1060	Tiffin {version}
+1061	Pustaka dan diari makanan anda disimpan dalam storan peribadi pelayar ini pada peranti anda. Jika anda log masuk untuk menyegerak, salinan disulitkan yang hanya boleh dibaca oleh peranti anda disimpan pada perkhidmatan penyegerakan Tiffin. Snapshot disimpan secara automatik, dan anda boleh memuat turun fail sandaran penuh bila-bila masa.
+1062	Baca Dasar Privasi
+1063	Pasang aplikasi
+1064	Pasang Tiffin pada peranti ini untuk akses luar talian dan tetingkap aplikasinya sendiri.
+1065	Memasang…
+1066	Pasang Tiffin
+1067	Aplikasi desktop
+1068	Lebih suka aplikasi Windows asli dengan penyegerakan folder, OCR label, dan peti masuk yang boleh menerima resipi daripada ejen AI? Pindahkan pustaka anda antara desktop dan web bila-bila masa dengan fail sandaran {file}.
+1069	Muat turun Windows
+1070	Snapshot diambil setiap kali versi baharu membuka pustaka anda buat kali pertama, jadi kemas kini mengekalkan resipi, kegemaran dan koleksi anda. Membuang aplikasi daripada telefon akan memadamnya.
+1071	Pustaka anda berada di luar folder program, dan snapshot diambil setiap kali versi baharu membukanya buat kali pertama, jadi kemas kini dan pemasangan semula tidak boleh membuang resipi, kegemaran atau koleksi anda.
+1072	Tiffin di web
+1073	Guna Tiffin dalam mana-mana pelayar moden di {site} — peraturan luar talian yang sama, disimpan secara peribadi dalam storan pelayar, dan serasi dengan sandaran {file} anda.
+1074	Buka tiffin.fyi
+1075	Dasar privasi
+1076	Kemas kini
+1077	Menyemak kemas kini…
+1078	Tiffin {version} ialah yang terkini.
+1079	Disemak {checked}.
+1080	Tidak dapat menyemak kemas kini: {reason}.
+1081	Tiffin {version} tersedia.
+1082	Selesaikan suntingan anda untuk memasang.
+1083	Menyandarkan pustaka anda, kemudian memasang Tiffin {version}. Tiffin dimulakan semula apabila selesai.
+1084	Kemas kini tidak dapat dipasang: {reason}.
+1085	Tiffin {version} telah dipasang.
+1086	Cuba lagi
+1087	Apa yang baharu
+1088	Pasang dan mula semula
+1089	Muat turun sendiri
+1090	Semak kemas kini
+1091	Dipasang daripada Google Play? Play mengemas kini Tiffin untuk anda. Bagi salinan yang dipasang daripada fail, buka {apk} terbaharu pada halaman keluaran: Android mengesan salinan sedia ada anda, mengemas kininya dan mengekalkan resipi anda.
+1092	Dapatkan Versi Terkini
+1093	Jika Android mengatakan salinan baharu bercanggah dengan salinan sedia ada, kedua-duanya ditandatangani secara berbeza dan tidak boleh mengemas kini satu sama lain. Membuang yang lama turut memadam resipinya dan sebarang sandaran yang dibuat pada telefon, kerana sandaran telefon kekal di dalam aplikasi. Lakukannya hanya setelah resipi anda muncul pada peranti lain (Tetapan › Segerak).
+1094	Sumber data
+1095	Data makanan, nutrien dan aktiviti dalam Tiffin datang daripada sumber ini, dengan kredit seperti yang diminta setiap satu.
+1096	Kemaskan
+1097	Cari resipi yang disimpan lebih daripada sekali (alamat web yang sama, atau nama dan bahan yang sama) dan gabungkan setiap satu ke dalam salinan lamanya. Tiada apa yang hilang: butiran yang tiada diisi daripada salinan itu, dan snapshot dihantar ke Sejarah Versi dahulu.
+1098	Menggabung…
+1099	Cari & Gabung Pendua
+1100	Ujian sendiri
+1101	Semakan yang dijalankan sebelum setiap keluaran: pemasa, mod langkah demi langkah, pautan video, setiap peraturan import tapak, pembaca bahan dan keselamatan data. Ia menggunakan resipi contoh, jadi pustaka anda tidak disentuh.
+1102	{bad} daripada {total} semakan gagal
+1103	Semua {total} semakan lulus
+1104	Menjalankan…
+1105	Jalankan Ujian Sendiri
+1106	Keputusan ujian sendiri
+1107	Lulus
+1108	Gagal
+1109	{recipes} resipi
+1110	, {favorites} kegemaran
+1111	diari disertakan
+1112	Undur
+1113	Pulihkan
+1114	versi daripada {when}
+1115	sandaran daripada {when}
+1116	Belum ada snapshot.
+1117	Belum ada sandaran ditemui.
+1118	Undur Pustaka?
+1119	Pulihkan Pustaka?
+1120	Pulihkan {label}. Apa yang patut dikembalikan?
+1121	Apa yang hendak dipulihkan
+1122	Resipi dan pustaka sahaja
+1123	Resipi, foto, pelan makan, pantri dan tetapan. Diari makanan, senaman dan data badan anda {where} tidak disentuh.
+1124	Semuanya, termasuk diari makanan
+1125	Turut menggantikan diari, senaman, ukuran badan dan profil anda dengan yang ada dalam sandaran ini. Diari semasa anda disimpan dahulu, jadi anda boleh bertukar semula.
+1126	Pustaka semasa anda disimpan ke Sejarah Versi dahulu, jadi anda boleh bertukar semula.
+1127	Gantikan pustaka anda dengan {label}?
+1128	Sandaran ini dibuat sebelum diari makanan wujud, jadi diari anda kekal seperti sedia ada.
+1129	Kekalkan Pustaka Semasa
+1130	Pulihkan Semuanya
+1131	Pulihkan Resipi
+1132	Padam Semua Data Kesihatan?
+1133	Diari makanan, senaman, ukuran badan dan profil anda dipadam daripada pelayar ini, bersama snapshotnya, dan dikeluarkan daripada sandaran yang disimpan dalam pelayar ini (fail yang sudah anda muat turun tidak terjejas).
+1134	Diari makanan, senaman, ukuran badan dan profil anda dipadam daripada peranti ini, bersama snapshotnya, dan dikeluarkan daripada setiap sandaran dalam {folder}.
+1135	Anda log masuk untuk menyegerak, jadi data itu turut dipadam daripada akaun penyegerakan anda dan daripada setiap peranti lain pada penyegerakan seterusnya.
+1136	Ini tidak boleh dibuat asal. Resipi, foto, Makanan Saya dan tetapan kekal, dalam pustaka dan dalam sandaran.
+1137	Padam Data Kesihatan
+1138	Padam Akaun Penyegerakan Anda?
+1139	Semua yang disimpan {email} pada perkhidmatan penyegerakan dipadam, dan setiap peranti dilog keluar.
+1140	Resipi, foto dan diari anda kekal pada setiap peranti. Log masuk semula akan memulakan akaun penyegerakan baharu dengan kunci pemulihan baharu.
+1141	Padam Akaun
+1142	{name} dialihkan ke kedudukan {v} daripada {length}.
+1143	Tiffin Dibuka Di Sini
+1144	Jadikan Halaman Permulaan
+1145	Alih ke Atas
+1146	Alih ke Bawah
+1147	Set Semula Susunan
+1148	Subkategori Baharu dalam {top}…
+1149	Kategori Baharu…
+1150	Padam…
+1151	Utama
+1152	{waiting} menunggu semakan
+1153	Lagi tindakan untuk {name}
+1154	Pustaka
+1155	Disemat
+1156	Kategori baharu
+1157	Cari kategori
+1158	Susun resipi anda ke dalam kategori, seperti Makan Malam atau Bakeri.
+1159	Kategori Baharu
+1160	Tiada kategori yang mengandungi “{trim}”.
+1161	Sembunyikan subkategori {name}
+1162	Tunjuk subkategori {name}
+1163	Tukar ke mod {nextLook}
+1164	Nama Semula Kategori
+1165	Subkategori Baharu dalam {parent}
+1166	Kek
+1167	Pencuci Mulut
+1168	Nama kategori
+1169	Padam “{name}”?
+1170	{n} subkategorinya turut dipadam.
+1171	{n} resipi di dalamnya kekal dalam pustaka anda, cuma tanpa kategori ini.
+1172	Ia tiada resipi.
+1173	Padam Kategori
+1174	{date}, {kcal}, {macros}, sasaran {target}
+1175	Daripada Makro
+1176	Sasaran
+1177	Bar kalori. Kekunci anak panah kiri dan kanan bergerak antara hari yang direkodkan.
+1178	Sasaran {target_text}
+1179	{n} bintang
+1180	{rating} daripada 5 bintang
+1181	Cadangan
+1182	Tidak dapat menghubungi perkhidmatan penyegerakan. Semak sambungan internet dan cuba lagi.
+1183	Sasaran disimpan. Ia berkuat kuasa mulai hari ini.
+1184	Tidak dapat menyimpan sasaran anda: {reason}. Tiada apa diubah, jadi cuba lagi.
+1185	Tidak dapat mengemas kini sasaran anda: {reason}. Tiada apa diubah, jadi cuba lagi.
+1186	Isnin
+1187	Selasa
+1188	Rabu
+1189	Khamis
+1190	Jumaat
+1191	Sabtu
+1192	Ahad
+1193	Lelaki
+1194	Perempuan
+1195	Turunkan
+1196	Kekalkan
+1197	Naikkan
+1198	Tidak dapat membuka sasaran anda: {loadError}. Tekan Cuba Lagi, atau mulakan semula Tiffin jika ini terus berlaku.
+1199	Beritahu Tiffin tentang diri anda untuk mengira sasaran kalori harian. Isi Tentang Anda di bawah, atau pilih Nombor Saya Sendiri.
+1200	Tentang Anda
+1201	Jantina
+1202	Tarikh lahir
+1203	Tinggi
+1204	Tinggi dalam sentimeter
+1205	cm
+1206	Tinggi, kaki
+1207	kaki
+1208	Tinggi, inci
+1209	inci
+1210	Unit tinggi
+1211	kaki/inci
+1212	Disimpan sebagai timbangan hari ini. Sasaran anda mengikut berat trend setelah timbangan mencukupi.
+1213	Tahap aktiviti
+1214	Ini hari biasa anda tanpa senaman. Rekodkan senaman dalam Diari; ia ditambah di atasnya.
+1215	Matlamat
+1216	Kadar seminggu
+1217	Tersuai
+1218	Kadar tersuai seminggu
+1219	Unit kadar
+1220	Berat matlamat (pilihan)
+1221	Unit berat matlamat
+1222	Digunakan untuk ramalan pada halaman Badan. Biarkan kosong jika tiada.
+1223	Sasaran Kalori
+1224	Sasaran kalori
+1225	Nombor Saya Sendiri
+1226	Dikira
+1227	Bilangan kalori sehari pilihan anda sendiri
+1228	kcal sehari
+1229	untuk rujukan
+1230	Anda meminta {original}. Tiffin menggunakan {adjusted}.
+1231	Isi Tentang Anda untuk melihat sasaran anda.
+1232	Tambah semula senaman
+1233	Kalori senaman ialah anggaran dan selalunya terlalu tinggi. Kurangkan ini jika anda cenderung memakannya semula.
+1234	Sasaran Terdahulu
+1235	Makro
+1236	Pelan Hari
+1237	Buat templat untuk hari yang memerlukan sasaran berbeza, seperti hari Latihan dan Rehat, kemudian pilih satu untuk setiap hari dalam minggu. Templat menambah atau menolak kalori daripada sasaran asas anda.
+1238	Edit {name}
+1239	Belum ada pelan hari.
+1240	Templat Baharu
+1241	Templat untuk {day}
+1242	Pelan lalai
+1243	Anda mempunyai perubahan yang belum disimpan.
+1244	Simpan Sasaran
+1245	Edit Templat
+1246	Kalori berbanding sasaran asas anda
+1247	Padam Templat
+1248	Simpan Templat
+1249	Padam {was}?
+1250	Hari yang menggunakannya akan kembali ke pelan lalai anda. Hari terdahulu mengekalkannya.
+1251	Kekalkan Templat
+1252	Siap ({n}) · Tiffin
+1253	Siap · {label} · Tiffin
+1254	Siap · Tiffin
+1255	{left} · Tiffin
+1256	Pemasa
+1257	Tutup pemasa {label}
+1258	Jeda pemasa {label}
+1259	Sambung pemasa {label}
+1260	Buang pemasa {label}
+1261	Tiffin {version} sudah sedia.
+1262	Apa yang baharu dalam Tiffin {version}
+1263	Tiada nota keluaran diterbitkan untuk versi ini.
+1264	suntingan masih terbuka, jadi tiada apa diubah
+1265	pelayar tidak dapat dibuka, jadi pergi ke github.com/iamaharsh/Tiffin/releases/latest sendiri
+1266	Sarapan
+1267	Makan tengah hari
+1268	Makan malam
+1269	Snek
+1270	Sayur dan Buah
+1271	Daging
+1272	Makanan Laut
+1273	Tenusu
+1274	Roti dan Bijirin
+1275	Bakeri
+1276	Bahan Membakar
+1277	Rempah dan Perasa
+1278	Minyak dan Sos Salad
+1279	Sos dan Perencah
+1280	Makanan Tin dan Balang
+1281	Pasta, Beras dan Kekacang
+1282	Makanan Sejuk Beku
+1283	Minuman
+1284	Bir, Wain dan Arak
+1285	Deli
+1286	Masakan Antarabangsa
+1287	Rumah dan Taman
+1288	kcal sejam
+1289	Halaman itu lebih besar daripada 10 MB, jadi ia tidak diimport.
+1290	Gambar itu lebih besar daripada 15 MB, jadi ia tidak dimuat turun.
+1291	Kod bar itu tiada dalam Open Food Facts. Cuba foto label.
+1292	Tapak mengambil masa terlalu lama untuk menjawab, jadi Tiffin berhenti.
+1293	Tidak dapat menghubungi pelayan pembantu Tiffin.
+1294	Import resipi dalam talian memerlukan pelayan pembantu Tiffin. Tampal teks resipi sebaliknya.
+1295	Tidak dapat membaca {url}: {msg}
+1296	Tidak dapat menghubungi Open Food Facts: HTTP {status}
+1297	Tidak dapat menghubungi Open Food Facts: respons terlalu besar.
+1298	Tidak dapat menghubungi Open Food Facts: tamat masa.
+1299	Tidak dapat menghubungi Open Food Facts.
+1300	Membaca halaman produk memerlukan pelayan pembantu Tiffin. Cuba nombor kod bar atau masukkan nombor daripada label.
+1301	Tiffin di web memerlukan pengasingan cross-origin (COOP/COEP) supaya storan pelayar menyimpan secara atomik.
+1302	Pekerja storan pelayar berhenti secara tidak dijangka.
+1303	2 mgu
+1304	1 bln
+1305	3 bln
+1306	6 bln
+1307	1 thn
+1308	Produk Bayi
+1309	Kesihatan dan Kecantikan
+1310	Produk Haiwan Peliharaan
+1311	Bahan Pencuci
+1312	Terlebih
+1313	Banyak duduk
+1314	Di meja, belajar atau di rumah hampir sepanjang hari
+1315	Pergerakan ringan
+1316	Berdiri sebahagian hari
+1317	Banyak berdiri
+1318	Berdiri hampir sepanjang hari
+1319	Kerja fizikal
+1320	Kerja fizikal berat hampir sepanjang hari
+1321	Seimbang
+1322	Tinggi Protein
+1323	Rendah Karbo
+1324	Keto
+1325	Karbo bersih
+1326	Tidak dilaporkan
+1327	Tenaga rehat
+1328	Senaman direkodkan
+1329	Purata sehari
+1330	Lemak badan
+1331	Pinggang
+1332	Pinggul
+1333	Dada
+1334	Leher
+1335	Lengan
+1336	Paha

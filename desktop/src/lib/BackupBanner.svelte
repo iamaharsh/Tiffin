@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { tx } from './i18n.svelte';
   import { slide } from 'svelte/transition';
   import { prefersReducedMotion } from 'svelte/motion';
   import Icon from './Icon.svelte';
@@ -129,18 +130,12 @@
     <div class="banner" bind:this={bannerEl} transition:slide={{ duration: ms }}>
       <span class="icon"><Icon name="tray" size={16} /></span>
       <span class="text">
-        {#if persisted === false}
-          Browser storage isn’t persistent — download a backup to keep a safe copy.
-        {:else if lastBackupAt === null}
-          Your data lives only in this browser — download a backup for safekeeping.
-        {:else}
-          Over two weeks since your last backup — download a fresh copy.
-        {/if}
+        {#if persisted === false}{tx('Browser storage isn’t persistent — download a backup to keep a safe copy.')}{:else if lastBackupAt === null}{tx('Your data lives only in this browser — download a backup for safekeeping.')}{:else}{tx('Over two weeks since your last backup — download a fresh copy.')}{/if}
       </span>
       <span class="buttons">
-        <button type="button" class="small primary" aria-busy={backingUp} aria-disabled={backingUp} onclick={backupNow}>{backingUp ? 'Backing Up…' : 'Back Up Now'}</button>
-        <button type="button" class="small ghost" onclick={onopenbackup}>Backup Settings</button>
-        <button type="button" class="small ghost later" onclick={later}>Later</button>
+        <button type="button" class="small primary" aria-busy={backingUp} aria-disabled={backingUp} onclick={backupNow}>{backingUp ? tx('Backing Up…') : tx('Back Up Now')}</button>
+        <button type="button" class="small ghost" onclick={onopenbackup}>{tx('Backup Settings')}</button>
+        <button type="button" class="small ghost later" onclick={later}>{tx('Later')}</button>
       </span>
     </div>
   {/if}

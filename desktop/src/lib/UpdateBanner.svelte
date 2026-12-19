@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { tx } from './i18n.svelte';
+  import Tx from './Tx.svelte';
   import { slide } from 'svelte/transition';
   import { prefersReducedMotion } from 'svelte/motion';
   import Icon from './Icon.svelte';
@@ -40,21 +42,21 @@
     <div class="banner" class:failed={update.status === 'failed'} role={update.status === 'failed' ? 'alert' : undefined} transition:slide={{ duration: ms }}>
       {#if update.status === 'installing'}
         <span class="icon spin"><Icon name="refresh" size={16} /></span>
-        <span class="text">Backing up your library, then installing Tiffin {update.info?.version}. Tiffin restarts when it’s done.</span>
+        <span class="text">{tx('Backing up your library, then installing Tiffin {version}. Tiffin restarts when it’s done.', { version: update.info?.version })}</span>
       {:else if update.status === 'failed'}
         <span class="icon"><Icon name="warn" size={16} /></span>
-        <span class="text">Update couldn’t install: {update.reason}.</span>
+        <span class="text">{tx('Update couldn’t install: {reason}.', { reason: update.reason })}</span>
         <span class="buttons">
-          <button class="small primary" onclick={installUpdate}>Try again</button>
-          <button class="small ghost" onclick={downloadByHand}>Download it yourself</button>
+          <button class="small primary" onclick={installUpdate}>{tx('Try again')}</button>
+          <button class="small ghost" onclick={downloadByHand}>{tx('Download it yourself')}</button>
         </span>
       {:else}
         <span class="icon"><Icon name="refresh" size={16} /></span>
-        <span class="text">Tiffin <b>{update.info?.short}</b> is ready.{update.unsaved ? ' Finish your edit to install.' : ''}</span>
+        <span class="text"><Tx msg={'Tiffin {version} is ready.'}>{#snippet version()}<b>{update.info?.short}</b>{/snippet}</Tx>{#if update.unsaved} {tx('Finish your edit to install.')}{/if}</span>
         <span class="buttons">
-          <button class="small ghost" onclick={() => (update.whatsNew = true)}>What’s new</button>
-          <button class="small primary" aria-disabled={update.unsaved} onclick={installUpdate}>Install and restart</button>
-          <button class="small ghost later" onclick={decline}>Later</button>
+          <button class="small ghost" onclick={() => (update.whatsNew = true)}>{tx('What’s new')}</button>
+          <button class="small primary" aria-disabled={update.unsaved} onclick={installUpdate}>{tx('Install and restart')}</button>
+          <button class="small ghost later" onclick={decline}>{tx('Later')}</button>
         </span>
       {/if}
     </div>
@@ -62,15 +64,15 @@
 </div>
 
 {#if update.whatsNew && update.info}
-  <Dialog title="What’s new in Tiffin {update.info.version}" wide onclose={() => (update.whatsNew = false)}>
+  <Dialog title={tx('What’s new in Tiffin {version}', { version: update.info.version })} wide onclose={() => (update.whatsNew = false)}>
     {#if update.info.notes.trim()}
       <div class="notes">{update.info.notes}</div>
     {:else}
-      <p class="fine">No release notes were published for this version.</p>
+      <p class="fine">{tx('No release notes were published for this version.')}</p>
     {/if}
     {#snippet actions()}
-      <button class="btn" onclick={() => (update.whatsNew = false)}>Close</button>
-      <button class="btn primary" aria-disabled={update.unsaved} onclick={() => { if (!update.unsaved) { update.whatsNew = false; installUpdate(); } }}>Install and restart</button>
+      <button class="btn" onclick={() => (update.whatsNew = false)}>{tx('Close')}</button>
+      <button class="btn primary" aria-disabled={update.unsaved} onclick={() => { if (!update.unsaved) { update.whatsNew = false; installUpdate(); } }}>{tx('Install and restart')}</button>
     {/snippet}
   </Dialog>
 {/if}

@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { tx } from './i18n.svelte';
+  import { measureName } from './words';
   import { untrack } from 'svelte';
   import Dialog from './Dialog.svelte';
   import DateField from './DateField.svelte';
@@ -62,7 +64,7 @@
   async function save() {
     if (busy) return;
     if (value == null || Number.isNaN(value)) {
-      invalid = 'Enter a number for the value.';
+      invalid = tx('Enter a number for the value.');
       box?.focus();
       return;
     }
@@ -82,7 +84,7 @@
         invalid = `${why}.`;
         box?.focus();
       } else {
-        failure = `Couldn't save that change: ${why}. Your body log is unchanged, so try again.`;
+        failure = tx('Couldn\'t save that change: {why}. Your body log is unchanged, so try again.', { why });
         onerror(String(e));
       }
     } finally {
@@ -91,20 +93,20 @@
   }
 </script>
 
-<Dialog title="Log Measurement" {onclose}>
+<Dialog title={tx('Log Measurement')} {onclose}>
   <form id="log-measurement-form" onsubmit={(e) => { e.preventDefault(); save(); }}>
     <div class="f">
-      <span>Date</span>
-      <DateField label="Date" value={day} max={today} clearable={false} onchange={(v) => { if (v) { day = v; dayTouched = true; edited(); } }} />
+      <span>{tx('Date')}</span>
+      <DateField label={tx('Date')} value={day} max={today} clearable={false} onchange={(v) => { if (v) { day = v; dayTouched = true; edited(); } }} />
     </div>
     <label class="f">
-      <span>Measure</span>
+      <span>{tx('Measure')}</span>
       <select bind:value={measureId} onchange={edited}>
-        {#each view.measures as m (m.id)}<option value={m.id}>{m.name}</option>{/each}
+        {#each view.measures as m (m.id)}<option value={m.id}>{measureName(m.id, m.name)}</option>{/each}
       </select>
     </label>
     <div class="f">
-      <label for="log-value">Value{measure.unit_text && !units.length ? ` (${measure.unit_text})` : ''}</label>
+      <label for="log-value">{tx('Value{v}', { v: measure.unit_text && !units.length ? ` (${measure.unit_text})` : '' })}</label>
       <div class="row">
         <input
           id="log-value"
@@ -121,14 +123,14 @@
           aria-describedby={invalid ? 'log-invalid' : undefined}
         />
         {#if units.length}
-          <Segmented options={units} value={unit} onchange={(u) => { unit = u; edited(); }} label="{measure.name} unit">
+          <Segmented options={units} value={unit} onchange={(u) => { unit = u; edited(); }} label={tx('{name} unit', { name: measure.name })}>
             {#snippet item(u)}{u}{/snippet}
           </Segmented>
         {/if}
       </div>
     </div>
     {#if invalid}<p id="log-invalid" class="note warn">{invalid}</p>{/if}
-    {#if replaces}<p class="fine">Already logged for this day. Saving changes it.</p>{/if}
+    {#if replaces}<p class="fine">{tx('Already logged for this day. Saving changes it.')}</p>{/if}
     {#if confirm}
       <p class="notice" role="alert"><Icon name="warn" size={16} />{confirm}</p>
     {/if}
@@ -137,8 +139,8 @@
     <p class="notice" role="alert"><Icon name="warn" size={16} />{failure}</p>
   {/if}
   {#snippet actions()}
-    <button type="button" class="btn" onclick={onclose}>Close Without Saving</button>
-    <button type="submit" form="log-measurement-form" class="btn primary">{confirm ? 'Save Anyway' : 'Save Measurement'}</button>
+    <button type="button" class="btn" onclick={onclose}>{tx('Close Without Saving')}</button>
+    <button type="submit" form="log-measurement-form" class="btn primary">{confirm ? tx('Save Anyway') : tx('Save Measurement')}</button>
   {/snippet}
 </Dialog>
 

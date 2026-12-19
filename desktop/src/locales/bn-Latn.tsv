@@ -1,0 +1,1336 @@
+1	Shob Recipe
+2	Shobcheye Notun
+3	Shera Rating
+4	Favorite
+5	Category chhara
+6	Trash
+7	Naam
+8	Rating
+9	Notun
+10	Purono
+11	“{name}” Trash-e pathano hoyeche
+12	Undo
+13	Abar rakhun
+14	{n}ti recipe chirotore delete kora hoyeche|{n}ti recipe chirotore delete kora hoyeche
+15	Recipe copy kora hoyeche
+16	Recipe copy kora gelo na: {String}
+17	Abar rakhun
+18	“{name}” abar rakha hoyeche
+19	Chirotore delete korun…
+20	Khulun
+21	Edit korun
+22	Recipe copy korun
+23	Duplicate korun
+24	“{name}”-er copy toiri kora hoyeche
+25	Bazar list-e jog korun…
+26	Meal Plan-e jog korun…
+27	Favorite theke soriye din
+28	Favorite-e jog korun
+29	Unpin korun
+30	Sidebar-e pin korun
+31	Trash-e pathan
+32	{msg}. Aro {v}ti dekhar baki.
+33	“{name}” inbox-e eshechhe
+34	Ekti recipe
+35	Review korun
+36	Sync kaj koreni: {e}
+37	Age ye recipe edit korchhen seta save ba cancel korun.
+38	Recipe jog kora hoyeche
+39	Poriborton save kora hoyeche
+40	Tiffin theke berobar jonno abar Back chapun
+41	Tiffin {v}-te khulbe.
+42	Category delete kora hoyeche. Tar recipe gulo ekhono apnar library-te achhe.
+43	Bad deoya hoyeche
+44	{n}ti recipe|{n}ti recipe
+45	Layout
+46	Grid
+47	List
+48	Sort korun
+49	{name} onujayi sort kora
+50	Trash-er shob {length}ti recipe
+51	Trash khali korun
+52	Notun recipe (Ctrl+N)
+53	Notun recipe
+54	Khujun
+55	Recipe khujun
+56	Search muchhe din
+57	“{search}”-er sathe kichhu mele na
+58	Trash khali
+59	Ekhane ekhono kono recipe nei
+60	Search naam, ingredient, poddhoti, note ar source-e khoje.
+61	Ei shelf-e ye recipe gulo rakhben segulo ekhane dekha jabe.
+62	Menu bondho korun
+63	Chirotore delete korun?
+64	{what} chirotore delete korben?
+65	Mon bodlale Settings-er Version History theke ekhono roll back kora jabe.
+66	Segulo shob sync kora device theke soriye deoya hobe. Mon bodlale Settings-er Version History theke ekhono roll back kora jabe.
+67	Cancel
+68	Chirotore delete korun
+69	Apnar library file Tiffin-er baire bodle geche
+70	Onno ekta program library file bodle diyeche ba nosto kore diyeche, tai seta pora jayni. Seta {folderOf}-e {nameOf} naame rakha hoyeche, ar apni ye library khule rekhechhen seta tar jayegay save kora hoyeche. Ekhane dekhano kichhui harayni.
+71	OK
+72	Backup copy theke uddhar kora hoyeche
+73	Mul library file nosto hoye gechhilo. Seta {folderOf}-e {nameOf} naame rakha hoyeche, ar apnar library tar backup copy theke khola hoyeche. Shomprotik kichhu poriborton nao thakte pare.
+74	Library file pawa jayni, tai Tiffin tar backup copy restore koreche. Shomprotik kichhu poriborton nao thakte pare.
+75	Apnar library file pora jayni
+76	Apnar nosto library file {folderOf}-e {nameOf} naame rakha hoyeche. Apni kibhabe egiye jaben seta na bachha porjonto kichhu save hobe na.
+77	Tiffin ekhono {file}-er safety copy toiri korte pareni, tai file jemon chhilo temoni rakha hoyeche. Niche proti bikolpo age abar copy korar chesta kore. Apni kibhabe egiye jaben seta na bachha porjonto kichhu save hobe na.
+78	Shobcheye notun saved version restore korun ({when})
+79	Shobcheye notun backup restore korun ({when})
+80	Ekti backup file bachhun…
+81	Khali library diye shuru korun
+82	Apnar library restore kora hochhe…
+83	Bondho korun
+84	Calorie net hishebe dhora hoy: kaj (activity) bishramer cheye beshi ya pudiye, jate apnar protidiner khoroch dubar na gona hoy.
+85	{name} jog kora hoyeche
+86	Ei poriborton save kora gelo na: {reason}. Apnar diary bodlayni, abar chesta korun.
+87	{text} edit korun
+88	Activity list-e khoja gelo na: {searchFailure}. Retry Search chapun, ba bar bar hole Tiffin restart korun.
+89	Abar khujun
+90	Kono activity mele ni. Chhoto shobdo diye dekhun, ba New Activity… diye nijer activity jog korun.
+91	Shomprotik
+92	Amar Activity
+93	Sadharon Activity
+94	Ekhono list-e kono activity nei. Khujte type korun, ba New Activity… diye nijer activity jog korun.
+95	Exercise jog korun
+96	Activity khujun
+97	Activity-r bibaron
+98	Result-e phire jan
+99	Apnar nijer activity
+100	2024 Adult Compendium theke
+101	Duration
+102	minute
+103	kcal
+104	Pora calorie (oichhik)
+105	Estimate byabohar korte khali rakhun.
+106	Calorie dekhte ekti activity bachhun.
+107	Notun Activity…
+108	{name} {label}-e jog kora hoyeche
+109	{label}-e khabar jog korun
+110	Quick Add…
+111	{label}-e jog korun
+112	{name} save kora hoyeche. Eta {label}-e jog korte niche theke bachhun.
+113	Home
+114	Report
+115	Diary
+116	Lokkho
+117	Shorir
+118	Recipe
+119	Bazar
+120	Pantry
+121	Khabar
+122	Meal Plan
+123	Browser
+124	Aaj
+125	Agamikal
+126	Porer Robibar
+127	Porer Shombar
+128	“{menu}” theke {n}ti meal jog kora hoyeche, {day} theke shuru|“{menu}” theke {n}ti meal jog kora hoyeche, {day} theke shuru
+129	Menu Meal Plan-e jog korun
+130	Menu
+131	Din 1 holo
+132	Shuru
+133	{days}-e {meals}:
+134	{n}ti meal|{n}ti meal
+135	{n} din|{n} din
+136	Meal Plan-e jog korun
+137	Browser storage sthayi noy — surokkhito copy rakhte backup download korun.
+138	Apnar data shudhu ei browser-e achhe — nirapottar jonno backup download korun.
+139	Shesh backup-er por dui shoptaher beshi hoye geche — notun copy download korun.
+140	Backup hochhe…
+141	Ekhoni backup nin
+142	Backup Settings
+143	Pore
+144	Camera chalu hochhe…
+145	Camera-r anumoti deoya hoyni. Browser-e camera permission din, ba chhobi bachhte Photos byabohar korun.
+146	Ei device-e kono camera pawa jayni. Chhobi bachhte Photos byabohar korun.
+147	Apnar camera onno ekta app byabohar korchhe. Seta bondho korun ba chhobi bachhte Photos byabohar korun.
+148	Camera khola gelo na. Chhobi bachhte Photos byabohar korun.
+149	Camera disconnect hoye geche. Chhobi bachhte Photos byabohar korun.
+150	Ei browser live camera scanning support kore na. Chhobi bachhte Photos byabohar korun.
+151	Bazarer jinisher barcode frame-er moddhe sthir dhorun…
+152	Barcode scan korun
+153	Camera frame ei device-ei thake ar local-e pora hoy — kothao kichhu pathano hoy na.
+154	Shob
+155	2 shoptah
+156	1 mash
+157	3 mash
+158	6 mash
+159	1 bochhor
+160	Shob shomoy
+161	Undo kora gelo na: {reason}. Apnar poriborton gulo ager moto-i achhe.
+162	{dateOf}-er jonno {toLowerCase} {text} log kora hoyeche
+163	{dateOf}-er measurement update kora hoyeche
+164	Measure porichalona korun…
+165	Measurement log korun…
+166	Chart dekhan
+167	Table hishebe dekhan
+168	Ei din edit korun…
+169	{name} archive kora hoyeche
+170	Measurement log korun
+171	Shorirer aro action
+172	Apnar body log khola gelo na: {loadError}. Try Again chapun, ba bar bar hole Tiffin restart korun.
+173	Abar chesta korun
+174	Ekhono kichhu log kora hoyni.
+175	Trend dekhte apnar weight log korun, ba komor ba body-fat measurement jog korun.
+176	Weight trend
+177	Trend
+178	Weight chart
+179	Chart-er range
+180	Measurement
+181	Tarikh
+182	{date_text}-er measurement edit korun
+183	log kora hoyni
+184	Mukhya tab
+185	Aro
+186	Tarikh bachhun
+187	Ager mash
+188	Mash
+189	Bochhor
+190	Porer mash
+191	Muchhe din
+192	{shown} soriye din
+193	Category khujun
+194	Category list lukan
+195	Shob category dekhan
+196	Category
+197	“{trim}” naame kichhu nei.
+198	{text} · step {v}
+199	{name} ranna hochhe
+200	Hoye geche
+201	Video
+202	Ingredient (I)
+203	Ingredient
+204	Ei recipe-te ekhono kono step nei. Tar edit page-e poddhoti jog korun.
+205	Step
+206	Step {v}
+207	{n}-er moddhe
+208	Timer shuru hoyeche
+209	{text}-er timer shuru korun
+210	Ager
+211	← → diye ghurun · I diye ingredient · Esc diye shesh korun
+212	Shesh korun
+213	Porer
+214	{servings} jonner jonno
+215	Prostuti {time}
+216	Ranna {time}
+217	Poddhoti
+218	Note
+219	Source:
+220	Shob kena hoye geche.
+221	Exercise
+222	Kichhu log kora hoyni.
+223	Mot: {calories} · Protein {protein} · Carbs {carbs} · Fat {fat}
+224	Ekhane ekhono kichhu nei.
+225	Din {n}
+226	Ei menu-te ekhono kono recipe nei.
+227	Kichhu plan kora hoyni.
+228	{example}-er moto tarikh type korun ({pattern}).
+229	{showDate} theke {showDate2}-er moddhe ekti tarikh bachhun.
+230	Calendar theke bachhun
+231	Bondho korun
+232	{dateOf}-e abar rakha hoyechilo
+233	Undo kora gelo na: {reason}. Apnar diary bodlayni.
+234	{name} delete kora hoyeche
+235	{n}ti entry|{n}ti entry
+236	Gotokal theke copy kora hoyeche: {entries}
+237	Ager din theke copy kora hoyeche: {entries}
+238	{label} theke aaj-er jonno copy kora hoyeche: {entries}
+239	{dateText} copy kora hoyeche
+240	Din copy kora gelo na: {String}
+241	Gotokal copy korun
+242	Ager din copy korun
+243	Aajker planned meal log korun…
+244	Ei din copy korun
+245	Ager din
+246	Porer din
+247	Aaj dekhan
+248	Weight log korun…
+249	{label}-e khabar jog korun…
+250	{label} aaj-e copy korun
+251	Edit korun…
+252	Delete korun
+253	Carbs minus fiber. Ye khabar fiber janay na seta ekhane 0 fiber dhora hoy.
+254	Calorie
+255	Protein
+256	Carbs
+257	Fat
+258	Fiber
+259	Net Carbs
+260	Protidin ki baki ache dekhte ekti daily calorie target thik korun.
+261	Apnar target ekhon pora jachchhe na, tai daily budget dekhano hochhe na.
+262	Din
+263	Ager din
+264	Ager din (Alt+Left)
+265	Porer din
+266	Porer din (Alt+Right)
+267	. Tarikh bachhun
+268	Weight log korun
+269	Diary-r aro action
+270	Diner mot
+271	Ekhane ontoto ekti khabar {nutrient} janay na.
+272	kichhu khabarer jonno jana jayni
+273	Apnar Target thik korun
+274	Ei diner jonno kono target thik kora hoyni.
+275	Ei din khola gelo na: {loadError}. Try Again chapun, ba bar bar hole Tiffin restart korun.
+276	Ei diner jonno ekhono kichhu log kora hoyni.
+277	Aajker planned meal log korun
+278	Khabar jog korun
+279	{label}-e
+280	jana jayni
+281	{label}-e ekhono kichhu nei.
+282	kono weight record nei
+283	net
+284	Ekhono kono exercise log kora hoyni.
+285	Apnar phone theke:
+286	Ei diner jonno kono step ba activity record hoyni.
+287	{steps} · {kcal}. Shudhu tothyer jonno dekhano; eta apnar budget-e jog kora hoyni.
+288	step jana nei
+289	{n} step
+290	active calorie jana nei
+291	{n} active kcal
+292	Health Connect theke step ar active calorie dekhan
+293	{n}ti planned meal log kora hoyeche|{n}ti planned meal log kora hoyeche
+294	Aaj-er jonno {text} log kora hoyeche
+295	{date}-er jonno {text} log kora hoyeche
+296	Snack
+297	{name} {word}-e soraano hoyeche
+298	{name} update kora hoyeche
+299	Maan gulo ager moto-i thake, ye shomoy apni log korechhilen, pore khabar bodle gele-o.
+300	Meal
+301	Entry delete korun
+302	Edit bad din
+303	Poriborton save korun
+304	Pora calorie
+305	Save korar shomoy anuman kora hobe
+306	Estimate byabohar korun
+307	Duration bodlale estimate bodle jay. Apnar nijer number thakbe jotokkhon na apni Use estimate chapchhen.
+308	Ei poriborton save kora gelo na: {why}. Apnar body log bodlayni, abar chesta korun.
+309	{dateText}-er measurement
+310	Kono maan soriyte box khali kore save korun.
+311	Tobuo save korun
+312	Sugar
+313	Sodium
+314	Online data contributor-ra diyechhen. Pack-er sathe milie nin.
+315	Poriman
+316	Unit
+317	Gram byabohar korun
+318	Nutrition
+319	Poriman load hochhe…
+320	Protein (g)
+321	Carbs (g)
+322	Fat (g)
+323	Fiber (g)
+324	Sugar (g)
+325	Sodium (mg)
+326	Khoja hochhe…
+327	{source} theke bhora hoyeche. Label-er sathe number milie nin, tarpor Save Food chapun.
+328	Pawa jayni: {names} (khali rakha hoyeche).
+329	Serving-er weight gram-e likhun.
+330	Aro mon diye pora hochhe…
+331	Khabar edit korun
+332	Khabar jog korun
+333	Product link ba barcode theke bhorun
+334	https://… ba 0123456789012
+335	Khujun
+336	Label-er chhobi porun…
+337	Barcode {barcode}. Save korar por eta scan korle ei khabar pawa jabe.
+338	Barcode soriye din
+339	proyojon
+340	Vanilla protein powder
+341	Recipe-te byabohrito onno naam (comma diye alada korun)
+342	protein powder, whey
+343	Serving-er naam
+344	1 scoop
+345	Serving-er weight (g)
+346	Volume (ml)
+347	Piece-er naam
+348	slice
+349	Piece-er weight (g)
+350	Oichhik. Eta diye ei khabar piece-e maapa jay, jemon 1 slice = 28 g.
+351	Proti serving-er jonno, label-e jemon chhapa. Label-e na thakle box khali rakhun; khali mane jana nei, shunno noy.
+352	Eta 100 g-e {v} kcal · P {v2} · C {v3} · F {v4} hoy
+353	100 g-er maan dekhte serving-er weight din.
+354	Protein, carbs ar fat mile serving-er weight-er cheye beshi hoye jachchhe. Number gulo dekhe nin.
+355	Ek serving-er jonno eta onek calorie. Label dekhe nin.
+356	Khabar delete korun
+357	Poriborton bad din
+358	Khabar save korun
+359	Poriborton bad dite chan?
+360	Ei khabare apni ya likhechhen seta save kora hoyni.
+361	Edit choliye jan
+362	“{name}” delete korben? Ye recipe gulo eta byabohar kore segulor estimate food database theke abar hobe. Eta undo kora jabe na.
+363	Khabar rakhun
+364	Barcode {read} pora hoyeche. Jog korte niche theke eta bachhun.
+365	Barcode {read} pora hoyeche.
+366	Barcode pora hochhe…
+367	Ei chhobite kono barcode pawa jayni. Bar-er niche chhapa number type korun, ba label-er chhobi theke khabar jog korun.
+368	Ei chhobite kono barcode pawa jayni. Bar-er niche chhapa number type korun, ba haate khabar jog korun.
+369	Eta chhobi noy. Barcode-er chhobi (JPEG, PNG, WebP, GIF ba BMP) ekhane felun.
+370	Open Food Facts theke {n}ti online result jog kora hoyeche.|Open Food Facts theke {n}ti online result jog kora hoyeche.
+371	“{text}”-er jonno Open Food Facts-e kichhu nei. Apnar nijer result gulo ekhono list-e achhe.
+372	Online result pawa jachchhe na: ei browser Open Food Facts-e pouchhate parchhe na. Ei browser-e search ekhono kaj kore.
+373	Online result pawa jachchhe na: ei device Open Food Facts-e pouchhate parchhe na. Ei device-e search ekhono kaj kore.
+374	Open Food Facts uttor deyni. Kichhukkhon pore abar chesta korun. Ei browser-e search ekhono kaj kore.
+375	Open Food Facts uttor deyni. Kichhukkhon pore abar chesta korun. Ei device-e search ekhono kaj kore.
+376	Open Food Facts amader dhire cholte bolechhe. Online search {retry_in} s-e toiri hobe.
+377	Barcode {trim} mele na, tai kichhu pathano hoyni. Pack-er sathe digit milie nin.
+378	Open Food Facts-e barcode {trim} nei. Label-er chhobi theke khabar jog korun.
+379	Open Food Facts-e barcode {trim} nei. Haate khabar jog korun.
+380	Khabar-er list-e khoja gelo na: {failure}. Retry Search chapun, ba bar bar hole Tiffin restart korun.
+381	Planned
+382	Prayoi
+383	Apni ye khabar log koren segulo ekhane dekha jay, tai porerta ek click dure.
+384	Amar Khabar
+385	Barcode {trimmed} mele na
+386	Pack-er sathe digit milie nin, ba label-er chhobi theke khabar jog korun.
+387	Pack-er sathe digit milie nin, ba haate khabar jog korun.
+388	Label theke khabar jog korun
+389	Barcode {trimmed} diye kono saved product nei
+390	Open Food Facts-e khujte Search Online chapun, ba label-er chhobi theke khabar jog korun.
+391	Open Food Facts-e khujte Search Online chapun, ba haate khabar jog korun.
+392	“{trimmed}”-er sathe kono khabar mele na
+393	Banan dekhe nin, chhoto shobdo diye dekhun, ba packaged khabarer jonno Search Online chapun. Tobuo kichhu nei? Tar barcode scan korun, ba label theke ba haate nijei jog korun.
+394	Banan dekhe nin, chhoto shobdo diye dekhun, ba packaged khabarer jonno Search Online chapun. Tobuo kichhu nei? Tar barcode scan korun, ba haate nijei jog korun.
+395	“{trimmed}” khabar hishebe jog korun
+396	Ye kono khabar khujun
+397	{where} rakha prai 18,000 khabar khujun, ba {how} ekti jog korun. Apni Search Online na chapa porjonto kothao kichhu pathano hoy na.
+398	ei browser-e
+399	ei device-e
+400	label theke
+401	haate
+402	Shera 50 dekhano hochhe. Aro chhoto korte aro type korun.
+403	Khabar search
+404	Khabar ar recipe khujun
+405	Khabar khujun
+406	Camera diye barcode scan korun. Frame ei device-ei thake.
+407	Pack-er chhobi theke barcode porun, {where}. Apni chhobiti ekhane felteo paren.
+408	Pora hochhe…
+409	Barcode scan korun…
+410	Apnar photo-r moddhe pack-er chhobi theke barcode porun, ei device-e. Apni chhobiti ekhane felteo paren.
+411	Photos
+412	Open Food Facts-e khujun (Ctrl+Enter)
+413	Khoja hochhe…
+414	Online search {cooldown} s-e toiri hobe
+415	Online khujun
+416	Khabar-er list toiri hochhe…
+417	Search Online shudhu apnar type kora shobdo ar contact email Open Food Facts-e pathay.
+418	Khabar-er poriman
+419	Poriman dekhte ekti khabar bachhun.
+420	{name} save kora hoyeche. Ye recipe gulo eta byabohar kore segulor estimate abar hobe.
+421	{name} soriye deoya hoyeche
+422	Oi khabar ar Amar Khabar-e nei.
+423	“{name}” Amar Khabar-e save kora hoyeche.
+424	Amar Khabar-e save korun
+425	Khabar edit korun…
+426	Khabar delete korun…
+427	Save hochhe…
+428	Unit
+429	US
+430	Metric
+431	Onyano
+432	Bibidh
+433	Kena hoyni hishebe chinhito korun
+434	Kena hoyeche hishebe chinhito korun
+435	Poriman 1 barhan
+436	Poriman 1 komun
+437	Section-e soran…
+438	Soriye din
+439	{name} copy kora hoyeche
+440	List copy kora gelo na: {String}
+441	List copy korun
+442	Naam bodlan…
+443	List delete korun
+444	Meal Plan theke jog korun…
+445	Pantry-te ya ager theke ache segulo soriye din
+446	Ei list-er kichhui pantry-te nei
+447	Kena jinish pantry-te soran
+448	Age ye jinish kinechhen segulo tick korun
+449	Kena jinish muchhe felun…
+450	Shob jinish muchhe felun…
+451	Ei list copy korun
+452	Bazar-er List
+453	Ei list-er naam bodlan…
+454	Ei list delete korun
+455	Bazar-er list
+456	List
+457	Notun bazar-er list
+458	Notun list
+459	{toBuy}ti kena baki
+460	Dekhan
+461	Kinte Hobe
+462	Kena Hoyeche
+463	Group korun
+464	Recipe onujayi
+465	Section onujayi
+466	Ekti recipe-r jinish dekhan
+467	Recipe
+468	Shob recipe
+469	Chhoto row
+470	Bibaron dekhan
+471	List-er aro action
+472	Ekti jinish jog korun, jemon “2 cup dudh”
+473	Ekti jinish jog korun
+474	Jog korun
+475	Ei filter-er sathe kichhu mele na
+476	Ei list khali
+477	Upore Show ba recipe filter bodlan.
+478	Upore ekti jinish type korun, recipe-r page theke tar ingredient jog korun, ba ⋯ › Meal Plan theke jog korun byabohar korun.
+479	{name} kom
+480	{name} beshi
+481	{name} soriye din
+482	List-er naam bodlan
+483	Notun Bazar-er List
+484	Weekend-er bazar
+485	List-er naam
+486	Naam bodlan
+487	Toiri korun
+488	Kena jinish muchhe felben?
+489	Jinish muchhe felben?
+490	Ei list, “{name}” ({n}ti jinish)|Ei list, “{name}” ({n}ti jinish)
+491	Proti bazar-er list
+492	Kon jinish
+493	Shob jinish
+494	Shudhu kena gulo
+495	Shudhu ye gulo ekhono kinte hobe
+496	Pantry-o khali korun ({v}ti jinish)
+497	List gulo thakei jabe. Eta kore-i apni undo korte paren.
+498	Muchhar moto kichhu nei
+499	Jinish muchhe felun
+500	Ei Shoptah
+501	Porer 7 Din
+502	Porer Shoptah
+503	Meal Plan theke jog korun
+504	Din
+505	{n}ti planned recipe|{n}ti planned recipe
+506	Amar pantry-te ya age theke ache seta bad din
+507	{n}ti jinish “{list}”-e jog hobe, ekshathe mila ar dokaner section onujayi group kora hobe.|{n}ti jinish “{list}”-e jog hobe, ekshathe mila ar dokaner section onujayi group kora hobe.
+508	Bad deoya hoyeche (pantry-te ache): {join}
+509	List-e jog korun
+510	Section-e soran
+511	Dokaner section
+512	Soran
+513	Bazar-er List-e jog korun
+514	Ami koybar randhbo
+515	Kom
+516	Amar pantry-te ya age theke ache seta bad din
+517	{n}ti jinish jog hobe, dokaner section onujayi group kora{extra}.|{n}ti jinish jog hobe, dokaner section onujayi group kora{extra}.
+518	, proti poriman × {times}
+519	Apnar pantry-te age theke ache: {join}
+520	Jinish jog korun
+521	Khabar log korun
+522	Exercise log korun
+523	Apnar dashboard khola gelo na: {loadError}. Try Again chapun, ba bar bar hole Tiffin restart korun.
+524	Hishab kibhabe milchhe
+525	Diary khulun
+526	Aaj Planned
+527	Aajker jonno kichhu plan kora hoyni.
+528	Meal Plan khulun
+529	Gato shoptahe kichhu log kora hoyni.
+530	Macro Lokkho Puron
+531	Eta kibhabe gona hoy
+532	Ye din gulote protein, net carbs ar fat protyekei se diner lokkhor 20%-er moddhe chhilo. Aaj-er din shesh hole tobei gona hoy.
+533	Streak
+534	Chart
+535	Chart dekhan
+536	Table hishebe dekhan
+537	Weight-er Poriborton
+538	Poriborton
+539	Log-er bikolpo bondho korun
+540	Kichhu log korun
+541	{n}ti rule test-e fail koreche|{n}ti rule test-e fail koreche
+542	Shob {length}ti rule test-e pass koreche
+543	Built-in rule-e phire jan
+544	Recipe Import korun
+545	Recipe page-er thikana paste korun. Tiffin age page-er bhetorer recipe data pore, tarpor oi site-er test kora rule, tarpor sadharon recipe layout. Ye kichhu nie se nishchit noy seta save-er age apnar dekhar jonno chinhito kora hoy.
+546	https://www.allrecipes.com/recipe/…
+547	Recipe-r web thikana
+548	Import korun
+549	Pora hochhe
+550	Naamhin recipe
+551	Ba recipe paste korun
+552	Prothom line-e title, tarpor Ingredients ar Directions (ei duto heading Ingreji-te likhun). Web page-er HTML-o cholbe.
+553	Paste kora Recipe porun
+554	Site-er rule
+555	Test hochhe…
+556	Rule test chalan
+557	Proti rule oi site-er layout-er ekti namuna page diye test kora hoy. Kono site layout bodlale tar rule ekhane chinhito hoy, ar rules update file seta bodle dite pare (shudhu ye rule test-e pass kore segulo-i grohon kora hoy).
+558	Site
+559	Rule
+560	Jachai kora
+561	Shesh import
+562	Test
+563	update kora
+564	Update dorkar: layout bodle geche
+565	Ekhono byabohar hoyni
+566	Pass
+567	Fail: {v}
+568	Built-In Rule byabohar korun
+569	Sync folder dekhun
+570	Rules update load korun…
+571	Recipe inbox
+572	Ekti AI agent (Claude, ChatGPT, Gemini, Copilot…) ba onno ye kono app ekhane recipe pathate pare: {folder}-e web link, recipe text ba recipe JSON felun, ba {command} chalan. Notun recipe gulo upore dekha jay, review-er jonno toiri.
+573	AI agent theke pathano set up korun…
+574	Weight
+575	Chart-er point. Baam ar dan arrow key diye weigh-in-er moddhe ghurun.
+576	Maan-er jonno ekti number likhun.
+577	Measure
+578	Maan{v}
+579	{name}-er unit
+580	Ei diner jonno age-i log kora ache. Save korle seta bodle jabe.
+581	Save na kore bondho korun
+582	Measurement save korun
+583	Tiffin
+584	Apnar weight log pora gelo na: {reason}.
+585	Weight-er jonno ekti number likhun.
+586	Aaj theke target update hoye {kcal_text} kcal hoyeche.
+587	Ei poriborton save kora gelo na: {reason}. Apnar target bodlayni, abar chesta korun.
+588	Aaj-er jonno {text} save kora hoyeche.
+589	{date}-er jonno {text} save kora hoyeche.
+590	Aaj-er jonno
+591	{date}-er jonno
+592	Weight-er unit
+593	Ekhon na
+594	Target update korun
+595	Weight save korun
+596	Carbs (net)
+597	Proti lb-te gram
+598	Proti kg-te gram
+599	Gram
+600	Calorie-r shotangsho
+601	Baki ta bhore
+602	Tinti row-i ekhon gram-e.
+603	Duti row ekhon gram-e.
+604	Tinti row-i ekhon shotangshe.
+605	Duti row ekhon shotangshe.
+606	Carbs-er tulona kora hoy khaoa net carbs-er sathe (carbs minus fiber).
+607	Ekti preset diye shuru korun
+608	Preset box gulo bhore dey. Apni jekono ekta bodlate paren.
+609	{replace} mode
+610	Carbs ar fat-er moddhe shudhu ekti baki ta bhorte pare.
+611	{replace}-er poriman
+612	Apply korun
+613	Ekti macro bodlale ye gulo apni nije thik koren ni segulo 100% korte nijer theke mile jay.
+614	Doirghyo
+615	Shotangsho
+616	Sankhya
+617	Ei poriborton save kora gelo na: {reason}. Apnar measure gulo bodlayni, abar chesta korun.
+618	Measure Porichalona
+619	Built-in
+620	Apnar measure
+621	{name} measure archive korun
+622	Measure archive korun
+623	Apni nijer kono measure jog koren ni.
+624	Ekti measure jog korun
+625	Dhoron
+626	Measure jog korun
+627	Archive kora ({length})
+628	{name} measure abar rakhun
+629	Measure abar rakhun
+630	Measure porichalona shesh
+631	{day}-er nashtay jog kora hoyeche
+632	{day}-er lunch-e jog kora hoyeche
+633	{day}-er dinner-e jog kora hoyeche
+634	{day}-er snack-e jog kora hoyeche
+635	Aage
+636	Meal jog korun
+637	{length}ti meal muchhe fela hoyeche
+638	Ekhane muchhar moto kono meal nei
+639	Recipe khulun
+640	Eta {kind} banan
+641	Ek din age soran (Alt+←)
+642	Ek din pore soran (Alt+→)
+643	{dayLabel}-e soraano hoyeche
+644	{what} copy kora hoyeche
+645	Copy kora gelo na: {String}
+646	Ekti Menu jog korun…
+647	Age ekti menu toiri korun: ei page-er upore Menu chapun
+648	Ei din gulor jonno Bazar-er List toiri korun…
+649	Ei shoptah copy korun
+650	Ei mash copy korun
+651	Meal Plan: {day}
+652	Meal Plan: {from} – {to}
+653	meal plan
+654	Ei din muchhe felun
+655	Ei shoptah muchhe felun
+656	Ei mash muchhe felun
+657	{kind}: {name}{eaten} (Alt+arrow key diye soraan)
+658	khaoa hoyeche (diary-te)
+659	Khaoa hoyeche, diary-te log kora
+660	Dekhun
+661	Shoptah
+662	Meal Plan-er aro action
+663	{name} jog korte ekti din-e click korun
+664	Rob
+665	Som
+666	Mong
+667	Bud
+668	Brih
+669	Shuk
+670	Shoni
+671	+{v}ti aro
+672	{day}-e jog korun
+673	{name} jog korun
+674	Ekti recipe bachhun, ba ekhane tene anun
+675	Plan korar recipe
+676	Recipe-r utsho
+677	Plan korar recipe khujun
+678	Menu delete kora hoyeche
+679	Menu copy korun
+680	Menu delete korun
+681	Menu
+682	Notun menu
+683	Ekhono kono menu nei
+684	Menu holo kichhu diner meal-er ekti set, jemon apnar pochhonder ek shoptaher dinner, ya apni ye kono shomoy meal plan-e boshate paren.
+685	Notun Menu
+686	Menu-r naam
+687	Kom din
+688	Aro din
+689	Menu-r aro action
+690	Din {days}-er porer dine thaka {hidden}ti recipe lukano ache ar jog hobe na. Dekhte din barhan.|Din {days}-er porer dine thaka {hidden}ti recipe lukano ache ar jog hobe na. Dekhte din barhan.
+691	Din {d}
+692	{name} khulun
+693	Din {d} theke {name} soriye din
+694	Recipe jog korun
+695	Din {day}-e jog korun
+696	Kono recipe mele ni
+697	Activity edit korun
+698	Notun Activity
+699	Activity-r maan
+700	MET maan
+701	Ghontay calorie
+702	MET holo apnar bishramer calorie khoroch-er koi gun. Ghontay calorie net hishebe gona hoy, bishramer upore.
+703	Activity delete korun
+704	Search-e phire jan
+705	Activity save korun
+706	{name} delete korben?
+707	Ye exercise age log korechhen segulor maan thik thakbe.
+708	Activity rakhun
+709	Notun Recipe
+710	Web link theke import korun
+711	https://…
+712	Recipe site, food blog ar Substack post.
+713	Recipe paste korun
+714	Prothom line-e title, tarpor Ingredients ar Directions (ei duto heading Ingreji-te likhun).
+715	Instagram, TikTok, YouTube, message ba note theke copy kora.
+716	Bodole recipe paste korun
+717	Nijei Likhun
+718	Online khujte ekti email jog korun
+719	Open Food Facts app-der khojar sathe ekti contact email dite bole. Tiffin eta shudhu Open Food Facts-e pathay, ar shudhu jokhon apni online khojen. Apni Settings-e eta bodlate ba soriye dite paren.
+720	Apnar email thikana
+721	Save kore khujun
+722	Section
+723	Jog kora hoyeche
+724	Meyad shesh
+725	Stock-e Ache
+726	Dokaner section onujayi sort korun
+727	Jog korar tarikh onujayi sort korun
+728	Meyad shesh-er tarikh onujayi sort korun
+729	Stock-e ya ache seta onujayi sort korun
+730	Meyad Shesh
+731	Aaj Meyad Shesh
+732	Ei Shoptah Meyad Shesh
+733	Ei Mash Meyad Shesh
+734	Pore Meyad Shesh
+735	Meyad-er Tarikh Nei
+736	{when} meyad shesh hoyeche
+737	{when} meyad shesh hobe
+738	Stock shesh hishebe chinhito korun
+739	Stock-e ache hishebe chinhito korun
+740	Pantry khali.
+741	pantry
+742	Stock shesh jinish Bazar-er List-e jog korun…
+743	Stock shesh jinish soriye din
+744	Kichhui stock shesh hishebe chinhito nei
+745	Meyad shesh jinish soriye din
+746	Kichhur meyad shesh hoyni
+747	Pantry list copy korun
+748	{v}ti jinish
+749	· {outCount}ti stock shesh
+750	Stock Shesh
+751	Pantry-r aro action
+752	Jog korun, jemon “2 lb moyda”
+753	Pantry-te jinish jog korun
+754	Taratari byabohar korun
+755	Dekhanor moto kichhu nei
+756	Apnar pantry khali
+757	Upore Show-er pochhonder sathe kono jinish mele na.
+758	Upore apnar ya ache seta type korun, ba bazar-er list-e jinish tick kore ⋯ › Kena jinish pantry-te soran byabohar korun.
+759	{name} stock-e ache
+760	Stock-e ache: shesh hole chapun
+761	Stock shesh: abar pele chapun
+762	Ache
+763	Shesh
+764	{date}-e kena
+765	{name} bazar-er list-e jog korun
+766	Bazar-er list-e jog korun
+767	Pantry-r Jinish
+768	2 lb
+769	Meyad-er shortcut
+770	Meyad shesh hobe
+771	3 din
+772	1 shoptah
+773	Tarikh nei
+774	Save korun
+775	Bazar-er List-e jog korun
+776	Kinte hobe emon stock-shesh jinish bachhun
+777	Kichhui na
+778	{n}ti jinish jog korun|{n}ti jinish jog korun
+779	Pantry khali korben?
+780	Pantry theke shob {length}ti jinish soriye felben?
+781	Eta kore-i apni undo korte paren.
+782	Pantry khali korun
+783	Health Connect ekti uttor diyeche ya ei app porte parchhe na.
+784	Proti meal oi slot-e jay ye slot-e apni plan korechhilen.
+785	Serving
+786	{name} log korun
+787	Proti serving-e kcal
+788	{name}-er serving
+789	Aajker jonno kichhu plan kora nei.
+790	Diary-te phire jan
+791	Log na kore bondho korun
+792	Meal log korun
+793	{n}ti meal log korun|{n}ti meal log korun
+794	Meal planning
+795	{when}-er {kind}-e ekti Recipe jog korun
+796	{when}-e ekti Recipe jog korun
+797	Apnar recipe load kora gelo na: {reason}.
+798	{name} {target}-e jog kora hoyeche
+799	Oi recipe plan kora gelo na: {reason}. Apnar meal plan bodlayni, abar chesta korun.
+800	“{trim}”-er sathe kono recipe mele na
+801	Banan dekhe nin ba chhoto shobdo diye dekhun.
+802	Apnar recipe box khali. Age Browser theke ekti recipe save korun.
+803	{target}-e jog korun
+804	{label}-e Quick Add
+805	Ei entry-r calorie likhun.
+806	Na jante box khali rakhun. Khali mane jana nei, shunno noy.
+807	Label (oichhik)
+808	Office-er cake
+809	Jemon likha
+810	Prostuti
+811	Ranna
+812	Mot
+813	Koyjoner jonno
+814	Kothinotta
+815	Favorite
+816	Recipe-ti jemon dekha jachchhe temoni copy korun, note, mail ba document-e paste korte
+817	Copy
+818	Aro action
+819	Video dekhun
+820	Ranna shuru korun
+821	Ei recipe Trash-e ache.
+822	Import theke ei line-ti dekhe nin|Import theke ei {n}ti line dekhe nin
+823	Review ar Thik korun
+824	Scale
+825	proti serving
+826	Hishab kora ta byabohar korun
+827	calorie
+828	Protein, carbs ar fat theke calorie
+829	mg
+830	Haate likha.
+831	{n}ti ingredient theke anumanik|{n}ti ingredient theke anumanik
+832	; {nutrition_skipped}ti milano jayni
+833	Age-i gochhano: bodlanor kichhu nei.
+834	Eta chhobi noy. JPEG, PNG, WebP, GIF ba BMP felun.
+835	Prostutir shomoy
+836	15 min
+837	Rannar shomoy
+838	30 min
+839	Mot shomoy
+840	Prostuti + ranna theke hishab kora
+841	Shohoj
+842	Photo hishebe byabohar korte felun
+843	Recipe Edit korun
+844	Poriman, unit, step numbering ar boro hater okkhor ekbare thik korun
+845	Formatting Gochhan
+846	Poriborton bad dite chan?
+847	Photo bodlan
+848	Ekti photo jog korun
+849	Jog hochhe…
+850	Photo jog korun
+851	Photo soriye din
+852	Recipe-r naam
+853	Ekhono kono category nei.
+854	Bornona
+855	Ei pat shomporke ek-dui line
+856	Proti line-e ekti, jemon 2 cup moyda 1 tsp lobon. Colon diye shesh hoa line ekti heading:
+857	Proti line-e ekti step
+858	Bodle ya deoya, ki kaj koreche, porer bar ki korben
+859	Source
+860	Thakurmar khata
+861	Web page
+862	YouTube, Vimeo ba video file-er link
+863	{n}ti line dekhar|{n}ti line dekhar
+864	Report-er range
+865	Report toiri kora gelo na: {loadError}. Try Again chapun, ba bar bar hole Tiffin restart korun.
+866	Khaoa Calorie
+867	Pora Calorie
+868	Baki
+869	Target-er tulonay Macro
+870	Nutrient, Protidiner Gorpora
+871	Nutrient, {range_text}-er protidiner gorpora
+872	Nutrient
+873	Protidiner gorpora
+874	Ye din gona hoyeche
+875	Shob kichhu nishchito bhabe pora geche.
+876	{n}ti ingredient line|{n}ti ingredient line
+877	{n}ti step|{n}ti step
+878	{n}ti onno jinish|{n}ti onno jinish
+879	{a} ar {b}
+880	{a}, {b} ar {c}
+881	{list} ekbar chokh bolano dorkar.
+882	{list} ekbar chokh bolano dorkar.
+883	Library-te Merge korun
+884	Library-te Save korun
+885	Age-i gochhano: thik korar kichhu nei.
+886	Review ar Gochhan
+887	Import Review korun
+888	· aro {waiting}ti opekkhay
+889	Poriman ar unit ekrokom korun, faltu jinish ar numbering soriye din, boro hater okkhor ar bhanga step thik korun, shob ekshathe
+890	Shob Formatting Thik korun
+891	Bad din
+892	Pora hoyeche: {method} diye
+893	Ki ki chesta kora hoyechhilo lukan
+894	Ki ki chesta kora hoyechhilo dekhan
+895	{rule_domain}-er import rule kichhu pelo na: site-er layout shombhobot bodle geche. Browser page-e eta update-er jonno chinhito kora ache.
+896	Apnar library-te age-i ache: “{name}”
+897	{reason} ({round}% mil)
+898	Tar sathe merge korun.
+899	Apnar favorite, rating, collection ar note rekhe dey, ar ya baki ache seta bhore dey.
+900	{keep} alada recipe hishebe.
+901	Duto-i rakhun
+902	Ekbare thik kora hoyeche
+903	Title
+904	Shudhu ye line dekha dorkar segulo dekhan
+905	Proti line bhag kora hoy poriman · unit · ingredient · prostuti-te. Text edit korun, ar bhag apni type korar shathe shathe update hoy.
+906	Dekha dorkar
+907	Nishchito bhabe pora
+908	Ingredient {v}
+909	Ingredient {v} soriye din
+910	Ingredient jog korun
+911	{length}ti step
+912	Step {v} soriye din
+913	Step {v} step {i}-er sathe jurun
+914	Ager step-er sathe jurun
+915	Step jog korun
+916	Sync
+917	Backup ar Restore
+918	Version History
+919	Health Tracker
+920	Online Khabar Search
+921	AI Agent theke Pathan
+922	Dekhte Kemon
+923	Shomporke
+924	System Onushoron korun
+925	Windows Onushoron korun
+926	Light
+927	Dark
+928	Device
+929	Boro
+930	Aro Boro
+931	Shobcheye Boro
+932	Standard
+933	Aro Mota
+934	Browser storage ekhon sthayi hishebe chinhito hoyeche.
+935	Browser storage-ke sthayi hishebe chinhito kore ni. Surokkhito copy rakhte niyomito backup file download korun.
+936	Ei browser theke ekhono kono backup download kora hoyni.
+937	Shesh download kora backup: {when}
+938	Tiffin app hishebe install ba khola hoyeche.
+939	Install cancel kora hoyeche.
+940	Ei browser-e install shuru kora jayni.
+941	Email save kora hoyeche.
+942	Email soriye deoya hoyeche. Porer bar online khujle Tiffin abar jigges korbe.
+943	Oi bhasha load kora jayni.
+944	Recovery key copy kora hoyeche.
+945	Sync theke sign out kora hoyeche. Apnar recipe ar diary ei device-ei thakbe.
+946	Apnar sync account delete kora hoyeche ar shob device sign out hoye geche. Apnar data proti device-e thakbe.
+947	Copy kora hoyeche. Apnar AI agent-e paste korun.
+948	Settings
+949	Shob device-e shob kichhu ekrokom rakhun
+950	Recipe, photo, meal plan, bazar, pantry, Amar Khabar ar apnar food diary {email} hishebe sign in kora proti device-e sync hoy. Pathanor age segulo ei device-e encrypt kora hoy, ekti key diye ya shudhu apnar device-er kache ache, tai sync service segulo pore na.
+951	Sync hochhe…
+952	Shesh sync: {when}
+953	ekhono na
+954	Ekhoni Sync korun
+955	Recovery Key dekhan
+956	Sign out hochhe…
+957	Sign Out
+958	Apnar recovery key save korun
+959	Apnar recovery key
+960	Proti notun device eta ekbar chay, email-e pathano code-er por. Eta password manager-e ba kagoje rakhun. Eta ar sign in kora shob device harale apnar sync kora copy khola jabe na, ar keu eta reset korte parbe na.
+961	Ami Save Korechhi
+962	Lukan
+963	{email} age-i onno ekti device theke sync hoy. Ekhane apnar data unlock korte tar recovery key likhun. Oi device-e eta Settings › Sync › Show Recovery Key-te ache.
+964	Recovery key
+965	XXXX-XXXX-XXXX-XXXX-XXXX-XXXX-XXXX-XXXX
+966	Unlock hochhe…
+967	Unlock kore Sync korun
+968	Recovery key ar shob sign in kora device hariyechhen? Eta chhara sync kora copy khola jay na, kintu apni seta ekhono delete korte paren.
+969	Ei Account Delete korun…
+970	Apnar computer, phone ar web-er moddhe recipe, photo, meal plan, bazar ar food diary sync korte email diye sign in korun. Pathanor age shob kichhu ei device-e encrypt kora hoy, ekti key diye ya shudhu apnar device-er kache ache, tai sync service seta pore na. Kono password nei: proti bar sign in korle Tiffin apnake email-e ekti code pathay.
+971	Email
+972	Tiffin {trim}-e ye 6-digit code pathiyechhe seta likhun. Eta 10 minute kaj kore. Inbox-e na thakle junk folder dekhun.
+973	Code
+974	Sign in hochhe…
+975	Pathano hochhe…
+976	Sign In
+977	Amake Email-e Code Pathan
+978	Onno Email Byabohar korun
+979	Apnar sync account delete korun
+980	Ei account sync service-e ya kichhu rekhechhe shob delete kore ar shob device sign out kore dey. Proti device-e ya ache seta sekhanei thake.
+981	Delete hochhe…
+982	Account Delete korun…
+983	Ba shared folder diye recipe sync korun
+984	Ekti folder bachhun ya apnar device gulo share kore (OneDrive, Dropbox, iCloud Drive ba network folder). Tiffin sekhane ekti sync file rakhe ar duidik theke poriborton merge kore: proti recipe-r shobcheye notun edit-i thake, ar favorite, rating ar category recipe-r sathe jay. Delete kora recipe delete-i thake. Proti sync-er age ekti snapshot neoya hoy.
+985	Ei device-ei thake
+986	Apnar food diary, exercise, body measurement ar profile kokhono sync folder-e rakha hoy na, tai ei pothe onno device-e pouchhay na. Segulo-o sync korte upore sign in korun: ei device chharar age segulo encrypt kora hoy. Recipe, photo, pantry, meal plan ar settings age-r moto folder diye sync hoy.
+987	Sync folder
+988	C:\Users\you\OneDrive\Tiffin
+989	OneDrive byabohar korun
+990	Dropbox byabohar korun
+991	Save kore Ekhoni Sync korun
+992	Sync bondho korun
+993	Automatic sync korun (app khulle ar proti 5 minute-e)
+994	Ei device-er naam
+995	kokhono na
+996	Shob kichhu ekti file-e backup korun
+997	Recipe, photo, favorite, category, meal plan, menu, bazar-er list, pantry, settings, food diary, exercise, body measurement ar profile ekti {file} file hishebe download hoy, ya apni ekhane ba Tiffin desktop app-e restore korte paren.
+998	Browser storage
+999	Ei device-e browser-er automatic cleanup theke surokkhito.
+1000	Browser storage sthayi hishebe chinhito noy, tai jayga kom pore site-er data muchhe jete pare.
+1001	Apnar library ar diary ei device-er private browser storage-e rakha hoy.
+1002	Jigges kora hochhe…
+1003	Browser-ke Data Rakhte Bolun
+1004	Recipe, photo, favorite, category, meal plan, menu, bazar-er list, pantry ar settings {folder}-e ekti file-e jay. Apnar food diary, exercise, body measurement ar profile-o thake. Shudhu recipe library apnar sync folder-e copy hoy. Apnar diary ar body data kokhono sekhane rakha hoy na.
+1005	Folder Khulun
+1006	Ei ba notun device-e restore korun
+1007	Niche ekti saved backup bachhun ba apnar device theke ekti .recipebox file bachhun. Apnar ekhonkar library age Version History-te save kora hoy, tai restore undo kora jay.
+1008	Niche ekti backup bachhun ba ekti backup file bachhun (jemon USB stick theke). Apnar ekhonkar library age Version History-te save kora hoy, tai restore undo kora jay.
+1009	Apnar health data delete korun
+1010	Apnar food diary, exercise, body measurement ar profile ei browser theke tader snapshot shoho shoriye dey, ar ei browser-e rakha backup theke segulo bad dey (ye file gulo age-i download korechhen segulo prabhabito hoy na). Recipe, photo, Amar Khabar ar settings thake.
+1011	Apnar food diary, exercise, body measurement ar profile ei device theke tader snapshot shoho shoriye dey, ar apnar backup theke segulo bad dey. Recipe, photo, Amar Khabar ar settings thake.
+1012	Shob Health Data Delete korun…
+1013	Ager version-e phire jan
+1014	Snapshot automatic rakha hoy: poriborton cholle proti 10 minute-e, ar import, merge, restore ar delete-er age. Roll back korle ekhonkar version age save hoy.
+1015	Snapshot automatic rakha hoy: poriborton cholle proti 10 minute-e, ar import, merge, sync, restore, update ar delete-er age. Roll back korle ekhonkar version age save hoy.
+1016	Roll back shudhu recipe ar settings bodlay. Apnar food diary bodlay na.
+1017	Snapshot save kora hoyeche
+1018	Ekhoni Snapshot Nin
+1019	Ekhon
+1020	apnar library ye obosthay ache
+1021	{recipes}ti recipe, {favorites}ti favorite
+1022	Ekhonkar
+1023	Health tracker-e recipe pathan
+1024	Tiffin proti recipe-r proti-serving nutrition (ar tar ingredient list) ekti file-e likhe ya apnar tracker import korte pare. Cronometer-e eta Custom Food hishebe jog korun ba ingredient list tar recipe importer-e paste korun.
+1025	Service
+1026	File save hobe
+1027	Ami recipe save korlei automatic pathan
+1028	Toiri hochhe…
+1029	Ekhoni Shob Recipe Pathan
+1030	{tracker_service} khulun
+1031	Online aro khabar khujun
+1032	Tiffin age {where} rakha khabar khuje. Search Online ar barcode lookup Open Food Facts-eo jigges kore, ya app-der contact email dite bole. Tiffin eta shudhu Open Food Facts-e pathay, ar shudhu jokhon apni online khojen. Apni eta soriye dile porer bar online khujle Tiffin abar jigges korbe.
+1033	Contact email
+1034	Email save korun
+1035	Email soriye din
+1036	AI agent theke recipe pathan
+1037	Apnar AI agent-ke (Claude, ChatGPT, Gemini, Copilot ba onno kichhu) ekti recipe chan, tarpor bolun “Tiffin-e save koro”. Agent eta ei app-er nojor rakha ekti folder-e rekhe dey, ar kichhu second-er moddhe eta fottafot review-er jonno dekha dey.
+1038	Inbox set up korun
+1039	Abar Set Up korun
+1040	Inbox Set Up korun
+1041	Apnar agent-ke bolun kibhabe pouchhabe
+1042	Apnar Agent-er Jonno Instruction Copy korun
+1043	Ye coding agent apnar file-e kaj kore
+1044	(Claude Code, Codex, Gemini CLI, GitHub Copilot, Cursor ar aro onyanyo): segulo chat-e ba agent-er instruction file-e (jemon CLAUDE.md ba AGENTS.md) paste korun, jate se shob shomoy jane. Agent nije-i file ta likhe.
+1045	Desktop chat app
+1046	(Claude, ChatGPT ar onyanyo): file access chalu korun (jemon Filesystem connector ba MCP server), inbox folder-ke anumoti din, tarpor instruction ekti project ba chat-e paste korun.
+1047	{who} apnar computer-e pouchhate pare na: recipe JSON hishebe chan, uttor copy korun, ar Browser page-e paste korun.
+1048	Web ba phone-e chat
+1049	Ekti recipe chan
+1050	Jemon: “Amar jonno weeknight-er ekta bhalo chili khuje Tiffin-e save koro.” Tiffin khola rakhun: recipe review-er jonno khule jay, ar duplicate merge kora hoy.
+1051	Instruction-e ki bola ache
+1052	Tiffin dekhte kemon hobe bachhun
+1053	System Onushoron korun apnar device-er sathe light ar dark-er moddhe bodlay. Apnar pochhond {where} rakha thake.
+1054	Windows Onushoron korun Windows bodlale light ar dark-er moddhe bodlay. Apnar pochhond ei computer-e rakha thake.
+1055	Text-er size
+1056	Text-er mota
+1057	Bhasha
+1058	Shudhu menu, button ar message: apnar recipe, khabar ar note apni ya likhechhen temoni thake. Onubad machine diye toiri, tai bhul thakte pare.
+1059	Device Onushoron korun
+1060	Tiffin {version}
+1061	Apnar library ar food diary apnar device-e ei browser-er private storage-e thake. Sync korte sign in korle, ekti encrypted copy ya shudhu apnar device porte pare Tiffin-er sync service-e rakha hoy. Snapshot automatic rakha hoy, ar apni ye kono shomoy purno backup file download korte paren.
+1062	Privacy Policy Porun
+1063	App install korun
+1064	Offline byabohar ar nijer app window-er jonno ei device-e Tiffin install korun.
+1065	Install hochhe…
+1066	Tiffin Install Korun
+1067	Desktop app
+1068	Folder sync, label OCR ar AI agent-der recipe pathanor inbox shoho native Windows app pochhond? {file} backup file diye apni ye kono shomoy desktop ar web-er moddhe library nite paren.
+1069	Windows download
+1070	Notun version prothom bar apnar library khulle ekti snapshot neoya hoy, tai update korle apnar recipe, favorite ar collection thake. Phone theke app soriye dile segulo delete hoye jay.
+1071	Apnar library program folder-er baire thake, ar notun version prothom bar khulle ekti snapshot neoya hoy, tai update ar reinstall apnar recipe, favorite ba collection muchhte pare na.
+1072	Web-e Tiffin
+1073	{site}-e ye kono adhunik browser-e Tiffin byabohar korun — ekoi offline niyom, browser storage-e private bhabe rakha, ar apnar {file} backup-er sathe sangotipurno.
+1074	tiffin.fyi Khulun
+1075	Privacy policy
+1076	Update
+1077	Update dekha hochhe…
+1078	Tiffin {version} ekdom notun.
+1079	{checked} dekha hoyeche.
+1080	Update dekha gelo na: {reason}.
+1081	Tiffin {version} pawa jachchhe.
+1082	Install korte apnar edit shesh korun.
+1083	Apnar library backup kora hochhe, tarpor Tiffin {version} install hobe. Shesh hole Tiffin restart hobe.
+1084	Update install kora gelo na: {reason}.
+1085	Tiffin {version} install kora hoyeche.
+1086	Abar chesta korun
+1087	Notun ki ache
+1088	Install kore restart korun
+1089	Nijei download korun
+1090	Update dekhun
+1091	Google Play theke install korechhen? Play apnar jonno Tiffin update kore. Ekti file theke install kora copy-r jonno, release page-e shobcheye notun {apk} khulun: Android apnar ager copy khuje ney, update kore ar apnar recipe rekhe dey.
+1092	Shobcheye Notun Version Nin
+1093	Android jodi bole notun copy apnar ager copy-r sathe sangharsho kore, tahole dutor signing alada ar ek-ota onyota-ke update korte pare na. Purono ta soriye dile tar recipe ar phone-e kora ye kono backup-o delete hoy, karon phone backup app-er bhetorei thake. Eta shudhu tokhon korun jokhon apnar recipe onno device-e dekha jay (Settings › Sync).
+1094	Data-r utsho
+1095	Tiffin-er khabar, nutrient ar activity data ei utsho gulo theke ashe, protitir chaoa onujayi credit deoa.
+1096	Gochhan
+1097	Ekadhik bar save kora recipe khujun (ekoi web thikana, ba ekoi naam ar ingredient) ar protitike tar purono copy-te merge korun. Kichhu harabe na: ya baki thakbe seta copy theke bhora hoy, ar age Version History-te ekti snapshot jay.
+1098	Merge hochhe…
+1099	Duplicate Khuje Merge Korun
+1100	Self-test
+1101	Proti release-er age ye jachai chole: timer, step-by-step mode, video link, proti site-er import rule, ingredient reader ar data nirapotta. Segulo namuna recipe byabohar kore, tai apnar library chhua hoy na.
+1102	{total}-er moddhe {bad}ti jachai fail koreche
+1103	Shob {total}ti jachai pass koreche
+1104	Cholchhe…
+1105	Self-Test Chalan
+1106	Self-test-er phol
+1107	Pass
+1108	Fail
+1109	{recipes}ti recipe
+1110	, {favorites}ti favorite
+1111	diary shoho
+1112	Roll Back
+1113	Restore
+1114	{when}-er version
+1115	{when}-er backup
+1116	Ekhono kono snapshot nei.
+1117	Ekhono kono backup pawa jayni.
+1118	Library Roll Back korben?
+1119	Library Restore korben?
+1120	{label} restore korun. Ki phire asbe?
+1121	Ki restore korben
+1122	Shudhu recipe ar library
+1123	Recipe, photo, meal plan, pantry ar settings. {where} thaka apnar food diary, exercise ar body data chhua hoy na.
+1124	Shob kichhu, food diary shoho
+1125	Apnar diary, exercise, body measurement ar profile-o ei backup-er gulor sathe bodle dey. Apnar ekhonkar diary age rakha hoy, tai apni phire ashte paren.
+1126	Apnar ekhonkar library age Version History-te save kora hoy, tai apni phire ashte paren.
+1127	Apnar library {label} diye bodlaben?
+1128	Ei backup food diary asar age-r, tai apnar diary jemon ache temoni thakbe.
+1129	Ekhonkar Library Rakhun
+1130	Shob Restore Korun
+1131	Recipe Restore Korun
+1132	Shob Health Data Delete korben?
+1133	Apnar food diary, exercise, body measurement ar profile ei browser theke tader snapshot shoho delete kora hoy, ar ei browser-e rakha backup theke bad deoya hoy (ye file gulo age-i download korechhen segulo prabhabito hoy na).
+1134	Apnar food diary, exercise, body measurement ar profile ei device theke tader snapshot shoho delete kora hoy, ar {folder}-er proti backup theke bad deoya hoy.
+1135	Apni sync-e sign in kora, tai eta apnar sync account theke ar apnar onno proti device theke-o delete hobe, porer bar sync holei.
+1136	Eta undo kora jabe na. Recipe, photo, Amar Khabar ar settings thake, library-te ar backup-e.
+1137	Health Data Delete Korun
+1138	Apnar Sync Account Delete korben?
+1139	{email} sync service-e ya kichhu rekhechhe shob delete hobe, ar shob device sign out hobe.
+1140	Recipe, photo ar apnar diary proti device-e thakbe. Abar sign in korle notun recovery key shoho notun sync account shuru hoy.
+1141	Account Delete Korun
+1142	{name}-ke {length}-er moddhe {v} number position-e soraano hoyeche.
+1143	Tiffin Ekhane Khole
+1144	Launch Page Banan
+1145	Upore Soran
+1146	Niche Soran
+1147	Kromo Reset Korun
+1148	{top}-e Notun Subcategory…
+1149	Notun Category…
+1150	Delete…
+1151	Mukhya
+1152	{waiting}ti review-er opekkhay
+1153	{name}-er aro action
+1154	Library
+1155	Pin kora
+1156	Notun category
+1157	Ekti category khujun
+1158	Apnar recipe gulo category-te sajan, jemon Dinner ba Baking.
+1159	Notun Category
+1160	Kono category-r naame “{trim}” nei.
+1161	{name}-er subcategory lukan
+1162	{name}-er subcategory dekhan
+1163	{nextLook} mode-e jan
+1164	Category-r Naam Bodlan
+1165	{parent}-e Notun Subcategory
+1166	Cake
+1167	Dessert
+1168	Category-r naam
+1169	“{name}” delete korben?
+1170	Tar {n}ti subcategory-o jay.|Tar {n}ti subcategory-o jay.
+1171	Tar bhetorer recipe-ti apnar library-te thake, shudhu ei category chhara.|Tar bhetorer {n}ti recipe apnar library-te thake, shudhu ei category chhara.
+1172	Tate kono recipe nei.
+1173	Category Delete Korun
+1174	{date}, {kcal}, {macros}, target {target}
+1175	Macro theke
+1176	Target
+1177	Calorie bar. Baam ar dan arrow key diye log kora din-er moddhe ghurun.
+1178	Target {target_text}
+1179	{n} star|{n} star
+1180	5-er moddhe {rating} star
+1181	Poramorsho
+1182	Sync service-e pouchhano gelo na. Internet connection dekhun ar abar chesta korun.
+1183	Target save kora hoyeche. Aaj theke kaj korbe.
+1184	Apnar target save kora gelo na: {reason}. Kichhui bodlayni, abar chesta korun.
+1185	Apnar target update kora gelo na: {reason}. Kichhui bodlayni, abar chesta korun.
+1186	Shombar
+1187	Mongolbar
+1188	Budhbar
+1189	Bishyudbar
+1190	Shukrobar
+1191	Shonibar
+1192	Robibar
+1193	Purush
+1194	Mohila
+1195	Komano
+1196	Bojay Rakha
+1197	Barano
+1198	Apnar target khola gelo na: {loadError}. Try Again chapun, ba bar bar hole Tiffin restart korun.
+1199	Protidiner calorie target hishab korte Tiffin-ke apnar shomporke bolun. Niche Apnar Shomporke bhorun, ba Amar Nijer Number bachhun.
+1200	Apnar Shomporke
+1201	Ling
+1202	Jonmo-tarikh
+1203	Uchchota
+1204	Uchchota centimetre-e
+1205	cm
+1206	Uchchota, fut
+1207	ft
+1208	Uchchota, inch
+1209	in
+1210	Uchchotar unit
+1211	ft/in
+1212	Aajker weigh-in hishebe save kora hoyeche. Jotheshto weigh-in hole apnar target apnar trend weight onushoron kore.
+1213	Activity-r stor
+1214	Eta workout chhara apnar sadharon din. Workout Diary-te log korun; segulo upore jog hoy.
+1215	Lokkho
+1216	Proti shoptahe har
+1217	Nijosho
+1218	Proti shoptahe nijosho har
+1219	Har-er unit
+1220	Lokkhyer weight (oichhik)
+1221	Lokkhyer weight-er unit
+1222	Shorir page-e purbabhasher jonno byabohar hoy. Na thakle khali rakhun.
+1223	Calorie Target
+1224	Calorie target
+1225	Amar Nijer Number
+1226	Hishab kora
+1227	Protidin-er jonno apnar nijer calorie-r sankhya
+1228	kcal protidin
+1229	dekhar jonno
+1230	Apni {original} chhiyechhilen. Tiffin {adjusted} byabohar kore.
+1231	Apnar target dekhte Apnar Shomporke bhorun.
+1232	Exercise abar jog korun
+1233	Exercise-er calorie anuman ar proyoi beshi hoy. Apni jodi segulo abar kheye phelen tahole eta kamiye din.
+1234	Ager Target
+1235	Macro
+1236	Bar onujayi Plan
+1237	Ye din gulote alada target dorkar, jemon Training ar Bishram-er din, tader jonno ekti template banan, tarpor proti barer jonno ekti bachhun. Template apnar base target theke calorie jog ba biyog kore.
+1238	{name} edit korun
+1239	Ekhono kono bar-er plan nei.
+1240	Notun Template
+1241	{day}-er Template
+1242	Default plan
+1243	Apnar save na kora poriborton ache.
+1244	Target Save Korun
+1245	Template Edit Korun
+1246	Apnar base target-er tulonay calorie
+1247	Template Delete Korun
+1248	Template Save Korun
+1249	{was} delete korben?
+1250	Ye din gulo eta byabohar kore segulo apnar default plan-e phire jabe. Ager din gulo eta rakhbe.
+1251	Template Rakhun
+1252	Hoye geche ({n}) · Tiffin
+1253	Hoye geche · {label} · Tiffin
+1254	Hoye geche · Tiffin
+1255	{left} · Tiffin
+1256	Timer
+1257	{label} timer bondho korun
+1258	{label} timer pause korun
+1259	{label} timer abar chalu korun
+1260	{label} timer soriye din
+1261	Tiffin {version} toiri.
+1262	Tiffin {version}-e notun ki
+1263	Ei version-er jonno kono release note prokash kora hoyni.
+1264	ekti edit ekhono khola, tai kichhu bodlayni
+1265	browser khola jayni, tai nijei github.com/iamaharsh/Tiffin/releases/latest-e jan
+1266	Nashta
+1267	Lunch
+1268	Dinner
+1269	Snack
+1270	Shobji ar Fol
+1271	Mangsho
+1272	Machh ar Seafood
+1273	Dudh-jatiyo (Dairy)
+1274	Pauruti ar Cereal
+1275	Bakery
+1276	Baking-er Jinish
+1277	Moshla ar Seasoning
+1278	Tel ar Dressing
+1279	Sauce ar Condiment
+1280	Tin ar Jar-er Khabar
+1281	Pasta, Chal ar Beans
+1282	Frozen Khabar
+1283	Peyo (Beverage)
+1284	Beer, Wine ar Spirits
+1285	Deli
+1286	Antorjatik Ranna
+1287	Ghor ar Bagan
+1288	kcal proti ghonta
+1289	Page-ti 10 MB-er cheye boro, tai import kora hoyni.
+1290	Chhobiti 15 MB-er cheye boro, tai download kora hoyni.
+1291	Oi barcode Open Food Facts-e nei. Label-er chhobi diye dekhun.
+1292	Site uttor dite onek deri korechhe, tai Tiffin thamiye diyeche.
+1293	Tiffin-er helper server-e pouchhano gelo na.
+1294	Online recipe import-e Tiffin helper server lage. Bodole recipe text paste korun.
+1295	{url} pora gelo na: {msg}
+1296	Open Food Facts-e pouchhano gelo na: HTTP {status}
+1297	Open Food Facts-e pouchhano gelo na: uttor onek boro.
+1298	Open Food Facts-e pouchhano gelo na: shomoy shesh.
+1299	Open Food Facts-e pouchhano gelo na.
+1300	Product page pora-r jonno Tiffin helper server lage. Barcode-er number diye dekhun ba label theke number gulo likhun.
+1301	Web-e Tiffin-er cross-origin isolation (COOP/COEP) dorkar, jate browser storage atomic bhabe save hoy.
+1302	Browser storage worker hothat theme geche.
+1303	2Sh
+1304	1M
+1305	3M
+1306	6M
+1307	1B
+1308	Shishur Jinish
+1309	Shasthyo ar Shoundorjyo
+1310	Pet-er Jinish
+1311	Poriskar-er Jinish
+1312	Beshi
+1313	Prai boshe thaka
+1314	Din-er beshirbhag shomoy desk, podashona ba ghore
+1315	Halka chalachal
+1316	Din-er kichhu shomoy daariye
+1317	Daariye thaka
+1318	Din-er beshirbhag shomoy daariye
+1319	Shariirik kaj
+1320	Din-er beshirbhag shomoy kothin shariirik kaj
+1321	Balanced
+1322	High Protein
+1323	Low Carb
+1324	Keto
+1325	Net Carbs
+1326	Jana jayni
+1327	Bishramer energy
+1328	Log kora exercise
+1329	Gorpora ek din
+1330	Body fat
+1331	Komor
+1332	Hip
+1333	Buk
+1334	Gola
+1335	Haat
+1336	Uru

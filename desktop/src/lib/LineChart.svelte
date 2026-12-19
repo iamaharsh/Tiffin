@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { tx } from './i18n.svelte';
   import { scaleLinear } from 'd3-scale';
   import { dayLabel } from './api';
 
@@ -7,7 +8,7 @@
   // numbers, never parsed from strings. Nothing animates: a new range swaps the marks in place.
   type Point = { day: number; raw: number | null; trend: number | null };
   type Row = { date_text: string; raw_text: string; trend_text: string };
-  let { points, xMin, xMax, yMin, yMax, goal, goalText, label, unitText, emptyText, table, asTable, rawHeading = 'Weight', trendHeading = 'Trend' }: {
+  let { points, xMin, xMax, yMin, yMax, goal, goalText, label, unitText, emptyText, table, asTable, rawHeading = tx('Weight'), trendHeading = tx('Trend') }: {
     points: Point[];
     xMin: number;
     xMax: number;
@@ -37,7 +38,16 @@
   const y = $derived(scaleLinear().domain([yMin, yMax]).range([height - BOTTOM, TOP]));
   const yTicks = $derived(y.ticks(4));
   // whole days only: a short range would otherwise ask for half a day
-  const xTicks = $derived([...new Set(x.ticks(5).filter(Number.isInteger))]);
+  const dayTicks = $derived([...new Set(x.ticks(5).filter(Number.isInteger))]);
+  // Every date is drawn so it can be measured, and only every 2nd, 3rd... stays visible when two neighbours would touch. Measured, so long month names, wide scripts and the larger text sizes all count.
+  // shortcut: measured when the labels or the width change, not when the font finishes loading or the text size changes under an open chart.
+  let chartEl: SVGSVGElement | undefined = $state();
+  let every = $state(1);
+  $effect(() => {
+    const w = [...(chartEl?.querySelectorAll<SVGTextElement>('.date') ?? [])].map((t) => t.getComputedTextLength());
+    const gap = dayTicks.length > 1 ? x(dayTicks[1]) - x(dayTicks[0]) : width;
+    every = Math.max(1, Math.ceil((Math.max(0, ...w.slice(1).map((b, i) => (w[i] + b) / 2)) + 2) / gap));
+  });
 
   const dots = $derived(points.filter((p) => p.raw != null));
   const trendPoints = $derived(points.filter((p) => p.trend != null));
@@ -76,7 +86,7 @@
   <table class="grid">
     <caption class="sr">{label}</caption>
     <thead>
-      <tr><th scope="col" class="caps">Date</th>{#if rawHeading != null}<th scope="col" class="caps">{rawHeading}</th>{/if}<th scope="col" class="caps">{trendHeading}</th></tr>
+      <tr><th scope="col" class="caps">{tx('Date')}</th>{#if rawHeading != null}<th scope="col" class="caps">{rawHeading}</th>{/if}<th scope="col" class="caps">{trendHeading}</th></tr>
     </thead>
     <tbody>
       {#each table as r}
@@ -89,13 +99,13 @@
   <p class="fine">{emptyText ?? ''}</p>
 {:else}
   <div class="wrap" bind:clientWidth={wrapWidth} style:height="{height}px">
-    <svg {width} {height} viewBox="0 0 {width} {height}" role="img" aria-label={label}>
+    <svg bind:this={chartEl} {width} {height} viewBox="0 0 {width} {height}" role="img" aria-label={label} style="direction: ltr">
       {#each yTicks as t (t)}
         <line class="grid-line" x1={LEFT} x2={width - RIGHT} y1={y(t)} y2={y(t)} />
         <text class="tick num" x={LEFT - 8} y={y(t)} text-anchor="end" dominant-baseline="middle">{String(t).replace('-', '−')} {unitText}</text>
       {/each}
-      {#each xTicks as t (t)}
-        <text class="tick num" x={x(t)} y={height - BOTTOM + 16} text-anchor="middle" dominant-baseline="middle">{dayLabel(t, { month: 'short', day: 'numeric' })}</text>
+      {#each dayTicks as t, i (t)}
+        <text class="tick num date" class:skip={i % every !== 0} x={x(t)} y={height - BOTTOM + 16} text-anchor="middle" dominant-baseline="middle">{dayLabel(t, { month: 'short', day: 'numeric' })}</text>
       {/each}
       {#if goal != null}
         <line class="goal" x1={LEFT} x2={width - RIGHT} y1={y(goal)} y2={y(goal)} stroke-dasharray="4 4" />
@@ -114,7 +124,7 @@
       class="hit"
       role="application"
       tabindex="0"
-      aria-label="Chart points. Left and right arrow keys move between weigh-ins."
+      aria-label={tx('Chart points. Left and right arrow keys move between weigh-ins.')}
       style:left="{LEFT}px"
       style:right="{RIGHT}px"
       style:top="{TOP}px"
@@ -148,6 +158,7 @@
   .trend { stroke: var(--body-ink); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
   .dot { fill: var(--ink-3); }
   .tick { fill: var(--ink-3); font-size: 0.8125rem; font-weight: var(--w-med); }
+  .skip { visibility: hidden; }
   .hit { position: absolute; border-radius: 4px; touch-action: pan-y; } /* a vertical swipe scrolls the page; a sideways one picks a day */
   .tip {
     position: absolute;
@@ -163,7 +174,7 @@
     white-space: nowrap;
   }
   .grid { width: 100%; border-collapse: collapse; }
-  .grid th, .grid td { padding: 8px 16px; text-align: right; border-bottom: 1px solid var(--rule); }
-  .grid th:first-child { text-align: left; padding-left: 0; font-weight: var(--w-semi); }
+  .grid th, .grid td { padding: 8px 16px; text-align: end; border-bottom: 1px solid var(--rule); }
+  .grid th:first-child { text-align: start; padding-inline-start: 0; font-weight: var(--w-semi); }
   .grid thead th { font-size: 0.8125rem; color: var(--ink-2); }
 </style>

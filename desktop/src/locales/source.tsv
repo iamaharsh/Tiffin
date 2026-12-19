@@ -1,0 +1,1336 @@
+1	All Recipes
+2	Most Recent
+3	Top Rated
+4	Favorites
+5	Uncategorized
+6	Trash
+7	Name
+8	Rating
+9	Newest
+10	Oldest
+11	Moved “{name}” to Trash
+12	Undo
+13	Put back
+14	Deleted {n} recipe for good|Deleted {n} recipes for good
+15	Copied the recipe
+16	Couldn't copy the recipe: {String}
+17	Put Back
+18	Put “{name}” back
+19	Delete Forever…
+20	Open
+21	Edit
+22	Copy Recipe
+23	Duplicate
+24	Made a copy of “{name}”
+25	Add to Grocery List…
+26	Add to Meal Plan…
+27	Remove from Favorites
+28	Add to Favorites
+29	Unpin
+30	Pin to Sidebar
+31	Move to Trash
+32	{msg}. {v} more to review.
+33	“{name}” arrived in the inbox
+34	A recipe
+35	Review
+36	Sync didn’t work: {e}
+37	Save or cancel the recipe you’re editing first.
+38	Recipe added
+39	Changes saved
+40	Press back again to leave Tiffin
+41	Tiffin will open on {v}.
+42	Category deleted. Its recipes are still in your library.
+43	Discarded
+44	{n} recipe|{n} recipes
+45	Layout
+46	Grid
+47	List
+48	Sort by
+49	Sorted by {name}
+50	all {length} recipes in the Trash
+51	Empty Trash
+52	New recipe (Ctrl+N)
+53	New recipe
+54	Search
+55	Search recipes
+56	Clear search
+57	Nothing matches “{search}”
+58	Trash is empty
+59	No recipes here yet
+60	Search looks in names, ingredients, directions, notes and sources.
+61	Recipes you file under this shelf show up here.
+62	Close menu
+63	Delete Forever?
+64	Delete {what} for good?
+65	If you change your mind, Version History in Settings can still roll back.
+66	They’ll be removed from every synced device. If you change your mind, Version History in Settings can still roll back.
+67	Cancel
+68	Delete Forever
+69	Your library file was changed outside Tiffin
+70	Another program changed or damaged the library file, so it couldn’t be read. It was kept as {nameOf} in {folderOf}, and the library you have open was saved in its place. Nothing shown here was lost.
+71	OK
+72	Recovered from the backup copy
+73	The main library file was damaged. It was kept as {nameOf} in {folderOf}, and your library was opened from its backup copy. The most recent changes may be missing.
+74	The library file was missing, so Tiffin restored its backup copy. The most recent changes may be missing.
+75	Your library file couldn’t be read
+76	Your damaged library file was kept as {nameOf} in {folderOf}. Nothing is saved until you choose how to continue.
+77	Tiffin couldn’t make a safety copy of {file} yet, so the file is left exactly as it is. Each choice below tries the copy again first. Nothing is saved until you choose how to continue.
+78	Restore the Newest Saved Version ({when})
+79	Restore the Newest Backup ({when})
+80	Choose a Backup File…
+81	Start an Empty Library
+82	Restoring your library…
+83	Dismiss
+84	Calories are net: what the activity burns above resting, so your daily burn isn't counted twice.
+85	Added {name}
+86	Couldn't save that change: {reason}. Your diary is unchanged, so try again.
+87	Edit {text}
+88	Couldn't search the activity list: {searchFailure}. Press Retry Search, or restart Tiffin if it keeps happening.
+89	Retry Search
+90	No activities match. Try a shorter word, or add your own with New Activity…
+91	Recent
+92	My Activities
+93	Common Activities
+94	No activities are listed yet. Type to search, or add your own with New Activity…
+95	Add Exercise
+96	Search activities
+97	Activity details
+98	Back to Results
+99	Your own activity
+100	From the 2024 Adult Compendium
+101	Duration
+102	minutes
+103	kcal
+104	Calories burned (optional)
+105	Leave empty to use the estimate.
+106	Pick an activity to see the calories.
+107	New Activity…
+108	Added {name} to {label}
+109	Add Food to {label}
+110	Quick Add…
+111	Add to {label}
+112	Saved {name}. Pick it below to add it to {label}.
+113	Home
+114	Reports
+115	Diary
+116	Targets
+117	Body
+118	Recipes
+119	Groceries
+120	Pantry
+121	Foods
+122	Meal Plan
+123	Browser
+124	Today
+125	Tomorrow
+126	Next Sunday
+127	Next Monday
+128	Added {n} meal from “{menu}”, starting {day}|Added {n} meals from “{menu}”, starting {day}
+129	Add Menu to Meal Plan
+130	Menu
+131	Day 1 is
+132	Start
+133	{meals} over {days}:
+134	{n} meal|{n} meals
+135	{n} day|{n} days
+136	Add to Meal Plan
+137	Browser storage isn’t persistent — download a backup to keep a safe copy.
+138	Your data lives only in this browser — download a backup for safekeeping.
+139	Over two weeks since your last backup — download a fresh copy.
+140	Backing Up…
+141	Back Up Now
+142	Backup Settings
+143	Later
+144	Starting camera…
+145	Camera access was declined. Allow camera permission in your browser, or use Photos to pick a picture instead.
+146	No camera was found on this device. Use Photos to pick a picture instead.
+147	Your camera is in use by another app. Close it or use Photos to pick a picture instead.
+148	Couldn’t open the camera. Use Photos to pick a picture instead.
+149	The camera disconnected. Use Photos to pick a picture instead.
+150	This browser doesn’t support live camera scanning. Use Photos to pick a picture instead.
+151	Hold a grocery barcode steady in the frame…
+152	Scan a Barcode
+153	Camera frames stay on this device and are read locally — nothing is sent anywhere.
+154	All
+155	2 weeks
+156	1 month
+157	3 months
+158	6 months
+159	1 year
+160	All time
+161	Couldn't undo that: {reason}. Your changes are unchanged.
+162	Logged {toLowerCase} {text} for {dateOf}
+163	Updated measurements for {dateOf}
+164	Manage Measures…
+165	Log Measurement…
+166	Show Chart
+167	Show as Table
+168	Edit This Day…
+169	Archived {name}
+170	Log Measurement
+171	More body actions
+172	Couldn't open your body log: {loadError}. Press Try Again, or restart Tiffin if it keeps happening.
+173	Try Again
+174	Nothing logged yet.
+175	Log your weight to see your trend, or add a waist or body-fat measurement.
+176	Weight trend
+177	Trend
+178	Weight chart
+179	Chart range
+180	Measurements
+181	Date
+182	Edit measurements for {date_text}
+183	not logged
+184	Main tabs
+185	More
+186	Choose a date
+187	Previous month
+188	Month
+189	Year
+190	Next month
+191	Clear
+192	Remove {shown}
+193	Search categories
+194	Hide the category list
+195	Show all categories
+196	Categories
+197	Nothing called “{trim}”.
+198	{text} · step {v}
+199	Cooking {name}
+200	Done
+201	Video
+202	Ingredients (I)
+203	Ingredients
+204	This recipe has no steps yet. Add directions on its edit page.
+205	Steps
+206	Step {v}
+207	of {n}
+208	Timer started
+209	Start a {text} timer
+210	Previous
+211	← → to move · I for ingredients · Esc to finish
+212	Finish
+213	Next
+214	Serves {servings}
+215	Prep {time}
+216	Cook {time}
+217	Directions
+218	Notes
+219	Source:
+220	Everything is bought.
+221	Exercise
+222	Nothing logged.
+223	Total: {calories} · Protein {protein} · Carbs {carbs} · Fat {fat}
+224	Nothing here yet.
+225	Day {n}
+226	No recipes on this menu yet.
+227	Nothing planned.
+228	Type a date like {example} ({pattern}).
+229	Pick a date from {showDate} to {showDate2}.
+230	Choose on a calendar
+231	Close
+232	Put back on {dateOf}
+233	Couldn't undo that: {reason}. Your diary is unchanged.
+234	Deleted {name}
+235	{n} entry|{n} entries
+236	Copied {entries} from yesterday
+237	Copied {entries} from the previous day
+238	Copied {entries} from {label} to today
+239	Copied {dateText}
+240	Couldn't copy the day: {String}
+241	Copy Yesterday
+242	Copy the Previous Day
+243	Log Today's Planned Meals…
+244	Copy This Day
+245	Previous Day
+246	Next Day
+247	Show Today
+248	Log Weight…
+249	Add Food to {label}…
+250	Copy {label} to Today
+251	Edit…
+252	Delete
+253	Carbs minus fiber. A food that doesn't report fiber counts as 0 fiber here.
+254	Calories
+255	Protein
+256	Carbs
+257	Fat
+258	Fiber
+259	Net Carbs
+260	Set a daily calorie target to see what's left each day.
+261	Your targets can't be read right now, so the daily budget isn't shown.
+262	Day
+263	Previous day
+264	Previous day (Alt+Left)
+265	Next day
+266	Next day (Alt+Right)
+267	. Choose a date
+268	Log Weight
+269	More diary actions
+270	Day totals
+271	At least one food here doesn't report {nutrient}.
+272	not reported for some foods
+273	Set Your Targets
+274	No target was set for this day.
+275	Couldn't open this day: {loadError}. Press Try Again, or restart Tiffin if it keeps happening.
+276	Nothing logged for this day yet.
+277	Log Today's Planned Meals
+278	Add Food
+279	to {label}
+280	not reported
+281	Nothing in {label} yet.
+282	no weight on record
+283	net
+284	No exercise logged yet.
+285	From your phone:
+286	no steps or activity recorded for this day.
+287	{steps} · {kcal}. Shown for information; they are not added to your budget.
+288	steps unknown
+289	{n} steps
+290	active calories unknown
+291	{n} active kcal
+292	Show steps and active calories from Health Connect
+293	Logged {n} planned meal|Logged {n} planned meals
+294	Logged {text} for today
+295	Logged {text} for {date}
+296	Snacks
+297	Moved {name} to {word}
+298	Updated {name}
+299	Values are kept as they were when you logged this, even if the food has changed since.
+300	Meal
+301	Delete Entry
+302	Discard Edits
+303	Save Changes
+304	Calories burned
+305	Estimated when you save
+306	Use estimate
+307	Changing the duration changes the estimate. Your own number stays until you press Use estimate.
+308	Couldn't save that change: {why}. Your body log is unchanged, so try again.
+309	Measurements for {dateText}
+310	Clear a box and save to remove that value.
+311	Save Anyway
+312	Sugar
+313	Sodium
+314	Online data entered by contributors. Check it against the pack.
+315	Amount
+316	Unit
+317	Use grams
+318	Nutrition
+319	Loading amounts…
+320	Protein (g)
+321	Carbs (g)
+322	Fat (g)
+323	Fiber (g)
+324	Sugar (g)
+325	Sodium (mg)
+326	Looking it up…
+327	Filled in from {source}. Check the numbers against the label, then Save Food.
+328	Not found: {names} (left blank).
+329	Type in the serving’s weight in grams.
+330	Reading more carefully…
+331	Edit Food
+332	Add a Food
+333	Fill in from a product link or barcode
+334	https://… or 0123456789012
+335	Look Up
+336	Read a Label Photo…
+337	Barcode {barcode}. Once saved, scanning it finds this food.
+338	Remove Barcode
+339	required
+340	Vanilla protein powder
+341	Other names recipes use (comma separated)
+342	protein powder, whey
+343	Serving name
+344	1 scoop
+345	Serving weight (g)
+346	Volume (ml)
+347	Piece name
+348	slice
+349	Piece weight (g)
+350	Optional. Lets you measure this food in pieces, such as 1 slice = 28 g.
+351	Per serving, as printed on the label. Leave a box empty if the label doesn't list it; empty means unknown, not zero.
+352	Works out to {v} kcal per 100 g · P {v2} · C {v3} · F {v4}
+353	Enter the serving weight to see the per-100 g values.
+354	Protein, carbs and fat add up to more than the serving weighs. Check the numbers.
+355	That is a lot of calories for one serving. Check the label.
+356	Delete Food
+357	Discard Changes
+358	Save Food
+359	Discard changes?
+360	What you typed in this food hasn't been saved.
+361	Keep Editing
+362	Delete “{name}”? Recipes that use it are re-estimated from the food database. This can't be undone.
+363	Keep Food
+364	Read barcode {read}. Pick it below to add it.
+365	Read barcode {read}.
+366	Reading the barcode…
+367	No barcode found in that photo. Type the number printed under the bars, or add the food from a photo of its label.
+368	No barcode found in that photo. Type the number printed under the bars, or add the food by hand.
+369	That isn’t a picture. Drop a photo of the barcode (JPEG, PNG, WebP, GIF or BMP).
+370	Added {n} online result from Open Food Facts.|Added {n} online results from Open Food Facts.
+371	Open Food Facts has nothing for “{text}”. Your own results are still listed.
+372	Online results unavailable: this browser can't reach Open Food Facts. Search in this browser still works.
+373	Online results unavailable: this device can't reach Open Food Facts. Search on this device still works.
+374	Open Food Facts didn't answer. Try again in a moment. Search in this browser still works.
+375	Open Food Facts didn't answer. Try again in a moment. Search on this device still works.
+376	Open Food Facts asked us to slow down. Online search will be ready in {retry_in} s.
+377	The barcode {trim} doesn’t add up, so nothing was sent. Check the digits against the pack.
+378	Open Food Facts doesn’t list barcode {trim}. Add the food from a photo of its label.
+379	Open Food Facts doesn’t list barcode {trim}. Add the food by hand.
+380	Couldn't search the food list: {failure}. Press Retry Search, or restart Tiffin if it keeps happening.
+381	Planned
+382	Frequent
+383	Foods you log show up here, so the next one is a click away.
+384	My Foods
+385	Barcode {trimmed} doesn’t add up
+386	Check the digits against the pack, or add the food from a photo of its label.
+387	Check the digits against the pack, or add the food by hand.
+388	Add a Food from Its Label
+389	No saved product with barcode {trimmed}
+390	Press Search Online to look it up on Open Food Facts, or add the food from a photo of its label.
+391	Press Search Online to look it up on Open Food Facts, or add the food by hand.
+392	No foods match “{trimmed}”
+393	Check the spelling, try a shorter word, or press Search Online for packaged foods. Still nothing? Scan its barcode, or add it yourself from its label or by hand.
+394	Check the spelling, try a shorter word, or press Search Online for packaged foods. Still nothing? Scan its barcode, or add it yourself by hand.
+395	Add “{trimmed}” as a Food
+396	Look up any food
+397	Search about 18,000 foods stored {where}, or add one {how}. Nothing is sent anywhere until you press Search Online.
+398	in this browser
+399	on this device
+400	from its label
+401	by hand
+402	Showing the best 50. Type more to narrow it down.
+403	Food search
+404	Search foods and recipes
+405	Search foods
+406	Scan a barcode with your camera. Frames stay on this device.
+407	Read the barcode from a photo of the pack, {where}. You can also drop the photo here.
+408	Reading…
+409	Scan Barcode…
+410	Read the barcode from a photo of the pack in your photos, on this device. You can also drop the photo here.
+411	Photos
+412	Search Open Food Facts (Ctrl+Enter)
+413	Searching…
+414	Online search ready in {cooldown} s
+415	Search Online
+416	Getting the food list ready…
+417	Search Online sends only the words you typed, and your contact email, to Open Food Facts.
+418	Food amounts
+419	Pick a food to see its amounts.
+420	Saved {name}. Recipes that use it are re-estimated.
+421	Removed {name}
+422	That food isn't in My Foods any more.
+423	Saved “{name}” to My Foods.
+424	Save to My Foods
+425	Edit Food…
+426	Delete Food…
+427	Saving…
+428	Units
+429	US
+430	Metric
+431	Other
+432	Miscellaneous
+433	Mark as Not Bought
+434	Mark as Bought
+435	Increase Amount by 1
+436	Decrease Amount by 1
+437	Move to Section…
+438	Remove
+439	Copied {name}
+440	Couldn't copy the list: {String}
+441	Copy List
+442	Rename…
+443	Delete List
+444	Add from the Meal Plan…
+445	Remove Items Already in the Pantry
+446	Nothing on this list is in the pantry
+447	Move Bought Items to the Pantry
+448	Tick the items you bought first
+449	Clear Bought Items…
+450	Clear All Items…
+451	Copy This List
+452	Grocery List
+453	Rename This List…
+454	Delete This List
+455	Grocery lists
+456	Lists
+457	New grocery list
+458	New list
+459	{toBuy} to buy
+460	Show
+461	To Buy
+462	Bought
+463	Group by
+464	By Recipe
+465	By Section
+466	Show one recipe's items
+467	Recipe
+468	All recipes
+469	Compact rows
+470	Show details
+471	More list actions
+472	Add an item, like “2 cups milk”
+473	Add an item
+474	Add
+475	Nothing matches these filters
+476	This list is empty
+477	Change Show or the recipe filter above.
+478	Type an item above, add a recipe’s ingredients from its page, or use ⋯ › Add from the Meal Plan.
+479	Less {name}
+480	More {name}
+481	Remove {name}
+482	Rename List
+483	New Grocery List
+484	Weekend shop
+485	List name
+486	Rename
+487	Create
+488	Clear Bought Items?
+489	Clear Items?
+490	This list, “{name}” ({n} item)|This list, “{name}” ({n} items)
+491	Every grocery list
+492	Which items
+493	All items
+494	Only bought
+495	Only still to buy
+496	Also empty the pantry ({v} items)
+497	The lists themselves stay. You can undo this right after.
+498	Nothing to clear
+499	Clear Items
+500	This Week
+501	Next 7 Days
+502	Next Week
+503	Add from the Meal Plan
+504	Days
+505	{n} planned recipe|{n} planned recipes
+506	Leave out what’s already in my pantry
+507	{n} item will be added to “{list}”, combined and grouped by store section.|{n} items will be added to “{list}”, combined and grouped by store section.
+508	Skipped (in pantry): {join}
+509	Add to List
+510	Move to Section
+511	Store section
+512	Move
+513	Add to Grocery List
+514	Times I'll cook it
+515	Fewer
+516	Leave out what's already in my pantry
+517	{n} item will be added, grouped by store section{extra}.|{n} items will be added, grouped by store section{extra}.
+518	, every amount × {times}
+519	Already in your pantry: {join}
+520	Add Items
+521	Log Food
+522	Log Exercise
+523	Couldn't open your dashboard: {loadError}. Press Try Again, or restart Tiffin if it keeps happening.
+524	How it adds up
+525	Open Diary
+526	Planned Today
+527	Nothing planned for today.
+528	Open Meal Plan
+529	Nothing logged in the last week.
+530	Macro Goals Met
+531	How this is counted
+532	Days with protein, net carbs and fat each within 20% of that day's goal. Today counts once it's over.
+533	Streak
+534	Charts
+535	Show Charts
+536	Show as Tables
+537	Weight Change
+538	Change
+539	Close log options
+540	Log something
+541	{n} rule failed its test|{n} rules failed their tests
+542	All {length} rules passed their tests
+543	Back to the built-in rules
+544	Import a Recipe
+545	Paste a recipe page’s address. Tiffin reads the page’s built-in recipe data first, then the tested rule for that site, then common recipe layouts. Anything it isn’t sure about is flagged for you to check before it’s saved.
+546	https://www.allrecipes.com/recipe/…
+547	Recipe web address
+548	Import
+549	Reading
+550	Untitled recipe
+551	Or paste the recipe
+552	Title on the first line, then Ingredients and Directions. A web page’s HTML works too.
+553	Read Pasted Recipe
+554	Site rules
+555	Testing…
+556	Run Rule Tests
+557	Each rule is tested against a sample page in that site’s layout. When a site changes its layout, its rule is marked here, and a rules update file can replace it (only rules that pass their test are accepted).
+558	Site
+559	Rule
+560	Checked
+561	Last import
+562	Test
+563	updated
+564	Needs update: layout changed
+565	Not used yet
+566	Passed
+567	Failed: {v}
+568	Use Built-In Rules
+569	Check Sync Folder
+570	Load Rules Update…
+571	Recipe inbox
+572	An AI agent (Claude, ChatGPT, Gemini, Copilot…) or any other app can send recipes here: drop a web link, recipe text or recipe JSON into {folder}, or run {command}. New recipes appear above, ready to review.
+573	Set up sending from an AI agent…
+574	Weight
+575	Chart points. Left and right arrow keys move between weigh-ins.
+576	Enter a number for the value.
+577	Measure
+578	Value{v}
+579	{name} unit
+580	Already logged for this day. Saving changes it.
+581	Close Without Saving
+582	Save Measurement
+583	Tiffin
+584	Couldn't read your weight log: {reason}.
+585	Enter a number for the weight.
+586	Target updated to {kcal_text} kcal from today.
+587	Couldn't save that change: {reason}. Your target is unchanged, so try again.
+588	Saved {text} for today.
+589	Saved {text} for {date}.
+590	For today
+591	For {date}
+592	Weight unit
+593	Not Now
+594	Update Target
+595	Save Weight
+596	Carbs (net)
+597	Grams per lb
+598	Grams per kg
+599	Grams
+600	Percent of calories
+601	Fills the rest
+602	All three rows are in grams now.
+603	Two rows are in grams now.
+604	All three rows are in percent now.
+605	Two rows are in percent now.
+606	Carbs are compared with net carbs eaten (carbs minus fiber).
+607	Start from a preset
+608	A preset fills in the boxes. You can change any of them.
+609	{replace} mode
+610	Only one of carbs and fat can fill the rest.
+611	{replace} amount
+612	Apply
+613	Change one macro and the ones you haven't set yourself adjust to make 100%.
+614	Length
+615	Percent
+616	Number
+617	Couldn't save that change: {reason}. Your measures are unchanged, so try again.
+618	Manage Measures
+619	Built in
+620	Your measures
+621	Archive Measure {name}
+622	Archive Measure
+623	You haven't added any measures of your own.
+624	Add a measure
+625	Kind
+626	Add Measure
+627	Archived ({length})
+628	Restore Measure {name}
+629	Restore Measure
+630	Done Managing Measures
+631	Added to breakfast on {day}
+632	Added to lunch on {day}
+633	Added to dinner on {day}
+634	Added to snack on {day}
+635	Earlier
+636	Add Meal
+637	Cleared {length} meals
+638	No meals to clear here
+639	Open Recipe
+640	Make It {kind}
+641	Move a Day Earlier (Alt+←)
+642	Move a Day Later (Alt+→)
+643	Moved to {dayLabel}
+644	Copied {what}
+645	Couldn't copy: {String}
+646	Add a Menu…
+647	Make a menu first: tap Menus at the top of this page
+648	Make a Grocery List for These Days…
+649	Copy This Week
+650	Copy This Month
+651	Meal Plan: {day}
+652	Meal Plan: {from} – {to}
+653	the meal plan
+654	Clear This Day
+655	Clear This Week
+656	Clear This Month
+657	{kind}: {name}{eaten} (Alt+arrow keys move it)
+658	eaten (in the diary)
+659	Eaten, logged in the diary
+660	View
+661	Week
+662	More meal plan actions
+663	Click a day to add {name}
+664	Sun
+665	Mon
+666	Tue
+667	Wed
+668	Thu
+669	Fri
+670	Sat
+671	+{v} more
+672	Add to {day}
+673	Add {name}
+674	Choose a recipe, or drag one here
+675	Recipes to plan
+676	Recipes from
+677	Search recipes to plan
+678	Deleted the menu
+679	Copy Menu
+680	Delete Menu
+681	Menus
+682	New menu
+683	No menus yet
+684	A menu is a set of meals over a few days, like a favourite week of dinners, that you can put on the meal plan any time.
+685	New Menu
+686	Menu name
+687	Fewer days
+688	More days
+689	More menu actions
+690	{hidden} recipe on days after Day {days} is hidden and won’t be added. Add days to see it.|{hidden} recipes on days after Day {days} are hidden and won’t be added. Add days to see them.
+691	Day {d}
+692	Open {name}
+693	Remove {name} from Day {d}
+694	Add Recipe
+695	Add to Day {day}
+696	No recipes match
+697	Edit Activity
+698	New Activity
+699	Activity value
+700	MET value
+701	Calories per hour
+702	MET is how many times your resting burn. Calories per hour are counted as net, above resting.
+703	Delete Activity
+704	Back to Search
+705	Save Activity
+706	Delete {name}?
+707	Exercise you already logged keeps its values.
+708	Keep Activity
+709	New Recipe
+710	Import from a web link
+711	https://…
+712	Recipe sites, food blogs and Substack posts.
+713	Paste a recipe
+714	Title on the first line, then Ingredients and Directions.
+715	Copied from Instagram, TikTok, YouTube, a message or a note.
+716	Paste a recipe instead
+717	Write It Yourself
+718	Add an email to search online
+719	Open Food Facts asks apps to include a contact email with searches. Tiffin sends it only to Open Food Facts, and only when you search online. You can change or remove it in Settings.
+720	Your email address
+721	Save and search
+722	Section
+723	Added
+724	Expires
+725	In Stock
+726	Sort by store section
+727	Sort by date added
+728	Sort by expiration date
+729	Sort by what's in stock
+730	Expired
+731	Expires Today
+732	Expires This Week
+733	Expires This Month
+734	Expires Later
+735	No Expiration Date
+736	Expired {when}
+737	Expires {when}
+738	Mark Out of Stock
+739	Mark In Stock
+740	The pantry is empty.
+741	the pantry
+742	Add Out of Stock Items to a Grocery List…
+743	Remove Out of Stock Items
+744	Nothing is marked out of stock
+745	Remove Expired Items
+746	Nothing has expired
+747	Copy Pantry List
+748	{v} items
+749	· {outCount} out of stock
+750	Out of Stock
+751	More pantry actions
+752	Add what you have, like “2 lbs flour”
+753	Add a pantry item
+754	Use soon
+755	Nothing to show
+756	Your pantry is empty
+757	No items match the Show choice above.
+758	Type what you have above, or tick items on a grocery list and use ⋯ › Move Bought Items to the Pantry.
+759	{name} in stock
+760	In stock: tap when it runs out
+761	Out of stock: tap when you have it again
+762	In stock
+763	Out
+764	Bought {date}
+765	Add {name} to the grocery list
+766	Add to the grocery list
+767	Pantry Item
+768	2 lbs
+769	Expiry shortcuts
+770	Expires in
+771	3 days
+772	1 week
+773	No date
+774	Save
+775	Add to a Grocery List
+776	Choose the out of stock items to buy
+777	None
+778	Add {n} Item|Add {n} Items
+779	Clear the Pantry?
+780	Remove all {length} items from the pantry?
+781	You can undo this right after.
+782	Clear Pantry
+783	Health Connect gave an answer this app can’t read.
+784	Each meal goes into the slot you planned it for.
+785	Servings
+786	Log {name}
+787	kcal per serving
+788	Servings of {name}
+789	Nothing is planned for today.
+790	Back to Diary
+791	Close Without Logging
+792	Log Meals
+793	Log {n} Meal|Log {n} Meals
+794	Meal planning
+795	Add a Recipe to {kind} on {when}
+796	Add a Recipe to {when}
+797	Couldn't load your recipes: {reason}.
+798	Added {name} to {target}
+799	Couldn't plan that recipe: {reason}. Your meal plan is unchanged, so try again.
+800	No recipes match “{trim}”
+801	Check the spelling or try a shorter word.
+802	Your recipe box is empty. Save a recipe from the Browser first.
+803	Add to {target}
+804	Quick Add to {label}
+805	Enter the calories for this entry.
+806	Leave a box empty if you don't know it. Empty means unknown, not zero.
+807	Label (optional)
+808	Office cake
+809	As written
+810	Prep
+811	Cook
+812	Total
+813	Serves
+814	Difficulty
+815	Favorite
+816	Copy the recipe as shown, to paste into notes, mail or a document
+817	Copy
+818	More actions
+819	Watch Video
+820	Start Cooking
+821	This recipe is in the Trash.
+822	Check this line from the import|Check these {n} lines from the import
+823	Review & Fix
+824	Scale
+825	per serving
+826	Use Calculated
+827	calories
+828	Calories from protein, carbs and fat
+829	mg
+830	Entered by hand.
+831	Estimated from {n} ingredient|Estimated from {n} ingredients
+832	; {nutrition_skipped} couldn't be matched
+833	Already tidy: nothing to change.
+834	That isn’t a picture. Drop a JPEG, PNG, WebP, GIF or BMP.
+835	Prep time
+836	15 min
+837	Cook time
+838	30 min
+839	Total time
+840	Worked out from prep + cook
+841	Easy
+842	Drop to use as the photo
+843	Edit Recipe
+844	Fix amounts, units, step numbering and capitals in one pass
+845	Tidy Formatting
+846	Discard Changes?
+847	Change photo
+848	Add a photo
+849	Adding…
+850	Add Photo
+851	Remove Photo
+852	Recipe name
+853	No categories yet.
+854	Description
+855	A line or two about this dish
+856	One per line, e.g. 2 cups flour 1 tsp salt A line ending in a colon is a heading:
+857	One step per line
+858	Swaps, what worked, what to try next time
+859	Source
+860	Grandma's notebook
+861	Web page
+862	YouTube, Vimeo or video file link
+863	{n} line to check|{n} lines to check
+864	Report range
+865	Couldn't make the report: {loadError}. Press Try Again, or restart Tiffin if it keeps happening.
+866	Calories Eaten
+867	Calories Burned
+868	Remaining
+869	Macros Against Targets
+870	Nutrients, Daily Average
+871	Nutrients, daily average over {range_text}
+872	Nutrient
+873	Daily average
+874	Days counted
+875	Everything was read confidently.
+876	{n} ingredient line|{n} ingredient lines
+877	{n} step|{n} steps
+878	{n} other item|{n} other items
+879	{a} and {b}
+880	{a}, {b} and {c}
+881	{list} needs a quick look.
+882	{list} need a quick look.
+883	Merge into Library
+884	Save to Library
+885	Already tidy: nothing to fix.
+886	Review & Tidy
+887	Review Import
+888	· {waiting} more waiting
+889	Standardise amounts and units, remove clutter and numbering, fix capitals and broken steps, all at once
+890	Fix All Formatting
+891	Discard
+892	Read using: {method}
+893	Hide what was tried
+894	Show what was tried
+895	The import rule for {rule_domain} found nothing: the site’s layout has probably changed. It’s marked for an update on the Browser page.
+896	Already in your library: “{name}”
+897	{reason} ({round}% match)
+898	Merge into it.
+899	Keeps your favorite, rating, collections and notes, and fills in anything missing.
+900	{keep} as separate recipes.
+901	Keep both
+902	Fixed in one pass
+903	Title
+904	Show only lines that need a look
+905	Each line is split into amount · unit · ingredient · preparation. Edit the text and the split updates as you type.
+906	Needs a look
+907	Read confidently
+908	Ingredient {v}
+909	Remove ingredient {v}
+910	Add Ingredient
+911	{length} steps
+912	Remove step {v}
+913	Join step {v} onto step {i}
+914	Join with the previous step
+915	Add Step
+916	Sync
+917	Backup & Restore
+918	Version History
+919	Health Trackers
+920	Online Food Search
+921	Send from an AI Agent
+922	Appearance
+923	About
+924	Follow System
+925	Follow Windows
+926	Light
+927	Dark
+928	Device
+929	Large
+930	Larger
+931	Largest
+932	Standard
+933	Bolder
+934	Browser storage is now marked persistent.
+935	The browser didn’t mark storage as persistent. Download a backup file regularly to keep a safe copy.
+936	No backup downloaded from this browser yet.
+937	Last downloaded backup: {when}
+938	Tiffin was installed or opened as an app.
+939	Installation was canceled.
+940	Installation could not start in this browser.
+941	Email saved.
+942	Email removed. Tiffin will ask again the next time you search online.
+943	That language could not be loaded.
+944	Recovery key copied.
+945	Signed out of sync. Your recipes and diary stay on this device.
+946	Your sync account is deleted and every device is signed out. Your data stays on each device.
+947	Copied. Paste it into your AI agent.
+948	Settings
+949	Keep everything the same on every device
+950	Recipes, photos, meal plans, groceries, pantry, My Foods and your food diary sync with every device signed in as {email}. They’re encrypted on this device before they’re sent, with a key only your devices have, so the sync service can’t read them.
+951	Syncing…
+952	Last synced: {when}
+953	not yet
+954	Sync Now
+955	Show Recovery Key
+956	Signing Out…
+957	Sign Out
+958	Save your recovery key
+959	Your recovery key
+960	Each new device asks for it once, after the emailed code. Keep it in a password manager or on paper. If you lose it and every signed-in device, your synced copy can’t be opened, and no one can reset it.
+961	I’ve Saved It
+962	Hide
+963	{email} already syncs from another device. Enter its recovery key to unlock your data here. On that device, it’s in Settings › Sync › Show Recovery Key.
+964	Recovery key
+965	XXXX-XXXX-XXXX-XXXX-XXXX-XXXX-XXXX-XXXX
+966	Unlocking…
+967	Unlock and Sync
+968	Lost the recovery key and every signed-in device? The synced copy can’t be opened without it, but you can still delete it.
+969	Delete This Account…
+970	Sign in with your email to sync recipes, photos, meal plans, groceries and your food diary between your computer, your phone and the web. Everything is encrypted on this device before it’s sent, with a key only your devices have, so the sync service can’t read it. There’s no password: Tiffin emails you a code each time you sign in.
+971	Email
+972	Enter the 6-digit code Tiffin sent to {trim}. It works for 10 minutes. If it isn’t in your inbox, look in your junk folder.
+973	Code
+974	Signing In…
+975	Sending…
+976	Sign In
+977	Email Me a Code
+978	Use Another Email
+979	Delete your sync account
+980	Deletes everything this account keeps on the sync service and signs out every device. What’s on each device stays there.
+981	Deleting…
+982	Delete Account…
+983	Or sync recipes through a shared folder
+984	Choose a folder your devices share (OneDrive, Dropbox, iCloud Drive or a network folder). Tiffin keeps one sync file there and merges changes both ways: the newest edit of each recipe wins, and favorites, ratings and categories travel with their recipe. Deleted recipes stay deleted. A snapshot is taken before every sync.
+985	Stays on this device
+986	Your food diary, exercise, body measurements and profile are never put in the sync folder, so they don’t reach your other devices that way. To sync them too, sign in above: they’re encrypted before they leave this device. Recipes, photos, pantry, meal plan and settings sync through the folder as before.
+987	Sync folder
+988	C:\Users\you\OneDrive\Tiffin
+989	Use OneDrive
+990	Use Dropbox
+991	Save & Sync Now
+992	Stop Syncing
+993	Sync automatically (when the app opens and every 5 minutes)
+994	This device’s name
+995	never
+996	Back up everything in one file
+997	Recipes, photos, favorites, categories, meal plan, menus, grocery lists, pantry, settings, food diary, exercise, body measurements and profile download as a single {file} file you can restore here or in the Tiffin desktop app.
+998	Browser storage
+999	Protected from automatic browser cleanup on this device.
+1000	Browser storage isn’t marked persistent, so site data may be cleared when space runs low.
+1001	Your library and diary are kept in private browser storage on this device.
+1002	Asking…
+1003	Ask Browser to Keep Data
+1004	Recipes, photos, favorites, categories, meal plan, menus, grocery lists, pantry and settings go into a single file in {folder}. Your food diary, exercise, body measurements and profile are included too. Only the recipe library is copied to your sync folder. Your diary and body data are never put there.
+1005	Open Folder
+1006	Restore on this or a new device
+1007	Pick a saved backup below or choose a .recipebox file from your device. Your current library is saved to Version History first, so a restore can be undone.
+1008	Pick a backup below or choose a backup file (from a USB stick, say). Your current library is saved to Version History first, so a restore can be undone.
+1009	Delete your health data
+1010	Removes your food diary, exercise, body measurements and profile from this browser, with their snapshots, and takes them out of backups kept in this browser (files you already downloaded aren’t affected). Recipes, photos, My Foods and settings stay.
+1011	Removes your food diary, exercise, body measurements and profile from this device, with their snapshots, and takes them out of your backups. Recipes, photos, My Foods and settings stay.
+1012	Delete All Health Data…
+1013	Roll back to an earlier version
+1014	Snapshots are kept automatically: every 10 minutes of changes, and before imports, merges, restores and deletions. Rolling back saves the current version first.
+1015	Snapshots are kept automatically: every 10 minutes of changes, and before imports, merges, syncs, restores, updates and deletions. Rolling back saves the current version first.
+1016	Rolling back changes recipes and settings only. It doesn’t change your food diary.
+1017	Snapshot saved
+1018	Take a Snapshot Now
+1019	Now
+1020	your library as it is
+1021	{recipes} recipes, {favorites} favorites
+1022	Current
+1023	Send recipes to a health tracker
+1024	Tiffin writes each recipe’s per-serving nutrition (and its ingredient list) as a file your tracker can import. In Cronometer, add it as a Custom Food or paste the ingredient list into its recipe importer.
+1025	Service
+1026	Save files to
+1027	Send automatically whenever I save a recipe
+1028	Preparing…
+1029	Send All Recipes Now
+1030	Open {tracker_service}
+1031	Search more foods online
+1032	Tiffin searches the foods stored {where} first. Search Online and barcode lookups also ask Open Food Facts, which asks apps to include a contact email. Tiffin sends it only to Open Food Facts, and only when you search online. If you remove it, Tiffin asks again the next time you search online.
+1033	Contact email
+1034	Save email
+1035	Remove email
+1036	Send recipes from an AI agent
+1037	Ask your AI agent (Claude, ChatGPT, Gemini, Copilot or another) for a recipe, then say “save it to Tiffin”. The agent drops it in a folder this app watches, and it shows up for a quick review within seconds.
+1038	Set up the inbox
+1039	Set Up Again
+1040	Set Up Inbox
+1041	Tell your agent how to reach it
+1042	Copy Instructions for Your Agent
+1043	Coding agents that work on your files
+1044	(Claude Code, Codex, Gemini CLI, GitHub Copilot, Cursor and others): paste them into a chat, or into the agent’s instructions file (such as CLAUDE.md or AGENTS.md) so it always knows. The agent writes the file itself.
+1045	Desktop chat apps
+1046	(Claude, ChatGPT and others): turn on file access (for example a Filesystem connector or MCP server), allow the inbox folder, then paste the instructions into a project or chat.
+1047	{who} can’t reach your computer: ask for the recipe as JSON, copy the reply, and paste it on the Browser page.
+1048	Chat on the web or phone
+1049	Ask for a recipe
+1050	For example: “Find me a good weeknight chili and save it to Tiffin.” Keep Tiffin open: the recipe opens for review, and duplicates are merged.
+1051	What the instructions say
+1052	Choose how Tiffin looks
+1053	Follow System switches between light and dark with your device. Your choice is kept {where}.
+1054	Follow Windows switches between light and dark when Windows does. Your choice is kept on this computer.
+1055	Text size
+1056	Text weight
+1057	Language
+1058	Menus, buttons and messages only: your recipes, foods and notes stay as you wrote them. Translations are machine-made and may have mistakes.
+1059	Follow device
+1060	Tiffin {version}
+1061	Your library and food diary live in this browser’s private storage on your device. If you sign in to sync, an encrypted copy that only your devices can read is kept on Tiffin’s sync service. Snapshots are kept automatically, and you can download a full backup file anytime.
+1062	Read Privacy Policy
+1063	Install app
+1064	Install Tiffin on this device for offline access and its own app window.
+1065	Installing…
+1066	Install Tiffin
+1067	Desktop app
+1068	Prefer a native Windows app with folder sync, label OCR, and an inbox AI agents can send recipes to? Move your library between desktop and web anytime with a {file} backup file.
+1069	Download for Windows
+1070	A snapshot is taken whenever a new version first opens your library, so updating keeps your recipes, favorites and collections. Removing the app from the phone deletes them.
+1071	Your library lives outside the program folder, and a snapshot is taken whenever a new version first opens it, so updates and reinstalls can’t remove your recipes, favorites or collections.
+1072	Tiffin on the web
+1073	Use Tiffin in any modern browser at {site} — same offline rules, kept privately in browser storage, and compatible with your {file} backups.
+1074	Open tiffin.fyi
+1075	Privacy policy
+1076	Updates
+1077	Checking for updates…
+1078	Tiffin {version} is up to date.
+1079	Checked {checked}.
+1080	Couldn’t check for updates: {reason}.
+1081	Tiffin {version} is available.
+1082	Finish your edit to install.
+1083	Backing up your library, then installing Tiffin {version}. Tiffin restarts when it’s done.
+1084	Update couldn’t install: {reason}.
+1085	Tiffin {version} is installed.
+1086	Try again
+1087	What’s new
+1088	Install and restart
+1089	Download it yourself
+1090	Check for updates
+1091	Installed from Google Play? Play updates Tiffin for you. For a copy installed from a file, open the newest {apk} on the release page: Android finds the copy you already have, updates it and keeps your recipes.
+1092	Get the Latest Version
+1093	If Android says the new copy conflicts with the one you have, the two were signed differently and can’t update each other. Removing the old one also deletes its recipes and any backup made on the phone, because a phone backup stays inside the app. Only do it once your recipes show up on another device (Settings › Sync).
+1094	Data sources
+1095	Food, nutrient and activity data in Tiffin comes from these sources, credited as each one asks.
+1096	Tidy up
+1097	Find recipes saved more than once (same web address, or the same name and ingredients) and merge each into its older copy. Nothing is lost: missing details are filled in from the copy, and a snapshot goes to Version History first.
+1098	Merging…
+1099	Find & Merge Duplicates
+1100	Self-tests
+1101	The checks run before each release: timers, step-by-step mode, video links, every site import rule, the ingredient reader and data safety. They use sample recipes, so your library isn’t touched.
+1102	{bad} of {total} checks failed
+1103	All {total} checks passed
+1104	Running…
+1105	Run Self-Tests
+1106	Self-test results
+1107	Pass
+1108	Fail
+1109	{recipes} recipes
+1110	, {favorites} favorites
+1111	diary included
+1112	Roll Back
+1113	Restore
+1114	the version from {when}
+1115	the backup from {when}
+1116	No snapshots yet.
+1117	No backups found yet.
+1118	Roll Back Library?
+1119	Restore Library?
+1120	Restore {label}. What should come back?
+1121	What to restore
+1122	Recipes and library only
+1123	Recipes, photos, meal plan, pantry and settings. Your food diary, exercise and body data {where} are not touched.
+1124	Everything, including the food diary
+1125	Also replaces your diary, exercise, body measurements and profile with the ones in this backup. Your current diary is kept first, so you can switch back.
+1126	Your current library is saved to Version History first, so you can switch back.
+1127	Replace your library with {label}?
+1128	This backup was made before the food diary existed, so your diary stays as it is.
+1129	Keep Current Library
+1130	Restore Everything
+1131	Restore Recipes
+1132	Delete All Health Data?
+1133	Your food diary, exercise, body measurements and profile are deleted from this browser, with their snapshots, and taken out of backups kept in this browser (files you already downloaded aren’t affected).
+1134	Your food diary, exercise, body measurements and profile are deleted from this device, with their snapshots, and taken out of every backup in {folder}.
+1135	You’re signed in to sync, so it’s also deleted from your sync account and from each of your other devices the next time it syncs.
+1136	This can’t be undone. Recipes, photos, My Foods and settings stay, in the library and in the backups.
+1137	Delete Health Data
+1138	Delete Your Sync Account?
+1139	Everything {email} keeps on the sync service is deleted, and every device is signed out.
+1140	Recipes, photos and your diary stay on each device. Signing in again starts a new sync account with a new recovery key.
+1141	Delete Account
+1142	Moved {name} to position {v} of {length}.
+1143	Tiffin Opens Here
+1144	Make Launch Page
+1145	Move Up
+1146	Move Down
+1147	Reset Order
+1148	New Subcategory in {top}…
+1149	New Category…
+1150	Delete…
+1151	Main
+1152	{waiting} waiting for review
+1153	More actions for {name}
+1154	Library
+1155	Pinned
+1156	New category
+1157	Find a category
+1158	Sort your recipes into categories, such as Dinners or Baking.
+1159	New Category
+1160	No category has “{trim}” in it.
+1161	Hide {name} subcategories
+1162	Show {name} subcategories
+1163	Switch to {nextLook} mode
+1164	Rename Category
+1165	New Subcategory in {parent}
+1166	Cakes
+1167	Desserts
+1168	Category name
+1169	Delete “{name}”?
+1170	Its {n} subcategory goes too.|Its {n} subcategories go too.
+1171	The recipe in it stays in your library, just without this category.|The {n} recipes in it stay in your library, just without this category.
+1172	It has no recipes.
+1173	Delete Category
+1174	{date}, {kcal}, {macros}, target {target}
+1175	From Macros
+1176	Target
+1177	Calorie bars. Left and right arrow keys move between logged days.
+1178	Target {target_text}
+1179	{n} star|{n} stars
+1180	{rating} of 5 stars
+1181	Suggestions
+1182	Couldn’t reach the sync service. Check the internet connection and try again.
+1183	Targets saved. They apply from today.
+1184	Couldn't save your targets: {reason}. Nothing was changed, so try again.
+1185	Couldn't update your target: {reason}. Nothing was changed, so try again.
+1186	Monday
+1187	Tuesday
+1188	Wednesday
+1189	Thursday
+1190	Friday
+1191	Saturday
+1192	Sunday
+1193	Male
+1194	Female
+1195	Lose
+1196	Maintain
+1197	Gain
+1198	Couldn't open your targets: {loadError}. Press Try Again, or restart Tiffin if it keeps happening.
+1199	Tell Tiffin about you to work out a daily calorie target. Fill in About You below, or choose Use My Own Number.
+1200	About You
+1201	Sex
+1202	Birth date
+1203	Height
+1204	Height in centimetres
+1205	cm
+1206	Height, feet
+1207	ft
+1208	Height, inches
+1209	in
+1210	Height unit
+1211	ft/in
+1212	Saved as today's weigh-in. Your target follows your trend weight once there are enough weigh-ins.
+1213	Activity level
+1214	This is your ordinary day without workouts. Log workouts in the Diary; they're added on top.
+1215	Goal
+1216	Rate per week
+1217	Custom
+1218	Custom rate per week
+1219	Rate unit
+1220	Goal weight (optional)
+1221	Goal weight unit
+1222	Used for the forecast on the Body page. Leave it empty if you don't have one.
+1223	Calorie Target
+1224	Calorie target
+1225	My Own Number
+1226	Calculated
+1227	Your own number of calories a day
+1228	kcal a day
+1229	for reference
+1230	You asked for {original}. Tiffin uses {adjusted}.
+1231	Fill in About You to see your target.
+1232	Add back exercise
+1233	Exercise calories are estimates and often run high. Lower this if you tend to eat them back.
+1234	Earlier Targets
+1235	Macros
+1236	Weekday Plan
+1237	Make a template for days that need a different target, such as Training and Rest days, then choose one for each weekday. A template adds or subtracts calories from your base target.
+1238	Edit {name}
+1239	No weekday plans yet.
+1240	New Template
+1241	Template for {day}
+1242	Default plan
+1243	You have unsaved changes.
+1244	Save Targets
+1245	Edit Template
+1246	Calories compared with your base target
+1247	Delete Template
+1248	Save Template
+1249	Delete {was}?
+1250	Days that use it will go back to your default plan. Earlier days keep it.
+1251	Keep Template
+1252	Done ({n}) · Tiffin
+1253	Done · {label} · Tiffin
+1254	Done · Tiffin
+1255	{left} · Tiffin
+1256	Timers
+1257	Dismiss {label} timer
+1258	Pause {label} timer
+1259	Resume {label} timer
+1260	Remove {label} timer
+1261	Tiffin {version} is ready.
+1262	What’s new in Tiffin {version}
+1263	No release notes were published for this version.
+1264	an edit is still open, so nothing was changed
+1265	the browser couldn't be opened, so go to github.com/iamaharsh/Tiffin/releases/latest yourself
+1266	Breakfast
+1267	Lunch
+1268	Dinner
+1269	Snack
+1270	Produce
+1271	Meat
+1272	Seafood
+1273	Dairy
+1274	Breads and Cereals
+1275	Bakery
+1276	Baking Goods
+1277	Spices and Seasonings
+1278	Oils and Dressings
+1279	Sauces and Condiments
+1280	Canned and Jar Goods
+1281	Pasta, Rice and Beans
+1282	Frozen Foods
+1283	Beverages
+1284	Beer, Wine and Spirits
+1285	Deli
+1286	International Cuisine
+1287	Home and Garden
+1288	kcal per hour
+1289	The page is larger than 10 MB, so it wasn't imported.
+1290	The picture is larger than 15 MB, so it wasn't downloaded.
+1291	That barcode isn't in Open Food Facts. Try a photo of the label.
+1292	The site took too long to answer, so Tiffin stopped.
+1293	Couldn't reach Tiffin's helper server.
+1294	Online recipe import needs a Tiffin helper server. Paste the recipe text instead.
+1295	Couldn't read {url}: {msg}
+1296	Couldn't reach Open Food Facts: HTTP {status}
+1297	Couldn't reach Open Food Facts: response too large.
+1298	Couldn't reach Open Food Facts: timed out.
+1299	Couldn't reach Open Food Facts.
+1300	Reading a product page needs a Tiffin helper server. Try the barcode number or enter the numbers from the label.
+1301	Tiffin on the web needs cross-origin isolation (COOP/COEP) so browser storage saves atomically.
+1302	The browser storage worker stopped unexpectedly.
+1303	2W
+1304	1M
+1305	3M
+1306	6M
+1307	1Y
+1308	Baby Products
+1309	Health and Beauty
+1310	Pet Products
+1311	Cleaning Supplies
+1312	Over by
+1313	Mostly sitting
+1314	Desk, study or home most of the day
+1315	Light movement
+1316	On your feet some of the day
+1317	On your feet
+1318	On your feet most of the day
+1319	Physical work
+1320	Hard physical work most of the day
+1321	Balanced
+1322	High Protein
+1323	Low Carb
+1324	Keto
+1325	Net carbs
+1326	Not reported
+1327	Resting energy
+1328	Logged exercise
+1329	A day on average
+1330	Body fat
+1331	Waist
+1332	Hips
+1333	Chest
+1334	Neck
+1335	Arms
+1336	Thighs

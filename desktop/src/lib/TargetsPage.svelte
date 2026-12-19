@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { tx } from './i18n.svelte';
   import DateField from './DateField.svelte';
   import { tick, untrack } from 'svelte';
   import Icon from './Icon.svelte';
@@ -184,9 +185,9 @@
       touched = [];
       announce = '';
       savedNote = true;
-      onnote('Targets saved. They apply from today.');
+      onnote(tx('Targets saved. They apply from today.'));
     } catch (e) {
-      saveError = `Couldn't save your targets: ${api.reason(e)}. Nothing was changed, so try again.`;
+      saveError = tx("Couldn't save your targets: {reason}. Nothing was changed, so try again.", { reason: api.reason(e) });
       onerror(saveError);
     } finally {
       saving = false;
@@ -209,9 +210,9 @@
         adoptSaved(v.draft);
         result = v.result;
       }
-      onnote(`Target updated to ${v.result.kcal_text} kcal from today.`);
+      onnote(tx('Target updated to {kcal_text} kcal from today.', { kcal_text: v.result.kcal_text }));
     } catch (e) {
-      onerror(`Couldn't update your target: ${api.reason(e)}. Nothing was changed, so try again.`);
+      onerror(tx('Couldn\'t update your target: {reason}. Nothing was changed, so try again.', { reason: api.reason(e) }));
       load();
     } finally {
       accepting = false;
@@ -219,7 +220,7 @@
   }
 
   // ---- the weekday plan: templates are edited in a dialog and change the draft only ----
-  const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+  const DAYS = $derived([tx('Monday'), tx('Tuesday'), tx('Wednesday'), tx('Thursday'), tx('Friday'), tx('Saturday'), tx('Sunday')]);
   /** the template being edited (null: a new one) and the button to give focus back to */
   let editing = $state(null as { t: Template | null; opener: HTMLElement | null } | null);
   function closeTemplate() {
@@ -241,8 +242,8 @@
     closeTemplate();
   }
 
-  const SEX: Record<string, string> = { male: 'Male', female: 'Female', other: 'Other' };
-  const GOAL: Record<string, string> = { lose: 'Lose', maintain: 'Maintain', gain: 'Gain' };
+  const SEX: Record<string, string> = $derived({ male: tx('Male'), female: tx('Female'), other: tx('Other') });
+  const GOAL: Record<string, string> = $derived({ lose: tx('Lose'), maintain: tx('Maintain'), gain: tx('Gain') });
   const MASS: MassUnit[] = ['kg', 'lb'];
   const LENGTH: HeightUnit[] = ['cm', 'ft_in'];
   const dirty = $derived(targetsDirty());
@@ -256,13 +257,13 @@
 <svelte:document onvisibilitychange={visible} />
 
 <div class="targets" class:dirty aria-busy={busy}>
-  <header class="title"><h1>Targets</h1></header>
+  <header class="title"><h1>{tx('Targets')}</h1></header>
 
   {#if loadError}
     <div class="notice" role="alert">
       <Icon name="warn" size={16} />
-      <p>Couldn't open your targets: {loadError}. Press Try Again, or restart Tiffin if it keeps happening.</p>
-      <button type="button" class="btn ghost" onclick={load}>Try Again</button>
+      <p>{tx('Couldn\'t open your targets: {loadError}. Press Try Again, or restart Tiffin if it keeps happening.', { loadError })}</p>
+      <button type="button" class="btn ghost" onclick={load}>{tx('Try Again')}</button>
     </div>
   {/if}
 
@@ -271,16 +272,16 @@
       <div class="notice" role="alert"><Icon name="warn" size={16} /><p>{locked}</p></div>
     {/if}
     {#if !view.has_target}
-      <p class="setup">Tell Tiffin about you to work out a daily calorie target. Fill in About You below, or choose Use My Own Number.</p>
+      <p class="setup">{tx('Tell Tiffin about you to work out a daily calorie target. Fill in About You below, or choose Use My Own Number.')}</p>
     {/if}
 
     <section aria-labelledby="tg-about">
-      <h2 id="tg-about" class="h-section">About You</h2>
+      <h2 id="tg-about" class="h-section">{tx('About You')}</h2>
       <div class="grid">
         <div class="field">
-          <span class="lab" id="tg-sex-lab">Sex</span>
+          <span class="lab" id="tg-sex-lab">{tx('Sex')}</span>
           <div id="tg-sex">
-            <Segmented label="Sex" options={['male', 'female', 'other']} value={d.sex ?? ''} onchange={(v) => { d.sex = v as Sex; commit('sex'); }}>
+            <Segmented label={tx('Sex')} options={['male', 'female', 'other']} value={d.sex ?? ''} onchange={(v) => { d.sex = v as Sex; commit('sex'); }}>
               {#snippet item(o)}{SEX[o]}{/snippet}
             </Segmented>
           </div>
@@ -289,7 +290,7 @@
         </div>
 
         <div class="field">
-          <label class="lab" for="tg-birth">Birth date</label>
+          <label class="lab" for="tg-birth">{tx('Birth date')}</label>
           <div class="stack">
             <div class="w200"><DateField
               id="tg-birth"
@@ -306,32 +307,32 @@
         </div>
 
         <div class="field">
-          <span class="lab" id="tg-height-lab">Height</span>
+          <span class="lab" id="tg-height-lab">{tx('Height')}</span>
           <div class="inline" role="group" aria-labelledby="tg-height-lab">
             {#if d.height.unit === 'cm'}
-              <input id="tg-height" class="in w96" type="number" min="0" step="any" inputmode="decimal" autocomplete="off" aria-label="Height in centimetres"
+              <input id="tg-height" class="in w96" type="number" min="0" step="any" inputmode="decimal" autocomplete="off" aria-label={tx('Height in centimetres')}
                 aria-invalid={bad('height')} aria-describedby={why('height', 'tg-height-msg')}
                 value={d.height.cm ?? ''} onchange={(e) => { d.height.cm = numOf(e); commit('height'); }} />
-              <span class="fine">cm</span>
+              <span class="fine">{tx('cm')}</span>
             {:else}
-              <input id="tg-height" class="in w96" type="number" min="0" step="any" inputmode="decimal" autocomplete="off" aria-label="Height, feet"
+              <input id="tg-height" class="in w96" type="number" min="0" step="any" inputmode="decimal" autocomplete="off" aria-label={tx('Height, feet')}
                 aria-invalid={bad('height')} aria-describedby={why('height', 'tg-height-msg')}
                 value={d.height.ft ?? ''} onchange={(e) => { d.height.ft = numOf(e); commit('height'); }} />
-              <span class="fine">ft</span>
-              <input class="in w96" type="number" min="0" step="any" inputmode="decimal" autocomplete="off" aria-label="Height, inches"
+              <span class="fine">{tx('ft')}</span>
+              <input class="in w96" type="number" min="0" step="any" inputmode="decimal" autocomplete="off" aria-label={tx('Height, inches')}
                 aria-invalid={bad('height')} aria-describedby={why('height', 'tg-height-msg')}
                 value={d.height.inches ?? ''} onchange={(e) => { d.height.inches = numOf(e); commit('height'); }} />
-              <span class="fine">in</span>
+              <span class="fine">{tx('in')}</span>
             {/if}
-            <Segmented label="Height unit" options={LENGTH} value={d.units.height} onchange={flipHeight}>
-              {#snippet item(o)}{o === 'cm' ? 'cm' : 'ft/in'}{/snippet}
+            <Segmented label={tx('Height unit')} options={LENGTH} value={d.units.height} onchange={flipHeight}>
+              {#snippet item(o)}{o === 'cm' ? tx('cm') : tx('ft/in')}{/snippet}
             </Segmented>
           </div>
           {#if problemOf('height')}<p id="tg-height-msg" class="fine warn" role="status">{problemOf('height')}</p>{/if}
         </div>
 
         <div class="field">
-          <label class="lab" for="tg-weight">Weight</label>
+          <label class="lab" for="tg-weight">{tx('Weight')}</label>
           <div class="inline">
             <input
               id="tg-weight"
@@ -347,23 +348,23 @@
               onchange={(e) => { d.weight.value = numOf(e); d.weight_edited = true; confirm = ''; commit('weight'); }}
             />
             <span class="fine">{d.weight.unit}</span>
-            <Segmented label="Weight unit" options={MASS} value={d.units.weight} onchange={(u) => flipMass('weight', u)}>
+            <Segmented label={tx('Weight unit')} options={MASS} value={d.units.weight} onchange={(u) => flipMass('weight', u)}>
               {#snippet item(o)}{o}{/snippet}
             </Segmented>
           </div>
           {#if problemOf('weight')}<p id="tg-weight-msg" class="fine warn" role="status">{problemOf('weight')}</p>{/if}
-          <p class="fine">Saved as today's weigh-in. Your target follows your trend weight once there are enough weigh-ins.</p>
+          <p class="fine">{tx('Saved as today\'s weigh-in. Your target follows your trend weight once there are enough weigh-ins.')}</p>
           {#if result?.weight_basis_text}<p class="fine">{result.weight_basis_text}</p>{/if}
         </div>
 
         <fieldset class="field full" id="tg-activity">
-          <legend class="lab">Activity level</legend>
-          <p class="fine">This is your ordinary day without workouts. Log workouts in the Diary; they're added on top.</p>
+          <legend class="lab">{tx('Activity level')}</legend>
+          <p class="fine">{tx('This is your ordinary day without workouts. Log workouts in the Diary; they\'re added on top.')}</p>
           <div class="radios">
             {#each view.activities as a (a.id)}
               <label class="opt" class:sel={d.activity === a.id}>
                 <input type="radio" name="tg-activity" value={a.id} checked={d.activity === a.id} onchange={() => { d.activity = a.id; commit('activity level'); }} />
-                <span class="txt"><span class="nm">{a.name}</span><span class="fine">{a.description}</span></span>
+                <span class="txt"><span class="nm">{tx(a.name)}</span><span class="fine">{tx(a.description)}</span></span>
               </label>
             {/each}
           </div>
@@ -371,26 +372,26 @@
         </fieldset>
 
         <div class="field">
-          <span class="lab" id="tg-goal-lab">Goal</span>
-          <Segmented label="Goal" options={['lose', 'maintain', 'gain']} value={d.goal} onchange={(v) => { d.goal = v as GoalKind; commit(); }}>
+          <span class="lab" id="tg-goal-lab">{tx('Goal')}</span>
+          <Segmented label={tx('Goal')} options={['lose', 'maintain', 'gain']} value={d.goal} onchange={(v) => { d.goal = v as GoalKind; commit(); }}>
             {#snippet item(o)}{GOAL[o]}{/snippet}
           </Segmented>
         </div>
 
         {#if d.goal !== 'maintain'}
           <div class="field">
-            <label class="lab" for="tg-rate">Rate per week</label>
+            <label class="lab" for="tg-rate">{tx('Rate per week')}</label>
             <div class="inline">
               <select id="tg-rate" class="in" aria-invalid={bad('rate')} aria-describedby={why('rate', 'tg-rate-msg')} value={rateChoice} onchange={pickRate}>
                 {#each ratePresets as p (p)}<option value={String(p)}>{p} {d.rate.unit}</option>{/each}
-                <option value="custom">Custom</option>
+                <option value="custom">{tx('Custom')}</option>
               </select>
               {#if rateChoice === 'custom'}
-                <input class="in w96" type="number" min="0" step="any" inputmode="decimal" autocomplete="off" aria-label="Custom rate per week" aria-invalid={bad('rate')}
+                <input class="in w96" type="number" min="0" step="any" inputmode="decimal" autocomplete="off" aria-label={tx('Custom rate per week')} aria-invalid={bad('rate')}
                   value={d.rate.value ?? ''} onchange={(e) => { d.rate.value = numOf(e); commit('rate'); }} />
                 <span class="fine">{d.rate.unit}</span>
               {/if}
-              <Segmented label="Rate unit" options={MASS} value={d.units.rate} onchange={(u) => flipMass('rate', u)}>
+              <Segmented label={tx('Rate unit')} options={MASS} value={d.units.rate} onchange={(u) => flipMass('rate', u)}>
                 {#snippet item(o)}{o}{/snippet}
               </Segmented>
             </div>
@@ -399,26 +400,26 @@
         {/if}
 
         <div class="field">
-          <label class="lab" for="tg-goal-weight">Goal weight (optional)</label>
+          <label class="lab" for="tg-goal-weight">{tx('Goal weight (optional)')}</label>
           <div class="inline">
             <input id="tg-goal-weight" class="in w96" type="number" min="0" step="any" inputmode="decimal" autocomplete="off" aria-invalid={bad('goal weight')} aria-describedby={why('goal weight', 'tg-goal-weight-msg')}
               value={d.goal_weight.value ?? ''} onchange={(e) => { d.goal_weight.value = numOf(e); commit('goal weight'); }} />
             <span class="fine">{d.goal_weight.unit}</span>
-            <Segmented label="Goal weight unit" options={MASS} value={d.units.goal_weight} onchange={(u) => flipMass('goal_weight', u)}>
+            <Segmented label={tx('Goal weight unit')} options={MASS} value={d.units.goal_weight} onchange={(u) => flipMass('goal_weight', u)}>
               {#snippet item(o)}{o}{/snippet}
             </Segmented>
           </div>
           {#if problemOf('goal weight')}<p id="tg-goal-weight-msg" class="fine warn" role="status">{problemOf('goal weight')}</p>{/if}
-          <p class="fine">Used for the forecast on the Body page. Leave it empty if you don't have one.</p>
+          <p class="fine">{tx('Used for the forecast on the Body page. Leave it empty if you don\'t have one.')}</p>
         </div>
       </div>
     </section>
 
     <section aria-labelledby="tg-target">
-      <h2 id="tg-target" class="h-section">Calorie Target</h2>
+      <h2 id="tg-target" class="h-section">{tx('Calorie Target')}</h2>
       <div class="inline source">
-        <Segmented label="Calorie target" options={['calculated', 'manual']} value={d.source} onchange={(v) => { d.source = v as TargetSource; commit(); }}>
-          {#snippet item(o)}{o === 'manual' ? 'My Own Number' : 'Calculated'}{/snippet}
+        <Segmented label={tx('Calorie target')} options={['calculated', 'manual']} value={d.source} onchange={(v) => { d.source = v as TargetSource; commit(); }}>
+          {#snippet item(o)}{o === 'manual' ? tx('My Own Number') : tx('Calculated')}{/snippet}
         </Segmented>
         {#if d.source === 'manual'}
           <input
@@ -429,21 +430,21 @@
             step="any"
             inputmode="decimal"
             autocomplete="off"
-            aria-label="Your own number of calories a day"
+            aria-label={tx('Your own number of calories a day')}
             aria-invalid={bad('calories')}
             aria-describedby={why('calories', 'tg-manual-msg')}
             value={d.manual_kcal ?? ''}
             onchange={(e) => { d.manual_kcal = numOf(e); commit('calories'); }}
           />
-          <span class="fine">kcal a day</span>
+          <span class="fine">{tx('kcal a day')}</span>
         {/if}
       </div>
       {#if problemOf('calories')}<p id="tg-manual-msg" class="fine warn" role="status">{problemOf('calories')}</p>{/if}
       <div class="card" aria-live="polite" aria-busy={busy}>
         {#if result?.ready}
-          <p class="target"><span class="figure num">{result.kcal_text}</span><span class="fine">kcal a day</span></p>
+          <p class="target"><span class="figure num">{result.kcal_text}</span><span class="fine">{tx('kcal a day')}</span></p>
           {#if view.in_use_text}<p class="fine">{view.in_use_text}</p>{/if}
-          {#if result.calculated_text}<p class="fine ref">{result.calculated_text} <span class="caps">for reference</span></p>{/if}
+          {#if result.calculated_text}<p class="fine ref">{result.calculated_text} <span class="caps">{tx('for reference')}</span></p>{/if}
           {#if result.lines.length}
             <dl>
               {#each result.lines as l}
@@ -456,17 +457,17 @@
               <Icon name="warn" size={16} />
               <div>
                 <p>{a.reason}</p>
-                <p class="fine">You asked for {a.original}. Tiffin uses {a.adjusted}.</p>
+                <p class="fine">{tx('You asked for {original}. Tiffin uses {adjusted}.', { original: a.original, adjusted: a.adjusted })}</p>
               </div>
             </div>
           {/each}
         {:else}
-          <p class="fine">Fill in About You to see your target.</p>
+          <p class="fine">{tx('Fill in About You to see your target.')}</p>
         {/if}
       </div>
 
       <div class="field addback">
-        <label class="lab" for="tg-addback">Add back exercise</label>
+        <label class="lab" for="tg-addback">{tx('Add back exercise')}</label>
         <div class="inline">
           <input
             id="tg-addback"
@@ -485,19 +486,19 @@
           <span class="fine">%</span>
         </div>
         {#if problemOf('add-back')}<p id="tg-addback-msg" class="fine warn" role="status">{problemOf('add-back')}</p>{/if}
-        <p class="fine">Exercise calories are estimates and often run high. Lower this if you tend to eat them back.</p>
+        <p class="fine">{tx('Exercise calories are estimates and often run high. Lower this if you tend to eat them back.')}</p>
       </div>
 
       {#if view.drift}
         <div class="drift">
           <p class="fine">{view.drift.text}</p>
-          <button type="button" class="btn" aria-disabled={locked ? 'true' : undefined} title={locked || undefined} onclick={accept}>Update Target</button>
+          <button type="button" class="btn" aria-disabled={locked ? 'true' : undefined} title={locked || undefined} onclick={accept}>{tx('Update Target')}</button>
         </div>
       {/if}
 
       {#if view.earlier.length}
         <details class="earlier">
-          <summary>Earlier Targets <span class="fine">({view.earlier.length})</span></summary>
+          <summary>{tx('Earlier Targets')} <span class="fine">({view.earlier.length})</span></summary>
           <ul>
             {#each view.earlier as e}
               <li><span class="when">{e.date_text}</span><span class="num">{e.kcal_text}</span><span class="fine">{e.macros_text}</span></li>
@@ -508,13 +509,13 @@
     </section>
 
     <section aria-labelledby="tg-macros-h">
-      <h2 id="tg-macros-h" class="h-section">Macros</h2>
+      <h2 id="tg-macros-h" class="h-section">{tx('Macros')}</h2>
       <MacroEditor id="tg-m" bind:spec={d.macros} result={result?.macros ?? null} ready={!!result?.ready} presets={view.presets} unit={d.per_kg_unit} onchange={() => commit()} />
     </section>
 
     <section aria-labelledby="tg-week-h" id="tg-week">
-      <h2 id="tg-week-h" class="h-section">Weekday Plan</h2>
-      <p class="fine">Make a template for days that need a different target, such as Training and Rest days, then choose one for each weekday. A template adds or subtracts calories from your base target.</p>
+      <h2 id="tg-week-h" class="h-section">{tx('Weekday Plan')}</h2>
+      <p class="fine">{tx('Make a template for days that need a different target, such as Training and Rest days, then choose one for each weekday. A template adds or subtracts calories from your base target.')}</p>
       <ul class="tpls" id="tg-templates">
         {#each d.templates as t (t.id)}
           {@const r = result?.templates.find((x) => x.id === t.id)}
@@ -527,28 +528,27 @@
                 <span class="pencil" aria-hidden="true"><Icon name="pencil" size={16} /></span>
               </span>
               <span class="fine">{r?.macros_text ?? ''}</span>
-              <span class="sr">Edit {t.name}</span>
+              <span class="sr">{tx('Edit {name}', { name: t.name })}</span>
             </button>
           </li>
         {/each}
       </ul>
-      {#if !d.templates.length}<p class="fine none">No weekday plans yet.</p>{/if}
+      {#if !d.templates.length}<p class="fine none">{tx('No weekday plans yet.')}</p>{/if}
       <button type="button" class="btn ghost new" id="tg-new-template" aria-disabled={locked ? 'true' : undefined} title={locked || undefined} onclick={(e) => { if (!locked) editing = { t: null, opener: e.currentTarget }; }}>
-        <Icon name="plus" size={16} />New Template
-      </button>
+        <Icon name="plus" size={16} />{tx('New Template')}</button>
 
       <div class="week">
         {#each DAYS as day, i (day)}
           {@const w = result?.week[i]}
           <div class="day">
-            <span class="caps lab" aria-hidden="true">{w?.label ?? day}</span>
+            <span class="caps lab" aria-hidden="true">{day}</span>
             <select
               class="in"
-              aria-label="Template for {day}"
+              aria-label={tx('Template for {day}', { day })}
               value={d.week[i] ?? ''}
               onchange={(e) => { d.week[i] = e.currentTarget.value === '' ? null : Number(e.currentTarget.value); commit(); }}
             >
-              <option value="">Default plan</option>
+              <option value="">{tx('Default plan')}</option>
               {#each d.templates as t (t.id)}<option value={String(t.id)}>{t.name}</option>{/each}
             </select>
             <span class="fine num">{w?.kcal_text ?? ''}</span>
@@ -559,7 +559,7 @@
       {#if result?.today_text}<p class="fine today">{result.today_text}</p>{/if}
     </section>
 
-    <p class="saved fine" role="status">{#if savedNote}<span class="ok"><Icon name="check" size={16} /></span>Targets saved. They apply from today.{/if}</p>
+    <p class="saved fine" role="status">{#if savedNote}<span class="ok"><Icon name="check" size={16} /></span>{tx('Targets saved. They apply from today.')}{/if}</p>
 
     {#if dirty}
       <div class="bar">
@@ -571,17 +571,17 @@
         {/if}
         <div class="barrow">
           <div class="say">
-            <p>You have unsaved changes.</p>
+            <p>{tx('You have unsaved changes.')}</p>
             <p class="fine warn" role="status">{announce}</p>
           </div>
-          <button type="button" class="btn" onclick={() => { discard(); adopting.clear(); confirm = ''; attempted = false; touched = []; announce = ''; saveError = ''; recalc(); }}>Discard Changes</button>
+          <button type="button" class="btn" onclick={() => { discard(); adopting.clear(); confirm = ''; attempted = false; touched = []; announce = ''; saveError = ''; recalc(); }}>{tx('Discard Changes')}</button>
           <button
             type="button"
             class="btn primary"
             aria-disabled={!result?.can_save || locked ? 'true' : undefined}
             title={locked || undefined}
             onclick={save}
-          >{confirm ? 'Save Anyway' : 'Save Targets'}</button>
+          >{confirm ? tx('Save Anyway') : tx('Save Targets')}</button>
         </div>
       </div>
     {/if}
@@ -608,7 +608,7 @@
   .fine { margin: 0; font-size: 0.875rem; line-height: 1.4; color: var(--ink-2); }
   .fine.warn { color: var(--warn); }
   .title { display: flex; align-items: center; min-height: 64px; }
-  h1 { margin: 0 8px 0 4px; font: var(--w-bold) 1.5rem var(--font-display); letter-spacing: -0.018em; color: var(--targets-ink); }
+  h1 { margin-block: 0 0; margin-inline: 4px 8px; font: var(--w-bold) 1.5rem var(--font-display); letter-spacing: -0.018em; color: var(--targets-ink); }
   section { margin-top: 40px; }
   p { margin: 0; }
 
@@ -665,7 +665,7 @@
   .adjust .fine { color: var(--warn); }
 
   .tpls { list-style: none; margin: 16px 0 0; padding: 0; border-top: 1px solid var(--rule); }
-  .tpl { position: relative; display: flex; flex-direction: column; justify-content: center; gap: 4px; width: 100%; min-height: 56px; padding: 8px 16px; border-bottom: 1px solid var(--rule); text-align: left; font: inherit; color: inherit; }
+  .tpl { position: relative; display: flex; flex-direction: column; justify-content: center; gap: 4px; width: 100%; min-height: 56px; padding: 8px 16px; border-bottom: 1px solid var(--rule); text-align: start; font: inherit; color: inherit; }
   .tpl:hover { background: var(--well); }
   .tpl .l1 { display: flex; align-items: center; gap: 16px; min-width: 0; }
   .tpl .name { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: var(--w-semi); }

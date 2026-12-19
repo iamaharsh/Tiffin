@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { tx } from './i18n.svelte';
   import * as api from './api';
   import Meter from './Meter.svelte';
   import type { MacroMode, MacroResult, MacroSpec, MassUnit, PresetOption, Rebalanced } from './api';
@@ -21,17 +22,17 @@
   } = $props();
 
   type Key = 'protein' | 'carbs' | 'fat';
-  const rows: { key: Key; name: string; dot: 'p' | 'c' | 'f'; i: number }[] = [
-    { key: 'protein', name: 'Protein', dot: 'p', i: 0 },
-    { key: 'carbs', name: 'Carbs (net)', dot: 'c', i: 1 },
-    { key: 'fat', name: 'Fat', dot: 'f', i: 2 },
-  ];
+  const rows: { key: Key; name: string; dot: 'p' | 'c' | 'f'; i: number }[] = $derived([
+    { key: 'protein', name: tx('Protein'), dot: 'p', i: 0 },
+    { key: 'carbs', name: tx('Carbs (net)'), dot: 'c', i: 1 },
+    { key: 'fat', name: tx('Fat'), dot: 'f', i: 2 },
+  ]);
 
-  const perKg = $derived(unit === 'lb' ? 'Grams per lb' : 'Grams per kg');
+  const perKg = $derived(unit === 'lb' ? tx('Grams per lb') : tx('Grams per kg'));
   const options = (k: Key): [string, string][] => [
-    ['grams', 'Grams'],
-    ['percent', 'Percent of calories'],
-    k === 'protein' ? ['per_kg', perKg] : ['rest', 'Fills the rest'],
+    ['grams', tx('Grams')],
+    ['percent', tx('Percent of calories')],
+    k === 'protein' ? ['per_kg', perKg] : ['rest', tx('Fills the rest')],
   ];
   const other = (k: Key): MacroMode => (k === 'carbs' ? spec.fat : spec.carbs);
   const suffix = (m: MacroMode) => (m.mode === 'grams' ? 'g' : m.mode === 'percent' ? '%' : unit === 'lb' ? 'g/lb' : 'g/kg');
@@ -67,7 +68,7 @@
         spec = emptied(next);
         fix = null;
         const n = rows.filter((r) => spec[r.key].mode === mode).length;
-        said = n > 1 ? `${n === 3 ? 'All three' : 'Two'} rows are in ${mode === 'grams' ? 'grams' : 'percent'} now.` : '';
+        said = n > 1 ? (mode === 'grams' ? (n === 3 ? tx('All three rows are in grams now.') : tx('Two rows are in grams now.')) : (n === 3 ? tx('All three rows are in percent now.') : tx('Two rows are in percent now.'))) : '';
         select.value = spec[k].mode;
         onchange();
         return;
@@ -119,15 +120,15 @@
 </script>
 
 <div class="macros">
-  <p class="fine">Carbs are compared with net carbs eaten (carbs minus fiber).</p>
+  <p class="fine">{tx('Carbs are compared with net carbs eaten (carbs minus fiber).')}</p>
 
-  <div class="presets" role="group" aria-label="Start from a preset">
-    <span class="lab">Start from a preset</span>
+  <div class="presets" role="group" aria-label={tx('Start from a preset')}>
+    <span class="lab">{tx('Start from a preset')}</span>
     {#each presets as p (p.name)}
-      <button type="button" class="btn" onclick={() => usePreset(p)}>{p.name}</button>
+      <button type="button" class="btn" onclick={() => usePreset(p)}>{tx(p.name)}</button>
     {/each}
   </div>
-  <p class="fine">A preset fills in the boxes. You can change any of them.</p>
+  <p class="fine">{tx('A preset fills in the boxes. You can change any of them.')}</p>
 
   <div class="rows">
     {#each rows as r (r.key)}
@@ -137,14 +138,14 @@
         <span class="nm"><i class="dot {r.dot}" aria-hidden="true"></i>{r.name}</span>
         <select
           class="mode"
-          aria-label="{r.name.replace(' (net)', '')} mode"
+          aria-label={tx('{replace} mode', { replace: r.name.replace(' (net)', '') })}
           aria-invalid={row?.problem ? 'true' : undefined}
           aria-describedby={msgId(row?.problem)}
           value={m.mode}
           onchange={(e) => setMode(r.key, e.currentTarget)}
         >
           {#each options(r.key) as [value, label] (value)}
-            <option {value} disabled={value === 'rest' && other(r.key).mode === 'rest'} title={value === 'rest' && other(r.key).mode === 'rest' ? 'Only one of carbs and fat can fill the rest.' : undefined}>{label}</option>
+            <option {value} disabled={value === 'rest' && other(r.key).mode === 'rest'} title={value === 'rest' && other(r.key).mode === 'rest' ? tx('Only one of carbs and fat can fill the rest.') : undefined}>{label}</option>
           {/each}
         </select>
         {#if m.mode !== 'rest'}
@@ -156,7 +157,7 @@
               step="any"
               inputmode="decimal"
               autocomplete="off"
-              aria-label="{r.name.replace(' (net)', '')} amount"
+              aria-label={tx('{replace} amount', { replace: r.name.replace(' (net)', '') })}
               aria-invalid={row?.problem ? 'true' : undefined}
               aria-describedby={msgId(row?.problem)}
               value={shown(m)}
@@ -181,14 +182,14 @@
   <div class="total" aria-live="polite">
     {#if ready && result}<p class="fine num">{result.total_text}</p>{/if}
     {#if fix}
-      <p class="fine warn fix">{fix.text}{#if fix.spec}<button type="button" class="btn" onclick={applyFix}>Apply</button>{/if}</p>
+      <p class="fine warn fix">{fix.text}{#if fix.spec}<button type="button" class="btn" onclick={applyFix}>{tx('Apply')}</button>{/if}</p>
     {:else}
       {#each texts as t, n (t)}<p id="{id}-msg-{n}" class="fine warn">{t}</p>{/each}
     {/if}
     {#if ready}{#each result?.notes ?? [] as t (t)}<p class="fine">{t}</p>{/each}{/if}
     {#if said}<p class="sr">{said}</p>{/if}
   </div>
-  <p class="fine">Change one macro and the ones you haven't set yourself adjust to make 100%.</p>
+  <p class="fine">{tx('Change one macro and the ones you haven\'t set yourself adjust to make 100%.')}</p>
 </div>
 
 <style>
@@ -197,7 +198,7 @@
   .fine.warn { color: var(--warn); }
   .lab { font-size: 0.875rem; line-height: 1.4; color: var(--ink-2); }
   .presets { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-  .presets .lab { margin-right: 8px; }
+  .presets .lab { margin-inline-end: 8px; }
   .rows { display: flex; flex-direction: column; }
   /* one line: name, mode, box, then how much of the day it uses (a bar and a figure) and its calories */
   .row {
@@ -219,8 +220,8 @@
   .share { grid-area: share; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; min-width: 0; }
   .bar { flex: 1 1 4rem; min-width: 0; }
   /* ink, not the macro's colour: amber text would fail on cream. The bar beside it carries the colour. */
-  .fig { flex: none; width: 4.75rem; text-align: right; font: var(--w-heavy) 1.375rem/1 var(--font-display); font-variant-numeric: tabular-nums; color: var(--ink); }
-  .kc { grid-area: kc; text-align: right; white-space: nowrap; }
+  .fig { flex: none; width: 4.75rem; text-align: end; font: var(--w-heavy) 1.375rem/1 var(--font-display); font-variant-numeric: tabular-nums; color: var(--ink); }
+  .kc { grid-area: kc; text-align: end; white-space: nowrap; }
   .total { display: flex; flex-direction: column; gap: 4px; }
   .total:empty { display: none; }
   .fix { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }

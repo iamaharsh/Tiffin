@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { tx, txn } from './i18n.svelte';
+  import Tx from './Tx.svelte';
   import Dialog from './Dialog.svelte';
   import DateField from './DateField.svelte';
   import * as api from './api';
@@ -29,10 +31,10 @@
   const picks = $derived(
     (
       [
-        ['Today', today],
-        ['Tomorrow', today + 1],
-        ['Next Sunday', today + 7 - wd(today)],
-        ['Next Monday', today + ((8 - wd(today)) % 7 || 7)],
+        [tx('Today'), today],
+        [tx('Tomorrow'), today + 1],
+        [tx('Next Sunday'), today + 7 - wd(today)],
+        [tx('Next Monday'), today + ((8 - wd(today)) % 7 || 7)],
       ] as [string, number][]
     ).filter(([, d], i, all) => all.findIndex(([, x]) => x === d) === i),
   );
@@ -41,7 +43,7 @@
     busy = true;
     try {
       const n = await api.applyMenu(id, day);
-      ondone(`Added ${n} meal${n === 1 ? '' : 's'} from “${menu?.name}”, starting ${api.dayLabel(day, { weekday: 'long', month: 'short', day: 'numeric' })}`);
+      ondone(txn('Added {n} meal from “{menu}”, starting {day}', 'Added {n} meals from “{menu}”, starting {day}', n, { menu: menu?.name, day: api.dayLabel(day, { weekday: 'long', month: 'short', day: 'numeric' }) }));
     } catch (e) {
       onerror(String(e));
     }
@@ -49,31 +51,32 @@
   }
 </script>
 
-<Dialog title="Add Menu to Meal Plan" {onclose}>
+<Dialog title={tx('Add Menu to Meal Plan')} {onclose}>
   {#if menuId == null}
-    <label class="label">Menu
-      <select bind:value={id}>{#each menus as m}<option value={m.id}>{m.name}</option>{/each}</select>
+    <label class="label">{tx('Menu')} <select bind:value={id}>{#each menus as m}<option value={m.id}>{m.name}</option>{/each}</select>
     </label>
   {:else}
     <p class="what">{menu?.name}</p>
   {/if}
-  <div class="label">Day 1 is
-    <DateField label="Day 1 is" value={api.dayToIso(day)} clearable={false} onchange={(v) => { const d = v ? api.isoToDay(v) : null; if (d != null) day = d; }} />
+  <div class="label">{tx('Day 1 is')} <DateField label={tx('Day 1 is')} value={api.dayToIso(day)} clearable={false} onchange={(v) => { const d = v ? api.isoToDay(v) : null; if (d != null) day = d; }} />
   </div>
-  <div class="picks" role="radiogroup" aria-label="Start">
+  <div class="picks" role="radiogroup" aria-label={tx('Start')}>
     {#each picks as [label, d]}
       <button class="pick" class:on={day === d} role="radio" aria-checked={day === d} onclick={() => (day = d)}>{label}</button>
     {/each}
   </div>
   {#if menu}
     <p class="sum">
-      <strong class="num">{count}</strong> meal{count === 1 ? '' : 's'} over {menu.days} day{menu.days === 1 ? '' : 's'}:
+      <Tx msg={'{meals} over {days}:'}>
+        {#snippet meals()}<Tx msg={'{n} meal'} plural={'{n} meals'} {count}>{#snippet n()}<strong class="num">{count}</strong>{/snippet}</Tx>{/snippet}
+        {#snippet days()}{txn('{n} day', '{n} days', menu.days)}{/snippet}
+      </Tx>
       {api.dayLabel(day)} – {api.dayLabel(day + menu.days - 1)}
     </p>
   {/if}
   {#snippet actions()}
-    <button class="btn" onclick={onclose}>Cancel</button>
-    <button class="btn primary" onclick={go} disabled={busy || !count}>Add to Meal Plan</button>
+    <button class="btn" onclick={onclose}>{tx('Cancel')}</button>
+    <button class="btn primary" onclick={go} disabled={busy || !count}>{tx('Add to Meal Plan')}</button>
   {/snippet}
 </Dialog>
 

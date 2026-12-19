@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { tx } from './i18n.svelte';
   // Pick categories without a wall of chips: the chosen ones show as chips (tap to remove) and a search box lists the rest, all of them
   // while it is empty. The list opens under the box, in the page, so no sheet or scrolling area can cut it off.
   import type { Category } from './api';
@@ -60,7 +61,7 @@
   {#if value.length}
     <div class="chosen">
       {#each value as p (p)}
-        <button type="button" class="chip" style:--l={colour(p)} aria-label="Remove {shown(p)}" onclick={() => toggle(p)}>
+        <button type="button" class="chip" style:--l={colour(p)} aria-label={tx('Remove {shown}', { shown: shown(p) })} onclick={() => toggle(p)}>
           {shown(p)}<Icon name="close" size={12} />
         </button>
       {/each}
@@ -74,8 +75,8 @@
       aria-controls="{uid}-list"
       aria-autocomplete="list"
       aria-activedescendant={open && hits[active] ? `${uid}-${active}` : undefined}
-      aria-label="Search categories"
-      placeholder="Search categories"
+      aria-label={tx('Search categories')}
+      placeholder={tx('Search categories')}
       autocomplete="off"
       spellcheck="false"
       enterkeyhint="done"
@@ -85,12 +86,12 @@
       oninput={() => (open = true)}
       onkeydown={keys}
     />
-    <button type="button" class="toggle" class:open aria-label={open ? 'Hide the category list' : 'Show all categories'} tabindex="-1" onclick={() => (open = !open)}>
+    <button type="button" class="toggle" class:open aria-label={open ? tx('Hide the category list') : tx('Show all categories')} tabindex="-1" onclick={() => (open = !open)}>
       <Icon name="chevron" size={14} />
     </button>
   </div>
   {#if open}
-    <ul id="{uid}-list" class="list" role="listbox" aria-multiselectable="true" aria-label="Categories" bind:this={list}>
+    <ul id="{uid}-list" class="list" role="listbox" aria-multiselectable="true" aria-label={tx('Categories')} bind:this={list}>
       {#each hits as c, i (c.path)}
         {@const on = value.includes(c.path)}
         <!-- the list keeps the search box focused while a row is pressed, or the box would lose focus and close it first -->
@@ -109,7 +110,7 @@
           <span class="tick"><Icon name="check" size={12} /></span>{shown(c.path)}
         </li>
       {:else}
-        <li class="none">Nothing called “{q.trim()}”.</li>
+        <li class="none">{tx('Nothing called “{trim}”.', { trim: q.trim() })}</li>
       {/each}
     </ul>
   {/if}
@@ -123,7 +124,7 @@
     align-items: center;
     gap: 8px;
     min-height: 32px;
-    padding: 0 10px 0 12px;
+    padding-block: 0 0; padding-inline: 12px 10px;
     border-radius: 16px;
     font-size: 0.84375rem;
     font-weight: var(--w-med);
@@ -140,7 +141,7 @@
     align-items: center;
     gap: 8px;
     min-height: 44px;
-    padding: 0 4px 0 12px;
+    padding-block: 0 0; padding-inline: 12px 4px;
     border-radius: 12px;
     color: var(--ink-3);
     background: var(--well);

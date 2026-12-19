@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { tx } from './i18n.svelte';
   import Dialog from './Dialog.svelte';
   import Icon from './Icon.svelte';
   import * as api from './api';
@@ -11,20 +12,20 @@
 
   let videoEl: HTMLVideoElement | undefined = $state();
   let phase: 'starting' | 'scanning' | 'error' = $state('starting');
-  let message = $state('Starting camera…');
+  let message = $state(tx('Starting camera…'));
 
   function friendlyCameraError(e: unknown): string {
     const name = typeof e === 'object' && e !== null && 'name' in e ? String((e as { name?: unknown }).name) : '';
     if (name === 'NotAllowedError' || name === 'PermissionDeniedError') {
-      return 'Camera access was declined. Allow camera permission in your browser, or use Photos to pick a picture instead.';
+      return tx('Camera access was declined. Allow camera permission in your browser, or use Photos to pick a picture instead.');
     }
     if (name === 'NotFoundError' || name === 'DevicesNotFoundError') {
-      return 'No camera was found on this device. Use Photos to pick a picture instead.';
+      return tx('No camera was found on this device. Use Photos to pick a picture instead.');
     }
     if (name === 'NotReadableError' || name === 'TrackStartError') {
-      return 'Your camera is in use by another app. Close it or use Photos to pick a picture instead.';
+      return tx('Your camera is in use by another app. Close it or use Photos to pick a picture instead.');
     }
-    return 'Couldn’t open the camera. Use Photos to pick a picture instead.';
+    return tx('Couldn’t open the camera. Use Photos to pick a picture instead.');
   }
 
   $effect(() => {
@@ -39,7 +40,7 @@
       if (closed) return;
       stopAll();
       phase = 'error';
-      message = 'The camera disconnected. Use Photos to pick a picture instead.';
+      message = tx('The camera disconnected. Use Photos to pick a picture instead.');
     };
 
     const stopAll = () => {
@@ -145,7 +146,7 @@
     (async () => {
       if (!navigator.mediaDevices?.getUserMedia || !ctx) {
         phase = 'error';
-        message = 'This browser doesn’t support live camera scanning. Use Photos to pick a picture instead.';
+        message = tx('This browser doesn’t support live camera scanning. Use Photos to pick a picture instead.');
         return;
       }
       try {
@@ -167,7 +168,7 @@
           return;
         }
         phase = 'scanning';
-        message = 'Hold a grocery barcode steady in the frame…';
+        message = tx('Hold a grocery barcode steady in the frame…');
         scheduleNext();
       } catch (e) {
         if (closed) return;
@@ -184,8 +185,8 @@
   });
 </script>
 
-<Dialog title="Scan a Barcode" onclose={onclose}>
-  <p class="fine privacy">Camera frames stay on this device and are read locally — nothing is sent anywhere.</p>
+<Dialog title={tx('Scan a Barcode')} onclose={onclose}>
+  <p class="fine privacy">{tx('Camera frames stay on this device and are read locally — nothing is sent anywhere.')}</p>
 
   {#if phase !== 'error'}
     <div class="stage">
@@ -200,7 +201,7 @@
   </p>
 
   {#snippet actions()}
-    <button type="button" class="btn" onclick={onclose}>Cancel</button>
+    <button type="button" class="btn" onclick={onclose}>{tx('Cancel')}</button>
   {/snippet}
 </Dialog>
 

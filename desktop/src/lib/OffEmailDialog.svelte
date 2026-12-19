@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { tx } from './i18n.svelte';
   import Dialog from './Dialog.svelte';
   import Icon from './Icon.svelte';
   import * as api from './api';
@@ -25,10 +26,10 @@
   }
 </script>
 
-<Dialog title="Add an email to search online" onclose={oncancel}>
+<Dialog title={tx('Add an email to search online')} onclose={oncancel}>
   <form id="off-email-form" novalidate onsubmit={(e) => { e.preventDefault(); save(); }}>
-    <p>Open Food Facts asks apps to include a contact email with searches. Tiffin sends it only to Open Food Facts, and only when you search online. You can change or remove it in Settings.</p>
-    <label class="label" for="off-email-input">Your email address</label>
+    <p>{tx('Open Food Facts asks apps to include a contact email with searches. Tiffin sends it only to Open Food Facts, and only when you search online. You can change or remove it in Settings.')}</p>
+    <label class="label" for="off-email-input">{tx('Your email address')}</label>
     <input
       id="off-email-input"
       name="email"
@@ -43,8 +44,8 @@
     <p class="err" id="off-email-err" role="alert">{#if problem}<Icon name="warn" size={14} />{problem}{/if}</p>
   </form>
   {#snippet actions()}
-    <button type="button" class="btn" onclick={oncancel}>Cancel</button>
-    <button type="submit" form="off-email-form" class="btn primary" disabled={saving}>Save and search</button>
+    <button type="button" class="btn" onclick={oncancel}>{tx('Cancel')}</button>
+    <button type="submit" form="off-email-form" class="btn primary" disabled={saving}>{tx('Save and search')}</button>
   {/snippet}
 </Dialog>
 

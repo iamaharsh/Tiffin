@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { tx } from './i18n.svelte';
   import Dialog from './Dialog.svelte';
   import Icon from './Icon.svelte';
   import SourceTag from './SourceTag.svelte';
@@ -28,7 +29,7 @@
   let busy = false;
 
   const fail = (e: unknown) => {
-    failure = `Couldn't save that change: ${api.reason(e)}. Your diary is unchanged, so try again.`;
+    failure = tx('Couldn\'t save that change: {reason}. Your diary is unchanged, so try again.', { reason: api.reason(e) });
     onfailed?.();
   };
 
@@ -39,7 +40,7 @@
     try {
       // an own number that was cleared goes back to the estimate; an untouched estimate stays an estimate
       const r = await api.editExercise(day, today, entry.uid, minutes ?? 0, own, entry.edited && own == null);
-      onsaved(r.view, `Updated ${r.name}`);
+      onsaved(r.view, tx('Updated {name}', { name: r.name }));
     } catch (e) {
       fail(e);
     } finally {
@@ -64,15 +65,15 @@
 <Dialog title={entry.name} {onclose}>
   <form id="edit-exercise-form" onsubmit={(e) => { e.preventDefault(); save(); }}>
     <label class="f">
-      <span>Duration</span>
+      <span>{tx('Duration')}</span>
       <span class="dur">
         <input class="num" bind:value={minutes} type="number" min="0.01" step="any" inputmode="decimal" autocomplete="off" />
-        <span class="note">minutes</span>
+        <span class="note">{tx('minutes')}</span>
       </span>
     </label>
 
     <div class="f">
-      <span class="labrow"><label for="ex-kcal">Calories burned</label>{#if own != null}<SourceTag tag="edited" />{/if}</span>
+      <span class="labrow"><label for="ex-kcal">{tx('Calories burned')}</label>{#if own != null}<SourceTag tag="edited" />{/if}</span>
       <span class="kc">
         <input
           id="ex-kcal"
@@ -83,11 +84,11 @@
           step="any"
           inputmode="decimal"
           autocomplete="off"
-          placeholder={entry.edited ? 'Estimated when you save' : (entry.kcal != null ? String(entry.kcal) : '–')}
+          placeholder={entry.edited ? tx('Estimated when you save') : (entry.kcal != null ? String(entry.kcal) : '–')}
         />
-        {#if own != null}<button type="button" class="btn ghost" onclick={() => { own = null; document.getElementById('ex-kcal')?.focus(); }}>Use estimate</button>{/if}
+        {#if own != null}<button type="button" class="btn ghost" onclick={() => { own = null; document.getElementById('ex-kcal')?.focus(); }}>{tx('Use estimate')}</button>{/if}
       </span>
-      {#if own != null}<span class="note">Changing the duration changes the estimate. Your own number stays until you press Use estimate.</span>{/if}
+      {#if own != null}<span class="note">{tx('Changing the duration changes the estimate. Your own number stays until you press Use estimate.')}</span>{/if}
     </div>
 
     <p class="note">{entry.frozen_text}</p>
@@ -96,9 +97,9 @@
     <p class="notice" role="alert"><Icon name="warn" size={16} />{failure}</p>
   {/if}
   {#snippet actions()}
-    <button type="button" class="btn ghost del" onclick={remove}>Delete Entry</button>
-    <button type="button" class="btn" onclick={onclose}>Discard Edits</button>
-    <button type="submit" form="edit-exercise-form" class="btn primary">Save Changes</button>
+    <button type="button" class="btn ghost del" onclick={remove}>{tx('Delete Entry')}</button>
+    <button type="button" class="btn" onclick={onclose}>{tx('Discard Edits')}</button>
+    <button type="submit" form="edit-exercise-form" class="btn primary">{tx('Save Changes')}</button>
   {/snippet}
 </Dialog>
 
@@ -113,7 +114,7 @@
   form .dur input, form .kc input { width: 96px; }
   form .btn.ghost { min-width: 0; padding: 0 8px; }
   form .note, p.note { margin: 0; font-size: 0.8125rem; line-height: 1.4; color: var(--ink-2); }
-  .btn.ghost.del { margin-right: auto; color: var(--heart); }
+  .btn.ghost.del { margin-inline-end: auto; color: var(--heart); }
   .btn.ghost.del:hover { background: color-mix(in srgb, var(--heart) 10%, transparent); text-decoration: none; }
   .notice { display: flex; align-items: flex-start; gap: 8px; margin: 0; padding: 8px 16px; border-radius: 9px; background: var(--warn-wash); color: var(--warn); }
   .notice :global(svg) { flex: none; margin-top: 4px; }

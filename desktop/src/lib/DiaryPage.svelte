@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { tx, txn, formatLocale } from './i18n.svelte';
   import { tick, untrack } from 'svelte';
   import Icon from './Icon.svelte';
   import Calendar from './Calendar.svelte';
@@ -51,10 +52,10 @@
     busy = false;
     view = v;
   }
-  const writeFailed = (e: unknown) => onerror(`Couldn't save that change: ${api.reason(e)}. Your diary is unchanged, so try again.`);
+  const writeFailed = (e: unknown) => onerror(tx('Couldn\'t save that change: {reason}. Your diary is unchanged, so try again.', { reason: api.reason(e) }));
   function offer(msg: string) {
     pending = { until: Date.now() + 10000 };
-    onnote(msg, { label: 'Undo', run: undo });
+    onnote(msg, { label: tx('Undo'), run: undo });
   }
   async function undo() {
     if (!pending || Date.now() > pending.until) return;
@@ -62,9 +63,9 @@
     try {
       const r = await api.undoDiary(day, today);
       show(r.view);
-      onnote(r.day === day ? 'Put back' : `Put back on ${dateOf(r.day)}`);
+      onnote(r.day === day ? tx('Put back') : tx('Put back on {dateOf}', { dateOf: dateOf(r.day) }));
     } catch (e) {
-      onerror(`Couldn't undo that: ${api.reason(e)}. Your diary is unchanged.`);
+      onerror(tx('Couldn\'t undo that: {reason}. Your diary is unchanged.', { reason: api.reason(e) }));
       load();
     }
   }
@@ -79,7 +80,7 @@
     try {
       const r = await api.deleteEntry(at, today, uid);
       if (day === at) show(r.view);
-      offer(`Deleted ${r.name}`);
+      offer(tx('Deleted {name}', { name: r.name }));
       await tick();
       (near && document.querySelector<HTMLElement>(`[data-uid="${CSS.escape(near.uid)}"]`) || document.querySelector<HTMLElement>(`[data-add="${slot}"]`))?.focus();
     } catch (e) {
@@ -101,7 +102,7 @@
     try {
       const r = await api.deleteExercise(at, today, uid);
       if (day === at) show(r.view);
-      offer(`Deleted ${r.name}`);
+      offer(tx('Deleted {name}', { name: r.name }));
       await tick();
       (near && document.querySelector<HTMLElement>(`[data-uid="${CSS.escape(near.uid)}"]`) || document.querySelector<HTMLElement>('[data-add="exercise"]'))?.focus();
     } catch (e) {
@@ -112,7 +113,7 @@
     }
   }
 
-  const entries = (n: number) => (n === 1 ? '1 entry' : `${n} entries`);
+  const entries = (n: number) => txn('{n} entry', '{n} entries', n);
 
   /** Copy the day before the viewed day into it; copies sit next to what is there */
   async function copyPrevious() {
@@ -122,7 +123,7 @@
     try {
       const r = await api.copyEntries(from, at, today, null);
       if (day === at) show(r.view);
-      offer(`Copied ${entries(r.count)} from ${wasToday ? 'yesterday' : 'the previous day'}`);
+      offer(wasToday ? tx('Copied {entries} from yesterday', { entries: entries(r.count) }) : tx('Copied {entries} from the previous day', { entries: entries(r.count) }));
     } catch (e) {
       writeFailed(e);
       load();
@@ -136,7 +137,7 @@
     writing = true;
     try {
       const r = await api.copyEntries(day, today, today, s.slot);
-      offer(`Copied ${entries(r.count)} from ${s.label} to today`);
+      offer(tx('Copied {entries} from {label} to today', { entries: entries(r.count), label: tx(s.label) }));
     } catch (e) {
       writeFailed(e);
       load();
@@ -151,15 +152,15 @@
     try {
       const t = dayText(dateText, v);
       await copyRich(t.plain, t.html);
-      onnote(`Copied ${dateText}`);
+      onnote(tx('Copied {dateText}', { dateText }));
     } catch (e) {
-      onerror(`Couldn't copy the day: ${String(e)}`);
+      onerror(tx('Couldn\'t copy the day: {String}', { String: String(e) }));
     }
   }
   function moreItems(v: DayView): MenuItem[] {
-    const items: MenuItem[] = [{ label: v.is_today ? 'Copy Yesterday' : 'Copy the Previous Day', icon: 'copy', disabled: v.previous_day_count === 0, run: copyPrevious }];
-    if (v.is_today && v.planned_count > 0) items.push({ label: "Log Today's Planned Meals…", icon: 'calendar', run: () => (planning = true) });
-    items.push('sep', { label: 'Copy This Day', icon: 'copy', run: () => copyDay(v) });
+    const items: MenuItem[] = [{ label: v.is_today ? tx('Copy Yesterday') : tx('Copy the Previous Day'), icon: 'copy', disabled: v.previous_day_count === 0, run: copyPrevious }];
+    if (v.is_today && v.planned_count > 0) items.push({ label: tx('Log Today\'s Planned Meals…'), icon: 'calendar', run: () => (planning = true) });
+    items.push('sep', { label: tx('Copy This Day'), icon: 'copy', run: () => copyDay(v) });
     return items;
   }
   function more(e: MouseEvent) {
@@ -172,11 +173,11 @@
     if (!view) return;
     const v = view;
     const items: MenuItem[] = [
-      { label: 'Previous Day', icon: 'back', run: () => (day = v.prev) },
-      { label: 'Next Day', run: () => (day = v.next) },
-      { label: 'Show Today', icon: 'calendar', disabled: day === today, run: () => (day = today) },
+      { label: tx('Previous Day'), icon: 'back', run: () => (day = v.prev) },
+      { label: tx('Next Day'), run: () => (day = v.next) },
+      { label: tx('Show Today'), icon: 'calendar', disabled: day === today, run: () => (day = today) },
       'sep',
-      { label: 'Log Weight…', icon: 'trend', run: () => (loggingWeight = { opener: e.currentTarget as HTMLElement }) },
+      { label: tx('Log Weight…'), icon: 'trend', run: () => (loggingWeight = { opener: e.currentTarget as HTMLElement }) },
       'sep',
       ...moreItems(v),
     ];
@@ -186,8 +187,8 @@
   function mealMenu(e: MouseEvent, s: SlotView) {
     if (!view) return;
     const opener = (e.currentTarget as HTMLElement).querySelector<HTMLElement>('[data-add]') ?? (e.currentTarget as HTMLElement);
-    const items: MenuItem[] = [{ label: `Add Food to ${s.label}…`, icon: 'plus', run: () => openAdd(s, opener) }];
-    if (!view.is_today && s.entries.length) items.push({ label: `Copy ${s.label} to Today`, icon: 'copy', run: () => copyMeal(s) });
+    const items: MenuItem[] = [{ label: tx('Add Food to {label}…', { label: tx(s.label) }), icon: 'plus', run: () => openAdd(s, opener) }];
+    if (!view.is_today && s.entries.length) items.push({ label: tx('Copy {label} to Today', { label: tx(s.label) }), icon: 'copy', run: () => copyMeal(s) });
     const at = menuAt(e);
     if (at) menu = { ...at, items };
   }
@@ -195,15 +196,15 @@
     const opener = e.currentTarget as HTMLElement;
     const at = menuAt(e);
     if (at) menu = { ...at, items: [
-      { label: 'Edit…', icon: 'pencil', run: () => (editing = { entry, slot: s.slot, opener }) },
-      { label: 'Delete', icon: 'trash', danger: true, run: () => remove(s.slot, entry.uid) },
+      { label: tx('Edit…'), icon: 'pencil', run: () => (editing = { entry, slot: s.slot, opener }) },
+      { label: tx('Delete'), icon: 'trash', danger: true, run: () => remove(s.slot, entry.uid) },
     ] };
   }
   function exerciseMenu(e: MouseEvent, x: ExerciseView) {
     const at = menuAt(e);
     if (at) menu = { ...at, items: [
-      { label: 'Edit…', icon: 'pencil', run: () => (editingExercise = { entry: x }) },
-      { label: 'Delete', icon: 'trash', danger: true, run: () => removeExercise(x.uid) },
+      { label: tx('Edit…'), icon: 'pencil', run: () => (editingExercise = { entry: x }) },
+      { label: tx('Delete'), icon: 'trash', danger: true, run: () => removeExercise(x.uid) },
     ] };
   }
 
@@ -230,28 +231,28 @@
     const [y, m, d] = key.split('-').map(Number);
     const opts: Intl.DateTimeFormatOptions = { weekday: 'short', month: 'short', day: 'numeric' };
     if (y !== Number(today.slice(0, 4))) opts.year = 'numeric';
-    return new Date(y, m - 1, d).toLocaleDateString(undefined, opts);
+    return new Date(y, m - 1, d).toLocaleDateString(formatLocale(), opts);
   }
   const dateText = $derived(dateOf(day));
   const ex = $derived.by(() => view?.exercise ?? null);
 
-  const NET_HINT = "Carbs minus fiber. A food that doesn't report fiber counts as 0 fiber here.";
-  const cells: { key: keyof Totals; label: string; unit: string; nutrient: string; dot?: 'p' | 'c' | 'f'; tone?: 'protein' | 'carbs' | 'fat' }[] = [
-    { key: 'calories', label: 'Calories', unit: 'kcal', nutrient: 'calories' },
-    { key: 'protein', label: 'Protein', unit: 'g', nutrient: 'protein', dot: 'p', tone: 'protein' },
-    { key: 'carbs', label: 'Carbs', unit: 'g', nutrient: 'carbs', dot: 'c' },
-    { key: 'fat', label: 'Fat', unit: 'g', nutrient: 'fat', dot: 'f', tone: 'fat' },
-    { key: 'fiber', label: 'Fiber', unit: 'g', nutrient: 'fiber' },
-    { key: 'net_carbs', label: 'Net Carbs', unit: 'g', nutrient: 'carbs', tone: 'carbs' },
-  ];
+  const NET_HINT = $derived(tx('Carbs minus fiber. A food that doesn\'t report fiber counts as 0 fiber here.'));
+  const cells: { key: keyof Totals; label: string; unit: string; nutrient: string; dot?: 'p' | 'c' | 'f'; tone?: 'protein' | 'carbs' | 'fat' }[] = $derived([
+    { key: 'calories', label: tx('Calories'), unit: 'kcal', nutrient: 'calories' },
+    { key: 'protein', label: tx('Protein'), unit: 'g', nutrient: 'protein', dot: 'p', tone: 'protein' },
+    { key: 'carbs', label: tx('Carbs'), unit: 'g', nutrient: 'carbs', dot: 'c' },
+    { key: 'fat', label: tx('Fat'), unit: 'g', nutrient: 'fat', dot: 'f', tone: 'fat' },
+    { key: 'fiber', label: tx('Fiber'), unit: 'g', nutrient: 'fiber' },
+    { key: 'net_carbs', label: tx('Net Carbs'), unit: 'g', nutrient: 'carbs', tone: 'carbs' },
+  ]);
   /** the crate's goal for a cell that has one: protein, net carbs and fat (total carbs and fiber have none) */
   function goalOf(key: keyof Totals): MacroGoal | null {
     const b = view?.budget;
     return !b ? null : key === 'protein' ? b.protein : key === 'net_carbs' ? b.carbs : key === 'fat' ? b.fat : null;
   }
   // Sentences for the states the crate reports with a case but no text of its own
-  const NO_TARGET_YET = "Set a daily calorie target to see what's left each day.";
-  const NO_BUDGET = "Your targets can't be read right now, so the daily budget isn't shown.";
+  const NO_TARGET_YET = $derived(tx('Set a daily calorie target to see what\'s left each day.'));
+  const NO_BUDGET = $derived(tx('Your targets can\'t be read right now, so the daily budget isn\'t shown.'));
 
   // the calendar hangs under the date, moved left as far as it must be to stay on a narrow screen
   let calShift = $state(0);
@@ -283,7 +284,7 @@
   }
 
   function openAdd(s: { slot: MealType; label: string }, opener: HTMLElement) {
-    adding = { slot: s.slot, label: s.label, opener };
+    adding = { slot: s.slot, label: tx(s.label), opener };
   }
   /** the entry whose Edit Entry dialog is open, and the row to give focus back to */
   let editing: { entry: EntryView; slot: MealType; opener: HTMLElement } | null = $state(null);
@@ -324,7 +325,7 @@
     else if (what === 'weight') loggingWeight = { opener };
     else {
       const h = new Date().getHours(), slot: MealType = h < 11 ? 'Breakfast' : h < 16 ? 'Lunch' : h < 21 ? 'Dinner' : 'Snack';
-      adding = { slot, label: view.slots.find((s) => s.slot === slot)?.label ?? slot, opener };
+      adding = { slot, label: tx(view.slots.find((s) => s.slot === slot)?.label ?? slot), opener };
     }
   });
   /** the button that opened Add Exercise, to give focus back to */
@@ -363,34 +364,34 @@
 
 <div class="diary">
   <div class="head">
-    <header class="nav" role="group" aria-label="Day" oncontextmenu={dayMenu}>
-      <button type="button" class="arrow" aria-label="Previous day" title="Previous day (Alt+Left)" onclick={() => view && (day = view.prev)}><Icon name="back" size={18} /></button>
-      <button type="button" class="arrow flip" aria-label="Next day" title="Next day (Alt+Right)" onclick={() => view && (day = view.next)}><Icon name="back" size={18} /></button>
+    <header class="nav" role="group" aria-label={tx('Day')} oncontextmenu={dayMenu}>
+      <button type="button" class="arrow" aria-label={tx('Previous day')} title={tx('Previous day (Alt+Left)')} onclick={() => view && (day = view.prev)}><Icon name="back" size={18} /></button>
+      <button type="button" class="arrow flip" aria-label={tx('Next day')} title={tx('Next day (Alt+Right)')} onclick={() => view && (day = view.next)}><Icon name="back" size={18} /></button>
       <h1>
-        <button type="button" class="datebtn" bind:this={dateBtn} aria-expanded={calOpen} aria-controls="diary-cal" onclick={openCal}>{dateText}<span class="chev"><Icon name="chevron" size={14} /></span><span class="sr">. Choose a date</span></button>
+        <button type="button" class="datebtn" bind:this={dateBtn} aria-expanded={calOpen} aria-controls="diary-cal" onclick={openCal}>{dateText}<span class="chev"><Icon name="chevron" size={14} /></span><span class="sr">{tx('. Choose a date')}</span></button>
         {#if calOpen}
           <div class="calpop" style:left="{calShift}px"><Calendar id="diary-cal" value={day} min="2000-01-01" anchor={dateBtn} onpick={picked} onclose={(byKey) => { calOpen = false; if (byKey) dateBtn?.focus(); }} /></div>
         {/if}
       </h1>
-      {#if day !== today}<button type="button" class="chip" onclick={() => (day = today)}>Show Today</button>{/if}
+      {#if day !== today}<button type="button" class="chip" onclick={() => (day = today)}>{tx('Show Today')}</button>{/if}
       {#if view}
         <div class="right">
-          <button type="button" class="btn" onclick={(e) => (loggingWeight = { opener: e.currentTarget })}>Log Weight</button>
-          <button type="button" class="icon" aria-label="More diary actions" aria-haspopup="menu" onclick={more}><Icon name="more" size={18} /></button>
+          <button type="button" class="btn" onclick={(e) => (loggingWeight = { opener: e.currentTarget })}>{tx('Log Weight')}</button>
+          <button type="button" class="icon" aria-label={tx('More diary actions')} aria-haspopup="menu" onclick={more}><Icon name="more" size={18} /></button>
         </div>
       {/if}
     </header>
 
     {#if view}
       {@const b = view.budget}
-      <div class="bar" role="group" aria-label="Day totals">
+      <div class="bar" role="group" aria-label={tx('Day totals')}>
         <div class="cells">
           {#if b}
             <!-- the crate's label, figure and sentence; over is amber words, never a sign or red -->
             <div class="cell rem" class:over={b.over} title={b.remaining == null ? b.said : undefined}>
-              <span class="lab caps" aria-hidden="true">{b.label}{#if b.template}<SourceTag tag={b.template} title={b.template_title ?? undefined} />{/if}</span>
+              <span class="lab caps" aria-hidden="true">{tx(b.label)}{#if b.template}<SourceTag tag={b.template} title={b.template_title ?? undefined} />{/if}</span>
               <span class="fig" aria-hidden="true">
-                <span class="num">{b.figure_text ?? '–'}</span>{#if b.figure != null}<span class="unit"> kcal</span>{/if}
+                <span class="num">{b.figure_text ?? '–'}</span>{#if b.figure != null}<span class="unit">{tx('kcal')}</span>{/if}
               </span>
               <span class="sr">{b.said}</span>
             </div>
@@ -398,14 +399,14 @@
           {#each cells as c (c.key)}
             {@const v = view.totals[c.key]}
             {@const g = goalOf(c.key)}
-            <div class="cell" class:cal={c.key === 'calories'} class:over={g?.over} title={v == null ? `At least one food here doesn't report ${c.nutrient}.` : undefined}>
+            <div class="cell" class:cal={c.key === 'calories'} class:over={g?.over} title={v == null ? tx('At least one food here doesn\'t report {nutrient}.', { nutrient: c.nutrient }) : undefined}>
               <span class="lab caps" title={c.key === 'net_carbs' ? NET_HINT : undefined} aria-describedby={c.key === 'net_carbs' ? 'net-hint' : undefined}>
-                {#if c.dot}<i class="dot {c.dot}" aria-hidden="true"></i>{/if}{c.label}
+                {#if c.dot}<i class="dot {c.dot}" aria-hidden="true"></i>{/if}{tx(c.label)}
               </span>
               <span class="fig" class:goal={g}>
-                <span class="num">{@render val(v, 'not reported for some foods')}</span>{#if g}<span class="unit"> {g.unit_text}</span>{:else if v != null}<span class="unit"> {c.unit}</span>{/if}
+                <span class="num">{@render val(v, tx('not reported for some foods'))}</span>{#if g}<span class="unit"> {g.unit_text}</span>{:else if v != null}<span class="unit"> {c.unit}</span>{/if}
               </span>
-              {#if g && c.tone}<Meter value={g.eaten} goal={g.goal} label={c.label} tone={c.tone} said={g.said} over={g.over} />{/if}
+              {#if g && c.tone}<Meter value={g.eaten} goal={g.goal} label={tx(c.label)} tone={c.tone} said={g.said} over={g.over} />{/if}
             </div>
           {/each}
         </div>
@@ -418,10 +419,10 @@
         {:else if view.budget_state === 'never'}
           <p class="formula fine">
             <span>{NO_TARGET_YET}</span>
-            <button type="button" class="btn ghost" onclick={() => ongoto('targets')}>Set Your Targets</button>
+            <button type="button" class="btn ghost" onclick={() => ongoto('targets')}>{tx('Set Your Targets')}</button>
           </p>
         {:else if view.budget_state === 'before'}
-          <p class="formula fine">{view.budget_note ?? 'No target was set for this day.'}</p>
+          <p class="formula fine">{view.budget_note ?? tx('No target was set for this day.')}</p>
         {:else if view.budget_state === 'unavailable'}
           <p class="formula fine">{NO_BUDGET}</p>
         {/if}
@@ -434,38 +435,38 @@
     {#if loadError}
       <div class="notice" role="alert">
         <Icon name="warn" size={16} />
-        <p>Couldn't open this day: {loadError}. Press Try Again, or restart Tiffin if it keeps happening.</p>
-        <button type="button" class="btn ghost" onclick={load}>Try Again</button>
+        <p>{tx('Couldn\'t open this day: {loadError}. Press Try Again, or restart Tiffin if it keeps happening.', { loadError })}</p>
+        <button type="button" class="btn ghost" onclick={load}>{tx('Try Again')}</button>
       </div>
     {/if}
     {#if view}
       {#if view.slots.every((s) => !s.entries.length) && !view.exercise.entries.length}
         <div class="empty">
-          <p>Nothing logged for this day yet.</p>
+          <p>{tx('Nothing logged for this day yet.')}</p>
           {#if view.previous_day_count > 0}
-            <button type="button" class="btn ghost" onclick={copyPrevious}>{view.is_today ? 'Copy Yesterday' : 'Copy the Previous Day'}</button>
+            <button type="button" class="btn ghost" onclick={copyPrevious}>{view.is_today ? tx('Copy Yesterday') : tx('Copy the Previous Day')}</button>
           {/if}
           {#if view.is_today && view.planned_count > 0}
-            <button type="button" class="btn ghost" onclick={() => (planning = true)}>Log Today's Planned Meals</button>
+            <button type="button" class="btn ghost" onclick={() => (planning = true)}>{tx('Log Today\'s Planned Meals')}</button>
           {/if}
         </div>
       {/if}
       <div class="meals">
         {#each view.slots as s (s.slot)}
           <section aria-labelledby="meal-{s.slot}">
-            <div class="mhead" role="group" aria-label={s.label} oncontextmenu={(e) => mealMenu(e, s)}>
-              <h2 id="meal-{s.slot}" class="caps">{s.label}</h2>
+            <div class="mhead" role="group" aria-label={tx(s.label)} oncontextmenu={(e) => mealMenu(e, s)}>
+              <h2 id="meal-{s.slot}" class="caps">{tx(s.label)}</h2>
               {#if s.entries.length}
                 <p class="sub">
-                  <span class="kcal"><span class="num">{@render val(s.totals.calories, 'not reported for some foods')}</span> kcal</span>
-                  <span class="macros fine">{@render macros(s.totals, 'not reported for some foods')}</span>
+                  <span class="kcal"><span class="num">{@render val(s.totals.calories, tx('not reported for some foods'))}</span> {tx('kcal')}</span>
+                  <span class="macros fine">{@render macros(s.totals, tx('not reported for some foods'))}</span>
                 </p>
               {/if}
               {#if !view.is_today && s.entries.length}
-                <button type="button" class="icon copy" aria-label="Copy {s.label} to Today" title="Copy {s.label} to Today" onclick={() => copyMeal(s)}><Icon name="copy" size={18} /></button>
+                <button type="button" class="icon copy" aria-label={tx('Copy {label} to Today', { label: tx(s.label) })} title={tx('Copy {label} to Today', { label: tx(s.label) })} onclick={() => copyMeal(s)}><Icon name="copy" size={18} /></button>
               {/if}
               <button type="button" class="btn ghost add" data-add={s.slot} onclick={(e) => openAdd(s, e.currentTarget)}>
-                <Icon name="plus" size={16} />Add Food<span class="sr"> to {s.label}</span>
+                <Icon name="plus" size={16} />{tx('Add Food')}<span class="sr">{tx('to {label}', { label: tx(s.label) })}</span>
               </button>
             </div>
             {#if s.entries.length}
@@ -476,34 +477,33 @@
                     <span class="l1">
                       <span class="name" title={e.name}>{e.name}</span>
                       <SourceTag tag={e.tag} />
-                      <span class="kc"><span class="num">{@render val(e.calories, 'not reported')}</span> <span class="fine">kcal</span></span>
+                      <span class="kc"><span class="num">{@render val(e.calories, tx('not reported'))}</span> <span class="fine">{tx('kcal')}</span></span>
                     </span>
                     <span class="l2 fine">
                       <span>{e.amount_text}</span>
-                      {@render macros(e, 'not reported')}
+                      {@render macros(e, tx('not reported'))}
                     </span>
                     </button>
                   </li>
                 {/each}
               </ul>
             {:else}
-              <p class="none">Nothing in {s.label} yet.</p>
+              <p class="none">{tx('Nothing in {label} yet.', { label: tx(s.label) })}</p>
             {/if}
           </section>
         {/each}
         {#if ex}
         <section aria-labelledby="meal-exercise">
           <div class="mhead">
-            <h2 id="meal-exercise" class="caps">Exercise</h2>
+            <h2 id="meal-exercise" class="caps">{tx('Exercise')}</h2>
             {#if ex.total_text}
               <p class="sub">
-                <span class="kcal"><span class="num">{#if ex.entries.every((x) => x.kcal == null)}<span aria-hidden="true">–</span><span class="sr">no weight on record</span>{:else}{ex.total_text}{/if}</span> <span class="fine">net</span></span>
+                <span class="kcal"><span class="num">{#if ex.entries.every((x) => x.kcal == null)}<span aria-hidden="true">–</span><span class="sr">{tx('no weight on record')}</span>{:else}{ex.total_text}{/if}</span> <span class="fine">{tx('net')}</span></span>
                 {#if ex.counted_text}<span class="fine">{ex.counted_text}</span>{/if}
               </p>
             {/if}
             <button type="button" class="btn ghost add" data-add="exercise" onclick={(e) => (addingExercise = { opener: e.currentTarget })}>
-              <Icon name="plus" size={16} />Add Exercise
-            </button>
+              <Icon name="plus" size={16} />{tx('Add Exercise')}</button>
           </div>
           {#if ex.entries.length}
             <ul class="entries">
@@ -514,7 +514,7 @@
                       <span class="name" title={x.name}>{x.name}</span>
                       <SourceTag tag={x.tag} />
                       {#if x.edited}<SourceTag tag="edited" />{/if}
-                      <span class="kc"><span class="num">{#if x.kcal_text == null}<span aria-hidden="true">–</span><span class="sr">no weight on record</span>{:else}{x.kcal_text}{/if}</span> <span class="fine">kcal</span></span>
+                      <span class="kc"><span class="num">{#if x.kcal_text == null}<span aria-hidden="true">–</span><span class="sr">{tx('no weight on record')}</span>{:else}{x.kcal_text}{/if}</span> <span class="fine">{tx('kcal')}</span></span>
                     </span>
                     <span class="l2 fine">
                       <span>{x.minutes_text}</span>
@@ -526,16 +526,14 @@
               {/each}
             </ul>
           {:else}
-            <p class="none">No exercise logged yet.</p>
+            <p class="none">{tx('No exercise logged yet.')}</p>
           {/if}
           {#if phoneHealth && phone && phone.state !== 'unavailable'}
             {#if phone.state === 'ok'}
-              <p class="fine phone">
-                From your phone:
-                {#if phone.steps == null && phone.kcal == null}no steps or activity recorded for this day.{:else}{phone.steps == null ? 'steps unknown' : `${phone.steps.toLocaleString()} steps`} · {phone.kcal == null ? 'active calories unknown' : `${Math.round(phone.kcal).toLocaleString()} active kcal`}. Shown for information; they are not added to your budget.{/if}
+              <p class="fine phone">{tx('From your phone:')} {#if phone.steps == null && phone.kcal == null}{tx('no steps or activity recorded for this day.')}{:else}{tx('{steps} · {kcal}. Shown for information; they are not added to your budget.', { steps: phone.steps == null ? tx('steps unknown') : tx('{n} steps', { n: phone.steps.toLocaleString() }), kcal: phone.kcal == null ? tx('active calories unknown') : tx('{n} active kcal', { n: Math.round(phone.kcal).toLocaleString() }) })}{/if}
               </p>
             {:else}
-              <button type="button" class="btn ghost" onclick={() => loadPhone(true)}>Show steps and active calories from Health Connect</button>
+              <button type="button" class="btn ghost" onclick={() => loadPhone(true)}>{tx('Show steps and active calories from Health Connect')}</button>
             {/if}
           {/if}
         </section>
@@ -554,7 +552,7 @@
     us={units === 'us'}
     onclose={closeEdit}
     onsaved={(v, message) => { show(v); offer(message); closeEdit(); }}
-    ondeleted={(v, name) => { show(v); offer(`Deleted ${name}`); closeEdit(); }}
+    ondeleted={(v, name) => { show(v); offer(tx('Deleted {name}', { name })); closeEdit(); }}
     onfailed={load}
     {onerror}
   />
@@ -567,7 +565,7 @@
     onclose={() => (planning = false)}
     onlogged={(v, n) => {
       if (day === today) show(v);
-      offer(`Logged ${n === 1 ? '1 planned meal' : `${n} planned meals`}`);
+      offer(txn('Logged {n} planned meal', 'Logged {n} planned meals', n));
     }}
     {onerror}
   />
@@ -580,7 +578,7 @@
     entry={editingExercise.entry}
     onclose={closeEditExercise}
     onsaved={(v, message) => { show(v); offer(message); closeEditExercise(); }}
-    ondeleted={(v, name) => { show(v); offer(`Deleted ${name}`); closeEditExercise(); }}
+    ondeleted={(v, name) => { show(v); offer(tx('Deleted {name}', { name })); closeEditExercise(); }}
     onfailed={load}
   />
 {/if}
@@ -593,7 +591,7 @@
     onlogged={(v, name) => {
       show(v);
       // the crate's log_exercise drops the journal's undo, so the page drops it too and the old Undo toast is replaced
-      if (pending) { const live = Date.now() <= pending.until; pending = null; if (live) onnote(`Added ${name}`); }
+      if (pending) { const live = Date.now() <= pending.until; pending = null; if (live) onnote(tx('Added {name}', { name })); }
     }}
     onfailed={load}
     {onerror}
@@ -606,7 +604,7 @@
     {today}
     {dateText}
     onclose={closeLogWeight}
-    onlogged={(text) => { load(); offer(`Logged ${text} for ${day === today ? 'today' : dateText}`); }}
+    onlogged={(text) => { load(); offer(day === today ? tx('Logged {text} for today', { text }) : tx('Logged {text} for {date}', { text, date: dateText })); }}
     onupdated={(message) => { load(); onnote(message); }}
     {onerror}
   />
@@ -623,7 +621,7 @@
     onlogged={(v, name) => {
       show(v);
       // the crate's log_food and quick_add drop the journal's undo, so the page drops it too and the old Undo toast is replaced
-      if (pending) { const live = Date.now() <= pending.until; pending = null; if (live) onnote(`Added ${name}`); }
+      if (pending) { const live = Date.now() <= pending.until; pending = null; if (live) onnote(tx('Added {name}', { name })); }
     }}
     onfailed={load}
     {onerror}
@@ -647,18 +645,18 @@
   .arrow { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 9px; color: var(--ink-2); }
   .arrow:hover { background: var(--well); color: var(--ink); }
   .flip :global(svg) { transform: scaleX(-1); }
-  h1 { position: relative; margin: 0 8px 0 4px; font: var(--w-bold) 1.5rem var(--font-display); letter-spacing: -0.018em; color: var(--diary-ink); }
-  .datebtn { display: inline-flex; align-items: center; gap: 8px; padding: 0 8px; border-radius: 9px; font: inherit; letter-spacing: inherit; color: inherit; white-space: nowrap; }
+  h1 { position: relative; margin-block: 0 0; margin-inline: 4px 8px; font: var(--w-bold) 1.5rem var(--font-display); letter-spacing: -0.018em; color: var(--diary-ink); }
+  .datebtn { display: inline-flex; align-items: center; gap: 8px; padding: 0 8px; border-radius: 9px; font: inherit; letter-spacing: inherit; color: inherit; text-align: start; text-wrap: balance; }
   .datebtn:hover { background: var(--well); }
   .chev { display: inline-grid; transform: rotate(90deg); }
   /* the calendar hangs under the date; it sits in the h1, so it takes back the body text style */
-  .calpop { position: absolute; top: calc(100% + 6px); left: 0; z-index: 30; width: min(320px, calc(100vw - 32px)); font: 0.90625rem/1.45 var(--font-text); letter-spacing: normal; color: var(--ink); }
-  .right { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-left: auto; }
+  .calpop { position: absolute; top: calc(100% + 6px); inset-inline-start: 0; z-index: 30; width: min(320px, calc(100vw - 32px)); font: 0.90625rem/1.45 var(--font-text); letter-spacing: normal; color: var(--ink); }
+  .right { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-inline-start: auto; }
   .right .btn { min-width: 0; padding: 0 12px; white-space: nowrap; } /* a label stays on one line; the group wraps between buttons instead */
   .icon { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 9px; color: var(--accent-text); }
   .icon:hover { background: var(--accent-wash); }
-  .icon.copy { margin-left: auto; }
-  .icon.copy + .add { margin-left: 0; }
+  .icon.copy { margin-inline-start: auto; }
+  .icon.copy + .add { margin-inline-start: 0; }
   .chip { min-height: 28px; padding: 0 16px; border-radius: 14px; font-size: 0.8125rem; font-weight: var(--w-semi); color: var(--diary-ink); background: color-mix(in srgb, var(--tile-diary) 12%, transparent); }
   .chip:hover { background: color-mix(in srgb, var(--tile-diary) 20%, transparent); }
 
@@ -672,12 +670,12 @@
   .cell.over .fig, .cell.over .unit, .rem.over .lab { color: var(--warn); }
   .rem .lab { gap: 8px; }
   .fig.goal { white-space: normal; }
-  .fig.goal .num { margin-right: 4px; } /* the gap ends the first line when the unit wraps, so the unit never starts indented */
+  .fig.goal .num { margin-inline-end: 4px; } /* the gap ends the first line when the unit wraps, so the unit never starts indented */
   .fig.goal .unit { display: inline-block; white-space: nowrap; } /* "over by 332 g" wraps whole, never "over / by" */
   .formula { display: flex; flex-wrap: wrap; align-items: center; gap: 0 16px; margin: 8px 0 0; }
   .formula .warn { color: var(--warn); }
   .formula .btn { height: auto; padding: 0; min-height: 0; }
-  .lab { display: flex; align-items: center; gap: 4px; font-size: 0.8125rem; line-height: 1.4; color: var(--ink-2); white-space: nowrap; }
+  .lab { display: flex; align-items: center; gap: 4px; font-size: 0.8125rem; line-height: 1.4; color: var(--ink-2); }
   .fig { display: block; font-size: 1.3125rem; line-height: 1.2; white-space: nowrap; }
   .cal .fig { font-size: 1.625rem; line-height: 1.1; }
   .unit { font-size: 0.8125rem; color: var(--ink-2); }
@@ -697,11 +695,11 @@
   .sub { flex: 1; display: flex; align-items: baseline; justify-content: flex-end; flex-wrap: wrap; gap: 4px 16px; min-width: 0; margin: 0; }
   .kcal { font-weight: var(--w-semi); white-space: nowrap; }
   .macros { display: inline-flex; align-items: center; gap: 8px; }
-  .add { margin-left: auto; }
+  .add { margin-inline-start: auto; }
   .m { display: inline-flex; align-items: center; gap: 4px; }
 
   .entries { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--rule); }
-  .entry { display: flex; flex-direction: column; justify-content: center; gap: 4px; width: 100%; min-height: 56px; padding: 8px 16px; border-bottom: 1px solid var(--rule); text-align: left; font: inherit; color: inherit; }
+  .entry { display: flex; flex-direction: column; justify-content: center; gap: 4px; width: 100%; min-height: 56px; padding: 8px 16px; border-bottom: 1px solid var(--rule); text-align: start; font: inherit; color: inherit; }
   .entry:hover { background: var(--well); }
   .l1 { display: flex; align-items: center; gap: 8px; min-width: 0; }
   .name { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: var(--w-semi); }

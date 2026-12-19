@@ -1,0 +1,1336 @@
+1	Toate rețetele
+2	Recente
+3	Cele mai apreciate
+4	Favorite
+5	Fără categorie
+6	Coș de gunoi
+7	Nume
+8	Notă
+9	Noi
+10	Vechi
+11	Rețeta „{name}” a fost mutată în coșul de gunoi
+12	Anulează
+13	Pune la loc
+14	S-a șters definitiv {n} rețetă|S-au șters definitiv {n} rețete|S-au șters definitiv {n} de rețete
+15	Rețeta a fost copiată
+16	Nu s-a putut copia rețeta: {String}
+17	Pune la loc
+18	Pune la loc „{name}”
+19	Șterge definitiv…
+20	Deschide
+21	Editează
+22	Copiază rețeta
+23	Duplică
+24	S-a creat o copie a rețetei „{name}”
+25	Adaugă la lista de cumpărături…
+26	Adaugă la planul de mese…
+27	Elimină din favorite
+28	Adaugă la favorite
+29	Detașează
+30	Fixează în bara laterală
+31	Mută în coșul de gunoi
+32	{msg}. Încă {v} de verificat.
+33	„{name}” a ajuns în Primite
+34	O rețetă
+35	Verifică
+36	Sincronizarea a eșuat: {e}
+37	Salvează sau anulează mai întâi rețeta pe care o editezi.
+38	Rețetă adăugată
+39	Modificări salvate
+40	Apasă din nou înapoi ca să ieși din Tiffin
+41	Tiffin se va deschide la {v}.
+42	Categorie ștearsă. Rețetele ei rămân în biblioteca ta.
+43	Renunțat
+44	{n} rețetă|{n} rețete|{n} de rețete
+45	Dispunere
+46	Grilă
+47	Listă
+48	Sortează după
+49	Sortate după {name}
+50	toate rețetele din coșul de gunoi ({length})
+51	Golește coșul de gunoi
+52	Rețetă nouă (Ctrl+N)
+53	Rețetă nouă
+54	Caută
+55	Caută rețete
+56	Șterge căutarea
+57	Nimic nu se potrivește cu „{search}”
+58	Coșul de gunoi este gol
+59	Încă nu sunt rețete aici
+60	Căutarea se uită în nume, ingrediente, instrucțiuni, note și surse.
+61	Rețetele pe care le pui în această categorie apar aici.
+62	Închide meniul
+63	Ștergi definitiv?
+64	Ștergi definitiv {what}?
+65	Dacă te răzgândești, Istoricul versiunilor din Setări poate totuși reveni.
+66	Vor fi eliminate de pe toate dispozitivele sincronizate. Dacă te răzgândești, Istoricul versiunilor din Setări poate totuși reveni.
+67	Anulează
+68	Șterge definitiv
+69	Fișierul bibliotecii tale a fost modificat în afara Tiffin
+70	Un alt program a modificat sau a deteriorat fișierul bibliotecii, așa că nu a putut fi citit. A fost păstrat ca {nameOf} în {folderOf}, iar biblioteca pe care o ai deschisă a fost salvată în locul lui. Nimic din ce este afișat aici nu s-a pierdut.
+71	OK
+72	Recuperat din copia de rezervă
+73	Fișierul principal al bibliotecii era deteriorat. A fost păstrat ca {nameOf} în {folderOf}, iar biblioteca ta a fost deschisă din copia de rezervă. Este posibil să lipsească cele mai recente modificări.
+74	Fișierul bibliotecii lipsea, așa că Tiffin a restaurat copia de rezervă. Este posibil să lipsească cele mai recente modificări.
+75	Fișierul bibliotecii tale nu a putut fi citit
+76	Fișierul deteriorat al bibliotecii tale a fost păstrat ca {nameOf} în {folderOf}. Nu se salvează nimic până nu alegi cum continui.
+77	Tiffin nu a putut face încă o copie de siguranță a fișierului {file}, așa că fișierul rămâne exact cum este. Fiecare opțiune de mai jos încearcă mai întâi din nou copia. Nu se salvează nimic până nu alegi cum continui.
+78	Restaurează cea mai recentă versiune salvată ({when})
+79	Restaurează cea mai recentă copie de rezervă ({when})
+80	Alege un fișier de rezervă…
+81	Începe cu o bibliotecă goală
+82	Se restaurează biblioteca ta…
+83	Închide
+84	Caloriile sunt nete: ce arde activitatea peste repaus, ca arderea ta zilnică să nu fie numărată de două ori.
+85	Adăugat: {name}
+86	Nu s-a putut salva modificarea: {reason}. Jurnalul tău este neschimbat, așa că încearcă din nou.
+87	Editează {text}
+88	Nu s-a putut căuta în lista de activități: {searchFailure}. Apasă Caută din nou sau repornește Tiffin dacă se repetă.
+89	Caută din nou
+90	Nicio activitate nu se potrivește. Încearcă un cuvânt mai scurt sau adaugă una proprie cu Activitate nouă…
+91	Recente
+92	Activitățile mele
+93	Activități comune
+94	Nu există încă activități în listă. Scrie ca să cauți sau adaugă una proprie cu Activitate nouă…
+95	Adaugă exercițiu
+96	Caută activități
+97	Detalii activitate
+98	Înapoi la rezultate
+99	Activitatea ta proprie
+100	Din Adult Compendium 2024
+101	Durată
+102	minute
+103	kcal
+104	Calorii arse (opțional)
+105	Lasă gol pentru a folosi estimarea.
+106	Alege o activitate ca să vezi caloriile.
+107	Activitate nouă…
+108	Adăugat la {label}: {name}
+109	Adaugă alimente la {label}
+110	Adăugare rapidă…
+111	Adaugă la {label}
+112	Salvat: {name}. Alege-l mai jos ca să-l adaugi la {label}.
+113	Acasă
+114	Rapoarte
+115	Jurnal
+116	Obiective
+117	Corp
+118	Rețete
+119	Cumpărături
+120	Cămară
+121	Alimente
+122	Plan de mese
+123	Browser
+124	Azi
+125	Mâine
+126	Duminica viitoare
+127	Lunea viitoare
+128	S-a adăugat {n} masă din „{menu}”, începând cu {day}|S-au adăugat {n} mese din „{menu}”, începând cu {day}|S-au adăugat {n} de mese din „{menu}”, începând cu {day}
+129	Adaugă meniul la planul de mese
+130	Meniu
+131	Ziua 1 este
+132	Început
+133	{meals} în {days}:
+134	{n} masă|{n} mese|{n} de mese
+135	{n} zi|{n} zile|{n} de zile
+136	Adaugă la planul de mese
+137	Stocarea browserului nu este persistentă – descarcă o copie de rezervă pentru a păstra o copie sigură.
+138	Datele tale se află doar în acest browser – descarcă o copie de rezervă pentru siguranță.
+139	Au trecut peste două săptămâni de la ultima copie de rezervă – descarcă una nouă.
+140	Se creează copia…
+141	Fă copie acum
+142	Setări copie de rezervă
+143	Mai târziu
+144	Se pornește camera…
+145	Accesul la cameră a fost refuzat. Permite accesul la cameră în browser sau folosește Fotografii ca să alegi o imagine.
+146	Nu s-a găsit nicio cameră pe acest dispozitiv. Folosește Fotografii ca să alegi o imagine.
+147	Camera ta este folosită de altă aplicație. Închide-o sau folosește Fotografii ca să alegi o imagine.
+148	Nu s-a putut deschide camera. Folosește Fotografii ca să alegi o imagine.
+149	Camera s-a deconectat. Folosește Fotografii ca să alegi o imagine.
+150	Acest browser nu acceptă scanarea în direct cu camera. Folosește Fotografii ca să alegi o imagine.
+151	Ține un cod de bare stabil în cadru…
+152	Scanează un cod de bare
+153	Cadrele camerei rămân pe acest dispozitiv și sunt citite local – nu se trimite nimic nicăieri.
+154	Toate
+155	2 săptămâni
+156	1 lună
+157	3 luni
+158	6 luni
+159	1 an
+160	Tot timpul
+161	Nu s-a putut anula: {reason}. Modificările tale au rămas neschimbate.
+162	Înregistrat: {toLowerCase} {text} pentru {dateOf}
+163	Măsurători actualizate pentru {dateOf}
+164	Gestionează măsurătorile…
+165	Înregistrează o măsurătoare…
+166	Arată graficul
+167	Arată ca tabel
+168	Editează această zi…
+169	Arhivat: {name}
+170	Înregistrează o măsurătoare
+171	Mai multe acțiuni pentru corp
+172	Nu s-a putut deschide jurnalul corpului: {loadError}. Apasă Încearcă din nou sau repornește Tiffin dacă se repetă.
+173	Încearcă din nou
+174	Încă nu s-a înregistrat nimic.
+175	Înregistrează-ți greutatea ca să vezi tendința sau adaugă o măsurătoare a taliei ori a grăsimii corporale.
+176	Tendința greutății
+177	Tendință
+178	Grafic greutate
+179	Interval grafic
+180	Măsurători
+181	Data
+182	Editează măsurătorile pentru {date_text}
+183	neînregistrat
+184	File principale
+185	Mai mult
+186	Alege o dată
+187	Luna anterioară
+188	Lună
+189	An
+190	Luna următoare
+191	Șterge
+192	Elimină {shown}
+193	Caută categorii
+194	Ascunde lista de categorii
+195	Arată toate categoriile
+196	Categorii
+197	Nimic cu numele „{trim}”.
+198	{text} · pasul {v}
+199	Gătești: {name}
+200	Gata
+201	Video
+202	Ingrediente (I)
+203	Ingrediente
+204	Această rețetă nu are încă pași. Adaugă instrucțiuni pe pagina ei de editare.
+205	Pași
+206	Pasul {v}
+207	din {n}
+208	Cronometru pornit
+209	Pornește un cronometru de {text}
+210	Anterior
+211	← → pentru a naviga · I pentru ingrediente · Esc pentru a termina
+212	Termină
+213	Următorul
+214	Porții: {servings}
+215	Pregătire {time}
+216	Gătire {time}
+217	Instrucțiuni
+218	Note
+219	Sursă:
+220	Totul este cumpărat.
+221	Exerciții
+222	Nimic înregistrat.
+223	Total: {calories} · Proteine {protein} · Carbohidrați {carbs} · Grăsimi {fat}
+224	Încă nu e nimic aici.
+225	Ziua {n}
+226	Încă nu sunt rețete în acest meniu.
+227	Nimic planificat.
+228	Scrie o dată precum {example} ({pattern}).
+229	Alege o dată între {showDate} și {showDate2}.
+230	Alege din calendar
+231	Închide
+232	Repus pe {dateOf}
+233	Nu s-a putut anula: {reason}. Jurnalul tău este neschimbat.
+234	Șters: {name}
+235	{n} intrare|{n} intrări|{n} de intrări
+236	Copiat din ieri: {entries}
+237	Copiat din ziua anterioară: {entries}
+238	Copiat din {label} în ziua de azi: {entries}
+239	Copiat: {dateText}
+240	Nu s-a putut copia ziua: {String}
+241	Copiază ziua de ieri
+242	Copiază ziua anterioară
+243	Înregistrează mesele planificate azi…
+244	Copiază această zi
+245	Ziua anterioară
+246	Ziua următoare
+247	Arată ziua de azi
+248	Înregistrează greutatea…
+249	Adaugă alimente la {label}…
+250	Copiază {label} în ziua de azi
+251	Editează…
+252	Șterge
+253	Carbohidrați minus fibre. Un aliment care nu raportează fibrele este numărat aici cu 0 fibre.
+254	Calorii
+255	Prot.
+256	Carbo
+257	Grăsimi
+258	Fibre
+259	Carbo neți
+260	Setează un obiectiv zilnic de calorii ca să vezi cât a mai rămas în fiecare zi.
+261	Obiectivele tale nu pot fi citite acum, așa că bugetul zilnic nu este afișat.
+262	Zi
+263	Ziua anterioară
+264	Ziua anterioară (Alt+Stânga)
+265	Ziua următoare
+266	Ziua următoare (Alt+Dreapta)
+267	. Alege o dată
+268	Înregistrează greutatea
+269	Mai multe acțiuni pentru jurnal
+270	Totalurile zilei
+271	Cel puțin un aliment de aici nu raportează {nutrient}.
+272	neraportat pentru unele alimente
+273	Setează-ți obiectivele
+274	Nu a fost setat niciun obiectiv pentru această zi.
+275	Nu s-a putut deschide această zi: {loadError}. Apasă Încearcă din nou sau repornește Tiffin dacă se repetă.
+276	Încă nu s-a înregistrat nimic pentru această zi.
+277	Înregistrează mesele planificate azi
+278	Adaugă alimente
+279	la {label}
+280	neraportat
+281	Încă nimic la {label}.
+282	nicio greutate înregistrată
+283	net
+284	Încă nu s-a înregistrat niciun exercițiu.
+285	De pe telefon:
+286	niciun pas sau activitate înregistrată pentru această zi.
+287	{steps} · {kcal}. Afișate doar informativ; nu se adaugă la bugetul tău.
+288	pași necunoscuți
+289	Pași: {n}
+290	calorii active necunoscute
+291	Kcal active: {n}
+292	Arată pașii și caloriile active din Health Connect
+293	S-a înregistrat {n} masă planificată|S-au înregistrat {n} mese planificate|S-au înregistrat {n} de mese planificate
+294	Înregistrat pentru azi: {text}
+295	Înregistrat pentru {date}: {text}
+296	Gustări
+297	Mutat la {word}: {name}
+298	Actualizat: {name}
+299	Valorile se păstrează așa cum erau când ai înregistrat acest aliment, chiar dacă alimentul s-a schimbat între timp.
+300	Masă
+301	Șterge intrarea
+302	Renunță la modificări
+303	Salvează modificările
+304	Calorii arse
+305	Estimate la salvare
+306	Folosește estimarea
+307	Dacă schimbi durata, se schimbă și estimarea. Valoarea ta proprie rămâne până apeși Folosește estimarea.
+308	Nu s-a putut salva modificarea: {why}. Jurnalul corpului este neschimbat, așa că încearcă din nou.
+309	Măsurători pentru {dateText}
+310	Golește o casetă și salvează ca să elimini valoarea.
+311	Salvează oricum
+312	Zahăr
+313	Sodiu
+314	Date online introduse de contribuitori. Verifică-le cu ambalajul.
+315	Cantitate
+316	Unitate
+317	Folosește grame
+318	Nutriție
+319	Se încarcă cantitățile…
+320	Proteine (g)
+321	Carbohidrați (g)
+322	Grăsimi (g)
+323	Fibre (g)
+324	Zahăr (g)
+325	Sodiu (mg)
+326	Se caută…
+327	Completat din {source}. Verifică cifrele cu eticheta, apoi apasă Salvează alimentul.
+328	Negăsit: {names} (lăsat gol).
+329	Scrie greutatea porției în grame.
+330	Se citește mai atent…
+331	Editează alimentul
+332	Adaugă un aliment
+333	Completează dintr-un link de produs sau cod de bare
+334	https://… sau 0123456789012
+335	Caută
+336	Citește o fotografie de etichetă…
+337	Cod de bare {barcode}. După salvare, scanarea lui găsește acest aliment.
+338	Elimină codul de bare
+339	obligatoriu
+340	Pudră proteică cu vanilie
+341	Alte nume folosite în rețete (separate prin virgulă)
+342	pudră proteică, proteină din zer
+343	Denumirea porției
+344	1 măsură
+345	Greutatea porției (g)
+346	Volum (ml)
+347	Denumirea bucății
+348	felie
+349	Greutatea bucății (g)
+350	Opțional. Îți permite să măsori acest aliment în bucăți, de exemplu 1 felie = 28 g.
+351	Pe porție, așa cum este tipărit pe etichetă. Lasă o casetă goală dacă eticheta nu o menționează; gol înseamnă necunoscut, nu zero.
+352	Rezultă {v} kcal la 100 g · P {v2} · C {v3} · G {v4}
+353	Introdu greutatea porției ca să vezi valorile la 100 g.
+354	Proteinele, carbohidrații și grăsimile însumează mai mult decât cântărește porția. Verifică cifrele.
+355	Sunt foarte multe calorii pentru o porție. Verifică eticheta.
+356	Șterge alimentul
+357	Renunță la modificări
+358	Salvează alimentul
+359	Renunți la modificări?
+360	Ce ai scris la acest aliment nu a fost salvat.
+361	Continuă editarea
+362	Ștergi „{name}”? Rețetele care îl folosesc sunt reestimate din baza de date cu alimente. Acțiunea nu poate fi anulată.
+363	Păstrează alimentul
+364	Cod de bare citit: {read}. Alege-l mai jos ca să-l adaugi.
+365	Cod de bare citit: {read}.
+366	Se citește codul de bare…
+367	Nu s-a găsit niciun cod de bare în fotografie. Scrie numărul tipărit sub bare sau adaugă alimentul dintr-o fotografie a etichetei.
+368	Nu s-a găsit niciun cod de bare în fotografie. Scrie numărul tipărit sub bare sau adaugă alimentul manual.
+369	Fișierul nu este o imagine. Trage aici o fotografie a codului de bare (JPEG, PNG, WebP, GIF sau BMP).
+370	S-a adăugat {n} rezultat online din Open Food Facts.|S-au adăugat {n} rezultate online din Open Food Facts.|S-au adăugat {n} de rezultate online din Open Food Facts.
+371	Open Food Facts nu are nimic pentru „{text}”. Rezultatele tale proprii sunt afișate în continuare.
+372	Rezultatele online nu sunt disponibile: acest browser nu poate ajunge la Open Food Facts. Căutarea în acest browser funcționează în continuare.
+373	Rezultatele online nu sunt disponibile: acest dispozitiv nu poate ajunge la Open Food Facts. Căutarea pe acest dispozitiv funcționează în continuare.
+374	Open Food Facts nu a răspuns. Încearcă din nou peste un moment. Căutarea în acest browser funcționează în continuare.
+375	Open Food Facts nu a răspuns. Încearcă din nou peste un moment. Căutarea pe acest dispozitiv funcționează în continuare.
+376	Open Food Facts ne-a cerut să încetinim. Căutarea online va fi gata în {retry_in} s.
+377	Codul de bare {trim} nu este valid, așa că nu s-a trimis nimic. Verifică cifrele de pe ambalaj.
+378	Open Food Facts nu are codul de bare {trim}. Adaugă alimentul dintr-o fotografie a etichetei.
+379	Open Food Facts nu are codul de bare {trim}. Adaugă alimentul manual.
+380	Nu s-a putut căuta în lista de alimente: {failure}. Apasă Caută din nou sau repornește Tiffin dacă se repetă.
+381	Planificate
+382	Frecvente
+383	Alimentele pe care le înregistrezi apar aici, așa că următorul e la un clic distanță.
+384	Alimentele mele
+385	Codul de bare {trimmed} nu este valid
+386	Verifică cifrele de pe ambalaj sau adaugă alimentul dintr-o fotografie a etichetei.
+387	Verifică cifrele de pe ambalaj sau adaugă alimentul manual.
+388	Adaugă un aliment de pe etichetă
+389	Niciun produs salvat cu codul de bare {trimmed}
+390	Apasă Caută online ca să-l cauți în Open Food Facts sau adaugă alimentul dintr-o fotografie a etichetei.
+391	Apasă Caută online ca să-l cauți în Open Food Facts sau adaugă alimentul manual.
+392	Niciun aliment nu se potrivește cu „{trimmed}”
+393	Verifică ortografia, încearcă un cuvânt mai scurt sau apasă Caută online pentru alimente ambalate. Tot nimic? Scanează-i codul de bare sau adaugă-l singur de pe etichetă ori manual.
+394	Verifică ortografia, încearcă un cuvânt mai scurt sau apasă Caută online pentru alimente ambalate. Tot nimic? Scanează-i codul de bare sau adaugă-l singur, manual.
+395	Adaugă „{trimmed}” ca aliment
+396	Găsește orice aliment
+397	Caută în aproximativ 18 000 de alimente stocate {where} sau adaugă unul {how}. Nu se trimite nimic nicăieri până nu apeși Caută online.
+398	în acest browser
+399	pe acest dispozitiv
+400	de pe etichetă
+401	manual
+402	Se afișează cele mai bune 50. Scrie mai mult ca să restrângi lista.
+403	Căutare alimente
+404	Caută alimente și rețete
+405	Caută alimente
+406	Scanează un cod de bare cu camera. Cadrele rămân pe acest dispozitiv.
+407	Citește codul de bare dintr-o fotografie a ambalajului, {where}. Poți trage fotografia și aici.
+408	Se citește…
+409	Scanează codul de bare…
+410	Citește codul de bare dintr-o fotografie a ambalajului din fotografiile tale, pe acest dispozitiv. Poți trage fotografia și aici.
+411	Fotografii
+412	Caută în Open Food Facts (Ctrl+Enter)
+413	Se caută…
+414	Căutarea online va fi gata în {cooldown} s
+415	Caută online
+416	Se pregătește lista de alimente…
+417	Caută online trimite către Open Food Facts doar cuvintele pe care le-ai scris și e-mailul tău de contact.
+418	Cantități de alimente
+419	Alege un aliment ca să-i vezi cantitățile.
+420	S-a salvat {name}. Rețetele care îl folosesc sunt reestimate.
+421	S-a eliminat {name}
+422	Alimentul nu mai este în Alimentele mele.
+423	„{name}” a fost salvat în Alimentele mele.
+424	Salvează în Alimentele mele
+425	Editează alimentul…
+426	Șterge alimentul…
+427	Se salvează…
+428	Unități
+429	SUA
+430	Metric
+431	Altele
+432	Diverse
+433	Marchează ca necumpărat
+434	Marchează ca cumpărat
+435	Mărește cantitatea cu 1
+436	Micșorează cantitatea cu 1
+437	Mută în secțiune…
+438	Elimină
+439	S-a copiat {name}
+440	Nu s-a putut copia lista: {String}
+441	Copiază lista
+442	Redenumește…
+443	Șterge lista
+444	Adaugă din planul de mese…
+445	Elimină articolele deja din cămară
+446	Nimic din această listă nu este în cămară
+447	Mută articolele cumpărate în cămară
+448	Bifează mai întâi articolele cumpărate
+449	Șterge articolele cumpărate…
+450	Șterge toate articolele…
+451	Copiază această listă
+452	Listă de cumpărături
+453	Redenumește această listă…
+454	Șterge această listă
+455	Liste de cumpărături
+456	Liste
+457	Listă nouă de cumpărături
+458	Listă nouă
+459	{toBuy} de cumpărat
+460	Afișează
+461	De cumpărat
+462	Cumpărate
+463	Grupează după
+464	După rețetă
+465	După secțiune
+466	Afișează articolele unei singure rețete
+467	Rețetă
+468	Toate rețetele
+469	Rânduri compacte
+470	Arată detaliile
+471	Mai multe acțiuni pentru listă
+472	Adaugă, de ex. „2 căni de lapte”
+473	Adaugă un articol
+474	Adaugă
+475	Nimic nu se potrivește cu aceste filtre
+476	Această listă este goală
+477	Schimbă Afișează sau filtrul de rețete de mai sus.
+478	Scrie un articol mai sus, adaugă ingredientele unei rețete de pe pagina ei sau folosește ⋯ › Adaugă din planul de mese.
+479	Mai puțin {name}
+480	Mai mult {name}
+481	Elimină {name}
+482	Redenumește lista
+483	Listă nouă de cumpărături
+484	Cumpărături de weekend
+485	Numele listei
+486	Redenumește
+487	Creează
+488	Ștergi articolele cumpărate?
+489	Ștergi articolele?
+490	Această listă, „{name}” ({n} articol)|Această listă, „{name}” ({n} articole)|Această listă, „{name}” ({n} de articole)
+491	Toate listele de cumpărături
+492	Care articole
+493	Toate articolele
+494	Doar cele cumpărate
+495	Doar cele încă de cumpărat
+496	Golește și cămara (articole: {v})
+497	Listele în sine rămân. Poți anula acțiunea imediat după.
+498	Nu e nimic de șters
+499	Șterge articolele
+500	Săptămâna aceasta
+501	Următoarele 7 zile
+502	Săptămâna viitoare
+503	Adaugă din planul de mese
+504	Zile
+505	{n} rețetă planificată|{n} rețete planificate|{n} de rețete planificate
+506	Omite ce am deja în cămară
+507	{n} articol va fi adăugat în „{list}”, combinat și grupat pe secțiuni de magazin.|{n} articole vor fi adăugate în „{list}”, combinate și grupate pe secțiuni de magazin.|{n} de articole vor fi adăugate în „{list}”, combinate și grupate pe secțiuni de magazin.
+508	Omise (în cămară): {join}
+509	Adaugă la listă
+510	Mută în secțiune
+511	Secțiune de magazin
+512	Mută
+513	Adaugă la lista de cumpărături
+514	De câte ori o gătesc
+515	Mai puține
+516	Omite ce am deja în cămară
+517	{n} articol va fi adăugat, grupat pe secțiuni de magazin{extra}.|{n} articole vor fi adăugate, grupate pe secțiuni de magazin{extra}.|{n} de articole vor fi adăugate, grupate pe secțiuni de magazin{extra}.
+518	, fiecare cantitate × {times}
+519	Deja în cămara ta: {join}
+520	Adaugă articole
+521	Înregistrează alimente
+522	Înregistrează exerciții
+523	Nu s-a putut deschide panoul tău: {loadError}. Apasă Încearcă din nou sau repornește Tiffin dacă se repetă.
+524	Cum se adună
+525	Deschide jurnalul
+526	Planificat azi
+527	Nimic planificat pentru azi.
+528	Deschide planul de mese
+529	Nimic înregistrat în ultima săptămână.
+530	Obiective macro atinse
+531	Cum se numără
+532	Zile în care proteinele, carbohidrații neți și grăsimile se află fiecare la cel mult 20% de obiectivul zilei. Ziua de azi se numără după ce se încheie.
+533	Serie
+534	Grafice
+535	Arată graficele
+536	Arată ca tabele
+537	Schimbarea greutății
+538	Schimbare
+539	Închide opțiunile de înregistrare
+540	Înregistrează ceva
+541	{n} regulă nu a trecut testul|{n} reguli nu au trecut testele|{n} de reguli nu au trecut testele
+542	Toate regulile ({length}) au trecut testele
+543	Înapoi la regulile încorporate
+544	Importă o rețetă
+545	Lipește adresa unei pagini de rețetă. Tiffin citește mai întâi datele de rețetă încorporate în pagină, apoi regula testată pentru acel site, apoi structurile obișnuite de rețete. Tot ce nu este sigur este marcat ca să verifici înainte de salvare.
+546	https://www.allrecipes.com/recipe/…
+547	Adresa web a rețetei
+548	Importă
+549	Se citește
+550	Rețetă fără titlu
+551	Sau lipește rețeta
+552	Titlul pe prima linie, apoi secțiunile „Ingredients” și „Directions” (scrie-le în engleză). Merge și HTML-ul unei pagini web.
+553	Citește rețeta lipită
+554	Reguli pentru site-uri
+555	Se testează…
+556	Rulează testele regulilor
+557	Fiecare regulă este testată pe o pagină-exemplu cu structura acelui site. Când un site își schimbă structura, regula lui este marcată aici, iar un fișier de actualizare a regulilor o poate înlocui (se acceptă doar regulile care trec testul).
+558	Site
+559	Regulă
+560	Verificat
+561	Ultimul import
+562	Test
+563	actualizat
+564	Necesită actualizare: structura s-a schimbat
+565	Încă nefolosită
+566	Reușit
+567	Eșuat: {v}
+568	Folosește regulile încorporate
+569	Verifică folderul de sincronizare
+570	Încarcă o actualizare a regulilor…
+571	Rețete primite
+572	Un agent AI (Claude, ChatGPT, Gemini, Copilot…) sau orice altă aplicație poate trimite rețete aici: pune un link web, textul unei rețete sau JSON-ul unei rețete în {folder} ori rulează {command}. Rețetele noi apar mai sus, gata de verificat.
+573	Configurează trimiterea de la un agent AI…
+574	Greutate
+575	Puncte din grafic. Tastele săgeată stânga și dreapta trec de la o cântărire la alta.
+576	Introdu un număr pentru valoare.
+577	Măsurătoare
+578	Valoare{v}
+579	Unitatea pentru {name}
+580	Deja înregistrat pentru această zi. Salvarea îl modifică.
+581	Închide fără salvare
+582	Salvează măsurătoarea
+583	Tiffin
+584	Nu s-a putut citi jurnalul greutății: {reason}.
+585	Introdu un număr pentru greutate.
+586	Obiectivul a fost actualizat la {kcal_text} kcal de azi.
+587	Nu s-a putut salva modificarea: {reason}. Obiectivul tău este neschimbat, așa că încearcă din nou.
+588	S-a salvat {text} pentru azi.
+589	S-a salvat {text} pentru {date}.
+590	Pentru azi
+591	Pentru {date}
+592	Unitatea de greutate
+593	Nu acum
+594	Actualizează obiectivul
+595	Salvează greutatea
+596	Carbo (neți)
+597	Grame pe lb
+598	Grame pe kg
+599	Grame
+600	Procent din calorii
+601	Completează restul
+602	Toate cele trei rânduri sunt acum în grame.
+603	Două rânduri sunt acum în grame.
+604	Toate cele trei rânduri sunt acum în procente.
+605	Două rânduri sunt acum în procente.
+606	Carbohidrații sunt comparați cu carbohidrații neți consumați (carbohidrați minus fibre).
+607	Pornește de la o presetare
+608	O presetare completează casetele. Poți schimba oricare dintre ele.
+609	Modul pentru {replace}
+610	Doar unul dintre carbohidrați și grăsimi poate completa restul.
+611	Cantitatea pentru {replace}
+612	Aplică
+613	Schimbă un macro, iar cele pe care nu le-ai setat tu se ajustează ca să ajungă la 100%.
+614	Lungime
+615	Procent
+616	Număr
+617	Nu s-a putut salva modificarea: {reason}. Măsurătorile tale sunt neschimbate, așa că încearcă din nou.
+618	Gestionează măsurătorile
+619	Încorporate
+620	Măsurătorile tale
+621	Arhivează măsurătoarea {name}
+622	Arhivează măsurătoarea
+623	Nu ai adăugat nicio măsurătoare proprie.
+624	Adaugă o măsurătoare
+625	Tip
+626	Adaugă măsurătoarea
+627	Arhivate ({length})
+628	Restaurează măsurătoarea {name}
+629	Restaurează măsurătoarea
+630	Gata cu gestionarea măsurătorilor
+631	Adăugat la micul dejun, {day}
+632	Adăugat la prânz, {day}
+633	Adăugat la cină, {day}
+634	Adăugat la gustări, {day}
+635	Mai devreme
+636	Adaugă o masă
+637	Mese șterse: {length}
+638	Nu sunt mese de șters aici
+639	Deschide rețeta
+640	Mută la {kind}
+641	Mută cu o zi mai devreme (Alt+←)
+642	Mută cu o zi mai târziu (Alt+→)
+643	Mutat la {dayLabel}
+644	S-a copiat {what}
+645	Nu s-a putut copia: {String}
+646	Adaugă un meniu…
+647	Creează mai întâi un meniu: atinge Meniuri în partea de sus a acestei pagini
+648	Creează o listă de cumpărături pentru aceste zile…
+649	Copiază săptămâna aceasta
+650	Copiază luna aceasta
+651	Plan de mese: {day}
+652	Plan de mese: {from} – {to}
+653	planul de mese
+654	Golește această zi
+655	Golește această săptămână
+656	Golește această lună
+657	{kind}: {name}{eaten} (tastele Alt+săgeți o mută)
+658	mâncat (în jurnal)
+659	Mâncat, înregistrat în jurnal
+660	Vizualizare
+661	Săptămână
+662	Mai multe acțiuni pentru planul de mese
+663	Fă clic pe o zi ca să adaugi {name}
+664	Dum
+665	Lun
+666	Mar
+667	Mie
+668	Joi
+669	Vin
+670	Sâm
+671	+{v} altele
+672	Adaugă la {day}
+673	Adaugă {name}
+674	Alege o rețetă sau trage una aici
+675	Rețete de planificat
+676	Rețete din
+677	Caută rețete de planificat
+678	Meniul a fost șters
+679	Copiază meniul
+680	Șterge meniul
+681	Meniuri
+682	Meniu nou
+683	Încă nu sunt meniuri
+684	Un meniu este un set de mese pe câteva zile, de exemplu o săptămână preferată de cine, pe care îl poți pune oricând în planul de mese.
+685	Meniu nou
+686	Numele meniului
+687	Mai puține zile
+688	Mai multe zile
+689	Mai multe acțiuni pentru meniu
+690	{hidden} rețetă din zilele de după Ziua {days} este ascunsă și nu va fi adăugată. Adaugă zile ca s-o vezi.|{hidden} rețete din zilele de după Ziua {days} sunt ascunse și nu vor fi adăugate. Adaugă zile ca să le vezi.|{hidden} de rețete din zilele de după Ziua {days} sunt ascunse și nu vor fi adăugate. Adaugă zile ca să le vezi.
+691	Ziua {d}
+692	Deschide {name}
+693	Elimină {name} din Ziua {d}
+694	Adaugă rețetă
+695	Adaugă la Ziua {day}
+696	Nicio rețetă nu se potrivește
+697	Editează activitatea
+698	Activitate nouă
+699	Valoarea activității
+700	Valoare MET
+701	Calorii pe oră
+702	MET înseamnă de câte ori arderea ta de repaus. Caloriile pe oră sunt socotite nete, peste nivelul de repaus.
+703	Șterge activitatea
+704	Înapoi la căutare
+705	Salvează activitatea
+706	Ștergi {name}?
+707	Exercițiile pe care le-ai înregistrat deja își păstrează valorile.
+708	Păstrează activitatea
+709	Rețetă nouă
+710	Importă dintr-un link web
+711	https://…
+712	Site-uri de rețete, bloguri culinare și postări Substack.
+713	Lipește o rețetă
+714	Titlul pe prima linie, apoi „Ingredients” și „Directions” (în engleză).
+715	Copiată de pe Instagram, TikTok, YouTube, dintr-un mesaj sau dintr-o notiță.
+716	Lipește mai bine o rețetă
+717	Scrie tu rețeta
+718	Adaugă un e-mail ca să cauți online
+719	Open Food Facts cere aplicațiilor să includă un e-mail de contact la căutări. Tiffin îl trimite doar către Open Food Facts și doar când cauți online. Îl poți schimba sau elimina în Setări.
+720	Adresa ta de e-mail
+721	Salvează și caută
+722	Secțiune
+723	Adăugat
+724	Expiră
+725	În stoc
+726	Sortează după secțiunea din magazin
+727	Sortează după data adăugării
+728	Sortează după data expirării
+729	Sortează după ce este în stoc
+730	Expirate
+731	Expiră azi
+732	Expiră săptămâna aceasta
+733	Expiră luna aceasta
+734	Expiră mai târziu
+735	Fără dată de expirare
+736	A expirat {when}
+737	Expiră {when}
+738	Marchează ca epuizat
+739	Marchează ca în stoc
+740	Cămara este goală.
+741	cămara
+742	Adaugă articolele epuizate la o listă de cumpărături…
+743	Elimină articolele epuizate
+744	Nimic nu este marcat ca epuizat
+745	Elimină articolele expirate
+746	Nimic nu a expirat
+747	Copiază lista din cămară
+748	Articole: {v}
+749	· epuizate: {outCount}
+750	Epuizate
+751	Mai multe acțiuni pentru cămară
+752	Adaugă ce ai, de ex. „2 lb făină”
+753	Adaugă un articol în cămară
+754	De folosit curând
+755	Nimic de afișat
+756	Cămara ta este goală
+757	Niciun articol nu se potrivește cu opțiunea Afișează de mai sus.
+758	Scrie mai sus ce ai sau bifează articole într-o listă de cumpărături și folosește ⋯ › Mută articolele cumpărate în cămară.
+759	{name} în stoc
+760	În stoc: atinge când se termină
+761	Epuizat: atinge când îl ai din nou
+762	În stoc
+763	Epuizat
+764	Cumpărat {date}
+765	Adaugă {name} la lista de cumpărături
+766	Adaugă la lista de cumpărături
+767	Articol din cămară
+768	2 lb
+769	Scurtături pentru expirare
+770	Expiră în
+771	3 zile
+772	1 săptămână
+773	Fără dată
+774	Salvează
+775	Adaugă la o listă de cumpărături
+776	Alege articolele epuizate de cumpărat
+777	Niciunul
+778	Adaugă {n} articol|Adaugă {n} articole|Adaugă {n} de articole
+779	Golești cămara?
+780	Elimini toate articolele ({length}) din cămară?
+781	Poți anula acțiunea imediat după.
+782	Golește cămara
+783	Health Connect a dat un răspuns pe care această aplicație nu îl poate citi.
+784	Fiecare masă merge în intervalul pentru care a fost planificată.
+785	Porții
+786	Înregistrează {name}
+787	kcal pe porție
+788	Porții de {name}
+789	Nimic nu este planificat pentru azi.
+790	Înapoi la jurnal
+791	Închide fără înregistrare
+792	Înregistrează mesele
+793	Înregistrează {n} masă|Înregistrează {n} mese|Înregistrează {n} de mese
+794	Planificarea meselor
+795	Adaugă o rețetă pentru {kind}, {when}
+796	Adaugă o rețetă pentru {when}
+797	Nu s-au putut încărca rețetele: {reason}.
+798	S-a adăugat {name} la {target}
+799	Nu s-a putut planifica rețeta: {reason}. Planul tău de mese este neschimbat, așa că încearcă din nou.
+800	Nicio rețetă nu se potrivește cu „{trim}”
+801	Verifică ortografia sau încearcă un cuvânt mai scurt.
+802	Colecția ta de rețete este goală. Salvează mai întâi o rețetă din Browser.
+803	Adaugă la {target}
+804	Adăugare rapidă la {label}
+805	Introdu caloriile pentru această intrare.
+806	Lasă o casetă goală dacă nu știi valoarea. Gol înseamnă necunoscut, nu zero.
+807	Etichetă (opțional)
+808	Tort de la birou
+809	Ca în original
+810	Pregătire
+811	Gătire
+812	Total
+813	Porții
+814	Dificultate
+815	Favorită
+816	Copiază rețeta așa cum apare, ca s-o lipești în notițe, e-mail sau într-un document
+817	Copiază
+818	Mai multe acțiuni
+819	Vezi videoclipul
+820	Începe gătitul
+821	Această rețetă este în coșul de gunoi.
+822	Verifică această linie din import|Verifică aceste {n} linii din import|Verifică aceste {n} de linii din import
+823	Verifică și corectează
+824	Scalează
+825	pe porție
+826	Folosește valorile calculate
+827	calorii
+828	Calorii din proteine, carbohidrați și grăsimi
+829	mg
+830	Introdus manual.
+831	Estimat din {n} ingredient|Estimat din {n} ingrediente|Estimat din {n} de ingrediente
+832	; nepotrivite: {nutrition_skipped}
+833	Deja ordonat: nimic de schimbat.
+834	Fișierul nu este o imagine. Trage aici un JPEG, PNG, WebP, GIF sau BMP.
+835	Timp de pregătire
+836	15 min
+837	Timp de gătire
+838	30 min
+839	Timp total
+840	Calculat din pregătire + gătire
+841	Ușor
+842	Trage aici ca să folosești ca fotografie
+843	Editează rețeta
+844	Corectează cantitățile, unitățile, numerotarea pașilor și majusculele dintr-o singură trecere
+845	Ordonează formatarea
+846	Renunți la modificări?
+847	Schimbă fotografia
+848	Adaugă o fotografie
+849	Se adaugă…
+850	Adaugă fotografie
+851	Elimină fotografia
+852	Numele rețetei
+853	Încă nu sunt categorii.
+854	Descriere
+855	Un rând-două despre acest fel de mâncare
+856	Câte unul pe rând, de ex. 2 căni de făină 1 linguriță de sare Un rând terminat cu două puncte este un titlu:
+857	Câte un pas pe rând
+858	Înlocuiri, ce a mers, ce să încerci data viitoare
+859	Sursă
+860	Caietul bunicii
+861	Pagină web
+862	Link YouTube, Vimeo sau fișier video
+863	{n} linie de verificat|{n} linii de verificat|{n} de linii de verificat
+864	Intervalul raportului
+865	Nu s-a putut crea raportul: {loadError}. Apasă Încearcă din nou sau repornește Tiffin dacă se repetă.
+866	Calorii consumate
+867	Calorii arse
+868	Rămase
+869	Macro față de obiective
+870	Nutrienți, media zilnică
+871	Nutrienți, media zilnică pe {range_text}
+872	Nutrient
+873	Media zilnică
+874	Zile numărate
+875	Totul a fost citit cu încredere.
+876	{n} linie de ingrediente|{n} linii de ingrediente|{n} de linii de ingrediente
+877	{n} pas|{n} pași|{n} de pași
+878	{n} alt element|{n} alte elemente|{n} de alte elemente
+879	{a} și {b}
+880	{a}, {b} și {c}
+881	{list} necesită o privire rapidă.
+882	{list} necesită o privire rapidă.
+883	Îmbină în bibliotecă
+884	Salvează în bibliotecă
+885	Deja ordonat: nimic de corectat.
+886	Verifică și ordonează
+887	Verifică importul
+888	· încă {waiting} în așteptare
+889	Uniformizează cantitățile și unitățile, elimină elementele inutile și numerotarea, corectează majusculele și pașii rupți, toate deodată
+890	Corectează toată formatarea
+891	Renunță
+892	Citit prin: {method}
+893	Ascunde ce s-a încercat
+894	Arată ce s-a încercat
+895	Regula de import pentru {rule_domain} nu a găsit nimic: structura site-ului s-a schimbat probabil. Este marcată pentru actualizare pe pagina Browser.
+896	Deja în biblioteca ta: „{name}”
+897	{reason} (potrivire de {round}%)
+898	Îmbină cu ea.
+899	Păstrează marcajul de favorită, evaluarea, colecțiile și notele tale și completează ce lipsește.
+900	{keep} ca rețete separate.
+901	Păstrează-le pe ambele
+902	Corectat dintr-o singură trecere
+903	Titlu
+904	Arată doar liniile care necesită verificare
+905	Fiecare linie este împărțită în cantitate · unitate · ingredient · pregătire. Editează textul, iar împărțirea se actualizează pe măsură ce scrii.
+906	Necesită verificare
+907	Citit cu încredere
+908	Ingredientul {v}
+909	Elimină ingredientul {v}
+910	Adaugă ingredient
+911	Pași: {length}
+912	Elimină pasul {v}
+913	Unește pasul {v} cu pasul {i}
+914	Unește cu pasul anterior
+915	Adaugă pas
+916	Sincronizare
+917	Copie de rezervă și restaurare
+918	Istoricul versiunilor
+919	Aplicații de sănătate
+920	Căutare alimente online
+921	Trimite de la un agent AI
+922	Aspect
+923	Despre
+924	Urmează sistemul
+925	Urmează Windows
+926	Luminos
+927	Întunecat
+928	Dispozitiv
+929	Mare
+930	Mai mare
+931	Maxim
+932	Standard
+933	Mai aldin
+934	Stocarea browserului este acum marcată ca persistentă.
+935	Browserul nu a marcat stocarea ca persistentă. Descarcă regulat un fișier de rezervă ca să ai o copie sigură.
+936	Încă nu s-a descărcat nicio copie de rezervă din acest browser.
+937	Ultima copie de rezervă descărcată: {when}
+938	Tiffin a fost instalat sau deschis ca aplicație.
+939	Instalarea a fost anulată.
+940	Instalarea nu a putut porni în acest browser.
+941	E-mail salvat.
+942	E-mail eliminat. Tiffin te va întreba din nou data viitoare când cauți online.
+943	Limba respectivă nu a putut fi încărcată.
+944	Cheia de recuperare a fost copiată.
+945	Ai ieșit din sincronizare. Rețetele și jurnalul tău rămân pe acest dispozitiv.
+946	Contul tău de sincronizare a fost șters și toate dispozitivele sunt deconectate. Datele tale rămân pe fiecare dispozitiv.
+947	Copiat. Lipește-l în agentul tău AI.
+948	Setări
+949	Păstrează totul la fel pe fiecare dispozitiv
+950	Rețetele, fotografiile, planurile de mese, cumpărăturile, cămara, Alimentele mele și jurnalul alimentar se sincronizează cu fiecare dispozitiv conectat ca {email}. Sunt criptate pe acest dispozitiv înainte de a fi trimise, cu o cheie pe care o au doar dispozitivele tale, așa că serviciul de sincronizare nu le poate citi.
+951	Se sincronizează…
+952	Ultima sincronizare: {when}
+953	încă nu
+954	Sincronizează acum
+955	Arată cheia de recuperare
+956	Se deconectează…
+957	Deconectează-te
+958	Salvează-ți cheia de recuperare
+959	Cheia ta de recuperare
+960	Fiecare dispozitiv nou o cere o dată, după codul primit pe e-mail. Păstrează-o într-un manager de parole sau pe hârtie. Dacă o pierzi, împreună cu toate dispozitivele conectate, copia ta sincronizată nu mai poate fi deschisă și nimeni nu o poate reseta.
+961	Am salvat-o
+962	Ascunde
+963	{email} se sincronizează deja de pe alt dispozitiv. Introdu cheia de recuperare a contului ca să-ți deblochezi datele aici. Pe acel dispozitiv, o găsești în Setări › Sincronizare › Arată cheia de recuperare.
+964	Cheie de recuperare
+965	XXXX-XXXX-XXXX-XXXX-XXXX-XXXX-XXXX-XXXX
+966	Se deblochează…
+967	Deblochează și sincronizează
+968	Ai pierdut cheia de recuperare și toate dispozitivele conectate? Copia sincronizată nu poate fi deschisă fără ea, dar o poți șterge în continuare.
+969	Șterge acest cont…
+970	Conectează-te cu e-mailul ca să sincronizezi rețetele, fotografiile, planurile de mese, cumpărăturile și jurnalul alimentar între computer, telefon și web. Totul este criptat pe acest dispozitiv înainte de a fi trimis, cu o cheie pe care o au doar dispozitivele tale, așa că serviciul de sincronizare nu poate citi nimic. Nu există parolă: Tiffin îți trimite pe e-mail un cod de fiecare dată când te conectezi.
+971	E-mail
+972	Introdu codul din 6 cifre pe care Tiffin l-a trimis la {trim}. Este valabil 10 minute. Dacă nu e în inbox, uită-te în folderul de spam.
+973	Cod
+974	Se conectează…
+975	Se trimite…
+976	Conectează-te
+977	Trimite-mi un cod pe e-mail
+978	Folosește alt e-mail
+979	Șterge-ți contul de sincronizare
+980	Șterge tot ce păstrează acest cont în serviciul de sincronizare și deconectează toate dispozitivele. Ce se află pe fiecare dispozitiv rămâne acolo.
+981	Se șterge…
+982	Șterge contul…
+983	Sau sincronizează rețetele printr-un folder partajat
+984	Alege un folder pe care îl partajează dispozitivele tale (OneDrive, Dropbox, iCloud Drive sau un folder de rețea). Tiffin păstrează acolo un singur fișier de sincronizare și îmbină modificările în ambele sensuri: cea mai nouă editare a fiecărei rețete câștigă, iar favoritele, evaluările și categoriile călătoresc împreună cu rețeta lor. Rețetele șterse rămân șterse. Înainte de fiecare sincronizare se salvează o versiune.
+985	Rămâne pe acest dispozitiv
+986	Jurnalul alimentar, exercițiile, măsurătorile corporale și profilul tău nu sunt puse niciodată în folderul de sincronizare, deci nu ajung astfel pe celelalte dispozitive. Ca să le sincronizezi și pe ele, conectează-te mai sus: sunt criptate înainte să părăsească acest dispozitiv. Rețetele, fotografiile, cămara, planul de mese și setările se sincronizează prin folder ca până acum.
+987	Folder de sincronizare
+988	C:\Users\you\OneDrive\Tiffin
+989	Folosește OneDrive
+990	Folosește Dropbox
+991	Salvează și sincronizează acum
+992	Oprește sincronizarea
+993	Sincronizează automat (la deschiderea aplicației și la fiecare 5 minute)
+994	Numele acestui dispozitiv
+995	niciodată
+996	Fă o copie de rezervă a tuturor datelor într-un singur fișier
+997	Rețetele, fotografiile, favoritele, categoriile, planul de mese, meniurile, listele de cumpărături, cămara, setările, jurnalul alimentar, exercițiile, măsurătorile corporale și profilul se descarcă într-un singur fișier {file} pe care îl poți restaura aici sau în aplicația Tiffin pentru desktop.
+998	Stocarea browserului
+999	Protejată de curățarea automată a browserului pe acest dispozitiv.
+1000	Stocarea browserului nu este marcată ca persistentă, așa că datele site-ului pot fi șterse când se termină spațiul.
+1001	Biblioteca și jurnalul tău sunt păstrate în stocarea privată a browserului, pe acest dispozitiv.
+1002	Se solicită…
+1003	Cere browserului să păstreze datele
+1004	Rețetele, fotografiile, favoritele, categoriile, planul de mese, meniurile, listele de cumpărături, cămara și setările merg într-un singur fișier din {folder}. Jurnalul alimentar, exercițiile, măsurătorile corporale și profilul tău sunt incluse și ele. Doar biblioteca de rețete este copiată în folderul de sincronizare. Jurnalul și datele despre corp nu sunt puse niciodată acolo.
+1005	Deschide folderul
+1006	Restaurează pe acest dispozitiv sau pe unul nou
+1007	Alege mai jos o copie de rezervă salvată sau selectează un fișier .recipebox de pe dispozitiv. Biblioteca ta actuală este salvată mai întâi în Istoricul versiunilor, așa că o restaurare poate fi anulată.
+1008	Alege mai jos o copie de rezervă sau selectează un fișier de rezervă (de pe un stick USB, de exemplu). Biblioteca ta actuală este salvată mai întâi în Istoricul versiunilor, așa că o restaurare poate fi anulată.
+1009	Șterge-ți datele de sănătate
+1010	Elimină jurnalul alimentar, exercițiile, măsurătorile corporale și profilul din acest browser, împreună cu versiunile lor salvate, și le scoate din copiile de rezervă păstrate în acest browser (fișierele pe care le-ai descărcat deja nu sunt afectate). Rețetele, fotografiile, Alimentele mele și setările rămân.
+1011	Elimină jurnalul alimentar, exercițiile, măsurătorile corporale și profilul de pe acest dispozitiv, împreună cu versiunile lor salvate, și le scoate din copiile tale de rezervă. Rețetele, fotografiile, Alimentele mele și setările rămân.
+1012	Șterge toate datele de sănătate…
+1013	Revino la o versiune anterioară
+1014	Versiunile se salvează automat: la fiecare 10 minute de modificări și înainte de importuri, îmbinări, restaurări și ștergeri. Când revii la o versiune anterioară, versiunea curentă este salvată mai întâi.
+1015	Versiunile se salvează automat: la fiecare 10 minute de modificări și înainte de importuri, îmbinări, sincronizări, restaurări, actualizări și ștergeri. Când revii la o versiune anterioară, versiunea curentă este salvată mai întâi.
+1016	Revenirea modifică doar rețetele și setările. Jurnalul tău alimentar nu este afectat.
+1017	Versiune salvată
+1018	Salvează o versiune acum
+1019	Acum
+1020	biblioteca ta așa cum este
+1021	Rețete: {recipes}, favorite: {favorites}
+1022	Curentă
+1023	Trimite rețete către o aplicație de sănătate
+1024	Tiffin scrie valorile nutriționale pe porție ale fiecărei rețete (și lista ei de ingrediente) într-un fișier pe care aplicația ta îl poate importa. În Cronometer, adaugă-l ca aliment personalizat (Custom Food) sau lipește lista de ingrediente în importatorul de rețete al aplicației.
+1025	Serviciu
+1026	Salvează fișierele în
+1027	Trimite automat de fiecare dată când salvez o rețetă
+1028	Se pregătește…
+1029	Trimite acum toate rețetele
+1030	Deschide {tracker_service}
+1031	Caută mai multe alimente online
+1032	Tiffin caută mai întâi în alimentele stocate {where}. Caută online și căutările după codul de bare interoghează și Open Food Facts, care cere aplicațiilor să includă un e-mail de contact. Tiffin îl trimite doar către Open Food Facts și doar când cauți online. Dacă îl elimini, Tiffin te întreabă din nou data viitoare când cauți online.
+1033	E-mail de contact
+1034	Salvează e-mailul
+1035	Elimină e-mailul
+1036	Trimite rețete de la un agent AI
+1037	Cere unui agent AI (Claude, ChatGPT, Gemini, Copilot sau altul) o rețetă, apoi spune-i „salvează-o în Tiffin”. Agentul o pune într-un folder pe care îl urmărește această aplicație, iar în câteva secunde apare pentru o verificare rapidă.
+1038	Configurează căsuța de primire
+1039	Configurează din nou
+1040	Configurează Primite
+1041	Spune-i agentului cum să ajungă acolo
+1042	Copiază instrucțiunile pentru agentul tău
+1043	Agenți de programare care lucrează cu fișierele tale
+1044	(Claude Code, Codex, Gemini CLI, GitHub Copilot, Cursor și alții): lipește-le într-un chat sau în fișierul de instrucțiuni al agentului (cum ar fi CLAUDE.md sau AGENTS.md) ca să știe mereu. Agentul scrie singur fișierul.
+1045	Aplicații de chat pentru desktop
+1046	(Claude, ChatGPT și altele): activează accesul la fișiere (de exemplu un conector Filesystem sau un server MCP), permite folderul Primite, apoi lipește instrucțiunile într-un proiect sau într-un chat.
+1047	{who} nu poate ajunge la computerul tău: cere rețeta în format JSON, copiază răspunsul și lipește-l pe pagina Browser.
+1048	Chatul pe web sau pe telefon
+1049	Cere o rețetă
+1050	De exemplu: „Găsește-mi un chili bun pentru o seară din timpul săptămânii și salvează-l în Tiffin.” Ține Tiffin deschis: rețeta se deschide pentru verificare, iar duplicatele sunt îmbinate.
+1051	Ce spun instrucțiunile
+1052	Alege cum arată Tiffin
+1053	Urmează sistemul comută între luminos și întunecat odată cu dispozitivul tău. Alegerea ta este păstrată {where}.
+1054	Urmează Windows comută între luminos și întunecat când o face Windows. Alegerea ta este păstrată pe acest computer.
+1055	Dimensiunea textului
+1056	Grosimea textului
+1057	Limbă
+1058	Doar meniurile, butoanele și mesajele: rețetele, alimentele și notițele tale rămân așa cum le-ai scris. Traducerile sunt făcute automat și pot conține greșeli.
+1059	Urmează dispozitivul
+1060	Tiffin {version}
+1061	Biblioteca și jurnalul tău alimentar se află în stocarea privată a acestui browser, pe dispozitivul tău. Dacă te conectezi pentru sincronizare, pe serviciul de sincronizare Tiffin se păstrează o copie criptată pe care o pot citi doar dispozitivele tale. Versiunile se salvează automat și poți descărca oricând un fișier complet de rezervă.
+1062	Citește politica de confidențialitate
+1063	Instalează aplicația
+1064	Instalează Tiffin pe acest dispozitiv pentru acces offline și o fereastră proprie de aplicație.
+1065	Se instalează…
+1066	Instalează Tiffin
+1067	Aplicația pentru desktop
+1068	Preferi o aplicație nativă pentru Windows, cu sincronizare prin folder, OCR pentru etichete și o căsuță de primire în care agenții AI pot trimite rețete? Mută-ți biblioteca între desktop și web oricând, cu un fișier de rezervă {file}.
+1069	Descarcă pentru Windows
+1070	Se salvează o versiune ori de câte ori o versiune nouă îți deschide prima dată biblioteca, așa că actualizarea îți păstrează rețetele, favoritele și colecțiile. Dacă elimini aplicația de pe telefon, acestea se șterg.
+1071	Biblioteca ta se află în afara folderului programului, iar o versiune se salvează ori de câte ori o versiune nouă o deschide prima dată, așa că actualizările și reinstalările nu îți pot șterge rețetele, favoritele sau colecțiile.
+1072	Tiffin pe web
+1073	Folosește Tiffin în orice browser modern la {site} — aceleași reguli offline, păstrat privat în stocarea browserului și compatibil cu copiile tale de rezervă {file}.
+1074	Deschide tiffin.fyi
+1075	Politica de confidențialitate
+1076	Actualizări
+1077	Se caută actualizări…
+1078	Tiffin {version} este actualizat.
+1079	Verificat {checked}.
+1080	Nu s-au putut căuta actualizări: {reason}.
+1081	Tiffin {version} este disponibil.
+1082	Termină editarea ca să instalezi.
+1083	Se face o copie de rezervă a bibliotecii, apoi se instalează Tiffin {version}. Tiffin repornește la final.
+1084	Actualizarea nu a putut fi instalată: {reason}.
+1085	Tiffin {version} este instalat.
+1086	Încearcă din nou
+1087	Ce e nou
+1088	Instalează și repornește
+1089	Descarcă-l tu
+1090	Caută actualizări
+1091	Ai instalat aplicația din Google Play? Play actualizează Tiffin pentru tine. Pentru o copie instalată dintr-un fișier, deschide cel mai nou fișier {apk} de pe pagina de versiuni: Android găsește copia pe care o ai deja, o actualizează și îți păstrează rețetele.
+1092	Obține cea mai recentă versiune
+1093	Dacă Android spune că noua copie intră în conflict cu cea pe care o ai, cele două au fost semnate diferit și nu se pot actualiza una pe alta. Eliminarea celei vechi șterge și rețetele ei, precum și orice copie de rezervă făcută pe telefon, pentru că o copie de rezervă de pe telefon rămâne în interiorul aplicației. Fă asta doar după ce rețetele tale apar pe alt dispozitiv (Setări › Sincronizare).
+1094	Surse de date
+1095	Datele despre alimente, nutrienți și activități din Tiffin provin din aceste surse, menționate așa cum cere fiecare.
+1096	Curățenie
+1097	Găsește rețetele salvate de mai multe ori (aceeași adresă web sau același nume și aceleași ingrediente) și îmbină-le pe fiecare cu exemplarul mai vechi. Nu se pierde nimic: detaliile lipsă sunt completate din exemplar, iar o versiune salvată ajunge mai întâi în Istoricul versiunilor.
+1098	Se îmbină…
+1099	Găsește și îmbină duplicatele
+1100	Autotestări
+1101	Verificările rulate înainte de fiecare versiune: cronometre, modul pas cu pas, linkuri video, fiecare regulă de import pentru site-uri, cititorul de ingrediente și siguranța datelor. Folosesc rețete-exemplu, așa că biblioteca ta nu este atinsă.
+1102	Verificări eșuate: {bad} din {total}
+1103	Toate verificările au reușit ({total})
+1104	Se rulează…
+1105	Rulează autotestările
+1106	Rezultatele autotestărilor
+1107	Reușit
+1108	Eșuat
+1109	Rețete: {recipes}
+1110	, favorite: {favorites}
+1111	jurnal inclus
+1112	Revino
+1113	Restaurează
+1114	versiunea din {when}
+1115	copia de rezervă din {when}
+1116	Încă nu sunt versiuni salvate.
+1117	Încă nu s-au găsit copii de rezervă.
+1118	Revii la o versiune anterioară?
+1119	Restaurezi biblioteca?
+1120	Restaurează {label}. Ce să revină?
+1121	Ce se restaurează
+1122	Doar rețetele și biblioteca
+1123	Rețete, fotografii, plan de mese, cămară și setări. Jurnalul alimentar, exercițiile și datele despre corp {where} rămân neatinse.
+1124	Totul, inclusiv jurnalul alimentar
+1125	Înlocuiește și jurnalul, exercițiile, măsurătorile corporale și profilul cu cele din această copie de rezervă. Jurnalul tău actual este păstrat mai întâi, ca să poți reveni.
+1126	Biblioteca ta actuală este salvată mai întâi în Istoricul versiunilor, ca să poți reveni.
+1127	Înlocuiești biblioteca cu {label}?
+1128	Această copie de rezervă a fost făcută înainte să existe jurnalul alimentar, așa că jurnalul tău rămâne cum este.
+1129	Păstrează biblioteca actuală
+1130	Restaurează totul
+1131	Restaurează rețetele
+1132	Ștergi toate datele de sănătate?
+1133	Jurnalul alimentar, exercițiile, măsurătorile corporale și profilul tău sunt șterse din acest browser, împreună cu versiunile lor salvate, și scoase din copiile de rezervă păstrate în acest browser (fișierele pe care le-ai descărcat deja nu sunt afectate).
+1134	Jurnalul alimentar, exercițiile, măsurătorile corporale și profilul tău sunt șterse de pe acest dispozitiv, împreună cu versiunile lor salvate, și scoase din fiecare copie de rezervă din {folder}.
+1135	Sincronizarea este activă, așa că datele sunt șterse și din contul tău de sincronizare și de pe celelalte dispozitive ale tale la următoarea sincronizare.
+1136	Acțiunea nu poate fi anulată. Rețetele, fotografiile, Alimentele mele și setările rămân, atât în bibliotecă, cât și în copiile de rezervă.
+1137	Șterge datele de sănătate
+1138	Ștergi contul de sincronizare?
+1139	Tot ce păstrează {email} în serviciul de sincronizare este șters, iar toate dispozitivele sunt deconectate.
+1140	Rețetele, fotografiile și jurnalul tău rămân pe fiecare dispozitiv. Dacă te conectezi din nou, începe un cont nou de sincronizare, cu o cheie de recuperare nouă.
+1141	Șterge contul
+1142	S-a mutat {name} pe poziția {v} din {length}.
+1143	Tiffin se deschide aici
+1144	Setează ca pagină de pornire
+1145	Mută în sus
+1146	Mută în jos
+1147	Resetează ordinea
+1148	Subcategorie nouă în {top}…
+1149	Categorie nouă…
+1150	Șterge…
+1151	Principal
+1152	De verificat: {waiting}
+1153	Mai multe acțiuni pentru {name}
+1154	Bibliotecă
+1155	Fixate
+1156	Categorie nouă
+1157	Găsește o categorie
+1158	Împarte-ți rețetele pe categorii, de exemplu Cine sau Copt.
+1159	Categorie nouă
+1160	Nicio categorie nu conține „{trim}”.
+1161	Ascunde subcategoriile din {name}
+1162	Arată subcategoriile din {name}
+1163	Treci la modul {nextLook}
+1164	Redenumește categoria
+1165	Subcategorie nouă în {parent}
+1166	Torturi
+1167	Deserturi
+1168	Numele categoriei
+1169	Ștergi „{name}”?
+1170	Se șterge și {n} subcategorie a ei.|Se șterg și {n} subcategorii ale ei.|Se șterg și {n} de subcategorii ale ei.
+1171	Rețeta din ea rămâne în biblioteca ta, doar fără această categorie.|Cele {n} rețete din ea rămân în biblioteca ta, doar fără această categorie.|Cele {n} de rețete din ea rămân în biblioteca ta, doar fără această categorie.
+1172	Nu are nicio rețetă.
+1173	Șterge categoria
+1174	{date}, {kcal}, {macros}, obiectiv {target}
+1175	Din macro
+1176	Obiectiv
+1177	Bare de calorii. Tastele săgeată stânga și dreapta trec între zilele înregistrate.
+1178	Obiectiv {target_text}
+1179	{n} stea|{n} stele|{n} de stele
+1180	{rating} din 5 stele
+1181	Sugestii
+1182	Nu s-a putut contacta serviciul de sincronizare. Verifică conexiunea la internet și încearcă din nou.
+1183	Obiectivele au fost salvate. Se aplică de azi.
+1184	Nu s-au putut salva obiectivele: {reason}. Nu s-a schimbat nimic, așa că încearcă din nou.
+1185	Nu s-a putut actualiza obiectivul: {reason}. Nu s-a schimbat nimic, așa că încearcă din nou.
+1186	Luni
+1187	Marți
+1188	Miercuri
+1189	Joi
+1190	Vineri
+1191	Sâmbătă
+1192	Duminică
+1193	Bărbat
+1194	Femeie
+1195	Slăbire
+1196	Menținere
+1197	Creștere
+1198	Nu s-au putut deschide obiectivele: {loadError}. Apasă Încearcă din nou sau repornește Tiffin dacă se repetă.
+1199	Spune-i lui Tiffin despre tine ca să calculeze un obiectiv zilnic de calorii. Completează secțiunea Despre tine de mai jos sau alege Numărul meu propriu.
+1200	Despre tine
+1201	Sex
+1202	Data nașterii
+1203	Înălțime
+1204	Înălțimea în centimetri
+1205	cm
+1206	Înălțime, picioare
+1207	ft
+1208	Înălțime, țoli
+1209	in
+1210	Unitatea de înălțime
+1211	ft/in
+1212	Salvat ca cântărirea de azi. Obiectivul tău urmează greutatea ta de tendință când există suficiente cântăriri.
+1213	Nivel de activitate
+1214	Aceasta este ziua ta obișnuită, fără antrenamente. Înregistrează antrenamentele în Jurnal; ele se adaugă peste.
+1215	Scop
+1216	Ritm pe săptămână
+1217	Personalizat
+1218	Ritm personalizat pe săptămână
+1219	Unitatea ritmului
+1220	Greutate țintă (opțional)
+1221	Unitatea greutății țintă
+1222	Folosită pentru prognoza de pe pagina Corp. Lasă-o goală dacă nu ai una.
+1223	Obiectiv caloric
+1224	Obiectiv caloric
+1225	Numărul meu propriu
+1226	Calculat
+1227	Numărul tău propriu de calorii pe zi
+1228	kcal pe zi
+1229	pentru referință
+1230	Ai cerut {original}. Tiffin folosește {adjusted}.
+1231	Completează secțiunea Despre tine ca să-ți vezi obiectivul.
+1232	Adaugă înapoi exercițiile
+1233	Caloriile din exerciții sunt estimări și ies adesea prea mari. Scade această valoare dacă de obicei le mănânci la loc.
+1234	Obiective anterioare
+1235	Macro
+1236	Plan pe zilele săptămânii
+1237	Creează un șablon pentru zilele care au nevoie de un alt obiectiv, de exemplu zile de antrenament și de odihnă, apoi alege unul pentru fiecare zi a săptămânii. Un șablon adaugă sau scade calorii din obiectivul tău de bază.
+1238	Editează {name}
+1239	Încă nu sunt planuri pe zilele săptămânii.
+1240	Șablon nou
+1241	Șablon pentru {day}
+1242	Plan implicit
+1243	Ai modificări nesalvate.
+1244	Salvează obiectivele
+1245	Editează șablonul
+1246	Calorii față de obiectivul tău de bază
+1247	Șterge șablonul
+1248	Salvează șablonul
+1249	Ștergi {was}?
+1250	Zilele care îl folosesc revin la planul tău implicit. Zilele anterioare îl păstrează.
+1251	Păstrează șablonul
+1252	Gata ({n}) · Tiffin
+1253	Gata · {label} · Tiffin
+1254	Gata · Tiffin
+1255	{left} · Tiffin
+1256	Cronometre
+1257	Închide cronometrul {label}
+1258	Pune pe pauză cronometrul {label}
+1259	Reia cronometrul {label}
+1260	Elimină cronometrul {label}
+1261	Tiffin {version} este gata.
+1262	Ce e nou în Tiffin {version}
+1263	Nu au fost publicate note de lansare pentru această versiune.
+1264	o editare este încă deschisă, așa că nu s-a schimbat nimic
+1265	browserul nu a putut fi deschis, așa că accesează tu github.com/iamaharsh/Tiffin/releases/latest
+1266	Mic dejun
+1267	Prânz
+1268	Cină
+1269	Gustare
+1270	Fructe și legume
+1271	Carne
+1272	Fructe de mare
+1273	Lactate
+1274	Pâine și cereale
+1275	Panificație
+1276	Produse pentru copt
+1277	Mirodenii și condimente
+1278	Uleiuri și dressinguri
+1279	Sosuri și adaosuri
+1280	Conserve și borcane
+1281	Paste, orez și fasole
+1282	Alimente congelate
+1283	Băuturi
+1284	Bere, vin și băuturi spirtoase
+1285	Delicatese
+1286	Bucătărie internațională
+1287	Casă și grădină
+1288	kcal pe oră
+1289	Pagina are peste 10 MB, așa că nu a fost importată.
+1290	Imaginea are peste 15 MB, așa că nu a fost descărcată.
+1291	Acest cod de bare nu se află în Open Food Facts. Încearcă o fotografie a etichetei.
+1292	Site-ul a durat prea mult să răspundă, așa că Tiffin s-a oprit.
+1293	Nu s-a putut contacta serverul auxiliar Tiffin.
+1294	Importul online de rețete necesită un server auxiliar Tiffin. Lipește în schimb textul rețetei.
+1295	Nu s-a putut citi {url}: {msg}
+1296	Nu s-a putut contacta Open Food Facts: HTTP {status}
+1297	Nu s-a putut contacta Open Food Facts: răspunsul este prea mare.
+1298	Nu s-a putut contacta Open Food Facts: a expirat timpul.
+1299	Nu s-a putut contacta Open Food Facts.
+1300	Citirea unei pagini de produs necesită un server auxiliar Tiffin. Încearcă numărul codului de bare sau introdu valorile de pe etichetă.
+1301	Tiffin pe web are nevoie de izolare cross-origin (COOP/COEP) ca stocarea browserului să salveze atomic.
+1302	Procesul de lucru pentru stocarea browserului s-a oprit neașteptat.
+1303	2S
+1304	1L
+1305	3L
+1306	6L
+1307	1A
+1308	Produse pentru bebeluși
+1309	Sănătate și frumusețe
+1310	Produse pentru animale
+1311	Produse de curățenie
+1312	Depășit cu
+1313	În mare parte sedentar
+1314	La birou, la studiu sau acasă cea mai mare parte a zilei
+1315	Mișcare ușoară
+1316	În picioare o parte din zi
+1317	În picioare
+1318	În picioare cea mai mare parte a zilei
+1319	Muncă fizică
+1320	Muncă fizică grea cea mai mare parte a zilei
+1321	Echilibrat
+1322	Bogat în proteine
+1323	Low carb
+1324	Keto
+1325	Carbo neți
+1326	Neraportat
+1327	Energie de repaus
+1328	Exerciții înregistrate
+1329	O zi în medie
+1330	Grăsime corporală
+1331	Talie
+1332	Șolduri
+1333	Piept
+1334	Gât
+1335	Brațe
+1336	Coapse

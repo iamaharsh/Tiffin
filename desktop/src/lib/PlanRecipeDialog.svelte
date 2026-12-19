@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { tx } from './i18n.svelte';
   import { tick, untrack } from 'svelte';
   import Dialog from './Dialog.svelte';
   import Icon from './Icon.svelte';
@@ -16,8 +17,8 @@
   } = $props();
 
   const when = $derived(api.dayLabel(day, { weekday: 'long', month: 'short', day: 'numeric' }));
-  const target = $derived(kind ?? api.dayLabel(day, { weekday: 'long' }));
-  const heading = $derived(kind ? `Add a Recipe to ${kind} on ${when}` : `Add a Recipe to ${when}`);
+  const target = $derived(kind ? tx(kind) : api.dayLabel(day, { weekday: 'long' }));
+  const heading = $derived(kind ? tx('Add a Recipe to {kind} on {when}', { kind: tx(kind), when }) : tx('Add a Recipe to {when}', { when }));
 
   let q = $state('');
   let recipes: Card[] = $state([]);
@@ -40,7 +41,7 @@
       chosen = got.find((c) => c.id === chosen?.id) ?? null;
     } catch (e) {
       // the toast sits behind a modal, so the notice is inline
-      if (mine === seq) failure = `Couldn't load your recipes: ${api.reason(e)}.`;
+      if (mine === seq) failure = tx('Couldn\'t load your recipes: {reason}.', { reason: api.reason(e) });
     }
   }
   $effect(() => {
@@ -62,12 +63,12 @@
       onadded();
       q = '';
       chosen = null;
-      status = `Added ${c.name} to ${target}`;
+      status = tx('Added {name} to {target}', { name: c.name, target });
       search('');
       await tick();
       box?.focus();
     } catch (e) {
-      failure = `Couldn't plan that recipe: ${api.reason(e)}. Your meal plan is unchanged, so try again.`;
+      failure = tx('Couldn\'t plan that recipe: {reason}. Your meal plan is unchanged, so try again.', { reason: api.reason(e) });
     } finally {
       busy = false;
     }
@@ -111,8 +112,8 @@
         value={q}
         oninput={typed}
         onkeydown={fieldKeys}
-        placeholder="Search recipes"
-        aria-label="Search recipes"
+        placeholder={tx('Search recipes')}
+        aria-label={tx('Search recipes')}
         autocomplete="off"
         spellcheck="false"
       />
@@ -144,30 +145,30 @@
       {#if loaded && !recipes.length}
         <div class="empty">
           {#if q.trim()}
-            <h3>No recipes match “{q.trim()}”</h3>
-            <p>Check the spelling or try a shorter word.</p>
+            <h3>{tx('No recipes match “{trim}”', { trim: q.trim() })}</h3>
+            <p>{tx('Check the spelling or try a shorter word.')}</p>
           {:else}
-            <p>Your recipe box is empty. Save a recipe from the Browser first.</p>
+            <p>{tx('Your recipe box is empty. Save a recipe from the Browser first.')}</p>
           {/if}
         </div>
       {/if}
     </div>
   </div>
   {#snippet actions()}
-    <button type="button" class="btn" onclick={onclose}>Done</button>
+    <button type="button" class="btn" onclick={onclose}>{tx('Done')}</button>
     <button
       type="button"
       class="btn primary"
       aria-disabled={chosen ? undefined : 'true'}
       onclick={() => { if (chosen) add(chosen); }}
-    >Add to {target}</button>
+    >{tx('Add to {target}', { target })}</button>
   {/snippet}
 </Dialog>
 
 <style>
   .pick { display: flex; flex-direction: column; height: min(440px, calc(100dvh - 220px)); min-height: 0; }
   .fine { font-size: 0.8125rem; line-height: 1.4; color: var(--ink-2); }
-  .bar { display: flex; align-items: center; gap: 8px; min-height: 48px; margin-top: 4px; padding: 0 8px 0 16px; border-radius: 12px; background: var(--card); color: var(--ink-3); box-shadow: var(--shadow-card), inset 0 0 0 1px var(--rule); }
+  .bar { display: flex; align-items: center; gap: 8px; min-height: 48px; margin-top: 4px; padding-block: 0 0; padding-inline: 16px 8px; border-radius: 12px; background: var(--card); color: var(--ink-3); box-shadow: var(--shadow-card), inset 0 0 0 1px var(--rule); }
   .bar:focus-within { box-shadow: 0 0 0 3px var(--focus), inset 0 0 0 1px var(--accent); }
   /* input.q out-ranks the dialog's own field styles */
   .bar input.q { flex: 1; width: auto; height: 100%; min-width: 0; padding: 0; border: 0; border-radius: 0; outline: none; background: none; box-shadow: none; color: var(--ink); font: inherit; font-size: 0.9375rem; -webkit-user-select: text; user-select: text; }
@@ -179,7 +180,7 @@
   .btn[aria-disabled='true'] { opacity: 0.5; }
   .list { flex: 1; min-height: 0; overflow-y: auto; }
   .rows { list-style: none; margin: 0; padding: 0; }
-  .row { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; padding: 8px 16px; border-bottom: 1px solid var(--rule); text-align: left; }
+  .row { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; padding: 8px 16px; border-bottom: 1px solid var(--rule); text-align: start; }
   .row:hover { background: var(--well); }
   .row[aria-pressed='true'] { background: var(--accent-wash); }
   .thumb { width: 40px; height: 40px; border-radius: 8px; overflow: hidden; flex: none; box-shadow: inset 0 0 0 2px var(--l); }

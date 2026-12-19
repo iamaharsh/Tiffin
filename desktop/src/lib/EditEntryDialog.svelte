@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { tx } from './i18n.svelte';
   import Dialog from './Dialog.svelte';
   import FoodDetail from './FoodDetail.svelte';
   import Segmented from './Segmented.svelte';
@@ -24,7 +25,7 @@
   } = $props();
 
   const meals: MealType[] = ['Breakfast', 'Lunch', 'Dinner', 'Snack'];
-  const word = (m: MealType) => (m === 'Snack' ? 'Snacks' : m);
+  const word = (m: MealType) => (m === 'Snack' ? tx('Snacks') : tx(m));
 
   // svelte-ignore state_referenced_locally
   let mealSlot: MealType = $state(slot);
@@ -40,7 +41,7 @@
   });
 
   const fail = (e: unknown) => {
-    failure = `Couldn't save that change: ${api.reason(e)}. Your diary is unchanged, so try again.`;
+    failure = tx('Couldn\'t save that change: {reason}. Your diary is unchanged, so try again.', { reason: api.reason(e) });
     onfailed?.();
   };
 
@@ -52,7 +53,7 @@
     try {
       const r = await api.editEntry(day, today, entry.uid, c.amount, c.unit, mealSlot);
       const moved = mealSlot !== slot && first && c.amount === first.amount && c.unit === first.unit;
-      onsaved(r.view, moved ? `Moved ${r.name} to ${word(mealSlot)}` : `Updated ${r.name}`);
+      onsaved(r.view, moved ? tx('Moved {name} to {word}', { name: r.name, word: word(mealSlot) }) : tx('Updated {name}', { name: r.name }));
     } catch (e) {
       fail(e);
     } finally {
@@ -76,10 +77,10 @@
 
 <Dialog title={entry.name} {onclose}>
   <FoodDetail bind:this={detail} key={`entry:${day}:${entry.uid}`} {us} {onerror} named={false} name={entry.name} />
-  <p class="note">Values are kept as they were when you logged this, even if the food has changed since.</p>
+  <p class="note">{tx('Values are kept as they were when you logged this, even if the food has changed since.')}</p>
   <div class="meal">
-    <span class="lab">Meal</span>
-    <Segmented label="Meal" options={meals} value={mealSlot} onchange={(v) => (mealSlot = v)}>
+    <span class="lab">{tx('Meal')}</span>
+    <Segmented label={tx('Meal')} options={meals} value={mealSlot} onchange={(v) => (mealSlot = v)}>
       {#snippet item(o)}{word(o)}{/snippet}
     </Segmented>
   </div>
@@ -87,9 +88,9 @@
     <p class="notice" role="alert"><Icon name="warn" size={16} />{failure}</p>
   {/if}
   {#snippet actions()}
-    <button type="button" class="btn ghost del" onclick={remove}>Delete Entry</button>
-    <button type="button" class="btn" onclick={onclose}>Discard Edits</button>
-    <button type="button" class="btn primary" onclick={save}>Save Changes</button>
+    <button type="button" class="btn ghost del" onclick={remove}>{tx('Delete Entry')}</button>
+    <button type="button" class="btn" onclick={onclose}>{tx('Discard Edits')}</button>
+    <button type="button" class="btn primary" onclick={save}>{tx('Save Changes')}</button>
   {/snippet}
 </Dialog>
 
@@ -97,7 +98,7 @@
   .note { margin: 0; font-size: 0.8125rem; line-height: 1.4; color: var(--ink-2); }
   .meal { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
   .lab { font-size: 0.8125rem; line-height: 1.4; color: var(--ink-2); }
-  .btn.ghost.del { margin-right: auto; color: var(--heart); }
+  .btn.ghost.del { margin-inline-end: auto; color: var(--heart); }
   .btn.ghost.del:hover { background: color-mix(in srgb, var(--heart) 10%, transparent); text-decoration: none; }
   .notice { display: flex; align-items: flex-start; gap: 8px; margin: 0; padding: 8px 16px; border-radius: 9px; background: var(--warn-wash); color: var(--warn); }
   .notice :global(svg) { flex: none; margin-top: 4px; }

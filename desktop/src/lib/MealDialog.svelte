@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { tx, ui } from './i18n.svelte';
   import Dialog from './Dialog.svelte';
   import Icon from './Icon.svelte';
   import * as api from './api';
@@ -14,12 +15,15 @@
   // the next 7 days as quick picks; the arrows reach any other day
   // svelte-ignore state_referenced_locally
   const week = Array.from({ length: 7 }, (_, i) => today + i);
+  // Malayalam and Tamil short weekday names don't fit seven chips on a phone
+  const chipDay = $derived(ui.code === 'ml' || ui.code === 'ta' ? 'narrow' : 'short');
 
   async function add() {
     busy = true;
     try {
       await api.addMeal(id, day, kind);
-      ondone(`Added to ${kind.toLowerCase()} on ${api.dayLabel(day, { weekday: 'long', month: 'short', day: 'numeric' })}`);
+      const when = api.dayLabel(day, { weekday: 'long', month: 'short', day: 'numeric' });
+      ondone(kind === 'Breakfast' ? tx('Added to breakfast on {day}', { day: when }) : kind === 'Lunch' ? tx('Added to lunch on {day}', { day: when }) : kind === 'Dinner' ? tx('Added to dinner on {day}', { day: when }) : tx('Added to snack on {day}', { day: when }));
     } catch (e) {
       onerror(String(e));
     }
@@ -27,27 +31,27 @@
   }
 </script>
 
-<Dialog title="Add to Meal Plan" {onclose}>
+<Dialog title={tx('Add to Meal Plan')} {onclose}>
   <p class="what">{name}</p>
-  <div class="days" role="radiogroup" aria-label="Day">
-    <button class="arrow" aria-label="Earlier" onclick={() => day--}><Icon name="back" size={15} /></button>
+  <div class="days" role="radiogroup" aria-label={tx('Day')}>
+    <button class="arrow" aria-label={tx('Earlier')} onclick={() => day--}><Icon name="back" size={15} /></button>
     {#each week as d}
       <button class="day" class:on={day === d} role="radio" aria-checked={day === d} onclick={() => (day = d)}>
-        <span class="wd">{d === today ? 'Today' : api.dayLabel(d, { weekday: 'short' })}</span>
+        <span class="wd">{d === today ? tx('Today') : api.dayLabel(d, { weekday: chipDay })}</span>
         <span class="n num">{api.dayLabel(d, { day: 'numeric' })}</span>
       </button>
     {/each}
-    <button class="arrow flip" aria-label="Later" onclick={() => day++}><Icon name="back" size={15} /></button>
+    <button class="arrow flip" aria-label={tx('Later')} onclick={() => day++}><Icon name="back" size={15} /></button>
   </div>
   {#if !week.includes(day)}<p class="fine">{api.dayLabel(day, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })}</p>{/if}
-  <div class="kinds" role="radiogroup" aria-label="Meal">
+  <div class="kinds" role="radiogroup" aria-label={tx('Meal')}>
     {#each kinds as k}
-      <label class="check"><input type="radio" name="kind" value={k} bind:group={kind} /> {k}</label>
+      <label class="check"><input type="radio" name="kind" value={k} bind:group={kind} /> {tx(k)}</label>
     {/each}
   </div>
   {#snippet actions()}
-    <button class="btn" onclick={onclose}>Cancel</button>
-    <button class="btn primary" onclick={add} disabled={busy}>Add Meal</button>
+    <button class="btn" onclick={onclose}>{tx('Cancel')}</button>
+    <button class="btn primary" onclick={add} disabled={busy}>{tx('Add Meal')}</button>
   {/snippet}
 </Dialog>
 

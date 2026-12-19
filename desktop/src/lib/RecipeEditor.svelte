@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { tx } from './i18n.svelte';
   import Photo from './Photo.svelte';
   import Stars from './Stars.svelte';
   import Icon from './Icon.svelte';
@@ -67,7 +68,7 @@
     try {
       const [t, changes] = await api.tidy(d);
       d = t;
-      onnote(changes.length ? changes.join('; ') : 'Already tidy: nothing to change.');
+      onnote(changes.length ? changes.join('; ') : tx('Already tidy: nothing to change.'));
     } catch (e) {
       onerror(String(e));
     }
@@ -94,7 +95,7 @@
     e.preventDefault();
     const file = [...(e.dataTransfer?.files ?? [])].find((f) => f.type.startsWith('image/'));
     if (file) usePhoto(file);
-    else onerror('That isn’t a picture. Drop a JPEG, PNG, WebP, GIF or BMP.');
+    else onerror(tx('That isn’t a picture. Drop a JPEG, PNG, WebP, GIF or BMP.'));
   }
 
   async function usePhoto(file: File) {
@@ -117,13 +118,13 @@
     }
   }
 
-  const facts: [keyof Draft, string, string][] = [
-    ['servings', 'Servings', '4'],
-    ['prep_time', 'Prep time', '15 min'],
-    ['cook_time', 'Cook time', '30 min'],
-    ['total_time', 'Total time', 'Worked out from prep + cook'],
-    ['difficulty', 'Difficulty', 'Easy'],
-  ];
+  const facts: [keyof Draft, string, string][] = $derived([
+    ['servings', tx('Servings'), '4'],
+    ['prep_time', tx('Prep time'), tx('15 min')],
+    ['cook_time', tx('Cook time'), tx('30 min')],
+    ['total_time', tx('Total time'), tx('Worked out from prep + cook')],
+    ['difficulty', tx('Difficulty'), tx('Easy')],
+  ]);
   const lineCount = (s: string) => s.split('\n').filter((l) => l.trim()).length;
 
   $effect(() => { if (id === 0) nameBox.focus(); });
@@ -137,32 +138,31 @@
 />
 
 {#if dropping}
-  <div class="drop" aria-hidden="true"><span><Icon name="photo" size={30} />Drop to use as the photo</span></div>
+  <div class="drop" aria-hidden="true"><span><Icon name="photo" size={30} />{tx('Drop to use as the photo')}</span></div>
 {/if}
 
 <header class="bar">
-  <h1>{id === 0 ? 'New Recipe' : 'Edit Recipe'}</h1>
-  <button class="btn ghost" onclick={tidy} title="Fix amounts, units, step numbering and capitals in one pass">
-    <Icon name="wand" size={16} /> Tidy Formatting
-  </button>
-  <button class="btn" class:danger={confirmDiscard} onclick={cancel}>{confirmDiscard ? 'Discard Changes?' : 'Cancel'}</button>
-  <button class="btn primary" onclick={save} disabled={saving}>{saving ? 'Saving…' : 'Save'}</button>
+  <h1>{id === 0 ? tx('New Recipe') : tx('Edit Recipe')}</h1>
+  <button class="btn ghost" onclick={tidy} title={tx('Fix amounts, units, step numbering and capitals in one pass')}>
+    <Icon name="wand" size={16} /> {tx('Tidy Formatting')}</button>
+  <button class="btn" class:danger={confirmDiscard} onclick={cancel}>{confirmDiscard ? tx('Discard Changes?') : tx('Cancel')}</button>
+  <button class="btn primary" onclick={save} disabled={saving}>{saving ? tx('Saving…') : tx('Save')}</button>
 </header>
 
 <form class="edit" onsubmit={(e) => { e.preventDefault(); save(); }}>
   <div class="top">
     <div class="pic">
-      <button type="button" class="photo" onclick={() => fileInput.click()} aria-label={d.photo ? 'Change photo' : 'Add a photo'}>
+      <button type="button" class="photo" onclick={() => fileInput.click()} aria-label={d.photo ? tx('Change photo') : tx('Add a photo')}>
         <Photo photo={d.photo} seed={d.photo_seed || 1} />
-        <span class="over"><Icon name="photo" size={22} />{addingPhoto ? 'Adding…' : d.photo ? 'Change' : 'Add Photo'}</span>
+        <span class="over"><Icon name="photo" size={22} />{addingPhoto ? tx('Adding…') : d.photo ? tx('Change') : tx('Add Photo')}</span>
       </button>
-      {#if d.photo}<button type="button" class="link" onclick={() => (d.photo = '')}>Remove Photo</button>{/if}
+      {#if d.photo}<button type="button" class="link" onclick={() => (d.photo = '')}>{tx('Remove Photo')}</button>{/if}
       <input bind:this={fileInput} type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/bmp" hidden onchange={pickPhoto} />
     </div>
     <div class="title">
-      <label class="sr" for="name">Name</label>
-      <input id="name" bind:this={nameBox} class="name" bind:value={d.name} placeholder="Recipe name" autocomplete="off" />
-      <div class="rating"><span>Rating</span><Stars rating={d.rating} size={20} onrate={(n) => (d.rating = n === d.rating ? 0 : n)} /></div>
+      <label class="sr" for="name">{tx('Name')}</label>
+      <input id="name" bind:this={nameBox} class="name" bind:value={d.name} placeholder={tx('Recipe name')} autocomplete="off" />
+      <div class="rating"><span>{tx('Rating')}</span><Stars rating={d.rating} size={20} onrate={(n) => (d.rating = n === d.rating ? 0 : n)} /></div>
       <div class="facts">
         {#each facts as [key, label, hint]}
           <label class="field" class:wide={key === 'total_time'}>
@@ -175,42 +175,42 @@
   </div>
 
   <fieldset class="group">
-    <legend class="caps">Categories</legend>
+    <legend class="caps">{tx('Categories')}</legend>
     {#if categories.length}
       <CategoryPicker {categories} bind:value={d.categories} />
     {:else}
-      <p class="hint">No categories yet.</p>
+      <p class="hint">{tx('No categories yet.')}</p>
     {/if}
   </fieldset>
 
   <label class="block">
-    <span class="caps">Description</span>
-    <textarea bind:value={d.description} rows="2" placeholder="A line or two about this dish"></textarea>
+    <span class="caps">{tx('Description')}</span>
+    <textarea bind:value={d.description} rows="2" placeholder={tx('A line or two about this dish')}></textarea>
   </label>
 
   <div class="two">
     <label class="block">
-      <span class="caps">Ingredients <em class="num">{lineCount(d.ingredients)}</em></span>
-      <textarea bind:this={ingBox} class="lines" bind:value={d.ingredients} rows="10" placeholder={'One per line, e.g.\n2 cups flour\n1 tsp salt\n\nA line ending in a colon is a heading:'} spellcheck="false"></textarea>
+      <span class="caps">{tx('Ingredients')} <em class="num">{lineCount(d.ingredients)}</em></span>
+      <textarea bind:this={ingBox} class="lines" bind:value={d.ingredients} rows="10" placeholder={tx('One per line, e.g. 2 cups flour 1 tsp salt A line ending in a colon is a heading:')} spellcheck="false"></textarea>
       <Suggest input={ingBox} value={d.ingredients} onpick={(v) => (d.ingredients = v)} lines />
     </label>
     <label class="block">
-      <span class="caps">Directions <em class="num">{lineCount(d.directions)}</em></span>
-      <textarea class="lines" bind:value={d.directions} rows="10" placeholder="One step per line"></textarea>
+      <span class="caps">{tx('Directions')} <em class="num">{lineCount(d.directions)}</em></span>
+      <textarea class="lines" bind:value={d.directions} rows="10" placeholder={tx('One step per line')}></textarea>
     </label>
   </div>
 
   <label class="block">
-    <span class="caps">Notes</span>
-    <textarea bind:value={d.notes} rows="3" placeholder="Swaps, what worked, what to try next time"></textarea>
+    <span class="caps">{tx('Notes')}</span>
+    <textarea bind:value={d.notes} rows="3" placeholder={tx('Swaps, what worked, what to try next time')}></textarea>
   </label>
 
   <fieldset class="group">
-    <legend class="caps">Source</legend>
+    <legend class="caps">{tx('Source')}</legend>
     <div class="source">
-      <label class="field"><span>Name</span><input bind:value={d.source} placeholder="Grandma's notebook" autocomplete="off" /></label>
-      <label class="field"><span>Web page</span><input type="url" bind:value={d.source_url} placeholder="https://" autocomplete="off" spellcheck="false" /></label>
-      <label class="field"><span>Video</span><input type="url" bind:value={d.video_url} placeholder="YouTube, Vimeo or video file link" autocomplete="off" spellcheck="false" /></label>
+      <label class="field"><span>{tx('Name')}</span><input bind:value={d.source} placeholder={tx('Grandma\'s notebook')} autocomplete="off" /></label>
+      <label class="field"><span>{tx('Web page')}</span><input type="url" bind:value={d.source_url} placeholder="https://" autocomplete="off" spellcheck="false" /></label>
+      <label class="field"><span>{tx('Video')}</span><input type="url" bind:value={d.video_url} placeholder={tx('YouTube, Vimeo or video file link')} autocomplete="off" spellcheck="false" /></label>
     </div>
   </fieldset>
 </form>
@@ -281,7 +281,7 @@
   .name {
     width: 100%;
     padding: 4px 8px;
-    margin-left: -8px;
+    margin-inline-start: -8px;
     border: 0;
     border-radius: 8px;
     background: none;
@@ -322,7 +322,7 @@
 
   .block { display: flex; flex-direction: column; gap: 8px; }
   .block > span, legend { font-size: 0.9375rem; color: var(--ink-2); }
-  em { font-style: normal; margin-left: 4px; color: var(--ink-3); }
+  em { font-style: normal; margin-inline-start: 4px; color: var(--ink-3); }
   .two { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 24px; }
 
   .group { margin: 0; padding: 0; border: 0; min-width: 0; }

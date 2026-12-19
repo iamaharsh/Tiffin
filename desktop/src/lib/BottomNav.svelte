@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { tx, txm } from './i18n.svelte';
   import Icon from './Icon.svelte';
   import type { Section } from './api';
 
@@ -6,21 +7,21 @@
   let { section, onsection, onmore }: { section: Section; onsection: (s: Section) => void; onmore: () => void } = $props();
 
   const tabs: [Section, string, string][] = [
-    ['home', 'Home', 'home'],
-    ['diary', 'Diary', 'list'],
-    ['recipes', 'Recipes', 'book'],
-    ['groceries', 'Groceries', 'cart'],
+    ['home', txm('Home'), 'home'],
+    ['diary', txm('Diary'), 'list'],
+    ['recipes', txm('Recipes'), 'book'],
+    ['groceries', txm('Groceries'), 'cart'],
   ];
   const onMore = $derived(!tabs.some(([id]) => id === section));
 </script>
 
-<nav class="bottom" aria-label="Main tabs">
+<nav class="bottom" aria-label={tx('Main tabs')}>
   {#each tabs as [id, name, icon] (id)}
     <button class:on={section === id} aria-current={section === id ? 'page' : undefined} onclick={() => onsection(id)}>
-      <Icon name={icon} size={22} /><span>{name}</span>
+      <Icon name={icon} size={22} /><span>{tx(name)}</span>
     </button>
   {/each}
-  <button class:on={onMore} onclick={onmore}><Icon name="menu" size={22} /><span>More</span></button>
+  <button class:on={onMore} onclick={onmore}><Icon name="menu" size={22} /><span>{tx('More')}</span></button>
 </nav>
 
 <style>

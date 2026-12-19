@@ -1,5 +1,6 @@
 // Steps and active calories on the phone: the Android shell reads one day from Health Connect (TiffinHealth, see
 // TiffinHealth.kt). Read only, shown for information, never added to the calorie budget. Inert on desktop and web.
+import { tx } from './i18n.svelte';
 type Bridge = { available: () => boolean; read: (id: string, day: string, ask: boolean) => void };
 const bridge = (): Bridge | undefined => (window as unknown as { TiffinHealth?: Bridge }).TiffinHealth;
 
@@ -16,7 +17,7 @@ const pending = new Map<string, { ok: (d: PhoneDay) => void; fail: (e: Error) =>
   try {
     p?.ok(JSON.parse(json) as PhoneDay);
   } catch {
-    p?.fail(new Error('Health Connect gave an answer this app can’t read.'));
+    p?.fail(new Error(tx('Health Connect gave an answer this app can’t read.')));
   }
 };
 let seq = 0;

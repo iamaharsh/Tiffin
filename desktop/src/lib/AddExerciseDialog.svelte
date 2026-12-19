@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { tx } from './i18n.svelte';
   import { tick, untrack } from 'svelte';
   import Dialog from './Dialog.svelte';
   import Icon from './Icon.svelte';
@@ -21,7 +22,7 @@
     onerror: (m: string) => void;
   } = $props();
 
-  const NET_LABEL = "Calories are net: what the activity burns above resting, so your daily burn isn't counted twice.";
+  const NET_LABEL = $derived(tx('Calories are net: what the activity burns above resting, so your daily burn isn\'t counted twice.'));
 
   let q = $state('');
   let acts: Activities = $state({ recent: [], mine: [], common: [], rows: [] });
@@ -143,13 +144,13 @@
       minutes = null;
       own = null;
       est = null;
-      status = { text: `Added ${r.name}` };
+      status = { text: tx('Added {name}', { name: r.name }) };
       search('');
       await tick();
       box?.focus();
     } catch (e) {
       // the toast sits behind a modal, so the notice is inline; what was typed stays
-      failure = `Couldn't save that change: ${api.reason(e)}. Your diary is unchanged, so try again.`;
+      failure = tx('Couldn\'t save that change: {reason}. Your diary is unchanged, so try again.', { reason: api.reason(e) });
       onfailed?.();
     } finally {
       busy = false;
@@ -213,7 +214,7 @@
     </button>
     {#if r.custom && r.basis && 'custom' in r.key}
       {@const uid = r.key.custom}
-      <button type="button" class="pencil" aria-label="Edit {r.text}" title="Edit {r.text}" onclick={() => { if (r.basis) editingActivity = { activity: { uid, name: r.text, basis: r.basis } }; }}><Icon name="pencil" size={16} /></button>
+      <button type="button" class="pencil" aria-label={tx('Edit {text}', { text: r.text })} title={tx('Edit {text}', { text: r.text })} onclick={() => { if (r.basis) editingActivity = { activity: { uid, name: r.text, basis: r.basis } }; }}><Icon name="pencil" size={16} /></button>
     {/if}
   </li>
 {/snippet}
@@ -221,43 +222,43 @@
 {#snippet results()}
   {#if searchFailure}
     <div class="notice">
-      <p>Couldn't search the activity list: {searchFailure}. Press Retry Search, or restart Tiffin if it keeps happening.</p>
-      <button type="button" class="btn ghost" onclick={() => search(q)}>Retry Search</button>
+      <p>{tx('Couldn\'t search the activity list: {searchFailure}. Press Retry Search, or restart Tiffin if it keeps happening.', { searchFailure })}</p>
+      <button type="button" class="btn ghost" onclick={() => search(q)}>{tx('Retry Search')}</button>
     </div>
   {:else if loaded && trimmed}
     {#if acts.rows.length}
       <ul class="rows">{#each acts.rows as r (kid(r.key))}{@render rowItem(r)}{/each}</ul>
     {:else}
-      <p class="fine none">No activities match. Try a shorter word, or add your own with New Activity…</p>
+      <p class="fine none">{tx('No activities match. Try a shorter word, or add your own with New Activity…')}</p>
     {/if}
   {:else if loaded}
     {#if acts.recent.length}
-      <h3 class="caps head">Recent <span class="num">{acts.recent.length}</span></h3>
+      <h3 class="caps head">{tx('Recent')} <span class="num">{acts.recent.length}</span></h3>
       <ul class="rows">{#each acts.recent as r (kid(r.key))}{@render rowItem(r)}{/each}</ul>
     {/if}
     {#if acts.mine.length}
-      <h3 class="caps head">My Activities <span class="num">{acts.mine.length}</span></h3>
+      <h3 class="caps head">{tx('My Activities')} <span class="num">{acts.mine.length}</span></h3>
       <ul class="rows">{#each acts.mine as r (kid(r.key))}{@render rowItem(r)}{/each}</ul>
     {/if}
     {#if acts.common.length}
-      <h3 class="caps head">Common Activities</h3>
+      <h3 class="caps head">{tx('Common Activities')}</h3>
       {#each acts.common as g (g.heading)}
         <h4 class="caps sub">{g.heading}</h4>
         <ul class="rows">{#each g.rows as r (kid(r.key))}{@render rowItem(r)}{/each}</ul>
       {/each}
     {:else if !acts.recent.length && !acts.mine.length}
-      <p class="fine none">No activities are listed yet. Type to search, or add your own with New Activity…</p>
+      <p class="fine none">{tx('No activities are listed yet. Type to search, or add your own with New Activity…')}</p>
     {/if}
   {/if}
 {/snippet}
 
 <!-- Esc undoes typed text, then a stacked detail, and only then closes; a click outside and the X close at once.
      The phone's back closes the stacked detail, then the dialog. -->
-<Dialog large title="Add Exercise" {onclose} oncancel={cancel}>
+<Dialog large title={tx('Add Exercise')} {onclose} oncancel={cancel}>
   <div class="search">
     <div class="bar">
       <Icon name="search" size={18} />
-      <input bind:this={box} class="q" value={q} oninput={typed} onkeydown={fieldKeys} placeholder="Search activities" aria-label="Search activities" autocomplete="off" spellcheck="false" />
+      <input bind:this={box} class="q" value={q} oninput={typed} onkeydown={fieldKeys} placeholder={tx('Search activities')} aria-label={tx('Search activities')} autocomplete="off" spellcheck="false" />
     </div>
     <p class="status fine" role="status" aria-live="polite">{#if status}<Icon name="check" size={16} />{status.text}{/if}</p>
 
@@ -266,23 +267,23 @@
         <div bind:this={list} class="results pane">{@render results()}</div>
       {/if}
       {#if split || open}
-        <aside class="dpanel pane" class:idle={!open} aria-label="Activity details">
+        <aside class="dpanel pane" class:idle={!open} aria-label={tx('Activity details')}>
           {#if !split}
-            <button type="button" class="btn ghost back" onclick={closeDetail}><Icon name="back" size={16} />Back to Results</button>
+            <button type="button" class="btn ghost back" onclick={closeDetail}><Icon name="back" size={16} />{tx('Back to Results')}</button>
           {/if}
           {#if open}
             <div class="detail">
               <p class="dname" title={open.text}>{open.text}</p>
-              <p class="fine">{open.custom ? 'Your own activity' : 'From the 2024 Adult Compendium'}</p>
+              <p class="fine">{open.custom ? tx('Your own activity') : tx('From the 2024 Adult Compendium')}</p>
               <label class="f">
-                <span>Duration</span>
+                <span>{tx('Duration')}</span>
                 <span class="dur">
                   <input bind:this={durBox} bind:value={minutes} onkeydown={enterAdds} type="number" min="0.01" step="any" inputmode="decimal" autocomplete="off" />
-                  <span class="fine">minutes</span>
+                  <span class="fine">{tx('minutes')}</span>
                 </span>
               </label>
               {#if est}
-                <p class="est"><span class="num">{est.kcal_text}</span>{#if est.kcal != null}<span class="fine"> kcal</span>{/if}</p>
+                <p class="est"><span class="num">{est.kcal_text}</span>{#if est.kcal != null}<span class="fine">{tx('kcal')}</span>{/if}</p>
                 {#if est.working}<p class="fine">{est.working}</p>{/if}
                 {#if est.weight_text}<p class="fine">{est.weight_text}</p>{/if}
                 {#if est.note}<p class="fine warn"><Icon name="warn" size={14} />{est.note}</p>{/if}
@@ -291,13 +292,13 @@
               {/if}
               <p class="fine">{NET_LABEL}</p>
               <label class="f">
-                <span>Calories burned (optional)</span>
+                <span>{tx('Calories burned (optional)')}</span>
                 <input bind:value={own} onkeydown={enterAdds} type="number" min="0" step="any" inputmode="decimal" autocomplete="off" placeholder={est?.kcal != null ? est.kcal_text : ''} />
-                <span class="fine">Leave empty to use the estimate.</span>
+                <span class="fine">{tx('Leave empty to use the estimate.')}</span>
               </label>
             </div>
           {:else}
-            <p class="fine">Pick an activity to see the calories.</p>
+            <p class="fine">{tx('Pick an activity to see the calories.')}</p>
           {/if}
         </aside>
       {/if}
@@ -307,8 +308,8 @@
     <p class="notice" role="alert"><Icon name="warn" size={16} />{failure}</p>
   {/if}
   {#snippet actions()}
-    <button type="button" class="btn newact" onclick={() => (editingActivity = { activity: null })}>New Activity…</button>
-    <button type="button" class="btn primary" aria-disabled={ready ? undefined : 'true'} onclick={add}>Add Exercise</button>
+    <button type="button" class="btn newact" onclick={() => (editingActivity = { activity: null })}>{tx('New Activity…')}</button>
+    <button type="button" class="btn primary" aria-disabled={ready ? undefined : 'true'} onclick={add}>{tx('Add Exercise')}</button>
   {/snippet}
 </Dialog>
 
@@ -330,7 +331,7 @@
 <style>
   .search { display: flex; flex-direction: column; flex: 1 1 480px; min-height: 480px; font-size: 0.90625rem; line-height: 1.45; color: var(--ink); }
   .fine { font-size: 0.8125rem; line-height: 1.4; color: var(--ink-2); }
-  .bar { display: flex; align-items: center; gap: 8px; min-height: 48px; margin-top: 4px; padding: 0 8px 0 16px; border-radius: 12px; background: var(--card); color: var(--ink-3); box-shadow: var(--shadow-card), inset 0 0 0 1px var(--rule); }
+  .bar { display: flex; align-items: center; gap: 8px; min-height: 48px; margin-top: 4px; padding-block: 0 0; padding-inline: 16px 8px; border-radius: 12px; background: var(--card); color: var(--ink-3); box-shadow: var(--shadow-card), inset 0 0 0 1px var(--rule); }
   .bar:focus-within { box-shadow: 0 0 0 3px var(--focus), inset 0 0 0 1px var(--accent); }
   /* input.q out-ranks the dialog's own field styles when this search sits inside a sheet */
   .bar input.q { flex: 1; width: auto; height: 100%; min-width: 0; padding: 0; border: 0; border-radius: 0; outline: none; background: none; box-shadow: none; color: var(--ink); font: inherit; font-size: 0.90625rem; -webkit-user-select: text; user-select: text; }
@@ -344,7 +345,7 @@
   .dpanel { padding: 16px; border-radius: 14px; background: var(--card); box-shadow: inset 0 0 0 1px var(--rule); }
   .dpanel.idle { background: var(--well); box-shadow: none; text-align: center; }
   .dpanel.idle p { margin: 0; color: var(--ink-3); }
-  .back { margin: 0 0 8px -8px; }
+  .back { margin-block: 0 8px; margin-inline: -8px 0; }
 
   .head { display: flex; align-items: baseline; gap: 8px; margin: 16px 0 8px; padding: 0 16px; font-size: 0.90625rem; color: var(--ink-2); }
   .head:first-child { margin-top: 0; }
@@ -354,10 +355,10 @@
   .rows { list-style: none; margin: 0; padding: 0; }
   .ri { display: flex; align-items: center; border-bottom: 1px solid var(--rule); }
   .ri:hover { background: var(--well); }
-  .pencil { display: grid; place-items: center; flex: none; width: 32px; height: 32px; margin-right: 8px; border-radius: 9px; color: var(--accent-text); }
+  .pencil { display: grid; place-items: center; flex: none; width: 32px; height: 32px; margin-inline-end: 8px; border-radius: 9px; color: var(--accent-text); }
   .pencil:hover { background: var(--accent-wash); }
-  .newact { margin-right: auto; }
-  .row { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 4px; width: 100%; min-height: 56px; padding: 8px 16px; text-align: left; }
+  .newact { margin-inline-end: auto; }
+  .row { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 4px; width: 100%; min-height: 56px; padding: 8px 16px; text-align: start; }
   .ri:has(.row[aria-current='true']) { background: var(--accent-wash); }
   .l1 { display: flex; align-items: center; gap: 8px; min-width: 0; }
   .title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: var(--w-semi); }

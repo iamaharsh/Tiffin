@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { tx, txn } from './i18n.svelte';
+  import Tx from './Tx.svelte';
   import { slide } from 'svelte/transition';
   import Icon from './Icon.svelte';
   import * as api from './api';
@@ -43,18 +45,17 @@
   const flaggedIng = $derived(ing.filter((c) => !c.ok).length);
   const flaggedSteps = $derived(steps.filter((c) => !c.ok).length);
   const total = $derived(flaggedIng + flaggedSteps + rv.field_issues.length);
-  const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
   const summary = $derived.by(() => {
-    if (!total) return 'Everything was read confidently.';
+    if (!total) return tx('Everything was read confidently.');
     const parts = [
-      flaggedIng && plural(flaggedIng, 'ingredient line', 'ingredient lines'),
-      flaggedSteps && plural(flaggedSteps, 'step', 'steps'),
-      rv.field_issues.length && plural(rv.field_issues.length, 'other item', 'other items'),
+      flaggedIng && txn('{n} ingredient line', '{n} ingredient lines', flaggedIng),
+      flaggedSteps && txn('{n} step', '{n} steps', flaggedSteps),
+      rv.field_issues.length && txn('{n} other item', '{n} other items', rv.field_issues.length),
     ].filter(Boolean) as string[];
-    const list = parts.length === 1 ? parts[0] : parts.length === 2 ? parts.join(' and ') : `${parts[0]}, ${parts[1]} and ${parts[2]}`;
-    return `${list} ${total === 1 ? 'needs' : 'need'} a quick look.`;
+    const list = parts.length === 1 ? parts[0] : parts.length === 2 ? tx('{a} and {b}', { a: parts[0], b: parts[1] }) : tx('{a}, {b} and {c}', { a: parts[0], b: parts[1], c: parts[2] });
+    return total === 1 ? tx('{list} needs a quick look.', { list }) : tx('{list} need a quick look.', { list });
   });
-  const saveLabel = $derived(rv.existing_id != null ? 'Save' : rv.duplicate && rv.merge ? 'Merge into Library' : 'Save to Library');
+  const saveLabel = $derived(rv.existing_id != null ? tx('Save') : rv.duplicate && rv.merge ? tx('Merge into Library') : tx('Save to Library'));
 
   async function save() {
     if (saving) return;
@@ -74,7 +75,7 @@
       rv = t;
       ingKeys = t.ing_lines.map(() => nextKey++);
       stepKeys = t.step_lines.map(() => nextKey++);
-      if (!t.changes.length) onnote('Already tidy: nothing to fix.');
+      if (!t.changes.length) onnote(tx('Already tidy: nothing to fix.'));
     } catch (e) {
       onerror(String(e));
     }
@@ -103,30 +104,27 @@
 
 <header class="bar">
   <div class="title">
-    <h1>{rv.existing_id != null ? 'Review & Tidy' : 'Review Import'}</h1>
-    <span class="origin">{rv.origin}{#if waiting} · {waiting} more waiting{/if}</span>
+    <h1>{rv.existing_id != null ? tx('Review & Tidy') : tx('Review Import')}</h1>
+    <span class="origin">{rv.origin}{#if waiting}{tx('· {waiting} more waiting', { waiting })}{/if}</span>
   </div>
-  <button class="btn ghost" onclick={fixAll} title="Standardise amounts and units, remove clutter and numbering, fix capitals and broken steps, all at once">
-    <Icon name="wand" size={16} /> Fix All Formatting
-  </button>
-  <button class="btn" onclick={ondiscard}>{rv.existing_id != null ? 'Cancel' : 'Discard'}</button>
-  <button class="btn primary" onclick={save} disabled={saving}>{saving ? 'Saving…' : saveLabel}</button>
+  <button class="btn ghost" onclick={fixAll} title={tx('Standardise amounts and units, remove clutter and numbering, fix capitals and broken steps, all at once')}>
+    <Icon name="wand" size={16} /> {tx('Fix All Formatting')}</button>
+  <button class="btn" onclick={ondiscard}>{rv.existing_id != null ? tx('Cancel') : tx('Discard')}</button>
+  <button class="btn primary" onclick={save} disabled={saving}>{saving ? tx('Saving…') : saveLabel}</button>
 </header>
 
 <div class="page">
   <section class="card summary" class:clear={!total}>
     <div class="head"><Icon name={total ? 'warn' : 'check'} size={18} /><strong>{summary}</strong></div>
     {#if rv.method}
-      <p class="method">
-        Read using: {rv.method}
-        {#if rv.tried.length}<button class="link" onclick={() => (showTried = !showTried)} aria-expanded={showTried}>{showTried ? 'Hide' : 'Show'} what was tried</button>{/if}
+      <p class="method">{tx('Read using: {method}', { method: rv.method })} {#if rv.tried.length}<button class="link" onclick={() => (showTried = !showTried)} aria-expanded={showTried}>{showTried ? tx('Hide what was tried') : tx('Show what was tried')}</button>{/if}
       </p>
     {/if}
     {#if showTried}
       <ul class="tried" transition:slide={{ duration: 180 }}>{#each rv.tried as [m, o]}<li>{m}: {o}</li>{/each}</ul>
     {/if}
     {#if rv.rule_worked === false}
-      <p class="bad">The import rule for {rv.rule_domain} found nothing: the site’s layout has probably changed. It’s marked for an update on the Browser page.</p>
+      <p class="bad">{tx('The import rule for {rule_domain} found nothing: the site’s layout has probably changed. It’s marked for an update on the Browser page.', { rule_domain: rv.rule_domain })}</p>
     {/if}
     {#each rv.field_issues as f}<p class="issue"><Icon name="warn" size={14} /> {f}</p>{/each}
   </section>
@@ -134,62 +132,62 @@
   {#if rv.duplicate}
     {@const d = rv.duplicate}
     <section class="card dup">
-      <strong>Already in your library: “{d.name}”</strong>
-      <p class="fine">{d.reason} ({Math.round(d.score * 100)}% match)</p>
-      <label class="radio"><input type="radio" name="dup" checked={rv.merge} onchange={() => (rv.merge = true)} /> <span><b>Merge into it.</b> Keeps your favorite, rating, collections and notes, and fills in anything missing.</span></label>
-      <label class="radio"><input type="radio" name="dup" checked={!rv.merge} onchange={() => (rv.merge = false)} /> <span><b>Keep both</b> as separate recipes.</span></label>
+      <strong>{tx('Already in your library: “{name}”', { name: d.name })}</strong>
+      <p class="fine">{tx('{reason} ({round}% match)', { reason: d.reason, round: Math.round(d.score * 100) })}</p>
+      <label class="radio"><input type="radio" name="dup" checked={rv.merge} onchange={() => (rv.merge = true)} /> <span><b>{tx('Merge into it.')}</b> {tx('Keeps your favorite, rating, collections and notes, and fills in anything missing.')}</span></label>
+      <label class="radio"><input type="radio" name="dup" checked={!rv.merge} onchange={() => (rv.merge = false)} /> <span><Tx msg={'{keep} as separate recipes.'}>{#snippet keep()}<b>{tx('Keep both')}</b>{/snippet}</Tx></span></label>
     </section>
   {/if}
 
   {#if rv.changes.length}
     <section class="card fixed" transition:slide={{ duration: 220 }}>
-      <strong>Fixed in one pass</strong>
+      <strong>{tx('Fixed in one pass')}</strong>
       <ul>{#each rv.changes as c}<li><Icon name="check" size={14} /> {c}</li>{/each}</ul>
     </section>
   {/if}
 
   <div class="fields">
-    <label class="f wide"><span>Title</span><input bind:value={rv.recipe.name} autocomplete="off" /></label>
-    <label class="f"><span>Servings</span><input bind:value={rv.recipe.servings} autocomplete="off" /></label>
-    <label class="f"><span>Prep</span><input bind:value={rv.recipe.prep_time} autocomplete="off" /></label>
-    <label class="f"><span>Cook</span><input bind:value={rv.recipe.cook_time} autocomplete="off" /></label>
-    <label class="f"><span>Total</span><input bind:value={rv.recipe.total_time} autocomplete="off" /></label>
+    <label class="f wide"><span>{tx('Title')}</span><input bind:value={rv.recipe.name} autocomplete="off" /></label>
+    <label class="f"><span>{tx('Servings')}</span><input bind:value={rv.recipe.servings} autocomplete="off" /></label>
+    <label class="f"><span>{tx('Prep')}</span><input bind:value={rv.recipe.prep_time} autocomplete="off" /></label>
+    <label class="f"><span>{tx('Cook')}</span><input bind:value={rv.recipe.cook_time} autocomplete="off" /></label>
+    <label class="f"><span>{tx('Total')}</span><input bind:value={rv.recipe.total_time} autocomplete="off" /></label>
   </div>
 
   {#if categories.length}
     <div class="cats">
-      <span class="caps">Categories</span>
+      <span class="caps">{tx('Categories')}</span>
       <CategoryPicker {categories} bind:value={rv.recipe.categories} />
     </div>
   {/if}
 
-  <label class="only"><input type="checkbox" bind:checked={onlyFlagged} /> Show only lines that need a look</label>
+  <label class="only"><input type="checkbox" bind:checked={onlyFlagged} /> {tx('Show only lines that need a look')}</label>
 
   <section>
-    <h2 class="caps">Ingredients <em class="num">{rv.ing_lines.length}</em></h2>
-    <p class="fine">Each line is split into amount · unit · ingredient · preparation. Edit the text and the split updates as you type.</p>
+    <h2 class="caps">{tx('Ingredients')} <em class="num">{rv.ing_lines.length}</em></h2>
+    <p class="fine">{tx('Each line is split into amount · unit · ingredient · preparation. Edit the text and the split updates as you type.')}</p>
     <ol class="lines">
       {#each rv.ing_lines as _, i (ingKeys[i])}
         {@const c = ing[i]}
         {#if show(c)}
           <li class:flag={c && !c.ok} class:low={c?.low} transition:slide={{ duration: 160 }}>
-            <span class="dot" title={c && !c.ok ? 'Needs a look' : 'Read confidently'}><Icon name={c && !c.ok ? 'warn' : 'check'} size={14} /></span>
+            <span class="dot" title={c && !c.ok ? tx('Needs a look') : tx('Read confidently')}><Icon name={c && !c.ok ? 'warn' : 'check'} size={14} /></span>
             <div class="line">
-              <input bind:this={ingBoxes[i]} bind:value={rv.ing_lines[i]} aria-label="Ingredient {i + 1}" spellcheck="false" />
+              <input bind:this={ingBoxes[i]} bind:value={rv.ing_lines[i]} aria-label={tx('Ingredient {v}', { v: i + 1 })} spellcheck="false" />
               <Suggest input={ingBoxes[i]} value={rv.ing_lines[i]} onpick={(v) => (rv.ing_lines[i] = v)} />
               <span class="parsed">{c?.parsed ?? ''}</span>
               {#if c && !c.ok}<span class="why">{c.issues.join(' · ')}</span>{/if}
             </div>
-            <button class="x" aria-label="Remove ingredient {i + 1}" onclick={() => removeIng(i)}><Icon name="close" size={14} /></button>
+            <button class="x" aria-label={tx('Remove ingredient {v}', { v: i + 1 })} onclick={() => removeIng(i)}><Icon name="close" size={14} /></button>
           </li>
         {/if}
       {/each}
     </ol>
-    <button class="add" onclick={addIng}><Icon name="plus" size={15} /> Add Ingredient</button>
+    <button class="add" onclick={addIng}><Icon name="plus" size={15} /> {tx('Add Ingredient')}</button>
   </section>
 
   <section>
-    <h2 class="caps">Directions <em class="num">{rv.step_lines.length} steps</em></h2>
+    <h2 class="caps">{tx('Directions')} <em class="num">{tx('{length} steps', { length: rv.step_lines.length })}</em></h2>
     <ol class="lines">
       {#each rv.step_lines as _, i (stepKeys[i])}
         {@const c = steps[i]}
@@ -197,22 +195,22 @@
           <li class="step" class:flag={c && !c.ok} class:low={c?.low} transition:slide={{ duration: 160 }}>
             <span class="n num">{i + 1}</span>
             <div class="line">
-              <textarea bind:value={rv.step_lines[i]} rows="2" aria-label="Step {i + 1}"></textarea>
+              <textarea bind:value={rv.step_lines[i]} rows="2" aria-label={tx('Step {v}', { v: i + 1 })}></textarea>
               {#if c && !c.ok}<span class="why"><Icon name="warn" size={13} /> {c.issues.join(' · ')}</span>{/if}
             </div>
             <div class="tools">
-              <button class="x" aria-label="Remove step {i + 1}" onclick={() => removeStep(i)}><Icon name="close" size={14} /></button>
-              {#if i > 0}<button class="x" aria-label="Join step {i + 1} onto step {i}" title="Join with the previous step" onclick={() => joinStep(i)}><Icon name="join" size={14} /></button>{/if}
+              <button class="x" aria-label={tx('Remove step {v}', { v: i + 1 })} onclick={() => removeStep(i)}><Icon name="close" size={14} /></button>
+              {#if i > 0}<button class="x" aria-label={tx('Join step {v} onto step {i}', { v: i + 1, i })} title={tx('Join with the previous step')} onclick={() => joinStep(i)}><Icon name="join" size={14} /></button>{/if}
             </div>
           </li>
         {/if}
       {/each}
     </ol>
-    <button class="add" onclick={addStep}><Icon name="plus" size={15} /> Add Step</button>
+    <button class="add" onclick={addStep}><Icon name="plus" size={15} /> {tx('Add Step')}</button>
   </section>
 
   <section>
-    <h2 class="caps">Notes</h2>
+    <h2 class="caps">{tx('Notes')}</h2>
     <textarea class="notes" bind:value={rv.recipe.notes} rows="3"></textarea>
   </section>
 </div>
@@ -263,9 +261,9 @@
   .head { display: flex; align-items: center; gap: 8px; }
   .head strong { color: var(--ink); font-size: 0.9375rem; font-weight: var(--w-semi); }
   .method { margin: 0; font-size: 0.8125rem; color: var(--ink-2); }
-  .link { margin-left: 8px; color: var(--accent-text); font-size: 0.8125rem; }
+  .link { margin-inline-start: 8px; color: var(--accent-text); font-size: 0.8125rem; }
   .link:hover { text-decoration: underline; }
-  .tried { margin: 0; padding-left: 18px; font-size: 0.78125rem; color: var(--ink-2); }
+  .tried { margin: 0; padding-inline-start: 18px; font-size: 0.78125rem; color: var(--ink-2); }
   .bad { margin: 0; font-size: 0.8125rem; color: var(--heart); }
   .issue { display: flex; align-items: center; gap: 6px; margin: 0; font-size: 0.8125rem; }
   .dup { background: var(--accent-wash); }
@@ -305,7 +303,7 @@
   .only { display: flex; align-items: center; gap: 8px; font-size: 0.875rem; }
   .only input { accent-color: var(--accent); width: 16px; height: 16px; margin: 0; }
   h2 { margin: 0 0 6px; font-size: 1.0625rem; color: var(--ink-2); }
-  em { font-style: normal; margin-left: 4px; color: var(--ink-3); }
+  em { font-style: normal; margin-inline-start: 4px; color: var(--ink-3); }
   .lines { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
   .lines li { display: flex; align-items: flex-start; gap: 10px; padding: 6px 8px; border-radius: 10px; }
   .lines li.flag { background: var(--warn-wash); }
@@ -313,8 +311,8 @@
   .flag .dot { color: var(--warn); }
   .low .dot, .low .why { color: var(--heart); }
   .line { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
-  .parsed { font-size: 0.78125rem; color: var(--ink-2); padding-left: 2px; }
-  .why { display: flex; align-items: center; gap: 5px; font-size: 0.78125rem; color: var(--warn); padding-left: 2px; }
+  .parsed { font-size: 0.78125rem; color: var(--ink-2); padding-inline-start: 2px; }
+  .why { display: flex; align-items: center; gap: 5px; font-size: 0.78125rem; color: var(--warn); padding-inline-start: 2px; }
   .n { display: grid; place-items: center; width: 26px; height: 34px; font-size: 1.0625rem; color: var(--ink-2); flex: none; }
   .tools { display: flex; flex-direction: column; gap: 2px; }
   .x { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 8px; color: var(--ink-3); flex: none; margin-top: 2px; }

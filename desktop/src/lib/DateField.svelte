@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { tx } from './i18n.svelte';
   import Calendar from './Calendar.svelte';
   import Icon from './Icon.svelte';
   import { numericHint, readDate, showDate, showNumericDate } from './dates';
@@ -37,9 +38,9 @@
   function commit() {
     typing = false;
     const r = readDate(text);
-    if (r === 'bad') { problem = 'Type a date like ' + showNumericDate('1990-05-03') + ' (' + numericHint + ').'; return; }
+    if (r === 'bad') { problem = tx('Type a date like {example} ({pattern}).', { example: showNumericDate('1990-05-03'), pattern: numericHint() }); return; }
     if (r === null && !clearable) { text = showNumericDate(value); problem = ''; return; }
-    if (r && (r < min || r > max)) { problem = `Pick a date from ${showDate(min)} to ${showDate(max)}.`; return; }
+    if (r && (r < min || r > max)) { problem = tx('Pick a date from {showDate} to {showDate2}.', { showDate: showDate(min), showDate2: showDate(max) }); return; }
     problem = '';
     text = showNumericDate(r);
     if (r !== value) onchange(r);
@@ -63,14 +64,14 @@
       oninput={() => { typing = true; problem = ''; }}
       onblur={commit}
       onkeydown={(e) => { if (e.key === 'Enter') { e.preventDefault(); commit(); } }}
-      placeholder={numericHint}
+      placeholder={numericHint()}
       autocomplete="off"
       spellcheck="false"
       aria-label={label}
       aria-invalid={invalid || !!problem ? 'true' : undefined}
       aria-describedby={[problem ? `${uid}-why` : '', describedby ?? ''].filter(Boolean).join(' ') || undefined}
     />
-    <button type="button" class="cal" aria-label="Choose on a calendar" aria-expanded={open} aria-controls="{uid}-cal" bind:this={calBtn} onclick={() => (open = !open)}><Icon name="calendar" size={17} /></button>
+    <button type="button" class="cal" aria-label={tx('Choose on a calendar')} aria-expanded={open} aria-controls="{uid}-cal" bind:this={calBtn} onclick={() => (open = !open)}><Icon name="calendar" size={17} /></button>
   </div>
   {#if problem}<p class="why" id="{uid}-why" role="status">{problem}</p>{/if}
 

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { tx } from './i18n.svelte';
   import Dialog from './Dialog.svelte';
   import Icon from './Icon.svelte';
   import Segmented from './Segmented.svelte';
@@ -45,7 +46,7 @@
         unit = have.unit;
         replaces = true;
       }
-    }).catch((e) => { failure = `Couldn't read your weight log: ${api.reason(e)}.`; });
+    }).catch((e) => { failure = tx('Couldn\'t read your weight log: {reason}.', { reason: api.reason(e) }); });
   });
   $effect(() => { box?.focus(); });
   // the form is replaced by the result step, so focus would fall to nowhere: it lands on Not Now (the safe choice), which reads the result out
@@ -60,7 +61,7 @@
     if (busy) return;
     if (readOnly) return;
     if (value == null || Number.isNaN(value)) {
-      invalid = 'Enter a number for the weight.';
+      invalid = tx('Enter a number for the weight.');
       box?.focus();
       return;
     }
@@ -84,7 +85,7 @@
         invalid = `${why}.`;
         box?.focus();
       } else {
-        failure = `Couldn't save that change: ${why}. Your body log is unchanged, so try again.`;
+        failure = tx('Couldn\'t save that change: {why}. Your body log is unchanged, so try again.', { why });
         onerror(String(e));
       }
     } finally {
@@ -103,10 +104,10 @@
     failure = '';
     try {
       const v = await api.acceptTargetUpdate(today);
-      onupdated(`Target updated to ${v.result.kcal_text} kcal from today.`);
+      onupdated(tx('Target updated to {kcal_text} kcal from today.', { kcal_text: v.result.kcal_text }));
       onclose();
     } catch (e) {
-      failure = `Couldn't save that change: ${api.reason(e)}. Your target is unchanged, so try again.`;
+      failure = tx('Couldn\'t save that change: {reason}. Your target is unchanged, so try again.', { reason: api.reason(e) });
       onerror(String(e));
     } finally {
       busy = false;
@@ -115,15 +116,15 @@
 </script>
 
 <!-- Esc and a click outside are Not Now once the weight is saved: the Undo for the weigh-in is still owed -->
-<Dialog title="Log Weight" onclose={saved ? notNow : onclose}>
+<Dialog title={tx('Log Weight')} onclose={saved ? notNow : onclose}>
   {#if saved}
-    <p id="lw-saved" class="saved"><span class="ok"><Icon name="check" size={16} /></span>Saved {saved.text} for {day === today ? 'today' : dateText}.</p>
+    <p id="lw-saved" class="saved"><span class="ok"><Icon name="check" size={16} /></span>{day === today ? tx('Saved {text} for today.', { text: saved.text }) : tx('Saved {text} for {date}.', { text: saved.text, date: dateText })}</p>
     <p id="lw-drift" class="drift">{saved.drift.text}</p>
   {:else}
     <form id="log-weight-form" onsubmit={(e) => { e.preventDefault(); save(); }}>
-      <p class="fine">For {day === today ? 'today' : dateText}</p>
+      <p class="fine">{day === today ? tx('For today') : tx('For {date}', { date: dateText })}</p>
       <div class="f">
-        <label for="weight-value">Weight</label>
+        <label for="weight-value">{tx('Weight')}</label>
         <div class="row">
           <input
             id="weight-value"
@@ -139,13 +140,13 @@
             aria-invalid={invalid ? 'true' : undefined}
             aria-describedby={invalid ? 'weight-invalid' : undefined}
           />
-          <Segmented options={['kg', 'lb'] as UnitIn[]} value={unit} onchange={(u) => { unit = u; edited(); }} label="Weight unit">
+          <Segmented options={['kg', 'lb'] as UnitIn[]} value={unit} onchange={(u) => { unit = u; edited(); }} label={tx('Weight unit')}>
             {#snippet item(u)}{u}{/snippet}
           </Segmented>
         </div>
       </div>
       {#if invalid}<p id="weight-invalid" class="note">{invalid}</p>{/if}
-      {#if replaces}<p class="fine">Already logged for this day. Saving changes it.</p>{/if}
+      {#if replaces}<p class="fine">{tx('Already logged for this day. Saving changes it.')}</p>{/if}
       {#if readOnly}<p class="notice" role="alert"><Icon name="warn" size={16} />{readOnly}</p>{/if}
       {#if confirm}<p class="notice" role="alert"><Icon name="warn" size={16} />{confirm}</p>{/if}
     </form>
@@ -155,11 +156,11 @@
   {/if}
   {#snippet actions()}
     {#if saved}
-      <button type="button" class="btn" bind:this={notNowBtn} aria-describedby="lw-saved lw-drift" onclick={notNow}>Not Now</button>
-      <button type="button" class="btn primary" onclick={updateTarget}>Update Target</button>
+      <button type="button" class="btn" bind:this={notNowBtn} aria-describedby="lw-saved lw-drift" onclick={notNow}>{tx('Not Now')}</button>
+      <button type="button" class="btn primary" onclick={updateTarget}>{tx('Update Target')}</button>
     {:else}
-      <button type="button" class="btn" onclick={onclose}>Close Without Saving</button>
-      <button type="submit" form="log-weight-form" class="btn primary" aria-disabled={readOnly ? 'true' : undefined} title={readOnly || undefined}>{confirm ? 'Save Anyway' : 'Save Weight'}</button>
+      <button type="button" class="btn" onclick={onclose}>{tx('Close Without Saving')}</button>
+      <button type="submit" form="log-weight-form" class="btn primary" aria-disabled={readOnly ? 'true' : undefined} title={readOnly || undefined}>{confirm ? tx('Save Anyway') : tx('Save Weight')}</button>
     {/if}
   {/snippet}
 </Dialog>

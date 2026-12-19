@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { tx } from './i18n.svelte';
   import { untrack } from 'svelte';
   import Donut from './Donut.svelte';
   import Icon from './Icon.svelte';
@@ -18,8 +19,8 @@
   let today = $state(api.localDay());
   let range: BodyRange = $state('1m');
   const ranges: BodyRange[] = ['2w', '1m', '3m', '6m', '1y', 'all'];
-  const rangeShort: Record<BodyRange, string> = { '2w': '2W', '1m': '1M', '3m': '3M', '6m': '6M', '1y': '1Y', all: 'All' };
-  const rangeName: Record<BodyRange, string> = { '2w': '2 weeks', '1m': '1 month', '3m': '3 months', '6m': '6 months', '1y': '1 year', all: 'All time' };
+  const rangeShort: Record<BodyRange, string> = $derived({ '2w': tx('2W'), '1m': tx('1M'), '3m': tx('3M'), '6m': tx('6M'), '1y': tx('1Y'), all: tx('All') });
+  const rangeName: Record<BodyRange, string> = $derived({ '2w': tx('2 weeks'), '1m': tx('1 month'), '3m': tx('3 months'), '6m': tx('6 months'), '1y': tx('1 year'), all: tx('All time') });
   let r: Report | null = $state(null);
   let busy = $state(false);
   let loadError = $state('');
@@ -54,8 +55,8 @@
 
 <div class="reports-page" aria-busy={busy}>
   <div class="title">
-    <h1>Reports</h1>
-    <Segmented options={ranges} value={range} onchange={(v) => (range = v)} label="Report range" title="Report range">
+    <h1>{tx('Reports')}</h1>
+    <Segmented options={ranges} value={range} onchange={(v) => (range = v)} label={tx('Report range')} title={tx('Report range')}>
       {#snippet item(v)}<span aria-hidden="true" title={rangeName[v]}>{rangeShort[v]}</span><span class="sr">{rangeName[v]}</span>{/snippet}
     </Segmented>
   </div>
@@ -63,8 +64,8 @@
   {#if loadError}
     <div class="notice" role="alert">
       <Icon name="warn" size={16} />
-      <p>Couldn't make the report: {loadError}. Press Try Again, or restart Tiffin if it keeps happening.</p>
-      <button type="button" class="btn ghost" onclick={load}>Try Again</button>
+      <p>{tx('Couldn\'t make the report: {loadError}. Press Try Again, or restart Tiffin if it keeps happening.', { loadError })}</p>
+      <button type="button" class="btn ghost" onclick={load}>{tx('Try Again')}</button>
     </div>
   {/if}
 
@@ -75,12 +76,12 @@
       <div class="empty">
         <span class="etile"><Icon name="report" size={30} /></span>
         <p>{r.empty_text}</p>
-        <button type="button" class="btn ghost" onclick={() => ongoto('diary')}>Open Diary</button>
+        <button type="button" class="btn ghost" onclick={() => ongoto('diary')}>{tx('Open Diary')}</button>
       </div>
     {:else}
       <div class="cols">
         <section aria-labelledby="eaten-h">
-          <h2 class="h-section" id="eaten-h">Calories Eaten</h2>
+          <h2 class="h-section" id="eaten-h">{tx('Calories Eaten')}</h2>
           {#if r.split.length}
             <Donut slices={r.split} label={r.split_label} center={r.consumed_figure} centerUnit={r.consumed_unit} />
           {:else}
@@ -94,11 +95,11 @@
         <!-- one column, two sections: Remaining is its own region, not a heading inside Burned -->
         <div>
           <section aria-labelledby="burned-h">
-            <h2 class="h-section" id="burned-h">Calories Burned</h2>
+            <h2 class="h-section" id="burned-h">{tx('Calories Burned')}</h2>
             {#if r.burned.length}
               <dl class="sum">
                 {#each r.burned as row (row.label)}
-                  <div class:total={row.total}><dt>{row.label}</dt><dd class="num">{row.value_text}</dd></div>
+                  <div class:total={row.total}><dt>{tx(row.label)}</dt><dd class="num">{row.value_text}</dd></div>
                 {/each}
               </dl>
             {/if}
@@ -106,22 +107,22 @@
           </section>
 
           <section aria-labelledby="left-h">
-            <h2 class="h-section" id="left-h">Remaining</h2>
+            <h2 class="h-section" id="left-h">{tx('Remaining')}</h2>
             <p class="left" class:over={r.remaining_over}>{r.remaining_text}</p>
             {#if r.remaining_note}<p class="fine quiet">{r.remaining_note}</p>{/if}
-            {#if !r.remaining_known}<button type="button" class="btn ghost inline" onclick={() => ongoto('targets')}>Set Your Targets</button>{/if}
+            {#if !r.remaining_known}<button type="button" class="btn ghost inline" onclick={() => ongoto('targets')}>{tx('Set Your Targets')}</button>{/if}
           </section>
         </div>
       </div>
 
       <section aria-labelledby="macros-h">
-        <h2 class="h-section" id="macros-h">Macros Against Targets</h2>
+        <h2 class="h-section" id="macros-h">{tx('Macros Against Targets')}</h2>
         <ul class="macros">
           {#each r.macros as m (m.name)}
             <li>
-              <span class="caps lab">{m.name}</span>
+              <span class="caps lab">{tx(m.name)}</span>
               <span class="fine" class:over={m.over}>{m.text}</span>
-              {#if m.goal != null}<Meter value={m.eaten} goal={m.goal} label={m.name} tone={m.tone} said={m.text} over={m.over} />{/if}
+              {#if m.goal != null}<Meter value={m.eaten} goal={m.goal} label={tx(m.name)} tone={m.tone} said={m.text} over={m.over} />{/if}
               {#if m.note}<span class="fine quiet">{m.note}</span>{/if}
             </li>
           {/each}
@@ -129,15 +130,15 @@
       </section>
 
       <section aria-labelledby="nutrients-h">
-        <h2 class="h-section" id="nutrients-h">Nutrients, Daily Average</h2>
+        <h2 class="h-section" id="nutrients-h">{tx('Nutrients, Daily Average')}</h2>
         <table>
-          <caption class="sr">Nutrients, daily average over {r.range_text}</caption>
+          <caption class="sr">{tx('Nutrients, daily average over {range_text}', { range_text: r.range_text })}</caption>
           <thead>
-            <tr><th scope="col" class="caps">Nutrient</th><th scope="col" class="caps">Daily average</th><th scope="col" class="caps">Days counted</th></tr>
+            <tr><th scope="col" class="caps">{tx('Nutrient')}</th><th scope="col" class="caps">{tx('Daily average')}</th><th scope="col" class="caps">{tx('Days counted')}</th></tr>
           </thead>
           <tbody>
             {#each r.nutrients as n (n.name)}
-              <tr><th scope="row">{n.name}</th><td class="num">{n.value_text}</td><td class="fine">{n.note ?? ''}</td></tr>
+              <tr><th scope="row">{tx(n.name)}</th><td class="num">{n.value_text}</td><td class="fine">{n.note == null ? '' : tx(n.note)}</td></tr>
             {/each}
           </tbody>
         </table>
@@ -152,7 +153,7 @@
   .fine { margin: 0; font-size: 0.875rem; line-height: 1.4; color: var(--ink-2); }
   .quiet { color: var(--ink-3); margin-top: 8px; }
   .title { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 64px; padding-top: 16px; flex-wrap: wrap; }
-  h1 { margin: 0 8px 0 4px; font: var(--w-bold) 1.5rem var(--font-display); letter-spacing: -0.018em; color: var(--reports-ink); }
+  h1 { margin-block: 0 0; margin-inline: 4px 8px; font: var(--w-bold) 1.5rem var(--font-display); letter-spacing: -0.018em; color: var(--reports-ink); }
   section { margin-top: 40px; }
   p { margin: 0; }
   .lab { font-size: 0.8125rem; color: var(--ink-2); }
@@ -177,7 +178,7 @@
   .macros li { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 
   table { width: 100%; border-collapse: collapse; border-top: 1px solid var(--rule); }
-  th, td { padding: 8px 16px 8px 0; text-align: left; border-bottom: 1px solid var(--rule); }
+  th, td { padding-block: 8px 8px; padding-inline: 0 16px; text-align: start; border-bottom: 1px solid var(--rule); }
   th { font-weight: var(--w-semi); width: 30%; }
   thead th { font-size: 0.8125rem; font-weight: var(--w-text); color: var(--ink-2); }
   td.num { width: 25%; }

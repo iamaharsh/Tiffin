@@ -1,0 +1,1336 @@
+1	Tất cả công thức
+2	Gần đây nhất
+3	Đánh giá cao nhất
+4	Yêu thích
+5	Chưa phân loại
+6	Thùng rác
+7	Tên
+8	Đánh giá
+9	Mới
+10	Cũ
+11	Đã chuyển “{name}” vào Thùng rác
+12	Hoàn tác
+13	Khôi phục
+14	Đã xóa vĩnh viễn {n} công thức
+15	Đã sao chép công thức
+16	Không thể sao chép công thức: {String}
+17	Khôi phục
+18	Đã khôi phục “{name}”
+19	Xóa vĩnh viễn…
+20	Mở
+21	Chỉnh sửa
+22	Sao chép công thức
+23	Nhân bản
+24	Đã tạo bản sao của “{name}”
+25	Thêm vào danh sách mua sắm…
+26	Thêm vào kế hoạch bữa ăn…
+27	Bỏ khỏi mục yêu thích
+28	Thêm vào mục yêu thích
+29	Bỏ ghim
+30	Ghim vào thanh bên
+31	Chuyển vào Thùng rác
+32	{msg}. Còn {v} mục cần xem lại.
+33	“{name}” đã đến hộp thư đến
+34	Một công thức
+35	Xem lại
+36	Đồng bộ không thành công: {e}
+37	Hãy lưu hoặc hủy công thức bạn đang chỉnh sửa trước.
+38	Đã thêm công thức
+39	Đã lưu thay đổi
+40	Nhấn quay lại lần nữa để thoát Tiffin
+41	Tiffin sẽ mở ở “{v}”.
+42	Đã xóa danh mục. Các công thức của nó vẫn còn trong thư viện của bạn.
+43	Đã bỏ
+44	{n} công thức
+45	Bố cục
+46	Lưới
+47	Danh sách
+48	Sắp xếp theo
+49	Đã sắp xếp theo {name}
+50	tất cả {length} công thức trong Thùng rác
+51	Dọn sạch Thùng rác
+52	Công thức mới (Ctrl+N)
+53	Công thức mới
+54	Tìm kiếm
+55	Tìm công thức
+56	Xóa nội dung tìm kiếm
+57	Không có kết quả nào khớp với “{search}”
+58	Thùng rác trống
+59	Chưa có công thức nào ở đây
+60	Tìm kiếm trong tên, nguyên liệu, cách làm, ghi chú và nguồn.
+61	Các công thức bạn xếp vào kệ này sẽ hiện ở đây.
+62	Đóng menu
+63	Xóa vĩnh viễn?
+64	Xóa vĩnh viễn {what}?
+65	Nếu đổi ý, bạn vẫn có thể khôi phục bằng Lịch sử phiên bản trong Cài đặt.
+66	Chúng sẽ bị xóa khỏi mọi thiết bị đã đồng bộ. Nếu đổi ý, bạn vẫn có thể khôi phục bằng Lịch sử phiên bản trong Cài đặt.
+67	Hủy
+68	Xóa vĩnh viễn
+69	Tệp thư viện của bạn đã bị thay đổi bên ngoài Tiffin
+70	Một chương trình khác đã thay đổi hoặc làm hỏng tệp thư viện nên không đọc được. Tệp được giữ lại với tên {nameOf} trong {folderOf}, và thư viện bạn đang mở đã được lưu vào chỗ của nó. Không có nội dung nào hiển thị ở đây bị mất.
+71	OK
+72	Đã khôi phục từ bản sao lưu
+73	Tệp thư viện chính đã bị hỏng. Tệp được giữ lại với tên {nameOf} trong {folderOf}, và thư viện của bạn đã được mở từ bản sao lưu. Những thay đổi gần nhất có thể bị mất.
+74	Tệp thư viện bị thiếu nên Tiffin đã khôi phục bản sao lưu của nó. Những thay đổi gần nhất có thể bị mất.
+75	Không đọc được tệp thư viện của bạn
+76	Tệp thư viện bị hỏng của bạn được giữ lại với tên {nameOf} trong {folderOf}. Sẽ không có gì được lưu cho đến khi bạn chọn cách tiếp tục.
+77	Tiffin chưa thể tạo bản sao an toàn của {file}, nên tệp được giữ nguyên. Mỗi lựa chọn bên dưới sẽ thử tạo bản sao lại trước. Sẽ không có gì được lưu cho đến khi bạn chọn cách tiếp tục.
+78	Khôi phục phiên bản đã lưu mới nhất ({when})
+79	Khôi phục bản sao lưu mới nhất ({when})
+80	Chọn tệp sao lưu…
+81	Bắt đầu với thư viện trống
+82	Đang khôi phục thư viện của bạn…
+83	Bỏ qua
+84	Calo được tính theo giá trị ròng: phần hoạt động đốt cháy thêm so với lúc nghỉ, nên mức đốt cháy hằng ngày của bạn không bị tính hai lần.
+85	Đã thêm {name}
+86	Không thể lưu thay đổi đó: {reason}. Nhật ký của bạn không thay đổi, hãy thử lại.
+87	Chỉnh sửa {text}
+88	Không thể tìm trong danh sách hoạt động: {searchFailure}. Nhấn Tìm lại, hoặc khởi động lại Tiffin nếu lỗi vẫn tiếp diễn.
+89	Tìm lại
+90	Không có hoạt động nào khớp. Hãy thử từ ngắn hơn, hoặc thêm hoạt động của riêng bạn bằng Hoạt động mới…
+91	Gần đây
+92	Hoạt động của tôi
+93	Hoạt động phổ biến
+94	Chưa có hoạt động nào trong danh sách. Hãy nhập để tìm, hoặc thêm hoạt động của riêng bạn bằng Hoạt động mới…
+95	Thêm bài tập
+96	Tìm hoạt động
+97	Chi tiết hoạt động
+98	Quay lại kết quả
+99	Hoạt động của riêng bạn
+100	Từ Adult Compendium 2024
+101	Thời lượng
+102	phút
+103	kcal
+104	Calo đã đốt (tùy chọn)
+105	Để trống để dùng ước tính.
+106	Chọn một hoạt động để xem lượng calo.
+107	Hoạt động mới…
+108	Đã thêm {name} vào {label}
+109	Thêm thực phẩm vào {label}
+110	Thêm nhanh…
+111	Thêm vào {label}
+112	Đã lưu {name}. Chọn nó bên dưới để thêm vào {label}.
+113	Trang chủ
+114	Báo cáo
+115	Nhật ký
+116	Mục tiêu
+117	Cơ thể
+118	Công thức
+119	Mua sắm
+120	Tủ bếp
+121	Thực phẩm
+122	Kế hoạch bữa ăn
+123	Trình duyệt
+124	Hôm nay
+125	Ngày mai
+126	Chủ Nhật tới
+127	Thứ Hai tới
+128	Đã thêm {n} bữa từ “{menu}”, bắt đầu từ {day}
+129	Thêm thực đơn vào kế hoạch bữa ăn
+130	Thực đơn
+131	Ngày 1 là
+132	Bắt đầu
+133	{meals} trong {days}:
+134	{n} bữa
+135	{n} ngày
+136	Thêm vào kế hoạch bữa ăn
+137	Bộ nhớ của trình duyệt không bền vững — hãy tải bản sao lưu để giữ một bản an toàn.
+138	Dữ liệu của bạn chỉ nằm trong trình duyệt này — hãy tải bản sao lưu để giữ an toàn.
+139	Đã hơn hai tuần kể từ lần sao lưu gần nhất — hãy tải một bản mới.
+140	Đang sao lưu…
+141	Sao lưu ngay
+142	Cài đặt sao lưu
+143	Để sau
+144	Đang khởi động camera…
+145	Quyền truy cập camera đã bị từ chối. Hãy cho phép camera trong trình duyệt, hoặc dùng Ảnh để chọn một hình thay thế.
+146	Không tìm thấy camera trên thiết bị này. Hãy dùng Ảnh để chọn một hình thay thế.
+147	Camera của bạn đang được ứng dụng khác sử dụng. Hãy đóng ứng dụng đó, hoặc dùng Ảnh để chọn một hình thay thế.
+148	Không thể mở camera. Hãy dùng Ảnh để chọn một hình thay thế.
+149	Camera đã bị ngắt kết nối. Hãy dùng Ảnh để chọn một hình thay thế.
+150	Trình duyệt này không hỗ trợ quét trực tiếp bằng camera. Hãy dùng Ảnh để chọn một hình thay thế.
+151	Giữ mã vạch thực phẩm cố định trong khung…
+152	Quét mã vạch
+153	Hình ảnh từ camera ở lại trên thiết bị này và được đọc cục bộ — không có gì được gửi đi đâu cả.
+154	Tất cả
+155	2 tuần
+156	1 tháng
+157	3 tháng
+158	6 tháng
+159	1 năm
+160	Mọi lúc
+161	Không thể hoàn tác: {reason}. Các thay đổi của bạn vẫn như cũ.
+162	Đã ghi {toLowerCase} {text} cho {dateOf}
+163	Đã cập nhật số đo cho {dateOf}
+164	Quản lý số đo…
+165	Ghi số đo…
+166	Hiện biểu đồ
+167	Hiện dạng bảng
+168	Chỉnh sửa ngày này…
+169	Đã lưu trữ {name}
+170	Ghi số đo
+171	Thêm thao tác về cơ thể
+172	Không thể mở nhật ký cơ thể của bạn: {loadError}. Nhấn Thử lại, hoặc khởi động lại Tiffin nếu lỗi vẫn tiếp diễn.
+173	Thử lại
+174	Chưa ghi gì cả.
+175	Hãy ghi cân nặng để xem xu hướng, hoặc thêm số đo vòng eo hoặc mỡ cơ thể.
+176	Xu hướng cân nặng
+177	Xu hướng
+178	Biểu đồ cân nặng
+179	Phạm vi biểu đồ
+180	Số đo
+181	Ngày
+182	Chỉnh sửa số đo ngày {date_text}
+183	chưa ghi
+184	Các tab chính
+185	Thêm
+186	Chọn ngày
+187	Tháng trước
+188	Tháng
+189	Năm
+190	Tháng sau
+191	Xóa
+192	Gỡ {shown}
+193	Tìm danh mục
+194	Ẩn danh sách danh mục
+195	Hiện tất cả danh mục
+196	Danh mục
+197	Không có gì tên “{trim}”.
+198	{text} · bước {v}
+199	Đang nấu {name}
+200	Xong
+201	Video
+202	Nguyên liệu (I)
+203	Nguyên liệu
+204	Công thức này chưa có bước nào. Hãy thêm cách làm ở trang chỉnh sửa.
+205	Các bước
+206	Bước {v}
+207	/ {n}
+208	Đã bắt đầu hẹn giờ
+209	Bắt đầu hẹn giờ {text}
+210	Trước
+211	← → để chuyển · I xem nguyên liệu · Esc để kết thúc
+212	Kết thúc
+213	Tiếp
+214	{servings} khẩu phần
+215	Chuẩn bị {time}
+216	Nấu {time}
+217	Cách làm
+218	Ghi chú
+219	Nguồn:
+220	Đã mua đủ tất cả.
+221	Bài tập
+222	Chưa ghi gì.
+223	Tổng: {calories} · Chất đạm {protein} · Carb {carbs} · Chất béo {fat}
+224	Chưa có gì ở đây.
+225	Ngày {n}
+226	Thực đơn này chưa có công thức nào.
+227	Chưa lên kế hoạch gì.
+228	Nhập ngày như {example} ({pattern}).
+229	Chọn một ngày từ {showDate} đến {showDate2}.
+230	Chọn trên lịch
+231	Đóng
+232	Đã khôi phục vào {dateOf}
+233	Không thể hoàn tác: {reason}. Nhật ký của bạn không thay đổi.
+234	Đã xóa {name}
+235	{n} mục
+236	Đã sao chép {entries} từ hôm qua
+237	Đã sao chép {entries} từ ngày trước đó
+238	Đã sao chép {entries} từ {label} sang hôm nay
+239	Đã sao chép {dateText}
+240	Không thể sao chép ngày: {String}
+241	Sao chép hôm qua
+242	Sao chép ngày trước đó
+243	Ghi các bữa đã lên kế hoạch hôm nay…
+244	Sao chép ngày này
+245	Ngày trước
+246	Ngày sau
+247	Hiện hôm nay
+248	Ghi cân nặng…
+249	Thêm thực phẩm vào {label}…
+250	Sao chép {label} sang hôm nay
+251	Chỉnh sửa…
+252	Xóa
+253	Carb trừ chất xơ. Thực phẩm không ghi chất xơ được tính là 0 chất xơ ở đây.
+254	Calo
+255	Chất đạm
+256	Carb
+257	Chất béo
+258	Chất xơ
+259	Carb ròng
+260	Hãy đặt mục tiêu calo hằng ngày để xem mỗi ngày còn lại bao nhiêu.
+261	Hiện không đọc được mục tiêu của bạn, nên ngân sách hằng ngày không được hiển thị.
+262	Ngày
+263	Ngày trước
+264	Ngày trước (Alt+Trái)
+265	Ngày sau
+266	Ngày sau (Alt+Phải)
+267	. Chọn ngày
+268	Ghi cân nặng
+269	Thêm thao tác về nhật ký
+270	Tổng của ngày
+271	Có ít nhất một thực phẩm ở đây không ghi {nutrient}.
+272	không ghi ở một số thực phẩm
+273	Đặt mục tiêu của bạn
+274	Chưa đặt mục tiêu cho ngày này.
+275	Không thể mở ngày này: {loadError}. Nhấn Thử lại, hoặc khởi động lại Tiffin nếu lỗi vẫn tiếp diễn.
+276	Chưa ghi gì cho ngày này.
+277	Ghi các bữa đã lên kế hoạch hôm nay
+278	Thêm thực phẩm
+279	vào {label}
+280	không ghi
+281	Chưa có gì trong {label}.
+282	chưa có cân nặng
+283	ròng
+284	Chưa ghi bài tập nào.
+285	Từ điện thoại của bạn:
+286	không có bước chân hay hoạt động nào được ghi cho ngày này.
+287	{steps} · {kcal}. Chỉ để tham khảo; không được cộng vào ngân sách của bạn.
+288	chưa rõ số bước chân
+289	{n} bước chân
+290	chưa rõ calo hoạt động
+291	{n} kcal hoạt động
+292	Hiện bước chân và calo hoạt động từ Health Connect
+293	Đã ghi {n} bữa đã lên kế hoạch
+294	Đã ghi {text} cho hôm nay
+295	Đã ghi {text} cho {date}
+296	Bữa phụ
+297	Đã chuyển {name} sang {word}
+298	Đã cập nhật {name}
+299	Các giá trị được giữ nguyên như lúc bạn ghi, kể cả khi thực phẩm đã thay đổi sau đó.
+300	Bữa ăn
+301	Xóa mục
+302	Bỏ chỉnh sửa
+303	Lưu thay đổi
+304	Calo đã đốt
+305	Được ước tính khi bạn lưu
+306	Dùng ước tính
+307	Đổi thời lượng sẽ đổi ước tính. Số bạn tự nhập được giữ cho đến khi bạn nhấn Dùng ước tính.
+308	Không thể lưu thay đổi đó: {why}. Nhật ký cơ thể của bạn không thay đổi, hãy thử lại.
+309	Số đo ngày {dateText}
+310	Xóa ô và lưu để bỏ giá trị đó.
+311	Vẫn lưu
+312	Đường
+313	Natri
+314	Dữ liệu trực tuyến do người đóng góp nhập. Hãy đối chiếu với bao bì.
+315	Lượng
+316	Đơn vị
+317	Dùng gram
+318	Dinh dưỡng
+319	Đang tải lượng…
+320	Chất đạm (g)
+321	Carb (g)
+322	Chất béo (g)
+323	Chất xơ (g)
+324	Đường (g)
+325	Natri (mg)
+326	Đang tra cứu…
+327	Đã điền từ {source}. Hãy đối chiếu các số với nhãn, rồi nhấn Lưu thực phẩm.
+328	Không tìm thấy: {names} (để trống).
+329	Nhập khối lượng khẩu phần bằng gram.
+330	Đang đọc kỹ hơn…
+331	Chỉnh sửa thực phẩm
+332	Thêm thực phẩm
+333	Điền từ liên kết sản phẩm hoặc mã vạch
+334	https://… hoặc 0123456789012
+335	Tra cứu
+336	Đọc ảnh nhãn…
+337	Mã vạch {barcode}. Sau khi lưu, quét mã này sẽ tìm ra thực phẩm này.
+338	Xóa mã vạch
+339	bắt buộc
+340	Bột protein vani
+341	Các tên khác mà công thức dùng (cách nhau bằng dấu phẩy)
+342	bột protein, whey
+343	Tên khẩu phần
+344	1 muỗng đong
+345	Khối lượng khẩu phần (g)
+346	Thể tích (ml)
+347	Tên miếng
+348	lát
+349	Khối lượng miếng (g)
+350	Tùy chọn. Cho phép bạn đo thực phẩm này theo miếng, ví dụ 1 lát = 28 g.
+351	Tính trên mỗi khẩu phần, như in trên nhãn. Để trống ô nếu nhãn không ghi; trống nghĩa là chưa biết, không phải bằng không.
+352	Tương đương {v} kcal trên 100 g · Đ {v2} · C {v3} · B {v4}
+353	Nhập khối lượng khẩu phần để xem giá trị trên 100 g.
+354	Chất đạm, carb và chất béo cộng lại nặng hơn khẩu phần. Hãy kiểm tra các số.
+355	Đó là rất nhiều calo cho một khẩu phần. Hãy kiểm tra nhãn.
+356	Xóa thực phẩm
+357	Bỏ thay đổi
+358	Lưu thực phẩm
+359	Bỏ các thay đổi?
+360	Những gì bạn nhập trong thực phẩm này chưa được lưu.
+361	Tiếp tục chỉnh sửa
+362	Xóa “{name}”? Các công thức dùng nó sẽ được ước tính lại từ cơ sở dữ liệu thực phẩm. Không thể hoàn tác.
+363	Giữ thực phẩm
+364	Đã đọc mã vạch {read}. Chọn nó bên dưới để thêm.
+365	Đã đọc mã vạch {read}.
+366	Đang đọc mã vạch…
+367	Không tìm thấy mã vạch trong ảnh đó. Hãy nhập số in dưới các vạch, hoặc thêm thực phẩm từ ảnh nhãn của nó.
+368	Không tìm thấy mã vạch trong ảnh đó. Hãy nhập số in dưới các vạch, hoặc thêm thực phẩm thủ công.
+369	Đó không phải là hình ảnh. Hãy thả ảnh mã vạch (JPEG, PNG, WebP, GIF hoặc BMP) vào đây.
+370	Đã thêm {n} kết quả trực tuyến từ Open Food Facts.
+371	Open Food Facts không có gì cho “{text}”. Kết quả của riêng bạn vẫn được liệt kê.
+372	Không có kết quả trực tuyến: trình duyệt này không thể kết nối với Open Food Facts. Tìm kiếm trong trình duyệt này vẫn hoạt động.
+373	Không có kết quả trực tuyến: thiết bị này không thể kết nối với Open Food Facts. Tìm kiếm trên thiết bị này vẫn hoạt động.
+374	Open Food Facts không phản hồi. Hãy thử lại sau giây lát. Tìm kiếm trong trình duyệt này vẫn hoạt động.
+375	Open Food Facts không phản hồi. Hãy thử lại sau giây lát. Tìm kiếm trên thiết bị này vẫn hoạt động.
+376	Open Food Facts yêu cầu chúng tôi chậm lại. Tìm kiếm trực tuyến sẽ sẵn sàng sau {retry_in} giây.
+377	Mã vạch {trim} không khớp, nên chưa gửi gì cả. Hãy đối chiếu các chữ số với bao bì.
+378	Open Food Facts không có mã vạch {trim}. Hãy thêm thực phẩm từ ảnh nhãn của nó.
+379	Open Food Facts không có mã vạch {trim}. Hãy thêm thực phẩm thủ công.
+380	Không thể tìm trong danh sách thực phẩm: {failure}. Nhấn Tìm lại, hoặc khởi động lại Tiffin nếu lỗi vẫn tiếp diễn.
+381	Đã lên kế hoạch
+382	Thường dùng
+383	Các thực phẩm bạn ghi sẽ hiện ở đây, để lần sau chỉ cần một cú nhấp.
+384	Thực phẩm của tôi
+385	Mã vạch {trimmed} không khớp
+386	Hãy đối chiếu các chữ số với bao bì, hoặc thêm thực phẩm từ ảnh nhãn của nó.
+387	Hãy đối chiếu các chữ số với bao bì, hoặc thêm thực phẩm thủ công.
+388	Thêm thực phẩm từ nhãn
+389	Không có sản phẩm đã lưu nào có mã vạch {trimmed}
+390	Nhấn Tìm trực tuyến để tra trên Open Food Facts, hoặc thêm thực phẩm từ ảnh nhãn của nó.
+391	Nhấn Tìm trực tuyến để tra trên Open Food Facts, hoặc thêm thực phẩm thủ công.
+392	Không có thực phẩm nào khớp với “{trimmed}”
+393	Hãy kiểm tra chính tả, thử từ ngắn hơn, hoặc nhấn Tìm trực tuyến để tìm thực phẩm đóng gói. Vẫn không có? Hãy quét mã vạch, hoặc tự thêm từ nhãn hoặc thủ công.
+394	Hãy kiểm tra chính tả, thử từ ngắn hơn, hoặc nhấn Tìm trực tuyến để tìm thực phẩm đóng gói. Vẫn không có? Hãy quét mã vạch, hoặc tự thêm thủ công.
+395	Thêm “{trimmed}” làm thực phẩm
+396	Tra cứu bất kỳ thực phẩm nào
+397	Tìm trong khoảng 18.000 thực phẩm được lưu {where}, hoặc thêm một món {how}. Không có gì được gửi đi đâu cho đến khi bạn nhấn Tìm trực tuyến.
+398	trong trình duyệt này
+399	trên thiết bị này
+400	từ nhãn của nó
+401	thủ công
+402	Đang hiện 50 kết quả tốt nhất. Hãy nhập thêm để thu hẹp.
+403	Tìm thực phẩm
+404	Tìm thực phẩm và công thức
+405	Tìm thực phẩm
+406	Quét mã vạch bằng camera của bạn. Hình ảnh ở lại trên thiết bị này.
+407	Đọc mã vạch từ ảnh chụp bao bì, {where}. Bạn cũng có thể thả ảnh vào đây.
+408	Đang đọc…
+409	Quét mã vạch…
+410	Đọc mã vạch từ ảnh chụp bao bì trong thư viện ảnh của bạn, trên thiết bị này. Bạn cũng có thể thả ảnh vào đây.
+411	Ảnh
+412	Tìm trên Open Food Facts (Ctrl+Enter)
+413	Đang tìm…
+414	Tìm kiếm trực tuyến sẵn sàng sau {cooldown} giây
+415	Tìm trực tuyến
+416	Đang chuẩn bị danh sách thực phẩm…
+417	Tìm trực tuyến chỉ gửi các từ bạn đã nhập và email liên hệ của bạn đến Open Food Facts.
+418	Lượng thực phẩm
+419	Chọn một thực phẩm để xem các lượng của nó.
+420	Đã lưu {name}. Các công thức dùng nó sẽ được ước tính lại.
+421	Đã xóa {name}
+422	Thực phẩm đó không còn trong Thực phẩm của tôi nữa.
+423	Đã lưu “{name}” vào Thực phẩm của tôi.
+424	Lưu vào Thực phẩm của tôi
+425	Chỉnh sửa thực phẩm…
+426	Xóa thực phẩm…
+427	Đang lưu…
+428	Đơn vị
+429	Hoa Kỳ
+430	Hệ mét
+431	Khác
+432	Linh tinh
+433	Đánh dấu là chưa mua
+434	Đánh dấu là đã mua
+435	Tăng số lượng thêm 1
+436	Giảm số lượng đi 1
+437	Chuyển sang khu vực…
+438	Gỡ
+439	Đã sao chép {name}
+440	Không thể sao chép danh sách: {String}
+441	Sao chép danh sách
+442	Đổi tên…
+443	Xóa danh sách
+444	Thêm từ kế hoạch bữa ăn…
+445	Bỏ các mục đã có trong tủ bếp
+446	Không có mục nào trong danh sách này nằm trong tủ bếp
+447	Chuyển các mục đã mua vào tủ bếp
+448	Hãy đánh dấu các mục bạn đã mua trước
+449	Xóa các mục đã mua…
+450	Xóa tất cả các mục…
+451	Sao chép danh sách này
+452	Danh sách mua sắm
+453	Đổi tên danh sách này…
+454	Xóa danh sách này
+455	Danh sách mua sắm
+456	Danh sách
+457	Danh sách mua sắm mới
+458	Danh sách mới
+459	Cần mua: {toBuy}
+460	Hiện
+461	Cần mua
+462	Đã mua
+463	Nhóm theo
+464	Theo công thức
+465	Theo khu vực
+466	Hiện các mục của một công thức
+467	Công thức
+468	Tất cả công thức
+469	Hàng thu gọn
+470	Hiện chi tiết
+471	Thêm thao tác với danh sách
+472	Thêm một mục, ví dụ “2 cốc sữa”
+473	Thêm một mục
+474	Thêm
+475	Không có gì khớp với các bộ lọc này
+476	Danh sách này trống
+477	Hãy đổi mục Hiện hoặc bộ lọc công thức ở trên.
+478	Hãy nhập một mục ở trên, thêm nguyên liệu của công thức từ trang của nó, hoặc dùng ⋯ › Thêm từ kế hoạch bữa ăn.
+479	Giảm {name}
+480	Tăng {name}
+481	Gỡ {name}
+482	Đổi tên danh sách
+483	Danh sách mua sắm mới
+484	Mua sắm cuối tuần
+485	Tên danh sách
+486	Đổi tên
+487	Tạo
+488	Xóa các mục đã mua?
+489	Xóa các mục?
+490	Danh sách này, “{name}” ({n} mục)
+491	Mọi danh sách mua sắm
+492	Mục nào
+493	Tất cả các mục
+494	Chỉ các mục đã mua
+495	Chỉ các mục chưa mua
+496	Đồng thời dọn sạch tủ bếp ({v} mục)
+497	Bản thân các danh sách vẫn còn. Bạn có thể hoàn tác ngay sau đó.
+498	Không có gì để xóa
+499	Xóa các mục
+500	Tuần này
+501	7 ngày tới
+502	Tuần sau
+503	Thêm từ kế hoạch bữa ăn
+504	Ngày
+505	{n} công thức đã lên kế hoạch
+506	Bỏ qua những gì đã có trong tủ bếp của tôi
+507	{n} mục sẽ được thêm vào “{list}”, gộp lại và nhóm theo khu vực cửa hàng.
+508	Đã bỏ qua (có trong tủ bếp): {join}
+509	Thêm vào danh sách
+510	Chuyển sang khu vực
+511	Khu vực cửa hàng
+512	Chuyển
+513	Thêm vào danh sách mua sắm
+514	Số lần tôi sẽ nấu
+515	Ít hơn
+516	Bỏ qua những gì đã có trong tủ bếp của tôi
+517	{n} mục sẽ được thêm, nhóm theo khu vực cửa hàng{extra}.
+518	, mỗi lượng × {times}
+519	Đã có trong tủ bếp của bạn: {join}
+520	Thêm các mục
+521	Ghi thực phẩm
+522	Ghi bài tập
+523	Không thể mở bảng điều khiển của bạn: {loadError}. Nhấn Thử lại, hoặc khởi động lại Tiffin nếu lỗi vẫn tiếp diễn.
+524	Cách tính
+525	Mở Nhật ký
+526	Kế hoạch hôm nay
+527	Hôm nay chưa lên kế hoạch gì.
+528	Mở Kế hoạch bữa ăn
+529	Tuần qua chưa ghi gì.
+530	Đạt mục tiêu đa lượng
+531	Cách tính mục này
+532	Những ngày mà chất đạm, carb ròng và chất béo đều nằm trong khoảng 20% so với mục tiêu của ngày đó. Hôm nay được tính khi ngày kết thúc.
+533	Chuỗi ngày
+534	Biểu đồ
+535	Hiện biểu đồ
+536	Hiện dạng bảng
+537	Thay đổi cân nặng
+538	Thay đổi
+539	Đóng tùy chọn ghi
+540	Ghi một mục
+541	{n} quy tắc không qua được kiểm tra
+542	Cả {length} quy tắc đều qua kiểm tra
+543	Quay lại các quy tắc tích hợp
+544	Nhập công thức
+545	Dán địa chỉ của một trang công thức. Tiffin đọc dữ liệu công thức tích hợp sẵn của trang trước, rồi đến quy tắc đã kiểm tra cho trang web đó, rồi đến các bố cục công thức phổ biến. Bất cứ điều gì nó không chắc chắn sẽ được đánh dấu để bạn kiểm tra trước khi lưu.
+546	https://www.allrecipes.com/recipe/…
+547	Địa chỉ web của công thức
+548	Nhập
+549	Đang đọc
+550	Công thức chưa đặt tên
+551	Hoặc dán công thức
+552	Tiêu đề ở dòng đầu, sau đó là Ingredients và Directions (viết hai tiêu đề này bằng tiếng Anh). HTML của trang web cũng được.
+553	Đọc công thức đã dán
+554	Quy tắc trang web
+555	Đang kiểm tra…
+556	Chạy kiểm tra quy tắc
+557	Mỗi quy tắc được kiểm tra trên một trang mẫu theo bố cục của trang web đó. Khi một trang web đổi bố cục, quy tắc của nó được đánh dấu ở đây, và một tệp cập nhật quy tắc có thể thay thế nó (chỉ nhận các quy tắc qua được kiểm tra).
+558	Trang web
+559	Quy tắc
+560	Đã kiểm tra
+561	Lần nhập gần nhất
+562	Kiểm tra
+563	đã cập nhật
+564	Cần cập nhật: bố cục đã đổi
+565	Chưa được dùng
+566	Đạt
+567	Không đạt: {v}
+568	Dùng quy tắc tích hợp
+569	Kiểm tra thư mục đồng bộ
+570	Tải bản cập nhật quy tắc…
+571	Hộp thư đến công thức
+572	Một tác nhân AI (Claude, ChatGPT, Gemini, Copilot…) hoặc bất kỳ ứng dụng nào khác có thể gửi công thức đến đây: thả một liên kết web, văn bản công thức hoặc JSON công thức vào {folder}, hoặc chạy {command}. Công thức mới hiện ở trên, sẵn sàng để xem lại.
+573	Thiết lập gửi từ tác nhân AI…
+574	Cân nặng
+575	Các điểm trên biểu đồ. Phím mũi tên trái và phải để chuyển giữa các lần cân.
+576	Nhập một số cho giá trị.
+577	Số đo
+578	Giá trị{v}
+579	Đơn vị {name}
+580	Đã ghi cho ngày này rồi. Lưu sẽ thay đổi nó.
+581	Đóng mà không lưu
+582	Lưu số đo
+583	Tiffin
+584	Không đọc được nhật ký cân nặng của bạn: {reason}.
+585	Nhập một số cho cân nặng.
+586	Đã cập nhật mục tiêu thành {kcal_text} kcal từ hôm nay.
+587	Không thể lưu thay đổi đó: {reason}. Mục tiêu của bạn không thay đổi, hãy thử lại.
+588	Đã lưu {text} cho hôm nay.
+589	Đã lưu {text} cho {date}.
+590	Cho hôm nay
+591	Cho {date}
+592	Đơn vị cân nặng
+593	Để sau
+594	Cập nhật mục tiêu
+595	Lưu cân nặng
+596	Carb (ròng)
+597	Gram trên mỗi pound
+598	Gram trên mỗi kg
+599	Gram
+600	Phần trăm calo
+601	Lấp đầy phần còn lại
+602	Cả ba hàng giờ tính bằng gram.
+603	Hai hàng giờ tính bằng gram.
+604	Cả ba hàng giờ tính bằng phần trăm.
+605	Hai hàng giờ tính bằng phần trăm.
+606	Carb được so với carb ròng đã ăn (carb trừ chất xơ).
+607	Bắt đầu từ mẫu có sẵn
+608	Mẫu có sẵn sẽ điền các ô. Bạn có thể đổi bất kỳ ô nào.
+609	Chế độ {replace}
+610	Chỉ một trong carb và chất béo có thể lấp đầy phần còn lại.
+611	Lượng {replace}
+612	Áp dụng
+613	Đổi một đa lượng, những mục bạn chưa tự đặt sẽ tự điều chỉnh để tổng thành 100%.
+614	Chiều dài
+615	Phần trăm
+616	Số
+617	Không thể lưu thay đổi đó: {reason}. Các số đo của bạn không thay đổi, hãy thử lại.
+618	Quản lý số đo
+619	Tích hợp sẵn
+620	Số đo của bạn
+621	Lưu trữ số đo {name}
+622	Lưu trữ số đo
+623	Bạn chưa thêm số đo nào của riêng mình.
+624	Thêm số đo
+625	Loại
+626	Thêm số đo
+627	Đã lưu trữ ({length})
+628	Khôi phục số đo {name}
+629	Khôi phục số đo
+630	Xong việc quản lý số đo
+631	Đã thêm vào bữa sáng ngày {day}
+632	Đã thêm vào bữa trưa ngày {day}
+633	Đã thêm vào bữa tối ngày {day}
+634	Đã thêm vào bữa phụ ngày {day}
+635	Trước đó
+636	Thêm bữa ăn
+637	Đã xóa {length} bữa
+638	Không có bữa nào để xóa ở đây
+639	Mở công thức
+640	Làm thành {kind}
+641	Dời sớm một ngày (Alt+←)
+642	Dời muộn một ngày (Alt+→)
+643	Đã chuyển sang {dayLabel}
+644	Đã sao chép {what}
+645	Không thể sao chép: {String}
+646	Thêm thực đơn…
+647	Hãy tạo thực đơn trước: nhấn Thực đơn ở đầu trang này
+648	Tạo danh sách mua sắm cho những ngày này…
+649	Sao chép tuần này
+650	Sao chép tháng này
+651	Kế hoạch bữa ăn: {day}
+652	Kế hoạch bữa ăn: {from} – {to}
+653	kế hoạch bữa ăn
+654	Xóa ngày này
+655	Xóa tuần này
+656	Xóa tháng này
+657	{kind}: {name}{eaten} (phím Alt+mũi tên để di chuyển)
+658	đã ăn (trong nhật ký)
+659	Đã ăn, đã ghi vào nhật ký
+660	Chế độ xem
+661	Tuần
+662	Thêm thao tác với kế hoạch bữa ăn
+663	Nhấp vào một ngày để thêm {name}
+664	CN
+665	T2
+666	T3
+667	T4
+668	T5
+669	T6
+670	T7
+671	+{v} nữa
+672	Thêm vào {day}
+673	Thêm {name}
+674	Chọn một công thức, hoặc kéo một công thức vào đây
+675	Công thức để lên kế hoạch
+676	Công thức từ
+677	Tìm công thức để lên kế hoạch
+678	Đã xóa thực đơn
+679	Sao chép thực đơn
+680	Xóa thực đơn
+681	Thực đơn
+682	Thực đơn mới
+683	Chưa có thực đơn nào
+684	Thực đơn là một tập hợp các bữa ăn trong vài ngày, như tuần bữa tối yêu thích của bạn, mà bạn có thể đưa vào kế hoạch bữa ăn bất cứ lúc nào.
+685	Thực đơn mới
+686	Tên thực đơn
+687	Ít ngày hơn
+688	Nhiều ngày hơn
+689	Thêm thao tác với thực đơn
+690	{hidden} công thức ở các ngày sau Ngày {days} đang bị ẩn và sẽ không được thêm. Hãy thêm ngày để xem.
+691	Ngày {d}
+692	Mở {name}
+693	Gỡ {name} khỏi Ngày {d}
+694	Thêm công thức
+695	Thêm vào Ngày {day}
+696	Không có công thức nào khớp
+697	Chỉnh sửa hoạt động
+698	Hoạt động mới
+699	Giá trị hoạt động
+700	Giá trị MET
+701	Calo mỗi giờ
+702	MET là số lần mức đốt cháy lúc nghỉ của bạn. Calo mỗi giờ được tính ròng, trên mức nghỉ.
+703	Xóa hoạt động
+704	Quay lại tìm kiếm
+705	Lưu hoạt động
+706	Xóa {name}?
+707	Bài tập bạn đã ghi vẫn giữ nguyên giá trị.
+708	Giữ hoạt động
+709	Công thức mới
+710	Nhập từ liên kết web
+711	https://…
+712	Các trang công thức, blog ẩm thực và bài đăng Substack.
+713	Dán một công thức
+714	Tiêu đề ở dòng đầu, sau đó là Ingredients và Directions (viết hai tiêu đề này bằng tiếng Anh).
+715	Sao chép từ Instagram, TikTok, YouTube, một tin nhắn hoặc một ghi chú.
+716	Dán công thức thay thế
+717	Tự viết
+718	Thêm email để tìm trực tuyến
+719	Open Food Facts yêu cầu các ứng dụng kèm theo email liên hệ khi tìm kiếm. Tiffin chỉ gửi nó đến Open Food Facts, và chỉ khi bạn tìm trực tuyến. Bạn có thể đổi hoặc xóa nó trong Cài đặt.
+720	Địa chỉ email của bạn
+721	Lưu và tìm
+722	Khu vực
+723	Đã thêm
+724	Hết hạn
+725	Còn hàng
+726	Sắp xếp theo khu vực cửa hàng
+727	Sắp xếp theo ngày thêm
+728	Sắp xếp theo ngày hết hạn
+729	Sắp xếp theo tình trạng còn hàng
+730	Đã hết hạn
+731	Hết hạn hôm nay
+732	Hết hạn trong tuần này
+733	Hết hạn trong tháng này
+734	Hết hạn sau
+735	Không có ngày hết hạn
+736	Đã hết hạn {when}
+737	Hết hạn {when}
+738	Đánh dấu là hết hàng
+739	Đánh dấu là còn hàng
+740	Tủ bếp đang trống.
+741	tủ bếp
+742	Thêm các mục hết hàng vào danh sách mua sắm…
+743	Gỡ các mục hết hàng
+744	Không có mục nào được đánh dấu hết hàng
+745	Gỡ các mục hết hạn
+746	Không có gì hết hạn
+747	Sao chép danh sách tủ bếp
+748	{v} mục
+749	· {outCount} hết hàng
+750	Hết hàng
+751	Thêm thao tác với tủ bếp
+752	Thêm những gì bạn có, như “1 kg bột mì”
+753	Thêm một mục vào tủ bếp
+754	Dùng sớm
+755	Không có gì để hiện
+756	Tủ bếp của bạn đang trống
+757	Không có mục nào khớp với lựa chọn Hiện ở trên.
+758	Hãy nhập những gì bạn có ở trên, hoặc đánh dấu các mục trong danh sách mua sắm và dùng ⋯ › Chuyển các mục đã mua vào tủ bếp.
+759	{name} còn hàng
+760	Còn hàng: nhấn khi hết
+761	Hết hàng: nhấn khi bạn có lại
+762	Còn hàng
+763	Hết
+764	Đã mua {date}
+765	Thêm {name} vào danh sách mua sắm
+766	Thêm vào danh sách mua sắm
+767	Mục trong tủ bếp
+768	2 kg
+769	Lối tắt hạn dùng
+770	Hết hạn sau
+771	3 ngày
+772	1 tuần
+773	Không có ngày
+774	Lưu
+775	Thêm vào danh sách mua sắm
+776	Chọn các mục hết hàng cần mua
+777	Không có
+778	Thêm {n} mục
+779	Dọn sạch tủ bếp?
+780	Gỡ tất cả {length} mục khỏi tủ bếp?
+781	Bạn có thể hoàn tác ngay sau đó.
+782	Dọn sạch tủ bếp
+783	Health Connect đã trả lời theo cách ứng dụng này không đọc được.
+784	Mỗi bữa ăn được đưa vào khung giờ bạn đã lên kế hoạch cho nó.
+785	Khẩu phần
+786	Ghi {name}
+787	kcal mỗi khẩu phần
+788	Khẩu phần của {name}
+789	Hôm nay chưa lên kế hoạch gì.
+790	Quay lại Nhật ký
+791	Đóng mà không ghi
+792	Ghi các bữa ăn
+793	Ghi {n} bữa
+794	Lập kế hoạch bữa ăn
+795	Thêm công thức vào {kind} ngày {when}
+796	Thêm công thức vào {when}
+797	Không thể tải công thức của bạn: {reason}.
+798	Đã thêm {name} vào {target}
+799	Không thể lên kế hoạch cho công thức đó: {reason}. Kế hoạch bữa ăn của bạn không thay đổi, hãy thử lại.
+800	Không có công thức nào khớp với “{trim}”
+801	Hãy kiểm tra chính tả hoặc thử từ ngắn hơn.
+802	Hộp công thức của bạn đang trống. Hãy lưu một công thức từ Trình duyệt trước.
+803	Thêm vào {target}
+804	Thêm nhanh vào {label}
+805	Nhập lượng calo cho mục này.
+806	Để trống ô nếu bạn không biết. Trống nghĩa là chưa biết, không phải bằng không.
+807	Nhãn (tùy chọn)
+808	Bánh ở văn phòng
+809	Như đã viết
+810	Chuẩn bị
+811	Nấu
+812	Tổng
+813	Số phần ăn
+814	Độ khó
+815	Yêu thích
+816	Sao chép công thức như đang hiển thị, để dán vào ghi chú, thư hoặc tài liệu
+817	Sao chép
+818	Thêm thao tác
+819	Xem video
+820	Bắt đầu nấu
+821	Công thức này đang ở trong Thùng rác.
+822	Hãy kiểm tra {n} dòng này từ lần nhập
+823	Xem lại và sửa
+824	Tỷ lệ
+825	mỗi khẩu phần
+826	Dùng giá trị đã tính
+827	calo
+828	Calo từ chất đạm, carb và chất béo
+829	mg
+830	Nhập thủ công.
+831	Ước tính từ {n} nguyên liệu
+832	; {nutrition_skipped} không khớp được
+833	Đã gọn gàng: không có gì cần đổi.
+834	Đó không phải là hình ảnh. Hãy thả JPEG, PNG, WebP, GIF hoặc BMP.
+835	Thời gian chuẩn bị
+836	15 phút
+837	Thời gian nấu
+838	30 phút
+839	Tổng thời gian
+840	Tính từ thời gian chuẩn bị + nấu
+841	Dễ
+842	Thả vào để dùng làm ảnh
+843	Chỉnh sửa công thức
+844	Sửa lượng, đơn vị, số thứ tự các bước và chữ hoa trong một lần
+845	Chỉnh định dạng
+846	Bỏ các thay đổi?
+847	Đổi ảnh
+848	Thêm ảnh
+849	Đang thêm…
+850	Thêm ảnh
+851	Xóa ảnh
+852	Tên công thức
+853	Chưa có danh mục nào.
+854	Mô tả
+855	Một hai dòng về món này
+856	Mỗi dòng một mục, ví dụ 2 cốc bột mì 1 muỗng cà phê muối. Dòng kết thúc bằng dấu hai chấm là tiêu đề:
+857	Mỗi dòng một bước
+858	Các thay thế, điều đã hiệu quả, điều nên thử lần sau
+859	Nguồn
+860	Cuốn sổ của bà
+861	Trang web
+862	Liên kết YouTube, Vimeo hoặc tệp video
+863	{n} dòng cần kiểm tra
+864	Phạm vi báo cáo
+865	Không thể tạo báo cáo: {loadError}. Nhấn Thử lại, hoặc khởi động lại Tiffin nếu lỗi vẫn tiếp diễn.
+866	Calo đã ăn
+867	Calo đã đốt
+868	Còn lại
+869	Đa lượng so với mục tiêu
+870	Dưỡng chất, trung bình mỗi ngày
+871	Dưỡng chất, trung bình mỗi ngày trong {range_text}
+872	Dưỡng chất
+873	Trung bình mỗi ngày
+874	Số ngày được tính
+875	Mọi thứ đã được đọc chắc chắn.
+876	{n} dòng nguyên liệu
+877	{n} bước
+878	{n} mục khác
+879	{a} và {b}
+880	{a}, {b} và {c}
+881	{list} cần xem nhanh.
+882	{list} cần xem nhanh.
+883	Gộp vào thư viện
+884	Lưu vào thư viện
+885	Đã gọn gàng: không có gì cần sửa.
+886	Xem lại và chỉnh gọn
+887	Xem lại bản nhập
+888	· còn {waiting} mục đang chờ
+889	Chuẩn hóa lượng và đơn vị, bỏ phần thừa và số thứ tự, sửa chữ hoa và các bước bị đứt, tất cả cùng lúc
+890	Sửa tất cả định dạng
+891	Bỏ
+892	Đã đọc bằng: {method}
+893	Ẩn những gì đã thử
+894	Hiện những gì đã thử
+895	Quy tắc nhập cho {rule_domain} không tìm thấy gì: bố cục của trang web có lẽ đã đổi. Nó được đánh dấu cần cập nhật ở trang Trình duyệt.
+896	Đã có trong thư viện của bạn: “{name}”
+897	{reason} (khớp {round}%)
+898	Gộp vào đó.
+899	Giữ mục yêu thích, đánh giá, bộ sưu tập và ghi chú của bạn, và điền những gì còn thiếu.
+900	{keep} dưới dạng các công thức riêng.
+901	Giữ cả hai
+902	Đã sửa trong một lần
+903	Tiêu đề
+904	Chỉ hiện các dòng cần xem
+905	Mỗi dòng được tách thành lượng · đơn vị · nguyên liệu · cách sơ chế. Hãy sửa văn bản và phần tách sẽ cập nhật khi bạn gõ.
+906	Cần xem
+907	Đã đọc chắc chắn
+908	Nguyên liệu {v}
+909	Gỡ nguyên liệu {v}
+910	Thêm nguyên liệu
+911	{length} bước
+912	Gỡ bước {v}
+913	Nối bước {v} vào bước {i}
+914	Nối với bước trước
+915	Thêm bước
+916	Đồng bộ
+917	Sao lưu & khôi phục
+918	Lịch sử phiên bản
+919	Ứng dụng theo dõi sức khỏe
+920	Tìm thực phẩm trực tuyến
+921	Gửi từ tác nhân AI
+922	Giao diện
+923	Giới thiệu
+924	Theo hệ thống
+925	Theo Windows
+926	Sáng
+927	Tối
+928	Thiết bị
+929	Lớn
+930	Lớn hơn
+931	Lớn nhất
+932	Chuẩn
+933	Đậm hơn
+934	Bộ nhớ trình duyệt hiện đã được đánh dấu là bền vững.
+935	Trình duyệt không đánh dấu bộ nhớ là bền vững. Hãy tải tệp sao lưu thường xuyên để giữ một bản an toàn.
+936	Chưa có bản sao lưu nào được tải xuống từ trình duyệt này.
+937	Bản sao lưu đã tải gần nhất: {when}
+938	Tiffin đã được cài đặt hoặc mở dưới dạng ứng dụng.
+939	Đã hủy cài đặt.
+940	Không thể bắt đầu cài đặt trong trình duyệt này.
+941	Đã lưu email.
+942	Đã xóa email. Tiffin sẽ hỏi lại vào lần tìm trực tuyến tiếp theo.
+943	Không tải được ngôn ngữ đó.
+944	Đã sao chép khóa khôi phục.
+945	Đã đăng xuất khỏi đồng bộ. Công thức và nhật ký của bạn vẫn ở trên thiết bị này.
+946	Tài khoản đồng bộ của bạn đã bị xóa và mọi thiết bị đã đăng xuất. Dữ liệu của bạn vẫn ở trên từng thiết bị.
+947	Đã sao chép. Hãy dán vào tác nhân AI của bạn.
+948	Cài đặt
+949	Giữ mọi thứ giống nhau trên mọi thiết bị
+950	Công thức, ảnh, kế hoạch bữa ăn, danh sách mua sắm, tủ bếp, Thực phẩm của tôi và nhật ký ăn uống của bạn được đồng bộ với mọi thiết bị đăng nhập bằng {email}. Chúng được mã hóa trên thiết bị này trước khi gửi, bằng một khóa chỉ các thiết bị của bạn có, nên dịch vụ đồng bộ không thể đọc được chúng.
+951	Đang đồng bộ…
+952	Đồng bộ lần cuối: {when}
+953	chưa lần nào
+954	Đồng bộ ngay
+955	Hiện khóa khôi phục
+956	Đang đăng xuất…
+957	Đăng xuất
+958	Hãy lưu khóa khôi phục của bạn
+959	Khóa khôi phục của bạn
+960	Mỗi thiết bị mới sẽ hỏi khóa này một lần, sau mã gửi qua email. Hãy cất nó trong trình quản lý mật khẩu hoặc ghi ra giấy. Nếu bạn mất nó và mọi thiết bị đang đăng nhập, bản đồng bộ của bạn sẽ không mở được và không ai có thể đặt lại nó.
+961	Tôi đã lưu rồi
+962	Ẩn
+963	{email} đã đồng bộ từ một thiết bị khác. Nhập khóa khôi phục của nó để mở khóa dữ liệu của bạn ở đây. Trên thiết bị đó, khóa nằm ở Cài đặt › Đồng bộ › Hiện khóa khôi phục.
+964	Khóa khôi phục
+965	XXXX-XXXX-XXXX-XXXX-XXXX-XXXX-XXXX-XXXX
+966	Đang mở khóa…
+967	Mở khóa và đồng bộ
+968	Mất khóa khôi phục và mọi thiết bị đang đăng nhập? Bản đồng bộ không thể mở nếu thiếu khóa, nhưng bạn vẫn có thể xóa nó.
+969	Xóa tài khoản này…
+970	Đăng nhập bằng email để đồng bộ công thức, ảnh, kế hoạch bữa ăn, danh sách mua sắm và nhật ký ăn uống giữa máy tính, điện thoại và web. Mọi thứ được mã hóa trên thiết bị này trước khi gửi, bằng một khóa chỉ các thiết bị của bạn có, nên dịch vụ đồng bộ không thể đọc được. Không có mật khẩu: Tiffin gửi cho bạn một mã qua email mỗi lần bạn đăng nhập.
+971	Email
+972	Nhập mã 6 chữ số mà Tiffin đã gửi đến {trim}. Mã có hiệu lực trong 10 phút. Nếu không thấy trong hộp thư đến, hãy xem thư mục thư rác.
+973	Mã
+974	Đang đăng nhập…
+975	Đang gửi…
+976	Đăng nhập
+977	Gửi mã qua email cho tôi
+978	Dùng email khác
+979	Xóa tài khoản đồng bộ của bạn
+980	Xóa mọi thứ tài khoản này lưu trên dịch vụ đồng bộ và đăng xuất mọi thiết bị. Những gì có trên từng thiết bị vẫn còn đó.
+981	Đang xóa…
+982	Xóa tài khoản…
+983	Hoặc đồng bộ công thức qua thư mục chia sẻ
+984	Chọn một thư mục mà các thiết bị của bạn cùng chia sẻ (OneDrive, Dropbox, iCloud Drive hoặc thư mục mạng). Tiffin giữ một tệp đồng bộ ở đó và gộp các thay đổi hai chiều: bản chỉnh sửa mới nhất của mỗi công thức sẽ thắng, còn mục yêu thích, đánh giá và danh mục đi cùng công thức. Công thức đã xóa vẫn bị xóa. Một ảnh chụp nhanh được tạo trước mỗi lần đồng bộ.
+985	Ở lại trên thiết bị này
+986	Nhật ký ăn uống, bài tập, số đo cơ thể và hồ sơ của bạn không bao giờ được đưa vào thư mục đồng bộ, nên chúng không đến được các thiết bị khác của bạn theo cách đó. Để đồng bộ cả chúng, hãy đăng nhập ở trên: chúng được mã hóa trước khi rời thiết bị này. Công thức, ảnh, tủ bếp, kế hoạch bữa ăn và cài đặt vẫn đồng bộ qua thư mục như trước.
+987	Thư mục đồng bộ
+988	C:\Users\you\OneDrive\Tiffin
+989	Dùng OneDrive
+990	Dùng Dropbox
+991	Lưu & đồng bộ ngay
+992	Ngừng đồng bộ
+993	Tự động đồng bộ (khi ứng dụng mở và mỗi 5 phút)
+994	Tên của thiết bị này
+995	không bao giờ
+996	Sao lưu mọi thứ trong một tệp
+997	Công thức, ảnh, mục yêu thích, danh mục, kế hoạch bữa ăn, thực đơn, danh sách mua sắm, tủ bếp, cài đặt, nhật ký ăn uống, bài tập, số đo cơ thể và hồ sơ được tải xuống thành một tệp {file} duy nhất mà bạn có thể khôi phục tại đây hoặc trong ứng dụng Tiffin cho máy tính.
+998	Bộ nhớ trình duyệt
+999	Được bảo vệ khỏi việc trình duyệt tự động dọn dẹp trên thiết bị này.
+1000	Bộ nhớ trình duyệt chưa được đánh dấu là bền vững, nên dữ liệu trang web có thể bị xóa khi sắp hết dung lượng.
+1001	Thư viện và nhật ký của bạn được lưu trong bộ nhớ riêng của trình duyệt trên thiết bị này.
+1002	Đang hỏi…
+1003	Yêu cầu trình duyệt giữ dữ liệu
+1004	Công thức, ảnh, mục yêu thích, danh mục, kế hoạch bữa ăn, thực đơn, danh sách mua sắm, tủ bếp và cài đặt được ghi vào một tệp duy nhất trong {folder}. Nhật ký ăn uống, bài tập, số đo cơ thể và hồ sơ của bạn cũng được đưa vào. Chỉ thư viện công thức được sao chép vào thư mục đồng bộ của bạn. Nhật ký và dữ liệu cơ thể của bạn không bao giờ được đưa vào đó.
+1005	Mở thư mục
+1006	Khôi phục trên thiết bị này hoặc thiết bị mới
+1007	Chọn một bản sao lưu đã lưu bên dưới hoặc chọn tệp .recipebox từ thiết bị của bạn. Thư viện hiện tại của bạn được lưu vào Lịch sử phiên bản trước, nên có thể hoàn tác việc khôi phục.
+1008	Chọn một bản sao lưu bên dưới hoặc chọn một tệp sao lưu (chẳng hạn từ USB). Thư viện hiện tại của bạn được lưu vào Lịch sử phiên bản trước, nên có thể hoàn tác việc khôi phục.
+1009	Xóa dữ liệu sức khỏe của bạn
+1010	Gỡ nhật ký ăn uống, bài tập, số đo cơ thể và hồ sơ của bạn khỏi trình duyệt này, cùng các ảnh chụp nhanh của chúng, và loại chúng khỏi các bản sao lưu lưu trong trình duyệt này (các tệp bạn đã tải xuống không bị ảnh hưởng). Công thức, ảnh, Thực phẩm của tôi và cài đặt vẫn còn.
+1011	Gỡ nhật ký ăn uống, bài tập, số đo cơ thể và hồ sơ của bạn khỏi thiết bị này, cùng các ảnh chụp nhanh của chúng, và loại chúng khỏi các bản sao lưu của bạn. Công thức, ảnh, Thực phẩm của tôi và cài đặt vẫn còn.
+1012	Xóa mọi dữ liệu sức khỏe…
+1013	Quay lại phiên bản trước
+1014	Ảnh chụp nhanh được giữ tự động: sau mỗi 10 phút thay đổi, và trước khi nhập, gộp, khôi phục và xóa. Việc quay lại sẽ lưu phiên bản hiện tại trước.
+1015	Ảnh chụp nhanh được giữ tự động: sau mỗi 10 phút thay đổi, và trước khi nhập, gộp, đồng bộ, khôi phục, cập nhật và xóa. Việc quay lại sẽ lưu phiên bản hiện tại trước.
+1016	Việc quay lại chỉ thay đổi công thức và cài đặt. Nó không thay đổi nhật ký ăn uống của bạn.
+1017	Đã lưu ảnh chụp nhanh
+1018	Chụp nhanh ngay
+1019	Bây giờ
+1020	thư viện của bạn như hiện tại
+1021	{recipes} công thức, {favorites} mục yêu thích
+1022	Hiện tại
+1023	Gửi công thức đến ứng dụng theo dõi sức khỏe
+1024	Tiffin ghi giá trị dinh dưỡng mỗi khẩu phần của từng công thức (và danh sách nguyên liệu) thành một tệp mà ứng dụng theo dõi của bạn có thể nhập. Trong Cronometer, hãy thêm nó như một Custom Food hoặc dán danh sách nguyên liệu vào công cụ nhập công thức của nó.
+1025	Dịch vụ
+1026	Lưu tệp vào
+1027	Tự động gửi mỗi khi tôi lưu một công thức
+1028	Đang chuẩn bị…
+1029	Gửi tất cả công thức ngay
+1030	Mở {tracker_service}
+1031	Tìm thêm thực phẩm trực tuyến
+1032	Tiffin tìm trước trong các thực phẩm được lưu {where}. Tìm trực tuyến và tra cứu mã vạch cũng hỏi Open Food Facts, nơi yêu cầu các ứng dụng kèm email liên hệ. Tiffin chỉ gửi nó đến Open Food Facts, và chỉ khi bạn tìm trực tuyến. Nếu bạn xóa nó, Tiffin sẽ hỏi lại vào lần tìm trực tuyến tiếp theo.
+1033	Email liên hệ
+1034	Lưu email
+1035	Xóa email
+1036	Gửi công thức từ tác nhân AI
+1037	Hãy nhờ tác nhân AI của bạn (Claude, ChatGPT, Gemini, Copilot hoặc tác nhân khác) đưa một công thức, rồi nói “lưu vào Tiffin”. Tác nhân sẽ thả nó vào một thư mục mà ứng dụng này theo dõi, và nó hiện ra để xem lại nhanh trong vài giây.
+1038	Thiết lập hộp thư đến
+1039	Thiết lập lại
+1040	Thiết lập hộp thư đến
+1041	Hướng dẫn tác nhân của bạn cách tiếp cận nó
+1042	Sao chép hướng dẫn cho tác nhân của bạn
+1043	Tác nhân lập trình làm việc trên tệp của bạn
+1044	(Claude Code, Codex, Gemini CLI, GitHub Copilot, Cursor và các tác nhân khác): hãy dán vào cuộc trò chuyện, hoặc vào tệp hướng dẫn của tác nhân (như CLAUDE.md hoặc AGENTS.md) để nó luôn biết. Tác nhân tự ghi tệp.
+1045	Ứng dụng trò chuyện trên máy tính
+1046	(Claude, ChatGPT và các ứng dụng khác): bật quyền truy cập tệp (ví dụ một trình kết nối Filesystem hoặc máy chủ MCP), cho phép thư mục hộp thư đến, rồi dán hướng dẫn vào một dự án hoặc cuộc trò chuyện.
+1047	{who} không thể truy cập máy tính của bạn: hãy yêu cầu công thức dạng JSON, sao chép câu trả lời và dán vào trang Trình duyệt.
+1048	Trò chuyện trên web hoặc điện thoại
+1049	Yêu cầu một công thức
+1050	Ví dụ: “Tìm cho tôi một món chili ngon cho buổi tối trong tuần và lưu vào Tiffin.” Hãy để Tiffin mở: công thức sẽ mở ra để xem lại, và các bản trùng lặp được gộp.
+1051	Hướng dẫn nói gì
+1052	Chọn giao diện của Tiffin
+1053	Theo hệ thống chuyển giữa sáng và tối cùng với thiết bị của bạn. Lựa chọn của bạn được giữ {where}.
+1054	Theo Windows chuyển giữa sáng và tối khi Windows chuyển. Lựa chọn của bạn được giữ trên máy tính này.
+1055	Cỡ chữ
+1056	Độ đậm của chữ
+1057	Ngôn ngữ
+1058	Chỉ áp dụng cho menu, nút và thông báo: công thức, thực phẩm và ghi chú của bạn giữ nguyên như bạn đã viết. Bản dịch do máy thực hiện và có thể có lỗi.
+1059	Theo thiết bị
+1060	Tiffin {version}
+1061	Thư viện và nhật ký ăn uống của bạn nằm trong bộ nhớ riêng của trình duyệt này trên thiết bị của bạn. Nếu bạn đăng nhập để đồng bộ, một bản sao đã mã hóa mà chỉ các thiết bị của bạn đọc được sẽ được lưu trên dịch vụ đồng bộ của Tiffin. Ảnh chụp nhanh được giữ tự động, và bạn có thể tải tệp sao lưu đầy đủ bất cứ lúc nào.
+1062	Đọc chính sách quyền riêng tư
+1063	Cài đặt ứng dụng
+1064	Cài Tiffin trên thiết bị này để dùng ngoại tuyến và có cửa sổ ứng dụng riêng.
+1065	Đang cài đặt…
+1066	Cài đặt Tiffin
+1067	Ứng dụng máy tính
+1068	Thích ứng dụng Windows gốc có đồng bộ thư mục, OCR nhãn và hộp thư đến để các tác nhân AI gửi công thức? Hãy chuyển thư viện của bạn giữa máy tính và web bất cứ lúc nào bằng tệp sao lưu {file}.
+1069	Tải xuống cho Windows
+1070	Một ảnh chụp nhanh được tạo mỗi khi một phiên bản mới lần đầu mở thư viện của bạn, nên cập nhật vẫn giữ công thức, mục yêu thích và bộ sưu tập của bạn. Gỡ ứng dụng khỏi điện thoại sẽ xóa chúng.
+1071	Thư viện của bạn nằm ngoài thư mục chương trình, và một ảnh chụp nhanh được tạo mỗi khi một phiên bản mới lần đầu mở nó, nên cập nhật và cài đặt lại không thể xóa công thức, mục yêu thích hay bộ sưu tập của bạn.
+1072	Tiffin trên web
+1073	Dùng Tiffin trong bất kỳ trình duyệt hiện đại nào tại {site} — cùng quy tắc ngoại tuyến, được lưu riêng tư trong bộ nhớ trình duyệt, và tương thích với các bản sao lưu {file} của bạn.
+1074	Mở tiffin.fyi
+1075	Chính sách quyền riêng tư
+1076	Cập nhật
+1077	Đang kiểm tra cập nhật…
+1078	Tiffin {version} đã là bản mới nhất.
+1079	Đã kiểm tra {checked}.
+1080	Không thể kiểm tra cập nhật: {reason}.
+1081	Đã có Tiffin {version}.
+1082	Hoàn tất chỉnh sửa để cài đặt.
+1083	Đang sao lưu thư viện của bạn, rồi cài Tiffin {version}. Tiffin khởi động lại khi xong.
+1084	Không thể cài đặt bản cập nhật: {reason}.
+1085	Đã cài Tiffin {version}.
+1086	Thử lại
+1087	Có gì mới
+1088	Cài đặt và khởi động lại
+1089	Tự tải xuống
+1090	Kiểm tra cập nhật
+1091	Cài từ Google Play? Play sẽ cập nhật Tiffin cho bạn. Với bản cài từ tệp, hãy mở {apk} mới nhất trên trang phát hành: Android tìm bản bạn đang có, cập nhật nó và giữ công thức của bạn.
+1092	Lấy phiên bản mới nhất
+1093	Nếu Android báo bản mới xung đột với bản bạn đang có, hai bản được ký khác nhau và không thể cập nhật cho nhau. Gỡ bản cũ cũng sẽ xóa công thức của nó và mọi bản sao lưu tạo trên điện thoại, vì bản sao lưu trên điện thoại nằm bên trong ứng dụng. Chỉ làm vậy khi công thức của bạn đã hiện ở thiết bị khác (Cài đặt › Đồng bộ).
+1094	Nguồn dữ liệu
+1095	Dữ liệu thực phẩm, dưỡng chất và hoạt động trong Tiffin đến từ các nguồn này, được ghi công theo yêu cầu của từng nguồn.
+1096	Dọn dẹp
+1097	Tìm các công thức được lưu nhiều hơn một lần (cùng địa chỉ web, hoặc cùng tên và nguyên liệu) và gộp từng cái vào bản cũ hơn của nó. Không mất gì cả: các chi tiết còn thiếu được điền từ bản sao, và một ảnh chụp nhanh được gửi vào Lịch sử phiên bản trước.
+1098	Đang gộp…
+1099	Tìm và gộp bản trùng
+1100	Tự kiểm tra
+1101	Các kiểm tra chạy trước mỗi lần phát hành: hẹn giờ, chế độ từng bước, liên kết video, mọi quy tắc nhập của trang web, trình đọc nguyên liệu và an toàn dữ liệu. Chúng dùng công thức mẫu, nên thư viện của bạn không bị đụng đến.
+1102	{bad} trên {total} kiểm tra không đạt
+1103	Cả {total} kiểm tra đều đạt
+1104	Đang chạy…
+1105	Chạy tự kiểm tra
+1106	Kết quả tự kiểm tra
+1107	Đạt
+1108	Không đạt
+1109	{recipes} công thức
+1110	, {favorites} mục yêu thích
+1111	gồm cả nhật ký
+1112	Quay lại
+1113	Khôi phục
+1114	phiên bản lúc {when}
+1115	bản sao lưu lúc {when}
+1116	Chưa có ảnh chụp nhanh nào.
+1117	Chưa tìm thấy bản sao lưu nào.
+1118	Quay lại thư viện cũ?
+1119	Khôi phục thư viện?
+1120	Khôi phục {label}. Bạn muốn lấy lại những gì?
+1121	Khôi phục những gì
+1122	Chỉ công thức và thư viện
+1123	Công thức, ảnh, kế hoạch bữa ăn, tủ bếp và cài đặt. Nhật ký ăn uống, bài tập và dữ liệu cơ thể của bạn {where} không bị đụng đến.
+1124	Mọi thứ, gồm cả nhật ký ăn uống
+1125	Cũng thay nhật ký, bài tập, số đo cơ thể và hồ sơ của bạn bằng những mục trong bản sao lưu này. Nhật ký hiện tại của bạn được giữ lại trước, nên bạn có thể quay lại.
+1126	Thư viện hiện tại của bạn được lưu vào Lịch sử phiên bản trước, nên bạn có thể quay lại.
+1127	Thay thư viện của bạn bằng {label}?
+1128	Bản sao lưu này được tạo trước khi có nhật ký ăn uống, nên nhật ký của bạn giữ nguyên.
+1129	Giữ thư viện hiện tại
+1130	Khôi phục tất cả
+1131	Khôi phục công thức
+1132	Xóa mọi dữ liệu sức khỏe?
+1133	Nhật ký ăn uống, bài tập, số đo cơ thể và hồ sơ của bạn bị xóa khỏi trình duyệt này, cùng các ảnh chụp nhanh của chúng, và bị loại khỏi các bản sao lưu lưu trong trình duyệt này (các tệp bạn đã tải xuống không bị ảnh hưởng).
+1134	Nhật ký ăn uống, bài tập, số đo cơ thể và hồ sơ của bạn bị xóa khỏi thiết bị này, cùng các ảnh chụp nhanh của chúng, và bị loại khỏi mọi bản sao lưu trong {folder}.
+1135	Bạn đang đăng nhập đồng bộ, nên dữ liệu này cũng bị xóa khỏi tài khoản đồng bộ và khỏi từng thiết bị khác của bạn vào lần đồng bộ tiếp theo.
+1136	Không thể hoàn tác. Công thức, ảnh, Thực phẩm của tôi và cài đặt vẫn còn, trong thư viện lẫn trong các bản sao lưu.
+1137	Xóa dữ liệu sức khỏe
+1138	Xóa tài khoản đồng bộ của bạn?
+1139	Mọi thứ {email} lưu trên dịch vụ đồng bộ sẽ bị xóa, và mọi thiết bị bị đăng xuất.
+1140	Công thức, ảnh và nhật ký của bạn vẫn ở trên từng thiết bị. Đăng nhập lại sẽ bắt đầu một tài khoản đồng bộ mới với một khóa khôi phục mới.
+1141	Xóa tài khoản
+1142	Đã chuyển {name} đến vị trí {v} trên {length}.
+1143	Tiffin mở ở đây
+1144	Đặt làm trang khởi động
+1145	Lên
+1146	Xuống
+1147	Đặt lại thứ tự
+1148	Danh mục con mới trong {top}…
+1149	Danh mục mới…
+1150	Xóa…
+1151	Chính
+1152	{waiting} đang chờ xem lại
+1153	Thêm thao tác cho {name}
+1154	Thư viện
+1155	Đã ghim
+1156	Danh mục mới
+1157	Tìm một danh mục
+1158	Sắp xếp công thức của bạn vào các danh mục, như Bữa tối hoặc Làm bánh.
+1159	Danh mục mới
+1160	Không có danh mục nào chứa “{trim}”.
+1161	Ẩn danh mục con của {name}
+1162	Hiện danh mục con của {name}
+1163	Chuyển sang chế độ {nextLook}
+1164	Đổi tên danh mục
+1165	Danh mục con mới trong {parent}
+1166	Bánh ngọt
+1167	Món tráng miệng
+1168	Tên danh mục
+1169	Xóa “{name}”?
+1170	{n} danh mục con của nó cũng bị xóa.
+1171	{n} công thức trong đó vẫn ở trong thư viện của bạn, chỉ là không còn danh mục này.
+1172	Nó không có công thức nào.
+1173	Xóa danh mục
+1174	{date}, {kcal}, {macros}, mục tiêu {target}
+1175	Từ đa lượng
+1176	Mục tiêu
+1177	Các cột calo. Phím mũi tên trái và phải để chuyển giữa các ngày đã ghi.
+1178	Mục tiêu {target_text}
+1179	{n} sao
+1180	{rating} trên 5 sao
+1181	Gợi ý
+1182	Không kết nối được với dịch vụ đồng bộ. Hãy kiểm tra kết nối internet và thử lại.
+1183	Đã lưu mục tiêu. Chúng có hiệu lực từ hôm nay.
+1184	Không thể lưu mục tiêu của bạn: {reason}. Không có gì thay đổi, hãy thử lại.
+1185	Không thể cập nhật mục tiêu của bạn: {reason}. Không có gì thay đổi, hãy thử lại.
+1186	Thứ Hai
+1187	Thứ Ba
+1188	Thứ Tư
+1189	Thứ Năm
+1190	Thứ Sáu
+1191	Thứ Bảy
+1192	Chủ Nhật
+1193	Nam
+1194	Nữ
+1195	Giảm
+1196	Duy trì
+1197	Tăng
+1198	Không thể mở mục tiêu của bạn: {loadError}. Nhấn Thử lại, hoặc khởi động lại Tiffin nếu lỗi vẫn tiếp diễn.
+1199	Hãy cho Tiffin biết về bạn để tính mục tiêu calo hằng ngày. Điền mục Về bạn bên dưới, hoặc chọn Số của riêng tôi.
+1200	Về bạn
+1201	Giới tính
+1202	Ngày sinh
+1203	Chiều cao
+1204	Chiều cao tính bằng cm
+1205	cm
+1206	Chiều cao, feet
+1207	ft
+1208	Chiều cao, inch
+1209	in
+1210	Đơn vị chiều cao
+1211	ft/in
+1212	Đã lưu làm lần cân hôm nay. Mục tiêu của bạn bám theo cân nặng xu hướng khi có đủ lần cân.
+1213	Mức độ hoạt động
+1214	Đây là ngày bình thường của bạn khi không tập luyện. Hãy ghi các buổi tập trong Nhật ký; chúng được cộng thêm lên trên.
+1215	Mục tiêu
+1216	Tốc độ mỗi tuần
+1217	Tùy chỉnh
+1218	Tốc độ tùy chỉnh mỗi tuần
+1219	Đơn vị tốc độ
+1220	Cân nặng mục tiêu (tùy chọn)
+1221	Đơn vị cân nặng mục tiêu
+1222	Dùng cho dự báo ở trang Cơ thể. Để trống nếu bạn không có.
+1223	Mục tiêu calo
+1224	Mục tiêu calo
+1225	Số của riêng tôi
+1226	Đã tính
+1227	Số calo mỗi ngày của riêng bạn
+1228	kcal mỗi ngày
+1229	để tham khảo
+1230	Bạn đã yêu cầu {original}. Tiffin dùng {adjusted}.
+1231	Điền mục Về bạn để xem mục tiêu của bạn.
+1232	Cộng lại bài tập
+1233	Calo bài tập chỉ là ước tính và thường cao. Hãy giảm mức này nếu bạn hay ăn bù lại.
+1234	Mục tiêu trước đây
+1235	Đa lượng
+1236	Kế hoạch theo ngày trong tuần
+1237	Tạo một mẫu cho những ngày cần mục tiêu khác, như ngày tập và ngày nghỉ, rồi chọn một mẫu cho từng ngày trong tuần. Mẫu cộng hoặc trừ calo so với mục tiêu cơ sở của bạn.
+1238	Chỉnh sửa {name}
+1239	Chưa có kế hoạch theo ngày trong tuần.
+1240	Mẫu mới
+1241	Mẫu cho {day}
+1242	Kế hoạch mặc định
+1243	Bạn có thay đổi chưa lưu.
+1244	Lưu mục tiêu
+1245	Chỉnh sửa mẫu
+1246	Calo so với mục tiêu cơ sở của bạn
+1247	Xóa mẫu
+1248	Lưu mẫu
+1249	Xóa {was}?
+1250	Những ngày dùng nó sẽ quay về kế hoạch mặc định của bạn. Các ngày trước đó vẫn giữ nó.
+1251	Giữ mẫu
+1252	Xong ({n}) · Tiffin
+1253	Xong · {label} · Tiffin
+1254	Xong · Tiffin
+1255	{left} · Tiffin
+1256	Hẹn giờ
+1257	Đóng hẹn giờ {label}
+1258	Tạm dừng hẹn giờ {label}
+1259	Tiếp tục hẹn giờ {label}
+1260	Xóa hẹn giờ {label}
+1261	Tiffin {version} đã sẵn sàng.
+1262	Có gì mới trong Tiffin {version}
+1263	Chưa có ghi chú phát hành nào được đăng cho phiên bản này.
+1264	một chỉnh sửa vẫn đang mở, nên chưa thay đổi gì
+1265	không mở được trình duyệt, nên hãy tự truy cập github.com/iamaharsh/Tiffin/releases/latest
+1266	Bữa sáng
+1267	Bữa trưa
+1268	Bữa tối
+1269	Bữa phụ
+1270	Rau củ quả
+1271	Thịt
+1272	Hải sản
+1273	Sữa và chế phẩm
+1274	Bánh mì và ngũ cốc
+1275	Tiệm bánh
+1276	Đồ làm bánh
+1277	Gia vị và hương liệu
+1278	Dầu và nước sốt trộn
+1279	Nước sốt và gia vị chấm
+1280	Đồ hộp và đồ lọ
+1281	Mì ống, gạo và đậu
+1282	Thực phẩm đông lạnh
+1283	Đồ uống
+1284	Bia, rượu vang và rượu mạnh
+1285	Đồ nguội
+1286	Ẩm thực quốc tế
+1287	Nhà cửa và vườn
+1288	kcal mỗi giờ
+1289	Trang lớn hơn 10 MB nên chưa được nhập.
+1290	Ảnh lớn hơn 15 MB nên chưa được tải xuống.
+1291	Mã vạch đó không có trong Open Food Facts. Hãy thử ảnh của nhãn.
+1292	Trang web trả lời quá lâu nên Tiffin đã dừng.
+1293	Không kết nối được với máy chủ hỗ trợ của Tiffin.
+1294	Việc nhập công thức trực tuyến cần một máy chủ hỗ trợ của Tiffin. Hãy dán văn bản công thức thay thế.
+1295	Không đọc được {url}: {msg}
+1296	Không kết nối được với Open Food Facts: HTTP {status}
+1297	Không kết nối được với Open Food Facts: phản hồi quá lớn.
+1298	Không kết nối được với Open Food Facts: hết thời gian chờ.
+1299	Không kết nối được với Open Food Facts.
+1300	Đọc trang sản phẩm cần một máy chủ hỗ trợ của Tiffin. Hãy thử số mã vạch hoặc nhập các số trên nhãn.
+1301	Tiffin trên web cần cách ly nguồn gốc chéo (COOP/COEP) để bộ nhớ trình duyệt lưu theo kiểu nguyên tử.
+1302	Tiến trình bộ nhớ trình duyệt đã dừng đột ngột.
+1303	2W
+1304	1M
+1305	3M
+1306	6M
+1307	1Y
+1308	Sản phẩm cho em bé
+1309	Sức khỏe và làm đẹp
+1310	Đồ cho thú cưng
+1311	Đồ vệ sinh
+1312	Vượt
+1313	Chủ yếu ngồi
+1314	Phần lớn ngày ngồi bàn làm việc, học hoặc ở nhà
+1315	Vận động nhẹ
+1316	Đứng một phần trong ngày
+1317	Đứng nhiều
+1318	Đứng gần như cả ngày
+1319	Lao động chân tay
+1320	Lao động chân tay nặng gần như cả ngày
+1321	Cân bằng
+1322	Nhiều đạm
+1323	Ít carb
+1324	Keto
+1325	Carb ròng
+1326	Không ghi
+1327	Năng lượng lúc nghỉ
+1328	Bài tập đã ghi
+1329	Một ngày trung bình
+1330	Mỡ cơ thể
+1331	Vòng eo
+1332	Vòng hông
+1333	Ngực
+1334	Cổ
+1335	Cánh tay
+1336	Đùi

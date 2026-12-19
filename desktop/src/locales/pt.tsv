@@ -1,0 +1,1336 @@
+1	Receitas
+2	Mais recentes
+3	Mais bem avaliadas
+4	Favoritas
+5	Sem categoria
+6	Lixeira
+7	Nome
+8	Avaliação
+9	Novas
+10	Antigas
+11	“{name}” movida para a lixeira
+12	Desfazer
+13	Restaurar
+14	{n} receita excluída permanentemente|{n} receitas excluídas permanentemente
+15	Receita copiada
+16	Não foi possível copiar a receita: {String}
+17	Restaurar
+18	“{name}” restaurada
+19	Excluir permanentemente…
+20	Abrir
+21	Editar
+22	Copiar receita
+23	Duplicar
+24	Cópia de “{name}” criada
+25	Adicionar à lista de compras…
+26	Adicionar ao plano de refeições…
+27	Remover dos favoritos
+28	Adicionar aos favoritos
+29	Desafixar
+30	Fixar na barra lateral
+31	Mover para a lixeira
+32	{msg}. Mais {v} para revisar.
+33	“{name}” chegou à caixa de entrada
+34	Uma receita
+35	Revisar
+36	A sincronização falhou: {e}
+37	Salve ou cancele primeiro a receita que você está editando.
+38	Receita adicionada
+39	Alterações salvas
+40	Pressione voltar novamente para sair do Tiffin
+41	O Tiffin abrirá em {v}.
+42	Categoria excluída. As receitas dela continuam na sua biblioteca.
+43	Descartado
+44	{n} receita|{n} receitas
+45	Layout
+46	Grade
+47	Lista
+48	Ordenar por
+49	Ordenado por {name}
+50	todas as {length} receitas da lixeira
+51	Esvaziar lixeira
+52	Nova receita (Ctrl+N)
+53	Nova receita
+54	Pesquisar
+55	Pesquisar receitas
+56	Limpar pesquisa
+57	Nada corresponde a “{search}”
+58	A lixeira está vazia
+59	Ainda não há receitas aqui
+60	A pesquisa procura em nomes, ingredientes, modo de preparo, notas e fontes.
+61	As receitas que você colocar nesta prateleira aparecem aqui.
+62	Fechar menu
+63	Excluir permanentemente?
+64	Excluir {what} permanentemente?
+65	Se mudar de ideia, o Histórico de versões nas Configurações ainda pode reverter.
+66	Elas serão removidas de todos os dispositivos sincronizados. Se mudar de ideia, o Histórico de versões nas Configurações ainda pode reverter.
+67	Cancelar
+68	Excluir permanentemente
+69	O arquivo da sua biblioteca foi alterado fora do Tiffin
+70	Outro programa alterou ou danificou o arquivo da biblioteca, então ele não pôde ser lido. Ele foi mantido como {nameOf} em {folderOf}, e a biblioteca que você tinha aberta foi salva no lugar dele. Nada do que é mostrado aqui foi perdido.
+71	OK
+72	Recuperada da cópia de backup
+73	O arquivo principal da biblioteca estava danificado. Ele foi mantido como {nameOf} em {folderOf}, e sua biblioteca foi aberta a partir da cópia de backup. As alterações mais recentes podem estar faltando.
+74	O arquivo da biblioteca não foi encontrado, então o Tiffin restaurou a cópia de backup. As alterações mais recentes podem estar faltando.
+75	Não foi possível ler o arquivo da sua biblioteca
+76	O arquivo danificado da sua biblioteca foi mantido como {nameOf} em {folderOf}. Nada é salvo até você escolher como continuar.
+77	O Tiffin ainda não conseguiu fazer uma cópia de segurança de {file}, então o arquivo foi deixado exatamente como está. Cada opção abaixo tenta fazer a cópia novamente primeiro. Nada é salvo até você escolher como continuar.
+78	Restaurar a versão salva mais recente ({when})
+79	Restaurar o backup mais recente ({when})
+80	Escolher um arquivo de backup…
+81	Começar com uma biblioteca vazia
+82	Restaurando sua biblioteca…
+83	Dispensar
+84	As calorias são líquidas: o que a atividade queima acima do repouso, para que seu gasto diário não seja contado duas vezes.
+85	{name} adicionado
+86	Não foi possível salvar essa alteração: {reason}. Seu diário não mudou, tente novamente.
+87	Editar {text}
+88	Não foi possível pesquisar na lista de atividades: {searchFailure}. Toque em Tentar pesquisa novamente ou reinicie o Tiffin se continuar acontecendo.
+89	Tentar pesquisa novamente
+90	Nenhuma atividade corresponde. Tente uma palavra mais curta ou adicione a sua com Nova atividade…
+91	Recentes
+92	Minhas atividades
+93	Atividades comuns
+94	Ainda não há atividades na lista. Digite para pesquisar ou adicione a sua com Nova atividade…
+95	Adicionar exercício
+96	Pesquisar atividades
+97	Detalhes da atividade
+98	Voltar aos resultados
+99	Sua própria atividade
+100	Do Compêndio de Adultos 2024
+101	Duração
+102	minutos
+103	kcal
+104	Calorias queimadas (opcional)
+105	Deixe vazio para usar a estimativa.
+106	Escolha uma atividade para ver as calorias.
+107	Nova atividade…
+108	{name} adicionado a {label}
+109	Adicionar alimento a {label}
+110	Adição rápida…
+111	Adicionar a {label}
+112	{name} salvo. Escolha-o abaixo para adicioná-lo a {label}.
+113	Início
+114	Relatórios
+115	Diário
+116	Metas
+117	Corpo
+118	Receitas
+119	Compras
+120	Despensa
+121	Alimentos
+122	Plano de refeições
+123	Navegador
+124	Hoje
+125	Amanhã
+126	Próximo domingo
+127	Próxima segunda-feira
+128	{n} refeição de “{menu}” adicionada, a partir de {day}|{n} refeições de “{menu}” adicionadas, a partir de {day}
+129	Adicionar menu ao plano de refeições
+130	Menu
+131	O dia 1 é
+132	Começar
+133	{meals} em {days}:
+134	{n} refeição|{n} refeições
+135	{n} dia|{n} dias
+136	Adicionar ao plano de refeições
+137	O armazenamento do navegador não é persistente — baixe um backup para manter uma cópia segura.
+138	Seus dados ficam apenas neste navegador — baixe um backup por segurança.
+139	Já faz mais de duas semanas desde o último backup — baixe uma cópia nova.
+140	Fazendo backup…
+141	Fazer backup agora
+142	Configurações de backup
+143	Mais tarde
+144	Iniciando a câmera…
+145	O acesso à câmera foi negado. Permita o acesso à câmera no navegador ou use Fotos para escolher uma imagem.
+146	Nenhuma câmera foi encontrada neste dispositivo. Use Fotos para escolher uma imagem.
+147	Sua câmera está sendo usada por outro app. Feche-o ou use Fotos para escolher uma imagem.
+148	Não foi possível abrir a câmera. Use Fotos para escolher uma imagem.
+149	A câmera foi desconectada. Use Fotos para escolher uma imagem.
+150	Este navegador não oferece suporte à leitura ao vivo pela câmera. Use Fotos para escolher uma imagem.
+151	Mantenha o código de barras do produto firme no quadro…
+152	Escanear código de barras
+153	Os quadros da câmera ficam neste dispositivo e são lidos localmente — nada é enviado para lugar nenhum.
+154	Tudo
+155	2 semanas
+156	1 mês
+157	3 meses
+158	6 meses
+159	1 ano
+160	Todo o período
+161	Não foi possível desfazer: {reason}. Suas alterações continuam as mesmas.
+162	{toLowerCase} {text} registrado em {dateOf}
+163	Medidas atualizadas em {dateOf}
+164	Gerenciar medidas…
+165	Registrar medida…
+166	Mostrar gráfico
+167	Mostrar como tabela
+168	Editar este dia…
+169	{name} arquivado
+170	Registrar medida
+171	Mais ações do corpo
+172	Não foi possível abrir seu registro corporal: {loadError}. Toque em Tentar novamente ou reinicie o Tiffin se continuar acontecendo.
+173	Tentar novamente
+174	Nada registrado ainda.
+175	Registre seu peso para ver sua tendência ou adicione uma medida de cintura ou de gordura corporal.
+176	Tendência do peso
+177	Tendência
+178	Gráfico de peso
+179	Período do gráfico
+180	Medidas
+181	Data
+182	Editar medidas de {date_text}
+183	não registrado
+184	Abas principais
+185	Mais
+186	Escolher uma data
+187	Mês anterior
+188	Mês
+189	Ano
+190	Próximo mês
+191	Limpar
+192	Remover {shown}
+193	Pesquisar categorias
+194	Ocultar a lista de categorias
+195	Mostrar todas as categorias
+196	Categorias
+197	Nada chamado “{trim}”.
+198	{text} · passo {v}
+199	Cozinhando {name}
+200	Concluído
+201	Vídeo
+202	Ingredientes (I)
+203	Ingredientes
+204	Esta receita ainda não tem passos. Adicione o modo de preparo na página de edição.
+205	Passos
+206	Passo {v}
+207	de {n}
+208	Timer iniciado
+209	Iniciar um timer de {text}
+210	Anterior
+211	← → para navegar · I para ingredientes · Esc para concluir
+212	Concluir
+213	Próximo
+214	Serve {servings}
+215	Preparo {time}
+216	Cozimento {time}
+217	Modo de preparo
+218	Notas
+219	Fonte:
+220	Tudo foi comprado.
+221	Exercício
+222	Nada registrado.
+223	Total: {calories} · Proteínas {protein} · Carbs {carbs} · Gorduras {fat}
+224	Nada aqui ainda.
+225	Dia {n}
+226	Ainda não há receitas neste menu.
+227	Nada planejado.
+228	Digite uma data como {example} ({pattern}).
+229	Escolha uma data de {showDate} a {showDate2}.
+230	Escolher em um calendário
+231	Fechar
+232	Restaurado em {dateOf}
+233	Não foi possível desfazer: {reason}. Seu diário não mudou.
+234	{name} excluído
+235	{n} entrada|{n} entradas
+236	Copiadas de ontem: {entries}
+237	Copiadas do dia anterior: {entries}
+238	Copiadas de {label} para hoje: {entries}
+239	Copiado: {dateText}
+240	Não foi possível copiar o dia: {String}
+241	Copiar ontem
+242	Copiar o dia anterior
+243	Registrar as refeições planejadas de hoje…
+244	Copiar este dia
+245	Dia anterior
+246	Próximo dia
+247	Mostrar hoje
+248	Registrar peso…
+249	Adicionar alimento a {label}…
+250	Copiar {label} para hoje
+251	Editar…
+252	Excluir
+253	Carboidratos menos fibras. Um alimento que não informa fibras conta como 0 fibra aqui.
+254	Calorias
+255	Prot.
+256	Carbs
+257	Gord.
+258	Fibras
+259	Carbs líquidos
+260	Defina uma meta diária de calorias para ver o que sobra a cada dia.
+261	Suas metas não podem ser lidas agora, então o orçamento diário não é mostrado.
+262	Dia
+263	Dia anterior
+264	Dia anterior (Alt+Esquerda)
+265	Próximo dia
+266	Próximo dia (Alt+Direita)
+267	. Escolher uma data
+268	Registrar peso
+269	Mais ações do diário
+270	Totais do dia
+271	Pelo menos um alimento aqui não informa {nutrient}.
+272	não informado para alguns alimentos
+273	Definir suas metas
+274	Nenhuma meta foi definida para este dia.
+275	Não foi possível abrir este dia: {loadError}. Toque em Tentar novamente ou reinicie o Tiffin se continuar acontecendo.
+276	Nada registrado para este dia ainda.
+277	Registrar as refeições planejadas de hoje
+278	Adicionar alimento
+279	a {label}
+280	não informado
+281	Nada em {label} ainda.
+282	nenhum peso registrado
+283	líquido
+284	Nenhum exercício registrado ainda.
+285	Do seu celular:
+286	nenhum passo ou atividade registrado neste dia.
+287	{steps} · {kcal}. Mostrados apenas para informação; não são somados ao seu orçamento.
+288	passos desconhecidos
+289	{n} passos
+290	calorias ativas desconhecidas
+291	{n} kcal ativas
+292	Mostrar passos e calorias ativas do Health Connect
+293	{n} refeição planejada registrada|{n} refeições planejadas registradas
+294	{text} registrado para hoje
+295	{text} registrado para {date}
+296	Lanches
+297	{name} movido para {word}
+298	{name} atualizado
+299	Os valores são mantidos como estavam quando você os registrou, mesmo que o alimento tenha mudado depois.
+300	Refeição
+301	Excluir entrada
+302	Descartar edições
+303	Salvar alterações
+304	Calorias queimadas
+305	Estimadas ao salvar
+306	Usar estimativa
+307	Mudar a duração muda a estimativa. Seu próprio número permanece até você tocar em Usar estimativa.
+308	Não foi possível salvar essa alteração: {why}. Seu registro corporal não mudou, tente novamente.
+309	Medidas de {dateText}
+310	Esvazie uma caixa e salve para remover esse valor.
+311	Salvar mesmo assim
+312	Açúcares
+313	Sódio
+314	Dados on-line inseridos por colaboradores. Confira com a embalagem.
+315	Quantidade
+316	Unidade
+317	Usar gramas
+318	Nutrição
+319	Carregando quantidades…
+320	Proteínas (g)
+321	Carbs (g)
+322	Gorduras (g)
+323	Fibras (g)
+324	Açúcares (g)
+325	Sódio (mg)
+326	Procurando…
+327	Preenchido a partir de {source}. Confira os números com o rótulo e depois toque em Salvar alimento.
+328	Não encontrado: {names} (deixado em branco).
+329	Digite o peso da porção em gramas.
+330	Lendo com mais cuidado…
+331	Editar alimento
+332	Adicionar um alimento
+333	Preencher a partir de um link de produto ou código de barras
+334	https://… ou 0123456789012
+335	Buscar
+336	Ler foto de rótulo…
+337	Código de barras {barcode}. Depois de salvo, escaneá-lo encontra este alimento.
+338	Remover código de barras
+339	obrigatório
+340	Proteína em pó de baunilha
+341	Outros nomes usados pelas receitas (separados por vírgula)
+342	proteína em pó, whey
+343	Nome da porção
+344	1 medida
+345	Peso da porção (g)
+346	Volume (ml)
+347	Nome da unidade
+348	fatia
+349	Peso da unidade (g)
+350	Opcional. Permite medir este alimento em unidades, como 1 fatia = 28 g.
+351	Por porção, como impresso no rótulo. Deixe uma caixa vazia se o rótulo não informar; vazio significa desconhecido, não zero.
+352	Equivale a {v} kcal por 100 g · P {v2} · C {v3} · G {v4}
+353	Digite o peso da porção para ver os valores por 100 g.
+354	Proteínas, carboidratos e gorduras somam mais do que a porção pesa. Confira os números.
+355	São muitas calorias para uma única porção. Confira o rótulo.
+356	Excluir alimento
+357	Descartar alterações
+358	Salvar alimento
+359	Descartar alterações?
+360	O que você digitou neste alimento não foi salvo.
+361	Continuar editando
+362	Excluir “{name}”? As receitas que o usam serão reestimadas a partir da base de alimentos. Isso não pode ser desfeito.
+363	Manter alimento
+364	Código de barras {read} lido. Escolha-o abaixo para adicioná-lo.
+365	Código de barras {read} lido.
+366	Lendo o código de barras…
+367	Nenhum código de barras encontrado nessa foto. Digite o número impresso abaixo das barras ou adicione o alimento a partir de uma foto do rótulo.
+368	Nenhum código de barras encontrado nessa foto. Digite o número impresso abaixo das barras ou adicione o alimento manualmente.
+369	Isso não é uma imagem. Solte uma foto do código de barras (JPEG, PNG, WebP, GIF ou BMP).
+370	{n} resultado on-line adicionado do Open Food Facts.|{n} resultados on-line adicionados do Open Food Facts.
+371	O Open Food Facts não tem nada para “{text}”. Seus próprios resultados continuam na lista.
+372	Resultados on-line indisponíveis: este navegador não consegue acessar o Open Food Facts. A pesquisa neste navegador continua funcionando.
+373	Resultados on-line indisponíveis: este dispositivo não consegue acessar o Open Food Facts. A pesquisa neste dispositivo continua funcionando.
+374	O Open Food Facts não respondeu. Tente novamente em instantes. A pesquisa neste navegador continua funcionando.
+375	O Open Food Facts não respondeu. Tente novamente em instantes. A pesquisa neste dispositivo continua funcionando.
+376	O Open Food Facts pediu que diminuíssemos o ritmo. A pesquisa on-line estará pronta em {retry_in} s.
+377	O código de barras {trim} não confere, então nada foi enviado. Confira os dígitos com a embalagem.
+378	O Open Food Facts não tem o código de barras {trim}. Adicione o alimento a partir de uma foto do rótulo.
+379	O Open Food Facts não tem o código de barras {trim}. Adicione o alimento manualmente.
+380	Não foi possível pesquisar na lista de alimentos: {failure}. Toque em Tentar pesquisa novamente ou reinicie o Tiffin se continuar acontecendo.
+381	Planejados
+382	Frequentes
+383	Os alimentos que você registra aparecem aqui, para o próximo estar a um clique.
+384	Meus alimentos
+385	O código de barras {trimmed} não confere
+386	Confira os dígitos com a embalagem ou adicione o alimento a partir de uma foto do rótulo.
+387	Confira os dígitos com a embalagem ou adicione o alimento manualmente.
+388	Adicionar alimento pelo rótulo
+389	Nenhum produto salvo com o código de barras {trimmed}
+390	Toque em Pesquisar on-line para procurá-lo no Open Food Facts ou adicione o alimento a partir de uma foto do rótulo.
+391	Toque em Pesquisar on-line para procurá-lo no Open Food Facts ou adicione o alimento manualmente.
+392	Nenhum alimento corresponde a “{trimmed}”
+393	Verifique a ortografia, tente uma palavra mais curta ou toque em Pesquisar on-line para alimentos embalados. Ainda nada? Escaneie o código de barras ou adicione você mesmo pelo rótulo ou manualmente.
+394	Verifique a ortografia, tente uma palavra mais curta ou toque em Pesquisar on-line para alimentos embalados. Ainda nada? Escaneie o código de barras ou adicione você mesmo manualmente.
+395	Adicionar “{trimmed}” como alimento
+396	Procure qualquer alimento
+397	Pesquise cerca de 18.000 alimentos armazenados {where} ou adicione um {how}. Nada é enviado para lugar nenhum até você tocar em Pesquisar on-line.
+398	neste navegador
+399	neste dispositivo
+400	pelo rótulo
+401	manualmente
+402	Mostrando os 50 melhores. Digite mais para refinar.
+403	Busca de alimentos
+404	Pesquisar alimentos e receitas
+405	Pesquisar alimentos
+406	Escaneie um código de barras com a câmera. Os quadros ficam neste dispositivo.
+407	Leia o código de barras a partir de uma foto da embalagem, {where}. Você também pode soltar a foto aqui.
+408	Lendo…
+409	Escanear código de barras…
+410	Leia o código de barras a partir de uma foto da embalagem nas suas fotos, neste dispositivo. Você também pode soltar a foto aqui.
+411	Fotos
+412	Pesquisar no Open Food Facts (Ctrl+Enter)
+413	Pesquisando…
+414	Pesquisa on-line pronta em {cooldown} s
+415	Pesquisar on-line
+416	Preparando a lista de alimentos…
+417	Pesquisar on-line envia ao Open Food Facts apenas as palavras que você digitou e seu e-mail de contato.
+418	Quantidades do alimento
+419	Escolha um alimento para ver suas quantidades.
+420	{name} salvo. As receitas que o usam serão reestimadas.
+421	{name} removido
+422	Esse alimento não está mais em Meus alimentos.
+423	“{name}” salvo em Meus alimentos.
+424	Salvar em Meus alimentos
+425	Editar alimento…
+426	Excluir alimento…
+427	Salvando…
+428	Unidades
+429	EUA
+430	Métrico
+431	Outro
+432	Diversos
+433	Marcar como não comprado
+434	Marcar como comprado
+435	Aumentar a quantidade em 1
+436	Diminuir a quantidade em 1
+437	Mover para uma seção…
+438	Remover
+439	{name} copiado
+440	Não foi possível copiar a lista: {String}
+441	Copiar lista
+442	Renomear…
+443	Excluir lista
+444	Adicionar do plano de refeições…
+445	Remover itens que já estão na despensa
+446	Nada nesta lista está na despensa
+447	Mover itens comprados para a despensa
+448	Marque primeiro os itens que você comprou
+449	Limpar itens comprados…
+450	Limpar todos os itens…
+451	Copiar esta lista
+452	Lista de compras
+453	Renomear esta lista…
+454	Excluir esta lista
+455	Listas de compras
+456	Listas
+457	Nova lista de compras
+458	Nova lista
+459	{toBuy} para comprar
+460	Mostrar
+461	Para comprar
+462	Comprados
+463	Agrupar por
+464	Por receita
+465	Por seção
+466	Mostrar os itens de uma receita
+467	Receita
+468	Todas as receitas
+469	Linhas compactas
+470	Mostrar detalhes
+471	Mais ações da lista
+472	Adicione um item, como “2 xícaras de leite”
+473	Adicionar um item
+474	Adicionar
+475	Nada corresponde a esses filtros
+476	Esta lista está vazia
+477	Mude Mostrar ou o filtro de receitas acima.
+478	Digite um item acima, adicione os ingredientes de uma receita pela página dela ou use ⋯ › Adicionar do plano de refeições.
+479	Menos {name}
+480	Mais {name}
+481	Remover {name}
+482	Renomear lista
+483	Nova lista de compras
+484	Compras do fim de semana
+485	Nome da lista
+486	Renomear
+487	Criar
+488	Limpar itens comprados?
+489	Limpar itens?
+490	Esta lista, “{name}” ({n} item)|Esta lista, “{name}” ({n} itens)
+491	Todas as listas de compras
+492	Quais itens
+493	Todos os itens
+494	Só os comprados
+495	Só os que ainda faltam comprar
+496	Esvaziar também a despensa ({v} itens)
+497	As listas em si permanecem. Você pode desfazer logo depois.
+498	Nada para limpar
+499	Limpar itens
+500	Esta semana
+501	Próximos 7 dias
+502	Próxima semana
+503	Adicionar do plano de refeições
+504	Dias
+505	{n} receita planejada|{n} receitas planejadas
+506	Deixar de fora o que já está na minha despensa
+507	{n} item será adicionado a “{list}”, combinado e agrupado por seção do mercado.|{n} itens serão adicionados a “{list}”, combinados e agrupados por seção do mercado.
+508	Ignorados (na despensa): {join}
+509	Adicionar à lista
+510	Mover para uma seção
+511	Seção do mercado
+512	Mover
+513	Adicionar à lista de compras
+514	Quantas vezes vou preparar
+515	Menos
+516	Deixar de fora o que já está na minha despensa
+517	{n} item será adicionado, agrupado por seção do mercado{extra}.|{n} itens serão adicionados, agrupados por seção do mercado{extra}.
+518	, cada quantidade × {times}
+519	Já na sua despensa: {join}
+520	Adicionar itens
+521	Registrar alimento
+522	Registrar exercício
+523	Não foi possível abrir seu painel: {loadError}. Toque em Tentar novamente ou reinicie o Tiffin se continuar acontecendo.
+524	Como a conta fecha
+525	Abrir o diário
+526	Planejado para hoje
+527	Nada planejado para hoje.
+528	Abrir o plano de refeições
+529	Nada registrado na última semana.
+530	Metas de macros atingidas
+531	Como isso é contado
+532	Dias em que proteínas, carboidratos líquidos e gorduras ficaram, cada um, a até 20% da meta do dia. O dia de hoje conta depois que terminar.
+533	Sequência
+534	Gráficos
+535	Mostrar gráficos
+536	Mostrar como tabelas
+537	Variação de peso
+538	Variação
+539	Fechar opções de registro
+540	Registrar algo
+541	{n} regra falhou no teste|{n} regras falharam nos testes
+542	Todas as {length} regras passaram nos testes
+543	Voltar às regras integradas
+544	Importar uma receita
+545	Cole o endereço de uma página de receita. O Tiffin lê primeiro os dados de receita embutidos na página, depois a regra testada para aquele site e, por fim, layouts de receita comuns. Tudo de que ele não tiver certeza é sinalizado para você conferir antes de salvar.
+546	https://www.allrecipes.com/recipe/…
+547	Endereço da receita na web
+548	Importar
+549	Lendo
+550	Receita sem título
+551	Ou cole a receita
+552	Título na primeira linha, depois Ingredients e Directions (escreva esses dois títulos em inglês). O HTML de uma página da web também funciona.
+553	Ler receita colada
+554	Regras dos sites
+555	Testando…
+556	Executar testes das regras
+557	Cada regra é testada com uma página de exemplo no layout daquele site. Quando um site muda de layout, a regra dele é marcada aqui, e um arquivo de atualização de regras pode substituí-la (só são aceitas regras que passam no teste).
+558	Site
+559	Regra
+560	Verificada
+561	Última importação
+562	Teste
+563	atualizada
+564	Precisa de atualização: o layout mudou
+565	Ainda não usada
+566	Passou
+567	Falhou: {v}
+568	Usar regras integradas
+569	Verificar pasta de sincronização
+570	Carregar atualização de regras…
+571	Caixa de entrada de receitas
+572	Um agente de IA (Claude, ChatGPT, Gemini, Copilot…) ou qualquer outro app pode enviar receitas para cá: solte um link, texto de receita ou JSON de receita em {folder}, ou execute {command}. As receitas novas aparecem acima, prontas para revisar.
+573	Configurar envio a partir de um agente de IA…
+574	Peso
+575	Pontos do gráfico. As setas para a esquerda e para a direita navegam entre as pesagens.
+576	Digite um número para o valor.
+577	Medida
+578	Valor{v}
+579	Unidade de {name}
+580	Já registrado para este dia. Salvar altera o valor.
+581	Fechar sem salvar
+582	Salvar medida
+583	Tiffin
+584	Não foi possível ler seu registro de peso: {reason}.
+585	Digite um número para o peso.
+586	Meta atualizada para {kcal_text} kcal a partir de hoje.
+587	Não foi possível salvar essa alteração: {reason}. Sua meta não mudou, tente novamente.
+588	{text} salvo para hoje.
+589	{text} salvo para {date}.
+590	Para hoje
+591	Para {date}
+592	Unidade de peso
+593	Agora não
+594	Atualizar meta
+595	Salvar peso
+596	Carbs
+597	Gramas por lb
+598	Gramas por kg
+599	Gramas
+600	Percentual das calorias
+601	Completa o restante
+602	As três linhas estão em gramas agora.
+603	Duas linhas estão em gramas agora.
+604	As três linhas estão em percentual agora.
+605	Duas linhas estão em percentual agora.
+606	Os carboidratos são comparados com os carboidratos líquidos consumidos (carboidratos menos fibras).
+607	Começar por uma predefinição
+608	Uma predefinição preenche as caixas. Você pode alterar qualquer uma delas.
+609	Modo {replace}
+610	Só carboidratos ou gorduras podem completar o restante.
+611	Quantidade de {replace}
+612	Aplicar
+613	Mude um macro e os que você não definiu sozinho se ajustam para fechar 100%.
+614	Comprimento
+615	Percentual
+616	Número
+617	Não foi possível salvar essa alteração: {reason}. Suas medidas não mudaram, tente novamente.
+618	Gerenciar medidas
+619	Integradas
+620	Suas medidas
+621	Arquivar medida {name}
+622	Arquivar medida
+623	Você ainda não adicionou nenhuma medida própria.
+624	Adicionar uma medida
+625	Tipo
+626	Adicionar medida
+627	Arquivadas ({length})
+628	Restaurar medida {name}
+629	Restaurar medida
+630	Concluir gerenciamento de medidas
+631	Adicionado ao café da manhã de {day}
+632	Adicionado ao almoço de {day}
+633	Adicionado ao jantar de {day}
+634	Adicionado ao lanche de {day}
+635	Antes
+636	Adicionar refeição
+637	{length} refeições limpas
+638	Não há refeições para limpar aqui
+639	Abrir receita
+640	Transformar em {kind}
+641	Mover um dia antes (Alt+←)
+642	Mover um dia depois (Alt+→)
+643	Movido para {dayLabel}
+644	{what} copiado
+645	Não foi possível copiar: {String}
+646	Adicionar um menu…
+647	Crie um menu primeiro: toque em Menus no topo desta página
+648	Criar uma lista de compras para estes dias…
+649	Copiar esta semana
+650	Copiar este mês
+651	Plano de refeições: {day}
+652	Plano de refeições: {from} – {to}
+653	o plano de refeições
+654	Limpar este dia
+655	Limpar esta semana
+656	Limpar este mês
+657	{kind}: {name}{eaten} (Alt+setas movem)
+658	comido (no diário)
+659	Comido, registrado no diário
+660	Visualização
+661	Semana
+662	Mais ações do plano de refeições
+663	Clique em um dia para adicionar {name}
+664	dom.
+665	seg.
+666	ter.
+667	qua.
+668	qui.
+669	sex.
+670	sáb.
+671	+{v} mais
+672	Adicionar a {day}
+673	Adicionar {name}
+674	Escolha uma receita ou arraste uma até aqui
+675	Receitas para planejar
+676	Receitas de
+677	Pesquisar receitas para planejar
+678	Menu excluído
+679	Copiar menu
+680	Excluir menu
+681	Menus
+682	Novo menu
+683	Ainda não há menus
+684	Um menu é um conjunto de refeições ao longo de alguns dias, como sua semana favorita de jantares, que você pode colocar no plano de refeições quando quiser.
+685	Novo menu
+686	Nome do menu
+687	Menos dias
+688	Mais dias
+689	Mais ações do menu
+690	{hidden} receita dos dias depois do dia {days} está oculta e não será adicionada. Adicione dias para vê-la.|{hidden} receitas dos dias depois do dia {days} estão ocultas e não serão adicionadas. Adicione dias para vê-las.
+691	Dia {d}
+692	Abrir {name}
+693	Remover {name} do dia {d}
+694	Adicionar receita
+695	Adicionar ao dia {day}
+696	Nenhuma receita corresponde
+697	Editar atividade
+698	Nova atividade
+699	Valor da atividade
+700	Valor MET
+701	Calorias por hora
+702	MET é quantas vezes o seu gasto em repouso. As calorias por hora são contadas como líquidas, acima do repouso.
+703	Excluir atividade
+704	Voltar à pesquisa
+705	Salvar atividade
+706	Excluir {name}?
+707	Os exercícios que você já registrou mantêm seus valores.
+708	Manter atividade
+709	Nova receita
+710	Importar de um link da web
+711	https://…
+712	Sites de receitas, blogs de culinária e posts do Substack.
+713	Colar uma receita
+714	Título na primeira linha, depois Ingredients e Directions (escreva esses dois títulos em inglês).
+715	Copiada do Instagram, TikTok, YouTube, de uma mensagem ou de uma nota.
+716	Colar uma receita
+717	Escrever você mesmo
+718	Adicione um e-mail para pesquisar on-line
+719	O Open Food Facts pede que os apps incluam um e-mail de contato nas pesquisas. O Tiffin o envia apenas ao Open Food Facts, e só quando você pesquisa on-line. Você pode alterá-lo ou removê-lo nas Configurações.
+720	Seu endereço de e-mail
+721	Salvar e pesquisar
+722	Seção
+723	Adicionado
+724	Vence
+725	Em estoque
+726	Ordenar por seção do mercado
+727	Ordenar por data de adição
+728	Ordenar por data de validade
+729	Ordenar pelo que está em estoque
+730	Vencido
+731	Vence hoje
+732	Vence esta semana
+733	Vence este mês
+734	Vence mais tarde
+735	Sem data de validade
+736	Venceu {when}
+737	Vence {when}
+738	Marcar como em falta
+739	Marcar como em estoque
+740	A despensa está vazia.
+741	a despensa
+742	Adicionar itens em falta a uma lista de compras…
+743	Remover itens em falta
+744	Nada está marcado como em falta
+745	Remover itens vencidos
+746	Nada venceu
+747	Copiar lista da despensa
+748	{v} itens
+749	· {outCount} em falta
+750	Em falta
+751	Mais ações da despensa
+752	Adicione, ex.: “1 kg de farinha”
+753	Adicionar um item da despensa
+754	Usar logo
+755	Nada para mostrar
+756	Sua despensa está vazia
+757	Nenhum item corresponde à opção Mostrar acima.
+758	Digite acima o que você tem ou marque itens em uma lista de compras e use ⋯ › Mover itens comprados para a despensa.
+759	{name} em estoque
+760	Em estoque: toque quando acabar
+761	Em falta: toque quando tiver de novo
+762	Tem
+763	Acabou
+764	Comprado em {date}
+765	Adicionar {name} à lista de compras
+766	Adicionar à lista de compras
+767	Item da despensa
+768	1 kg
+769	Atalhos de validade
+770	Vence em
+771	3 dias
+772	1 semana
+773	Sem data
+774	Salvar
+775	Adicionar a uma lista de compras
+776	Escolha os itens em falta para comprar
+777	Nenhum
+778	Adicionar {n} item|Adicionar {n} itens
+779	Esvaziar a despensa?
+780	Remover todos os {length} itens da despensa?
+781	Você pode desfazer logo depois.
+782	Esvaziar despensa
+783	O Health Connect deu uma resposta que este app não consegue ler.
+784	Cada refeição vai para o horário para o qual você a planejou.
+785	Porções
+786	Registrar {name}
+787	kcal por porção
+788	Porções de {name}
+789	Nada está planejado para hoje.
+790	Voltar ao diário
+791	Fechar sem registrar
+792	Registrar refeições
+793	Registrar {n} refeição|Registrar {n} refeições
+794	Planejamento de refeições
+795	Adicionar uma receita a {kind} em {when}
+796	Adicionar uma receita a {when}
+797	Não foi possível carregar suas receitas: {reason}.
+798	{name} adicionado a {target}
+799	Não foi possível planejar essa receita: {reason}. Seu plano de refeições não mudou, tente novamente.
+800	Nenhuma receita corresponde a “{trim}”
+801	Verifique a ortografia ou tente uma palavra mais curta.
+802	Sua caixa de receitas está vazia. Salve uma receita do Navegador primeiro.
+803	Adicionar a {target}
+804	Adição rápida a {label}
+805	Digite as calorias desta entrada.
+806	Deixe uma caixa vazia se você não souber. Vazio significa desconhecido, não zero.
+807	Rótulo (opcional)
+808	Bolo do escritório
+809	Como escrito
+810	Preparo
+811	Cozimento
+812	Total
+813	Serve
+814	Dificuldade
+815	Favorita
+816	Copie a receita como é mostrada, para colar em notas, e-mail ou documento
+817	Copiar
+818	Mais ações
+819	Assistir ao vídeo
+820	Começar a cozinhar
+821	Esta receita está na lixeira.
+822	Revise esta linha da importação|Revise estas {n} linhas da importação
+823	Revisar e corrigir
+824	Escala
+825	por porção
+826	Usar o calculado
+827	calorias
+828	Calorias de proteínas, carboidratos e gorduras
+829	mg
+830	Inserido manualmente.
+831	Estimado a partir de {n} ingrediente|Estimado a partir de {n} ingredientes
+832	; {nutrition_skipped} não puderam ser associados
+833	Já está organizado: nada para alterar.
+834	Isso não é uma imagem. Solte um JPEG, PNG, WebP, GIF ou BMP.
+835	Tempo de preparo
+836	15 min
+837	Tempo de cozimento
+838	30 min
+839	Tempo total
+840	Calculado a partir do preparo + cozimento
+841	Fácil
+842	Solte para usar como foto
+843	Editar receita
+844	Corrige quantidades, unidades, numeração dos passos e maiúsculas de uma só vez
+845	Organizar formatação
+846	Descartar alterações?
+847	Trocar foto
+848	Adicionar uma foto
+849	Adicionando…
+850	Adicionar foto
+851	Remover foto
+852	Nome da receita
+853	Ainda não há categorias.
+854	Descrição
+855	Uma ou duas linhas sobre este prato
+856	Um por linha, p. ex. 2 xícaras de farinha 1 colher de chá de sal. Uma linha que termina em dois-pontos é um título:
+857	Um passo por linha
+858	Substituições, o que deu certo, o que tentar da próxima vez
+859	Fonte
+860	Caderno da vovó
+861	Página da web
+862	Link do YouTube, Vimeo ou arquivo de vídeo
+863	{n} linha para revisar|{n} linhas para revisar
+864	Período do relatório
+865	Não foi possível gerar o relatório: {loadError}. Toque em Tentar novamente ou reinicie o Tiffin se continuar acontecendo.
+866	Calorias consumidas
+867	Calorias queimadas
+868	Restante
+869	Macros em relação às metas
+870	Nutrientes, média diária
+871	Nutrientes, média diária em {range_text}
+872	Nutriente
+873	Média diária
+874	Dias contados
+875	Tudo foi lido com confiança.
+876	{n} linha de ingrediente|{n} linhas de ingredientes
+877	{n} passo|{n} passos
+878	{n} outro item|{n} outros itens
+879	{a} e {b}
+880	{a}, {b} e {c}
+881	{list} precisa de uma olhada rápida.
+882	{list} precisam de uma olhada rápida.
+883	Mesclar na biblioteca
+884	Salvar na biblioteca
+885	Já está organizado: nada para corrigir.
+886	Revisar e organizar
+887	Revisar importação
+888	· mais {waiting} aguardando
+889	Padroniza quantidades e unidades, remove sujeira e numeração, corrige maiúsculas e passos quebrados, tudo de uma vez
+890	Corrigir toda a formatação
+891	Descartar
+892	Lida usando: {method}
+893	Ocultar o que foi tentado
+894	Mostrar o que foi tentado
+895	A regra de importação de {rule_domain} não encontrou nada: o layout do site provavelmente mudou. Ela está marcada para atualização na página do Navegador.
+896	Já está na sua biblioteca: “{name}”
+897	{reason} ({round}% de correspondência)
+898	Mesclar nela.
+899	Mantém seu favorito, a avaliação, as coleções e as notas, e preenche o que estiver faltando.
+900	{keep} como receitas separadas.
+901	Manter as duas
+902	Corrigido de uma só vez
+903	Título
+904	Mostrar só as linhas que precisam de atenção
+905	Cada linha é dividida em quantidade · unidade · ingrediente · preparo. Edite o texto e a divisão se atualiza enquanto você digita.
+906	Precisa de atenção
+907	Lido com confiança
+908	Ingrediente {v}
+909	Remover ingrediente {v}
+910	Adicionar ingrediente
+911	{length} passos
+912	Remover passo {v}
+913	Juntar o passo {v} ao passo {i}
+914	Juntar ao passo anterior
+915	Adicionar passo
+916	Sincronização
+917	Backup e restauração
+918	Histórico de versões
+919	Apps de saúde
+920	Pesquisa de alimentos on-line
+921	Enviar de um agente de IA
+922	Aparência
+923	Sobre
+924	Seguir o sistema
+925	Seguir o Windows
+926	Claro
+927	Escuro
+928	Dispositivo
+929	Grande
+930	Maior
+931	Muito grande
+932	Padrão
+933	Mais negrito
+934	O armazenamento do navegador agora está marcado como persistente.
+935	O navegador não marcou o armazenamento como persistente. Baixe um arquivo de backup regularmente para manter uma cópia segura.
+936	Nenhum backup foi baixado deste navegador ainda.
+937	Último backup baixado: {when}
+938	O Tiffin foi instalado ou aberto como um app.
+939	A instalação foi cancelada.
+940	A instalação não pôde começar neste navegador.
+941	E-mail salvo.
+942	E-mail removido. O Tiffin vai perguntar de novo na próxima vez que você pesquisar on-line.
+943	Não foi possível carregar esse idioma.
+944	Chave de recuperação copiada.
+945	Você saiu da sincronização. Suas receitas e seu diário continuam neste dispositivo.
+946	Sua conta de sincronização foi excluída e todos os dispositivos saíram. Seus dados continuam em cada dispositivo.
+947	Copiado. Cole no seu agente de IA.
+948	Configurações
+949	Mantenha tudo igual em todos os dispositivos
+950	Receitas, fotos, planos de refeições, compras, despensa, Meus alimentos e seu diário alimentar são sincronizados com todos os dispositivos conectados como {email}. Eles são criptografados neste dispositivo antes de serem enviados, com uma chave que só os seus dispositivos têm, então o serviço de sincronização não consegue lê-los.
+951	Sincronizando…
+952	Última sincronização: {when}
+953	ainda não
+954	Sincronizar agora
+955	Mostrar chave de recuperação
+956	Saindo…
+957	Sair
+958	Guarde sua chave de recuperação
+959	Sua chave de recuperação
+960	Cada dispositivo novo pede a chave uma vez, depois do código enviado por e-mail. Guarde-a em um gerenciador de senhas ou no papel. Se você perdê-la e perder todos os dispositivos conectados, sua cópia sincronizada não poderá ser aberta, e ninguém pode redefini-la.
+961	Já guardei
+962	Ocultar
+963	{email} já sincroniza a partir de outro dispositivo. Digite a chave de recuperação dele para desbloquear seus dados aqui. Naquele dispositivo, ela fica em Configurações › Sincronização › Mostrar chave de recuperação.
+964	Chave de recuperação
+965	XXXX-XXXX-XXXX-XXXX-XXXX-XXXX-XXXX-XXXX
+966	Desbloqueando…
+967	Desbloquear e sincronizar
+968	Perdeu a chave de recuperação e todos os dispositivos conectados? A cópia sincronizada não pode ser aberta sem ela, mas você ainda pode excluí-la.
+969	Excluir esta conta…
+970	Entre com seu e-mail para sincronizar receitas, fotos, planos de refeições, compras e seu diário alimentar entre o computador, o celular e a web. Tudo é criptografado neste dispositivo antes de ser enviado, com uma chave que só os seus dispositivos têm, então o serviço de sincronização não consegue lê-lo. Não há senha: o Tiffin envia um código por e-mail a cada login.
+971	E-mail
+972	Digite o código de 6 dígitos que o Tiffin enviou para {trim}. Ele vale por 10 minutos. Se não estiver na caixa de entrada, olhe na pasta de spam.
+973	Código
+974	Entrando…
+975	Enviando…
+976	Entrar
+977	Enviar um código por e-mail
+978	Usar outro e-mail
+979	Excluir sua conta de sincronização
+980	Exclui tudo o que esta conta guarda no serviço de sincronização e desconecta todos os dispositivos. O que está em cada dispositivo continua lá.
+981	Excluindo…
+982	Excluir conta…
+983	Ou sincronize receitas por uma pasta compartilhada
+984	Escolha uma pasta que seus dispositivos compartilham (OneDrive, Dropbox, iCloud Drive ou uma pasta de rede). O Tiffin guarda ali um arquivo de sincronização e mescla as alterações nos dois sentidos: vale a edição mais recente de cada receita, e favoritos, avaliações e categorias acompanham a receita. Receitas excluídas continuam excluídas. Um instantâneo é feito antes de cada sincronização.
+985	Fica neste dispositivo
+986	Seu diário alimentar, exercícios, medidas corporais e perfil nunca são colocados na pasta de sincronização, então não chegam aos seus outros dispositivos por esse caminho. Para sincronizá-los também, entre acima: eles são criptografados antes de sair deste dispositivo. Receitas, fotos, despensa, plano de refeições e configurações sincronizam pela pasta como antes.
+987	Pasta de sincronização
+988	C:\Users\you\OneDrive\Tiffin
+989	Usar OneDrive
+990	Usar Dropbox
+991	Salvar e sincronizar agora
+992	Parar de sincronizar
+993	Sincronizar automaticamente (quando o app abre e a cada 5 minutos)
+994	Nome deste dispositivo
+995	nunca
+996	Faça backup de tudo em um arquivo
+997	Receitas, fotos, favoritos, categorias, plano de refeições, menus, listas de compras, despensa, configurações, diário alimentar, exercícios, medidas corporais e perfil são baixados como um único arquivo {file}, que você pode restaurar aqui ou no app do Tiffin para computador.
+998	Armazenamento do navegador
+999	Protegido contra a limpeza automática do navegador neste dispositivo.
+1000	O armazenamento do navegador não está marcado como persistente, então os dados do site podem ser apagados quando o espaço acabar.
+1001	Sua biblioteca e seu diário ficam no armazenamento privado do navegador neste dispositivo.
+1002	Pedindo…
+1003	Pedir ao navegador para manter os dados
+1004	Receitas, fotos, favoritos, categorias, plano de refeições, menus, listas de compras, despensa e configurações vão para um único arquivo em {folder}. Seu diário alimentar, exercícios, medidas corporais e perfil também estão incluídos. Só a biblioteca de receitas é copiada para a sua pasta de sincronização. Seu diário e seus dados corporais nunca são colocados lá.
+1005	Abrir pasta
+1006	Restaurar neste ou em outro dispositivo
+1007	Escolha abaixo um backup salvo ou um arquivo .recipebox do seu dispositivo. Sua biblioteca atual é salva no Histórico de versões primeiro, então uma restauração pode ser desfeita.
+1008	Escolha abaixo um backup ou um arquivo de backup (de um pen drive, por exemplo). Sua biblioteca atual é salva no Histórico de versões primeiro, então uma restauração pode ser desfeita.
+1009	Excluir seus dados de saúde
+1010	Remove seu diário alimentar, exercícios, medidas corporais e perfil deste navegador, com seus instantâneos, e os tira dos backups guardados neste navegador (arquivos que você já baixou não são afetados). Receitas, fotos, Meus alimentos e configurações permanecem.
+1011	Remove seu diário alimentar, exercícios, medidas corporais e perfil deste dispositivo, com seus instantâneos, e os tira dos seus backups. Receitas, fotos, Meus alimentos e configurações permanecem.
+1012	Excluir todos os dados de saúde…
+1013	Reverter para uma versão anterior
+1014	Os instantâneos são feitos automaticamente: a cada 10 minutos de alterações e antes de importações, mesclagens, restaurações e exclusões. Reverter salva a versão atual primeiro.
+1015	Os instantâneos são feitos automaticamente: a cada 10 minutos de alterações e antes de importações, mesclagens, sincronizações, restaurações, atualizações e exclusões. Reverter salva a versão atual primeiro.
+1016	Reverter altera apenas receitas e configurações. Não altera o seu diário alimentar.
+1017	Instantâneo salvo
+1018	Fazer um instantâneo agora
+1019	Agora
+1020	sua biblioteca como está
+1021	{recipes} receitas, {favorites} favoritas
+1022	Atual
+1023	Enviar receitas para um app de saúde
+1024	O Tiffin grava a nutrição por porção de cada receita (e a lista de ingredientes) em um arquivo que o seu app de acompanhamento pode importar. No Cronometer, adicione-o como Alimento personalizado ou cole a lista de ingredientes no importador de receitas dele.
+1025	Serviço
+1026	Salvar arquivos em
+1027	Enviar automaticamente sempre que eu salvar uma receita
+1028	Preparando…
+1029	Enviar todas as receitas agora
+1030	Abrir {tracker_service}
+1031	Pesquisar mais alimentos on-line
+1032	O Tiffin pesquisa primeiro os alimentos armazenados {where}. Pesquisar on-line e as buscas por código de barras também consultam o Open Food Facts, que pede aos apps que incluam um e-mail de contato. O Tiffin o envia apenas ao Open Food Facts, e só quando você pesquisa on-line. Se você o remover, o Tiffin perguntará de novo na próxima vez que você pesquisar on-line.
+1033	E-mail de contato
+1034	Salvar e-mail
+1035	Remover e-mail
+1036	Enviar receitas de um agente de IA
+1037	Peça uma receita ao seu agente de IA (Claude, ChatGPT, Gemini, Copilot ou outro) e depois diga “salve no Tiffin”. O agente a coloca em uma pasta que este app monitora, e ela aparece para uma revisão rápida em segundos.
+1038	Configurar a caixa de entrada
+1039	Configurar de novo
+1040	Configurar caixa de entrada
+1041	Diga ao seu agente como acessá-la
+1042	Copiar instruções para o seu agente
+1043	Agentes de programação que trabalham nos seus arquivos
+1044	(Claude Code, Codex, Gemini CLI, GitHub Copilot, Cursor e outros): cole-as em uma conversa ou no arquivo de instruções do agente (como CLAUDE.md ou AGENTS.md) para que ele sempre saiba. O próprio agente escreve o arquivo.
+1045	Apps de chat para computador
+1046	(Claude, ChatGPT e outros): ative o acesso a arquivos (por exemplo, um conector de sistema de arquivos ou servidor MCP), permita a pasta da caixa de entrada e cole as instruções em um projeto ou conversa.
+1047	{who} não consegue acessar o seu computador: peça a receita em JSON, copie a resposta e cole na página do Navegador.
+1048	Chat na web ou no celular
+1049	Peça uma receita
+1050	Por exemplo: “Encontre um bom chili para a semana e salve no Tiffin.” Mantenha o Tiffin aberto: a receita abre para revisão e as duplicatas são mescladas.
+1051	O que as instruções dizem
+1052	Escolha a aparência do Tiffin
+1053	Seguir o sistema alterna entre claro e escuro junto com o seu dispositivo. Sua escolha fica guardada {where}.
+1054	Seguir o Windows alterna entre claro e escuro quando o Windows faz isso. Sua escolha fica guardada neste computador.
+1055	Tamanho do texto
+1056	Peso do texto
+1057	Idioma
+1058	Apenas menus, botões e mensagens: suas receitas, alimentos e notas continuam como você escreveu. As traduções são feitas por máquina e podem ter erros.
+1059	Seguir o dispositivo
+1060	Tiffin {version}
+1061	Sua biblioteca e seu diário alimentar ficam no armazenamento privado deste navegador, no seu dispositivo. Se você entrar para sincronizar, uma cópia criptografada que só os seus dispositivos conseguem ler fica guardada no serviço de sincronização do Tiffin. Os instantâneos são feitos automaticamente, e você pode baixar um arquivo de backup completo a qualquer momento.
+1062	Ler a política de privacidade
+1063	Instalar o app
+1064	Instale o Tiffin neste dispositivo para usar off-line e em uma janela de app própria.
+1065	Instalando…
+1066	Instalar o Tiffin
+1067	App para computador
+1068	Prefere um app nativo do Windows com sincronização por pasta, OCR de rótulos e uma caixa de entrada para a qual agentes de IA podem enviar receitas? Leve sua biblioteca entre o computador e a web quando quiser com um arquivo de backup {file}.
+1069	Baixar para Windows
+1070	Um instantâneo é feito sempre que uma nova versão abre sua biblioteca pela primeira vez, então atualizar mantém suas receitas, favoritos e coleções. Remover o app do celular os apaga.
+1071	Sua biblioteca fica fora da pasta do programa, e um instantâneo é feito sempre que uma nova versão a abre pela primeira vez, então atualizações e reinstalações não podem remover suas receitas, favoritos ou coleções.
+1072	Tiffin na web
+1073	Use o Tiffin em qualquer navegador moderno em {site} — mesmas regras off-line, dados guardados de forma privada no armazenamento do navegador e compatível com seus backups {file}.
+1074	Abrir tiffin.fyi
+1075	Política de privacidade
+1076	Atualizações
+1077	Verificando atualizações…
+1078	O Tiffin {version} está atualizado.
+1079	Verificado {checked}.
+1080	Não foi possível verificar atualizações: {reason}.
+1081	O Tiffin {version} está disponível.
+1082	Conclua sua edição para instalar.
+1083	Fazendo backup da sua biblioteca e depois instalando o Tiffin {version}. O Tiffin reinicia quando terminar.
+1084	Não foi possível instalar a atualização: {reason}.
+1085	O Tiffin {version} está instalado.
+1086	Tentar novamente
+1087	Novidades
+1088	Instalar e reiniciar
+1089	Baixar você mesmo
+1090	Verificar atualizações
+1091	Instalou pelo Google Play? O Play atualiza o Tiffin para você. Para uma cópia instalada a partir de um arquivo, abra o {apk} mais recente na página de versões: o Android encontra a cópia que você já tem, atualiza e mantém suas receitas.
+1092	Obter a versão mais recente
+1093	Se o Android disser que a cópia nova entra em conflito com a que você tem, as duas foram assinadas de forma diferente e não conseguem atualizar uma à outra. Remover a antiga também apaga as receitas dela e qualquer backup feito no celular, porque o backup do celular fica dentro do app. Só faça isso depois que suas receitas aparecerem em outro dispositivo (Configurações › Sincronização).
+1094	Fontes de dados
+1095	Os dados de alimentos, nutrientes e atividades do Tiffin vêm destas fontes, com os créditos que cada uma pede.
+1096	Organizar
+1097	Encontra receitas salvas mais de uma vez (mesmo endereço da web, ou mesmo nome e ingredientes) e mescla cada uma na cópia mais antiga. Nada se perde: os detalhes que faltam são preenchidos a partir da cópia, e um instantâneo vai para o Histórico de versões primeiro.
+1098	Mesclando…
+1099	Encontrar e mesclar duplicatas
+1100	Autotestes
+1101	As verificações executadas antes de cada versão: timers, modo passo a passo, links de vídeo, cada regra de importação de site, o leitor de ingredientes e a segurança dos dados. Elas usam receitas de exemplo, então sua biblioteca não é tocada.
+1102	{bad} de {total} verificações falharam
+1103	Todas as {total} verificações passaram
+1104	Executando…
+1105	Executar autotestes
+1106	Resultados dos autotestes
+1107	Passou
+1108	Falhou
+1109	{recipes} receitas
+1110	, {favorites} favoritas
+1111	diário incluído
+1112	Reverter
+1113	Restaurar
+1114	a versão de {when}
+1115	o backup de {when}
+1116	Ainda não há instantâneos.
+1117	Nenhum backup encontrado ainda.
+1118	Reverter a biblioteca?
+1119	Restaurar a biblioteca?
+1120	Restaurar {label}. O que deve voltar?
+1121	O que restaurar
+1122	Somente receitas e biblioteca
+1123	Receitas, fotos, plano de refeições, despensa e configurações. Seu diário alimentar, exercícios e dados corporais {where} não são tocados.
+1124	Tudo, incluindo o diário alimentar
+1125	Também substitui seu diário, exercícios, medidas corporais e perfil pelos deste backup. Seu diário atual é guardado primeiro, então você pode voltar atrás.
+1126	Sua biblioteca atual é salva no Histórico de versões primeiro, então você pode voltar atrás.
+1127	Substituir sua biblioteca por {label}?
+1128	Este backup foi feito antes de o diário alimentar existir, então seu diário continua como está.
+1129	Manter biblioteca atual
+1130	Restaurar tudo
+1131	Restaurar receitas
+1132	Excluir todos os dados de saúde?
+1133	Seu diário alimentar, exercícios, medidas corporais e perfil são excluídos deste navegador, com seus instantâneos, e retirados dos backups guardados neste navegador (arquivos que você já baixou não são afetados).
+1134	Seu diário alimentar, exercícios, medidas corporais e perfil são excluídos deste dispositivo, com seus instantâneos, e retirados de todos os backups em {folder}.
+1135	Você está conectado à sincronização, então isso também é excluído da sua conta de sincronização e de cada um dos seus outros dispositivos na próxima vez que sincronizarem.
+1136	Isso não pode ser desfeito. Receitas, fotos, Meus alimentos e configurações permanecem, na biblioteca e nos backups.
+1137	Excluir dados de saúde
+1138	Excluir sua conta de sincronização?
+1139	Tudo o que {email} guarda no serviço de sincronização é excluído, e todos os dispositivos são desconectados.
+1140	Receitas, fotos e seu diário continuam em cada dispositivo. Entrar de novo cria uma nova conta de sincronização com uma nova chave de recuperação.
+1141	Excluir conta
+1142	{name} movido para a posição {v} de {length}.
+1143	O Tiffin abre aqui
+1144	Definir como página inicial
+1145	Mover para cima
+1146	Mover para baixo
+1147	Redefinir ordem
+1148	Nova subcategoria em {top}…
+1149	Nova categoria…
+1150	Excluir…
+1151	Principal
+1152	{waiting} aguardando revisão
+1153	Mais ações para {name}
+1154	Biblioteca
+1155	Fixadas
+1156	Nova categoria
+1157	Encontrar uma categoria
+1158	Organize suas receitas em categorias, como Jantares ou Panificação.
+1159	Nova categoria
+1160	Nenhuma categoria tem “{trim}” no nome.
+1161	Ocultar subcategorias de {name}
+1162	Mostrar subcategorias de {name}
+1163	Mudar para o modo {nextLook}
+1164	Renomear categoria
+1165	Nova subcategoria em {parent}
+1166	Bolos
+1167	Sobremesas
+1168	Nome da categoria
+1169	Excluir “{name}”?
+1170	A {n} subcategoria dela também é excluída.|As {n} subcategorias dela também são excluídas.
+1171	A receita que está nela continua na sua biblioteca, só que sem esta categoria.|As {n} receitas que estão nela continuam na sua biblioteca, só que sem esta categoria.
+1172	Ela não tem receitas.
+1173	Excluir categoria
+1174	{date}, {kcal}, {macros}, meta {target}
+1175	Pelos macros
+1176	Meta
+1177	Barras de calorias. As setas para a esquerda e para a direita navegam entre os dias registrados.
+1178	Meta {target_text}
+1179	{n} estrela|{n} estrelas
+1180	{rating} de 5 estrelas
+1181	Sugestões
+1182	Não foi possível acessar o serviço de sincronização. Verifique a conexão com a internet e tente novamente.
+1183	Metas salvas. Elas valem a partir de hoje.
+1184	Não foi possível salvar suas metas: {reason}. Nada foi alterado, tente novamente.
+1185	Não foi possível atualizar sua meta: {reason}. Nada foi alterado, tente novamente.
+1186	Segunda-feira
+1187	Terça-feira
+1188	Quarta-feira
+1189	Quinta-feira
+1190	Sexta-feira
+1191	Sábado
+1192	Domingo
+1193	Masculino
+1194	Feminino
+1195	Perder
+1196	Manter
+1197	Ganhar
+1198	Não foi possível abrir suas metas: {loadError}. Toque em Tentar novamente ou reinicie o Tiffin se continuar acontecendo.
+1199	Conte ao Tiffin sobre você para calcular uma meta diária de calorias. Preencha Sobre você abaixo ou escolha Meu próprio número.
+1200	Sobre você
+1201	Sexo
+1202	Data de nascimento
+1203	Altura
+1204	Altura em centímetros
+1205	cm
+1206	Altura, pés
+1207	ft
+1208	Altura, polegadas
+1209	in
+1210	Unidade de altura
+1211	ft/in
+1212	Salvo como a pesagem de hoje. Sua meta acompanha seu peso de tendência quando houver pesagens suficientes.
+1213	Nível de atividade
+1214	Este é o seu dia comum, sem treinos. Registre os treinos no Diário; eles são somados por cima.
+1215	Objetivo
+1216	Ritmo por semana
+1217	Personalizado
+1218	Ritmo personalizado por semana
+1219	Unidade do ritmo
+1220	Peso desejado (opcional)
+1221	Unidade do peso desejado
+1222	Usado para a previsão na página Corpo. Deixe vazio se você não tiver um.
+1223	Meta de calorias
+1224	Meta de calorias
+1225	Meu próprio número
+1226	Calculada
+1227	Seu próprio número de calorias por dia
+1228	kcal por dia
+1229	para referência
+1230	Você pediu {original}. O Tiffin usa {adjusted}.
+1231	Preencha Sobre você para ver sua meta.
+1232	Somar o exercício de volta
+1233	As calorias de exercício são estimativas e costumam ser altas. Diminua isto se você costuma comê-las de volta.
+1234	Metas anteriores
+1235	Macros
+1236	Plano por dia da semana
+1237	Crie um modelo para os dias que precisam de uma meta diferente, como dias de treino e de descanso, e depois escolha um para cada dia da semana. Um modelo soma ou subtrai calorias da sua meta base.
+1238	Editar {name}
+1239	Ainda não há planos por dia da semana.
+1240	Novo modelo
+1241	Modelo para {day}
+1242	Plano padrão
+1243	Você tem alterações não salvas.
+1244	Salvar metas
+1245	Editar modelo
+1246	Calorias em relação à sua meta base
+1247	Excluir modelo
+1248	Salvar modelo
+1249	Excluir {was}?
+1250	Os dias que o usam voltam ao seu plano padrão. Os dias anteriores o mantêm.
+1251	Manter modelo
+1252	Concluído ({n}) · Tiffin
+1253	Concluído · {label} · Tiffin
+1254	Concluído · Tiffin
+1255	{left} · Tiffin
+1256	Timers
+1257	Dispensar o timer {label}
+1258	Pausar o timer {label}
+1259	Retomar o timer {label}
+1260	Remover o timer {label}
+1261	O Tiffin {version} está pronto.
+1262	Novidades do Tiffin {version}
+1263	Nenhuma nota de versão foi publicada para esta versão.
+1264	uma edição ainda está aberta, então nada foi alterado
+1265	não foi possível abrir o navegador, então acesse github.com/iamaharsh/Tiffin/releases/latest você mesmo
+1266	Café da manhã
+1267	Almoço
+1268	Jantar
+1269	Lanche
+1270	Hortifrúti
+1271	Carnes
+1272	Frutos do mar
+1273	Laticínios
+1274	Pães e cereais
+1275	Padaria
+1276	Itens para panificação
+1277	Temperos e especiarias
+1278	Óleos e molhos para salada
+1279	Molhos e condimentos
+1280	Enlatados e conservas
+1281	Massas, arroz e feijões
+1282	Congelados
+1283	Bebidas
+1284	Cerveja, vinho e destilados
+1285	Frios e prontos
+1286	Culinária internacional
+1287	Casa e jardim
+1288	kcal por hora
+1289	A página tem mais de 10 MB, então não foi importada.
+1290	A imagem tem mais de 15 MB, então não foi baixada.
+1291	Esse código de barras não está no Open Food Facts. Tente uma foto do rótulo.
+1292	O site demorou demais para responder, então o Tiffin parou.
+1293	Não foi possível acessar o servidor auxiliar do Tiffin.
+1294	A importação de receitas on-line precisa de um servidor auxiliar do Tiffin. Cole o texto da receita.
+1295	Não foi possível ler {url}: {msg}
+1296	Não foi possível acessar o Open Food Facts: HTTP {status}
+1297	Não foi possível acessar o Open Food Facts: resposta grande demais.
+1298	Não foi possível acessar o Open Food Facts: tempo esgotado.
+1299	Não foi possível acessar o Open Food Facts.
+1300	Ler uma página de produto precisa de um servidor auxiliar do Tiffin. Tente o número do código de barras ou digite os números do rótulo.
+1301	O Tiffin na web precisa de isolamento de origem cruzada (COOP/COEP) para que o armazenamento do navegador grave de forma atômica.
+1302	O processo de armazenamento do navegador parou inesperadamente.
+1303	2S
+1304	1M
+1305	3M
+1306	6M
+1307	1A
+1308	Produtos para bebês
+1309	Saúde e beleza
+1310	Produtos para pets
+1311	Produtos de limpeza
+1312	Excesso de
+1313	Principalmente sentado
+1314	Mesa, estudo ou casa a maior parte do dia
+1315	Movimento leve
+1316	Em pé parte do dia
+1317	Em pé
+1318	Em pé a maior parte do dia
+1319	Trabalho físico
+1320	Trabalho físico pesado a maior parte do dia
+1321	Equilibrado
+1322	Alta proteína
+1323	Baixo carboidrato
+1324	Cetogênica
+1325	Carbs líquidos
+1326	Não informado
+1327	Energia em repouso
+1328	Exercício registrado
+1329	Um dia em média
+1330	Gordura corporal
+1331	Cintura
+1332	Quadril
+1333	Peito
+1334	Pescoço
+1335	Braços
+1336	Coxas
