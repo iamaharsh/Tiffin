@@ -42,6 +42,11 @@ pub fn accept(shared: &Shared, today: &str) -> Result<TargetsView, String> {
     })
 }
 
+/// Start a profile that never chose units on the ones `country` writes in (`targets::seed_units`). A country the page couldn't read changes nothing.
+pub fn seed_units(state: &Shared, country: String) -> Result<(), String> {
+    mutate_journal(state, |st| targets::seed_units(&mut st.journal, &country).map(|_| ()))
+}
+
 pub fn targets_view(state: &Shared, today: String) -> Result<TargetsView, String> {
     Ok(view_of(&state, &today))
 }
@@ -143,6 +148,26 @@ mod tests {
         save(&shared, &lose, TODAY, false).unwrap();
         let mut st = shared.lock().unwrap();
         assert_eq!(st.journal.profile().unwrap().targets.len(), 1);
+        let _ = std::fs::remove_dir_all(&d);
+    }
+
+    #[test]
+    fn a_new_profile_takes_its_countrys_units_once_and_only_the_profile_is_written() {
+        let d = tdir("seed-units");
+        let shared = Mutex::new(crate::load_state(d.clone()));
+        let before = bytes_of(&d);
+        seed_units(&shared, String::new()).unwrap();
+        assert_eq!(bytes_of(&d), before, "a country the page couldn't read writes nothing");
+        seed_units(&shared, "CA".into()).unwrap();
+        let p: serde_json::Value = serde_json::from_slice(&std::fs::read(d.join("journal").join("profile.json")).unwrap()).unwrap();
+        assert_eq!((p["units"]["weight"].as_str(), p["units"]["rate"].as_str(), p["units"]["goal_weight"].as_str(), p["units_chosen"].as_bool()), (Some("lb"), Some("lb"), Some("lb"), Some(true)));
+        assert_eq!(p["units"]["speed"], "kmh", "Canada writes speeds in km/h");
+        assert!(view_of(&shared, TODAY).draft.units.weight == recipe_box::tracker::goals::MassUnit::Lb, "the Targets page opens in pounds");
+        let after = bytes_of(&d);
+        seed_units(&shared, "US".into()).unwrap();
+        assert_eq!(bytes_of(&d), after, "asked again, it changes nothing");
+        let changed: Vec<String> = after.keys().filter(|k| before.get(*k) != after.get(*k)).map(|k| k.replace('\\', "/")).collect();
+        assert_eq!(changed, ["journal/profile.json"], "library and diary files are untouched");
         let _ = std::fs::remove_dir_all(&d);
     }
 

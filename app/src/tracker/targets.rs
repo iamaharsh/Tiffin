@@ -628,6 +628,23 @@ pub fn accept_update(j: &mut Journal, today: &str) -> Result<i32, String> {
     Ok(b.kcal)
 }
 
+/// Fill in the units a person's country writes in (see [`country_units`]), once: the speed unit always, and the weight, weekly rate and goal
+/// weight units when all three are still kg. It does nothing for an empty country, or once the units are settled (a Targets save settles
+/// them, whatever they are). Returns whether the profile changed.
+pub fn seed_units(j: &mut Journal, country: &str) -> Result<bool, String> {
+    if country.trim().is_empty() || j.profile()?.units_chosen {
+        return Ok(false);
+    }
+    let (mass, speed) = country_units(country);
+    let p = j.profile_mut()?;
+    p.units.speed = speed;
+    if [p.units.weight, p.units.rate, p.units.goal_weight].iter().all(|u| *u == MassUnit::Kg) {
+        (p.units.weight, p.units.rate, p.units.goal_weight) = (mass, mass, mass);
+    }
+    p.units_chosen = true;
+    Ok(true)
+}
+
 /// Save a draft: the body details and unit choices, one target effective `today` (a second save the same day
 /// replaces that day's record, earlier records are untouched), and, when a weight was typed, today's weigh-in.
 /// Nothing is written when anything is wrong; the first problem's sentence comes back. A typed weight far from the last
@@ -656,6 +673,7 @@ pub fn save(j: &mut Journal, d: &TargetsDraft, today: &str, now: u64, confirmed:
     p.rate_kg_week = w.profile.rate_kg_week;
     p.goal_weight_kg = w.profile.goal_weight_kg;
     p.units = w.profile.units;
+    p.units_chosen = true;
     put_target(p, set);
     if d.weight_edited {
         let kg = w.weight_kg.ok_or("Enter your weight.")?;

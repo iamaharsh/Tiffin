@@ -603,11 +603,12 @@ fn burned_text(kcal: i32) -> String {
     }
 }
 
-fn exercise_view(e: &ExerciseEntry, unit: goals::MassUnit) -> ExerciseView {
+fn exercise_view(e: &ExerciseEntry, units: &goals::UnitChoice) -> ExerciseView {
     let kcal = e.kcal_override.or(e.est_kcal).map(|k| k.round() as i32);
+    let unit = units.weight;
     ExerciseView {
         uid: e.uid.clone(),
-        name: e.name.clone(),
+        name: exercise::name_text(&e.source, &e.name, units),
         tag: match e.source {
             ExerciseSource::Compendium(_) => "Compendium",
             ExerciseSource::Custom(_) => "Custom",
@@ -635,9 +636,9 @@ fn exercise_view(e: &ExerciseEntry, unit: goals::MassUnit) -> ExerciseView {
 fn exercise_section(j: &mut Journal, day: &str, entries: &[ExerciseEntry]) -> ExerciseSection {
     let mut sorted: Vec<&ExerciseEntry> = entries.iter().collect();
     sorted.sort_by_key(|e| e.logged_at); // stable: file order breaks a tie
-    let (unit, pct) = match j.profile() {
-        Ok(p) => (p.units.weight, goals::target_for_day(&p.targets, day).map_or(100, |t| i32::from(t.addback_pct))),
-        Err(_) => (goals::MassUnit::default(), 100),
+    let (units, pct) = match j.profile() {
+        Ok(p) => (p.units, goals::target_for_day(&p.targets, day).map_or(100, |t| i32::from(t.addback_pct))),
+        Err(_) => (goals::UnitChoice::default(), 100),
     };
     let known: Vec<f64> = entries.iter().filter_map(|e| e.kcal_override.or(e.est_kcal)).collect();
     let raw = (!known.is_empty()).then(|| known.iter().sum::<f64>().round() as i32);
@@ -647,7 +648,7 @@ fn exercise_section(j: &mut Journal, day: &str, entries: &[ExerciseEntry]) -> Ex
         (false, None) => Some("–".to_string()),
     };
     let counted_text = raw.filter(|_| pct < 100).map(|r| format!("counts as {}", burned_text((f64::from(r) * f64::from(pct) / 100.0).round() as i32)));
-    ExerciseSection { entries: sorted.into_iter().map(|e| exercise_view(e, unit)).collect(), total_text, counted_text }
+    ExerciseSection { entries: sorted.into_iter().map(|e| exercise_view(e, &units)).collect(), total_text, counted_text }
 }
 
 /// A day as the diary page shows it. `prev` and `next` are the neighbouring days, across month and year ends.
@@ -1679,6 +1680,21 @@ mod tests {
         exercise::log(&mut j, "2026-11-10", &boulder, 30.0, None, 30).unwrap();
         let v = view_of(&mut j, "2026-11-10");
         assert_eq!((v.exercise.entries[0].kcal, v.exercise.entries[0].kcal_text.clone(), v.exercise.total_text.as_deref(), v.exercise.counted_text.clone()), (None, None, Some("–"), None));
+        let _ = fs::remove_dir_all(&d);
+    }
+
+    #[test]
+    fn a_table_workout_reads_in_the_persons_units() {
+        let d = tdir("exercise-names");
+        let mut j = Journal::open(d.clone());
+        let base = ExerciseEntry { day: "2026-11-17".into(), logged_at: 5, modified: 5, minutes: 30.0, basis: ExerciseBasis::Met(8.0), ..Default::default() };
+        let table = ExerciseEntry { uid: "t".into(), name: "Running, 5 mph (12 min/mile)".into(), source: ExerciseSource::Compendium("12150".into()), ..base.clone() };
+        let own = ExerciseEntry { uid: "o".into(), name: "Run 5 mph".into(), logged_at: 6, source: ExerciseSource::Custom("a".into()), ..base };
+        j.month_mut("2026-11").unwrap().exercise.extend([table, own]);
+        let names = |j: &mut Journal| view_of(j, "2026-11-17").exercise.entries.iter().map(|e| e.name.clone()).collect::<Vec<_>>();
+        assert_eq!(names(&mut j), ["Running, 8.0 km/h (7:27 min/km)", "Run 5 mph"]);
+        j.profile_mut().unwrap().units.speed = goals::SpeedUnit::Mph;
+        assert_eq!(names(&mut j), ["Running, 5 mph (12 min/mile)", "Run 5 mph"]);
         let _ = fs::remove_dir_all(&d);
     }
 

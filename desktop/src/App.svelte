@@ -46,7 +46,7 @@
   let ov: Overview | null = $state(null);
   let section: Section = $state('home');
   /** which Settings tab opens (another page can ask for one) */
-  let settingsTab: 'sync' | 'backup' | 'history' | 'trackers' | 'online' | 'agent' | 'appearance' | 'about' = $state('sync');
+  let settingsTab: 'sync' | 'backup' | 'history' | 'trackers' | 'online' | 'agent' | 'appearance' | 'about' | null = $state(null); // empty: the list on a phone, the first pane on a PC
   let backupBanner: { refreshStatus: () => Promise<void> } | undefined = $state();
   let view = $state('all');
   let search = $state('');
@@ -60,7 +60,7 @@
   let editing: { id: number; draft: Draft } | null = $state(null);
   let cooking: Detail | null = $state(null);
   let logIntent: 'food' | 'exercise' | 'weight' | null = $state(null); // Home's + button: what the Diary opens on arrival
-  let navOpen = $state(false); // the sidebar drawer, at phone width
+  let navOpen = $state(false); // the sidebar's bottom sheet, at phone width
   let toast = $state('');
   let toastOk = $state(false);
   let toastAction: { label: string; run: () => void } | null = $state(null);
@@ -459,8 +459,8 @@
   $effect(() => { if (isEditing) return pushLayer(() => window.dispatchEvent(new Event('tiffinback'))); }); // the editor asks before discarding
   $effect(() => { if (isCooking) return pushLayer(() => (cooking = null)); });
   $effect(() => { if (isReviewing) return pushLayer(parkReview); }); // the recipe waits on the Browser page, as when you leave by a tab
-  /** A tab was chosen (bottom bar, drawer, or back). */
-  const goSection = (s: Section) => { if (!busyEditing()) { parkReview(); planFor = null; section = s; scroller.scrollTop = 0; navOpen = false; } };
+  /** A tab was chosen (bottom bar, the menu sheet, or back). */
+  const goSection = (s: Section) => { if (!busyEditing()) { parkReview(); planFor = null; if (s === 'settings' && matchMedia('(max-width: 720px)').matches) settingsTab = null; section = s; scroller.scrollTop = 0; navOpen = false; } };
   function backToStart() {
     const start: Section = ov && api.tabNames[ov.launch] ? ov.launch : 'home';
     if (section === start) return false;
@@ -494,20 +494,8 @@
     sized.addEventListener('resize', resized);
     return () => { document.removeEventListener('focusin', on); document.removeEventListener('focusout', off); sized.removeEventListener('resize', resized); };
   });
-  // Phone: a swipe right from the left edge opens the menu drawer (a swipe left closes it).
-  $effect(() => {
-    let x0 = 0, y0 = 0, edge = false;
-    const start = (e: TouchEvent) => { const t = e.touches[0]; x0 = t.clientX; y0 = t.clientY; edge = t.clientX <= 40; };
-    const end = (e: TouchEvent) => {
-      const t = e.changedTouches[0], dx = t.clientX - x0, dy = Math.abs(t.clientY - y0);
-      if (!matchMedia('(max-width: 720px)').matches || dy > Math.abs(dx) / 1.5) return;
-      if (!navOpen && edge && dx > 60 && open === null && editing === null && cooking === null) navOpen = true;
-      else if (navOpen && dx < -60) navOpen = false;
-    };
-    document.addEventListener('touchstart', start, { passive: true });
-    document.addEventListener('touchend', end, { passive: true });
-    return () => { document.removeEventListener('touchstart', start); document.removeEventListener('touchend', end); };
-  });
+  // The phone's menu is a sheet from the bottom (More opens it; pulling it down, back or Esc closes it). There is no
+  // swipe in from the left edge any more: the thumb is far from it, and it is where Android's own back gesture starts.
   function keys(e: KeyboardEvent) {
     if (e.key === 'Escape' && navOpen) { navOpen = false; return; }
     if (editing || cooking || review || menu || section !== 'recipes') return; // those pages handle their own keys
@@ -541,6 +529,7 @@
     {view}
     waiting={queue.length + (review ? 1 : 0)}
     drawer={navOpen}
+    onclose={() => (navOpen = false)}
     onsection={goSection}
     onview={(v) => { navOpen = false; chooseView(v); }}
     onpinned={(id) => { navOpen = false; openById(id); }}
@@ -815,7 +804,7 @@
   .choices .btn { justify-content: flex-start; width: 100%; height: auto; min-height: 34px; padding-block: 7px; text-align: start; }
   .app { display: flex; height: 100%; }
   .scrim { display: none; }
-  /* phone: tabs along the bottom, the sidebar is a drawer (see Sidebar.svelte) */
+  /* phone: tabs along the bottom, the sidebar is a bottom sheet (see Sidebar.svelte) */
   @media (max-width: 720px) {
     .app { flex-direction: column; height: 100dvh; }
     main { scrollbar-gutter: auto; }
@@ -823,7 +812,7 @@
     .toast { bottom: calc(72px + env(safe-area-inset-bottom)); }
     .toolbar { row-gap: 4px; }
     .toolbar .tools { flex-basis: 100%; justify-content: flex-start; }
-    .scrim { display: block; position: fixed; inset: 0; z-index: 25; background: rgba(20, 14, 8, 0.45); }
+    .scrim { display: block; position: fixed; inset: 0; z-index: 25; background: rgba(20, 14, 8, 0.45); animation: scrim-in 220ms ease-out; -webkit-tap-highlight-color: transparent; }
   }
   main { flex: 1; min-width: 0; overflow-y: auto; position: relative; scrollbar-gutter: stable; background: var(--page); }
 
@@ -921,6 +910,7 @@
   .empty p { margin: 0; }
 
   @keyframes rise { from { opacity: 0; transform: translateY(10px); } }
+  @keyframes scrim-in { from { opacity: 0; } }
 
   .toast {
     position: fixed;

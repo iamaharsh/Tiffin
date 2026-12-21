@@ -308,6 +308,7 @@ commands! {
         goals::targets_preview(draft: tracker::targets::TargetsDraft, today: String) -> tracker::targets::TargetsResult;
         goals::save_targets(draft: tracker::targets::TargetsDraft, today: String, confirmed: bool) -> goals::SavedTargets;
         goals::accept_target_update(today: String) -> tracker::targets::TargetsView;
+        goals::seed_units(country: String) -> ();
         body::body_view(range: tracker::body::BodyRange, today: String) -> tracker::body::BodyView;
         body::undo_body(range: tracker::body::BodyRange, today: String) -> tracker::body::BodyView;
         body::edit_measurements(day: String, today: String, values: Vec<tracker::body::DayValue>, confirmed: bool, range: Option<tracker::body::BodyRange>) -> body::BodyLogged;

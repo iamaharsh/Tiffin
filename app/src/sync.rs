@@ -414,7 +414,7 @@ fn content(name: &str, a: &Account, lib: &Library, j: &mut Journal, photos: &Pat
     }
     if name == PROFILE {
         let p = j.profile()?;
-        return if *p == Profile::default() { Ok(None) } else { serde_json::to_vec(p).map(Some).map_err(|e| e.to_string()) };
+        return if p.is_blank() { Ok(None) } else { serde_json::to_vec(p).map(Some).map_err(|e| e.to_string()) };
     }
     if let Some(m) = name.strip_prefix(MONTH) {
         let month = j.month(m)?;

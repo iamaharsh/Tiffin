@@ -8,15 +8,17 @@
   import { look, flipTheme } from './theme.svelte';
 
   let {
-    ov, section, view, waiting = 0, drawer = false, onsection, onview, onpinned, onorder, onlaunch, onaddcategory, onrenamecategory, ondeletecategory, onpinnedmenu, onnewrecipe,
+    ov, section, view, waiting = 0, drawer = false, onclose, onsection, onview, onpinned, onorder, onlaunch, onaddcategory, onrenamecategory, ondeletecategory, onpinnedmenu, onnewrecipe,
   }: {
     ov: Overview | null;
     section: Section;
     view: string;
     /** imported recipes waiting for review (badge on Browser) */
     waiting?: number;
-    /** phone width: the sidebar is a drawer, and this is whether it is showing */
+    /** phone width: the sidebar is a bottom sheet, and this is whether it is showing */
     drawer?: boolean;
+    /** the sheet was pulled (or flicked) down shut */
+    onclose?: () => void;
     onsection: (s: Section) => void;
     onview: (v: string) => void;
     onpinned: (id: number) => void;
@@ -66,6 +68,30 @@
   let said = $state(''); // what a reorder did, for screen readers
   let tabMenu: { x: number; y: number; items: MenuItem[]; id: Section } | null = $state(null);
   let list: HTMLUListElement | undefined = $state();
+
+  // Phone: the sidebar is a bottom sheet with two pages, the sections and the recipe library, and it reopens on the one it was left on.
+  let page: 'menu' | 'library' = $state('menu');
+  // A finger on the grip pulls the sheet down with it; let go far enough, or flicked, it closes, otherwise it springs back.
+  let pull = $state(0);
+  let pulling = $state(false);
+  let grip: { y: number; at: number } | null = null;
+  function gripDown(e: PointerEvent) {
+    grip = { y: e.clientY, at: e.timeStamp };
+    pulling = true;
+    (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+  }
+  function gripMove(e: PointerEvent) {
+    if (grip) pull = Math.max(0, e.clientY - grip.y);
+  }
+  function gripUp(e: PointerEvent) {
+    if (!grip) return;
+    const speed = pull / Math.max(1, e.timeStamp - grip.at); // px per ms
+    const shut = e.type === 'pointerup' && (pull > 100 || (speed > 0.5 && pull > 24));
+    grip = null;
+    pulling = false;
+    pull = 0;
+    if (shut) onclose?.();
+  }
 
   const same = (a: Section[], b: Section[]) => a.length === b.length && a.every((x, i) => x === b[i]);
   /** save `next`; the preview (if any) stays until the saved order is back, so a dropped tab never snaps back first */
@@ -122,6 +148,11 @@
       openTabMenu(id, r.left + 24, r.bottom + 4);
     } else openTabMenu(id, e.clientX, e.clientY);
   }
+  const sheet = matchMedia('(max-width: 720px)'); // the width at which the sidebar becomes the bottom sheet
+  function openFromTile(id: Section) {
+    const r = list?.querySelector<HTMLElement>(`li[data-tab="${id}"]`)?.getBoundingClientRect();
+    if (r) openTabMenu(id, r.left + r.width / 2, r.bottom - 12);
+  }
 
   // Long-press to drag: a press held 350 ms without moving lifts the tab, and it follows the pointer until let go. A press
   // that moves first, or is let go sooner, is an ordinary click. Esc puts everything back. Once lifted, the window follows
@@ -152,13 +183,17 @@
       return;
     }
     const held = dragging;
-    const rows = [...(list?.querySelectorAll<HTMLElement>(':scope > li') ?? [])];
-    // the slot is the number of other rows whose middle is above the pointer
+    const rows = [...(list?.querySelectorAll<HTMLElement>(':scope > li[data-tab]') ?? [])];
+    // the slot is the number of other rows that come before the pointer: those whose middle is above it and, with tiles side by
+    // side (the phone's sheet), those on its own line that it has passed
+    const tiles = rows.length > 1 && Math.abs(rows[0].getBoundingClientRect().top - rows[1].getBoundingClientRect().top) < 2;
+    const sign = list && getComputedStyle(list).direction === 'rtl' ? -1 : 1;
     let slot = 0;
     rows.forEach((li) => {
       if (li.dataset.tab === held) return;
       const r = li.getBoundingClientRect();
-      if (e.clientY > r.top + r.height / 2) slot++;
+      const before = tiles ? e.clientY > r.bottom || (e.clientY > r.top && (e.clientX - r.left - r.width / 2) * sign > 0) : e.clientY > r.top + r.height / 2;
+      if (before) slot++;
     });
     const next = (preview ?? order).filter((t) => t !== held);
     next.splice(slot, 0, held);
@@ -174,8 +209,10 @@
       // the click that may follow this release isn't a choice; released over another row, no click comes, so don't wait for one
       swallowClick = true;
       setTimeout(() => (swallowClick = false), 0);
-      if (same(next, order)) preview = null;
-      else commit(next, id);
+      if (same(next, order)) {
+        preview = null;
+        if (sheet.matches) openFromTile(id); // a hold that went nowhere: the sheet has no dots buttons, so it opens that tab's menu
+      } else commit(next, id);
       return;
     }
     cancelPress();
@@ -192,6 +229,13 @@
     if (press && !dragging) cancelPress();
   }
   $effect(() => () => { if (press) clearTimeout(press.timer); });
+  // The sheet's tiles allow a vertical pan (so a sheet too short for them still scrolls); once one is lifted, the finger moves it and not the page.
+  $effect(() => {
+    if (!drawer) return;
+    const hold = (e: TouchEvent) => { if (dragging && e.cancelable) e.preventDefault(); };
+    window.addEventListener('touchmove', hold, { passive: false });
+    return () => window.removeEventListener('touchmove', hold);
+  });
   function choose(id: Section) {
     if (swallowClick) { swallowClick = false; return; }
     onsection(id);
@@ -268,8 +312,10 @@
   onblur={() => { if (dragging) cancelPress(); }}
   onkeydown={(e) => { if (e.key === 'Escape' && dragging) { e.preventDefault(); cancelPress(); } }} />
 
-<nav class="sidebar" class:open={drawer} aria-label={tx('Main')}>
-  <ul class="sections" class:dragging={dragging != null} bind:this={list}>
+<nav class="sidebar" class:open={drawer} class:pulling style:--pull="{pull}px" aria-label={tx('Main')}>
+  <!-- phone: the grip pulls the sheet shut; back, Esc and a tap on the dimmed page do the same without it -->
+  <div class="grip" aria-hidden="true" onpointerdown={gripDown} onpointermove={gripMove} onpointerup={gripUp} onpointercancel={gripUp}></div>
+  <ul class="sections" class:off={page !== 'menu'} class:dragging={dragging != null} bind:this={list}>
     {#each shown as id (id)}
       {@const m = meta.get(id)}
       {#if m}
@@ -293,14 +339,21 @@
         </li>
       {/if}
     {/each}
+    <!-- phone: Settings is the last tile (a wide window keeps it in the footer); it is no part of the order, so it never moves -->
+    <li class="settings-tile">
+      <button class="row" class:sel={section === 'settings'} aria-current={section === 'settings' ? 'page' : undefined} onclick={() => onsection('settings')}>
+        <span class="tile"><Icon name="gear" size={15} /></span>
+        <span class="name">{tx('Settings')}</span>
+      </button>
+    </li>
   </ul>
   <span class="sr" role="status">{said}</span>
 
   <!-- the recipe library under every tab (picking one opens Recipes), so the sidebar is never an empty column -->
   {#if ov}
-    <div class="scroll">
+    <div class="scroll" class:off={page !== 'library'}>
       <h2 class="caps">{tx('Library')}</h2>
-      <ul>
+      <ul class="shelves">
         {#each library as [id, name, icon, ci]}
           <li>
             <button class="row" class:sel={inRecipes && view === id} aria-current={inRecipes && view === id ? 'page' : undefined} onclick={() => onview(id)} oncontextmenu={(e) => viewMenu(e, id)}>
@@ -409,6 +462,11 @@
         <span class="name">{tx('Download for Windows')}</span>
       </a>
     {/if}
+    <!-- phone: which page of the sheet shows; the page's own controls stay in reach at the bottom, with Settings and the theme beside it -->
+    <div class="pages" class:lib={page === 'library'}>
+      <button type="button" aria-pressed={page === 'menu'} onclick={() => (page = 'menu')}><Icon name="grid" size={18} /><span>{tx('More')}</span></button>
+      <button type="button" aria-pressed={page === 'library'} onclick={() => (page = 'library')}><Icon name="book" size={18} /><span>{tx('Library')}</span></button>
+    </div>
     <div class="foot-row">
       <button class="row" class:sel={section === 'settings'} aria-current={section === 'settings' ? 'page' : undefined} onclick={() => onsection('settings')}>
         <span class="glyph"><Icon name="gear" size={17} /></span>
@@ -418,6 +476,8 @@
         <Icon name={look.dark ? 'sun' : 'moon'} size={17} />
       </button>
     </div>
+    <!-- phone: sits right over the bar's More button, so More, tapped again, closes the sheet (and never flips the theme by accident) -->
+    <button type="button" class="shut" aria-label={tx('Close menu')} title={tx('Close menu')} onclick={onclose}><Icon name="close" size={18} /></button>
   </div>
 
   {#if ov?.locked}
@@ -471,25 +531,9 @@
     border-inline-end: 1px solid var(--rule);
     padding: 10px 0 0;
   }
-  /* phone: an off-canvas drawer over the page, opened from More in the bottom bar */
-  @media (max-width: 720px) {
-    .sidebar {
-      position: fixed;
-      inset-block: 0;
-      inset-inline-start: 0;
-      z-index: 30;
-      width: min(320px, 86vw);
-      height: 100dvh;
-      padding-top: calc(10px + env(safe-area-inset-top));
-      padding-inline-start: max(env(safe-area-inset-left), env(safe-area-inset-right));
-      transform: translateX(calc(-100% * var(--dir)));
-      visibility: hidden;
-      transition: transform 220ms var(--ease-out), visibility 0s linear 220ms;
-    }
-    .sidebar.open { transform: none; visibility: visible; transition-delay: 0s; box-shadow: var(--shadow-float); }
-  }
-  @media (max-width: 720px) and (prefers-reduced-motion: reduce) { .sidebar { transition: none; } }
-  @media not (prefers-reduced-transparency: reduce) {
+  /* the phone's sheet parts are not shown on a wide window (their rules are at the end of this block) */
+  .grip, .pages, .settings-tile, .shut { display: none; }
+  @media (min-width: 721px) and (not (prefers-reduced-transparency: reduce)) {
     :global(html.mica) .sidebar { background: color-mix(in srgb, var(--sidebar) 62%, transparent); }
   }
   ul { list-style: none; margin: 0; padding: 0 10px; }
@@ -628,4 +672,122 @@
     background: var(--warn-wash);
   }
   .note :global(svg) { flex: none; margin-top: 1px; }
+
+  /* Phone: the sidebar is a bottom sheet pulled up from More, so what you tap sits under the thumb (a right hand reaches all of it, and
+     a left hand too). Two pages, switched at the bottom: the sections as big tiles, and the recipe library. The grip pulls it shut. */
+  @media (max-width: 720px) {
+    .sidebar {
+      position: fixed;
+      inset: auto 0 0;
+      z-index: 30;
+      width: auto;
+      height: min(76dvh, 560px); /* low, so even the top row of tiles is a short reach for the thumb; the same on both pages, so the bottom row never moves */
+      padding: 0;
+      border: 0;
+      border-radius: 16px 16px 0 0;
+      overflow: hidden;
+      -webkit-tap-highlight-color: transparent;
+      transform: translateY(100%);
+      visibility: hidden;
+      transition: transform 260ms var(--ease-out), visibility 0s linear 260ms;
+    }
+    .sidebar.open { transform: translateY(var(--pull, 0px)); visibility: visible; transition-delay: 0s; box-shadow: var(--shadow-float); }
+    .sidebar.pulling { transition: none; }
+    .grip { display: block; flex: none; position: relative; height: 30px; touch-action: none; }
+    .grip::before { content: ''; position: absolute; top: 11px; inset-inline: 0; margin-inline: auto; width: 40px; height: 5px; border-radius: 3px; background: var(--ink-3); opacity: 0.4; }
+    .sections.off, .scroll.off { display: none; }
+    :global(html.typing) .foot { display: none; } /* the keyboard is up: the list gets the room */
+
+    /* page 1: every section as a tile, filling the sheet */
+    .sections {
+      flex: 1 1 auto;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-auto-rows: 1fr; /* equal rows that fill the sheet, and grow when a label wraps or the text size is up */
+      gap: 10px;
+      padding: 2px max(16px, env(safe-area-inset-right)) 12px max(16px, env(safe-area-inset-left));
+      border-bottom: 0;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+    }
+    .sections li { display: flex; }
+    .sections .row {
+      flex: 1;
+      flex-direction: column;
+      justify-content: center;
+      gap: 8px;
+      min-height: 84px;
+      padding: 8px 6px;
+      border-radius: 14px;
+      background: var(--card);
+      box-shadow: inset 0 0 0 1px var(--rule);
+      text-align: center;
+      font-size: 0.8125rem;
+      line-height: 1.2;
+      touch-action: pan-y; /* the sheet still scrolls when the tiles don't fit; a lifted tile holds that off (see the touchmove listener) */
+      transition: transform 100ms ease-out, background-color 120ms ease-out;
+    }
+    .sections .row:active { transform: scale(0.97); }
+    .sections .row.sel { background: var(--card); box-shadow: inset 0 0 0 2px var(--accent); }
+    .sections .tile { width: 44px; height: 44px; border-radius: 12px; }
+    .sections .tile :global(svg) { width: 22px; height: 22px; }
+    .settings-tile .tile { background: var(--well); color: var(--ink-2); box-shadow: inset 0 0 0 1px var(--rule-strong); } /* plain, not a colour of its own: it is no section */
+    .sections .name { flex: none; max-width: 100%; white-space: normal; overflow: visible; overflow-wrap: anywhere; text-wrap: balance; }
+    .sections .badge { position: absolute; top: 6px; inset-inline-end: 8px; }
+    /* no corner button on a tile: a long press lifts it (and, let go in place, opens this menu); the button stays for a screen reader and, focused, for the keyboard */
+    .sections .dots { width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    .sections .dots:focus-visible { width: 28px; height: 28px; clip-path: none; background: var(--card); box-shadow: inset 0 0 0 1px var(--rule-strong); }
+
+    /* page 2: the recipe library, shelves as tiles and the rest as roomy rows */
+    .scroll { flex: 1 1 auto; min-height: 0; padding: 0 max(16px, env(safe-area-inset-right)) 12px max(16px, env(safe-area-inset-left)); overscroll-behavior: contain; }
+    .scroll > h2:first-child { display: none; } /* the page switch already says Library */
+    .scroll h2 { margin: 16px 4px 6px; }
+    .scroll ul { padding: 0; }
+    .scroll .row { min-height: 48px; padding: 0 12px; gap: 12px; border-radius: 12px; font-size: 0.9375rem; }
+    .scroll .glyph { width: 24px; }
+    .scroll .count { font-size: 0.9375rem; }
+    .shelves { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 4px; }
+    .shelves .row { flex-direction: column; justify-content: center; gap: 4px; min-height: 80px; padding: 8px 6px; border-radius: 14px; background: var(--card); box-shadow: inset 0 0 0 1px var(--rule); text-align: center; font-size: 0.8125rem; line-height: 1.2; }
+    .shelves .row.sel { background: var(--accent); box-shadow: none; }
+    .shelves .name { flex: none; max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
+    .shelves .count { font-size: 0.8125rem; }
+    .cats-head { margin-inline: 0; }
+    .cats-head h2 { margin: 0 4px; }
+    .add { width: 44px; height: 44px; border-radius: 12px; }
+    .cat-find { margin-inline: 0; }
+    .cat { display: flex; align-items: center; }
+    .cat .row { flex: 1; min-width: 0; }
+    .disclose { position: static; flex: none; width: 40px; height: 48px; border-radius: 12px; }
+    .disclose :global(svg) { width: 14px; height: 14px; }
+    .cat:not(:has(.disclose)) .row { margin-inline-start: 40px; }
+    .scroll .sub { min-height: 44px; padding-inline-start: 52px; font-size: 0.9375rem; }
+
+    /* the bottom row, where the thumb rests: the page switch, the theme and Close (Settings is the grid's last tile) */
+    .foot { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 0; padding: 10px max(16px, env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)); }
+    .foot a.row { order: -1; flex: 1 1 100%; width: auto; }
+    .foot-row { display: contents; }
+    .pages { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; flex: 1 1 0; min-width: 0; position: relative; padding: 3px; border-radius: 14px; background: var(--well); box-shadow: inset 0 0 0 1px var(--rule-strong); }
+    .pages::before {
+      content: '';
+      position: absolute;
+      top: 3px;
+      bottom: 3px;
+      inset-inline-start: 3px;
+      width: calc(50% - 3px);
+      border-radius: 11px;
+      background: var(--pill);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12), 0 0 0 0.5px var(--rule-strong);
+      transition: transform 260ms var(--ease-spring);
+    }
+    .pages.lib::before { transform: translateX(calc(100% * var(--dir))); }
+    .pages button { position: relative; display: flex; align-items: center; justify-content: center; gap: 6px; min-width: 0; min-height: 42px; padding: 0 8px; border-radius: 11px; color: var(--ink-2); font-size: 0.875rem; font-weight: var(--w-semi); transition: color 120ms ease-out; }
+    .pages button[aria-pressed='true'] { color: var(--ink); }
+    .pages button span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .foot-row .row { display: none; }
+    .mode, .shut { flex: none; display: grid; place-items: center; width: 48px; min-height: 48px; border-radius: 14px; background: var(--card); box-shadow: inset 0 0 0 1px var(--rule); color: var(--ink-2); }
+    .shut:active, .mode:active { background: var(--rule-strong); }
+    .mode :global(svg), .shut :global(svg) { width: 22px; height: 22px; }
+  }
+  @media (max-width: 720px) and (prefers-reduced-motion: reduce) { .sidebar, .pages::before { transition: none; } }
 </style>

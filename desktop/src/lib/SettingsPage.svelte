@@ -10,13 +10,15 @@
   import { chooseTheme, look, type Theme } from './theme.svelte';
   import { text, chooseTextSize, chooseTextWeight, textSizes, textWeights, type TextSize, type TextWeight } from './text.svelte';
   import * as api from './api';
+  import { pushLayer } from './back';
   import { update, checkForUpdate, installUpdate, downloadByHand, holdsUnsaved } from './updates.svelte';
   import { cloud, sendCode, verify, createAccount, join, dropSession, signOut, deleteAccount, syncAccount } from './sync.svelte';
   import type { SavedVersion, SettingsInfo } from './api';
 
   type Tab = 'sync' | 'backup' | 'history' | 'trackers' | 'online' | 'agent' | 'appearance' | 'about';
-  let { tab = $bindable('sync'), onchanged, onbackup, onerror, onnote }: {
-    tab?: Tab;
+  let { tab: picked = $bindable(null), onchanged, onbackup, onerror, onnote }: {
+    /** the pane that is open. Empty: the list of sections on a phone, the first pane where the list fits beside it */
+    tab?: Tab | null;
     /** the library itself changed (restore, rollback, sync) */
     onchanged: () => void;
     /** a backup or persistence change completed (lets the web backup banner refresh) */
@@ -37,6 +39,17 @@
     ['about', tx('About'), 'book'],
   ]);
   const tabs = $derived(api.noDesktop ? allTabs.filter(([id]) => !DESKTOP_ONLY_TABS.has(id)) : allTabs);
+  // Phone: the sections are a list and a tap opens one pane full-screen (a strip of them showed two of six). Same width as the CSS below.
+  const narrow = matchMedia('(max-width: 720px)');
+  let phone = $state(narrow.matches);
+  $effect(() => {
+    const on = () => (phone = narrow.matches);
+    narrow.addEventListener('change', on);
+    return () => narrow.removeEventListener('change', on);
+  });
+  const tab: Tab | null = $derived(picked ?? (phone ? null : 'sync'));
+  let root: HTMLElement | undefined = $state();
+  let backBtn: HTMLButtonElement | undefined = $state();
   const looks: Record<Theme, string> = $derived({ system: api.noDesktop ? tx('Follow System') : tx('Follow Windows'), light: tx('Light'), dark: tx('Dark') });
   const sizeNames: Record<TextSize, string> = $derived({ device: tx('Device'), large: tx('Large'), larger: tx('Larger'), largest: tx('Largest') });
   const weightNames: Record<TextWeight, string> = $derived({ standard: tx('Standard'), bolder: tx('Bolder') });
@@ -103,7 +116,7 @@
   }
 
   $effect(() => {
-    if (api.noDesktop && DESKTOP_ONLY_TABS.has(tab)) tab = 'backup';
+    if (picked && api.noDesktop && DESKTOP_ONLY_TABS.has(picked)) picked = 'backup';
   });
   $effect(() => { untrack(load); });
   $effect(() => {
@@ -149,6 +162,19 @@
       if (t === 'history') api.snapshots().then((l) => (list = l), (e) => onerror(String(e)));
     });
   });
+
+  /** Open a pane, or with null go back to the list. On a phone it starts at the top, and focus goes to the back button or to the row just left, so a keyboard or screen reader isn't dropped on the page. */
+  async function show(next: Tab | null) {
+    const from = picked;
+    picked = next;
+    await tick();
+    if (!phone) return;
+    root?.closest('main')?.scrollTo(0, 0);
+    if (next) backBtn?.focus({ preventScroll: true });
+    else root?.querySelector<HTMLElement>(`[data-tab="${from}"]`)?.focus({ preventScroll: true });
+  }
+  // the phone's back key closes the pane first (back.ts), like any sheet
+  $effect(() => { if (phone && picked) return pushLayer(() => { show(null); }); });
 
   /** Run a job with its button showing progress; report its message. */
   async function run(key: string, job: () => Promise<string | void>, after?: () => void) {
@@ -201,7 +227,7 @@
     confirm = null;
     run('restore', () => (c.kind === 'history' ? api.rollback(c.path!) : api.restoreBackup(c.path, c.text, c.diary ? scope : 'recipes')), () => {
       onchanged();
-      tab = c.kind; // reload the list
+      picked = c.kind; // reload the list
       (c.kind === 'history' ? api.snapshots() : api.backups()).then((l) => (list = l));
     });
   }
@@ -312,17 +338,24 @@
   }
 </script>
 
-<div class="settings">
+<div class="settings" class:detail={phone && tab} bind:this={root}>
   <nav class="tabs" aria-label={tx('Settings')}>
     <h1>{tx('Settings')}</h1>
-    {#each tabs as [id, label, icon]}
-      <button class="tab" class:sel={tab === id} aria-current={tab === id ? 'page' : undefined} onclick={() => (tab = id)}>
-        <span class="ti"><Icon name={icon} size={16} /></span>{label}
-      </button>
-    {/each}
+    <div class="list">
+      {#each tabs as [id, label, icon]}
+        <button class="tab" data-tab={id} class:sel={tab === id} aria-current={tab === id ? 'page' : undefined} onclick={() => show(id)}>
+          <span class="ti"><Icon name={icon} size={16} /></span><span class="name">{label}</span><span class="go"><Icon name="chevron" size={14} mirror /></span>
+        </button>
+      {/each}
+    </div>
   </nav>
 
-  {#if info}
+  <!-- shortcut: the back button reads "Settings", not "Back to Settings" (a new catalog string touches all 43 locale files); add it with the next catalog change -->
+  {#if phone && tab}
+    <div class="bar"><button type="button" class="back" bind:this={backBtn} onclick={() => show(null)}><Icon name="back" size={18} />{tx('Settings')}</button></div>
+  {/if}
+
+  {#if info && tab}
     {@const i = info}
     {#key tab}
       <section class="pane" in:fade={{ duration: 160 }}>
@@ -752,6 +785,13 @@
   .tab.sel { background: var(--accent); color: #fff; }
   .ti { display: grid; place-items: center; width: 20px; color: var(--ink-2); }
   .tab.sel .ti { color: #fff; }
+  .list { display: flex; flex-direction: column; gap: 2px; }
+  .name { flex: 1; min-width: 0; }
+  .go { display: none; }
+  /* phone: the bar over an open pane, back to the list */
+  .bar { position: sticky; top: 0; z-index: 2; padding: calc(4px + env(safe-area-inset-top)) max(6px, env(safe-area-inset-right)) 4px max(6px, env(safe-area-inset-left)); background: var(--page); border-bottom: 1px solid var(--rule); }
+  .back { display: inline-flex; align-items: center; gap: 2px; min-height: 44px; padding: 0 14px; padding-inline-start: 8px; border-radius: 10px; color: var(--accent-text); font-size: 1rem; font-weight: var(--w-med); }
+  .back:active { background: var(--accent-wash); }
   .pane { flex: 1; min-width: 0; max-width: 760px; padding: 28px 36px 64px; display: flex; flex-direction: column; gap: 14px; }
   h2 { margin: 0; font: var(--w-bold) 1.3125rem var(--font-display); letter-spacing: -0.012em; }
   h2.sub { margin-top: 18px; }
@@ -845,17 +885,39 @@
   .check-row { grid-template-columns: 70px 1fr; }
   .res { flex-direction: row !important; align-items: center; gap: 5px; color: var(--ok); font-weight: var(--w-semi); }
   .res.bad { color: var(--heart); }
+  /* a fingertip: these scoped rules outrank app.css's touch sizes, so the sizes are set again here (before the phone rules, which size the list rows) */
+  @media (pointer: coarse) {
+    .tab { min-height: 44px; }
+    .btn, .btn.small, .chip { min-height: 44px; }
+    .field input, .field select { min-height: 44px; font-size: max(16px, 1rem); }
+    .check:not(.opt) { min-height: 44px; align-items: center; }
+    .check:not(.opt) input { margin: 0; }
+    .settings :global(.seg button) { min-height: 44px; }
+  }
   @media (max-width: 900px) {
     .tabs { width: 190px; }
     .pane { padding: 22px 20px 48px; }
     .two { grid-template-columns: 1fr; }
   }
-  /* phone: the tab list becomes a strip above the pane */
+  /* phone: the sections are a list, and one tap opens a pane under a bar that goes back */
   @media (max-width: 720px) {
     .settings { flex-direction: column; }
-    .tabs { position: static; align-self: stretch; width: auto; height: auto; flex-direction: row; align-items: center; overflow-x: auto; padding: calc(10px + env(safe-area-inset-top)) 12px 8px; border-inline-end: 0; border-bottom: 1px solid var(--rule); scrollbar-width: none; }
-    h1 { display: none; }
-    .tab { flex: none; min-height: 44px; }
+    .tabs { position: static; align-self: stretch; width: auto; height: auto; padding: calc(18px + env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) 24px max(16px, env(safe-area-inset-left)); border-inline-end: 0; }
+    .detail .tabs { display: none; }
+    h1 { margin: 0 4px 14px; }
+    .list { gap: 0; overflow: hidden; border-radius: 14px; background: var(--card); box-shadow: inset 0 0 0 1px var(--rule); }
+    .tab { min-height: 56px; padding: 8px 14px; gap: 14px; border-radius: 0; font-size: 1rem; }
+    .tab + .tab { border-top: 1px solid var(--rule); }
+    .tab:hover { background: none; }
+    .tab:active { background: var(--well); }
+    .tab:focus-visible { outline-offset: -3px; }
+    .ti { width: 34px; height: 34px; border-radius: 10px; color: var(--accent-text); background: var(--accent-wash); }
+    .go { display: grid; color: var(--ink-3); }
     .pane { padding: 18px max(16px, env(safe-area-inset-right)) 32px max(16px, env(safe-area-inset-left)); }
+    .chips { flex-wrap: wrap; }
+    /* a saved version: when and what on the left, the button on the right (three columns left the counts wrapping beside it) */
+    .tr:not(.check-row) { grid-template-columns: 1fr auto; row-gap: 2px; }
+    .tr:not(.check-row) > .num { grid-column: 1; grid-row: 2; }
+    .tr:not(.check-row) > :last-child { grid-column: 2; grid-row: 1 / span 2; }
   }
 </style>

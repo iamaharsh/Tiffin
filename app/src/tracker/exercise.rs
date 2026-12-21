@@ -1,10 +1,11 @@
 //! Exercise logged into the journal month files, estimated from MET values as net calories and frozen at log time (D-17b).
 //! A custom activity lives in profile.json; nothing here ever writes the cited activity table.
 
+use crate::tracker::activity_text;
 use crate::tracker::body;
 use crate::tracker::day::Day;
 use crate::tracker::diary::{self, new_uid, NOT_THERE};
-use crate::tracker::goals::{self, kcal_text};
+use crate::tracker::goals::{self, kcal_text, UnitChoice};
 use crate::tracker::journal::{CustomActivity, DiaryUndo, ExerciseBasis, ExerciseEntry, ExerciseSource, Journal};
 use serde::{Deserialize, Serialize};
 use std::sync::OnceLock;
@@ -40,6 +41,15 @@ pub enum ActivityRef {
 pub(crate) fn trim(v: f64) -> String {
     let s = format!("{v:.2}");
     s.trim_end_matches('0').trim_end_matches('.').to_string()
+}
+
+/// A workout's name as this person reads it. A table activity's wording follows their units (it is frozen in the entry as the table wrote it,
+/// D-17b); an activity of their own is as they typed it.
+pub(crate) fn name_text(source: &ExerciseSource, name: &str, units: &UnitChoice) -> String {
+    match source {
+        ExerciseSource::Compendium(_) => activity_text::shown(name, units),
+        _ => name.to_string(),
+    }
 }
 
 /// A MET value as people read it, always with a decimal: "7.5", "14.0".
@@ -145,9 +155,15 @@ fn log_in(table: &[Met], j: &mut Journal, day: &str, r: &ActivityRef, minutes: f
         ExerciseBasis::KcalPerHour(_) => None,
     };
     let est_kcal = estimate_kcal(&basis, weight_kg, minutes);
-    let e = ExerciseEntry { uid: new_uid(), day: d.as_str().into(), logged_at: now, modified: now, deleted_at: None, name: name.clone(), source, basis, minutes, weight_kg, est_kcal, kcal_override };
+    let shown = name_text(&source, &name, &units_of(j));
+    let e = ExerciseEntry { uid: new_uid(), day: d.as_str().into(), logged_at: now, modified: now, deleted_at: None, name, source, basis, minutes, weight_kg, est_kcal, kcal_override };
     j.month_mut(d.month())?.exercise.push(e);
-    Ok(name)
+    Ok(shown)
+}
+
+/// The person's units, or the defaults when the profile won't open (the same fallback every display reader uses).
+fn units_of(j: &mut Journal) -> UnitChoice {
+    j.profile().map(|p| p.units).unwrap_or_default()
 }
 
 /// Save one of the person's own activities in profile.json, never in the activity table (D-15). A missing uid makes a new one; a known uid is replaced.
@@ -186,6 +202,7 @@ pub fn edit(j: &mut Journal, day: &str, uid: &str, minutes: f64, kcal: Option<f6
     let d = Day::parse(day)?;
     check_minutes(minutes)?;
     let kcal = check_kcal(kcal)?;
+    let units = units_of(j);
     let e = live_exercise(j, &d, uid)?;
     let before = e.clone();
     e.minutes = minutes;
@@ -196,17 +213,18 @@ pub fn edit(j: &mut Journal, day: &str, uid: &str, minutes: f64, kcal: Option<f6
         e.kcal_override = kcal;
     }
     e.modified = now;
-    Ok((before.name.clone(), DiaryUndo { day: d.as_str().into(), before_exercise: vec![before], ..Default::default() }))
+    Ok((name_text(&before.source, &before.name, &units), DiaryUndo { day: d.as_str().into(), before_exercise: vec![before], ..Default::default() }))
 }
 
 /// Delete a workout the soft way: it stays in the month file with `deleted_at` set. Returns its name and the undo.
 pub fn delete(j: &mut Journal, day: &str, uid: &str, now: u64) -> Result<(String, DiaryUndo), String> {
     let d = Day::parse(day)?;
+    let units = units_of(j);
     let e = live_exercise(j, &d, uid)?;
     let before = e.clone();
     e.deleted_at = Some(now);
     e.modified = now;
-    Ok((before.name.clone(), DiaryUndo { day: d.as_str().into(), before_exercise: vec![before], ..Default::default() }))
+    Ok((name_text(&before.source, &before.name, &units), DiaryUndo { day: d.as_str().into(), before_exercise: vec![before], ..Default::default() }))
 }
 
 /// Remove one of the person's own activities. Workouts already logged with it are not touched. Returns its name.
@@ -325,8 +343,8 @@ const RECENT_ROWS: usize = 8;
 /// Rows a typed search returns, so one letter doesn't send the whole table.
 const SEARCH_ROWS: usize = 100;
 
-fn met_row(m: &Met) -> ActivityRow {
-    ActivityRow { key: ActivityRef::Compendium(m.id.clone()), text: m.description.clone(), heading: m.heading.clone(), met_text: format!("MET {}", m.met_text), tag: "Compendium", custom: false, basis: None }
+fn met_row(m: &Met, units: &UnitChoice) -> ActivityRow {
+    ActivityRow { key: ActivityRef::Compendium(m.id.clone()), text: activity_text::shown(&m.description, units), heading: m.heading.clone(), met_text: format!("MET {}", m.met_text), tag: "Compendium", custom: false, basis: None }
 }
 
 fn custom_row(a: &CustomActivity) -> ActivityRow {
@@ -339,7 +357,7 @@ fn custom_row(a: &CustomActivity) -> ActivityRow {
 
 /// Every distinct activity logged in the last 60 days up to `today`, newest first, as rows. An activity that no longer resolves
 /// (a custom one deleted, a table without its row) is left out. A month that won't open is skipped.
-fn recent_rows(table: &[Met], j: &mut Journal, own: &[CustomActivity], today: &str) -> Result<Vec<ActivityRow>, String> {
+fn recent_rows(table: &[Met], j: &mut Journal, own: &[CustomActivity], units: &UnitChoice, today: &str) -> Result<Vec<ActivityRow>, String> {
     let end = Day::parse(today)?;
     let start = Day::parse(&diary::shift(&end, 1 - diary::HISTORY_DAYS))?;
     let mut months: Vec<String> = vec![];
@@ -368,7 +386,7 @@ fn recent_rows(table: &[Met], j: &mut Journal, own: &[CustomActivity], today: &s
             continue;
         }
         let row = match &key {
-            ActivityRef::Compendium(id) => table.iter().find(|m| m.id == *id && m.shown != Shown::Hidden).map(met_row),
+            ActivityRef::Compendium(id) => table.iter().find(|m| m.id == *id && m.shown != Shown::Hidden).map(|m| met_row(m, units)),
             ActivityRef::Custom(uid) => own.iter().find(|a| a.uid == *uid).map(custom_row),
         };
         out.extend(row);
@@ -377,11 +395,15 @@ fn recent_rows(table: &[Met], j: &mut Journal, own: &[CustomActivity], today: &s
 }
 
 /// The picker's rows. With nothing typed: Recent, My Activities (alphabetical) and the common rows grouped by heading in file order.
-/// With words typed: one list of every non-hidden row and custom activity holding every word in its text or heading, a description
-/// that starts with the words first, then a recent activity, then the person's own, then table order.
+/// With words typed: one list of every non-hidden row and custom activity holding every word in its text or heading (or in the table's own
+/// wording, so "mph" still finds a row shown in km/h), a description that starts with the words first, then a recent activity, then the
+/// person's own, then table order.
 fn activities_in(table: &[Met], j: &mut Journal, q: &str, today: &str) -> Result<Activities, String> {
-    let own: Vec<CustomActivity> = j.profile()?.activities.clone();
-    let recent = recent_rows(table, j, &own, today)?;
+    let (own, units) = {
+        let p = j.profile()?;
+        (p.activities.clone(), p.units)
+    };
+    let recent = recent_rows(table, j, &own, &units, today)?;
     let words: Vec<String> = q.split_whitespace().map(str::to_lowercase).collect();
     if words.is_empty() {
         let mut mine: Vec<&CustomActivity> = own.iter().collect();
@@ -389,19 +411,19 @@ fn activities_in(table: &[Met], j: &mut Journal, q: &str, today: &str) -> Result
         let mut common: Vec<CommonGroup> = vec![];
         for m in table.iter().filter(|m| m.shown == Shown::Common) {
             match common.iter_mut().find(|g| g.heading == m.heading) {
-                Some(g) => g.rows.push(met_row(m)),
-                None => common.push(CommonGroup { heading: m.heading.clone(), rows: vec![met_row(m)] }),
+                Some(g) => g.rows.push(met_row(m, &units)),
+                None => common.push(CommonGroup { heading: m.heading.clone(), rows: vec![met_row(m, &units)] }),
             }
         }
         return Ok(Activities { recent: recent.into_iter().take(RECENT_ROWS).collect(), mine: mine.into_iter().map(custom_row).collect(), common, rows: vec![] });
     }
     let typed = words.join(" ");
     // the person's own activities come ahead of the table in the base order
-    let candidates = own.iter().map(custom_row).chain(table.iter().filter(|m| m.shown != Shown::Hidden).map(met_row));
+    let candidates = own.iter().map(|a| (custom_row(a), String::new())).chain(table.iter().filter(|m| m.shown != Shown::Hidden).map(|m| (met_row(m, &units), m.description.to_lowercase())));
     let mut found: Vec<(bool, usize, ActivityRow)> = vec![];
-    for row in candidates {
+    for (row, original) in candidates {
         let (text, heading) = (row.text.to_lowercase(), if row.custom { String::new() } else { row.heading.to_lowercase() });
-        if words.iter().all(|w| text.contains(w.as_str()) || heading.contains(w.as_str())) {
+        if words.iter().all(|w| text.contains(w.as_str()) || heading.contains(w.as_str()) || original.contains(w.as_str())) {
             let rank = recent.iter().position(|r| r.key == row.key).unwrap_or(usize::MAX);
             found.push((!text.starts_with(&typed), rank, row));
         }
@@ -646,7 +668,11 @@ mod tests {
         assert!(a.recent.is_empty() && a.mine.is_empty() && a.rows.is_empty());
         assert_eq!(group_ids(&a), [("Bicycling".to_string(), vec!["01009".to_string()]), ("Running".to_string(), vec!["12020".to_string(), "12150".to_string()])]);
         let r = &a.common[1].rows[1];
-        assert_eq!((r.text.as_str(), r.heading.as_str(), r.met_text.as_str(), r.tag, r.custom), ("Running, 5 mph (12 min/mile)", "Running", "MET 8.00", "Compendium", false));
+        assert_eq!((r.text.as_str(), r.heading.as_str(), r.met_text.as_str(), r.tag, r.custom), ("Running, 8.0 km/h (7:27 min/km)", "Running", "MET 8.00", "Compendium", false), "km/h is the default");
+        j.profile_mut().unwrap().units.speed = goals::SpeedUnit::Mph;
+        let a = activities_in(&t, &mut j, "  ", "2026-11-17").unwrap();
+        assert_eq!(a.common[1].rows[1].text, "Running, 5 mph (12 min/mile)");
+        j.profile_mut().unwrap().units.speed = goals::SpeedUnit::default();
 
         let zumba = mine(&mut j, "Zumba", ExerciseBasis::KcalPerHour(500.0));
         mine(&mut j, "aerobics", ExerciseBasis::Met(6.0));
@@ -692,6 +718,42 @@ mod tests {
         let rows = q(&mut j, "jog");
         assert_eq!((rows.len(), rows[0].as_str()), (3, "12040"));
         assert!(rows.contains(&"custom:Jogging with the dog".to_string()));
+        let _ = fs::remove_dir_all(&d);
+    }
+
+    #[test]
+    fn names_follow_the_persons_units() {
+        let t = parse_table(SAMPLE);
+        let d = tdir("names-units");
+        let mut j = Journal::open(d.clone());
+        weigh(&mut j, "2026-11-17", 80.0);
+        let found = |j: &mut Journal, q: &str| ids(&activities_in(&t, j, q, "2026-11-17").unwrap().rows);
+        // typing the words it shows, or the table's own ("5 mph" while it reads km/h), finds the row
+        for q in ["km/h", "5 mph", "min/km"] {
+            assert_eq!(found(&mut j, q), ["12150"], "{q}");
+        }
+        j.profile_mut().unwrap().units.speed = goals::SpeedUnit::Mph;
+        for q in ["mph", "min/mile"] {
+            assert_eq!(found(&mut j, q), ["12150"], "{q}");
+        }
+
+        // the name kept with the workout is the table's; what is said back follows the units
+        let r = ActivityRef::Compendium("12150".into());
+        assert_eq!(log_in(&t, &mut j, "2026-11-17", &r, 30.0, None, 5).unwrap(), "Running, 5 mph (12 min/mile)");
+        j.profile_mut().unwrap().units.speed = goals::SpeedUnit::Kmh;
+        let e = entries(&mut j, "2026-11").remove(0);
+        assert_eq!(e.name, "Running, 5 mph (12 min/mile)");
+        assert_eq!(edit(&mut j, "2026-11-17", &e.uid, 40.0, None, false, 6).unwrap().0, "Running, 8.0 km/h (7:27 min/km)");
+        assert_eq!(delete(&mut j, "2026-11-17", &e.uid, 7).unwrap().0, "Running, 8.0 km/h (7:27 min/km)");
+        assert_eq!(entries(&mut j, "2026-11")[0].name, "Running, 5 mph (12 min/mile)", "nothing stored changed");
+
+        // the person's own words are never rewritten
+        let own = mine(&mut j, "Run 5 mph", ExerciseBasis::Met(8.0));
+        assert_eq!(log_in(&t, &mut j, "2026-11-17", &own, 30.0, None, 8).unwrap(), "Run 5 mph");
+        assert_eq!(found(&mut j, "5 mph").len(), 2, "its own row and the table's, each found by what it says");
+        log_in(&t, &mut j, "2026-11-17", &r, 20.0, None, 9).unwrap();
+        let recent = activities_in(&t, &mut j, "", "2026-11-17").unwrap().recent;
+        assert_eq!(recent.iter().map(|r| r.text.as_str()).collect::<Vec<_>>(), ["Running, 8.0 km/h (7:27 min/km)", "Run 5 mph"]);
         let _ = fs::remove_dir_all(&d);
     }
 

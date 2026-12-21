@@ -359,12 +359,15 @@ export const deleteExercise = (day: string, today: string, uid: string) => invok
 /** Returns the activity's uid. */
 export const saveActivity = (activity: CustomActivity) => invoke<string>('save_activity', { activity });
 export const deleteActivity = (uid: string) => invoke<string>('delete_activity', { uid });
+/** Once, at start: a profile that never chose units takes the ones this country writes in (country is a two-letter code). */
+export const seedUnits = (country: string) => invoke<void>('seed_units', { country });
 
 // ---- targets ----
 // Hand-kept mirror of app/src/tracker/goals.rs and targets.rs. The page prints these as the crate sent them and does no maths.
 export type MassUnit = 'kg' | 'lb';
 export type HeightUnit = 'cm' | 'ft_in';
-export type UnitChoice = { height: HeightUnit; weight: MassUnit; rate: MassUnit; goal_weight: MassUnit };
+export type SpeedUnit = 'kmh' | 'mph';
+export type UnitChoice = { height: HeightUnit; weight: MassUnit; rate: MassUnit; goal_weight: MassUnit; speed: SpeedUnit };
 export type HeightInput = { unit: HeightUnit; cm: number | null; ft: number | null; inches: number | null };
 export type MassInput = { value: number | null; unit: MassUnit };
 export type Sex = 'male' | 'female' | 'other';

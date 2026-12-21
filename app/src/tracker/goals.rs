@@ -84,6 +84,15 @@ pub enum HeightUnit {
     FtIn,
 }
 
+/// How fast things are written in an activity's name: km/h with min/km and metres a minute, or mph with min/mile and yards a minute.
+#[derive(Clone, Copy, Serialize, Deserialize, Debug, PartialEq, Eq, Default)]
+#[serde(rename_all = "snake_case")]
+pub enum SpeedUnit {
+    #[default]
+    Kmh,
+    Mph,
+}
+
 /// The units the person types and reads in (D-02). Values are stored in kg and cm whatever these say.
 #[derive(Clone, Copy, Serialize, Deserialize, Debug, PartialEq, Eq, Default)]
 #[serde(default)]
@@ -92,6 +101,18 @@ pub struct UnitChoice {
     pub weight: MassUnit,
     pub rate: MassUnit,
     pub goal_weight: MassUnit,
+    pub speed: SpeedUnit,
+}
+
+/// The body-weight and speed units a country writes in, for a person who hasn't chosen: the United States uses lb and mph, Canada lb and
+/// km/h, the United Kingdom kg (there is no stone here) and mph, anywhere else kg and km/h. `country` is an ISO 3166 code in any case.
+pub fn country_units(country: &str) -> (MassUnit, SpeedUnit) {
+    match country.trim().to_ascii_uppercase().as_str() {
+        "US" => (MassUnit::Lb, SpeedUnit::Mph),
+        "CA" => (MassUnit::Lb, SpeedUnit::Kmh),
+        "GB" => (MassUnit::Kg, SpeedUnit::Mph),
+        _ => (MassUnit::Kg, SpeedUnit::Kmh),
+    }
 }
 
 /// How one macro is set. Stored as `{"mode": "grams", "value": 150}`; `rest` has no value.
@@ -1938,11 +1959,72 @@ mod tests {
     }
 
     #[test]
+    fn a_country_picks_the_units_it_writes_in() {
+        let units = |c: &str| country_units(c);
+        assert_eq!((units("CA"), units("ca"), units(" Us ")), ((MassUnit::Lb, SpeedUnit::Kmh), (MassUnit::Lb, SpeedUnit::Kmh), (MassUnit::Lb, SpeedUnit::Mph)));
+        assert_eq!((units("GB"), units("DE"), units(""), units("zz")), ((MassUnit::Kg, SpeedUnit::Mph), (MassUnit::Kg, SpeedUnit::Kmh), (MassUnit::Kg, SpeedUnit::Kmh), (MassUnit::Kg, SpeedUnit::Kmh)));
+    }
+
+    #[test]
+    fn seeding_the_units_happens_once_and_never_overrides_a_choice() {
+        let d = tdir("seed-units");
+        let mut j = Journal::open(d.clone());
+        let units = |j: &mut Journal| (j.profile().unwrap().units, j.profile().unwrap().units_chosen);
+        // nothing to go on: nothing written
+        assert_eq!(seed_units(&mut j, "  "), Ok(false));
+        assert_eq!(units(&mut j), (UnitChoice::default(), false));
+        // a new profile takes its country's units, once
+        assert_eq!(seed_units(&mut j, "ca"), Ok(true));
+        let (u, chosen) = units(&mut j);
+        assert_eq!((u.weight, u.rate, u.goal_weight, u.speed, u.height, chosen), (MassUnit::Lb, MassUnit::Lb, MassUnit::Lb, SpeedUnit::Kmh, HeightUnit::Cm, true));
+        assert_eq!(seed_units(&mut j, "US"), Ok(false), "a second country changes nothing");
+        assert_eq!(units(&mut j).0.speed, SpeedUnit::Kmh);
+        // it is saved with the profile, and an older build that never heard of it reads the file as before
+        j.save_dirty().unwrap();
+        assert!(fs::read_to_string(d.join("profile.json")).unwrap().contains("\"units_chosen\": true"));
+        let mut again = Journal::open(d.clone());
+        assert_eq!(units(&mut again), (u, true));
+
+        // the United Kingdom: kg stay, speeds are mph
+        let k = tdir("seed-units-gb");
+        let mut gb = Journal::open(k.clone());
+        assert_eq!(seed_units(&mut gb, "GB"), Ok(true));
+        assert_eq!((units(&mut gb).0.weight, units(&mut gb).0.speed), (MassUnit::Kg, SpeedUnit::Mph));
+
+        // a person who already set any of the three weight units keeps all three; the speed is still filled in
+        let m = tdir("seed-units-mixed");
+        let mut mixed = Journal::open(m.clone());
+        mixed.profile_mut().unwrap().units.rate = MassUnit::Lb;
+        assert_eq!(seed_units(&mut mixed, "US"), Ok(true));
+        let (u, _) = units(&mut mixed);
+        assert_eq!((u.weight, u.rate, u.goal_weight, u.speed), (MassUnit::Kg, MassUnit::Lb, MassUnit::Kg, SpeedUnit::Mph));
+
+        // saving Targets settles the units: the person's pick, even kg in Canada, is never seeded over
+        let t = tdir("seed-units-saved");
+        let mut saved = Journal::open(t.clone());
+        save(&mut saved, &draft(), TODAY, 1, false).unwrap();
+        assert_eq!(units(&mut saved), (UnitChoice::default(), true));
+        assert_eq!(seed_units(&mut saved, "CA"), Ok(false));
+        assert_eq!(units(&mut saved).0.weight, MassUnit::Kg);
+        for x in [&d, &k, &m, &t] {
+            let _ = fs::remove_dir_all(x);
+        }
+    }
+
+    #[test]
+    fn units_saved_before_speed_existed_still_read() {
+        let old: UnitChoice = serde_json::from_str(r#"{"height":"ft_in","weight":"lb","rate":"lb","goal_weight":"kg"}"#).unwrap();
+        assert_eq!((old.height, old.weight, old.rate, old.goal_weight, old.speed), (HeightUnit::FtIn, MassUnit::Lb, MassUnit::Lb, MassUnit::Kg, SpeedUnit::Kmh));
+        assert_eq!(serde_json::to_string(&SpeedUnit::Mph).unwrap(), "\"mph\"");
+        assert_eq!(serde_json::from_str::<SpeedUnit>("\"kmh\"").unwrap(), SpeedUnit::Kmh);
+    }
+
+    #[test]
     fn unit_flip_converts_in_the_crate() {
         let d = tdir("flip");
         let mut j = Journal::open(d.clone());
         let mut dr = draft();
-        dr.units = UnitChoice { height: HeightUnit::FtIn, weight: MassUnit::Lb, rate: MassUnit::Lb, goal_weight: MassUnit::Lb };
+        dr.units = UnitChoice { height: HeightUnit::FtIn, weight: MassUnit::Lb, rate: MassUnit::Lb, goal_weight: MassUnit::Lb, ..Default::default() };
         dr.macros = MacroSpec { protein: MacroMode::PerKg(2.0), carbs: MacroMode::Rest, fat: MacroMode::Percent(30.0) };
         let i = preview(&mut j, &dr, TODAY).inputs;
         assert_eq!((i.height.unit, i.height.ft, i.height.inches), (HeightUnit::FtIn, Some(5.0), Some(10.9)));

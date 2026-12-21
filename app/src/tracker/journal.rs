@@ -231,6 +231,9 @@ pub struct Profile {
     pub goal_weight_kg: Option<f64>,
     #[serde(skip_serializing_if = "is_default")]
     pub units: goals::UnitChoice,
+    /// The units are settled: the person chose them on Targets, or their country's were filled in once (`targets::seed_units`).
+    #[serde(skip_serializing_if = "is_default")]
+    pub units_chosen: bool,
     /// Dated full snapshots, ascending by `effective_from`.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub targets: Vec<goals::TargetSet>,
@@ -238,6 +241,14 @@ pub struct Profile {
     pub activities: Vec<CustomActivity>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub measures: Vec<body::CustomMeasure>,
+}
+
+impl Profile {
+    /// Nothing the person typed or chose. Units filled in from their country (`targets::seed_units`) don't count, so a new device that only has
+    /// those still takes a synced profile whole and never sends itself over one.
+    pub fn is_blank(&self) -> bool {
+        Profile { units: goals::UnitChoice::default(), units_chosen: false, ..self.clone() } == Profile::default()
+    }
 }
 
 impl Default for Profile {
@@ -252,6 +263,7 @@ impl Default for Profile {
             rate_kg_week: DEFAULT_RATE_KG_WEEK,
             goal_weight_kg: None,
             units: goals::UnitChoice::default(),
+            units_chosen: false,
             targets: vec![],
             activities: vec![],
             measures: vec![],
@@ -320,7 +332,7 @@ pub fn merge_month(mine: &mut JournalMonth, theirs: &JournalMonth) -> usize {
 /// edit time, so ours stay (a first sync onto an empty profile takes theirs); the custom activities and measures are
 /// unioned by uid, so a record logged against one never loses its name.
 pub fn merge_profile(mine: &mut Profile, theirs: &Profile) -> usize {
-    if *mine == Profile::default() && *theirs != Profile::default() {
+    if mine.is_blank() && !theirs.is_blank() {
         *mine = theirs.clone();
         return 1;
     }
@@ -397,7 +409,7 @@ pub fn sync_with_folder(j: &mut Journal, shared: &Path) -> Result<Vec<String>, S
             if merged != mine {
                 *j.profile_mut()? = merged.clone();
             }
-            if theirs.as_ref() != Some(&merged) && merged != Profile::default() {
+            if theirs.as_ref() != Some(&merged) && !merged.is_blank() {
                 storage::write_atomic(&path, serde_json::to_string_pretty(&merged).map_err(|e| e.to_string())?.as_bytes(), true)?;
             }
         }
@@ -879,6 +891,33 @@ mod tests {
         let mut empty = Profile::default();
         merge_profile(&mut empty, &t);
         assert_eq!(empty.height_cm, Some(180.0));
+    }
+
+    #[test]
+    fn units_filled_in_from_a_country_do_not_make_a_profile_count_as_filled_in() {
+        let seeded = Profile { units: goals::UnitChoice { weight: goals::MassUnit::Lb, speed: goals::SpeedUnit::Mph, ..Default::default() }, units_chosen: true, ..Default::default() };
+        assert!(seeded.is_blank() && Profile::default().is_blank());
+        assert!(!Profile { height_cm: Some(170.0), ..seeded.clone() }.is_blank());
+        assert!(!Profile { activities: vec![CustomActivity { uid: "x".into(), ..Default::default() }], ..seeded.clone() }.is_blank());
+        // a new device that was only given its country's units still takes the synced profile whole, units included
+        let theirs = Profile { height_cm: Some(180.0), units_chosen: true, ..Default::default() };
+        let mut mine = seeded.clone();
+        assert_eq!(merge_profile(&mut mine, &theirs), 1);
+        assert_eq!(mine, theirs);
+        // and a shared folder is never given a profile that holds only those units
+        let (a_dir, shared) = (tdir("seeded-a"), tdir("seeded-shared"));
+        let mut a = Journal::open(a_dir.clone());
+        *a.profile_mut().unwrap() = seeded.clone();
+        sync_with_folder(&mut a, &shared).unwrap();
+        assert!(!shared.join("profile.json").exists());
+        // while the other device's real profile, already there, comes in whole
+        fs::write(shared.join("profile.json"), serde_json::to_string_pretty(&theirs).unwrap()).unwrap();
+        sync_with_folder(&mut a, &shared).unwrap();
+        assert_eq!(a.profile().unwrap().height_cm, Some(180.0));
+        assert_eq!(serde_json::from_slice::<Profile>(&fs::read(shared.join("profile.json")).unwrap()).unwrap(), theirs);
+        for d in [a_dir, shared] {
+            let _ = fs::remove_dir_all(&d);
+        }
     }
 
     #[test]

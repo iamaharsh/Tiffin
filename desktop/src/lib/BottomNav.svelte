@@ -3,7 +3,8 @@
   import Icon from './Icon.svelte';
   import type { Section } from './api';
 
-  // The phone's main tabs; everything else (and the library views and Settings) is behind More, the drawer.
+  // The phone's main tabs; everything else (and the library views and Settings) is behind More, the sheet that rises from this bar.
+  // Only a tap opens it: a swipe is no user gesture to Android, so the back guards (lib/back.ts) pushed after one are skipped and back would leave the app.
   let { section, onsection, onmore }: { section: Section; onsection: (s: Section) => void; onmore: () => void } = $props();
 
   const tabs: [Section, string, string][] = [
@@ -21,7 +22,7 @@
       <Icon name={icon} size={22} /><span>{tx(name)}</span>
     </button>
   {/each}
-  <button class:on={onMore} onclick={onmore}><Icon name="menu" size={22} /><span>{tx('More')}</span></button>
+  <button class:on={onMore} onclick={onmore}><Icon name="grid" size={22} /><span>{tx('More')}</span></button>
 </nav>
 
 <style>

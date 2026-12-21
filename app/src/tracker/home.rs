@@ -6,6 +6,7 @@ use crate::tracker::body::{self, BodyRange, Chart, ChartRow, Point};
 use crate::foods::RecipeFood;
 use crate::model::MyFood;
 use crate::tracker::diary::{self, Budget, BudgetState, PlannedMeal, Totals};
+use crate::tracker::exercise;
 use crate::tracker::fit::{self, Fits};
 use crate::tracker::goals::{self, MassUnit};
 use crate::tracker::journal::Journal;
@@ -190,7 +191,7 @@ fn weight_chart(j: &mut Journal, start: i32, range: BodyRange, today: &str, toda
 
 /// Recent food, exercise and weigh-ins from the last [`RECENT_DAYS`], newest logged first.
 fn recent(j: &mut Journal, today_n: i32, this_year: i32) -> Vec<RecentItem> {
-    let unit = j.profile().map(|p| p.units.weight).unwrap_or_default();
+    let units = j.profile().map(|p| p.units).unwrap_or_default();
     let from = today_n - (RECENT_DAYS - 1);
     let months: std::collections::BTreeSet<String> = (from..=today_n).map(|n| trends::day_text(n)[..7].to_string()).collect();
     let mut items: Vec<(u64, RecentItem)> = vec![];
@@ -205,11 +206,11 @@ fn recent(j: &mut Journal, today_n: i32, this_year: i32) -> Vec<RecentItem> {
         for e in month.exercise.iter().filter(|e| e.deleted_at.is_none()) {
             let Some(n) = inside(&e.day) else { continue };
             let k = e.kcal_override.or(e.est_kcal).map_or("–".to_string(), |k| format!("\u{2212}{} kcal", kcal(k)));
-            items.push((e.logged_at, RecentItem { kind: "exercise", title: e.name.clone(), detail: format!("{k} · {} min", body::trimmed1(e.minutes)), when_text: when_text(n, today_n, this_year) }));
+            items.push((e.logged_at, RecentItem { kind: "exercise", title: exercise::name_text(&e.source, &e.name, &units), detail: format!("{k} · {} min", body::trimmed1(e.minutes)), when_text: when_text(n, today_n, this_year) }));
         }
         for e in month.body.iter().filter(|e| e.deleted_at.is_none() && e.measure == "weight") {
             let Some(n) = inside(&e.day) else { continue };
-            items.push((e.logged_at, RecentItem { kind: "weight", title: "Weight".into(), detail: goals::mass_text(e.value, unit), when_text: when_text(n, today_n, this_year) }));
+            items.push((e.logged_at, RecentItem { kind: "weight", title: "Weight".into(), detail: goals::mass_text(e.value, units.weight), when_text: when_text(n, today_n, this_year) }));
         }
     }
     items.sort_by(|a, b| b.0.cmp(&a.0));
@@ -263,7 +264,7 @@ pub fn home_view(j: &mut Journal, today: &str, range: BodyRange, planned: Vec<Pl
 mod tests {
     use super::*;
     use crate::model::MealType;
-    use crate::tracker::journal::ExerciseEntry;
+    use crate::tracker::journal::{ExerciseEntry, ExerciseSource};
     use std::fs;
 
     fn tdir(name: &str) -> std::path::PathBuf {
@@ -375,6 +376,19 @@ mod tests {
         for x in [&d, &few] {
             let _ = fs::remove_dir_all(x);
         }
+    }
+
+    #[test]
+    fn a_recent_table_workout_reads_in_the_persons_units() {
+        let d = tdir("recent-units");
+        let mut j = Journal::open(d.clone());
+        let e = ExerciseEntry { uid: diary::new_uid(), day: "2026-11-20".into(), name: "Running, 5 mph (12 min/mile)".into(), source: ExerciseSource::Compendium("12150".into()), minutes: 30.0, est_kcal: Some(120.0), logged_at: 99, ..Default::default() };
+        j.month_mut("2026-11").unwrap().exercise.push(e);
+        let title = |j: &mut Journal| home_view(j, "2026-11-20", BodyRange::W2, vec![], &[], &[]).unwrap().recent[0].title.clone();
+        assert_eq!(title(&mut j), "Running, 8.0 km/h (7:27 min/km)");
+        j.profile_mut().unwrap().units.speed = goals::SpeedUnit::Mph;
+        assert_eq!(title(&mut j), "Running, 5 mph (12 min/mile)");
+        let _ = fs::remove_dir_all(&d);
     }
 
     #[test]

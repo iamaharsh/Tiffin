@@ -2,7 +2,7 @@
 //
 // Left alone, back from a page with no earlier page closes the app. So while Tiffin runs, a few history entries (guards) sit above the
 // page's first one, and each back press steps down one and lands on the page. A press closes the newest open layer (a dialog, a menu, a
-// detail view, the drawer); with none open it goes to the start tab; on the start tab it asks for a second press before leaving. Layers
+// detail view, the menu sheet); with none open it goes to the start tab; on the start tab it asks for a second press before leaving. Layers
 // are plain callbacks, not history entries: closing one with its X, a tap outside or Esc touches no history, so nothing falls out of step.
 //
 // Guards are only ever pushed from inside a tap. Chromium (Android's WebView too) lets the back key step through entries pushed in a tap or

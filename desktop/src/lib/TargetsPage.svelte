@@ -7,7 +7,7 @@
   import MacroEditor from './MacroEditor.svelte';
   import TemplateDialog from './TemplateDialog.svelte';
   import * as api from './api';
-  import type { GoalKind, HeightUnit, MassUnit, Sex, TargetSource, TargetsDraft, TargetsResult, TargetsView, Template } from './api';
+  import type { GoalKind, HeightUnit, MassUnit, Sex, SpeedUnit, TargetSource, TargetsDraft, TargetsResult, TargetsView, Template } from './api';
   import { adoptSaved, discard, dropTemplate, putTemplate, targets, targetsDirty } from './targets.svelte';
 
   // The Targets page prints the crate's answers and does no maths: every figure, unit conversion and sentence below
@@ -118,6 +118,12 @@
     if (!d || d.units.height === u) return;
     d.units.height = u;
     adopting.add('height');
+    commit();
+  }
+  // the speed unit changes no figure here: it is how exercise names write their speeds, paces and loads' speeds
+  function flipSpeed(u: SpeedUnit) {
+    if (!d || d.units.speed === u) return;
+    d.units.speed = u;
     commit();
   }
 
@@ -246,6 +252,7 @@
   const GOAL: Record<string, string> = $derived({ lose: tx('Lose'), maintain: tx('Maintain'), gain: tx('Gain') });
   const MASS: MassUnit[] = ['kg', 'lb'];
   const LENGTH: HeightUnit[] = ['cm', 'ft_in'];
+  const SPEED: SpeedUnit[] = ['kmh', 'mph'];
   const dirty = $derived(targetsDirty());
 
   /** back from a long absence (or past midnight): the page's today moves, and the figures follow */
@@ -355,6 +362,13 @@
           {#if problemOf('weight')}<p id="tg-weight-msg" class="fine warn" role="status">{problemOf('weight')}</p>{/if}
           <p class="fine">{tx('Saved as today\'s weigh-in. Your target follows your trend weight once there are enough weigh-ins.')}</p>
           {#if result?.weight_basis_text}<p class="fine">{result.weight_basis_text}</p>{/if}
+        </div>
+
+        <div class="field">
+          <span class="lab">{tx('Units')}</span>
+          <Segmented label={tx('Units')} options={SPEED} value={d.units.speed} onchange={flipSpeed}>
+            {#snippet item(o)}{o === 'kmh' ? 'km/h' : 'mph'}{/snippet}
+          </Segmented>
         </div>
 
         <fieldset class="field full" id="tg-activity">

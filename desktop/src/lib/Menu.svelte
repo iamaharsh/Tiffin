@@ -96,6 +96,7 @@
     text-align: start;
     outline: none;
   }
+  @media (pointer: coarse) { button { min-height: 44px; } } /* a finger, not a pointer: the phone's tab menu opens from a long press */
   button:hover:not(:disabled), button:focus-visible { background: var(--accent); color: #fff; }
   button:disabled { color: var(--ink-3); }
   .danger { color: var(--heart); }
