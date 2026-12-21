@@ -5,7 +5,7 @@
 
 import { DATA_BYTES } from './opfs-protocol';
 import { tx } from '../lib/i18n.svelte';
-import { fetchPhotoBytes, importUrlWeb, labelLookupWeb, offSearchWeb } from './network';
+import { fetchPhotoBytes, importUrlWeb, labelLookupWeb, offSearchWeb, suggestFoodWeb } from './network';
 import { initPwa, subscribeInstall, triggerInstall, type InstallOutcome } from './pwa';
 
 initPwa();
@@ -272,6 +272,10 @@ export async function invoke<T>(cmd: string, args?: Record<string, unknown> | Ui
   if (cmd === 'off_search') {
     const q = args != null && typeof args === 'object' && !(args instanceof Uint8Array) ? String(args.q ?? '') : '';
     return await offSearchWeb<T>(call, q);
+  }
+
+  if (cmd === 'suggest_food') {
+    return (await suggestFoodWeb(call, args != null && typeof args === 'object' && !(args instanceof Uint8Array) ? args.food : null)) as T;
   }
 
   if (cmd === 'label_lookup') {

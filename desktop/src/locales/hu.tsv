@@ -394,7 +394,7 @@
 394	Ellenőrizd a helyesírást, próbálj rövidebb szót, vagy nyomd meg az Online keresés gombot a csomagolt ételekhez. Még mindig semmi? Olvasd be a vonalkódját, vagy vedd fel magad kézzel.
 395	„{trimmed}” felvétele ételként
 396	Keress bármilyen ételt
-397	Keress kb. 18 000 {where} tárolt étel között, vagy vegyél fel egyet {how}. Semmit nem küldünk el sehova, amíg meg nem nyomod az Online keresés gombot.
+397	Keress kb. 20 000 {where} tárolt étel között, vagy vegyél fel egyet {how}. Semmit nem küldünk el sehova, amíg meg nem nyomod az Online keresés gombot.
 398	ebben a böngészőben
 399	ezen az eszközön
 400	a címkéjéről
@@ -1334,3 +1334,7 @@
 1334	Nyak
 1335	Karok
 1336	Combok
+1337	A Tiffinnek is elküldve.
+1338	Most nem sikerült elküldeni a Tiffinnek.
+1339	Az étel elküldése a Tiffinnek is
+1340	A fenti vonalkód, név és számok elküldésre kerülnek, és bekerülhetnek az ételek listájába, amelyet a Tiffin minden példánya tartalmaz. Más nem kerül elküldésre.

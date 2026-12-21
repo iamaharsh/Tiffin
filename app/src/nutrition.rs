@@ -38,6 +38,8 @@ pub struct DbFood {
     pub density: Option<f32>,
     /// grams for one "medium", "large", "slice", "clove", "scoop"…
     pub counts: Vec<(&'static str, f32)>,
+    /// the source's food group (the table's third column), which the plain name reads
+    pub(crate) category: &'static str,
     pub(crate) tokens: Vec<String>,
     pub(crate) head: Vec<String>,
 }
@@ -82,6 +84,10 @@ impl DbFood {
             'F' => "USDA Foundation Foods",
             'S' => "USDA SR Legacy",
             'N' => "USDA FNDDS",
+            'U' => "UK CoFID",
+            'I' => "Indian Nutrient Databank",
+            'Q' => "CIQUAL (France)",
+            'A' => "AUSNUT (Australia)",
             _ => "Canadian Nutrient File",
         }
     }
@@ -89,6 +95,10 @@ impl DbFood {
     pub fn nutrients(&self) -> Nutrients {
         let v = |i: usize| (self.known >> i & 1 == 1).then_some(self.per100[i]);
         Nutrients { calories: v(0), protein_g: v(1), fat_g: v(2), carbs_g: v(3), fiber_g: v(4), sugar_g: v(5), sodium_mg: v(6) }
+    }
+    /// A UK, Indian, French, Australian, restaurant or fast-food dish: the table holds the name the app shows, and recipe lines never match it.
+    pub(crate) fn is_dish(&self) -> bool {
+        matches!(self.source, 'U' | 'I' | 'Q' | 'A') || self.source == 'S' && matches!(self.category, "21" | "25")
     }
     fn count(&self, k: &str) -> Option<f32> {
         self.counts.iter().find(|(n, _)| *n == k).map(|(_, g)| *g)
@@ -151,16 +161,17 @@ fn parse_row(line: &'static str) -> Option<DbFood> {
         known,
         density,
         counts,
+        category: c[2],
         tokens: keyw(name),
         head: keyw(name.split(',').next().unwrap_or(name)),
     })
 }
 
-/// Whether recipe lines may be matched to this food. Not FNDDS dishes, and not a food missing protein,
-/// fat or carbs: such a food would make every recipe using it show unknown macros, so recipe lines match
+/// Whether recipe lines may be matched to this food. Not FNDDS, UK or restaurant dishes, and not a food missing
+/// protein, fat or carbs: such a food would make every recipe using it show unknown macros, so recipe lines match
 /// complete foods. Food search sees every food.
 fn in_estimator(f: &DbFood) -> bool {
-    f.source != 'N' && f.known & 0b1110 == 0b1110
+    f.source != 'N' && !f.is_dish() && f.known & 0b1110 == 0b1110
 }
 
 fn db() -> &'static Db {
@@ -1458,9 +1469,19 @@ mod tests {
     #[test]
     fn database_has_every_source() {
         let count = |s: char| db().foods.iter().filter(|f| f.source == s).count();
-        for (s, min) in [('F', 300), ('S', 7_000), ('C', 5_500), ('N', 5_000)] {
+        for (s, min) in [('F', 300), ('S', 7_300), ('C', 5_500), ('N', 5_000), ('U', 900), ('I', 750), ('Q', 220), ('A', 50)] {
             assert!(count(s) >= min, "source {} has {} foods, minimum {}", s, count(s), min);
         }
+    }
+
+    #[test]
+    fn dishes_never_match_recipe_lines() {
+        let d = db();
+        let dishes: Vec<&DbFood> = d.foods.iter().filter(|f| f.is_dish()).collect();
+        assert!(['U', 'I', 'Q', 'A', 'S'].iter().all(|&s| dishes.iter().any(|f| f.source == s)));
+        assert!(d.by_token.values().flatten().all(|&i| !d.foods[i].is_dish()));
+        // the same words can also name an ingredient ("Honey"); that one is fine
+        assert!(dishes.iter().all(|f| find_db_by_name(f.name).is_none_or(|i| !d.foods[i].is_dish())));
     }
 
     #[test]

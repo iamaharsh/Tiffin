@@ -394,7 +394,7 @@
 394	Controlla l’ortografia, prova una parola più breve, oppure premi Cerca online per gli alimenti confezionati. Ancora niente? Scansiona il suo codice a barre, oppure aggiungilo tu a mano.
 395	Aggiungi “{trimmed}” come alimento
 396	Cerca qualsiasi alimento
-397	Cerca tra circa 18.000 alimenti memorizzati {where}, oppure aggiungine uno {how}. Non viene inviato nulla finché non premi Cerca online.
+397	Cerca tra circa 20.000 alimenti memorizzati {where}, oppure aggiungine uno {how}. Non viene inviato nulla finché non premi Cerca online.
 398	in questo browser
 399	su questo dispositivo
 400	dall’etichetta
@@ -1334,3 +1334,7 @@
 1334	Collo
 1335	Braccia
 1336	Cosce
+1337	Inviato anche a Tiffin.
+1338	Al momento non è stato possibile inviarlo a Tiffin.
+1339	Invia questo alimento anche a Tiffin
+1340	Il codice a barre, il nome e i numeri qui sopra vengono inviati e possono essere aggiunti all’elenco degli alimenti incluso in ogni copia di Tiffin. Non viene inviato nient’altro.

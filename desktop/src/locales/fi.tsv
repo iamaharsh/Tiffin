@@ -394,7 +394,7 @@
 394	Tarkista kirjoitusasu, kokeile lyhyempää sanaa tai paina Hae verkosta pakatuille tuotteille. Eikö vieläkään? Skannaa viivakoodi tai lisää ruoka itse käsin.
 395	Lisää ”{trimmed}” ruoaksi
 396	Hae mitä tahansa ruokaa
-397	Hae noin 18 000:sta {where} säilytettävästä ruoasta tai lisää uusi {how}. Mitään ei lähetetä ennen kuin painat Hae verkosta.
+397	Hae noin 20 000:sta {where} säilytettävästä ruoasta tai lisää uusi {how}. Mitään ei lähetetä ennen kuin painat Hae verkosta.
 398	tässä selaimessa
 399	tällä laitteella
 400	etiketistä
@@ -1334,3 +1334,7 @@
 1334	Kaula
 1335	Käsivarret
 1336	Reidet
+1337	Lähetetty myös Tiffinille.
+1338	Tiffinille lähettäminen ei onnistunut juuri nyt.
+1339	Lähetä tämä ruoka myös Tiffinille
+1340	Yllä oleva viivakoodi, nimi ja luvut lähetetään, ja ne voidaan lisätä ruokaluetteloon, joka tulee jokaisen Tiffin-kopion mukana. Muuta ei lähetetä.

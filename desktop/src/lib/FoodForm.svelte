@@ -11,7 +11,8 @@
   // What blocks a save is decided by the crate (foods::check_food, carried by api.foodPreview); the form only shows its answer.
   let { food, onsaved, onclose, onerror, ondelete }: {
     food: MyFood;
-    onsaved: (f: MyFood) => void;
+    /** `sent`: what to add to the "Saved" note when the food was also sent to Tiffin (empty when it wasn't) */
+    onsaved: (f: MyFood, sent?: string) => void;
     onclose: () => void;
     onerror: (m: string) => void;
     /** called after the food was deleted (the form's Delete Food, once confirmed) */
@@ -50,6 +51,10 @@
   let seq = 0;
   let askDiscard = $state(false);
   let askDelete = $state(false);
+  /** the box at the end of the form: also send this food to Tiffin once it is saved (only for the person's own numbers, see api.sendable) */
+  let send = $state(false);
+  let sending = $state(false);
+  const offerSend = $derived(api.sendable(draft));
   /** a barcode lookup needs a contact email first; the lookup is kept to run again once it is saved */
   let askEmail: (() => Promise<api.LabelGuess>) | null = $state(null);
   const start = untrack(() => JSON.stringify(payload(draft)));
@@ -98,11 +103,18 @@
         return;
       }
       await api.saveMyFood(body);
-      onsaved(body);
+      // the food is saved: sending it only adds a line to the note, and can neither undo the save nor hold it back
+      let sent = '';
+      if (send && offerSend) {
+        sending = true;
+        sent = (await api.suggestFood(body).catch(() => null)) === 'sent' ? tx('Sent to Tiffin too.') : tx('It couldn’t be sent to Tiffin just now.');
+      }
+      onsaved(body, sent);
     } catch (e) {
       onerror(String(e));
     } finally {
       saving = false;
+      sending = false;
     }
   }
 
@@ -231,13 +243,19 @@
     </p>
     {#if preview?.heavy}<p class="fine warn">{tx('Protein, carbs and fat add up to more than the serving weighs. Check the numbers.')}</p>{/if}
     {#if preview?.dense}<p class="fine warn">{tx('That is a lot of calories for one serving. Check the label.')}</p>{/if}
+    {#if offerSend}
+      <div class="send">
+        <label class="check"><input type="checkbox" name="send" bind:checked={send} disabled={sending} aria-describedby="ff-send-note" /> {tx('Also send this food to Tiffin')}</label>
+        <p class="fine" id="ff-send-note">{tx('The barcode, name and numbers above are sent, and may be added to the food list every copy of Tiffin comes with. Nothing else is sent.')}</p>
+      </div>
+    {/if}
   </form>
   </div>
 
   {#snippet actions()}
     {#if food.id && ondelete}<button type="button" class="btn danger" style="margin-inline-end:auto" onclick={() => (askDelete = true)}>{tx('Delete Food')}</button>{/if}
     <button type="button" class="btn" onclick={onclose}>{tx('Discard Changes')}</button>
-    <button type="submit" form="food-form" class="btn primary">{tx('Save Food')}</button>
+    <button type="submit" form="food-form" class="btn primary" disabled={sending}>{tx('Save Food')}</button>
   {/snippet}
 </Dialog>
 
@@ -278,6 +296,10 @@
   .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; }
   .nut { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 10px; }
   .warn { color: var(--warn); }
+  /* its own block, set off from the numbers it follows; the sentence lines up under the label text (16px box + 9px gap) */
+  .send { display: flex; flex-direction: column; gap: 4px; padding-top: 12px; border-top: 1px solid var(--rule); }
+  .send .fine { padding-inline-start: 25px; }
+  @media (pointer: coarse) { .send label { min-height: 44px; } }
   .err { display: inline-flex; gap: 4px; align-items: center; }
   .scroll { display: flex; flex-direction: column; gap: 12px; max-height: calc(100dvh - 210px); overflow-y: auto; padding: 4px; margin: -4px; }
   input[aria-invalid='true']:not(:focus) { box-shadow: inset 0 0 0 1.5px var(--warn); }

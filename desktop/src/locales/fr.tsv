@@ -394,7 +394,7 @@
 394	Vérifiez l’orthographe, essayez un mot plus court ou appuyez sur Rechercher en ligne pour les produits emballés. Toujours rien ? Scannez son code-barres, ou ajoutez-le vous-même à la main.
 395	Ajouter « {trimmed} » comme aliment
 396	Recherchez n’importe quel aliment
-397	Recherchez parmi environ 18 000 aliments stockés {where}, ou ajoutez-en un {how}. Rien n’est envoyé tant que vous n’appuyez pas sur Rechercher en ligne.
+397	Recherchez parmi environ 20 000 aliments stockés {where}, ou ajoutez-en un {how}. Rien n’est envoyé tant que vous n’appuyez pas sur Rechercher en ligne.
 398	dans ce navigateur
 399	sur cet appareil
 400	à partir de son étiquette
@@ -1334,3 +1334,7 @@
 1334	Cou
 1335	Bras
 1336	Cuisses
+1337	Envoyé aussi à Tiffin.
+1338	Impossible de l’envoyer à Tiffin pour le moment.
+1339	Envoyer aussi cet aliment à Tiffin
+1340	Le code-barres, le nom et les chiffres ci-dessus sont envoyés, et peuvent être ajoutés à la liste d’aliments fournie avec chaque copie de Tiffin. Rien d’autre n’est envoyé.

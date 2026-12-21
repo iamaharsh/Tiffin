@@ -394,7 +394,7 @@
 394	Semak ejaan, cuba perkataan lebih pendek, atau tekan Cari Dalam Talian untuk makanan berbungkus. Masih tiada? Imbas kod barnya, atau tambah sendiri secara manual.
 395	Tambah “{trimmed}” sebagai Makanan
 396	Cari sebarang makanan
-397	Cari kira-kira 18,000 makanan yang disimpan {where}, atau tambah satu {how}. Tiada apa dihantar ke mana-mana sehingga anda menekan Cari Dalam Talian.
+397	Cari kira-kira 20,000 makanan yang disimpan {where}, atau tambah satu {how}. Tiada apa dihantar ke mana-mana sehingga anda menekan Cari Dalam Talian.
 398	dalam pelayar ini
 399	pada peranti ini
 400	daripada labelnya
@@ -1334,3 +1334,7 @@
 1334	Leher
 1335	Lengan
 1336	Paha
+1337	Turut dihantar ke Tiffin.
+1338	Tidak dapat dihantar ke Tiffin buat masa ini.
+1339	Hantar juga makanan ini ke Tiffin
+1340	Kod bar, nama dan nombor di atas dihantar, dan mungkin ditambah ke senarai makanan yang disertakan dengan setiap salinan Tiffin. Tiada apa-apa lagi yang dihantar.

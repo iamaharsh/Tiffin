@@ -230,7 +230,7 @@ export const mergeDuplicates = () => invoke<string>('merge_duplicates');
 // ---- foods ----
 /** A missing key is unknown, never 0. */
 export type Nutrients = Partial<Record<'calories' | 'protein_g' | 'fat_g' | 'carbs_g' | 'fiber_g' | 'sugar_g' | 'sodium_mg', number | null>>;
-export type FoodTag = 'My Food' | 'USDA' | 'Canada' | 'Open Food Facts' | 'Recipe' | 'Quick Add';
+export type FoodTag = 'My Food' | 'USDA' | 'Canada' | 'UK' | 'India' | 'France' | 'Australia' | 'Open Food Facts' | 'Tiffin' | 'Recipe' | 'Quick Add';
 export type FoodRow = { key: string; name: string; brand: string; tag: FoodTag; kcal: number | null; protein: number | null; carbs: number | null; fat: number | null; basis: string };
 /** `bad_barcode`: the digits don't add up, nothing was sent. `no_product`: Open Food Facts doesn't list that barcode. */
 export type OnlineStatus = 'ok' | 'empty' | 'offline' | 'slow' | 'limited' | 'wait' | 'needs_email' | 'bad_barcode' | 'no_product';
@@ -248,6 +248,12 @@ export const foodDetail = (key: string, us: boolean) => invoke<FoodDetail>('food
 /** `from` is the unit the amount was typed in when the unit changes; the crate converts and rounds. */
 export const foodAmount = (key: string, amount: number | null, unit: string, from: string | null = null) => invoke<Amount>('food_amount', { key, amount, unit, from });
 export const foodPreview = (food: MyFood) => invoke<FoodPreview>('food_preview', { food });
+/** How sending a food to Tiffin went. */
+export type Sent = 'sent' | 'offline' | 'busy' | 'slow';
+/** Sends a food to Tiffin so it may go into the food list everyone gets. Rejects with the crate's sentence when the food can't be sent. */
+export const suggestFood = (food: MyFood) => invoke<Sent>('suggest_food', { food });
+/** Whether the form offers to send this food: only numbers the person made themselves (typed, or read from their photo of the label), never Open Food Facts' or a page's. `foods::suggest::sendable` is the rule and refuses the rest. */
+export const sendable = (food: Pick<MyFood, 'barcode' | 'source'>) => !!food.barcode.trim() && (!food.source.trim() || food.source.trim().startsWith('Photo of the label'));
 /** Keeps an opened online product for offline search. */
 export const offOpen = (code: string) => invoke<void>('off_open', { code });
 export const onlineFoodDraft = (code: string) => invoke<{ food: MyFood; ready: boolean }>('online_food_draft', { code });

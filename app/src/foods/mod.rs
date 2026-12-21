@@ -4,6 +4,7 @@
 //! products. My Foods and online products are passed in, never read from a global (the recipe
 //! estimator's `set_my_foods` is for the estimator only).
 
+use std::collections::hash_map::Entry;
 use std::collections::{HashMap, HashSet};
 use std::sync::OnceLock;
 
@@ -13,15 +14,18 @@ use crate::ingredients;
 use crate::model::{MyFood, Nutrients};
 use crate::nutrition::{self, DbFood};
 
+mod names;
 pub mod off;
 pub mod portions;
+pub mod products;
+pub mod suggest;
 
 use portions::Unit;
 
 /// Most rows one search returns.
 pub const MAX_RESULTS: usize = 50;
 
-/// An Open Food Facts product, from a search or the local cache.
+/// An Open Food Facts product, from a search or the local cache; or one of the products Tiffin ships (`products.rs`).
 #[derive(Serialize, Deserialize, Clone, Debug, Default, PartialEq)]
 #[serde(default)]
 pub struct OnlineFood {
@@ -34,6 +38,16 @@ pub struct OnlineFood {
     pub suspect: bool,
     pub fetched: u64,
     pub last_used: u64,
+    /// One of the products Tiffin ships, not an Open Food Facts one. Never written to the cache file or read from the web.
+    #[serde(skip)]
+    pub shipped: bool,
+}
+
+impl OnlineFood {
+    /// The source tag a row or detail of this product shows.
+    pub fn tag(&self) -> &'static str {
+        if self.shipped { "Tiffin" } else { "Open Food Facts" }
+    }
 }
 
 /// One line of the result list. Values are already rounded by [`display`]; `None` is "not reported" (shown as "–").
@@ -43,7 +57,7 @@ pub struct FoodRow {
     pub key: String,
     pub name: String,
     pub brand: String,
-    /// `My Food`, `USDA`, `Canada` or `Open Food Facts`
+    /// `My Food`, `USDA`, `Canada`, `UK`, `Open Food Facts` or `Tiffin` (a product Tiffin ships)
     pub tag: &'static str,
     pub kcal: Option<f32>,
     pub protein: Option<f32>,
@@ -85,19 +99,27 @@ const PROCESSED_PENALTY: f32 = 0.5;
 const MY_FOOD_BONUS: f32 = 0.05;
 /// A food the person logged before wins a tie against an equal-scoring row (D-05).
 const LOGGED_BONUS: f32 = 0.05;
-/// The food the recipe estimator picks for the query words (its hand-checked matches) is what people usually mean.
+/// When the recipe estimator knows the query words, a food of yours comes before the database's (it tries My Foods first too).
+/// The database food meant by the words gets the same, so that only something fitting them as well goes above it.
 const ESTIMATOR_PICK: f32 = 1.5;
+/// A query word found only in the database's own name ("broilers"), not in the plain one, counts this much.
+const RAW_WORD: f32 = 0.6;
+/// A query word a bundled food holds only as the start of a longer word or a typo of one ("egg" in "eggplant") costs this.
+const PART_WORD: f32 = 1.0;
 /// Words that mark a prepared or processed food; each one the query did not ask for costs `PROCESSED_PENALTY`.
-const PROCESSED: &[&str] = &["breaded", "tender", "roll", "nugget", "patty", "fried", "sandwich", "deli"];
+const PROCESSED: &[&str] = &["breaded", "tender", "roll", "nugget", "patty", "sandwich", "deli"];
 
 fn words(s: &str) -> Vec<String> {
     ingredients::match_key(s).split(' ').filter(|w| !w.is_empty()).map(String::from).collect()
 }
 
+/// What people say for a word the food names write out.
+const SYNONYMS: &[(&str, &str)] = &[("burger", "hamburger"), ("coke", "cola")];
+
 /// How well food word `v` stands for query word `q`: exact 1.0, prefix (last query word only) 0.85,
 /// a small typo 0.75 - 0.2 per edit; words of 3 letters or fewer are never fuzzy.
 fn weight(q: &str, last: bool, v: &str) -> Option<f32> {
-    if v == q {
+    if v == q || SYNONYMS.contains(&(q, v)) {
         return Some(1.0);
     }
     let n = q.chars().count();
@@ -140,24 +162,81 @@ fn score(q: &[String], toks: &[String], head: &[String], w: &dyn Fn(usize, &str)
     Some(s - PROCESSED_PENALTY * extra as f32)
 }
 
-/// Vocabulary of the bundled foods' words with the foods that hold each, built once.
+/// Words said alone that mean one food the databases name longer or otherwise, by its plain name. That food leads; the rest of
+/// the list is still found by the words typed.
+const MEANT: &[(&str, &str)] = &[
+    ("toast", "Toasted bread"), ("chips", "Potato chips"), ("tea", "Hot black tea"), ("wine", "Red wine"),
+    ("salad", "Lettuce salad with vegetables (no dressing)"), ("mac and cheese", "Macaroni and cheese"),
+    ("soda", "Soft drink"), ("coke", "Cola"), ("mayo", "Mayonnaise"), ("pizza", "Cheese pizza"), ("spaghetti", "Pasta"),
+    ("lasagna", "Lasagna with meat"), ("meatballs", "Meatballs with sauce"), ("turkey sandwich", "Turkey sandwich on white"),
+    ("chicken salad", "Chicken or turkey salad (made with mayonnaise)"), ("diet coke", "Diet soft drink (cola)"),
+    ("diet cola", "Diet soft drink (cola)"), ("diet soda", "Diet soft drink"),
+    ("korma", "Chicken korma"), ("bhaji", "Onion bhaji (homemade)"), ("chapati", "Roti or chapati"),
+    ("kebab", "Doner kebab (in pitta bread with salad)"), ("fish fingers", "Cod fish fingers (grilled)"),
+    ("kfc", "Original Recipe fried chicken breast (KFC)"), ("pizza hut", "Cheese pizza (Pizza Hut)"),
+    ("dominos", "Cheese pizza (Domino's)"), ("dominos pizza", "Cheese pizza (Domino's)"),
+    ("domino's", "Cheese pizza (Domino's)"), ("domino's pizza", "Cheese pizza (Domino's)"), ("popeyes", "Mild fried chicken breast (Popeyes)"),
+    ("chana masala", "Chickpea and tomato curry (Punjabi, homemade)"), ("pilau rice", "Rice pilaf"), ("crisps", "Potato crisps"),
+    ("onion rings", "Fried onion rings"), ("chicken strips", "Chicken tenders or strips"), ("meatball sub", "Meatball sandwich or sub"),
+    ("pizza hut pizza", "Cheese pizza (Pizza Hut)"), ("saag paneer", "Palak Paneer"), ("sub", "Meatball sandwich or sub"),
+    ("roti", "Roti or chapati"), ("halwa", "Gajar halwa (carrot halwa)"), ("biryani", "Chicken biryani"),
+];
+
+/// Score of a bundled food by its plain name: the words it shows count in full, the food word itself counts more, and a
+/// name that says only what was asked beats one with more words or details ("no skin").
+fn db_score(q: &[String], name: &names::Plain, raw: &[String], w: &dyn Fn(usize, &str) -> Option<f32>) -> Option<f32> {
+    let best = |i: usize, toks: &[String]| toks.iter().filter_map(|t| w(i, t)).max_by(f32::total_cmp);
+    let (mut sum, mut matched, mut in_core, mut partial) = (0.0, 0, 0, 0);
+    for i in 0..q.len() {
+        let (x, scale) = match best(i, &name.words) {
+            Some(x) => {
+                in_core += usize::from(best(i, &name.core).is_some());
+                (x, 1.0)
+            }
+            None => match best(i, raw) {
+                Some(x) => (x, RAW_WORD),
+                None => continue,
+            },
+        };
+        sum += x * scale;
+        matched += 1;
+        partial += usize::from(x < 1.0);
+    }
+    if matched == 0 {
+        return None;
+    }
+    let head = name.head.iter().filter(|h| (0..q.len()).any(|i| w(i, h).is_some())).count() as f32 / name.head.len().max(1) as f32;
+    let mut s = sum + PRECISION * in_core as f32 / (name.core.len() + name.details).max(1) as f32 + HEAD_HIT * head - PART_WORD * partial as f32;
+    if matched == q.len() {
+        s += ALL_MATCHED;
+    }
+    // a processed food or an odd part nobody asked for ("fried", "neck")
+    // a restaurant's or fast-food chain's dish costs the same, so "chicken tenders" opens on the plain one
+    let extra = name.words.iter().filter(|t| PROCESSED.contains(&t.as_str())).chain(&name.odd).filter(|t| !q.contains(t)).count() + usize::from(name.eatery);
+    Some(s - PROCESSED_PENALTY * extra as f32)
+}
+
+/// The bundled foods' plain names, and the vocabulary of their words (plain and database) with the foods that hold each. Built once.
 struct Index {
     vocab: Vec<(String, Vec<u32>)>,
+    names: Vec<names::Plain>,
 }
 
 fn index() -> &'static Index {
     static INDEX: OnceLock<Index> = OnceLock::new();
     INDEX.get_or_init(|| {
+        let names: Vec<names::Plain> = nutrition::db_foods().iter().map(names::of).collect();
         let mut m: HashMap<&str, Vec<u32>> = HashMap::new();
-        for (i, f) in nutrition::db_foods().iter().enumerate() {
+        for (i, (f, n)) in nutrition::db_foods().iter().zip(&names).enumerate() {
             let mut seen: HashSet<&str> = HashSet::new();
-            for t in &f.tokens {
+            for t in f.tokens.iter().chain(&n.words) {
                 if seen.insert(t) {
                     m.entry(t).or_default().push(i as u32);
                 }
             }
         }
-        Index { vocab: m.into_iter().map(|(k, v)| (k.to_string(), v)).collect() }
+        let vocab = m.into_iter().map(|(k, v)| (k.to_string(), v)).collect();
+        Index { vocab, names }
     })
 }
 
@@ -236,43 +315,77 @@ pub fn search_with(q: &str, mine: &[MyFood], online: &[OnlineFood], recipes: &[R
             cands.extend(post);
         }
     }
+    let meant = MEANT.iter().find(|m| words(m.0) == qt).map(|m| words(m.1));
+    if let Some(m) = &meant {
+        cands.extend((0..idx.names.len() as u32).filter(|&i| idx.names[i as usize].words == *m));
+    }
     let w = |i: usize, t: &str| maps[i].get(t).copied();
     let pick = nutrition::lookup(q);
-    // (score, comma segments, source rank, position, item); sorted best first
+    // what `score` gives a food of yours whose whole name is the query, so yours stays just above the database's food of
+    // that name, and a product of that name (its brand dilutes it) below
+    let named = qt.len() as f32 * (1.0 + HEAD_HIT) + PRECISION + ALL_MATCHED + FIRST_TOKEN + if pick.is_some() { ESTIMATOR_PICK } else { 0.0 };
+    // (score, (words and details, source rank, position), item); sorted best first, so of two equal matches the shorter
+    // name wins, then the as-eaten survey foods (FNDDS), in their table's order, which lists the everyday kind first
     let bonus = |key: String| if logged.contains(&key) { LOGGED_BONUS } else { 0.0 };
-    let mut hits: Vec<(f32, usize, u8, usize, Item)> = vec![];
+    let mut hits: Vec<(f32, (usize, u8, usize), Item)> = vec![];
+    let plain_hit = |s: f32, name: &str, rank: u8, i: usize, item: Item| (s, (words(name).len(), rank, i), item);
     for &i in &cands {
         let f = &foods[i as usize];
-        if let Some(s) = score(&qt, &f.tokens, &f.head, &w) {
-            let s = if pick == Some(f.name) { s + ESTIMATOR_PICK } else { s } + bonus(format!("db:{}", f.id));
+        let n = &idx.names[i as usize];
+        let exact = n.core.len() + n.details == qt.len() && qt.iter().all(|w| n.core.contains(w));
+        let score = if exact || meant.as_ref() == Some(&n.words) { Some(named) } else { db_score(&qt, n, &f.tokens, &w) };
+        if let Some(s) = score {
             let rank = match f.source {
-                'F' => 1,
-                'S' => 2,
-                'C' => 3,
-                _ => 4,
+                'N' => 1,
+                'F' => 2,
+                'S' => 3,
+                'I' | 'Q' | 'A' => 4, // a dish from India, France or Australia beats the same name in the national tables below
+                _ => 5,
             };
-            hits.push((s, f.name.split(',').count(), rank, i as usize, Item::Db(i as usize)));
+            hits.push((s + bonus(format!("db:{}", f.id)), (n.core.len() + n.details, rank, i as usize), Item::Db(i as usize)));
         }
     }
     for (i, f) in mine.iter().enumerate() {
         if let Some(s) = mine_score(&qt, &f.name, &f.aliases, pick.is_some()) {
-            hits.push((s + bonus(format!("my:{}", f.id)), f.name.split(',').count(), 0, i, Item::Mine(i)));
+            hits.push(plain_hit(s + bonus(format!("my:{}", f.id)), &f.name, 0, i, Item::Mine(i)));
         }
     }
     for (i, r) in recipes.iter().enumerate() {
         if let Some(s) = mine_score(&qt, &r.name, "", pick.is_some()) {
-            hits.push((s + bonus(format!("recipe:{}", r.uid)), r.name.split(',').count(), 0, i, Item::Recipe(i)));
+            hits.push(plain_hit(s + bonus(format!("recipe:{}", r.uid)), &r.name, 0, i, Item::Recipe(i)));
         }
     }
     for (i, f) in online.iter().enumerate() {
         if let Some(s) = online_score(&qt, f) {
-            hits.push((s + bonus(format!("off:{}", f.code)), f.name.split(',').count(), 5, i, Item::Online(i)));
+            hits.push(plain_hit(s + bonus(format!("off:{}", f.code)), &f.name, 5, i, Item::Online(i)));
         }
     }
-    hits.sort_by(|a, b| b.0.total_cmp(&a.0).then(a.1.cmp(&b.1)).then(a.2.cmp(&b.2)).then(a.3.cmp(&b.3)));
-    hits.truncate(MAX_RESULTS);
-    hits.into_iter()
-        .map(|h| match h.4 {
+    hits.sort_by(|a, b| b.0.total_cmp(&a.0).then_with(|| a.1.cmp(&b.1)));
+    // the databases list one food many times over: each plain name once, in the place of its best row, showing the
+    // equal row the database itself marks "not specified" (the pick for someone who didn't say which)
+    let mut shown: HashMap<String, usize> = HashMap::new();
+    let mut list: Vec<(f32, Item)> = vec![];
+    for (s, _, item) in hits {
+        let Item::Db(i) = item else {
+            list.push((s, item));
+            continue;
+        };
+        match shown.entry(idx.names[i].words.join(" ")) {
+            Entry::Vacant(e) => {
+                e.insert(list.len());
+                list.push((s, item));
+            }
+            Entry::Occupied(e) => {
+                let kept = &mut list[*e.get()];
+                if matches!(kept.1, Item::Db(k) if kept.0 == s && idx.names[i].generic > idx.names[k].generic) {
+                    kept.1 = item;
+                }
+            }
+        }
+    }
+    list.truncate(MAX_RESULTS);
+    list.into_iter()
+        .map(|h| match h.1 {
             Item::Db(i) => db_row(&foods[i]),
             Item::Mine(i) => my_row(&mine[i]),
             Item::Online(i) => online_row(&online[i]),
@@ -286,9 +399,19 @@ fn row(key: String, name: &str, brand: &str, tag: &'static str, n: &Nutrients, b
     FoodRow { key, name: name.to_string(), brand: brand.to_string(), tag, kcal: n.calories, protein: n.protein_g, carbs: n.carbs_g, fat: n.fat_g, basis }
 }
 
+fn db_tag(f: &DbFood) -> &'static str {
+    match f.source {
+        'C' => "Canada",
+        'U' => "UK",
+        'I' => "India",
+        'Q' => "France",
+        'A' => "Australia",
+        _ => "USDA",
+    }
+}
+
 pub(crate) fn db_row(f: &DbFood) -> FoodRow {
-    let tag = if f.source == 'C' { "Canada" } else { "USDA" };
-    row(format!("db:{}", f.id), f.name, "", tag, &f.nutrients(), "per 100 g".into())
+    row(format!("db:{}", f.id), &names::of(f).label, "", db_tag(f), &f.nutrients(), "per 100 g".into())
 }
 
 pub(crate) fn my_row(f: &MyFood) -> FoodRow {
@@ -298,7 +421,7 @@ pub(crate) fn my_row(f: &MyFood) -> FoodRow {
 }
 
 pub(crate) fn online_row(f: &OnlineFood) -> FoodRow {
-    row(format!("off:{}", f.code), &f.name, &f.brands, "Open Food Facts", &f.per100, "per 100 g".into())
+    row(format!("off:{}", f.code), &f.name, &f.brands, f.tag(), &f.per100, "per 100 g".into())
 }
 
 pub(crate) fn recipe_row(r: &RecipeFood) -> FoodRow {
@@ -413,8 +536,7 @@ pub fn detail(key: &str, mine: &[MyFood], online: &[OnlineFood], us: bool) -> Re
     match kind {
         "db" => {
             let f = nutrition::db_foods().iter().find(|f| f.id == id).ok_or(GONE)?;
-            let tag = if f.source == 'C' { "Canada" } else { "USDA" };
-            Ok(make(key, f.name, "", tag, false, false, f.nutrients(), None, f.density, &db_pieces(f)))
+            Ok(make(key, &names::of(f).label, "", db_tag(f), false, false, f.nutrients(), None, f.density, &db_pieces(f)))
         }
         "my" => {
             let f = mine.iter().find(|f| id.parse::<u64>().ok() == Some(f.id)).ok_or(GONE)?;
@@ -424,9 +546,11 @@ pub fn detail(key: &str, mine: &[MyFood], online: &[OnlineFood], us: bool) -> Re
             Ok(make(key, &f.name, "", "My Food", false, false, my_per100(f), Some((serving, f.serving_g)), density, &pieces))
         }
         "off" => {
-            let f = online.iter().find(|f| f.code == id).ok_or(GONE)?;
+            // by product, not spelling: an entry logged under a product's UPC-A still opens once its EAN-13 spelling is the one kept
+            let f = online.iter().find(|f| off::same_code(id, &f.code)).ok_or(GONE)?;
             let serving = if f.serving.trim().is_empty() { "serving" } else { f.serving.trim() };
-            Ok(make(key, &f.name, &f.brands, "Open Food Facts", true, f.suspect, f.per100, Some((serving, f.serving_g)), None, &[]))
+            // a shipped product was checked before it went in: no "entered by contributors" caution, and no Save to My Foods
+            Ok(make(key, &f.name, &f.brands, f.tag(), !f.shipped, f.suspect, f.per100, Some((serving, f.serving_g)), None, &[]))
         }
         _ => Err(GONE.into()),
     }
@@ -555,26 +679,72 @@ mod tests {
 
     /// (query, does this food name satisfy the query?). Names are matched by rule so the test survives table updates.
     fn golden() -> Vec<(&'static str, fn(&str) -> bool)> {
-        let oats: fn(&str) -> bool = |n| n.starts_with("Oats") || n.starts_with("Cereals, oats") || n.starts_with("Oatmeal");
-        let yogurt: fn(&str) -> bool = |n| n.contains("Yogurt, Greek");
+        let oats: fn(&str) -> bool = |n| n.to_lowercase().contains("oats") || n.starts_with("Oatmeal");
+        let yogurt: fn(&str) -> bool = |n| n.contains("Greek yogurt");
         vec![
-            ("egg", |n| n.starts_with("Egg, whole")),
-            ("banana", |n| n.starts_with("Bananas, raw")),
+            ("egg", |n| n == "Egg"),
+            ("banana", |n| n == "Banana"),
             ("chicken breast", plain_chicken_breast),
             ("chiken brest", plain_chicken_breast),
-            ("rice", |n| n.starts_with("Rice, white")),
+            ("rice", |n| n == "Rice"),
             ("oats", oats),
             ("oatmeel", oats),
-            ("whole milk", |n| n.contains("Milk, whole")),
+            ("whole milk", |n| n == "Whole milk"),
             ("peanut buter", |n| n.starts_with("Peanut butter")),
             ("tofu", |n| n.starts_with("Tofu")),
             ("greek yogurt", yogurt),
             ("grek yoghurt", yogurt),
-            ("olive oil", |n| n.to_lowercase().contains("olive") && n.starts_with("Oil")),
+            ("olive oil", |n| n == "Olive oil"),
             ("lentils", |n| n.starts_with("Lentils")),
             ("cheddar", |n| n.to_lowercase().contains("cheddar")),
             ("brocoli", |n| n.starts_with("Broccoli")),
         ]
+    }
+
+    /// The first row is the food as a person says it, not one of the database's variants of it.
+    #[test]
+    fn the_everyday_food_comes_first() {
+        for (q, want) in [
+            ("fried chicken", "Fried chicken"), ("chicken", "Chicken"), ("chicken breast", "Chicken breast"), ("french fries", "French fries"),
+            ("rice", "Rice"), ("white rice", "White rice"), ("egg", "Egg"), ("banana", "Banana"), ("milk", "Milk"), ("coffee", "Coffee"),
+            ("bread", "Bread"), ("toast", "Toasted bread"), ("chips", "Potato chips"), ("burger", "Hamburger"), ("pizza", "Cheese pizza"),
+            ("paneer", "Paneer cheese"), ("roti", "Roti or chapati"), ("tea", "Hot black tea"), ("tofu", "Tofu"), ("coke", "Cola"),
+            ("mac and cheese", "Macaroni and cheese"),
+            // UK and restaurant dishes are found, and do not take the plain food's place
+            ("raita", "Raita (homemade)"), ("lassi", "Sweet lassi"), ("gulab jamun", "Gulab jamun"), ("chicken tikka masala", "Chicken tikka masala"),
+            ("big mac", "Big Mac (McDonalds)"), ("chicken sandwich", "Chicken sandwich (homemade)"), ("chicken tenders", "Chicken tenders or strips"),
+        ] {
+            let rows = search(q, &[], &[]);
+            assert_eq!(rows[0].name, want, "{q:?}: {:?}", rows.iter().take(5).map(|r| &r.name).collect::<Vec<_>>());
+            // typed in full, a product kept from an earlier lookup under the same name stays below
+            if want.eq_ignore_ascii_case(q) {
+                let kept = OnlineFood { code: "0123".into(), name: want.into(), brands: "Acme".into(), ..Default::default() };
+                let rows = search(q, &[], &[kept]);
+                assert_eq!((rows[0].name.as_str(), rows[0].key.starts_with("db:")), (want, true), "{q:?} with a kept product");
+            }
+        }
+    }
+
+    /// The database's food of the same name never goes above your own food or recipe.
+    #[test]
+    fn your_own_food_of_the_same_name_stays_first() {
+        for name in ["Rice", "Egg", "Toast", "Fried chicken"] {
+            assert_eq!(search(name, &[my(1, name)], &[])[0].key, "my:1", "{name}");
+            let recipe = RecipeFood { uid: "r".into(), name: name.into(), per_serving: None };
+            assert_eq!(search_with(name, &[], &[], &[recipe], &[])[0].key, "recipe:r", "{name}");
+        }
+    }
+
+    /// A word that means one food leads with it, and still finds everything else it named.
+    #[test]
+    fn a_meant_food_leads_without_hiding_the_rest() {
+        for (q, meant) in MEANT {
+            assert_eq!(&search(q, &[], &[])[0].name, meant, "{q:?}");
+        }
+        for (q, also) in [("toast", "French toast"), ("chips", "Tortilla chips"), ("soda", "Club soda"), ("pizza", "Pizza with pepperoni"), ("salad", "Potato salad (restaurant)"), ("tea", "Hot green tea"), ("coke", "Decaffeinated cola")] {
+            let rows = search(q, &[], &[]);
+            assert!(rows.iter().any(|r| r.name == also), "{q:?} lost {also:?}: {:?}", rows.iter().map(|r| &r.name).collect::<Vec<_>>());
+        }
     }
 
     fn my(id: u64, name: &str) -> MyFood {
@@ -650,7 +820,7 @@ mod tests {
     fn rows_carry_tags_basis_and_unknowns() {
         let foods = nutrition::db_foods();
         let first = |c: char| db_row(foods.iter().find(|f| f.source == c).unwrap());
-        assert_eq!((first('F').tag, first('S').tag, first('N').tag, first('C').tag), ("USDA", "USDA", "USDA", "Canada"));
+        assert_eq!((first('F').tag, first('S').tag, first('N').tag, first('C').tag, first('U').tag, first('I').tag, first('Q').tag, first('A').tag), ("USDA", "USDA", "USDA", "Canada", "UK", "India", "France", "Australia"));
         assert_eq!(first('S').basis, "per 100 g");
         // a food that does not report one of the four row values shows None there, not 0
         let gap = foods.iter().find(|f| f.known & 0b1111 != 0b1111).expect("a food missing a macro");

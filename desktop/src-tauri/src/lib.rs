@@ -262,6 +262,7 @@ pub fn run() {
             let shared = tiffin_commands::tauri_handler::<tauri::Wry>();
             let local = typed(tauri::generate_handler![
             foods_online::off_search,
+            foods_online::suggest_food,
             foods_online::barcode_photo,
             add_photo,
             open_link,

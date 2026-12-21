@@ -391,8 +391,14 @@ pub struct EntryView {
 fn tag_of(s: &FoodRef) -> &'static str {
     match s {
         FoodRef::Bundled(id) if id.starts_with('C') => "Canada",
+        FoodRef::Bundled(id) if id.starts_with('U') => "UK",
+        FoodRef::Bundled(id) if id.starts_with('I') => "India",
+        FoodRef::Bundled(id) if id.starts_with('Q') => "France",
+        FoodRef::Bundled(id) if id.starts_with('A') => "Australia",
         FoodRef::Bundled(_) => "USDA",
         FoodRef::MyFood(_) => "My Food",
+        // shortcut: an Off entry doesn't say whose numbers it holds, so one logged from Open Food Facts before its barcode shipped reads "Tiffin" too (its totals stay its own frozen ones); a FoodRef variant would tell them apart, but journals are strict, so that needs a format bump
+        FoodRef::Off(code) if foods::products::is_shipped(code) => "Tiffin",
         FoodRef::Off(_) => "Open Food Facts",
         FoodRef::Recipe(_) => "Recipe",
         FoodRef::Custom => "Quick Add",
@@ -799,7 +805,7 @@ fn resolve(source: &FoodRef, mine: &[MyFood], online: &[OnlineFood], recipes: &[
             let same = |s: &str| s.trim().eq_ignore_ascii_case(name);
             mine.iter().find(|f| same(&f.name)).or_else(|| mine.iter().find(|f| f.aliases.split(',').any(same))).map(foods::my_row)
         }
-        FoodRef::Off(code) => online.iter().find(|f| &f.code == code).map(foods::online_row),
+        FoodRef::Off(code) => online.iter().find(|f| foods::off::same_code(code, &f.code)).map(foods::online_row),
         FoodRef::Recipe(uid) => recipes.iter().find(|r| &r.uid == uid).map(foods::recipe_row),
         FoodRef::Custom => None,
     }
@@ -855,6 +861,28 @@ mod tests {
         let v = day_view(&mut j, "2026-03-10", "2026-03-10").unwrap();
         assert_eq!((v.slots[1].totals.net_carbs, v.slots[1].totals.calories, v.totals.net_carbs), (None, Some(50.0), None));
         assert_eq!(v.slots[0].totals.net_carbs, Some(65.0));
+        let _ = fs::remove_dir_all(&d);
+    }
+
+    #[test]
+    fn a_barcode_shipped_later_leaves_days_already_logged_alone() {
+        let d = tdir("shipped-later");
+        let mut j = Journal::open(d.clone());
+        let pretzel = |kcal: f32, shipped: bool| foods::OnlineFood { code: "4006381333931".into(), name: "Pretzel".into(), serving_g: 30.0, per100: n(kcal, None, None), shipped, ..Default::default() };
+        // logged from Open Food Facts's numbers: 60 g at 400 kcal a 100 g
+        let theirs = vec![pretzel(400.0, false)];
+        let open = foods::detail("off:4006381333931", &[], &theirs, false).unwrap();
+        add(&mut j, "2026-03-10", MealType::Snack, from_food(&open, 60.0, "g").unwrap(), 1000).unwrap();
+        let before = day_view(&mut j, "2026-03-10", "2026-03-10").unwrap().totals;
+        assert_eq!(before.calories, Some(240.0));
+        // the same barcode now ships with different numbers: a new log finds those, tagged Tiffin
+        let all = foods::products::merge(&[pretzel(100.0, true)], theirs);
+        let ours = foods::detail("off:4006381333931", &[], &all, false).unwrap();
+        assert_eq!((ours.tag, ours.per100.calories), ("Tiffin", Some(100.0)));
+        add(&mut j, "2026-03-11", MealType::Snack, from_food(&ours, 60.0, "g").unwrap(), 1000).unwrap();
+        assert_eq!(day_view(&mut j, "2026-03-11", "2026-03-11").unwrap().totals.calories, Some(60.0));
+        // and the day logged before still holds the numbers it was logged with
+        assert_eq!(day_view(&mut j, "2026-03-10", "2026-03-10").unwrap().totals, before);
         let _ = fs::remove_dir_all(&d);
     }
 
@@ -920,6 +948,14 @@ mod tests {
         assert_eq!((tag_of(&e.source), amount_text(&e).as_str()), ("Canada", "150 g"));
         e.source = FoodRef::Bundled("F321358".into());
         assert_eq!(tag_of(&e.source), "USDA");
+        e.source = FoodRef::Bundled("U19-288".into());
+        assert_eq!(tag_of(&e.source), "UK");
+        e.source = FoodRef::Bundled("IASC001".into());
+        assert_eq!(tag_of(&e.source), "India");
+        e.source = FoodRef::Bundled("Q25600".into());
+        assert_eq!(tag_of(&e.source), "France");
+        e.source = FoodRef::Bundled("AF009083".into());
+        assert_eq!(tag_of(&e.source), "Australia");
         let _ = fs::remove_dir_all(&d);
     }
 

@@ -1,0 +1,3 @@
+# Products Tiffin ships with barcodes, so a scan finds them offline. Each came from someone's photo of the pack's label or was typed from it, and was checked before it went in; add rows with tools/add_products.py.
+# Columns, tab separated: barcode, name, serving, serving_g, calories, protein_g, carbs_g, fat_g, fiber_g, sugar_g, sodium_mg. Numbers are per serving as printed on the label; a blank is not reported (unknown), 0 is reported as zero.
+# The barcode is written as 13 digits (a UPC-A with a 0 in front) and never changed once released: a diary entry keeps it.

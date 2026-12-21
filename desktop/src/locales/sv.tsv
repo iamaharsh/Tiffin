@@ -394,7 +394,7 @@
 394	Kontrollera stavningen, prova ett kortare ord eller tryck på Sök online för förpackade livsmedel. Fortfarande inget? Skanna streckkoden, eller lägg till det själv manuellt.
 395	Lägg till ”{trimmed}” som livsmedel
 396	Slå upp vilket livsmedel som helst
-397	Sök bland cirka 18 000 livsmedel som finns lagrade {where}, eller lägg till ett {how}. Inget skickas någonstans förrän du trycker på Sök online.
+397	Sök bland cirka 20 000 livsmedel som finns lagrade {where}, eller lägg till ett {how}. Inget skickas någonstans förrän du trycker på Sök online.
 398	i den här webbläsaren
 399	på den här enheten
 400	från etiketten
@@ -1334,3 +1334,7 @@
 1334	Hals
 1335	Armar
 1336	Lår
+1337	Skickades även till Tiffin.
+1338	Det gick inte att skicka till Tiffin just nu.
+1339	Skicka även det här livsmedlet till Tiffin
+1340	Streckkoden, namnet och siffrorna ovan skickas och kan läggas till i livsmedelslistan som följer med varje kopia av Tiffin. Inget annat skickas.

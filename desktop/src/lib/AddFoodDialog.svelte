@@ -75,9 +75,9 @@
   <FoodForm
     food={adding}
     onclose={() => (adding = null)}
-    onsaved={(f) => {
+    onsaved={(f, sent = '') => {
       adding = null;
-      search?.show(f.name, tx('Saved {name}. Pick it below to add it to {label}.', { name: f.name, label }));
+      search?.show(f.name, tx('Saved {name}. Pick it below to add it to {label}.', { name: f.name, label }) + (sent ? ` ${sent}` : ''));
     }}
     {onerror}
   />

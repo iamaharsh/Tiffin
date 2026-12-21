@@ -1,0 +1,384 @@
+# CoFID name<TAB>what the app calls it, for the names build_foods.py's rules would phrase badly.
+Porridge oats, unfortified	Porridge oats
+Porridge oats, unfortified, cooked, made up with semi-skimmed milk	Porridge (made with semi-skimmed milk)
+Cheese spread, plain, reduced fat	Reduced fat cheese spread
+Cheese, Brie, rind only	Brie rind
+Cheese, Brie, with outer rind removed	Brie cheese (no rind)
+Cheese, Cheddar type, '30% less fat'	Reduced fat cheddar cheese
+Cheese, Cheddar type, half fat	Half fat cheddar cheese
+Cheese, Cheddar, English	English cheddar cheese
+Cheese, goats milk, full fat, soft, white rind	Soft goat's cheese
+Cheese, processed, slices, reduced fat	Reduced fat processed cheese slices
+Cheese, spreadable, full fat, soft, white	Full fat soft cheese
+Cheese, spreadable, medium fat, soft, white	Medium fat soft cheese
+Cheese, spreadable, soft white, low fat	Low fat soft cheese
+Cheese, White Cheshire	Cheshire cheese
+Fromage frais, virtually fat free, natural	Fat free natural fromage frais
+Fromage frais, virtually fat free, fruit	Fat free fruit fromage frais
+Lassi, sweetened	Sweet lassi
+Yogurt, Greek style, fruit	Greek style fruit yogurt
+Yogurt, Greek style, plain	Greek style yogurt
+Yogurt, low fat, fruit	Low fat fruit yogurt
+Yogurt, soya, non-dairy alternative to yogurt, fruit, fortified	Soya fruit yogurt
+Yogurt, virtually fat free/diet, fruit	Fat free fruit yogurt
+Yogurt, virtually fat free/diet, plain	Fat free plain yogurt
+Yogurt, whole milk, fruit	Whole milk fruit yogurt
+Yogurt, whole milk, twin pot, not fruit	Twin pot yogurt
+Yogurt, whole milk, twin pot, thick and creamy with fruit	Twin pot yogurt with fruit
+Bread, garlic and herb, retail	Garlic and herb bread
+Bread, malt, fruited	Fruit malt bread
+Bread, naan, peshwari naan, takeaway and retail	Peshwari naan
+Bread, white, crusty bloomer, unsliced, fresh, large	Bloomer bread
+Bread, white, Danish style	Danish white bread
+Bread, white, French stick	French stick
+Bread, white, farmhouse or split tin	White farmhouse bread
+Bread, white, sliced, fried in rapeseed oil	Fried white bread
+Bread, white, 'with added fibre'	White bread (added fibre)
+Bread, white, 'with added fibre', toasted	White bread (added fibre, toasted)
+Chapatis, made with fat, retail	Chapati (made with fat)
+Chapatis, made without fat	Chapati (made without fat)
+Papadums, takeaway	Papadum
+Tortilla, wheat, soft	Soft wheat tortilla
+Biscuits, cheese flavoured	Cheese biscuits
+Biscuits, cookies, chocolate chip, American style	Chocolate chip cookies (American style)
+Biscuits, cookies, chocolate chip, standard	Chocolate chip cookies
+Biscuits, digestive, half coated in chocolate	Chocolate digestive biscuits
+Biscuits, digestive, plain	Digestive biscuits
+Biscuits, digestive, with oats, plain	Oat digestive biscuits
+Biscuits, fully coated with chocolate	Chocolate covered biscuits
+Biscuits, fully coated with chocolate, with cream	Chocolate covered cream biscuits
+Biscuits, fully coated with chocolate, with marshmallow	Chocolate marshmallow biscuits
+Biscuits, ginger nuts	Ginger nut biscuits
+Biscuits, gingernut, homemade	Ginger nut biscuits (homemade)
+Biscuits, iced	Iced biscuits
+Biscuits, jam filled	Jam biscuits
+Biscuits, melting moments, homemade	Melting moments (homemade)
+Biscuits, oat based, chocolate, half coated	Chocolate oat biscuits
+Biscuits, plain, homemade	Plain biscuits (homemade)
+Biscuits, plain, reduced fat	Reduced fat plain biscuits
+Biscuits, sandwich, cream	Cream sandwich biscuits
+Biscuits, semi-sweet	Semi-sweet biscuits
+Biscuits, short or sweet, half coated in chocolate	Chocolate shortcake biscuits
+Biscuits, short, sweet	Shortcake biscuits
+Biscuits, wholemeal, homemade	Wholemeal biscuits (homemade)
+Cereal bars, with fruit and/or nuts, no chocolate, unfortified	Fruit and nut cereal bar
+Cereal bars, with fruit and/or nuts, with chocolate, unfortified	Chocolate fruit and nut cereal bar
+Cheese straws/twists, retail	Cheese straws
+Wafers, plain ice cream wafers, not filled	Ice cream wafers
+Flapjacks, homemade	Flapjack oat bar (homemade)
+Flapjacks, retail	Flapjack oat bar
+Flapjacks, retail, chocolate covered	Chocolate flapjack oat bar
+Cake, chocolate, with filling and icing, retail	Chocolate cake with filling and icing
+Cake, sponge, soft iced, retail	Iced sponge cake
+Cake, sponge, with dairy cream and jam, frozen	Sponge cake with cream and jam (frozen)
+Cake, Swiss roll, homemade	Swiss roll (homemade)
+Cake, Swiss rolls, chocolate covered and filled, retail	Chocolate Swiss roll
+Cakes from 'healthy eating' ranges	Cake (healthy eating range)
+Cakes, crispie, homemade	Crispie cakes (homemade)
+Muffins, American style, chocolate chip, homemade	Chocolate chip muffin (homemade)
+Muffins, American, chocolate, retail	Chocolate muffin
+Muffins, American, not chocolate, retail	Muffin (not chocolate)
+Muffins, English style, white	English muffin
+Muffins, English style, white, toasted	Toasted English muffin
+Crumpets, toasted	Crumpets
+Doughnuts, ring, iced	Iced ring doughnut
+Doughnuts, with jam	Jam doughnut
+Gulab jamen/jambu, homemade	Gulab jamun (homemade)
+Gulab jamen/jambu, retail	Gulab jamun
+Jellabi, homemade	Jalebi (homemade)
+Pastries, Asian	Asian pastries
+Pastries, chocolate eclairs, cream filled, retail	Chocolate eclair
+Pastries, chocolate eclairs, fresh, homemade	Chocolate eclair (homemade)
+Pastries, cream filled, retail	Cream pastry
+Pastries, Danish, retail	Danish pastry
+Pastries, Greek, baklava, retail	Baklava
+Jam tarts, retail	Jam tarts
+Gajjeralla	Gajrela (carrot pudding)
+Pie, fruit, individual, retail	Individual fruit pie
+Pie, lemon meringue, retail	Lemon meringue pie
+Pudding, Eve's pudding, homemade	Eve's pudding (homemade)
+Pudding, Queen of Puddings, homemade	Queen of puddings (homemade)
+Pudding, spotted dick, homemade	Spotted dick (homemade)
+Sevyian, homemade	Seviyan, sweet vermicelli (homemade)
+Strudel, fruit filled, retail, frozen	Fruit strudel (frozen)
+Pakoras, homemade	Pakora (homemade)
+Pancakes (served with crispy duck), pancakes only, takeaway	Duck pancakes (pancakes only)
+Stuffing mix, dried, assorted flavours, made up	Stuffing (from mix)
+Cocoa powder, made up with semi-skimmed milk	Cocoa drink (made with semi-skimmed milk)
+Cocoa powder, made up with skimmed milk	Cocoa drink (made with skimmed milk)
+Cocoa powder, made up with whole milk	Cocoa drink (made with whole milk)
+Complan powder, savoury, made up with water	Savoury Complan (made with water)
+Complan powder, sweet, made up with semi-skimmed milk	Sweet Complan (made with semi-skimmed milk)
+Complan powder, sweet, made up with skimmed milk	Sweet Complan (made with skimmed milk)
+Complan powder, sweet, made up with water	Sweet Complan (made with water)
+Complan powder, sweet, made up with whole milk	Sweet Complan (made with whole milk)
+Milk drink, fermented, with probiotics	Probiotic milk drink
+Milk shake, powder, made up with semi-skimmed milk	Milkshake from powder (made with semi-skimmed milk)
+Milk shake, powder, made up with skimmed milk	Milkshake from powder (made with skimmed milk)
+Milk shake, powder, made up with whole milk	Milkshake from powder (made with whole milk)
+Cornetto type ice cream cone	Ice cream cone (Cornetto type)
+Ice cream bars/choc ices, chocolate coated, luxury	Luxury choc ice
+Ice cream bars/choc ices, non-dairy, with chocolate flavoured coating	Non-dairy choc ice
+Ice cream desserts, frozen	Ice cream dessert
+Ice cream with cone, non-dairy, vanilla	Vanilla ice cream cone (non-dairy)
+Ice cream with wafers, non-dairy, vanilla	Vanilla ice cream with wafers (non-dairy)
+Ice cream, dairy, luxury, with chocolate/caramel	Luxury chocolate caramel ice cream
+Ice cream, dairy, vanilla, soft scoop	Soft scoop vanilla ice cream
+Ice cream, non dairy, vanilla, soft scoop	Non-dairy vanilla ice cream
+Ice cream, virtually fat free alternative	Fat free ice cream
+Lollies, containing ice-cream	Ice cream lolly
+Lollies, with real fruit juice	Fruit juice lolly
+Sorbet, fruit	Fruit sorbet
+Custard, confectioners'	Confectioners' custard
+Custard, made up with semi-skimmed milk	Custard (made with semi-skimmed milk)
+Custard, made up with skimmed milk	Custard (made with skimmed milk)
+Custard, made up with whole milk	Custard (made with whole milk)
+Custard, ready to eat, canned and tetra-pak	Ready made custard
+Custard, egg	Egg custard
+Desserts, dairy, chocolate	Chocolate dairy dessert
+Instant dessert powder, made up with skimmed milk	Instant dessert (made with skimmed milk)
+Instant dessert powder, made up with whole milk	Instant dessert (made with whole milk)
+Jelly, made with skimmed milk	Jelly dessert (made with skimmed milk)
+Jelly, made with water	Jelly dessert
+Jelly, sugar free, made with water	Sugar free jelly dessert
+Pavlova, toffee/chocolate, no fruit	Toffee or chocolate pavlova
+Trifle, with Dream Topping	Trifle with Dream Topping
+Raita, yogurt and gram flour, homemade	Gram flour raita (homemade)
+Raita, homemade	Raita (homemade)
+Sauce, cheese, packet mix, dry	Cheese sauce mix (dry)
+Eggs, chicken, scrambled, with semi-skimmed milk	Scrambled eggs with milk
+Quiche, Lorraine, homemade	Quiche Lorraine (homemade)
+Quiche, Lorraine, shortcrust pastry, retail	Quiche Lorraine
+Quiche, Lorraine, wholemeal pastry, homemade	Quiche Lorraine (wholemeal pastry, homemade)
+Beanburger, aduki, fried in rapeseed oil, homemade	Aduki bean burger (homemade)
+Beanburger, butter bean, fried in rapeseed oil, homemade	Butter bean burger (homemade)
+Beanburger, red kidney bean, fried in rapeseed oil	Red kidney bean burger
+Beanburger, soya, fried in rapeseed oil	Soya bean burger
+Bhaji, aubergine, pea, potato and cauliflower, homemade	Aubergine, pea, potato and cauliflower bhaji (homemade)
+Bhaji, carrot, potato and pea, with butter, homemade	Carrot, potato and pea bhaji (homemade)
+Bhaji, carrot, potato and pea, with vegetable oil, homemade	Carrot, potato and pea bhaji (homemade)
+Bhaji, cauliflower, potato and pea, with butter	Cauliflower, potato and pea bhaji
+Bhaji, cauliflower, potato and pea, with vegetable oil	Cauliflower, potato and pea bhaji
+Bhaji, potato, onion and mushroom, homemade	Potato, onion and mushroom bhaji (homemade)
+Bhaji, potato, spinach and cauliflower, homemade	Potato, spinach and cauliflower bhaji (homemade)
+Cabbage, red, cooked with apple	Red cabbage cooked with apple
+Coleslaw, not low calorie, retail	Coleslaw (shop-bought)
+Coleslaw, with reduced calorie dressing, retail	Reduced calorie coleslaw
+Curry, black gram, whole and red kidney bean, homemade	Black gram and kidney bean curry (homemade)
+Curry, black gram, whole, Bengali, homemade	Black gram curry (Bengali, homemade)
+Curry, black gram, whole, Gujerati, homemade	Black gram curry (Gujarati, homemade)
+Curry, cabbage, masala, homemade	Cabbage masala (homemade)
+Curry, chick pea dahl and spinach, with butter, homemade	Chickpea dal with spinach (homemade)
+Curry, chick pea dahl and spinach, with vegetable oil, homemade	Chickpea dal with spinach (homemade)
+Curry, chick pea dhal, homemade	Chickpea dal (homemade)
+Curry, chick pea, whole and potato, homemade	Chickpea and potato curry (homemade)
+Curry, chick pea, whole and tomato, Gujerati, with butter ghee, homemade	Chickpea and tomato curry (Gujarati, homemade)
+Curry, chick pea, whole and tomato, Gujerati, with vegetable oil, homemade	Chickpea and tomato curry (Gujarati, homemade)
+Curry, chick pea, whole and tomato, Punjabi, with butter, homemade	Chickpea and tomato curry (Punjabi, homemade)
+Curry, chick pea, whole and tomato, Punjabi, with vegetable oil, homemade	Chickpea and tomato curry (Punjabi, homemade)
+Curry, chick pea, whole, Gujerati type, homemade	Chickpea curry (Gujarati, homemade)
+Curry, chicken, Thai green, takeaway and restaurant	Thai green chicken curry
+Curry, dudhi, kofta, homemade	Dudhi kofta curry (homemade)
+Curry, green bean, masala, homemade	Green bean masala (homemade)
+Curry, lentil, red/masoor dahl and mung bean dahl, homemade	Red lentil and mung bean dal (homemade)
+Curry, lentil, red/masoor dahl and tomato, Punjabi, homemade	Red lentil and tomato dal (Punjabi, homemade)
+Curry, lentil, red/masoor dahl and tomato, with butter, homemade	Red lentil and tomato dal (homemade)
+Curry, lentil, red/masoor dahl and tomato, with vegetable oil, homemade	Red lentil and tomato dal (homemade)
+Curry, lentil, red/masoor dahl and vegetable, UK type, homemade	Red lentil and vegetable dal (homemade)
+Curry, lentil, red/masoor dahl, mung bean dahl and tomato, homemade	Red lentil, mung bean and tomato dal (homemade)
+Curry, lentil, red/masoor dahl, Punjabi, homemade	Red lentil dal (Punjabi, homemade)
+Curry, lentil, red/masoor dahl, with butter, homemade	Red lentil dal (homemade)
+Curry, lentil, red/masoor dahl, with vegetable oil, homemade	Red lentil dal (homemade)
+Curry, lentil, whole/masoor, Gujerati, homemade	Whole lentil curry (Gujarati, homemade)
+Curry, lentil, whole/masoor, Punjabi, homemade	Whole lentil curry (Punjabi, homemade)
+Curry, mung bean, whole and turnip leaves, homemade	Mung bean and turnip leaf curry (homemade)
+Curry, pigeon pea dahl with tomatoes and peanuts, homemade	Pigeon pea dal with tomatoes and peanuts (homemade)
+Curry, spinach and potato, masala, homemade	Spinach and potato masala (homemade)
+Curry, vegetable, ready meal, without rice, cooked	Vegetable curry
+Khichadi, with butter ghee	Khichdi
+Khichadi, with vegetable oil	Khichdi
+Nut and rice roast, mixed nuts with egg, homemade	Nut and rice roast with egg (homemade)
+Nut and rice roast, mixed nuts, homemade	Nut and rice roast (homemade)
+Nut and seed roast, mixed nuts and sunflower seeds with egg, homemade	Nut and seed roast with egg (homemade)
+Nut and seed roast, mixed nuts and sunflower seeds, homemade	Nut and seed roast (homemade)
+Nut and vegetable roast, mixed nuts with egg, homemade	Nut and vegetable roast with egg (homemade)
+Nut and vegetable roast, mixed nuts, homemade	Nut and vegetable roast (homemade)
+Nut roast, mixed nuts with egg, homemade	Nut roast with egg (homemade)
+Nut, mushroom and rice roast, homemade	Nut, mushroom and rice roast (homemade)
+Pakora/bhajia, onion, fried in vegetable oil, homemade	Onion bhaji (homemade)
+Pakora/bhajia, potato and cauliflower, fried in vegetable oil, homemade	Potato and cauliflower pakora (homemade)
+Pakora/bhajia, potato, carrot and pea, fried in vegetable oil, homemade	Potato, carrot and pea pakora (homemade)
+Peppers, green, stuffed with vegetables, cheese topping, homemade	Green peppers stuffed with vegetables and cheese (homemade)
+Aubergine, stuffed with vegetables, cheese topping	Aubergine stuffed with vegetables and cheese
+Pilaf, rice with spinach, homemade	Spinach rice pilaf (homemade)
+Pilaf, rice with tomato, homemade	Tomato rice pilaf (homemade)
+Potato, leek and celery bake	Potato, leek and celery bake
+Potatoes, duchesse	Duchess potatoes
+Re-fried beans	Refried kidney beans (homemade)
+Risotto, white rice, vegetable, homemade	Vegetable risotto (white rice, homemade)
+Salad, beetroot and onion in French dressing	Beetroot and onion salad
+Salad, pasta, vegetables and mayonnaise	Pasta salad with vegetables and mayonnaise
+Sauce, curry, onion, with butter, homemade	Onion curry sauce (homemade)
+Sauce, curry, onion, with vegetable oil, homemade	Onion curry sauce (homemade)
+Sauce, curry, sweet, UK type, homemade	Sweet curry sauce (homemade)
+Sauce, curry, tomato and onion, homemade	Tomato and onion curry sauce (homemade)
+Sausages, vegetarian, baked/grilled	Vegetarian sausages
+Tori ki subji, homemade	Tori ki sabzi (homemade)
+Vegeburger, retail, grilled	Vegeburger (grilled)
+Vegetable and cheese grill/burger, in crumbs, baked/grilled	Vegetable and cheese burger
+Vegetable stir fry mix, fried in corn oil	Vegetable stir fry mix (fried)
+Vegetable stir fry mix, fried in rapeseed oil	Vegetable stir fry mix (fried)
+Vegetable stir fry mix, fried in sunflower oil	Vegetable stir fry mix (fried)
+Vegetables, mixed, cooked with onion, spice and tomatoes, homemade	Mixed vegetables with onion, spices and tomatoes (homemade)
+Vegetables, stir-fried, takeaway	Stir-fried vegetables
+Caviare, bottled in brine, drained	Lumpfish caviar
+Roe, cod, hard, coated in batter, fried	Fried cod roe (in batter)
+Scampi, coated in breadcrumbs, baked	Breaded scampi (baked)
+Sushi, salmon nigiri	Salmon nigiri sushi
+Sushi, tuna nigiri	Tuna nigiri sushi
+Burger, beef, 62-85%, beef, grilled	Beef burger (62-85% beef, grilled)
+Black pudding, dry-fried	Black pudding (fried)
+Chicken/turkey pasties/slices, puff pastry	Chicken or turkey pasty
+Corned beef, canned	Corned beef
+Frankfurter with bun, ketchup, fried onions and mustard	Hot dog with ketchup, onions and mustard
+Frankfurter with bun	Hot dog
+Haggis, boiled	Haggis
+Luncheon meat, Chinese, steamed	Chinese luncheon meat
+Sausage roll, flaky pastry, ready-to-eat, retail	Sausage roll
+Sausage rolls, short pastry, homemade	Sausage rolls, short pastry (homemade)
+Scotch eggs, retail	Scotch egg
+Saveloy, unbattered, takeaway	Saveloy
+Curry, chicken, average, retail, reheated with rice	Chicken curry with rice (ready meal)
+Beef bourguignonne, made with lean beef, homemade	Beef bourguignon (lean beef, homemade)
+Beef, mince, stewed	Stewed minced beef
+Beef, mince, with vegetables, stewed	Minced beef with vegetables (stewed)
+Beef, minced, stewed with onions, extra lean	Extra lean minced beef with onions (stewed)
+Bolognese sauce (with meat), homemade	Bolognese sauce (homemade)
+Bolognese sauce (with meat), made with extra lean minced beef, homemade	Bolognese sauce (extra lean mince, homemade)
+Carbonnade of Beef, homemade	Carbonnade of beef (homemade)
+Chicken wings, marinated, meat and skin, barbecued	Barbecued chicken wings (marinated)
+Doner kebabs, meat only	Doner kebab meat (no bread or salad)
+Doner kebab in pitta bread with salad	Doner kebab (in pitta bread with salad)
+Shish kebab in pitta bread with salad	Shish kebab (in pitta bread with salad)
+Curry, chicken korma, homemade	Chicken korma
+Duck a l'orange, excluding fat and skin, homemade	Duck a l'orange, no skin (homemade)
+Duck a l'orange, including fat and skin, homemade	Duck a l'orange (homemade)
+Fajita, chicken, meat only, takeaway and restaurant	Chicken fajita filling
+Hot pot, lamb/beef with potatoes, retail, reheated	Lamb or beef hot pot with potatoes
+Kebabs, pork and pineapple, homemade	Pork and pineapple kebabs (homemade)
+Lamb, mince, stewed with onions	Minced lamb with onions (stewed)
+Lasagne, homemade, with extra lean minced beef	Lasagne (extra lean mince, homemade)
+Liver and bacon, fried, homemade	Liver and bacon (homemade)
+Meat samosas, takeaway	Meat samosa
+Meatballs, pork and beef, in tomato sauce, homemade	Pork and beef meatballs in tomato sauce (homemade)
+Peppers, stuffed with beef, rice and vegetables, homemade	Peppers stuffed with beef, rice and vegetables (homemade)
+Pie, Cottage, homemade	Cottage pie (homemade)
+Pie, Cottage/Shepherd's, reheated	Cottage or shepherd's pie
+Pork pie, individual	Pork pie
+Pork, spare ribs, 'barbecue style', homemade	Barbecue spare ribs (homemade)
+Pork, spare ribs, 'barbecue style', meat only, retail, reheated	Barbecue spare ribs
+Pork, spare ribs, in black bean sauce, meat and sauce only, homemade	Spare ribs in black bean sauce (homemade)
+Pork, sweet and sour, made with lean pork, homemade	Sweet and sour pork (lean pork, homemade)
+Pork, sweet and sour, made with sweet and sour cook in sauce	Sweet and sour pork (from cook-in sauce)
+Shish kebab, meat only	Shish kebab meat
+Spaghetti bolognese, retail, meat and sauce only, reheated	Bolognese meat sauce
+Spaghetti bolognese, retail, reheated, with spaghetti	Spaghetti bolognese
+Cola, diet	Diet soft drink (cola)
+Fruit juice drink, carbonated, no added sugar, ready to drink	Sparkling fruit juice drink (no added sugar)
+Fruit juice drink, carbonated, ready to drink	Sparkling fruit juice drink
+Lemonade	Fizzy lemonade
+Honey and comb	Honey with comb
+Ice cream sauce, topping, strawberry and chocolate flavours	Ice cream topping
+Icing, glace, homemade	Glace icing (homemade)
+Jam, fruit with edible seeds	Jam
+Jam, stone fruit	Stone fruit jam
+Bounty bar and own brand equivalents	Bounty bar
+Caramel bars and sweets, chocolate covered	Chocolate caramel bar
+Chocolate, dark, with crème or mint fondant centres	Dark chocolates with cream or mint centres
+Chocolate, fancy and filled	Filled chocolates
+Chocolate, plain	Plain chocolate
+Maltesers and similar products	Maltesers
+Mars bar and own brand equivalents	Mars bar
+Milky Way and own brand equivalents	Milky Way
+Smartie-type sweets	Smarties
+Topic/Snickers and own brand equivalents	Snickers bar
+Fruit gums/jellies	Fruit gums
+Halva, carrot, homemade	Carrot halwa (homemade)
+Halva, semolina, homemade	Semolina halwa (homemade)
+Sweets, boiled	Boiled sweets
+Sweets, chew sweets	Chewy sweets
+Sweets, sherbert	Sherbet sweets
+Toffees, mixed	Toffees (shop-bought)
+Turkish delight, with nuts, homemade	Turkish delight with nuts (homemade)
+Turkish delight, without nuts	Turkish delight
+Pot savouries	Pot snack (dry)
+Pot savouries, made up	Pot snack
+Tortilla chips fried in sunflower oil	Tortilla chips
+Potato crisps, fried in sunflower oil	Potato crisps
+Potato snacks, pringle-type, fried in vegetable oil	Potato snacks (Pringle type)
+Chevda/chevra/chewra, homemade	Chivda (homemade)
+Sev/ganthia, homemade	Sev (homemade)
+Soup, chicken, cream of, canned	Cream of chicken soup (canned)
+Soup, chicken, cream of, canned, condensed	Cream of chicken soup (condensed)
+Chicken soup, cream of, canned, condensed, as served	Cream of chicken soup (from condensed)
+Soup, mushroom, cream of, canned	Cream of mushroom soup (canned)
+Dressing, oil and lemon, homemade	Oil and lemon dressing (homemade)
+Pesto, green	Green pesto
+Pesto, red	Red pesto
+Sauce, Chinese cook in, sweet & sour	Sweet and sour cooking sauce
+Sauce, dry, casserole mix	Casserole sauce mix (dry)
+Sauce, dry, casserole mix, made up	Casserole sauce (from mix)
+Sauce, Indian cook in, korma/tikka masala	Korma or tikka masala sauce
+Sauce, pasta, carbonara type	Carbonara pasta sauce
+Sauce, pasta, four cheese	Four cheese pasta sauce
+Sauce, pasta, tomato based, for bolognese	Bolognese pasta sauce
+Sauce, pasta, tomato based, napoletana	Napoletana pasta sauce
+Sauce, pasta, tomato based, reduced fat	Reduced fat tomato pasta sauce
+Sauce, pasta, tomato based, with added vegetables	Vegetable pasta sauce
+Sauce, pasta, white, with ham and mushrooms, homemade	Ham and mushroom pasta sauce (homemade)
+Sauce, traditional cook in, tomato based	Tomato cook-in sauce
+Sauce, traditional cook in, white sauce based	White cook-in sauce
+Sauces, Indian cook in, other	Indian cook-in sauce
+Cheese sauce, packet mix, made up with semi-skimmed milk, homemade	Cheese sauce from packet (made with semi-skimmed milk)
+Cheese sauce, packet mix, made up with skimmed milk, homemade	Cheese sauce from packet (made with skimmed milk)
+Cheese sauce, packet mix, made up with whole milk, homemade	Cheese sauce from packet (made with whole milk)
+Bread sauce, made with semi-skimmed milk, HOMEMADE	Bread sauce (made with semi-skimmed milk, homemade)
+White sauce, savoury, made with semi-skimmed milk, homemade	White sauce (made with semi-skimmed milk, homemade)
+White sauce, savoury, made with skimmed milk, homemade	White sauce (made with skimmed milk, homemade)
+White sauce, savoury, made with whole milk, homemade	White sauce (made with whole milk, homemade)
+Dips, sour-cream based, assorted flavours	Sour cream dip
+Dips, sour-cream based, reduced fat	Reduced fat sour cream dip
+Mayonnaise, standard, retail	Mayonnaise
+Dosa, filling, vegetable, homemade	Vegetable dosa filling (homemade)
+Flan, cheese, onion and potato, homemade	Cheese, onion and potato flan (homemade)
+Flan, cheese, onion and potato, wholemeal, homemade	Wholemeal cheese, onion and potato flan (homemade)
+Noodles, egg, fried with spring onions, homemade	Fried egg noodles with spring onions (homemade)
+Pasta, egg, fresh, filled with cheese and tomato, boiled in unsalted water	Filled pasta with cheese and tomato
+Pasta, egg, fresh, filled with cheese only, boiled in unsalted water	Filled pasta with cheese
+Pasta, egg, fresh, filled with green vegetables/herbs and cheese, boiled in unsalted water	Filled pasta with greens and cheese
+Pasta, egg, fresh, filled with meat, boiled in unsalted water	Filled pasta with meat
+Pasta, egg, fresh, filled with mushrooms, boiled in unsalted water	Filled pasta with mushrooms
+Pasta, ravioli, meat filling, canned in tomato sauce	Meat ravioli in tomato sauce (canned)
+Pasta, spaghetti, canned, in tomato sauce	Spaghetti in tomato sauce (canned)
+Khadhi	Kadhi
+Curry, Thai, stir-fry vegetable, takeaway and restaurant	Thai vegetable curry
+Gateau, chocolate based, frozen	Chocolate gateau (frozen)
+Bread rolls, brown, crusty	Crusty brown bread roll
+Bread rolls, white, soft	Soft white bread roll
+Salad, potato, with mayonnaise	Potato salad with mayonnaise (homemade)
+Pakora, vegetable, takeaway and restaurant	Vegetable pakora (takeaway)
+Peppermints	Peppermint candies
+Pickle, sweet	Sweet pickle (chutney style)
+Cake, sponge, homemade	Victoria sponge cake (homemade, no filling)
+Corn pudding, homemade	Corn pudding (West Indian, homemade)
+Curry, beef, retail, reheated	Beef curry (ready meal)
+Curry, beef, retail, reheated, with rice	Beef curry with rice (ready meal)
+Curry, chicken, average, retail, reheated	Chicken curry (ready meal)
+Curry, chicken, average, takeaway	Chicken curry (takeaway)
+Curry, vegetable, retail, with rice	Vegetable curry with rice (ready meal)
+Dressing, French	French dressing (vinaigrette)
+Dressing, thousand island	Thousand Island dressing (shop-bought)
+Mince pies, retail	Mince pies (shop-bought)
+Pie, beef, puff or shortcrust pastry, family size, retail	Beef pie (family size)
+Soup, tomato, carton, chilled	Tomato soup (chilled carton)
+Tiramisu	Tiramisu (shop-bought)

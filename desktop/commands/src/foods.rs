@@ -26,12 +26,13 @@ impl OffState {
 }
 
 /// The cached products, plus the hits of the last online search when asked (a hit replaces its cached copy).
+/// The products Tiffin ships come first and replace any online copy of the same barcode.
 pub fn online_foods(off: &OffState, with_hits: bool) -> Vec<OnlineFood> {
     let o = off.0.lock().unwrap();
     let mut out = if with_hits { o.hits.clone() } else { vec![] };
     let seen: Vec<String> = out.iter().map(|f| f.code.clone()).collect();
     out.extend(o.cache.items().iter().filter(|f| !seen.contains(&f.code)).cloned());
-    out
+    foods::products::merged(out)
 }
 
 /// A product by code from the last hits or the cache.
@@ -47,6 +48,10 @@ fn open_online(off: &OffState, code: &str) -> Result<(), String> {
 
 /// Opening an online result keeps it in the local cache so later searches find it offline.
 pub fn off_open(off: &OffState, code: String) -> Result<(), String> {
+    // a shipped product is always there; keeping a copy in the cache would only repeat it
+    if foods::products::is_shipped(&code) {
+        return Ok(());
+    }
     open_online(&off, &code)
 }
 
@@ -66,6 +71,12 @@ pub fn online_food_draft(off: &OffState, code: String) -> Result<OnlineDraft, St
 /// and products are kept under), or None when it isn't a valid UPC-E. The digits alone can't tell UPC-E from EAN-8.
 pub fn upc_a_of(code: String) -> Result<Option<String>, String> {
     Ok(off::upc_e_to_a(&code).filter(|a| off::gtin_ok(a)))
+}
+
+/// What sends this food to Tiffin, or the sentence that says why it can't be sent. The rule is the crate's; nothing is sent here:
+/// the desktop and phone send it themselves, the web page posts it.
+pub fn suggestion_payload(food: MyFood) -> Result<String, String> {
+    foods::suggest::payload(&food)
 }
 
 fn recipe_food(r: &Recipe) -> RecipeFood {

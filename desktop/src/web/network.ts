@@ -14,6 +14,7 @@ const PAGE_TIMEOUT_MS = 55_000;
 const OFF_PRODUCT_TIMEOUT_MS = 8_000;
 const OFF_SEARCH_TIMEOUT_MS = 12_000;
 const LABEL_OFF_TIMEOUT_MS = 20_000;
+const SUGGEST_TIMEOUT_MS = 8_000;
 
 const PAGE_TOO_BIG = txm("The page is larger than 10 MB, so it wasn't imported.");
 const PICTURE_TOO_BIG = txm("The picture is larger than 15 MB, so it wasn't downloaded.");
@@ -166,6 +167,22 @@ export async function importUrlWeb<T>(call: WorkerCaller, rawUrl: string): Promi
     throw tx("Couldn't read {url}: {msg}", { url: normalized, msg });
   }
   return await call<T>('web_finish_import_url', { html, url: normalized });
+}
+
+/** Send a food to Tiffin from the browser: Rust builds and checks what is sent, the page only posts it (as text/plain, so the browser makes no preflight). */
+export async function suggestFoodWeb(call: WorkerCaller, food: unknown): Promise<'sent' | 'offline' | 'busy' | 'slow'> {
+  const body = await call<string>('suggestion_payload', { food });
+  const helper = helperBase();
+  if (!helper) return 'offline';
+  try {
+    return await fetchTimed(`${helper}/suggest`, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=UTF-8' }, body }, SUGGEST_TIMEOUT_MS, async (res) => {
+      await res.body?.cancel().catch(() => {});
+      if (res.ok) return 'sent';
+      return res.status === 429 || res.status === 503 ? 'busy' : 'slow';
+    });
+  } catch (e) {
+    return isAbortError(e) ? 'slow' : 'offline';
+  }
 }
 
 type OffPrep =

@@ -394,7 +394,7 @@
 394	Verifică ortografia, încearcă un cuvânt mai scurt sau apasă Caută online pentru alimente ambalate. Tot nimic? Scanează-i codul de bare sau adaugă-l singur, manual.
 395	Adaugă „{trimmed}” ca aliment
 396	Găsește orice aliment
-397	Caută în aproximativ 18 000 de alimente stocate {where} sau adaugă unul {how}. Nu se trimite nimic nicăieri până nu apeși Caută online.
+397	Caută în aproximativ 20 000 de alimente stocate {where} sau adaugă unul {how}. Nu se trimite nimic nicăieri până nu apeși Caută online.
 398	în acest browser
 399	pe acest dispozitiv
 400	de pe etichetă
@@ -1334,3 +1334,7 @@
 1334	Gât
 1335	Brațe
 1336	Coapse
+1337	A fost trimis și către Tiffin.
+1338	Momentan nu a putut fi trimis către Tiffin.
+1339	Trimite acest aliment și către Tiffin
+1340	Codul de bare, numele și numerele de mai sus sunt trimise și pot fi adăugate în lista de alimente care vine cu fiecare copie Tiffin. Nu se trimite nimic altceva.

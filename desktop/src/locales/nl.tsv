@@ -394,7 +394,7 @@
 394	Controleer de spelling, probeer een korter woord, of kies Online zoeken voor verpakte producten. Nog steeds niets? Scan de barcode, of voeg het zelf handmatig toe.
 395	“{trimmed}” toevoegen als voedingsmiddel
 396	Zoek elk voedingsmiddel op
-397	Doorzoek ongeveer 18.000 voedingsmiddelen die {where} zijn opgeslagen, of voeg er zelf een toe {how}. Er wordt niets verzonden totdat je Online zoeken kiest.
+397	Doorzoek ongeveer 20.000 voedingsmiddelen die {where} zijn opgeslagen, of voeg er zelf een toe {how}. Er wordt niets verzonden totdat je Online zoeken kiest.
 398	in deze browser
 399	op dit apparaat
 400	via het etiket
@@ -1334,3 +1334,7 @@
 1334	Nek
 1335	Armen
 1336	Bovenbenen
+1337	Ook naar Tiffin gestuurd.
+1338	Kon op dit moment niet naar Tiffin worden gestuurd.
+1339	Dit voedingsmiddel ook naar Tiffin sturen
+1340	De barcode, naam en cijfers hierboven worden verstuurd en kunnen worden toegevoegd aan de voedingsmiddelenlijst die elke kopie van Tiffin meebrengt. Er wordt verder niets verstuurd.

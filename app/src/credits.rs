@@ -39,6 +39,34 @@ fn sources(compendium: bool) -> Vec<Source> {
             link: "https://open.canada.ca/en/open-government-licence-canada",
         },
         Source {
+            name: "McCance and Widdowson's Composition of Foods (CoFID), UK",
+            used_for: "Foods stored on this PC: dishes and prepared foods from the 2021 edition. Tiffin gives them shorter names and counts carbohydrate by weight, fibre included.",
+            licence: "Open Government Licence v3.0.",
+            credit: "Public Health England (2021), McCance and Widdowson's The Composition of Foods Integrated Dataset. Contains public sector information licensed under the Open Government Licence v3.0. © Crown copyright.",
+            link: "https://www.gov.uk/government/publications/composition-of-foods-integrated-dataset-cofid",
+        },
+        Source {
+            name: "Indian Nutrient Databank (INDB)",
+            used_for: "Foods stored on this PC: about 800 Indian recipes with their serving sizes. Tiffin leaves out the recipes whose published numbers do not add up, gives the rest shorter names and counts carbohydrate by weight, fibre included.",
+            licence: "Its authors describe it as an open-access resource that is publicly and freely available; the data file states no separate licence. The paper is CC BY 4.0. The values come from the ICMR-NIN Indian Food Composition Tables 2017.",
+            credit: "Vijayakumar A, Dubasi HB, Awasthi A, Jaacks LM. Development of an Indian Food Composition Database. Curr Dev Nutr. 2024;8(7):103790. doi:10.1016/j.cdnut.2024.103790",
+            link: "https://doi.org/10.1016/j.cdnut.2024.103790",
+        },
+        Source {
+            name: "Ciqual French food composition table, ANSES",
+            used_for: "Foods stored on this PC: ready dishes, takeaway and bakery items from the 2025 edition, under shorter names. Tiffin counts carbohydrate by weight, fibre included.",
+            licence: "Creative Commons Attribution 4.0 (CC BY 4.0); also published under the Etalab open licence.",
+            credit: "ANSES. 2025. Ciqual French food composition table. https://ciqual.anses.fr/",
+            link: "https://zenodo.org/records/17550133",
+        },
+        Source {
+            name: "AUSNUT 2023, Food Standards Australia New Zealand",
+            used_for: "Foods stored on this PC: about 50 international dishes (dumplings, laksa, sushi rolls, bao, kebab wraps and more) with their piece sizes, under shorter names. Tiffin changes the energy to kcal and counts carbohydrate by weight, fibre included. FSANZ does not endorse Tiffin.",
+            licence: "Creative Commons Attribution (CC BY): the AUSNUT 2023 documentation gives CC BY 3.0 Australia, and FSANZ's website gives CC BY 4.0.",
+            credit: "© Food Standards Australia New Zealand. AUSNUT 2023.",
+            link: "https://www.foodstandards.gov.au/science-data/food-nutrient-databases/ausnut",
+        },
+        Source {
             name: "Open Food Facts",
             used_for: "Search Online and barcode lookups. Tiffin sends the search text or the barcode, with the contact email Open Food Facts asks apps to include.",
             licence: "Database under the Open Database Licence (ODbL); its contents under the Database Contents Licence.",
@@ -69,6 +97,9 @@ mod tests {
         let credit = |name: &str| s.iter().find(|x| x.name.starts_with(name)).map(|x| x.credit).unwrap_or_else(|| panic!("{name} is credited"));
         assert!(credit("USDA").contains("FoodData Central"));
         assert_eq!(credit("Health Canada"), "Contains information licensed under the Open Government Licence – Canada.");
+        assert!(credit("McCance").contains("Open Government Licence v3.0"));
+        assert!(credit("Indian Nutrient").contains("doi:10.1016/j.cdnut.2024.103790") && credit("Ciqual").starts_with("ANSES"));
+        assert!(credit("AUSNUT").starts_with("© Food Standards Australia New Zealand"));
         assert!(credit("Open Food Facts").contains("Open Database Licence"));
         assert!(credit("2024 Adult Compendium").starts_with("Herrmann SD"));
     }

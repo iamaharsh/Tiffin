@@ -394,7 +394,7 @@
 394	Tjek stavningen, prøv et kortere ord, eller tryk på Søg online efter emballerede varer. Stadig intet? Scan stregkoden, eller tilføj den selv manuelt.
 395	Tilføj ”{trimmed}” som fødevare
 396	Slå en hvilken som helst fødevare op
-397	Søg blandt ca. 18.000 fødevarer gemt {where}, eller tilføj en {how}. Intet sendes nogen steder, før du trykker på Søg online.
+397	Søg blandt ca. 20.000 fødevarer gemt {where}, eller tilføj en {how}. Intet sendes nogen steder, før du trykker på Søg online.
 398	i denne browser
 399	på denne enhed
 400	fra etiketten
@@ -1334,3 +1334,7 @@
 1334	Hals
 1335	Arme
 1336	Lår
+1337	Sendt til Tiffin også.
+1338	Den kunne ikke sendes til Tiffin lige nu.
+1339	Send også denne fødevare til Tiffin
+1340	Stregkoden, navnet og tallene ovenfor sendes og kan blive føjet til den fødevareliste, som følger med hver kopi af Tiffin. Intet andet sendes.

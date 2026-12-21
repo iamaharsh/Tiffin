@@ -1,15 +1,23 @@
 // helper.tiffin.fyi on Cloudflare: browsers can't read other sites' pages (CORS), so the web app asks here.
-// It keeps nothing and logs no addresses or content. helper/ (Rust) is the self-hosted form of the same routes;
-// keep the refusals and messages in step with it and with app/src/importer.rs.
+// It logs no addresses or content, and keeps one thing: a food a person chose to send (POST /suggest), the label's
+// numbers and nothing else, for the owner to look over. helper/ (Rust) is the self-hosted form of the page, photo
+// and search routes (not /suggest); keep their refusals and messages in step with it and with app/src/importer.rs.
 
 interface Limit {
   limit(options: { key: string }): Promise<{ success: boolean }>;
+}
+
+interface Keep {
+  put(key: string, value: string, options?: { expirationTtl?: number }): Promise<void>;
 }
 
 export interface Env {
   ORIGIN: string;
   FETCHES: Limit;
   SEARCHES: Limit;
+  SUGGESTS: Limit;
+  /** Workers KV: the foods people sent, a year each. */
+  SUGGESTIONS: Keep;
 }
 
 const NOT_TIFFIN = 'This helper answers only the Tiffin web app.';
@@ -23,6 +31,7 @@ const TOO_MANY_REDIRECTS = 'The page redirected more than 5 times, so Tiffin sto
 const TOO_SLOW = 'The site took too long to answer, so Tiffin stopped.';
 const PAGE_TOO_BIG = "The page is larger than 10 MB, so it wasn't imported.";
 const PICTURE_TOO_BIG = "The picture is larger than 15 MB, so it wasn't downloaded.";
+const NOT_A_FOOD = "That isn't a food Tiffin can use.";
 
 const BROWSER_UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36';
 const OFF_SEARCH_URL = 'https://search.openfoodfacts.org/search';
@@ -53,7 +62,7 @@ function webUrl(raw: string, base?: URL): URL {
   return url;
 }
 
-async function readCapped(res: Response, max: number, tooBig: string): Promise<Uint8Array> {
+async function readCapped(res: { body: ReadableStream | null }, max: number, tooBig: string): Promise<Uint8Array> {
   const chunks: Uint8Array[] = [];
   let total = 0;
   if (res.body) {
@@ -160,8 +169,86 @@ async function offSearch(params: URLSearchParams, key: string, env: Env): Promis
   }
 }
 
+/** What a sent food holds: the label's numbers for one serving, as `foods::suggest::payload` builds them. */
+export type Food = { v: 1; code: string; name: string; serving: string; serving_g: number; calories: number; protein_g?: number; fat_g?: number; carbs_g?: number; fiber_g?: number; sugar_g?: number; sodium_mg?: number; app: string };
+const NUTRIENTS = ['protein_g', 'fat_g', 'carbs_g', 'fiber_g', 'sugar_g', 'sodium_mg'] as const;
+
+/** GS1 check digit (EAN-8, UPC-A, EAN-13), as `off::gtin_ok`. */
+function gtinOk(code: string): boolean {
+  if (!/^(\d{8}|\d{12}|\d{13})$/.test(code)) return false;
+  const digits = [...code].map(Number);
+  const check = digits.pop()!;
+  const sum = digits.reverse().reduce((total, d, i) => total + (i % 2 === 0 ? d * 3 : d), 0);
+  return (10 - (sum % 10)) % 10 === check;
+}
+
+/** Text of a length, trimmed, with no control characters; null when it isn't. */
+function words(v: unknown, min: number, max: number): string | null {
+  const s = typeof v === 'string' ? v.trim() : null;
+  const n = s === null ? 0 : [...s].length;
+  return s !== null && n >= min && n <= max && !/\p{Cc}/u.test(s) ? s : null;
+}
+
+const count = (v: unknown, max: number): number | null => (typeof v === 'number' && Number.isFinite(v) && v >= 0 && v <= max ? v : null);
+
+/** The food in a body, rebuilt from the known fields only (anything else is dropped), or null when it isn't usable.
+ * The app has checked all this already (`foods::suggest::payload`); the helper trusts no one. */
+export function usable(raw: unknown): Food | null {
+  if (typeof raw !== 'object' || raw === null || Array.isArray(raw)) return null;
+  const o = raw as Record<string, unknown>;
+  const code = typeof o.code === 'string' ? o.code.trim() : '';
+  const name = words(o.name, 1, 120);
+  const serving = words(o.serving ?? '', 0, 60);
+  const app = words(o.app ?? '', 0, 20);
+  const servingG = count(o.serving_g, 5000);
+  const calories = count(o.calories, 50_000);
+  if (o.v !== 1 || !gtinOk(code) || name === null || serving === null || app === null || !servingG || calories === null) return null;
+  const food: Food = { v: 1, code: code.length === 12 ? `0${code}` : code, name, serving, serving_g: servingG, calories, app };
+  for (const k of NUTRIENTS) {
+    if (o[k] === undefined || o[k] === null) continue;
+    const n = count(o[k], k === 'sodium_mg' ? 2_000_000 : 5000);
+    if (n === null) return null;
+    food[k] = n;
+  }
+  return food;
+}
+
+const SUGGEST_MAX_BYTES = 2048;
+const KEPT_SECONDS = 365 * 24 * 60 * 60;
+
+/** The first 8 bytes of a SHA-256, as hex: the same food sent twice is the same key, so it is kept once. */
+async function fingerprint(s: string): Promise<string> {
+  const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)));
+  return [...digest.slice(0, 8)].map((b) => b.toString(16).padStart(2, '0')).join('');
+}
+
+/** A food a person chose to send: kept for the owner to look over, with the time and nothing about who sent it.
+ * The apps send no Origin (they aren't a web page); a web page must be Tiffin's own. */
+async function suggest(req: Request, env: Env, fromTiffin: boolean): Promise<Response> {
+  if (req.method !== 'POST') return text(405, 'Only POST.');
+  if (!fromTiffin && req.headers.has('Origin')) return text(403, NOT_TIFFIN);
+  if (!(await env.SUGGESTS.limit({ key: client(req.headers.get('CF-Connecting-IP') ?? '') })).success) {
+    return text(429, 'Too many foods sent from here. Try again in 60 seconds.', { 'Retry-After': '60' });
+  }
+  let food: Food | null = null;
+  try {
+    const body = await readCapped(req, SUGGEST_MAX_BYTES, NOT_A_FOOD);
+    food = usable(JSON.parse(new TextDecoder('utf-8', { fatal: true, ignoreBOM: false }).decode(body)));
+  } catch (e) {
+    if (e instanceof Refused) return text(413, NOT_A_FOOD);
+  }
+  if (!food) return text(400, NOT_A_FOOD);
+  try {
+    await env.SUGGESTIONS.put(`s:${food.code}:${await fingerprint(JSON.stringify(food))}`, JSON.stringify({ at: new Date().toISOString(), food }), { expirationTtl: KEPT_SECONDS });
+  } catch {
+    return text(503, "Couldn't keep that just now. Try again later.");
+  }
+  return text(200, 'Received.');
+}
+
 async function route(req: Request, env: Env, fromTiffin: boolean): Promise<Response> {
   const { pathname, searchParams } = new URL(req.url);
+  if (pathname === '/suggest') return suggest(req, env, fromTiffin);
   if (pathname !== '/page' && pathname !== '/photo' && pathname !== '/off') return text(404, 'Not found.');
   if (req.method !== 'GET') return text(405, 'Only GET.');
   // Browsers send Origin on the web app's fetch but never on a typed or clicked link.

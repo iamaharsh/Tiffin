@@ -394,7 +394,7 @@
 394	Yazımı kontrol edin, daha kısa bir sözcük deneyin veya paketli yiyecekler için Çevrimiçi Ara’ya basın. Hâlâ bir şey yok mu? Barkodunu taratın veya elle kendiniz ekleyin.
 395	“{trimmed}” Adlı Yiyeceği Ekle
 396	Herhangi bir yiyeceği arayın
-397	{where} saklanan yaklaşık 18.000 yiyecek arasında arama yapın veya {how} bir tane ekleyin. Çevrimiçi Ara’ya basana kadar hiçbir şey hiçbir yere gönderilmez.
+397	{where} saklanan yaklaşık 20.000 yiyecek arasında arama yapın veya {how} bir tane ekleyin. Çevrimiçi Ara’ya basana kadar hiçbir şey hiçbir yere gönderilmez.
 398	bu tarayıcıda
 399	bu cihazda
 400	etiketinden
@@ -1334,3 +1334,7 @@
 1334	Boyun
 1335	Kollar
 1336	Uyluklar
+1337	Tiffin’e de gönderildi.
+1338	Şu anda Tiffin’e gönderilemedi.
+1339	Bu yiyeceği Tiffin’e de gönder
+1340	Yukarıdaki barkod, ad ve sayılar gönderilir; Tiffin’in her kopyasıyla gelen yiyecek listesine eklenebilir. Başka hiçbir şey gönderilmez.

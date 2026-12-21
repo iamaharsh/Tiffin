@@ -412,7 +412,7 @@
       {:else}
         <div class="empty">
           <h2>{tx('Look up any food')}</h2>
-          <p>{tx('Search about 18,000 foods stored {where}, or add one {how}. Nothing is sent anywhere until you press Search Online.', { where: api.isWeb ? tx('in this browser') : tx('on this device'), how: api.canReadLabels ? tx('from its label') : tx('by hand') })}</p>
+          <p>{tx('Search about 20,000 foods stored {where}, or add one {how}. Nothing is sent anywhere until you press Search Online.', { where: api.isWeb ? tx('in this browser') : tx('on this device'), how: api.canReadLabels ? tx('from its label') : tx('by hand') })}</p>
           {#if onadd}<button type="button" class="add primary" onclick={() => onadd()}>{tx('Add a Food')}</button>{/if}
         </div>
       {/if}

@@ -394,7 +394,7 @@
 394	Sjekk stavemåten, prøv et kortere ord, eller trykk Søk på nett for ferdigpakkede varer. Fortsatt ingenting? Skann strekkoden, eller legg den til selv for hånd.
 395	Legg til «{trimmed}» som matvare
 396	Slå opp hvilken som helst matvare
-397	Søk blant rundt 18 000 matvarer lagret {where}, eller legg til en {how}. Ingenting sendes noe sted før du trykker Søk på nett.
+397	Søk blant rundt 20 000 matvarer lagret {where}, eller legg til en {how}. Ingenting sendes noe sted før du trykker Søk på nett.
 398	i denne nettleseren
 399	på denne enheten
 400	fra etiketten
@@ -1334,3 +1334,7 @@
 1334	Hals
 1335	Armer
 1336	Lår
+1337	Sendt til Tiffin også.
+1338	Kunne ikke sendes til Tiffin akkurat nå.
+1339	Send også denne matvaren til Tiffin
+1340	Strekkoden, navnet og tallene over sendes, og kan bli lagt til i matvarelisten som følger med hver kopi av Tiffin. Ingenting annet sendes.

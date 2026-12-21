@@ -9,7 +9,9 @@
   "observability": { "enabled": false },
   "ratelimits": [
     { "name": "FETCHES", "namespace_id": "1001", "simple": { "limit": 8, "period": 60 } },
-    { "name": "SEARCHES", "namespace_id": "1002", "simple": { "limit": 8, "period": 60 } }
+    { "name": "SEARCHES", "namespace_id": "1002", "simple": { "limit": 8, "period": 60 } },
+    { "name": "SUGGESTS", "namespace_id": "1003", "simple": { "limit": 5, "period": 60 } }
   ],
+  "kv_namespaces": [{ "binding": "SUGGESTIONS", "id": "51fbea6c491542f6b1af9eaf549c4a8d" }],
   "vars": { "ORIGIN": "https://tiffin.fyi" }
 }

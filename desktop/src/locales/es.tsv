@@ -394,7 +394,7 @@
 394	Revisa la ortografía, prueba con una palabra más corta o pulsa Buscar en línea para alimentos envasados. ¿Sigue sin aparecer? Escanea su código de barras o añádelo tú mismo a mano.
 395	Añadir “{trimmed}” como alimento
 396	Busca cualquier alimento
-397	Busca entre unos 18 000 alimentos guardados {where}, o añade uno {how}. No se envía nada a ningún sitio hasta que pulses Buscar en línea.
+397	Busca entre unos 20 000 alimentos guardados {where}, o añade uno {how}. No se envía nada a ningún sitio hasta que pulses Buscar en línea.
 398	en este navegador
 399	en este dispositivo
 400	desde su etiqueta
@@ -1334,3 +1334,7 @@
 1334	Cuello
 1335	Brazos
 1336	Muslos
+1337	También se envió a Tiffin.
+1338	No se pudo enviar a Tiffin en este momento.
+1339	Enviar también este alimento a Tiffin
+1340	Se envían el código de barras, el nombre y los números de arriba, y pueden añadirse a la lista de alimentos que trae cada copia de Tiffin. No se envía nada más.

@@ -394,7 +394,7 @@
 394	I-check ang spelling, subukan ang mas maikling salita, o pindutin ang Maghanap Online para sa mga nakapaketeng pagkain. Wala pa rin? I-scan ang barcode nito, o idagdag mo mismo nang manu-mano.
 395	Idagdag ang “{trimmed}” bilang Pagkain
 396	Maghanap ng kahit anong pagkain
-397	Maghanap sa humigit-kumulang 18,000 pagkaing nakaimbak {where}, o magdagdag ng isa {how}. Walang ipinapadala kahit saan hangga’t hindi mo pinipindot ang Maghanap Online.
+397	Maghanap sa humigit-kumulang 20,000 pagkaing nakaimbak {where}, o magdagdag ng isa {how}. Walang ipinapadala kahit saan hangga’t hindi mo pinipindot ang Maghanap Online.
 398	sa browser na ito
 399	sa device na ito
 400	mula sa label nito
@@ -1334,3 +1334,7 @@
 1334	Leeg
 1335	Braso
 1336	Hita
+1337	Naipadala rin sa Tiffin.
+1338	Hindi ito naipadala sa Tiffin ngayon.
+1339	Ipadala rin ang pagkaing ito sa Tiffin
+1340	Ipinapadala ang barcode, pangalan at mga numero sa itaas, at maaari itong idagdag sa listahan ng pagkain na kasama ng bawat kopya ng Tiffin. Walang ibang ipinapadala.

@@ -36,7 +36,7 @@
           Small display preferences (such as theme, layout, and last backup time) stay in local browser storage on the same device.
           The Android app and sync have their own sections below.
         </p>
-        <p>Last updated 14 December 2026.</p>
+        <p>Last updated 20 December 2026.</p>
 
         <section aria-labelledby="when-heading">
           <h2 id="when-heading">The only times anything leaves this device</h2>
@@ -51,9 +51,9 @@
               <dd>
                 Browsers block web apps from reading other websites directly (CORS). When you paste a recipe
                 or product URL and ask Tiffin to import it, Tiffin sends <strong>only that web address</strong>
-                to Tiffin’s stateless helper (<code>helper.tiffin.fyi</code>) to download the page HTML — and,
+                to Tiffin’s helper (<code>helper.tiffin.fyi</code>) to download the page HTML — and,
                 if you save a recipe with a photo, to download that picture so it can be stored locally in your
-                browser. The helper keeps no database, saves no files, and writes no logs of addresses or content.
+                browser. For this, the helper saves no files and writes no logs of addresses or content.
               </dd>
             </div>
 
@@ -63,7 +63,7 @@
                 Typing in Foods or Diary searches the bundled 18,000-food database completely offline. Nothing is
                 sent while you type. Only when you press <strong>Search Online</strong> does Tiffin send your
                 search text and the contact email you provided (in Settings or when first prompted, as Open Food
-                Facts asks in its <code>User-Agent</code>) through the stateless helper to
+                Facts asks in its <code>User-Agent</code>) through the helper to
                 <code>search.openfoodfacts.org</code>.
               </dd>
             </div>
@@ -95,6 +95,23 @@
                 Sync is off until you sign in with your email in <strong>Settings → Sync</strong>. While you’re
                 signed in, Tiffin syncs when it opens, every 5 minutes, and when you switch to or away from it.
                 Only encrypted data is sent. See <a href="#sync">Sync with a Tiffin account</a> below.
+              </dd>
+            </div>
+
+            <div>
+              <dt>6. Sending a food to Tiffin, if you tick the box</dt>
+              <dd>
+                When you add a food that has a barcode, and its numbers are ones you typed in or read from a photo
+                of its label, the form offers an unticked box: <strong>Also send this food to Tiffin</strong>. Only
+                when it is ticked, and you save, Tiffin sends the barcode, the name, the serving and the numbers on
+                the form to <code>helper.tiffin.fyi</code>. They are looked over and may be added to the food list
+                every copy of Tiffin comes with; once a food is in a release, it can’t be taken back out of copies
+                already installed. Nothing else is sent: no other names for the food, no recipes, no diary and no
+                email address. Foods filled in from Open Food Facts or from a web page are never offered, because
+                those numbers aren’t yours to give. The helper keeps what it was sent, with the time and nothing
+                about you, for up to a year; it doesn’t store your IP address (Cloudflare handles it to deliver the
+                request, as any web host does). Because nothing says who sent a food, to have one removed write to
+                <a href="mailto:privacy@tiffin.fyi">privacy@tiffin.fyi</a> with its barcode.
               </dd>
             </div>
           </dl>
@@ -174,9 +191,11 @@
             The Android app keeps everything in its private storage on your phone, and uninstalling it deletes all of
             that (a synced copy stays on the sync service until you delete your sync account).
             <strong>Delete All Health Data</strong> in Settings works as it does in the browser. The app doesn’t use
-            Tiffin’s helper server. Only when you ask does the phone itself download the recipe page or picture you chose,
-            or ask Open Food Facts about a food or barcode, sending your search text or the barcode and the contact email
-            you entered (in its <code>User-Agent</code>), as Open Food Facts asks. Sync works as described above.
+            Tiffin’s helper server to fetch pages or search. Only when you ask does the phone itself download the recipe
+            page or picture you chose, or ask Open Food Facts about a food or barcode, sending your search text or the
+            barcode and the contact email you entered (in its <code>User-Agent</code>), as Open Food Facts asks. The one
+            time it contacts the helper is when you tick <strong>Also send this food to Tiffin</strong>, as described in
+            6 above. Sync works as described above.
           </p>
           <ul>
             <li>
@@ -242,7 +261,8 @@
           <h2 id="sources-heading">Self-hosting and data sources</h2>
           <p>
             The helper server on tiffin.fyi runs on Cloudflare, which handles your IP address to deliver the request. The
-            same helper is also a single stateless Rust program you can run on your own server if you prefer.
+            helper’s page, picture and search routes are also a single stateless Rust program you can run on your own
+            server if you prefer; it keeps nothing, and has no route for sending foods.
             Bundled nutrition data comes from USDA FoodData Central (public domain) and Health Canada’s Canadian
             Nutrient File (Open Government Licence — Canada); online product lookups come from Open Food Facts
             (ODbL).

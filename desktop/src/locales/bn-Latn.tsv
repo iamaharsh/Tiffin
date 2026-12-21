@@ -394,7 +394,7 @@
 394	Banan dekhe nin, chhoto shobdo diye dekhun, ba packaged khabarer jonno Search Online chapun. Tobuo kichhu nei? Tar barcode scan korun, ba haate nijei jog korun.
 395	“{trimmed}” khabar hishebe jog korun
 396	Ye kono khabar khujun
-397	{where} rakha prai 18,000 khabar khujun, ba {how} ekti jog korun. Apni Search Online na chapa porjonto kothao kichhu pathano hoy na.
+397	{where} rakha prai 20,000 khabar khujun, ba {how} ekti jog korun. Apni Search Online na chapa porjonto kothao kichhu pathano hoy na.
 398	ei browser-e
 399	ei device-e
 400	label theke
@@ -1334,3 +1334,7 @@
 1334	Gola
 1335	Haat
 1336	Uru
+1337	Tiffin-eo pathano hoyeche.
+1338	Ekhon Tiffin-e pathano gelo na.
+1339	Ei khabarti Tiffin-eo pathan
+1340	Upor-er barcode, naam ar number gulo pathano hoy, ebong Tiffin-er prottek copy-r sathe thaka khabar-er talikay jora jete pare. Ar kichu pathano hoy na.

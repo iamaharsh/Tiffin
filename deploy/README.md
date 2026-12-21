@@ -1,6 +1,6 @@
 # Deploying Tiffin on the web
 
-Tiffin on the web consists of two small pieces with zero databases and zero user accounts:
+Tiffin on the web consists of two small pieces with no user accounts and no database (the one thing the helper keeps is a food a person chose to send; see the Worker section):
 
 1. **Static site (`desktop/dist-web`)** — the Svelte UI, WebAssembly engine (`tiffin.wasm`), offline PWA service worker (`sw.js`), standalone privacy page (`/privacy/`), and Cloudflare `_headers`.
 2. **`tiffin-helper` (`helper/`)** — one stateless Rust binary that proxies recipe pages, recipe photos, and Open Food Facts name searches while enforcing public-web-only SSRF rules.
@@ -61,7 +61,21 @@ npm ci && npm test && npm run check
 npm run deploy
 ```
 
-The same routes, self-hosted, are the Rust binary in `helper/`. A change to a refusal or a limit goes in both.
+The same page, photo and search routes, self-hosted, are the Rust binary in `helper/`. A change to a refusal or a limit goes in both.
+
+The Worker also has `POST /suggest`, for the "Also send this food to Tiffin" box: it keeps each food that is sent in a KV
+namespace (`SUGGESTIONS`) for a year, with the time and nothing about the sender (the one thing it keeps; the Rust binary
+has no `/suggest` and keeps nothing). The first `npm run deploy` (2026-12-20) created the namespace
+`tiffin-helper-suggestions`; wrangler does not write its id back, so the id is pinned in `helper-worker/wrangler.json`
+by hand. Keep it there: it is what lets `--binding SUGGESTIONS --remote` find the namespace, and what stops a deploy
+from a fresh checkout from making a second, empty one. The Worker is live before any app offers the box; deploy the
+site (with its updated `/privacy/`) before a release that does. The free KV plan allows about 1,000 writes a day, and each sender is
+limited to 5 a minute, so a determined sender can use a day's allowance up; the cost of that is that foods sent after it
+fail with "couldn't be sent", and nothing else.
+
+To review what arrived and add the good foods to the list Tiffin ships with, follow the steps at the top of
+`app/tools/add_products.py` (two `wrangler kv` commands, then the script). The same header says how to delete a food when
+its sender asks, which the privacy page promises.
 
 ### `tiffin-helper` container (any container host)
 

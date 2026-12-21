@@ -394,7 +394,7 @@
 394	Sprawdź pisownię, spróbuj krótszego słowa albo naciśnij „Szukaj online”, aby znaleźć produkty paczkowane. Nadal nic? Zeskanuj jego kod kreskowy albo dodaj go sam ręcznie.
 395	Dodaj „{trimmed}” jako produkt
 396	Wyszukaj dowolny produkt
-397	Przeszukaj około 18 000 produktów zapisanych {where} albo dodaj własny {how}. Nic nie jest nigdzie wysyłane, dopóki nie naciśniesz „Szukaj online”.
+397	Przeszukaj około 20 000 produktów zapisanych {where} albo dodaj własny {how}. Nic nie jest nigdzie wysyłane, dopóki nie naciśniesz „Szukaj online”.
 398	w tej przeglądarce
 399	na tym urządzeniu
 400	z etykiety
@@ -1334,3 +1334,7 @@
 1334	Szyja
 1335	Ramiona
 1336	Uda
+1337	Wysłano też do Tiffin.
+1338	Nie udało się teraz wysłać tego do Tiffin.
+1339	Wyślij ten produkt także do Tiffin
+1340	Kod kreskowy, nazwa i liczby powyżej są wysyłane i mogą trafić na listę produktów dołączaną do każdej kopii Tiffin. Nic więcej nie jest wysyłane.

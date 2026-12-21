@@ -394,7 +394,7 @@
 394	Periksa ejaan, coba kata yang lebih pendek, atau tekan Cari Online untuk makanan kemasan. Masih tidak ada? Pindai barcode-nya, atau tambahkan sendiri secara manual.
 395	Tambahkan “{trimmed}” sebagai Makanan
 396	Cari makanan apa pun
-397	Cari sekitar 18.000 makanan yang tersimpan {where}, atau tambahkan satu {how}. Tidak ada yang dikirim ke mana pun sampai Anda menekan Cari Online.
+397	Cari sekitar 20.000 makanan yang tersimpan {where}, atau tambahkan satu {how}. Tidak ada yang dikirim ke mana pun sampai Anda menekan Cari Online.
 398	di peramban ini
 399	di perangkat ini
 400	dari labelnya
@@ -1334,3 +1334,7 @@
 1334	Leher
 1335	Lengan
 1336	Paha
+1337	Juga dikirim ke Tiffin.
+1338	Belum bisa dikirim ke Tiffin saat ini.
+1339	Kirim juga makanan ini ke Tiffin
+1340	Barcode, nama, dan angka di atas dikirim, dan bisa ditambahkan ke daftar makanan yang disertakan di setiap salinan Tiffin. Tidak ada hal lain yang dikirim.

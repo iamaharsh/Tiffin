@@ -340,7 +340,7 @@ pub struct OffCache {
     items: Vec<OnlineFood>,
 }
 
-fn code_key(code: &str) -> &str {
+pub(crate) fn code_key(code: &str) -> &str {
     code.trim().trim_start_matches('0')
 }
 
@@ -405,7 +405,7 @@ pub fn as_my_food(f: &OnlineFood) -> (MyFood, bool) {
     } else {
         ("100 g".to_string(), 100.0)
     };
-    let food = MyFood { name, serving, serving_g, per_serving: f.per100.scaled(serving_g / 100.0), source: format!("Open Food Facts, product {}", f.code), barcode: if gtin_ok(f.code.trim()) { f.code.trim().to_string() } else { String::new() }, ..Default::default() };
+    let food = MyFood { name, serving, serving_g, per_serving: f.per100.scaled(serving_g / 100.0), source: format!("{}, product {}", f.tag(), f.code), barcode: if gtin_ok(f.code.trim()) { f.code.trim().to_string() } else { String::new() }, ..Default::default() };
     (food, f.per100.calories.is_some() && !f.suspect)
 }
 

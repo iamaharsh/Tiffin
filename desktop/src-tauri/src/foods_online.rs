@@ -38,6 +38,14 @@ pub(crate) async fn off_search(state: tauri::State<'_, Shared>, off: tauri::Stat
     Ok(named(finish(&state, &off, &q, answer, model::now_secs()), off::barcode_in(&q).is_some()))
 }
 
+/// Send a food to Tiffin so it may go into the food list everyone gets: one request with the label's numbers, built and checked
+/// by the crate. `sent`, `offline`, `busy` or `slow`. The food is already saved; the page says how this went, never undoes the save.
+#[tauri::command]
+pub(crate) async fn suggest_food(food: model::MyFood) -> Result<String, String> {
+    let body = tiffin_commands::foods::suggestion_payload(food)?;
+    tauri::async_runtime::spawn_blocking(move || recipe_box::foods::suggest::send(&body).to_string()).await.map_err(|e| e.to_string())
+}
+
 /// A photo of a product's barcode (raw bytes) → the code printed on it, or `None` when none can be read. Offline.
 #[tauri::command]
 pub(crate) async fn barcode_photo(request: tauri::ipc::Request<'_>) -> Result<Option<String>, String> {

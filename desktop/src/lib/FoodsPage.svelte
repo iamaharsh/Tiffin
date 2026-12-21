@@ -22,9 +22,9 @@
   let search: { refresh: (closeDetail?: boolean) => void } | undefined = $state();
   let saving = $state(false);
 
-  function saved(f: MyFood) {
+  function saved(f: MyFood, sent = '') {
     editing = null;
-    onnote(tx('Saved {name}. Recipes that use it are re-estimated.', { name: f.name }));
+    onnote(tx('Saved {name}. Recipes that use it are re-estimated.', { name: f.name }) + (sent ? ` ${sent}` : ''));
     search?.refresh();
     onchanged?.();
   }
